@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import { CircleAlert, CircleCheck, TrendingUp, X } from "lucide-react";
 import { Toast } from "radix-ui";
+import { uid, useLang } from "@/game/i18n";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
 const tones = {
@@ -15,27 +16,28 @@ const Push = createContext<(m: Message) => void>(() => {});
 export const useToast = () => useContext(Push);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useLang();
   const [items, setItems] = useState<(Message & { id: string })[]>([]);
-  const push = useCallback((m: Message) => setItems((all) => [...all.slice(-2), { ...m, id: crypto.randomUUID() }]), []);
+  const push = useCallback((m: Message) => setItems((all) => [...all.slice(-1), { ...m, id: uid() }]), []);
   return (
     <Push value={push}>
-      <Toast.Provider swipeDirection="down" duration={5000}>
+      <Toast.Provider swipeDirection="up" label={t("Pemberitahuan", "Notification")} duration={4000}>
         {children}
         {items.map(({ id, tone, title, detail }) => {
           const { Icon, look } = tones[tone];
           return (
-            <Toast.Root key={id} type={tone === "error" ? "foreground" : "background"} onOpenChange={(open) => !open && setItems((all) => all.filter((t) => t.id !== id))}
+            <Toast.Root key={id} type={tone === "error" ? "foreground" : "background"} onOpenChange={(open) => !open && setItems((all) => all.filter((m) => m.id !== id))}
               className="anim-rise flex items-start gap-3 rounded-md border border-line bg-surface p-3 shadow-pop">
               <Icon aria-hidden className={clsx("mt-0.5 size-5 shrink-0", look)} />
               <div className="grow">
                 <Toast.Title className="font-semibold">{title}</Toast.Title>
                 {detail && <Toast.Description className="text-sm text-muted">{detail}</Toast.Description>}
               </div>
-              <Toast.Close aria-label="Dismiss" className="-m-2 grid size-10 shrink-0 place-items-center rounded-md hover:bg-surface-sunken"><X aria-hidden className="size-4" /></Toast.Close>
+              <Toast.Close aria-label={t("Tutup pesan", "Dismiss")} className="-m-2 grid size-10 shrink-0 place-items-center rounded-md hover:bg-surface-sunken"><X aria-hidden className="size-4" /></Toast.Close>
             </Toast.Root>
           );
         })}
-        <Toast.Viewport className="fixed inset-x-4 bottom-4 z-60 mx-auto flex max-w-90 flex-col gap-2 md:right-4 md:left-auto md:mx-0 md:w-90" />
+        <Toast.Viewport className="fixed inset-x-3 top-3 z-60 mx-auto flex max-w-90 flex-col gap-2 md:top-20 md:right-4 md:left-auto md:mx-0 md:w-90" />
       </Toast.Provider>
     </Push>
   );

@@ -1,6 +1,8 @@
+"use client";
 import clsx from "clsx";
 import { Coins, Plus, Trash2, Wrench } from "lucide-react";
 import { formatTime } from "./format";
+import { useLang } from "@/game/i18n";
 
 export type BayState =
   | { status: "idle" }
@@ -10,18 +12,19 @@ export type BayState =
 
 /** The real button that floats over a work bay on the canvas. The canvas itself is not focusable. */
 export function BayMarker({ bay, state, onPress }: { bay: string; state: BayState; onPress?: () => void }) {
+  const { lang, t } = useLang();
   const view = {
-    idle: { Icon: Plus, text: "Start a job", look: "bg-surface text-ink border-line-input" },
+    idle: { Icon: Plus, text: t("Mulai kerja", "Start a job"), look: "bg-surface text-ink border-line-input" },
     working: { Icon: Wrench, text: "", look: "bg-hud text-on-hud border-hud" },
-    ready: { Icon: Coins, text: "Collect", look: "bg-coins text-hud border-hud" },
-    spoiled: { Icon: Trash2, text: "Clear", look: "bg-surface text-danger border-danger" },
+    ready: { Icon: Coins, text: t("Ambil", "Collect"), look: "bg-coins text-hud border-hud" },
+    spoiled: { Icon: Trash2, text: t("Bersihkan", "Clear"), look: "bg-surface text-danger border-danger" },
   }[state.status];
-  const time = state.status === "working" ? formatTime(state.secondsLeft) : "";
+  const time = state.status === "working" ? formatTime(state.secondsLeft, lang) : "";
   const label = {
-    idle: `${bay}: start a job`,
-    working: `${bay}: ${"job" in state ? state.job : ""}, ${time} left`,
-    ready: `${bay}: collect ${"job" in state ? state.job : ""}`,
-    spoiled: `${bay}: ${"job" in state ? state.job : ""} spoiled, clear it`,
+    idle: `${bay}: ${t("mulai kerja", "start a job")}`,
+    working: `${bay}: ${"job" in state ? state.job : ""}, ${t(`sisa ${time}`, `${time} left`)}`,
+    ready: `${bay}: ${t("ambil bayaran", "collect")} ${"job" in state ? state.job : ""}`,
+    spoiled: `${bay}: ${"job" in state ? state.job : ""} ${t("hangus, bersihkan", "spoiled, clear it")}`,
   }[state.status];
   return (
     <button type="button" aria-label={label} onClick={onPress}

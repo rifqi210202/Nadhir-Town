@@ -1,0 +1,37 @@
+"use client";
+// The data layer. Every call is async and named after a route in architecture.md, so a server can replace
+// this file and no screen changes. Until then the save lives in this browser, and a player could edit it.
+import * as cat from "./catalog";
+import { GameError, newGame, run, type Actions, type Input, type Outcome, type State } from "./engine";
+import { uid } from "./i18n";
+
+const KEY = "garage-save-v1";
+export type Loaded = { status: "none" } | { status: "broken" } | { status: "ready"; state: State };
+
+function read(): Loaded {
+  const text = localStorage.getItem(KEY);
+  if (!text) return { status: "none" };
+  try {
+    const s = JSON.parse(text) as State;
+    if (s.version !== 1 || !Number.isFinite(s.coins) || !cat.lots[s.lot]) return { status: "broken" };
+    s.cars.forEach((c) => cat.carModel(c.model)); s.items.forEach((i) => cat.item(i.item)); s.runs.forEach((r) => cat.job(r.job));
+    return s.cars.length ? { status: "ready", state: s } : { status: "broken" };
+  } catch { return { status: "broken" }; }
+}
+const write = (s: State) => localStorage.setItem(KEY, JSON.stringify(s));
+
+export const api = {
+  now: () => Date.now(),
+  async load(): Promise<Loaded> { return read(); },
+  async create(name: string): Promise<State> { const s = newGame(name.trim(), uid); write(s); return s; },
+  /** Reads the save again first, so a second tab can never collect the same job twice. */
+  async act<K extends keyof Actions>(action: K, input: Input<K>): Promise<{ state: State } & Outcome> {
+    const now = read(); if (now.status !== "ready") throw new GameError("gone");
+    const out = run(now.state, action, input, api.now()); write(out.state); return out;
+  },
+  /** Starts over. A save we could not read is kept under another name. */
+  async reset() { const text = localStorage.getItem(KEY); if (text && read().status === "broken") localStorage.setItem(`${KEY}-broken`, text); localStorage.removeItem(KEY); },
+  /** Another tab changed the save. */
+  onChange(f: () => void) { const h = (e: StorageEvent) => (e.key === KEY || e.key === null) && f(); addEventListener("storage", h); return () => removeEventListener("storage", h); },
+};
+export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];

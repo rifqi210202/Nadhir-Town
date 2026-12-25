@@ -1,0 +1,150 @@
+"use client";
+import clsx from "clsx";
+import { ArrowDown, Maximize, Minus, Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { BayMarker, type BayState } from "@/components/ui/bay-marker";
+import { CarSprite } from "@/components/ui/car-sprite";
+import { presets } from "@/components/ui/color-picker";
+import * as cat from "@/game/catalog";
+import { footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
+import { useT } from "@/game/i18n";
+import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
+import { BayPad, ItemArt, Room, WALL_PX } from "./art";
+
+/** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
+const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
+const GroundCar = ({ model, paint, turn }: { model: string; paint: string; turn: Place["turn"] }) => (
+  <div className="absolute" style={{ width: SPRITE.w, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><CarSprite model={model} paint={paint} {...facing[turn]} /></div>
+);
+/** The customer whose car is in the bay. Always the same one for the same job. */
+function customer(run: string) {
+  let h = 7; for (const c of run) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { model: cat.cars[h % cat.cars.length].id, paint: presets[(h >>> 5) % presets.length][2] };
+}
+
+export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
+type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string }; item?: string };
+
+export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
+  const t = useT(), n = lotSize(state), frame = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
+  useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
+  // Room for the counters on top and the menu below.
+  const pad = { top: 72, bottom: 96 }, high = n * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (n * 2 * TILE + 50), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom);
+  const limit = (p: { x: number; y: number }, k = s) => { const mx = (n * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
+  const scaleBy = (f: number) => { const next = Math.max(1, Math.min(3.5, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
+  const origin = { x: box.w / 2 + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
+
+  // Editing on a phone starts closer, so one tile is big enough for a finger.
+  const seen = useRef(false);
+  useEffect(() => { if (box.w > 0 && !seen.current) { seen.current = true; if (edit && fit < 0.8) setZoom(0.8 / fit); } }, [box.w, edit, fit]);
+  /** Brings something into view when the keyboard reaches it off screen. */
+  const reveal = (m: { x: number; y: number }) => { const x = origin.x + m.x * s, y = origin.y + m.y * s; if (x < 40 || x > box.w - 40 || y < pad.top + 30 || y > box.h - pad.bottom - 60) setPan((p) => limit({ x: p.x + box.w / 2 - x, y: p.y + box.h / 2 - y })); };
+
+  // Drag to look around, pinch or scroll to zoom. A drag never counts as a click.
+  const fingers = useRef(new Map<number, { x: number; y: number }>()), dragged = useRef(false);
+  const down = (e: PointerEvent) => { if (fingers.current.size === 0) dragged.current = false; fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+  const move = (e: PointerEvent) => {
+    const from = fingers.current.get(e.pointerId); if (!from) return;
+    const to = { x: e.clientX, y: e.clientY }, others = [...fingers.current].filter(([id]) => id !== e.pointerId);
+    if (!dragged.current && Math.hypot(to.x - from.x, to.y - from.y) < 6) return;
+    if (!dragged.current) { dragged.current = true; frame.current!.setPointerCapture(e.pointerId); }
+    if (others.length) { const o = others[0][1], a = Math.hypot(from.x - o.x, from.y - o.y), b = Math.hypot(to.x - o.x, to.y - o.y); if (a > 0) scaleBy(b / a); }
+    else setPan((p) => limit({ x: p.x + to.x - from.x, y: p.y + to.y - from.y }));
+    fingers.current.set(e.pointerId, to);
+  };
+  const up = (e: PointerEvent) => { fingers.current.delete(e.pointerId); };
+
+  const count = new Map<string, number>();
+  const things: Thing[] = [
+    ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint } }] : [])),
+    ...state.items.flatMap((i) => {
+      const m = cat.item(i.item), k = (count.get(i.item) ?? 0) + 1; count.set(i.item, k);
+      return i.place ? [{ id: i.id, name: `${t(...m.name)} ${k}`, place: i.place, x: i.place.x, y: i.place.y, ...footprint(m, i.place), item: i.item }] : [];
+    }),
+  ];
+  const shape = things.map((x) => `${x.id}:${x.x},${x.y},${x.w},${x.d}`).join("|");
+  const order = useMemo(() => new Map(depthSort(things.map((x) => ({ id: x.id, x: x.x, y: x.y, w: x.w, d: x.d }))).map((x, i) => [x.id, i + 1])), [shape]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const grab = useRef<{ id: string; at: { x: number; y: number }; place: Place } | null>(null);
+  const clampPlace = (x: Thing, p: Place): Place => ({ ...p, x: Math.max(0, Math.min(n - x.w, p.x)), y: Math.max(0, Math.min(n - x.d, p.y)) });
+  const drag = (x: Thing) => edit && {
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { e.stopPropagation(); dragged.current = false; e.currentTarget.setPointerCapture(e.pointerId); edit.onSelect(x.id); grab.current = { id: x.id, at: { x: e.clientX, y: e.clientY }, place: x.place }; },
+    onPointerMove: (e: PointerEvent) => {
+      const g = grab.current; if (g?.id !== x.id) return;
+      const dx = (e.clientX - g.at.x) / s / TILE, dy = (e.clientY - g.at.y) / s / (TILE / 2), p = clampPlace(x, { ...g.place, x: g.place.x + Math.round((dx + dy) / 2), y: g.place.y + Math.round((dy - dx) / 2) });
+      if (p.x !== x.place.x || p.y !== x.place.y) edit.onMove(x.id, p);
+    },
+    onPointerUp: () => { grab.current = null; }, onPointerCancel: () => { grab.current = null; },
+    onKeyDown: (e: KeyboardEvent) => {
+      const step = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+      if (step) { e.preventDefault(); edit.onSelect(x.id); edit.onMove(x.id, clampPlace(x, { ...x.place, x: x.place.x + step[0], y: x.place.y + step[1] })); }
+      if (e.key === "r" || e.key === "R") { edit.onSelect(x.id); edit.onTurn(x.id); }
+    },
+  };
+
+  const bays = state.items.filter((i) => isBay(i) && i.place);
+  const bayState = (id: string): BayState => {
+    const run = state.runs.find((r) => r.bay === id); if (!run) return { status: "idle" };
+    const status = runStatus(run, now), job = t(...cat.job(run.job).name);
+    return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : { status, job };
+  };
+  const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-10 text-accent drop-shadow" strokeWidth={3} />;
+  const firstCar = state.cars.find((c) => c.place)?.id;
+
+  return (
+    <div ref={frame} className="absolute inset-0 touch-none overflow-clip bg-scene-ground select-none"
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={(e) => scaleBy(e.deltaY < 0 ? 1.12 : 1 / 1.12)}
+      onClickCapture={(e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}
+      onClick={() => edit?.onSelect(null)}>
+      {box.w > 0 && (
+        <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}>
+          <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
+            <Room n={n} grid={!!edit} />
+            {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
+            {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (
+              <polygon key={x.id} points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} className={edit.bad.has(x.id) ? "fill-tile-invalid" : "fill-tile-valid"} fillOpacity={0.55} />
+            ))}
+          </svg>
+          {things.map((x) => {
+            const at = iso(x.x, x.y), mid = iso(x.x + x.w / 2, x.y + x.d / 2), bay = x.item === "bay", run = bay && state.runs.find((r) => r.bay === x.id), guest = run && customer(run.id);
+            const tall = x.car ? 58 : bay ? 14 : 44, corners = [iso(x.x, x.y), iso(x.x + x.w, x.y), iso(x.x + x.w, x.y + x.d), iso(x.x, x.y + x.d)];
+            const left = corners[3].x, topY = at.y - tall, W = corners[1].x - left, H = corners[2].y - topY;
+            const clip = [corners[3], corners[0], corners[1]].map((c) => `${c.x - left}px ${c.y - tall - topY}px`).concat([corners[1], corners[2], corners[3]].map((c) => `${c.x - left}px ${c.y - topY}px`)).join(",");
+            const clickable = edit || x.car;
+            return (
+              <div key={x.id} className="group absolute top-0 left-0" style={{ zIndex: order.get(x.id) }}>
+                {clickable && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
+                  <polygon points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} strokeWidth={3} className="fill-none stroke-accent opacity-0 group-hover:opacity-60 group-has-focus-visible:opacity-100" />
+                </svg>}
+                {x.item && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: at.x, top: at.y }}><ItemArt item={x.item} turn={x.place.turn} /></svg>}
+                {(x.car || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}><GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
+                {clickable && (
+                  <button type="button" aria-label={edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
+                    className={clsx("absolute outline-none", edit && "cursor-grab touch-none active:cursor-grabbing")} style={{ left, top: topY, width: W, height: H, clipPath: `polygon(${clip})` }}
+                    onFocus={(e) => e.currentTarget.matches(":focus-visible") && !grab.current && reveal(mid)} onClick={(e) => { e.stopPropagation(); if (edit) edit.onSelect(x.id); else onCar(x.id); }} {...drag(x)} />
+                )}
+                {point === "car" && x.id === firstCar && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y - 88, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}><Pointer /></div>}
+              </div>
+            );
+          })}
+          {!edit && bays.map((b, i) => {
+            const f = footprint(cat.item(b.item), b.place!), c = iso(b.place!.x + f.w / 2, b.place!.y + f.d / 2), st = bayState(b.id);
+            return (
+              <div key={b.id} className="absolute w-max text-center" style={{ left: c.x, top: c.y - (st.status === "idle" ? -10 : 70), zIndex: 1000, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
+                {point === "bay" && i === 0 && <Pointer />}
+                <BayMarker bay={t(`Lapak ${i + 1}`, `Bay ${i + 1}`)} state={st} onPress={() => onBay(b.id)} />
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div role="group" aria-label={t("Perbesaran", "Zoom")} className="absolute top-18 right-3 z-10 flex flex-col overflow-hidden rounded-md border border-line bg-surface shadow-card md:top-20 md:right-4">
+        {([[Plus, t("Perbesar", "Zoom in"), 1.35], [Minus, t("Perkecil", "Zoom out"), 1 / 1.35], [Maximize, t("Lihat semua", "Show all"), 0]] as const).map(([Icon, label, f]) => (
+          <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-2 hover:bg-surface-sunken"><Icon aria-hidden className="size-5" /></button>
+        ))}
+      </div>
+    </div>
+  );
+}

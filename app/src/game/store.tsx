@@ -1,0 +1,65 @@
+"use client";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useToast } from "@/components/ui/toast";
+import { api, type Loaded } from "./api";
+import { levelReward } from "./catalog";
+import { GameError, type Actions, type ErrorCode, type Input, type Outcome, type Reward, type State } from "./engine";
+import { useLang, type Text } from "./i18n";
+import { formatAmount } from "@/components/ui/format";
+
+const messages: Record<ErrorCode, Text> = {
+  coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Kreditmu belum cukup", "Not enough credits"], level: ["Levelmu belum cukup", "Your level is too low"],
+  workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
+  not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"],
+  layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
+  name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
+};
+type Gain = Reward & { key: number };
+type Store = {
+  state: State; gain: Gain | null; pending: string | null;
+  /** Runs an action. Shows the reason and returns null when it is refused. `tag` marks the button that waits. */
+  act: <K extends keyof Actions>(action: K, input: Input<K>, tag?: string) => Promise<Outcome | null>;
+  reset: () => Promise<void>;
+};
+const Ctx = createContext<Store | null>(null);
+export const useGame = () => { const s = useContext(Ctx); if (!s) throw new Error("No game"); return s; };
+
+export function GameProvider({ children, fallback }: { children: ReactNode; fallback: (status: "loading" | "none" | "broken", api: { create: (name: string) => Promise<void>; reset: () => Promise<void> }) => ReactNode }) {
+  const [loaded, setLoaded] = useState<Loaded | { status: "loading" }>({ status: "loading" });
+  const [gain, setGain] = useState<Gain | null>(null), [pending, setPending] = useState<string | null>(null);
+  const last = useRef({ tag: "", at: 0 }), busy = useRef(false), toast = useToast(), { lang, t } = useLang();
+  useEffect(() => { const load = () => api.load().then(setLoaded, () => setLoaded({ status: "broken" })); load(); return api.onChange(load); }, []);
+
+  const act = useCallback<Store["act"]>(async (action, input, tag) => {
+    // A double click is one wish, not two. Saves are instant here, so waiting for the first one is not enough.
+    const key = tag ?? action, at = performance.now();
+    if (busy.current || (last.current.tag === key && at - last.current.at < 600)) return null;
+    last.current = { tag: key, at };
+    busy.current = true; setPending(key);
+    try {
+      const { state, ...out } = await api.act(action, input);
+      setLoaded({ status: "ready", state });
+      if (out.reward) {
+        setGain({ ...out.reward, key: Date.now() });
+        for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin dan 1 kredit.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins and 1 credit.`) });
+      }
+      return out;
+    } catch (e) {
+      if (e instanceof GameError) toast({ tone: "error", title: t(...messages[e.code]) });
+      else { console.warn(e); toast({ tone: "error", title: t("Tidak tersimpan", "Not saved"), detail: t("Browser menolak menyimpan data. Periksa ruang penyimpanan.", "The browser refused to store data. Check its storage.") }); }
+      return null;
+    } finally { busy.current = false; setPending(null); }
+  }, [toast, t, lang]);
+  const reset = useCallback(async () => { await api.reset(); setLoaded({ status: "none" }); setGain(null); }, []);
+  const create = useCallback(async (name: string) => setLoaded({ status: "ready", state: await api.create(name) }), []);
+
+  if (loaded.status !== "ready") return fallback(loaded.status, { create, reset });
+  return <Ctx value={{ state: loaded.state, gain, pending, act, reset }}>{children}</Ctx>;
+}
+
+/** The time, refreshed a few times a second. */
+export function useNow(every = 250) {
+  const [now, set] = useState(() => api.now());
+  useEffect(() => { const id = setInterval(() => set(api.now()), every); return () => clearInterval(id); }, [every]);
+  return now;
+}
