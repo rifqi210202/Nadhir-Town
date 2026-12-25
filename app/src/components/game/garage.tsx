@@ -1,0 +1,159 @@
+"use client";
+import clsx from "clsx";
+import { ArrowDownRight, CalendarCheck, CarFront, Flag, Hammer, ListChecks, PackageOpen, Plus, RotateCw, Settings, Tag, Warehouse } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { CarSprite } from "@/components/ui/car-sprite";
+import { Price } from "@/components/ui/currency";
+import { EmptyState } from "@/components/ui/empty-state";
+import { GameWindow } from "@/components/ui/game-window";
+import { HudCounter } from "@/components/ui/hud-counter";
+import { ShopCard, type ShopState } from "@/components/ui/shop-card";
+import { useToast } from "@/components/ui/toast";
+import * as cat from "@/game/catalog";
+import { conflicts, freeSpot, runStatus, salePrice, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { uid, useLang } from "@/game/i18n";
+import { useGame, useNow } from "@/game/store";
+import { ItemPicture } from "./art";
+import { RaceWindow } from "./race";
+import { Scene } from "./scene";
+import { CarShop, CarWindow, claimable, DailyWindow, dailyReady, JobsWindow, MissionsWindow, PaintWindow, SettingsWindow } from "./windows";
+
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint"; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
+
+/** S04, the home of the game. */
+export function Garage() {
+  const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(), toast = useToast();
+  const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), close = () => setOpen(null);
+  const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state), bonus = !learning && dailyReady(state, now);
+
+  // Offer the daily bonus once per visit, never on top of something else.
+  const offered = useRef(false);
+  useEffect(() => { if (bonus && !offered.current && !open && !editing) { offered.current = true; setOpen({ w: "daily" }); } }, [bonus, open, editing]);
+  const before = useRef(step);
+  useEffect(() => { if (before.current === TUTORIAL_DONE - 1 && step === TUTORIAL_DONE) toast({ tone: "reward", title: t("Kamu sudah siap", "You are ready"), detail: t("Garasi ini sekarang milikmu sepenuhnya.", "The garage is all yours now.") }); before.current = step; }, [step, t, toast]);
+
+  if (editing) return <EditGarage onDone={() => setEditing(false)} />;
+  const press = async (bay: string) => {
+    const run = state.runs.find((r) => r.bay === bay);
+    if (!run || runStatus(run, now) === "working") return setOpen({ w: "jobs", bay });
+    const spoiled = runStatus(run, now) === "spoiled";
+    if ((await act("collect", { run: run.id }, run.id)) && spoiled) toast({ tone: "error", title: t("Pekerjaan hangus", "That job spoiled"), detail: t("Terlalu lama dibiarkan, jadi tidak ada bayaran.", "It waited too long, so it pays nothing.") });
+  };
+  const running = state.runs.some((r) => runStatus(r, now) !== "spoiled");
+  const hints = [
+    t("Buka lapak servis, lalu pilih satu pekerjaan.", "Open the work bay and pick a job."),
+    running ? t("Pekerja sedang sibuk. Begitu selesai, ambil bayarannya.", "Your worker is on it. Collect the pay once it is done.") : t("Mulai pekerjaan lagi, lalu ambil bayarannya.", "Start another job, then collect the pay."),
+    t("Klik mobilmu, lalu pilih Cat. Cat pertama gratis.", "Click your car and choose Paint. The first coat is free."),
+    t("Buka Balapan dan coba Latihan.", "Open Races and try Practice."),
+    t("Buka Misi dan ambil hadiahmu.", "Open Missions and claim your reward."),
+  ];
+  const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1);
+  return (
+    <main className="relative h-dvh overflow-hidden">
+      <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
+      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-3 md:p-4">
+        <div className="on-hud flex h-11 items-center rounded-md bg-hud px-3 font-semibold text-on-hud"><span className="sr-only">Level </span><span aria-hidden className="mr-1 text-xs text-on-hud-muted">Lv</span>{state.level}</div>
+        <HudCounter key={`x${gain?.xp ? gain.key : 0}`} kind="xp" value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} />
+        <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
+        <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} />
+        {bonus && <Button size="md" className="pointer-events-auto" onClick={() => setOpen({ w: "daily" })}><CalendarCheck aria-hidden className="size-5" />Bonus</Button>}
+      </div>
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)] md:p-4">
+        {learning && (
+          <section aria-label={t("Panduan", "Tutorial")} className="mx-3 flex max-w-110 items-center gap-3 rounded-md bg-surface p-3 shadow-pop">
+            <p className="shrink-0 rounded-pill bg-accent-soft px-2 text-sm font-semibold text-accent">{step + 1}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{TUTORIAL_DONE}</p>
+            <p role="status" className="grow">{hints[step]}</p>
+            <Button size="sm" variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati", "Skip")}</Button>
+          </section>
+        )}
+        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud grid w-full grid-cols-5 bg-hud text-on-hud md:w-auto md:rounded-lg md:p-1">
+          <MenuButton icon={<CarFront aria-hidden className="size-6" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
+          <MenuButton icon={<Flag aria-hidden className="size-6" />} label={t("Balapan", "Races")} lit={step === 3} onClick={() => setOpen({ w: "race" })} />
+          <MenuButton icon={<ListChecks aria-hidden className="size-6" />} label={t("Misi", "Missions")} lit={step === 4} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
+          <MenuButton icon={<Hammer aria-hidden className="size-6" />} label={t("Tata", "Edit")} onClick={() => setEditing(true)} />
+          <MenuButton icon={<Settings aria-hidden className="size-6" />} label={t("Atur", "Settings")} onClick={() => setOpen({ w: "settings" })} />
+        </nav>
+      </div>
+      {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
+      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
+      {open?.w === "paint" && <PaintWindow car={open.car} onClose={close} />}
+      {open?.w === "race" && <RaceWindow car={open.car} onClose={close} />}
+      {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
+      {open?.w === "missions" && <MissionsWindow onClose={close} />}
+      {open?.w === "daily" && <DailyWindow onClose={close} />}
+      {open?.w === "settings" && <SettingsWindow onClose={close} />}
+    </main>
+  );
+}
+
+function MenuButton({ icon, label, lit, badge, badgeText, onClick }: { icon: ReactNode; label: string; lit?: boolean; badge?: number; badgeText?: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={clsx("relative flex h-16 flex-col items-center justify-center gap-1 px-2 text-xs font-semibold -outline-offset-2 md:w-24 md:rounded-md", lit ? "bg-accent text-on-accent" : "hover:bg-hud-raised")}>
+      <span className={clsx(lit && "anim-bob")}>{icon}</span>{label}
+      {!!badge && <span className="absolute top-1 left-1/2 ml-2 grid h-5 min-w-5 place-items-center rounded-pill bg-coins px-1 text-hud"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
+    </button>
+  );
+}
+
+/** S10. Moves are a draft until Save. Buying and selling happen at once. */
+function EditGarage({ onDone }: { onDone: () => void }) {
+  const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast();
+  const [moved, setMoved] = useState<Record<string, Place | null>>({}), [selected, setSelected] = useState<string | null>(null), [adding, setAdding] = useState<null | string>(null), [selling, setSelling] = useState(false);
+  const withDraft = (s: State): State => ({ ...s, cars: s.cars.map((c) => (c.id in moved ? { ...c, place: moved[c.id] } : c)), items: s.items.map((i) => (i.id in moved ? { ...i, place: moved[i.id] } : i)) });
+  const draft = withDraft(state), bad = conflicts(draft), changed = Object.keys(moved).length > 0;
+  const car = draft.cars.find((c) => c.id === selected), it = draft.items.find((i) => i.id === selected), thing = car ?? it, name = car ? cat.carModel(car.model).name : it ? t(...cat.item(it.item).name) : "", busy = state.runs.some((r) => r.bay === selected);
+  const select = (id: string | null) => { setSelected(id); setSelling(false); };
+  const move = (id: string, p: Place | null) => setMoved((m) => ({ ...m, [id]: p }));
+  const turn = (id: string) => { const x = [...draft.cars, ...draft.items].find((y) => y.id === id); if (x?.place) move(id, { ...x.place, turn: ((x.place.turn + 90) % 360) as Place["turn"] }); };
+  const putBack = (id: string, size: { w: number; d: number }) => { const p = freeSpot(draft, size); if (!p) return toast({ tone: "error", title: t("Garasi penuh", "The garage is full"), detail: t("Pindahkan sesuatu atau perluas garasi.", "Move something or expand the garage.") }); move(id, p); select(id); setAdding(null); };
+  const save = async () => { if (!changed || (await act("saveLayout", { places: moved }, "save"))) { if (changed) toast({ tone: "reward", title: t("Tata letak tersimpan", "Layout saved") }); onDone(); } };
+  const buy = async (m: cat.Item) => {
+    const id = uid(); if (!(await act("buyItem", { id, item: m.id }, m.id))) return;
+    const spot = freeSpot(draft, m); move(id, spot); select(spot ? id : null); setAdding(null);
+    toast(spot ? { tone: "reward", title: t(`${t(...m.name)} dibeli`, `${m.name[1]} bought`), detail: t("Geser ke tempat yang kamu mau, lalu simpan.", "Drag it where you want it, then save.") } : { tone: "error", title: t("Dibeli, tapi garasi penuh", "Bought, but the garage is full"), detail: t("Barangnya ada di gudang.", "You will find it in storage.") });
+  };
+  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarSprite model={c.model} paint={c.paint} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
+  const stateOf = (price: number, level: number, id: string): ShopState => (state.level < level ? { status: "locked", level } : pending === id ? { status: "buying" } : state.coins < price ? { status: "short", missing: price - state.coins } : { status: "available" });
+  const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
+  return (
+    <main className="relative h-dvh overflow-hidden">
+      <Scene state={draft} now={now} onBay={() => {}} onCar={() => {}} edit={{ selected, bad, onSelect: select, onMove: move, onTurn: turn }} />
+      <header className="on-hud absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 bg-hud px-3 text-on-hud">
+        <h1 className="wide grow truncate text-lg">{t("Tata garasi", "Edit garage")}</h1>
+        <HudCounter kind="coins" value={state.coins} />
+      </header>
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)] md:p-4">
+        <section aria-label={t("Barang terpilih", "Selected item")} className="mx-3 rounded-md bg-surface p-3 shadow-pop">
+          {thing ? selling ? (
+            <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1 font-semibold">{t(`Jual ${name} seharga`, `Sell ${name} for`)} <Price amount={salePrice(car ? cat.carModel(car.model).price : cat.item(it!.item).price)} currency="coins" />?</p>
+              <Button size="sm" variant="secondary" onClick={() => setSelling(false)}>{t("Batal", "Cancel")}</Button>
+              <Button size="sm" variant="danger" loading={pending === "sell"} onClick={async () => { if (await (car ? act("sellCar", { car: car.id }, "sell") : act("sellItem", { item: it!.id }, "sell"))) { setMoved(({ [thing.id]: _, ...m }) => m); select(null); } }}>{t("Jual", "Sell")}</Button></div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2"><p className="mr-2 font-semibold">{name}</p>
+              <Button size="sm" variant="secondary" onClick={() => turn(thing.id)}><RotateCw aria-hidden className="size-4" />{t("Putar", "Rotate")}</Button>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => { move(thing.id, null); select(null); }}><Warehouse aria-hidden className="size-4" />{t("Gudang", "Store")}</Button>
+              <Button size="sm" variant="ghost" disabled={busy || (!!car && state.cars.length === 1)} onClick={() => setSelling(true)}><Tag aria-hidden className="size-4" />{t("Jual", "Sell")}</Button></div>
+          ) : <p className="text-sm">{t("Geser barang untuk memindahkannya. Di keyboard, pakai Tab, panah, dan R untuk memutar.", "Drag things to move them. On a keyboard use Tab, the arrow keys, and R to rotate.")}</p>}
+          <p role="status" className={clsx("text-sm font-semibold text-danger", bad.size > 0 && "mt-2")}>{bad.size > 0 && t("Barang yang merah bertumpuk atau keluar garis.", "Red things overlap or stick out of the lot.")}</p>
+        </section>
+        <div className="on-hud flex w-full items-center justify-center gap-2 bg-hud p-2 md:w-auto md:rounded-lg">
+          <Button variant="secondary" onClick={() => setAdding("buy")}><Plus aria-hidden className="size-5" />{t("Tambah", "Add")}</Button>
+          <Button variant="secondary" onClick={onDone}>{t("Batal", "Cancel")}</Button>
+          <Button confirm disabled={bad.size > 0} loading={pending === "save"} onClick={save}>{t("Simpan", "Save")}</Button>
+        </div>
+      </div>
+      {adding && <GameWindow open onOpenChange={(o) => !o && setAdding(null)} title={t("Tambah ke garasi", "Add to garage")} defaultTab={adding} tabs={[
+        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
+        { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="rounded-md border border-line p-3">{x.image}<p className="my-2 font-semibold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
+          : <EmptyState icon={PackageOpen} title={t("Gudang kosong", "Storage is empty")}>{t("Barang dan mobil yang tidak dipajang ada di sini.", "Items and cars that are not on show end up here.")}</EmptyState> },
+        { value: "lot", label: t("Perluas", "Expand"), content: next ? (
+          <div className="space-y-3"><p className="flex items-center gap-2 text-lg"><ArrowDownRight aria-hidden className="size-6 text-accent" />{cat.lots[state.lot].size} x {cat.lots[state.lot].size} {t("menjadi", "to")} {next.size} x {next.size}</p>
+            <p className="text-muted">{t("Barangmu tetap di tempatnya.", "Everything stays where it is.")}</p>
+            <div className="flex flex-wrap items-center gap-3"><Price amount={next.price} currency="coins" /><Button disabled={state.level < next.level || state.coins < next.price} loading={pending === "expand"} onClick={async () => { if (await act("expand", { to: state.lot + 1 }, "expand")) { setAdding(null); toast({ tone: "reward", title: t("Garasimu lebih luas", "Your garage is bigger") }); } }}>{state.level < next.level ? t(`Butuh level ${next.level}`, `Needs level ${next.level}`) : state.coins < next.price ? t("Koin kurang", "Not enough coins") : t("Perluas garasi", "Expand garage")}</Button></div></div>
+        ) : <EmptyState icon={Warehouse} title={t("Sudah paling luas", "As big as it gets")}>{t("Tidak ada perluasan lagi untuk saat ini.", "There are no more expansions for now.")}</EmptyState> },
+      ]} />}
+    </main>
+  );
+}
