@@ -1,0 +1,46 @@
+feature,area,priority,original,clone,notes
+Sign up and log in with username and password,account,must,yes,no,no Facebook needed
+Server-side save of coins cars level and garage,account,must,yes,no,
+Password recovery,account,must,yes,no,theirs is a support-issued one-time code; self-serve email reset is better
+Guided tutorial (first job then paint then practice race then avatar then missions),onboarding,must,yes,no,uses pointers and spotlights
+Isometric garage view with placed cars and objects,garage,must,yes,no,isometric view is from knowledge of the 2010 game; confirm on screen
+Edit Garage shop and placement,garage,must,yes,no,tabs: work bays; storage; functional items; floors; walls; expansions
+Lot expansions,garage,must,yes,no,original steps 15x15 up to 40x40 then extra floors
+Work bay jobs: pick start wait collect,jobs,must,yes,no,Car Wash 5 min costs 10 pays 40 coins and 10 XP
+Uncollected jobs spoil,jobs,must,yes,no,lost after more than twice the job duration
+Finish a job instantly for credits,jobs,should,yes,no,3 credits
+Worker cap that grows with level,jobs,must,yes,no,2 at level 1 up to 8 at level 26
+Hire neighbors as workers,jobs,should,yes,no,
+Car tasks: deliveries,jobs,should,yes,no,Deliver Pizza 5 min costs 5 coins
+Car tasks: road trip with neighbor passengers,jobs,should,yes,no,24 h costs 250 coins; pays per passenger
+Car shop with classes and level locks,cars,must,yes,no,700+ in catalog and 350+ on sale in 5 classes; launch with about 20 cars
+Coins and credits (two currencies),economy,must,yes,no,original called the premium one Blue Points
+XP and levels with rewards,economy,must,yes,no,500 coins at level 2 rising to 37500; plus 1 credit and full fuel
+Fuel that refills over time,economy,should,yes,no,about 1 unit per 9 min; cap grows with level
+Paint any color (palette or RGB or hex),customization,must,yes,no,500 coins or 5 credits
+Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,no,confirm with the green check
+Performance upgrades that change race results,customization,should,yes,no,race formula not published
+Friendly race minigame (green light then three shifts),racing,must,yes,no,win pays 500 coins and 5 XP; no fuel
+Practice race with no rival,racing,must,yes,no,
+Daily cap on friendly race rewards,racing,must,yes,no,10 a day against the same neighbor
+Street races at town locations,racing,should,yes,no,theirs: Pizza Place; Coffee Place; Movie Theater; Diner
+Server checks prices timers rewards and race scores,integrity,must,yes,no,a public autofarm bot exists for this game
+Missions as step chains,missions,must,yes,no,40+ missions; launch with about 10
+Daily mission,missions,should,yes,no,
+Daily login bonus with streak,missions,should,yes,no,
+Neighbor search and requests and invite link,social,should,yes,no,
+Visit a neighbor's garage,social,should,yes,no,
+Messages and gifts between neighbors,social,could,yes,no,needs moderation and block/report
+Weekly leaderboards with goal rewards,social,could,yes,no,score; wins; perfect shifts; job money; refreshes every 10 min
+Avatar clothing,avatar,could,yes,no,
+Mystery box,events,could,yes,no,show odds; random paid rewards are regulated in some countries
+Limited-time map adventure,events,could,yes,no,theirs: Route 66 with 200+ nodes over 14 days; build a different theme
+Garage photo,garage,could,yes,no,appears as a mission step
+Support tickets with screenshot,support,could,yes,no,
+English and Spanish interface,platform,could,yes,no,
+Phone support that is actually tested,platform,should,no,no,the site says phones are untested; a gap to win on
+Car shows judged by votes,social,could,no,no,2010 original only; not seen in the browser edition
+Pink slip races,racing,could,no,no,2010 original only; not seen in the browser edition
+Real car makes and models,cars,must,yes,no,owner decision; 7 modelled; licences from the makers needed before public release
+Car Town name logo art sounds and characters,brand,skip,yes,skip,owned by others; make original assets
+Their player accounts and community,social,skip,yes,skip,the network cannot be copied
