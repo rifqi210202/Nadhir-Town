@@ -138,3 +138,10 @@ No task finishes jobs, spoils jobs, refills fuel or resets days. Those are worke
 5. **Should-haves.** S11, S16, S17, S18, S22, the town map in S12, parts in S09. Routes: workers, neighbors, trips, daily, finish now. Test on real phones before calling it done.
 6. **Could-haves.** Leaderboards first, since the data already exists. Then pick by what players ask for.
 7. **Fixes** from replica-entrepreneur, once it has run.
+
+## Changes made while building
+
+- **SVG and HTML instead of a PixiJS canvas.** A full 16 x 16 lot holds a few dozen things, so a canvas gains nothing. Every car and bay is now a real button, which gives keyboard and screen reader access without a second layer.
+- **Rules live in one file**, `app/src/game/engine.ts`: plain functions of (state, input, time). The browser runs them today through `app/src/game/api.ts`. replica-backend should run the same functions on the server and replace only `api.ts`.
+- **Races are recorded, not reported.** The page sends four moments (launch and three shifts). `race.ts` replays them and decides the result.
+- **Computer rivals** stand in for neighbors until there are accounts.

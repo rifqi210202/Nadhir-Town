@@ -1,0 +1,39 @@
+# Build log
+
+Working title: Garasi Gembul (temporary, not checked for trademarks; replica-brand decides).
+Interface: Indonesian first, English second. No reference screenshots of the original exist, so layouts are our own.
+
+Run it: `cd app && npm install && npm run dev`, then open http://localhost:3000.
+Check it: `npm test` (rules), `npm run typecheck`, `npm run build && npm start`, then `npm run e2e` (plays on desktop and phone sizes).
+One-page version for any static host: `npm run preview`, files land in `app/preview`.
+
+| ID | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| S01 | 2026-12-25 | done | | |
+| S02 | 2026-12-25 | partial | accounts; asks for a player name only | |
+| S03 | | not built | needs accounts | |
+| S04 | 2026-12-25 | done | fuel | what stands in front of what, once things turn and overlap |
+| S05 | 2026-12-25 | done | avatar step | a new player with no money must still be able to finish, so the first coat is free |
+| S06 | 2026-12-25 | done | | |
+| S07 | 2026-12-25 | done | deliveries and road trips | |
+| S08 | 2026-12-25 | done | about 13 more cars | a double click bought two cars; now it buys one |
+| S09 | 2026-12-25 | partial | wheels, body, performance and other parts | |
+| S10 | 2026-12-25 | done | floor and wall styles | tiles are small for fingers, so phones start zoomed in |
+| S11 | | not built | needs neighbors | |
+| S12 | 2026-12-25 | partial | a list of rivals, no town map | |
+| S13 | 2026-12-25 | done | | |
+| S14 | 2026-12-25 | done | | |
+| S15 | 2026-12-25 | done | daily mission, chains with several steps | |
+| S16 to S21 | | not built | neighbors, visits, trips, avatar, mystery box, map event | the social ones need a server first |
+| S22 | 2026-12-25 | done | | |
+| S23 | | not built | needs accounts | |
+| S24 | 2026-12-25 | partial | guide yes, version history no | |
+| S25 | | not built | needs a server | |
+
+## Known limits
+
+- The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.
+- Changing the device clock speeds up jobs. A server clock fixes both.
+- Prices, pay and level speed are a first guess. Nobody has played it for days yet.
+- Checked in Chromium at 1440 px and in phone emulation at 390 px. Not on a real phone, Safari or Firefox, and not with a screen reader.
+- The racer in the browser test reacts faster than a person, so it wins every time. How hard the rivals feel is untested.

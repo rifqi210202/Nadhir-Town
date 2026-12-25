@@ -6,7 +6,10 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "node --test --disable-warning=ExperimentalWarning src/game/engine.test.ts",
     "tokens": "node scripts/build-tokens.mjs",
+    "preview": "next build && node scripts/preview/build.mjs",
+    "e2e": "node e2e/play.mjs",
     "cars": "node scripts/cars/render.mjs",
     "contrast": "python3 scripts/contrast.py ../replica/design/tokens.json"
   },
@@ -24,6 +27,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.5",
     "three": "^0.188.0",
     "typescript": "^7.1.2"
