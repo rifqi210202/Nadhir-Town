@@ -1,0 +1,40 @@
+// The rules of the reflex race. The browser animates them and whoever keeps the score replays them,
+// so a result is never taken on trust.
+export type RaceInputs = { launch: number; shifts: number[] };      // ms since the start screen
+export type Call = "Perfect" | "Good" | "Late" | "Too early";
+export type Verdict = { falseStart: boolean; reaction: number; calls: Call[]; score: number; rivalScore: number; won: boolean; perfect: number };
+
+function random(seed: number) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/** When the light turns green, and where each shift line sits (0 to 1 on the rev bar). */
+export function course(seed: number) {
+  const r = random(seed);
+  return { green: 1600 + r() * 2200, shiftAt: [0, 1, 2].map(() => 0.7 + r() * 0.18), luck: r() * 2 - 1 };
+}
+/** Rev bar in a gear. Stronger cars rev faster, so they are quicker but harder to time. */
+export const gearMs = (power: number, gear: number) => (1500 + gear * 350) * (300 / (power + 150)) ** 0.3;
+export const rpmAt = (power: number, gear: number, ms: number) => Math.min(1, 0.15 + (0.85 * ms) / gearMs(power, gear));
+
+export function callFor(rpm: number, target: number): Call {
+  const d = rpm - target;
+  return Math.abs(d) <= 0.03 ? "Perfect" : Math.abs(d) <= 0.1 ? "Good" : d < 0 ? "Too early" : "Late";
+}
+
+export function judge(seed: number, power: number, rival: { power: number; skill: number }, inputs: RaceInputs): Verdict {
+  const { green, shiftAt, luck } = course(seed), edge = (300 * power) / (power + rival.power);
+  const rivalScore = Math.round(rival.skill * 850 + (300 - edge) + luck * 45);
+  const reaction = Math.round(inputs.launch - green);
+  if (reaction < 0) return { falseStart: true, reaction, calls: [], score: 0, rivalScore, won: false, perfect: 0 };
+  let score = edge + 250 * Math.max(0, 1 - Math.max(0, reaction - 100) / 700), from = inputs.launch;   // nobody reacts faster than 0.1 s
+  const calls = shiftAt.map((target, g) => {
+    const rpm = rpmAt(power, g + 1, inputs.shifts[g] - from); from = inputs.shifts[g];
+    score += 200 * Math.max(0, 1 - Math.max(0, Math.abs(rpm - target) - 0.015) / 0.25);
+    return callFor(rpm, target);
+  });
+  score = Math.round(score);
+  return { falseStart: false, reaction, calls, score, rivalScore, won: score > rivalScore, perfect: calls.filter((c) => c === "Perfect").length };
+}
+/** A finish time to show on screen. */
+export const seconds = (score: number) => 15.5 - score / 220;

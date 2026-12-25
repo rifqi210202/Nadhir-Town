@@ -1,0 +1,187 @@
+// All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage.
+// The local save uses it today. The server can run the same file later.
+import * as cat from "./catalog.ts";
+import { judge, type RaceInputs, type Verdict } from "./race.ts";
+
+export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
+export type OwnedCar = { id: string; model: string; paint: string; place: Place | null };
+export type OwnedItem = { id: string; item: string; place: Place | null };
+export type Run = { id: string; job: string; bay: string; startedAt: number; endsAt: number; expiresAt: number; coins: number; xp: number };
+export type State = {
+  version: 1; name: string; coins: number; credits: number; xp: number; level: number; lot: number;
+  cars: OwnedCar[]; items: OwnedItem[]; runs: Run[]; lastCollected: string[];
+  counts: Partial<Record<cat.EventName, number>>; claimed: string[]; tutorial: number;
+  daily: { day: string; streak: number }; race: { id: string; seed: number; car: string; rival: string; practice: boolean } | null;
+  wins: { day: string; by: Record<string, number> };
+};
+export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean };
+
+export type ErrorCode = "coins" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race";
+export class GameError extends Error {
+  code: ErrorCode;
+  constructor(code: ErrorCode) { super(code); this.code = code; }
+}
+function need(ok: unknown, code: ErrorCode): asserts ok { if (!ok) throw new GameError(code); }
+
+export const dayOf = (now: number) => new Date(now).toISOString().slice(0, 10);
+export const lotSize = (s: State) => cat.lots[s.lot].size;
+export const sideways = (p: Place) => p.turn === 90 || p.turn === 270;
+export const footprint = (size: { w: number; d: number }, p: Place) => (sideways(p) ? { w: size.d, d: size.w } : { w: size.w, d: size.d });
+export const isBay = (i: OwnedItem) => cat.item(i.item).kind === "bay";
+export type RunStatus = "working" | "ready" | "spoiled";
+export const runStatus = (r: Run, now: number): RunStatus => (now < r.endsAt ? "working" : now < r.expiresAt ? "ready" : "spoiled");
+export const workersBusy = (s: State, now: number) => s.runs.filter((r) => runStatus(r, now) === "working").length;
+export const salePrice = (price: number) => Math.floor(price / 2);
+
+type Box = { x: number; y: number; w: number; d: number };
+export const things = (s: Pick<State, "cars" | "items">) => [
+  ...s.cars.map((c) => ({ id: c.id, place: c.place, size: cat.CAR_SIZE })), ...s.items.map((i) => ({ id: i.id, place: i.place, size: cat.item(i.item) }))];
+const boxOf = (size: { w: number; d: number }, p: Place): Box => ({ x: p.x, y: p.y, ...footprint(size, p) });
+const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d;
+
+/** Ids of everything that sticks out of the lot or overlaps something else. */
+export function conflicts(s: Pick<State, "cars" | "items" | "lot">) {
+  const n = cat.lots[s.lot].size, placed = things(s).flatMap((t) => (t.place ? [{ id: t.id, box: boxOf(t.size, t.place) }] : [])), bad = new Set<string>();
+  for (const [i, a] of placed.entries()) {
+    if (a.box.x < 0 || a.box.y < 0 || a.box.x + a.box.w > n || a.box.y + a.box.d > n) bad.add(a.id);
+    for (const b of placed.slice(i + 1)) if (hits(a.box, b.box)) { bad.add(a.id); bad.add(b.id); }
+  }
+  return bad;
+}
+/** First free spot, or null when the lot is full. */
+export function freeSpot(s: Pick<State, "cars" | "items" | "lot">, size: { w: number; d: number }): Place | null {
+  const n = cat.lots[s.lot].size, taken = things(s).flatMap((t) => (t.place ? [boxOf(t.size, t.place)] : []));
+  for (const turn of [0, 90] as const) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const box = boxOf(size, { x, y, turn });
+    if (box.x + box.w <= n && box.y + box.d <= n && !taken.some((b) => hits(b, box))) return { x, y, turn };
+  }
+  return null;
+}
+
+function pay(s: State, r: { coins?: number; credits?: number }) {
+  need(s.coins + (r.coins ?? 0) >= 0, "coins"); need(s.credits + (r.credits ?? 0) >= 0, "credits");
+  s.coins += r.coins ?? 0; s.credits += r.credits ?? 0;
+}
+function earn(s: State, r: { coins?: number; credits?: number; xp?: number }): Reward {
+  pay(s, r); s.xp += r.xp ?? 0;
+  const levels: number[] = [];
+  while (s.level < cat.MAX_LEVEL && s.xp >= cat.xpFor(s.level + 1)) { s.level++; levels.push(s.level); pay(s, cat.levelReward(s.level)); }
+  return { ...r, levels };
+}
+/** The tutorial is a list of events to wait for. The last step is claiming a mission. */
+export const tutorialSteps = ["job_started", "job_collected", "car_painted", "race_run", "claim"] as const;
+export const TUTORIAL_DONE = tutorialSteps.length;
+const advance = (s: State, what: string) => { if (tutorialSteps[s.tutorial] === what) s.tutorial++; };
+const happened = (s: State, event: cat.EventName) => { s.counts[event] = (s.counts[event] ?? 0) + 1; advance(s, event); };
+
+export function newGame(name: string, id: () => string): State {
+  need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name");
+  return {
+    version: 1, name, coins: 1200, credits: 5, xp: 0, level: 1, lot: 0,
+    cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
+    items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} },
+  };
+}
+
+/** Each entry matches one route in architecture.md. `id` is made once per click, so a repeat changes nothing. */
+export const actions = {
+  startJob(s: State, i: { id: string; job: string; bay: string }, now: number): Outcome {
+    if (s.runs.some((r) => r.id === i.id)) return {};
+    const j = cat.job(i.job), bay = s.items.find((x) => x.id === i.bay);
+    need(bay && isBay(bay) && bay.place, "no_bay"); need(!s.runs.some((r) => r.bay === i.bay), "bay_busy");
+    need(s.level >= j.level, "level"); need(workersBusy(s, now) < cat.workersAt(s.level), "workers");
+    pay(s, { coins: -j.cost });
+    const ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : j.ms;
+    s.runs.push({ id: i.id, job: j.id, bay: i.bay, startedAt: now, endsAt: now + ms, expiresAt: now + ms + cat.graceFor(j.ms), coins: j.coins, xp: j.xp });
+    happened(s, "job_started"); return {};
+  },
+  /** Pays for finished work, or clears spoiled work for nothing. */
+  collect(s: State, i: { run: string }, now: number): Outcome {
+    if (s.lastCollected.includes(i.run)) return {};
+    const r = s.runs.find((x) => x.id === i.run); need(r, "gone");
+    const status = runStatus(r, now); need(status !== "working", "not_ready");
+    s.runs = s.runs.filter((x) => x !== r); s.lastCollected = [r.id, ...s.lastCollected].slice(0, 20);
+    if (status === "spoiled") return {};
+    const reward = earn(s, { coins: r.coins, xp: r.xp }); happened(s, "job_collected"); return { reward };
+  },
+  finishNow(s: State, i: { run: string }, now: number): Outcome {
+    const r = s.runs.find((x) => x.id === i.run); need(r, "gone");
+    if (runStatus(r, now) !== "working") return {};
+    pay(s, { credits: -cat.RUSH_CREDITS }); r.expiresAt = now + (r.expiresAt - r.endsAt); r.endsAt = now; return {};
+  },
+  buyCar(s: State, i: { id: string; model: string }): Outcome {
+    if (s.cars.some((c) => c.id === i.id)) return {};
+    const m = cat.carModel(i.model); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
+    s.cars.push({ id: i.id, model: m.id, paint: m.paint, place: freeSpot(s, cat.CAR_SIZE) }); happened(s, "car_bought"); return {};
+  },
+  sellCar(s: State, i: { car: string }): Outcome {
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(s.cars.length > 1, "last_car"); need(s.race?.car !== c.id, "busy");
+    s.cars = s.cars.filter((x) => x !== c); return { reward: earn(s, { coins: salePrice(cat.carModel(c.model).price) }) };
+  },
+  paint(s: State, i: { car: string; hex: string; with: "coins" | "credits" }): Outcome {
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(/^#[0-9a-f]{6}$/.test(i.hex), "color");
+    if (c.paint === i.hex) return {};
+    // The first coat is on the house, so the tutorial can never get stuck.
+    if (s.tutorial !== 2) pay(s, i.with === "coins" ? { coins: -cat.PAINT.coins } : { credits: -cat.PAINT.credits });
+    c.paint = i.hex; const reward = earn(s, { xp: cat.PAINT.xp }); happened(s, "car_painted"); return { reward };
+  },
+  buyItem(s: State, i: { id: string; item: string }): Outcome {
+    if (s.items.some((x) => x.id === i.id)) return {};
+    const m = cat.item(i.item); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
+    s.items.push({ id: i.id, item: m.id, place: freeSpot(s, m) }); happened(s, "item_bought"); return {};
+  },
+  sellItem(s: State, i: { item: string }): Outcome {
+    const o = s.items.find((x) => x.id === i.item); need(o, "gone"); need(!s.runs.some((r) => r.bay === o.id), "busy");
+    s.items = s.items.filter((x) => x !== o); return { reward: earn(s, { coins: salePrice(cat.item(o.item).price) }) };
+  },
+  saveLayout(s: State, i: { places: Record<string, Place | null> }): Outcome {
+    for (const t of [...s.cars, ...s.items]) if (t.id in i.places) {
+      const p = i.places[t.id]; need(p || !s.runs.some((r) => r.bay === t.id), "busy");
+      need(!p || (Number.isInteger(p.x) && Number.isInteger(p.y) && [0, 90, 180, 270].includes(p.turn)), "layout"); t.place = p && { x: p.x, y: p.y, turn: p.turn };
+    }
+    need(conflicts(s).size === 0, "layout"); return {};
+  },
+  expand(s: State, i: { to: number }): Outcome {
+    if (s.lot >= i.to) return {};
+    const lot = cat.lots[s.lot + 1]; need(lot && i.to === s.lot + 1, "max"); need(s.level >= lot.level, "level");
+    pay(s, { coins: -lot.price }); s.lot++; happened(s, "garage_expanded"); return {};
+  },
+  openRace(s: State, i: { id: string; car: string; rival: string; practice: boolean; seed: number }): Outcome {
+    need(s.cars.some((c) => c.id === i.car), "gone"); need(i.practice || s.level >= cat.rival(i.rival).level, "level");
+    s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
+  },
+  finishRace(s: State, i: { id: string; inputs: RaceInputs }, now: number): Outcome {
+    const r = s.race; need(r && r.id === i.id, "race");
+    const { launch, shifts } = i.inputs, times = [launch, ...shifts];
+    const car = s.cars.find((c) => c.id === r.car)!, who = cat.rival(r.rival);
+    const verdict = judge(r.seed, cat.carModel(car.model).power, { power: cat.carModel(who.car).power, skill: who.skill }, i.inputs);
+    need(times.every(Number.isFinite) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
+    s.race = null; happened(s, "race_run");
+    if (r.practice || !verdict.won) return { verdict };
+    const day = dayOf(now); if (s.wins.day !== day) s.wins = { day, by: {} };
+    const won = (s.wins.by[who.id] = (s.wins.by[who.id] ?? 0) + 1); happened(s, "race_won");
+    return won > cat.RACE.perDay ? { verdict, capped: true } : { verdict, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
+  },
+  claimMission(s: State, i: { mission: string }): Outcome {
+    const m = cat.missions.find((x) => x.id === i.mission); need(m, "gone"); need(!s.claimed.includes(m.id), "claimed");
+    need((s.counts[m.event] ?? 0) >= m.target, "not_ready"); s.claimed.push(m.id); advance(s, "claim");
+    return { reward: earn(s, { coins: m.coins, credits: m.credits }) };
+  },
+  claimDaily(s: State, _: object, now: number): Outcome {
+    const today = dayOf(now); need(s.daily.day !== today, "claimed");
+    s.daily = { day: today, streak: s.daily.day === dayOf(now - 86_400_000) ? s.daily.streak + 1 : 1 };
+    return { reward: earn(s, { coins: cat.dailyCoins(s.daily.streak) }) };
+  },
+  skipTutorial(s: State, _: object): Outcome { s.tutorial = TUTORIAL_DONE; return {}; },
+};
+export type Actions = typeof actions;
+export type Input<K extends keyof Actions> = Parameters<Actions[K]>[1];
+
+/** Runs one action on a copy. A refused action throws and leaves the original untouched. */
+export function run<K extends keyof Actions>(state: State, action: K, input: Input<K>, now: number): { state: State } & Outcome {
+  const next = structuredClone(state);
+  const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
+  return { state: next, ...out };
+}
