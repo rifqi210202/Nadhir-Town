@@ -20,6 +20,7 @@ import { carPower, carWorth, dayOf, TUTORIAL_DONE, salePrice, tripOf } from "@/g
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { guest } from "@/game/people";
 import { chooseSound, useSoundChoice } from "@/game/sound";
+import { ScreenChoices } from "./screen-tools";
 import { useGame, useNow } from "@/game/store";
 import { BackupButton, RestoreButton } from "./backup";
 import type { Kind } from "./parts";
@@ -141,6 +142,7 @@ export function SettingsWindow({ onClose }: Win) {
       <p className="mb-4 text-sm text-muted">{t("Progres tersimpan di browser ini saja. Menghapus data browser ikut menghapus garasimu.", "Progress is saved in this browser only. Clearing browser data also clears your garage.")}</p>
       <LanguageChoice />
       <SoundChoices />
+      <ScreenChoices />
       <section aria-labelledby="backup" className="mt-4 border-t border-line pt-4"><h3 id="backup" className="wide text-base">{t("Cadangan", "Backup")}</h3>
         <p className="mb-3 text-sm text-muted">{t("Simpan progresmu sebagai file, lalu pulihkan di browser atau perangkat lain.", "Save your progress as a file, then restore it in another browser or on another device.")}</p>
         <div className="flex flex-wrap gap-2"><BackupButton /><RestoreButton variant="secondary" label={t("Pulihkan", "Restore")} replaces={state} onRestore={async (s) => { const ok = await restore(s); if (ok) onClose(); return ok; }} /></div></section>

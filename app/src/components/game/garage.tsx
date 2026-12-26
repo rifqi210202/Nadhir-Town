@@ -22,6 +22,7 @@ import { DeliveryWindow } from "./delivery";
 import { EngineWindow, PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
 import { chooseSound, useSoundChoice } from "@/game/sound";
+import { ScreenTools } from "./screen-tools";
 import { seasonOf } from "@/game/trail";
 import { BoxWindow } from "./box-window";
 import { EventsWindow, eventsWait } from "./events-window";
@@ -79,13 +80,13 @@ export function Garage() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
-      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={!learning && <><RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
+      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={<>{!learning && <><RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
         <RoundTool label={state.story.seed ? t("Mode cerita", "Story mode") : t("Mode cerita, belum dimulai", "Story mode, not started yet")} dot={!state.story.seed} onPress={() => setOpen({ w: "story" })}><StoryIcon className="size-8" /></RoundTool>
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
         <RoundTool label={wanted ? t("Tetangga, ada yang butuh bantuan", "Neighbors, somebody needs a hand") : t("Tetangga", "Neighbors")} dot={wanted} onPress={() => setVisiting(true)}><NeighborIcon className="size-8" /></RoundTool>
-        <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
+        <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>}{learning && <ScreenTools />}</>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-2 short:pt-2 short:pr-32 short:pl-[max(0.5rem,var(--sl))]">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
@@ -93,16 +94,18 @@ export function Garage() {
         {!learning && <SeasonPill onPress={() => setOpen({ w: "season" })} />}
         {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
+      {/* The empty corner, so the garage stays in view. While learning they stand with the tools, where the guide does not cover them. */}
+      {!learning && <div className="absolute bottom-[calc(6.75rem+var(--sb))] left-3 z-10 flex flex-col gap-2 md:left-4 short:bottom-[calc(4.1rem+var(--sb))] short:left-[calc(max(0.5rem,var(--sl))+3.5rem)] short:flex-row"><ScreenTools /></div>}
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 ">
         {learning && (
-          <section aria-label={t("Panduan", "Tutorial")} className="mx-3 mb-3 flex max-w-130 items-center gap-3 rounded-lg border-4 border-accent bg-surface py-2 pr-2 pl-3 shadow-pop">
+          <section aria-label={t("Panduan", "Tutorial")} className="mx-3 mb-3 flex max-w-130 items-center gap-3 rounded-lg border-4 border-accent bg-surface py-2 pr-2 pl-3 shadow-pop short:mb-4 short:py-0.5 short:text-sm">
             <Mechanic className="-mt-9 size-18 shrink-0" />
             <p className="shrink-0 rounded-pill bg-accent px-2 text-sm font-bold text-on-accent">{step + 1}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{TUTORIAL_DONE}</p>
             <p role="status" className="grow">{hints[step]}</p>
             <Button size="sm" variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati", "Skip")}</Button>
           </section>
         )}
-        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-7 justify-center border-t-4 border-surface pb-[env(safe-area-inset-bottom)] text-on-hud md:grid-cols-[repeat(7,112px)]">
+        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-7 justify-center border-t-4 border-surface pb-[var(--sb)] text-on-hud md:grid-cols-[repeat(7,112px)] short:border-t-3 short:pr-[var(--sr)] short:pl-[var(--sl)]">
           <MenuButton icon={<CarIcon className="size-9" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
           <MenuButton icon={<Car3dIcon className="size-9" />} label={t("Koleksi", "My cars")} onClick={() => setOpen({ w: "mine" })} />
           <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} badge={state.bet.open && open?.w !== "race" ? 1 : 0} badgeText={t("taruhan belum selesai", "a bet is not settled")} onClick={() => setOpen({ w: "race" })} />
@@ -140,10 +143,10 @@ export function Garage() {
 
 function MenuButton({ icon, label, lit, badge, badgeText, onClick }: { icon: ReactNode; label: string; lit?: boolean; badge?: number; badgeText?: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="group relative flex h-19 flex-col items-center justify-end pb-1.5 text-xs font-bold -outline-offset-4 sm:text-sm">
-      <span className={clsx("absolute -top-4 grid size-12 sm:size-15 place-items-center rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
+    <button type="button" onClick={onClick} className="group relative flex h-19 flex-col items-center justify-end pb-1.5 text-xs font-bold -outline-offset-4 sm:text-sm short:h-11 short:pb-0.5 short:text-xs">
+      <span className={clsx("absolute -top-4 grid size-12 sm:size-15 place-items-center short:-top-5 short:size-11 short:[&_svg]:scale-85 rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
       <span className="lettering">{label}</span>
-      {!!badge && <span className="absolute -top-5 left-1/2 ml-4 grid h-6 min-w-6 place-items-center rounded-pill border-2 border-surface bg-danger px-1 text-sm text-on-danger"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
+      {!!badge && <span className="absolute -top-5 left-1/2 ml-4 short:-top-6 short:ml-3 grid h-6 min-w-6 place-items-center rounded-pill border-2 border-surface bg-danger px-1 text-sm text-on-danger"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
     </button>
   );
 }
@@ -188,13 +191,13 @@ function EditGarage({ onDone }: { onDone: () => void }) {
   return (
     <main className="relative h-dvh overflow-hidden">
       <Scene state={draft} now={now} onBay={() => {}} onCar={() => {}} edit={{ selected, bad, onSelect: select, onMove: move, onTurn: turn }} />
-      <header className="on-hud gloss-blue absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b-4 border-surface px-3 text-on-hud">
+      <header className="on-hud gloss-blue top-bar">
         <h1 className="wide lettering grow truncate text-lg">{t("Tata garasi", "Edit garage")}</h1>
         <Button size="sm" variant="secondary" onClick={() => setRoom(true)}><PaintRoller aria-hidden className="size-4 max-sm:hidden" />{t("Ruangan", "Room")}</Button>
         <HudCounter kind="coins" value={state.coins} />
       </header>
-      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)]">
-        <section aria-label={t("Barang terpilih", "Selected item")} className="mx-3 rounded-lg border-4 border-accent bg-surface p-3 shadow-pop">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 short:gap-1">
+        <section aria-label={t("Barang terpilih", "Selected item")} className="mx-3 rounded-lg border-4 border-accent bg-surface p-3 shadow-pop short:border-3 short:px-3 short:py-1">
           {thing ? selling ? (
             <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1 font-semibold">{t(`Jual ${name} seharga`, `Sell ${name} for`)} <Price amount={salePrice(car ? carWorth(car) : cat.item(it!.item).price)} currency="coins" />?</p>
               <Button size="sm" variant="secondary" onClick={() => setSelling(false)}>{t("Batal", "Cancel")}</Button>
@@ -207,7 +210,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
           ) : <p className="text-sm">{t("Geser barang untuk memindahkannya. Di keyboard, pakai Tab, panah, dan R untuk memutar.", "Drag things to move them. On a keyboard use Tab, the arrow keys, and R to rotate.")}</p>}
           <p role="status" className={clsx("text-sm font-semibold text-danger", bad.size > 0 && "mt-2")}>{bad.size > 0 && t("Barang yang merah bertumpuk atau keluar garis.", "Red things overlap or stick out of the lot.")}</p>
         </section>
-        <div className="on-hud gloss-blue flex w-full items-center justify-center gap-3 border-t-4 border-surface px-3 pt-2 pb-3">
+        <div className="on-hud gloss-blue flex w-full items-center justify-center gap-3 border-t-4 border-surface px-3 pt-2 pb-[calc(0.75rem+var(--sb))] short:border-t-3 short:pt-1 short:pb-[max(0.375rem,var(--sb))]">
           <Button variant="secondary" onClick={() => setAdding("buy")}><Plus aria-hidden className="size-5" />{t("Tambah", "Add")}</Button>
           <Button variant="secondary" onClick={onDone}>{t("Batal", "Cancel")}</Button>
           <Button confirm disabled={bad.size > 0} loading={pending === "save"} onClick={save}>{t("Simpan", "Save")}</Button>

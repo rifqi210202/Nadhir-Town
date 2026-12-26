@@ -108,38 +108,38 @@ export function MyCars({ car, onClose, onOpen }: { car?: string; onClose: () => 
     <p className="mt-2 text-sm text-muted">{t("Tenaga dan kelas di game hanya angka permainan, bukan milik mobil aslinya.", "Power and class are numbers of the game, not of the real car.")}</p></>;
 
   const side = (value: string, tabs: [string, ComponentType<{ className?: string }>, string, ReactNode][], label: string) => (
-    <Tabs.Content value={value} tabIndex={-1} className="outline-none">
-      <Tabs.Root defaultValue={tabs[0][0]} onValueChange={reset}>
-        <Tabs.List aria-label={label} className="on-hud grid auto-cols-fr grid-flow-col px-1 md:mx-auto md:ml-[12%] md:w-fit md:auto-cols-[60px]">{tabs.map(([id, Icon, name]) => <Tabs.Trigger key={id} value={id} aria-label={name} title={name} className={clsx(inner, "mx-auto")}><Icon className="size-8 md:size-9" /></Tabs.Trigger>)}</Tabs.List>
-        {tabs.map(([id, , name, content]) => <Tabs.Content key={id} value={id} aria-label={name} className="h-[min(16.500rem,38dvh)] overflow-y-auto rounded-lg border-2 border-hud-line bg-surface p-2.5 -outline-offset-3 md:h-[min(13rem,31dvh)] md:px-5 md:py-2.5">{content}</Tabs.Content>)}
+    <Tabs.Content value={value} tabIndex={-1} className="outline-none short:min-h-0 short:data-[state=active]:flex-1">
+      <Tabs.Root defaultValue={tabs[0][0]} onValueChange={reset} className="short:flex short:h-full short:flex-col">
+        <Tabs.List aria-label={label} className="on-hud grid auto-cols-fr grid-flow-col px-1 md:mx-auto md:ml-[12%] md:w-fit md:auto-cols-[60px] short:mx-0 short:w-full short:shrink-0 short:auto-cols-fr">{tabs.map(([id, Icon, name]) => <Tabs.Trigger key={id} value={id} aria-label={name} title={name} className={clsx(inner, "mx-auto")}><Icon className="size-8 md:size-9" /></Tabs.Trigger>)}</Tabs.List>
+        {tabs.map(([id, , name, content]) => <Tabs.Content key={id} value={id} aria-label={name} className="h-[min(16.500rem,38dvh)] overflow-y-auto rounded-lg border-2 border-hud-line bg-surface p-2.5 -outline-offset-3 md:h-[min(13rem,31dvh)] md:px-5 md:py-2.5 short:min-h-0 short:p-2 short:data-[state=active]:h-auto short:data-[state=active]:flex-1">{content}</Tabs.Content>)}
       </Tabs.Root>
     </Tabs.Content>);
-  const outer = "grid h-12 w-15 place-items-center rounded-t-md border-3 border-b-0 border-transparent md:w-20 data-[state=active]:border-surface data-[state=active]:bg-hud-raised -outline-offset-3";
+  const outer = "grid h-12 w-15 place-items-center rounded-t-md border-3 border-b-0 border-transparent md:w-20 data-[state=active]:border-surface data-[state=active]:bg-hud-raised -outline-offset-3 short:h-13 short:w-14 short:rounded-l-md short:rounded-r-none short:border-3 short:border-r-0";
   return (
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="anim-fade fixed inset-0 z-40 bg-hud/55" />
         <Dialog.Content aria-describedby={undefined} className="showroom anim-rise text-ink">
           <Dialog.Title className="sr-only">My Own Cars</Dialog.Title>
-          <div className="showroom-floor relative -mb-7 min-h-0 flex-1 overflow-hidden pb-7">
+          <div className="showroom-floor relative -mb-7 min-h-0 flex-1 overflow-hidden pb-7 short:-mr-6 short:mb-0 short:min-w-0 short:pr-6 short:pb-0">
             <Car3D look={{ model: own.model, paint: hex, ...tried }} name={m.name} />
-            <div className="pointer-events-none absolute top-[max(6px,env(safe-area-inset-top))] left-1.5 flex items-start gap-1.5 md:gap-2.5">
+            <div className="pointer-events-none absolute top-[max(6px,var(--st))] left-[max(6px,var(--sl))] flex items-start gap-1.5 md:gap-2.5">
               <LevelGauge level={state.level} share={span ? (state.xp - xp0) / span : 1} xp={state.xp} className="w-[max(80px,calc(14*var(--u)))]" />
               <dl className="pt-1 text-[max(17px,calc(2.900*var(--u)))] md:pt-2">{([[CoinIcon, t("Koin", "Coins"), state.coins], [GemIcon, "Gems", state.credits]] as const).map(([Icon, name, n]) => <div key={name} className="flex items-center gap-1.5 leading-[1.55]"><dt><Icon className="size-[max(24px,calc(4*var(--u)))]" /><span className="sr-only">{name}</span></dt><dd className="outlined wide">{n.toLocaleString(lang === "id" ? "id-ID" : "en-US")}</dd></div>)}</dl>
             </div>
-            <div className="pointer-events-none absolute top-[23%] left-[59%] right-1">
+            <div className="pointer-events-none absolute top-[23%] left-[59%] right-1 short:left-[56%]">
               <h2 className="outlined wide leading-none"><span className="block text-[max(17px,calc(3.700*var(--u)))]"><span aria-hidden>&rsquo;{String(m.year).slice(2)}</span><span className="sr-only">{m.year}</span> {brand} </span><span className="mt-1 block text-balance" style={fitting(short)}>{short}</span></h2>
               <p className="mt-2 pl-[1.500cqw] text-xs leading-none font-bold text-ink" aria-hidden>{t("Kelas:", "Class:")}</p>
               <div className="mt-1 flex items-center gap-[2cqw]"><p className="gloss-red grid size-[max(38px,calc(7.800*var(--u)))] place-items-center rounded-md"><span className="sr-only">{t("Kelas", "Class")} </span><span className="wide text-[max(24px,calc(4.600*var(--u)))] leading-none text-on-danger italic">{grade}</span></p>
                 <p role="status" className="flex items-center gap-1"><PowerIcon className="size-[max(32px,calc(5.800*var(--u)))]" /><span className="sr-only">{t("Tenaga", "Power")} </span><span className="wide text-[max(24px,calc(4.300*var(--u)))] leading-none text-accent">{power}</span></p></div>
             </div>
           </div>
-          <Tabs.Root defaultValue="shop" onValueChange={reset} className="gloss-blue relative shrink-0 rounded-t-[26px] border-4 border-b-0 border-surface px-1.5 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] md:px-6 md:pb-[2.200dvh]">
-            <Tabs.List aria-label={t("Bengkel atau koleksi", "Workshop or collection")} className="on-hud absolute bottom-full left-[18%] md:left-[11%] flex gap-2">
+          <Tabs.Root defaultValue="shop" onValueChange={reset} className="gloss-blue relative shrink-0 rounded-t-[26px] border-4 border-b-0 border-surface px-1.5 pt-2 pb-[max(8px,var(--sb))] md:px-6 md:pb-[2.200dvh] short:flex short:h-dvh short:w-[50%] short:flex-col short:rounded-l-[22px] short:rounded-tr-none short:border-y-0 short:border-r-0 short:border-l-4 short:pt-1 short:pr-[max(0.375rem,var(--sr))] short:pb-1.5 short:pl-1.5">
+            <Tabs.List aria-label={t("Bengkel atau koleksi", "Workshop or collection")} className="on-hud absolute bottom-full left-[18%] md:left-[11%] flex gap-2 short:right-full short:bottom-2 short:left-auto short:flex-col">
               <Tabs.Trigger value="shop" aria-label={t("Bengkel", "Workshop")} title={t("Bengkel", "Workshop")} className={outer}><WorkshopIcon className="size-10 md:size-12" /></Tabs.Trigger>
               <Tabs.Trigger value="box" aria-label={t("Koleksi mobil", "Car collection")} title={t("Koleksi mobil", "Car collection")} className={outer}><CrateIcon className="size-10 md:size-12" /></Tabs.Trigger>
             </Tabs.List>
-            <button type="button" onClick={onClose} className="gloss-cta absolute -top-9 right-[3%] z-10 h-13 min-w-24 rounded-[50%] px-4 text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-15 md:min-w-28"><span className="wide text-base italic md:text-lg">{t("Selesai", "Done")}</span></button>
+            <button type="button" onClick={onClose} className="gloss-cta absolute -top-9 right-[3%] z-10 short:top-auto short:right-[calc(100%+4.5rem)] short:bottom-2 short:h-12 short:min-w-24 h-13 min-w-24 rounded-[50%] px-4 text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-15 md:min-w-28"><span className="wide text-base italic md:text-lg">{t("Selesai", "Done")}</span></button>
             {side("shop", shelves.map(([id, Icon, name]) => [id, Icon, t(...name), id === "paint" ? paintShelf : id === "engine" ? engineShelf : partShelf(id)]), t("Bengkel", "Workshop"))}
             {side("box", [["cars", CarIcon, t("Mobilku", "My cars"), collection], ["details", ListIcon, t("Detail mobil", "Car details"), details], ["real", BookIcon, t("Mobil aslinya", "The real car"), real]], t("Koleksi mobil", "Car collection"))}
           </Tabs.Root>

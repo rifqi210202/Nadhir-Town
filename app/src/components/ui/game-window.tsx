@@ -42,6 +42,7 @@ export function useWindowKeys(open: boolean, onOpenChange: (open: boolean) => vo
   }, [open]);
 }
 
+const room = "relative min-h-0 overflow-y-auto p-4 -outline-offset-2 short:grow short:py-3 short:pr-[max(1rem,var(--sr))] short:pl-[max(1rem,var(--sl))]";
 /** Every menu in the game. Centered on wide screens, a bottom sheet on phones. */
 export function GameWindow({ open, onOpenChange, title, size = "lg", status = "ready", onRetry, tabs, defaultTab, children, footer }: Props) {
   const { t: tr } = useLang();
@@ -66,28 +67,30 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
           className={clsx(
             // clip, not hidden: nothing may scroll the title bar out of view.
             "anim-rise fixed z-50 flex flex-col overflow-clip border-4 border-surface bg-surface shadow-pop",
-            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-lg border-b-0 pb-[env(safe-area-inset-bottom)]",
+            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-lg border-b-0 pb-[var(--sb)]",
             "md:inset-0 md:m-auto md:h-fit md:max-h-[80dvh] md:rounded-lg md:border-b-4 md:pb-0",
+            // On its side a phone has no height to spare: big windows take the whole screen, small ones all of its height.
+            size === "sm" ? "short:inset-0 short:m-auto short:h-fit short:max-h-dvh short:max-w-120 short:rounded-lg" : "short:inset-0 short:m-0 short:h-dvh short:max-h-none short:max-w-none short:rounded-none short:border-0",
             size === "sm" ? "md:max-w-110" : size === "xl" ? "md:max-w-[min(1100px,calc(100vw-48px))]" : "md:max-w-[var(--l-window)]",
           )}>
-          <header className="on-hud gloss-blue flex items-center justify-between gap-3 rounded-t-[18px] py-1.5 pr-2 pl-4 text-on-hud">
-            <Dialog.Title className="wide lettering text-lg">{title}</Dialog.Title>
-            <Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
+          <header className="on-hud gloss-blue flex items-center justify-between gap-3 rounded-t-[18px] py-1.5 pr-2 pl-4 text-on-hud short:shrink-0 short:rounded-none short:py-0.5 short:pr-[max(0.5rem,var(--sr))] short:pl-[max(1rem,var(--sl))]">
+            <Dialog.Title className="wide lettering text-lg short:text-base">{title}</Dialog.Title>
+            <Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 short:size-10 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
           </header>
           {body ?? (tabs ? (
-            <Tabs.Root defaultValue={defaultTab ?? tabs[0]?.value} className="flex min-h-0 flex-col">
-              <Tabs.List aria-label={title} className="flex shrink-0 gap-1 overflow-x-auto border-b-2 border-accent bg-accent-soft px-2 pt-2">
+            <Tabs.Root defaultValue={defaultTab ?? tabs[0]?.value} className="flex min-h-0 flex-col short:flex-1">
+              <Tabs.List aria-label={title} className="flex shrink-0 gap-1 overflow-x-auto border-b-2 border-accent bg-accent-soft px-2 pt-2 short:pt-1 short:pr-[max(0.5rem,var(--sr))] short:pl-[max(0.5rem,var(--sl))]">
                 {tabs.map((t) => (
                   <Tabs.Trigger key={t.value} value={t.value}
-                    className="h-11 shrink-0 rounded-t-md px-3 text-sm font-bold text-accent -outline-offset-2 hover:bg-surface data-[state=active]:bg-accent data-[state=active]:text-on-accent data-[state=active]:outline-on-accent">
+                    className="h-11 shrink-0 rounded-t-md px-3 text-sm font-bold text-accent -outline-offset-2 hover:bg-surface data-[state=active]:bg-accent data-[state=active]:text-on-accent data-[state=active]:outline-on-accent short:h-10">
                     {t.label}
                   </Tabs.Trigger>
                 ))}
               </Tabs.List>
-              {tabs.map((t) => <Tabs.Content key={t.value} value={t.value} className="relative min-h-0 overflow-y-auto p-4 -outline-offset-2">{t.content}</Tabs.Content>)}
+              {tabs.map((t) => <Tabs.Content key={t.value} value={t.value} className={room}>{t.content}</Tabs.Content>)}
             </Tabs.Root>
-          ) : <div tabIndex={0} role="group" aria-label={title} className="relative min-h-0 overflow-y-auto p-4 -outline-offset-2">{children}</div>)}
-          {footer && !body && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t-2 border-line bg-surface-sunken p-3">{footer}</footer>}
+          ) : <div tabIndex={0} role="group" aria-label={title} className={room}>{children}</div>)}
+          {footer && !body && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t-2 border-line bg-surface-sunken p-3 short:py-1.5 short:pr-[max(0.75rem,var(--sr))] short:pb-[max(0.375rem,var(--sb))] short:pl-[max(0.75rem,var(--sl))]">{footer}</footer>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

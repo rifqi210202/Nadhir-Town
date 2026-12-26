@@ -61,10 +61,10 @@ export function AvatarWindow({ onClose }: { onClose: () => void }) {
         <p role="status" className="mr-auto flex flex-wrap items-center gap-x-2 font-semibold select-none">{done ? <><Check aria-hidden className="size-5 text-success" strokeWidth={3} />{t("Gaya ini sedang dipakai", "You are wearing this")}</> : price ? <><Price amount={price} currency="coins" /><span className="text-sm text-muted">{t(`${fresh.length} barang baru`, fresh.length === 1 ? "1 new item" : `${fresh.length} new items`)}</span></> : t("Gratis", "Free")}</p>
         <Button confirm disabled={done || locked || short} loading={pending === tag} onClick={save}>{done ? t("Tersimpan", "Saved") : locked ? t(`Terbuka di level ${level}`, `Opens at level ${level}`) : short ? t("Koin kurang", "Not enough coins") : price ? t("Beli dan pakai", "Buy and wear") : t("Pakai gaya ini", "Wear this look")}</Button>
       </>}>
-      <div className="gap-4 max-md:space-y-3 md:grid md:grid-cols-[190px_1fr]">
-        <div className="z-10 max-md:sticky max-md:-top-4 max-md:-mt-4 max-md:bg-surface max-md:pt-4 max-md:pb-1 md:sticky md:top-0 md:self-start">
-          <div className="stage relative grid place-items-center overflow-hidden rounded-md pt-2 pb-1 md:pt-4 md:pb-14">
-            <Avatar look={look} label={t(`Pratinjau avatar ${state.name}`, `Preview of ${state.name}`)} className="h-34 md:h-64" />
+      <div className="gap-4 max-md:space-y-3 md:grid md:grid-cols-[190px_1fr] short:grid short:grid-cols-[150px_1fr] short:space-y-0">
+        <div className="z-10 max-md:sticky max-md:-top-4 max-md:-mt-4 max-md:bg-surface max-md:pt-4 max-md:pb-1 md:sticky md:top-0 md:self-start short:sticky! short:top-0! short:mt-0! short:self-start short:p-0!">
+          <div className="stage relative grid place-items-center overflow-hidden rounded-md pt-2 pb-1 md:pt-4 md:pb-14 short:pb-12">
+            <Avatar look={look} label={t(`Pratinjau avatar ${state.name}`, `Preview of ${state.name}`)} className="h-34 md:h-64 short:h-32" />
             <Button size="sm" variant="secondary" className="absolute right-2 bottom-2 md:inset-x-2 max-md:w-11 max-md:px-0" aria-label={t("Acak gaya", "Shuffle")} onClick={shuffle}><Shuffle aria-hidden className="size-4" /><span className="max-md:hidden">{t("Acak", "Shuffle")}</span></Button>
           </div>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { ArrowDown, Brush, Camera, Check, Droplets, Lock, Maximize, Minus, Plus, Sparkles, SprayCan, Wrench, CircleDot } from "lucide-react";
+import { ArrowDown, Brush, Camera, Check, Droplets, House, Lock, Minus, Plus, Sparkles, SprayCan, Wrench, CircleDot } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
@@ -47,14 +47,15 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
-  const pad = { top: 60, bottom: visit ? 230 : 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
+  const side = box.h < 480 && box.w > box.h, pad = side ? { top: visit || edit ? 48 : 36, bottom: visit ? 64 : 52 } : { top: 60, bottom: visit ? 230 : 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
   const limit = (p: { x: number; y: number }, k = s) => { const mx = (view * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
   const scaleBy = (f: number) => { const next = Math.max(1, Math.min(closest, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
-  const origin = { x: box.w / 2 + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
+  const origin = { x: box.w / 2 + (side && visit ? 140 : 0) + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
 
   // Editing on a phone starts closer, so one tile is big enough for a finger. A big garage on a small screen opens on the things in it.
-  const seen = useRef(false);
-  useEffect(() => { if (box.w > 0 && !seen.current) { seen.current = true; const want = edit ? 0.8 : 0.34; if (fit >= want) return;
+  // Turning the phone starts the view afresh, because the old one was meant for the other shape.
+  const seen = useRef<boolean>(undefined), wide = box.w > box.h;
+  useEffect(() => { if (box.w > 0 && seen.current !== wide) { const turned = seen.current !== undefined; seen.current = wide; const want = edit ? 0.8 : 0.34; if (turned) { setZoom(1); setPan({ x: 0, y: 0 }); } if (fit >= want) return;
     setZoom(want / fit); if (edit || !things.length) return;
     const mid = things.map((x) => iso(x.x + x.w / 2, x.y + x.d / 2)), avg = (k: "x" | "y") => mid.reduce((a, m) => a + m[k], 0) / mid.length;
     setPan(limit({ x: -avg("x") * want, y: (high / 2 - WALL_PX - 10 - avg("y")) * want }, want));
@@ -195,13 +196,13 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           })}
         </div>
       )}
-      <div role="group" aria-label={t("Perbesaran", "Zoom")} className={clsx("absolute right-3 z-10 gloss-blue on-hud flex overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4", visit ? "top-16 md:flex-col" : "top-18 flex-col")}>
-        {([[Plus, t("Perbesar", "Zoom in"), 1.35], [Minus, t("Perkecil", "Zoom out"), 1 / 1.35], [Maximize, t("Lihat semua", "Show all"), 0]] as const).map(([Icon, label, f]) => (
+      <div role="group" aria-label={t("Perbesaran", "Zoom")} className={clsx("absolute right-3 z-10 gloss-blue on-hud flex overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4 short:right-[max(0.5rem,var(--sr))]", visit ? "top-[calc(4rem+var(--st))] md:flex-col short:top-13 short:flex-col" : edit ? "top-[calc(4.5rem+var(--st))] flex-col short:top-13" : "top-[calc(4.5rem+var(--st))] flex-col short:top-auto short:right-auto short:bottom-[calc(4.1rem+var(--sb))] short:left-[max(0.5rem,var(--sl))]")}>
+        {([[Plus, t("Perbesar", "Zoom in"), 1.35], [Minus, t("Perkecil", "Zoom out"), 1 / 1.35], [House, t("Lihat semua", "Show all"), 0]] as const).map(([Icon, label, f]) => (
           <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
         ))}
       </div>
       {/* On a short screen the buttons continue in a second column, away from the menu. */}
-      <div className="absolute top-56 right-3 z-10 flex max-h-[calc(100dvh-324px)] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4">
+      <div className="absolute top-[calc(14rem+var(--st))] right-3 z-10 flex max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:top-2 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5">
         {onPhoto && <RoundTool label={t("Foto garasi", "Garage photo")} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );

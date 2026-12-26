@@ -37,17 +37,18 @@ function Start({ create, restore }: { create: (name: string) => Promise<void>; r
     setBusy(true); try { await create(name); } catch { setError(t("Browser menolak menyimpan data", "The browser refused to store data")); setBusy(false); }
   };
   return (
-    <main className="relative grid min-h-dvh place-items-center p-4">
+    <main className="relative grid min-h-dvh place-items-center p-4 pt-[max(1rem,var(--st))] short:p-3">
       <TownView road={62} />
-      <form onSubmit={go} noValidate className="relative w-full max-w-110 rounded-lg border-4 border-accent bg-surface p-4 shadow-pop">
-        <CarStage model={car.id} paint={car.paint} label={car.name} className="mb-4 rounded-md" carClass="max-w-70" />
+      <form onSubmit={go} noValidate className="relative w-full max-w-110 rounded-lg border-4 border-accent bg-surface p-4 shadow-pop short:grid short:max-w-170 short:grid-cols-[13rem_1fr] short:items-center short:gap-x-5 short:p-3">
+        <CarStage model={car.id} paint={car.paint} label={car.name} className="mb-4 rounded-md short:mb-0" carClass="max-w-70" />
+        <div>
         <h1 className="wide text-xl">{t("Beri nama garasimu", "Name your garage")}</h1>
-        <p className="mt-1 mb-4 text-muted">{t(`Kamu mulai dengan ${car.name}, satu lapak servis, dan 1.200 koin.`, `You start with a ${car.name}, one work bay and 1,200 coins.`)}</p>
+        <p className="mt-1 mb-4 text-muted short:mb-2 short:text-sm">{t(`Kamu mulai dengan ${car.name}, satu lapak servis, dan 1.200 koin.`, `You start with a ${car.name}, one work bay and 1,200 coins.`)}</p>
         <Field label={t("Nama pemain", "Player name")} value={name} autoComplete="off" maxLength={24} onChange={(e) => { setName(e.target.value); setError(undefined); }} error={error} hint={t("3 sampai 20 huruf atau angka", "3 to 20 letters or numbers")} />
         <Button type="submit" size="lg" className="mt-4 w-full" loading={busy}>{t("Buka garasi", "Open the garage")}</Button>
         <p className="my-3 text-sm text-muted">{t("Tidak perlu akun. Progres tersimpan otomatis di browser ini saja.", "No account needed. Progress is saved automatically, in this browser only.")}</p>
         <div className="mb-3 flex flex-wrap gap-2"><RestoreButton variant="ghost" className="-ml-4 text-accent" label={t("Punya cadangan? Pulihkan", "Have a backup? Restore it")} onRestore={restore} /></div>
-        <LanguageChoice />
+        <LanguageChoice /></div>
       </form>
     </main>
   );

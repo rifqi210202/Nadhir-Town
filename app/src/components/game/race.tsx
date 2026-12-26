@@ -71,17 +71,17 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit) => (
     <div className="relative flow-root pb-5">
       <p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{label}</p>
-      <div className="w-32 sm:w-[clamp(5.5rem,calc(44vh-194px),11rem)]" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div>
+      <div className="w-32 sm:w-[clamp(5.5rem,calc(44vh-194px),11rem)] short:w-[calc((100dvh-78px)*0.46)]" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div>
     </div>
   );
   return (
-    <div ref={top} className="space-y-3">
-      <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-20 sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)]">
+    <div ref={top} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
+      <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-20 sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
         <RaceStreet shift={view.me} town={scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
         {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit)}
       </div>
-      <RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
-      <p className="text-center text-sm text-muted">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p>
+      <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
+      <p className="text-center text-sm text-muted short:text-xs">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p></div>
     </div>
   );
 }

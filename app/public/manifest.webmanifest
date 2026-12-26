@@ -1,0 +1,13 @@
+{
+  "name": "Garasi Gembul",
+  "short_name": "Garasi Gembul",
+  "description": "Kerjakan servis, koleksi mobil gembul, cat, dan balapan.",
+  "start_url": "./play",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0b3a73",
+  "theme_color": "#0b3a73",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

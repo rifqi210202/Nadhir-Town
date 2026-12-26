@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { CircleAlert, CircleCheck, TrendingUp, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Info, TrendingUp, X } from "lucide-react";
 import { Toast } from "radix-ui";
 import { uid, useLang } from "@/game/i18n";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 const tones = {
   reward: { Icon: CircleCheck, look: "text-success" },
   level: { Icon: TrendingUp, look: "text-accent" },
+  info: { Icon: Info, look: "text-accent" },
   error: { Icon: CircleAlert, look: "text-danger" },
 };
 type Message = { tone: keyof typeof tones; title: string; detail?: string };
@@ -37,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </Toast.Root>
           );
         })}
-        <Toast.Viewport className="fixed inset-x-3 top-3 z-60 mx-auto flex max-w-90 flex-col gap-2 md:top-20 md:right-4 md:left-auto md:mx-0 md:w-90" />
+        <Toast.Viewport className="fixed inset-x-3 top-[calc(0.75rem+var(--st))] z-60 mx-auto flex max-w-90 flex-col gap-2 md:top-20 md:right-4 md:left-auto md:mx-0 md:w-90 short:top-2 short:right-auto short:left-1/2 short:w-90 short:-translate-x-1/2" />
       </Toast.Provider>
     </Push>
   );

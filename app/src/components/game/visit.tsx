@@ -32,18 +32,18 @@ export function VisitGarage({ onHome }: { onHome: () => void }) {
   };
   // With friends in it the row is wider than a phone, so it follows whoever you visit.
   const row = useRef<HTMLDivElement>(null); useEffect(() => { row.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [at]);
-  const wide = state.pals.length ? "w-[calc(100vw/6.5)]" : "w-[calc(100vw/7)]", cell = clsx("flex shrink-0 flex-col items-center gap-0.5 text-sm font-bold -outline-offset-2 md:w-22", wide), face = "size-11 rounded-pill border-3 bg-sky", label = "lettering max-w-full truncate px-0.5";
+  const wide = state.pals.length ? "w-[calc(100vw/6.5)]" : "w-[calc(100vw/7)]", cell = clsx("flex shrink-0 flex-col items-center gap-0.5 text-sm font-bold -outline-offset-2 md:w-22", wide), face = "size-11 short:size-9 rounded-pill border-3 bg-sky", label = "lettering max-w-full truncate px-0.5";
   return (
     <main className="relative h-dvh overflow-hidden">
       <Scene key={at} state={{ ...state, ...garage, runs: [], trips: [] }} now={now} onBay={() => {}} onCar={(id) => setSeen(garage.cars.find((c) => c.id === id)!)} visit={{ guest: state.avatar, last, chores: chores.filter((c) => !helped.includes(c.id) || c.id === last).map((c) => ({ ...c, done: helped.includes(c.id) })), tip: host?.tip ?? 0, onChore: help }} />
-      <header className="on-hud gloss-blue absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b-4 border-surface px-3 text-on-hud">
+      <header className="on-hud gloss-blue top-bar">
         <Button size="sm" variant="secondary" onClick={onHome}><House aria-hidden className="size-4" />{t("Pulang", "Go home")}</Button>
         <h1 className="wide lettering grow truncate text-lg">{t(`Garasi ${garage.name}`, `${garage.name}'s garage`)}</h1>
         <HudCounter key={gain?.coins ? gain.key : 0} kind="coins" value={state.coins} gain={gain?.coins} />
       </header>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center short:items-start">
         {host ? <HostPanel host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
-        <nav aria-label={t("Tetangga", "Neighbors")} className="on-hud gloss-blue pointer-events-auto w-full overflow-x-auto border-t-4 border-surface pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] text-on-hud [scrollbar-width:none]"><div ref={row} className="mx-auto flex w-max">
+        <nav aria-label={t("Tetangga", "Neighbors")} className="on-hud gloss-blue pointer-events-auto w-full overflow-x-auto border-t-4 border-surface pt-1.5 pb-[calc(6px+var(--sb))] short:border-t-3 short:pt-1 short:pr-[var(--sr)] short:pb-[max(2px,var(--sb))] short:pl-[var(--sl)] text-on-hud [scrollbar-width:none]"><div ref={row} className="mx-auto flex w-max">
           <button type="button" onClick={() => setFriends(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-cta-top to-cta text-on-cta")}><UserPlus aria-hidden className="size-6" strokeWidth={2.75} /></span><span className={label}>{t("Teman", "Friends")}</span></button>
           {state.pals.map((p) => <button key={p.id} type="button" aria-current={p.id === at ? "page" : undefined} aria-label={t(`${p.name}, teman`, `${p.name}, friend`)} onClick={() => go(p.id)} className={cell}><Avatar look={p.avatar} crop="face" className={clsx(face, p.id === at ? "border-coins" : "border-surface")} /><span className={label}>{p.name}</span></button>)}
           {neighbors.map((n) => { const locked = state.level < n.level, wants = waiting.includes(n); return (
@@ -57,7 +57,7 @@ export function VisitGarage({ onHome }: { onHome: () => void }) {
     </main>
   );
 }
-const panel = "pointer-events-auto mx-2 mb-2 w-[calc(100%-16px)] max-w-150 rounded-lg border-4 border-accent bg-surface p-2.5 shadow-pop";
+const panel = "pointer-events-auto mx-2 mb-2 w-[calc(100%-16px)] max-w-150 rounded-lg border-4 border-accent bg-surface p-2.5 shadow-pop short:ml-[max(0.5rem,var(--sl))] short:w-76 short:border-3 short:p-2";
 
 function HostPanel({ host, chores, helped, now, next, onNext }: { host: Neighbor; chores: Chore[]; helped: string[]; now: number; next?: string; onNext: (id: string) => void }) {
   const { state } = useGame(), { lang, t } = useLang(), done = helped.length >= CHORES, days = state.hood.friends[host.id] ?? 0, hearts = heartsFor(days), gift = HEARTS[hearts], left = formatTime(Math.ceil(((Math.floor(now / 86_400_000) + 1) * 86_400_000 - now) / 60000) * 60, lang);

@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.23", date: "2026-12-26", name: ["Tegak atau miring", "Upright or sideways"], changes: [
+    ["Game bisa dimainkan dengan HP tegak atau miring. Semua layar menata diri ulang, juga di tengah balapan.", "Play with your phone upright or on its side. Every screen arranges itself again, even in the middle of a race."],
+    ["Tombol Layar penuh dan Putar layar ada di garasi dan di Pengaturan.", "The buttons Full screen and Turn the screen are in the garage and in Settings."],
+    ["Game bisa ditambahkan ke Layar Utama HP, lengkap dengan ikonnya sendiri.", "The game can be added to the home screen of your phone, with an icon of its own."]] },
   { id: "1.22", date: "2026-12-26", name: ["Balapan 3D", "Races in 3D"], changes: [
     ["Latar semua balapan kini 3D: panorama kota yang bergeser saat mobil melaju, penonton di pinggir jalan, dan papan finis.", "Every race now has a 3D scene: a town view that slides as you drive, a crowd beside the road, and a finish board."],
     ["Di mode cerita, setiap kota punya jalannya sendiri, dari pasir Bromo sampai dermaga kayu Makassar.", "In story mode every town has its own street, from Bromo's sand to Makassar's wooden pier."],

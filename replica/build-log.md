@@ -178,6 +178,15 @@ The owner liked the miniatures and asked for the same behind the races.
 - `story-places.tsx`, the flat drawings of the towns, is gone. `town-view.tsx` only draws the first page and the start now.
 - The page on claude.ai holds 512 files and the game now has 489. A new car adds 21, so there is room for one more. After that, put several pictures in one file.
 
+### Upright, sideways and full screen (1.23)
+
+- The game never locks a direction by itself. One layout per shape: the `short` variant in `globals.css` (landscape and at most 30rem high) is a phone on its side. Tablets and laptops keep the layout they had.
+- On its side every big window fills the screen, the car collection stands beside its shop, and a race puts the pedal beside the track. The garage counts its own room from the size of its box (`pad` in `scene.tsx`) and starts its view afresh after a turn.
+- `src/game/screen.ts` fills the screen and turns it. Turning needs full screen first, and only Android browsers allow it. Where the browser refuses, a message asks the player to turn the phone. The turn button only shows on touch screens.
+- Safari on an iPhone has no full screen for pages. There `manifest.webmanifest` and the home screen icon give the same result, and Settings says how. A game opened from the home screen has a save of its own on an iPhone, so Settings asks for a backup first.
+- `--st --sr --sb --sl` are the safe edges beside notches and round corners. Use them for anything that touches the edge of the screen.
+- The icon `public/icon.png` is one of our own cars before our own Jakarta picture.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -90,10 +90,10 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
   const lines: Line[] = cleared ? c.end : next?.champion ? [{ by: "champ", say: c.dare }] : c.open;
   return (
     <div>
-      <div role="group" aria-label={t("Tingkat kesulitan", "Difficulty")} className="mb-3 grid grid-cols-3 gap-2">{modes.map((m, i) => { const at = storyAt(state, m.id), locked = state.level < m.level, best = cat.carModel(m.cars[1]); return (
-        <button key={m.id} type="button" aria-pressed={m.id === id} onClick={() => onSpot({ mode: m.id })} className={clsx("relative flex flex-col items-center rounded-md border-3 p-1.5 text-center sm:grid sm:grid-cols-[auto_1fr] sm:gap-x-2 sm:px-3 sm:text-left", m.id === id ? "border-cta bg-warning-soft" : "border-line bg-surface hover:border-accent")}>
-          <CarSprite model={best.id} paint={best.paint} className={clsx("w-18! sm:row-span-3 sm:w-28!", locked && "opacity-50 grayscale")} />
-          <span className="wide flex items-center gap-1 text-base leading-5 sm:self-end sm:text-lg">{t(...m.name)}{at.finished && <Check aria-label={t("Tamat", "Complete")} className="size-5 text-success" strokeWidth={4} />}</span>
+      <div role="group" aria-label={t("Tingkat kesulitan", "Difficulty")} className="mb-3 grid grid-cols-3 gap-2 short:mb-1.5">{modes.map((m, i) => { const at = storyAt(state, m.id), locked = state.level < m.level, best = cat.carModel(m.cars[1]); return (
+        <button key={m.id} type="button" aria-pressed={m.id === id} onClick={() => onSpot({ mode: m.id })} className={clsx("relative flex flex-col items-center rounded-md border-3 p-1.5 text-center sm:grid sm:grid-cols-[auto_1fr] sm:gap-x-2 sm:px-3 sm:text-left short:py-0.5", m.id === id ? "border-cta bg-warning-soft" : "border-line bg-surface hover:border-accent")}>
+          <CarSprite model={best.id} paint={best.paint} className={clsx("w-18! sm:row-span-3 sm:w-28! short:w-20!", locked && "opacity-50 grayscale")} />
+          <span className="wide flex items-center gap-1 text-base leading-5 sm:self-end sm:text-lg short:text-base short:leading-5">{t(...m.name)}{at.finished && <Check aria-label={t("Tamat", "Complete")} className="size-5 text-success" strokeWidth={4} />}</span>
           <span className="sm:justify-self-start"><Stars n={i + 1} /></span>
           <span className="text-sm leading-4 text-muted sm:self-start">{locked ? <span className="inline-flex items-center gap-1"><Lock aria-hidden className="size-4" />Level {m.level}</span> : t(`${at.done} dari ${at.road.races.length} balapan`, `${at.done} of ${at.road.races.length} races`)}</span>
         </button>); })}</div>

@@ -12,10 +12,11 @@ let css = ""; for (const f of files.filter((x) => x.endsWith(".css"))) css += aw
 css = css.replace(/url\(["']?[^)"']*?([^/)"']+\.woff2?)["']?\)/g, "url(fonts/$1)"); await writeFile(out + "style.css", css);
 for (const f of files.filter((x) => /woff2?$/.test(x))) await cp(chunks + f, out + "fonts/" + f.split("/").pop());
 for (const folder of ["cars", "story"]) await cp(root + "public/" + folder, out + folder, { recursive: true });
+await cp(root + "public/icon.png", out + "icon.png"); await writeFile(out + "manifest.webmanifest", (await readFile(root + "public/manifest.webmanifest", "utf8")).replace("./play", "./index.html#play"));
 await writeFile(out + "index.html", `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><title>Garasi Gembul</title>
 <meta name="claude:search" content="A playable garage management game in Indonesian and English. The player takes timed service jobs, collects coins, buys and paints chubby versions of real cars, arranges an isometric garage and runs reflex drag races against computer rivals. Tycoon, idle and car collecting game.">
-<meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light}</style><link rel="stylesheet" href="style.css"></head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b3a73"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Garasi Gembul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><style>:root{color-scheme:light}</style><link rel="stylesheet" href="style.css"></head>
 <body class="font-sans text-base"><div id="root"><p style="padding:24px">Membuka garasi</p></div><script src="game.js"></script></body></html>
 `);
 console.log((await readdir(out, { recursive: true })).length, "files in app/preview");
