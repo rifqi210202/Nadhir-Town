@@ -19,7 +19,7 @@ import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { guest } from "@/game/people";
-import { chooseSound, useSoundChoice } from "@/game/sound";
+import { chooseSound, useSongs, useSoundChoice } from "@/game/sound";
 import { ScreenChoices } from "./screen-tools";
 import { useGame, useNow } from "@/game/store";
 import { CarCare } from "./car-care";
@@ -128,24 +128,26 @@ export function LanguageChoice() {
       <div className="flex gap-4">{([["id", "Indonesia"], ["en", "English"]] as [Lang, string][]).map(([v, label]) => <label key={v} lang={v} className="flex h-11 cursor-pointer items-center gap-2"><input type="radio" name="lang" className="size-5 accent-accent" checked={lang === v} onChange={() => setLang(v)} />{label}</label>)}</div></fieldset>
   );
 }
-function SoundChoices() {
-  const { t } = useLang(), sound = useSoundChoice();
+function SoundChoices({ onMusic }: { onMusic: () => void }) {
+  const { t } = useLang(), sound = useSoundChoice(), own = useSongs()?.find((s) => s.id === sound.song);
   return (
     <fieldset className="mt-4"><legend className="wide mb-1.5 text-base">{t("Suara", "Sound")}</legend>
       <div className="flex flex-wrap gap-2">{([["music", t("Musik", "Music"), Music], ["effects", t("Efek suara", "Sound effects"), Volume2]] as const).map(([k, label, Icon]) => (
         <label key={k} className="flex h-11 cursor-pointer items-center gap-2 rounded-md border-2 border-line px-3 font-semibold select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
           <input type="checkbox" checked={sound[k]} onChange={(e) => chooseSound({ [k]: e.target.checked })} className="size-5 accent-accent" /><Icon aria-hidden className="size-5 text-accent" />{label}</label>))}</div>
+      <div className="mt-2 flex items-center gap-3 rounded-md bg-surface-sunken p-2 pl-3"><p className="min-w-0 flex-1 leading-5"><span className="block text-sm text-muted">{t("Lagu", "Song")}</span><span className="line-clamp-2 font-semibold wrap-anywhere">{own?.name ?? t("Lagu bawaan game", "The game's own tunes")}</span></p>
+        <Button size="sm" variant="secondary" onClick={onMusic}>{t("Ganti lagu", "Change song")}</Button></div>
     </fieldset>
   );
 }
-export function SettingsWindow({ onClose }: Win) {
+export function SettingsWindow({ onClose, onMusic }: Win & { onMusic: () => void }) {
   const { state, reset, restore, act } = useGame(), { t } = useLang(), [asking, setAsking] = useState(false);
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={t("Pengaturan", "Settings")}>
       <p className="flex items-center gap-3 font-semibold break-all"><Avatar look={state.avatar} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />{state.name}</p>
       <p className="mb-4 text-sm text-muted">{t("Progres tersimpan di browser ini saja. Menghapus data browser ikut menghapus garasimu.", "Progress is saved in this browser only. Clearing browser data also clears your garage.")}</p>
       <LanguageChoice />
-      <SoundChoices />
+      <SoundChoices onMusic={onMusic} />
       <ScreenChoices />
       <section aria-labelledby="backup" className="mt-4 border-t border-line pt-4"><h3 id="backup" className="wide text-base">{t("Cadangan", "Backup")}</h3>
         <p className="mb-3 text-sm text-muted">{t("Simpan progresmu sebagai file, lalu pulihkan di browser atau perangkat lain.", "Save your progress as a file, then restore it in another browser or on another device.")}</p>

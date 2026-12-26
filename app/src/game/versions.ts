@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.32", date: "2026-12-26", name: ["Lagu sendiri", "Your own music"], changes: [
+    ["Lagu game bisa diganti dengan lagumu sendiri. Buka Atur, tekan Ganti lagu, lalu pilih MP3 dari perangkatmu.", "You can swap the game music for your own. Open Settings, press Change song, then pick an MP3 from your device."],
+    ["Muat sampai 20 lagu, masing-masing paling besar 30 MB. Lagunya diputar bergantian di garasi dan saat balapan, dan kerasnya bisa diatur.", "There is room for 20 songs of up to 30 MB each. They play one after another in the garage and in races, with a volume of their own."],
+    ["Lagunya hanya disimpan di browser ini dan tidak dikirim ke mana pun. Lagu bawaan game bisa dipilih lagi kapan saja.", "The songs stay in this browser only and are sent nowhere. You can go back to the game's own tunes at any time."]] },
   { id: "1.31", date: "2026-12-26", name: ["Speedometer balapan", "Race speedometer"], changes: [
     ["Semua balapan sekarang punya speedometer. Jarum dan angkanya mengikuti kecepatan mobilmu saat itu juga.", "Every race now has a speedometer. The needle and the number follow your car as it speeds up."],
     ["Setiap mobil punya kecepatan puncak sendiri, dari Fiat 500 yang 95 km/h sampai Ferrari F40 yang 320 km/h. Skala speedometernya ikut menyesuaikan.", "Every car has a top speed of its own, from 95 km/h for the Fiat 500 to 320 km/h for the Ferrari F40, and the dial is made to fit."],

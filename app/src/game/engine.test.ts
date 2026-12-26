@@ -1,4 +1,5 @@
 import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThemes, judgeExpo, places } from "./expo.ts";
+import { clock, songAfter, songName } from "./songs.ts";
 import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
 import { spinBox, spinBoxes, spinCar } from "./spin.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
@@ -716,4 +717,10 @@ test("the speedometer follows the car through its gears", () => {
     assert.ok(before > c.top * 0.85 && before <= c.top, `${c.id} finishes near its top speed`);
     assert.ok(at(9000, []) < c.top * 0.33, "first gear alone is slow"); const early = [shifts[0] - 900, shifts[1], shifts[2]]; assert.ok(at(early[0] + 100, early) < at(early[0] + 900), "shifting too early costs speed");
   }
+});
+
+test("own songs get a readable name and follow each other around", () => {
+  assert.equal(songName("Lagu_Favorit__ku.mp3"), "Lagu Favorit ku"); assert.equal(songName("Vol. 2.MP3"), "Vol. 2"); assert.equal(songName(".mp3"), "Lagu"); assert.equal(songName("x".repeat(200)).length, 80);
+  assert.deepEqual(["a", "b", "c", "gone", null].map((x) => songAfter(["a", "b", "c"], x)), ["b", "c", "a", "a", "a"]); assert.equal(songAfter(["a"], "a"), "a"); assert.equal(songAfter([], "a"), null);
+  assert.equal(clock(187.6), "3:07");
 });

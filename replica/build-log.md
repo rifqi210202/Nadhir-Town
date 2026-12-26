@@ -279,6 +279,14 @@ The owner liked the miniatures and asked for the same behind the races.
 - The dial sits in the panel, not over the road, where it would hide a car. On wide screens it stands left of the rev bar and the pedal, so the panel is as tall as before. The rev bar on a phone kept its full width, because shifting on the line is the game.
 - The colored arc is a new element for each length. When only its shape changed, Chromium sometimes left the first one on screen (8 of 28 pictures in a test, none of 16 since).
 
+### Your own music (1.32, screen S45)
+- Asked for by the owner: swap the game music for MP3 files from the device. Settings, Change song opens S45. Up to 20 songs of 30 MB, played one after another in the garage and in races, or back to the tunes of the game.
+- Songs live in IndexedDB (`garage-songs`), because localStorage holds about 5 MB in all. They are not in the save, not in a backup and not removed with the garage. The chosen song and its volume are in `garage-sound`.
+- The browser itself decides what it can play: `measure` loads the file and reads its length. MP3 works everywhere; M4A, OGG and WAV depend on the browser.
+- `sound.ts` uses one audio element for all songs. Phones only let a page play after a tap, and an element that was started once may go on to the next song by itself. The files are read before the first tap for the same reason.
+- A finished song measures about -12 dB and our own tunes -30, so the slider starts at a level a little above the tunes.
+- `e2e/lagu.mp3` is three seconds of tones made for the test. The test listens to the sound that leaves the game, not only to the state of the player.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -44,6 +44,7 @@ import { TrailWindow } from "./trail-window";
 import { Avatar } from "@/components/ui/avatar";
 import { Mechanic } from "@/components/ui/mechanic";
 import { claimable, MissionsWindow } from "./missions";
+import { MusicWindow } from "./music-window";
 import { PhotoWindow } from "./photo-window";
 import { RoomWindow } from "./room-window";
 import { VisitGarage } from "./visit";
@@ -51,7 +52,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" } | null;
+type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" | "music" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -154,7 +155,8 @@ export function Garage() {
       {(open?.w === "events" || open?.w === "season" || open?.w === "expo") && <EventsWindow tab={open.w === "events" ? undefined : open.w} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "care" && <CareWindow car={open.car} onClose={close} />}
       {open?.w === "box" && <MysteryWindow onClose={close} />}
-      {open?.w === "settings" && <SettingsWindow onClose={close} />}
+      {open?.w === "settings" && <SettingsWindow onClose={close} onMusic={() => setOpen({ w: "music" })} />}
+      {open?.w === "music" && <MusicWindow onClose={() => setOpen({ w: "settings" })} />}
     </main>
   );
 }

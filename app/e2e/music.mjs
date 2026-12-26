@@ -1,0 +1,30 @@
+// The player's own songs: picked from the device, kept in the browser, and really heard.
+import { readFileSync } from "node:fs";
+export async function music({ ctx, page, errors, check, shot, menu, button, close, fits, resume }) {
+  // Listens to what leaves the game, after every volume knob.
+  await page.addInitScript(() => { const Real = window.AudioContext; window.heard = { notes: 0, el: null, ear: null };
+    window.AudioContext = class extends Real { createOscillator() { window.heard.notes++; return super.createOscillator(); } createMediaElementSource(el) { window.heard.el = el; return super.createMediaElementSource(el); } createDynamicsCompressor() { const c = super.createDynamicsCompressor(), a = this.createAnalyser(); c.connect(a); window.heard.ear = a; return c; } };
+    window.level = () => { const a = window.heard.ear, d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return 10 * Math.log10(d.reduce((s, x) => s + x * x, 0) / d.length + 1e-12); }; });
+  await resume("bought"); const dialog = page.getByRole("dialog"), wait = (ms) => page.waitForTimeout(ms), el = () => page.evaluate(() => { const e = window.heard.el; return e && { on: !e.paused, at: e.currentTime }; }), notes = () => page.evaluate(() => window.heard.notes);
+  const plays = () => page.waitForFunction(() => window.heard.el && !window.heard.el.paused && window.heard.el.currentTime > 0.1 && window.level() > -50, null, { timeout: 15000 }), now = (name) => dialog.getByRole("region", { name: "Sedang diputar" }).getByText(name).waitFor();
+  const mp3 = readFileSync(new URL("./lagu.mp3", import.meta.url)), song = (name, buffer = mp3) => ({ name, mimeType: "audio/mpeg", buffer }), input = dialog.locator("input[type=file]"), warn = dialog.getByRole("alert");
+
+  await menu("Atur"); await dialog.getByText("Lagu bawaan game").waitFor(); await shot("S23-lagu"); await button("Ganti lagu").click(); await now("Lagu bawaan game"); await shot("S45-awal"); await fits("the music window");
+  { const picker = page.waitForEvent("filechooser"); await button("Pilih MP3 dari perangkat").click(); check((await picker).isMultiple(), "the button asks for songs on the device"); }
+  await input.setInputFiles(song("foto.mp3", Buffer.from("bukan lagu"))); await warn.getByText("foto.mp3").waitFor(); check((await el()) === null && await warn.isVisible(), "a file that is no song is explained"); await shot("S45-salah");
+  await input.setInputFiles(song("Lagu_Favoritku.mp3")); await plays(); await now("Lagu Favoritku"); check((await warn.count()) === 0, "an MP3 from the device plays right away, and can be heard");
+  { await wait(2600); const n = await notes(); await wait(2600); check((await notes()) === n, "the tunes of the game are silent then"); }
+  await input.setInputFiles([song("Lagu_Favoritku.mp3"), song("Jalan Malam di Kota.mp3", mp3.subarray(0, 7000))]); await dialog.getByRole("radio", { name: "Jalan Malam" }).waitFor();
+  await input.evaluate((x) => { const d = new DataTransfer(); d.items.add(new File([new Uint8Array(30_000_001)], "besar.mp3", { type: "audio/mpeg" })); x.files = d.files; x.dispatchEvent(new Event("change", { bubbles: true })); }); await warn.getByText("terlalu besar").waitFor(); check((await dialog.getByRole("radio").count()) === 3, "several at once: a new one is added, the same one is not kept twice, one that is too large is refused");
+  await now("Lagu Favoritku"); await now("Jalan Malam di Kota"); check(true, "the next song starts by itself"); await plays(); await shot("S45-daftar"); await fits("the list of songs");
+  await dialog.getByRole("slider").fill("0"); await page.waitForFunction(() => window.level() < -70); await dialog.getByRole("slider").fill("60"); await plays(); check(true, "the volume goes to silence and back");
+  await button("Lagu berikutnya").click(); await now("Lagu Favoritku"); await close(); await dialog.getByText("Lagu Favoritku").waitFor(); check(true, "closing goes back to Settings, which names the song"); await close();
+
+  await page.reload(); await button("Matikan suara").waitFor(); check((await page.evaluate(() => window.heard.el)) === null, "after a reload nothing plays before the first click"); await menu("Balapan"); await button("Latihan").click(); await page.getByText("Tunggu hijau").waitFor(); await plays(); check(true, "then the own song is back, in a race too"); await close(); await dialog.waitFor({ state: "detached" });
+  await button("Matikan suara").click(); await wait(200); { const a = await el(); await wait(400); check(!a.on && (await el()).at === a.at, "the speaker button stops it"); } await button("Nyalakan suara").click(); await plays();
+  await menu("Atur"); await dialog.getByLabel("Musik").uncheck(); await wait(200); check(!(await el()).on, "so does the music switch"); await button("Ganti lagu").click(); await dialog.getByText("Musik sedang mati").waitFor(); await button("Nyalakan", true).click(); await plays();
+  await dialog.getByRole("radio", { name: "Lagu bawaan game" }).check(); { await wait(300); const n = await notes(); await wait(2700); check(!(await el()).on && (await notes()) > n, "the tunes of the game can be chosen again"); } await dialog.getByRole("radio", { name: "Jalan Malam" }).check(); await plays();
+  await button("Hapus lagu Jalan Malam di Kota").click(); await now("Lagu Favoritku"); await plays(); await button("Hapus lagu Lagu Favoritku").click(); await now("Lagu bawaan game"); check((await dialog.getByRole("radio").count()) === 1, "songs can be removed, and the game plays its own again"); await close(); await close();
+  await page.evaluate(() => localStorage.setItem("garage-sound", JSON.stringify({ music: true, effects: true, song: "hilang" }))); await page.reload(); await menu("Atur"); await dialog.getByText("Lagu bawaan game").waitFor(); await page.waitForFunction(() => window.heard.notes > 3); check(true, "a song that is gone gives way to the tunes of the game");
+  check(errors.length === 0, `no console errors in the music ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
+}

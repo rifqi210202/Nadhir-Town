@@ -3,6 +3,7 @@
 // For the one-page preview set GUIDE=#how-to-play.
 import { writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { music } from "./music.mjs";
 import { more } from "./more.mjs";
 import { people } from "./people.mjs";
 import { chromium, devices, GL, open, score } from "./open.mjs";
@@ -130,12 +131,14 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
   await page.goto(url + (process.env.GUIDE ?? "/how-to-play")); await shot("S24"); await fits("guide");
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }
-// Five parts of the game run side by side, each on both sizes and with a save of its own.
+// Five parts of the game run side by side, each on both sizes and with a save of its own. The music comes after them: the races are driven in real time, and with more windows open the driver misses the line.
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
-const runs = sizes.flatMap(([kind, options]) => [start, tune, keepUp, more, people].map(async (part) => {
-  const helpers = await open(part === people ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
-  if (part !== more) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
-  return part(helpers);
-}));
-for (const r of await Promise.allSettled(runs)) if (r.status === "rejected") { score.failed++; console.log("FAIL", String(r.reason).slice(0, 900)); }
+for (const parts of [[start, tune, keepUp, more, people], [music]]) {
+  const runs = sizes.flatMap(([kind, options]) => parts.map(async (part) => {
+    const helpers = await open(part === people ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
+    if (part !== more && part !== music) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
+    return part(helpers);
+  }));
+  for (const r of await Promise.allSettled(runs)) if (r.status === "rejected") { score.failed++; console.log("FAIL", String(r.reason).slice(0, 900)); }
+}
 await Promise.all([browser.close(), browser3d.close()]); console.log(score.failed ? `${score.failed} failed` : "all passed"); process.exit(score.failed ? 1 : 0);
