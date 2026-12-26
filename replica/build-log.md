@@ -176,7 +176,7 @@ The owner liked the miniatures and asked for the same behind the races.
 - `race-street.tsx` holds the numbers that tie the pictures to the lanes. The road is the lower 60 percent of the track.
 - The cars and the sky above them shrink on short screens, because at 640 pixels high the gas button used to be below the edge. The window also scrolls to its top when a race starts.
 - `story-places.tsx`, the flat drawings of the towns, is gone. `town-view.tsx` only draws the first page and the start now.
-- The page on claude.ai holds 512 files and the game now has 489. A new car adds 21, so there is room for one more. After that, put several pictures in one file.
+- The page on claude.ai holds 512 files and the game now has 492 (1.26). A new car adds 21, so there is no room for one more. After that, put several pictures in one file.
 
 ### Upright, sideways and full screen (1.23)
 
