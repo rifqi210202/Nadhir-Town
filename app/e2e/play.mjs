@@ -1,15 +1,17 @@
 // Plays the game in a real browser, once on a desktop window and once as a phone.
 // Start the app first, then: node e2e/play.mjs http://localhost:4111 [folder for screenshots]
 // For the one-page preview set GUIDE=#how-to-play.
+import { writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { more } from "./more.mjs";
 import { chromium, devices, open, score } from "./open.mjs";
 const [url = "http://localhost:3000", shots] = process.argv.slice(2);
 const browser = await chromium.launch();
+/** KEEP=1 writes the garages that the later parts start from. Needed only when an earlier part changes on purpose. */
+const keep = (name, garage) => process.env.KEEP && writeFileSync(new URL(`./${name}.json`, import.meta.url), JSON.stringify(garage));
 
-async function play(kind, options) {
-  const { ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio } = await open(browser, shots, kind, options);
-
+/** From the first visit to the second car. */
+async function start({ ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio, resume }) {
   await page.goto(url); await shot("S01"); await fits("landing"); await page.getByRole("link", { name: "Buka garasi" }).click();
   await page.getByLabel("Nama pemain").fill("a"); await button("Buka garasi").click(); check(await page.getByText("tanpa spasi").isVisible(), "a bad name is explained"); await shot("S02");
   await page.getByLabel("Nama pemain").fill("Tester1"); await button("Buka garasi").click();
@@ -37,6 +39,12 @@ async function play(kind, options) {
   // F03 buy a car, with a double click
   await patch((s) => { s.coins = 20000; s.level = 5; s.xp = 1000; }); await menu("Mobil"); await shot("S08"); check(await page.getByRole("dialog").locator(".stage").count() === 20, "the shop shows all 20 cars"); await tab("Sport"); await page.getByText("Lamborghini Countach").waitFor(); await fits("car shop"); await tab("Semua"); await button("Beli Mini Cooper").first().dblclick(); await page.getByText("jadi milikmu").first().waitFor(); s = await save();
   check(s.coins === 20000 - 1200 && s.cars.length === 2, "a double click buys one car"); await close();
+  keep("bought", await save());
+  check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
+}
+/** Everything you do with a garage, from the second car on. */
+async function tune({ ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio, resume }) {
+  let s = await resume("bought");
   // S09 rims and engine
   await button("Toyota Veloz", true).click(); await button("Pelek", true).click(); await page.getByRole("dialog", { name: "Pelek Toyota Veloz" }).waitFor(); await page.getByRole("radio", { name: /Garis Merah/ }).check({ force: true }); check(await button("Terbuka di level 8").isDisabled(), "locked rims can be tried on, not bought");
   await page.getByRole("radio", { name: /Turbin/ }).check({ force: true }); await shot("S09-rims"); await fits("rims"); await button("Beli dan pasang").click(); await page.getByRole("status").filter({ hasText: "Turbin terpasang" }).waitFor(); s = await save(); check(s.coins === 18800 - 1400 && s.cars[0].rim === "turbine", "new rims are paid for and stay on");
@@ -85,6 +93,12 @@ async function play(kind, options) {
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up(); check((await car.getAttribute("aria-label")) === label, "dragging back returns the car to its tile");
   await button("Simpan", true).click(); await page.getByText("Tata letak tersimpan").first().waitFor(); s = await save(); check((await cone()).place.y === start.y + 2, "the keyboard moves an item and Save keeps it");
   await menu("Tata"); await button("Tambah").click(); await page.getByRole("tab", { name: "Perluas" }).click(); await shot("S10-expand"); await button("Perluas garasi").click(); await page.getByText("lebih luas").first().waitFor(); await button("Simpan", true).click(); check((await save()).lot === 1, "the garage expands");
+  keep("edited", await save());
+  check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
+}
+/** Waiting, selling, settings, old saves and backups. */
+async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio, resume }) {
+  let s = await resume("edited");
   // Spoiled, rushed, sold, language, reload
   await patch((s) => { const now = Date.now(), bay = s.items.find((i) => i.item === "bay").id; s.runs = [{ id: "old", job: "oil", bay, startedAt: now - 9e6, endsAt: now - 8e6, expiresAt: now - 7e6, coins: 80, xp: 15 }]; });
   const c2 = (await save()).coins; await button(/hangus, bersihkan/).click(); await page.getByText("Pekerjaan hangus").first().waitFor(); check((await save()).coins === c2, "spoiled work pays nothing");
@@ -111,8 +125,8 @@ async function play(kind, options) {
   await page.goto(url + (process.env.GUIDE ?? "/how-to-play")); await shot("S24"); await fits("guide");
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }
-// The long game and the shorter visits to single features run side by side, each on both sizes.
+// Four parts of the game run side by side, each on both sizes and in a browser of its own.
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
-const runs = sizes.flatMap(([kind, options]) => [play(kind, options), open(browser, shots, kind, options).then((h) => more(url, h))]);
+const runs = sizes.flatMap(([kind, options]) => [start, tune, keepUp, more].map(async (part) => part(await open(browser, shots, kind, options, url))));
 for (const r of await Promise.allSettled(runs)) if (r.status === "rejected") { score.failed++; console.log("FAIL", String(r.reason).slice(0, 900)); }
 await browser.close(); console.log(score.failed ? `${score.failed} failed` : "all passed"); process.exit(score.failed ? 1 : 0);

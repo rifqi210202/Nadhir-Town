@@ -83,6 +83,7 @@ export const prizes: Prize[] = [
 /** Lot sizes in tiles. The first one is free. */
 export const lots = [
   { size: 10, price: 0, level: 1 }, { size: 12, price: 2000, level: 3 }, { size: 14, price: 7500, level: 5 }, { size: 16, price: 20000, level: 8 },
+  { size: 20, price: 45000, level: 11 }, { size: 24, price: 80000, level: 14 }, { size: 28, price: 130000, level: 18 }, { size: 32, price: 200000, level: 22 },
 ];
 
 export const PAINT = { coins: 500, credits: 3, xp: 10 };
@@ -306,6 +307,7 @@ export const missions: Mission[] = [
   { id: "lucky", title: ["Buka 5 kotak kejutan", "Open 5 mystery boxes"], event: "box_opened", target: 5, coins: 500, credits: 1 },
   { id: "wanderer", title: ["Lewati 15 titik di petualangan", "Pass 15 stops on an adventure"], event: "trail_step", target: 15, coins: 400 },
   { id: "explorer", title: ["Tamatkan satu petualangan", "Finish an adventure"], event: "trail_done", target: 1, coins: 1000, credits: 2 },
+  { id: "landlord", title: ["Perluas garasi 5 kali", "Expand your garage 5 times"], event: "garage_expanded", target: 5, coins: 5000, credits: 3 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
   { id: "first-delivery", title: ["Antar satu barang", "Make a delivery"], event: "delivery_done", target: 1, coins: 200 },

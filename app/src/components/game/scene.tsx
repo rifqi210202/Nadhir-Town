@@ -39,14 +39,18 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, too
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
-  const pad = { top: 60, bottom: 100 }, high = n * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (n * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom);
+  const pad = { top: 60, bottom: 100 }, high = n * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (n * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
   const limit = (p: { x: number; y: number }, k = s) => { const mx = (n * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
-  const scaleBy = (f: number) => { const next = Math.max(1, Math.min(3.5, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
+  const scaleBy = (f: number) => { const next = Math.max(1, Math.min(closest, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
   const origin = { x: box.w / 2 + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
 
-  // Editing on a phone starts closer, so one tile is big enough for a finger.
+  // Editing on a phone starts closer, so one tile is big enough for a finger. A big garage on a small screen opens on the things in it.
   const seen = useRef(false);
-  useEffect(() => { if (box.w > 0 && !seen.current) { seen.current = true; if (edit && fit < 0.8) setZoom(0.8 / fit); } }, [box.w, edit, fit]);
+  useEffect(() => { if (box.w > 0 && !seen.current) { seen.current = true; const want = edit ? 0.8 : 0.34; if (fit >= want) return;
+    setZoom(want / fit); if (edit || !things.length) return;
+    const mid = things.map((x) => iso(x.x + x.w / 2, x.y + x.d / 2)), avg = (k: "x" | "y") => mid.reduce((a, m) => a + m[k], 0) / mid.length;
+    setPan(limit({ x: -avg("x") * want, y: (high / 2 - WALL_PX - 10 - avg("y")) * want }, want));
+  } }, [box.w, edit, fit]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Brings something into view when the keyboard reaches it off screen. */
   const reveal = (m: { x: number; y: number }) => { const x = origin.x + m.x * s, y = origin.y + m.y * s; if (x < 40 || x > box.w - 40 || y < pad.top + 30 || y > box.h - pad.bottom - 60) setPan((p) => limit({ x: p.x + box.w / 2 - x, y: p.y + box.h / 2 - y })); };
 

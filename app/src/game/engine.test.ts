@@ -317,3 +317,8 @@ test("the map adventure: forks, bosses, the souvenir, and a new season", () => {
   let r = run(last, "openRace", { id: "q", car, rival: "samudra", practice: false, seed: 5 }, three).state; const inputs = perfectRun(5, carPower(r.cars[0])), again = run(r, "finishRace", { id: "q", inputs }, three); assert.equal(again.prize?.again, true); assert.equal(again.reward?.coins, 2500 + cat.TRAIL.again); assert.equal(again.state.items.length, s.items.length);
   const late = run(r, "finishRace", { id: "q", inputs }, three + cat.TRAIL.ms); assert.equal(late.reward?.coins, cat.RACE.coins); assert.equal(trailNow(late.state, three + cat.TRAIL.ms).at, 0);
 });
+test("the garage grows step by step to 32 x 32, and things may stand anywhere on it", () => {
+  let s = game({ level: 30, coins: cat.lots.reduce((a, l) => a + l.price, 0) }); cat.lots.forEach((l, i) => { if (!i) return; assert.ok(l.size > cat.lots[i - 1].size && l.price > cat.lots[i - 1].price && l.level > cat.lots[i - 1].level); s = run(s, "expand", { to: i }, T).state; });
+  assert.equal(s.coins, 0); assert.equal(cat.lots[s.lot].size, 32); refuses("max", () => run(s, "expand", { to: cat.lots.length }, T));
+  const id = s.cars[0].id; assert.equal(run(s, "saveLayout", { places: { [id]: { x: 28, y: 29, turn: 0 } } }, T).state.cars[0].place!.x, 28); refuses("layout", () => run(s, "saveLayout", { places: { [id]: { x: 31, y: 29, turn: 0 } } }, T));
+});

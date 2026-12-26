@@ -6,7 +6,7 @@ Password recovery,account,must,yes,skip,no accounts so nothing to recover
 Guided tutorial (first job then paint then practice race then avatar then missions),onboarding,must,yes,yes,"six steps with pointer and skip, avatar step included"
 Isometric garage view with placed cars and objects,garage,must,yes,yes,"drag to look around, zoom, keyboard reachable"
 Edit Garage shop and placement,garage,must,yes,yes,"bays, storage, decor, expansion, rotate, sell, 10 floors and 9 walls"
-Lot expansions,garage,must,yes,partial,ours 10x10 up to 16x16; theirs reach 40x40 and extra floors
+Lot expansions,garage,must,yes,partial,ours 10x10 up to 32x32 in seven steps; theirs reach 40x40 and extra floors
 Work bay jobs: pick start wait collect,jobs,must,yes,yes,six jobs from 1 min to 8 h
 Uncollected jobs spoil,jobs,must,yes,yes,"ours: after the job length again, never under 10 min"
 Finish a job instantly for credits,jobs,should,yes,yes,ours: 2 credits
@@ -42,6 +42,6 @@ English and Spanish interface,platform,could,yes,partial,Indonesian and English;
 Phone support that is actually tested,platform,should,no,partial,layout and touch checked in emulation at 390 px; no real phone yet
 Car shows judged by votes,social,could,no,no,2010 original only; not seen in the browser edition
 Pink slip races,racing,could,no,no,2010 original only; not seen in the browser edition
-Real car makes and models,cars,must,yes,yes,17 modelled; licences from the makers needed before public release
+Real car makes and models,cars,must,yes,yes,20 modelled; licences from the makers needed before public release
 Car Town name logo art sounds and characters,brand,skip,yes,skip,owned by others; make original assets
 Their player accounts and community,social,skip,yes,skip,the network cannot be copied

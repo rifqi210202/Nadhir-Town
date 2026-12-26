@@ -63,7 +63,10 @@ New columns in `State` must also be added to `check` in that file.
 2026-12-26: S20 mystery box ("Kotak kejutan"), the gift button on the right. One free a day, then 3 credits, and credits are only earned. The chances are in `prizes` in the catalog, shown as they are, and a test draws 200,000 boxes to check them. A duplicate item pays 1,500 coins. Won fuel may go over the size of the tank.
 The browser test now has two files that run side by side: `e2e/play.mjs` for the long game and `e2e/more.mjs` for features that can start from a garage of their own.
 
-2026-12-26: S21 map adventure ("Petualangan"), the map button on the right, from level 2. Three maps take turns, each for 14 days ( and  in the catalog). The season follows from the clock and the road from the season number (), so no server is needed and everybody has the same map. Prizes are shown before a road is chosen. Bosses reuse the race. The land is drawn in , so no picture files were added.
+2026-12-26: S21 map adventure ("Petualangan"), the map button on the right, from level 2. Three maps take turns, each for 14 days (`TRAIL` and `trails` in the catalog). The season follows from the clock and the road from the season number (`app/src/game/trail.ts`), so no server is needed and everybody has the same map. Prizes are shown before a road is chosen. Bosses reuse the race. The land is drawn in `trail-map.tsx`, so no picture files were added.
+
+2026-12-26: four bigger lots, up to 32 x 32 at level 22. The street, the shops and the windows grow with it, and on a phone a big garage opens zoomed in on the things that stand in it. An extra floor is not built.
+The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play.mjs`) that run side by side with `e2e/more.mjs`. The later parts start from `e2e/bought.json` and `e2e/edited.json`. When an earlier part changes on purpose, run the test with `KEEP=1` to write those two files again.
 
 ## Known limits
 

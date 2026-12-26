@@ -97,11 +97,13 @@ function Lamp({ x, y }: { x: number; y: number }) { const p = iso(x, y); return 
 
 /** The street corner the garage stands on. */
 export const Town = memo(function Town({ n }: { n: number }) {
-  const R = 40, a = n + 2.6, b = a + 4.2, mid = (a + b) / 2;
+  const R = Math.max(40, n + 26), a = n + 2.6, b = a + 4.2, mid = (a + b) / 2;
   const mown = []; for (let x = -R; x < R + n; x += 4) for (let y = -R; y < R + n; y += 4) if (((x + y) / 4) % 2 === 0) mown.push(cell(x, y, 4));
   const dashes = []; for (let u = -R; u < R + n; u += 2) if (u < a - 1 || u > b) dashes.push(quad(u, mid - 0.07, 1.1, 0.14), quad(mid - 0.07, u, 0.14, 1.1));
   const zebra = [0, 1, 2, 3, 4, 5].flatMap((i) => [quad(a - 1.5, a + 0.35 + i * 0.62, 1.1, 0.34), quad(a + 0.35 + i * 0.62, a - 1.5, 0.34, 1.1)]);
   const trees: [number, number, number?][] = [[-3, 2], [-3.4, 6, 0.85], [-3, 11, 1.1], [2, -3, 0.9], [6.5, -3.3, 1.1], [11, -3], [-3.4, 16, 0.9], [15.5, -3.2], [b + 2.4, 1], [b + 2.6, 6, 0.85], [1, b + 2.4, 0.95], [6, b + 2.6], [b + 2.6, b + 2.6, 1.1], [-7, b + 2.4, 1.1], [b + 2.4, -6, 1.1], [b + 6, 3], [3.5, b + 6], [b + 7, b + 1], [b + 1, b + 7], [11, b + 5.5, 0.9], [b + 5.5, 11, 0.9], [-9, 14], [15, -9], [-14, 18, 1.1], [19, -14, 1.1]];
+  // A long garage gets a longer street: more shops behind the walls and more trees along the road.
+  const far = Array.from({ length: Math.max(0, Math.ceil((n - 17) / 6.5)) }, (_, i) => 18.5 + i * 6.5); far.forEach((u, i) => trees.push([-3.2, u + 1.5, 0.95], [u + 2, -3.2, 0.9], [b + 2.4, u - 4, 1], [u - 3, b + 2.5, 0.9], ...(i % 2 ? [[b + 6, u, 1.1], [u, b + 6, 1.1]] as [number, number, number][] : [])));
   return (
     <g>
       <path d={mown.join("")} fill="#9ad761" />
@@ -113,6 +115,7 @@ export const Town = memo(function Town({ n }: { n: number }) {
       <Area x={n / 2 - 2} y={n} w={4} d={a - n} c="#aab5bf" /><Area x={n} y={n / 2 - 2} w={a - n} d={4} c="#aab5bf" />
       <Shop x={-9} y={-9} w={5} d={5} h={4.2} c="#ffb45e" roof="#c9482f" /><Shop x={-10} y={-1.5} w={4.5} d={5} h={3} c="#79c7e8" roof="#1557a3" /><Shop x={-1.5} y={-10} w={5} d={4.5} h={3.4} c="#ff9d8a" roof="#8f2f56" />
       <Shop x={-10} y={5.5} w={4.5} d={4.5} h={4.2} c="#f6e0a8" roof="#3c8a34" /><Shop x={5.5} y={-10} w={4.5} d={4.5} h={4.6} c="#b9a3f0" roof="#4a3796" /><Shop x={12} y={-10} w={5} d={4.5} h={2.8} c="#ffe08a" roof="#c9482f" /><Shop x={-10} y={12} w={4.5} d={5} h={2.8} c="#9fe0c0" roof="#1557a3" />
+      {far.map((u, i) => <g key={u}><Shop x={-10} y={u} w={4.5} d={5} h={3 + (i % 3) * 0.8} c={["#ffb45e", "#b9a3f0", "#79c7e8"][i % 3]} roof={["#8f2f56", "#c9482f", "#3c8a34"][i % 3]} /><Shop x={u} y={-10} w={5} d={4.5} h={4.2 - (i % 3) * 0.6} c={["#9fe0c0", "#ff9d8a", "#f6e0a8"][i % 3]} roof={["#1557a3", "#4a3796", "#c9482f"][i % 3]} /></g>)}
       {trees.sort((p, q) => p[0] + p[1] - q[0] - q[1]).map(([x, y, k]) => <Tree key={`${x},${y}`} x={x} y={y} k={k} />)}
       <Lamp x={-2} y={a - 0.4} /><Lamp x={a - 0.4} y={-2} />
     </g>
@@ -135,13 +138,13 @@ export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n
       <g transform={`matrix(${TILE} ${-TILE / 2} 0 -39 ${-TILE * n} ${(TILE / 2) * n})`}>
         {walls[wall](n, false)}
         {n >= 10 && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
-          {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : [])].map((u) => <Window key={u} u={u} />)}</>}
+          {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : []), ...(n >= 20 ? [5, n - 6.8] : []), ...(n >= 28 ? [7.1, n - 8.9] : [])].map((u) => <Window key={u} u={u} />)}</>}
       </g>
       <g transform={`matrix(${TILE} ${TILE / 2} 0 -39 0 0)`}>
         {walls[wall](n, true)}
         {name && <><path d={rect(mid - sign / 2 - 0.12, 1.42, sign + 0.24, 1.32)} fill="#ffd23f" /><path d={rect(mid - sign / 2, 1.5, sign, 1.16)} fill="#0c3c74" />
           <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">GARASI</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering></>}
-        {n >= 12 && <Window u={n - 2.2} dark />}
+        {n >= 12 && [n - 2.2, ...(n >= 20 ? [n - 4.3, 0.9] : []), ...(n >= 24 ? [3, n - 6.4] : []), ...(n >= 28 ? [5.1, n - 8.5] : [])].map((u) => <Window key={u} u={u} dark />)}
       </g>
       <polygon points={points([0, 0, WALL], [n, 0, WALL], [n, -0.3, WALL], [-0.3, -0.3, WALL], [-0.3, n, WALL], [0, n, WALL])} fill="#fff" />
       <polygon points={points([0, n, 0], [-0.3, n, 0], [-0.3, n, WALL], [0, n, WALL])} fill="#dbe6ef" /><polygon points={points([n, 0, 0], [n, -0.3, 0], [n, -0.3, WALL], [n, 0, WALL])} fill="#b9c9d6" />

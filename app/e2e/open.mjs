@@ -1,9 +1,10 @@
 // What both browser tests share: a page, checks, screenshots, and short names for the things a player does.
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 export const { chromium, devices } = createRequire(import.meta.url)("playwright");
 export const score = { failed: 0 };
 
-export async function open(browser, shots, kind, options) {
+export async function open(browser, shots, kind, options, url) {
   const ctx = await browser.newContext({ ...options, locale: "id-ID" }), page = await ctx.newPage(), errors = [];
   page.setDefaultTimeout(6000);
   page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -26,5 +27,10 @@ export async function open(browser, shots, kind, options) {
   }), early);
 
   const radio = (name) => page.getByRole("dialog").getByRole("radio", { name }).check({ force: true });
-  return { ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio };
+  /** Opens a garage written earlier by another part, as if it was played today. */
+  const resume = async (name) => {
+    const s = JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), "utf8")), day = new Date().toISOString().slice(0, 10); s.daily.day = day; s.wins.day = s.today.day = day; s.fuel.at = Date.now();
+    await page.goto(url); await page.evaluate((s) => localStorage.setItem("garage-save-v1", s), JSON.stringify(s)); await page.reload(); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByRole("navigation").waitFor(); return save();
+  };
+  return { url, resume, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio };
 }
