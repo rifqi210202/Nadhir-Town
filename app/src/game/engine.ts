@@ -11,6 +11,7 @@ import { AGAIN, insteadOf, modeOf, racerOf, storyRace, type ModeId, type Prize, 
 import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { questNow, weekly } from "./quest.ts";
+import { spinBox, spinCar, type SpinBoxId, type Spun } from "./spin.ts";
 import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
@@ -52,6 +53,8 @@ export type State = {
   wardrobe: string[];
   /** The day of the last free mystery box, and the last box opened. */
   box: { day: string; last: string };
+  /** The Mystery Box with cars: the last spin that was paid, and the car that waits for an answer. */
+  spin: { last: string; open: Spun | null };
   /** The map adventure: which season, and the road taken at every step so far. */
   trail: { season: number; picks: number[] };
   /** Employees you hired, with the jobs each one has finished. */
@@ -86,7 +89,7 @@ export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -140,7 +143,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {};
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null };
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -232,7 +235,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -610,6 +613,21 @@ export const actions = {
     }
     if (p.fuel) { s.can += p.fuel; return { prize }; }
     return { prize, reward: earn(s, { coins: p.coins, credits: p.credits }) };
+  },
+  /** Pays for a spin of the Mystery Box. The car is drawn right here and waits until it is claimed or traded for another spin. */
+  spin(s: State, i: { id: string; box: SpinBoxId; seed: number }): Outcome {
+    if (s.spin.last === i.id) return {};
+    const b = spinBox(i.box); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(!s.spin.open, "spin"); need(s.level >= b.level, "level"); pay(s, { [b.currency]: -b.price });
+    s.spin = { last: i.id, open: { id: i.id, box: b.id, model: spinCar(b.id, i.seed), turns: 0 } }; return {};
+  },
+  /** Gives the car back for another spin. `turn` is the spin the player looked at, so a repeated click pays once. */
+  spinAgain(s: State, i: { id: string; turn: number; seed: number }): Outcome {
+    const o = s.spin.open; need(o?.id === i.id, "gone"); if (o.turns !== i.turn) return {};
+    pay(s, { credits: -spinBox(o.box).again }); s.spin.open = { ...o, model: spinCar(o.box, i.seed), turns: o.turns + 1 }; return {};
+  },
+  claimSpin(s: State, i: { id: string }): Outcome {
+    const o = s.spin.open; if (s.cars.some((c) => c.id === i.id)) return {}; need(o?.id === i.id, "gone");
+    const m = cat.carModel(o.model), place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: o.id, model: m.id, paint: m.paint, place }); s.spin.open = null; return { stored: !place };
   },
   /** One step on the map adventure. The season and the step say which click this is, so it never counts twice. */
   travel(s: State, i: { season: number; step: number; pick: number; car: string }, now: number): Outcome {

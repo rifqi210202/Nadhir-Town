@@ -243,6 +243,17 @@ The owner liked the miniatures and asked for the same behind the races.
 - The market needs the same level for a car as the shop.
 - New cars show up in the market by themselves. Put a new one in `collectors` to sell it for gems.
 
+### The Mystery Box with cars (1.28, screen S43)
+
+- Asked for by the owner, with three screenshots of the original as the example: a machine that spins, and then the car on a stage in its own color with the choice to claim it or spin again. The machine, the stage and all drawings are our own, in the colors of this game. Only the stage takes the paint of the car.
+- `src/game/spin.ts` holds the three boxes: bronze for 2,250 coins, silver for 7,500 coins from level 4, gold for 40 gems from level 8. Spinning again costs 1, 4 or 10 gems.
+- The rules draw the car when the player presses Start. Stop only stops the reel, and the page says so. All chances are on the page.
+- The car waits in `State.spin` until it is claimed or traded, also after closing the game, so nobody can reload for a better one.
+- A box costs a little more than the best trader could get back for the cars in it, spinning again included. A test counts that, so check it when a new car goes into a box. Cars from the box never pay gems at the market.
+- A box can hold cars above the level of the player. That is the thrill of it.
+- The daily box with things keeps its rules and is now a tab in the same window. In English it is called "Surprise box", because "Mystery Box" is the one with cars.
+- The recon notes named S20 for a slot machine that was left out then. This is that one.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

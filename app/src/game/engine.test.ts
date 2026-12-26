@@ -1,5 +1,6 @@
 import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThemes, judgeExpo, places } from "./expo.ts";
 import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
+import { spinBox, spinBoxes, spinCar } from "./spin.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
@@ -659,4 +660,23 @@ test("the market: buying, selling, and what your own trades do to the price", ()
   // The market is part of the save, and a broken one is refused.
   assert.ok(readBackup(makeBackup(g, T), T)); assert.equal(readBackup(makeBackup({ ...g, market: { [model]: { by: 900, tick: k } } }, T), T), null); assert.equal(readBackup(makeBackup({ ...g, market: { nope: { by: 1, tick: k } } }, T), T), null); const { market: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).market, {});
   let many = s; for (let i = 0; i < 12; i++) many = buy(many, `x${i}`).state; assert.equal(ask(many), asks(model, MARKET.high)); assert.ok(mood(model, k) > 0);
+});
+test("the car box: chances add up, are kept, and nobody gets rich from spinning", () => {
+  for (const b of spinBoxes) {
+    const cars = Object.entries(b.cars); assert.equal(cars.reduce((a, [, c]) => a + c, 0), 100, b.id); cars.forEach(([id]) => cat.carModel(id));
+    const N = 100_000, seen: Record<string, number> = {}; for (let k = 0; k < N; k++) { const id = spinCar(b.id, (k * 2654435761) >>> 0); seen[id] = (seen[id] ?? 0) + 1; }
+    for (const [id, chance] of cars) assert.ok(Math.abs((seen[id] / N) * 100 - chance) < 0.6, `${b.id} ${id}: ${(seen[id] / N) * 100}`);
+    // The best a player can do: sell on the best day of the market, and spin again whenever that is worth it.
+    const again = b.again * cat.GEMS.coins, best = (id: string) => offers({ model: id }, 0, MARKET.high).coins; let v = 0; for (let i = 0; i < 5000; i++) v = cars.reduce((a, [id, c]) => a + (c / 100) * Math.max(best(id), v - again), 0);
+    const price = b.price * (b.currency === "coins" ? 1 : cat.GEMS.coins); assert.ok(v < price, `${b.id}: ${v} for ${price}`); assert.ok(v > price * 0.75, `${b.id} is not a rip-off: ${v} for ${price}`);
+  }
+});
+test("the car box: pay, spin again, claim, and nothing twice", () => {
+  const s = game({ level: 10, coins: 20000, credits: 60 }), spin = (st: State, box: "bronze" | "silver" | "gold", id = "s1", seed = 5) => run(st, "spin", { id, box, seed }, T).state, a = spin(s, "bronze");
+  assert.equal(a.coins, s.coins - spinBox("bronze").price); assert.equal(a.credits, s.credits); assert.equal(a.cars.length, s.cars.length, "not yours yet"); assert.deepEqual(a.spin.open, { id: "s1", box: "bronze", model: spinCar("bronze", 5), turns: 0 }); assert.deepEqual(spin(a, "bronze"), a, "a repeated click pays once"); refuses("spin", () => spin(a, "bronze", "s2"));
+  refuses("level", () => spin({ ...s, level: 1 }, "gold")); refuses("coins", () => spin({ ...s, coins: 10 }, "bronze")); refuses("credits", () => spin({ ...s, credits: 1 }, "gold")); refuses("tutorial", () => spin({ ...s, tutorial: 1 }, "bronze")); assert.equal(spin(s, "gold").credits, 60 - spinBox("gold").price);
+  const again = (st: State, turn: number, seed = 9) => run(st, "spinAgain", { id: "s1", turn, seed }, T).state, b = again(a, 0); assert.equal(b.credits, a.credits - 1); assert.equal(b.spin.open!.turns, 1); assert.equal(b.spin.open!.model, spinCar("bronze", 9)); assert.deepEqual(again(b, 0, 11), b); refuses("credits", () => again({ ...b, credits: 0 }, 1)); refuses("gone", () => run(s, "spinAgain", { id: "s1", turn: 0, seed: 1 }, T));
+  assert.ok(readBackup(makeBackup(b, T), T), "a waiting car is part of the save"); assert.equal(readBackup(makeBackup({ ...b, spin: { last: "s1", open: { ...b.spin.open!, model: "ferrari-f40-1987" } } }, T), T), null, "a car this box does not hold");
+  const c = run(b, "claimSpin", { id: "s1" }, T).state, car = c.cars.at(-1)!; assert.equal(car.model, b.spin.open!.model); assert.equal(car.gems, undefined); assert.equal(c.spin.open, null); assert.equal(c.cars.length, s.cars.length + 1); assert.equal(conflicts(c).size, 0); assert.deepEqual(run(c, "claimSpin", { id: "s1" }, T).state, c); refuses("gone", () => run(c, "claimSpin", { id: "nope" }, T)); assert.deepEqual(spin(c, "bronze"), c, "the old click still does nothing");
+  const { spin: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).spin, { last: "", open: null });
 });

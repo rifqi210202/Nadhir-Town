@@ -15,7 +15,7 @@ export const weeklyPool: Quest[] = [
   { id: "w-win", title: ["Menang 10 balapan", "Win 10 races"], event: "race_won", target: 10, coins: 1200, level: 1 },
   { id: "w-perfect", title: ["Oper gigi sempurna 25 kali", "Make 25 perfect shifts"], event: "perfect_shift", target: 25, coins: 900, level: 1 },
   { id: "w-help", title: ["Bantu tetangga 12 kali", "Help neighbors 12 times"], event: "neighbor_helped", target: 12, coins: 1000, level: 1 },
-  { id: "w-box", title: ["Buka 4 kotak kejutan", "Open 4 mystery boxes"], event: "box_opened", target: 4, coins: 700, level: 1 },
+  { id: "w-box", title: ["Buka 4 kotak kejutan", "Open 4 surprise boxes"], event: "box_opened", target: 4, coins: 700, level: 1 },
   { id: "w-tour", title: ["Selesaikan 3 jalan-jalan", "Finish 3 long trips"], event: "tour_done", target: 3, coins: 1400, level: 3 },
   { id: "w-show", title: ["Ikut kontes mobil 4 kali", "Enter 4 car shows"], event: "show_joined", target: 4, coins: 1200, level: 3 },
 ];

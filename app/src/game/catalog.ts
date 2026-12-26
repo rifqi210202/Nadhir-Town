@@ -372,7 +372,7 @@ export const missions: Mission[] = [
   { id: "fresh-part", title: ["Beli satu part mobil", "Buy a car part"], event: "part_bought", target: 1, coins: 300 },
   { id: "fresh-clothes", title: ["Beli pakaian untuk avatarmu", "Buy clothes for your avatar"], event: "clothes_bought", target: 1, coins: 200 },
   { id: "say-cheese", title: ["Ambil satu foto garasi", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 200 },
-  { id: "lucky", title: ["Buka 5 kotak kejutan", "Open 5 mystery boxes"], event: "box_opened", target: 5, coins: 500 },
+  { id: "lucky", title: ["Buka 5 kotak kejutan", "Open 5 surprise boxes"], event: "box_opened", target: 5, coins: 500 },
   { id: "wanderer", title: ["Lewati 15 titik di petualangan", "Pass 15 stops on an adventure"], event: "trail_step", target: 15, coins: 400 },
   { id: "explorer", title: ["Tamatkan satu petualangan", "Finish an adventure"], event: "trail_done", target: 1, coins: 1000, credits: 2 },
   { id: "landlord", title: ["Perluas garasi 5 kali", "Expand your garage 5 times"], event: "garage_expanded", target: 5, coins: 5000, credits: 3 },
@@ -459,7 +459,7 @@ export const dailyMore: Mission[] = [
   { id: "e-help", title: ["Bantu tetangga 3 kali", "Help a neighbor 3 times"], event: "neighbor_helped", target: 3, coins: 150 },
   { id: "e-start", title: ["Mulai 4 pekerjaan", "Start 4 jobs"], event: "job_started", target: 4, coins: 120 },
   { id: "e-photo", title: ["Foto garasimu", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 80 },
-  { id: "e-box", title: ["Buka satu kotak kejutan", "Open a mystery box"], event: "box_opened", target: 1, coins: 80 },
+  { id: "e-box", title: ["Buka satu kotak kejutan", "Open a surprise box"], event: "box_opened", target: 1, coins: 80 },
 ];
 export const DAILY_ALL = { coins: 300, credits: 1 };
 /** On top of the missions themselves, for finishing this many. */

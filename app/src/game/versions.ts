@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.28", date: "2026-12-26", name: ["Mystery Box berisi mobil", "A Mystery Box full of cars"], changes: [
+    ["Mesin Mystery Box di tombol kado: tekan Mulai, lalu Stop, dan mobilnya keluar. Ada kotak perunggu, perak, dan emas.", "The Mystery Box machine behind the gift button: press Start, then Stop, and out comes a car. There is a bronze, a silver and a gold box."],
+    ["Mobil yang kamu dapat tampil di panggung sewarna catnya. Ambil, atau putar lagi dengan gems.", "The car you got shows up on a stage in its own color. Take it, or spin again for gems."],
+    ["Kotak kejutan harian sekarang ada di tab sebelahnya.", "The daily surprise box is now on the tab next to it."]] },
   { id: "1.27", date: "2026-12-26", name: ["Pasar mobil", "The car market"], changes: [
     ["Jual dan beli mobil di pasar mobil. Harganya naik dan turun setiap 3 jam mengikuti peminatnya.", "Buy and sell cars at the car market. Prices go up and down every 3 hours with the demand."],
     ["Enam mobil incaran kolektor dibeli dengan gems, mobil lainnya dengan koin.", "Six cars for collectors cost gems, the others cost coins."],

@@ -92,7 +92,7 @@ export function MarketWindow({ car, onClose }: { /** Opens on this car of yours.
               {x > 1 && row(t("Jumlahnya", "Together"), <Money pay={pays!} className="text-sm" />)}</>
               : row(t("Harga di toko", "Price in the shop"), <Price amount={m.price} currency="coins" className="text-sm" />)}</dl>
             {own && !gems && <p className={clsx("text-sm", pays!.coins < quick && "rounded-md bg-accent-soft p-2 font-semibold")}>{t(`Jual cepat dari garasi membayar ${formatAmount(quick, lang)} koin.`, `The quick sale in the garage pays ${formatAmount(quick, lang)} coins.`)}{pays!.coins < quick && t(" Pasar sedang sepi, jadi itu lebih untung, atau tunggu sampai ramai.", " The market is quiet, so that pays more, or wait until it gets busy.")}</p>}
-            {own && !gems && forGems(model) && <p className="text-sm text-muted">{t("Mobil ini kamu dapat tanpa gems, jadi pasar membayar dengan koin.", "You did not pay gems for this car, so the market pays in coins.")}</p>}
+            {own && !gems && forGems(model) && <p className="text-sm text-muted">{t("Mobil ini tidak dibeli dengan gems di pasar, jadi pasar membayar dengan koin.", "You did not buy this car with gems at the market, so the market pays in coins.")}</p>}
             <p className="text-sm text-muted">{own ? t("Setiap mobil yang kamu jual menurunkan peminat model itu untuk sementara. Penjualan tidak bisa dibatalkan.", "Every car you sell lowers the demand for that model for a while. A sale cannot be undone.") : t("Setiap mobil yang kamu beli menaikkan harga model itu untuk sementara.", "Every car you buy raises the price of that model for a while.")}</p>
           </div></div>
       </GameWindow>
