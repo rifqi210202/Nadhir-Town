@@ -339,7 +339,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -425,7 +425,7 @@ export const chains: Chain[] = [
   ] },
 ];
 
-/** Three of these come up each day. Everyone gets the same three. */
+/** Three of these come up each day, with two more from the list below. Everyone gets the same three. */
 export const dailyPool: Mission[] = [
   { id: "d-jobs", title: ["Selesaikan 3 pekerjaan", "Finish 3 jobs"], event: "job_collected", target: 3, coins: 150 },
   { id: "d-deliver", title: ["Antar 2 barang", "Make 2 deliveries"], event: "delivery_done", target: 2, coins: 150 },
@@ -434,13 +434,22 @@ export const dailyPool: Mission[] = [
   { id: "d-perfect", title: ["Oper gigi sempurna 5 kali", "Make 5 perfect shifts"], event: "perfect_shift", target: 5, coins: 150 },
   { id: "d-run", title: ["Ikut 3 balapan atau latihan", "Run 3 races or practice laps"], event: "race_run", target: 3, coins: 100 },
 ];
-export const DAILY_ALL = { credits: 1 };
+/** Two of these join them. Kept apart, so that the three of a day never change when something is added here. */
+export const dailyMore: Mission[] = [
+  { id: "e-help", title: ["Bantu tetangga 3 kali", "Help a neighbor 3 times"], event: "neighbor_helped", target: 3, coins: 150 },
+  { id: "e-start", title: ["Mulai 4 pekerjaan", "Start 4 jobs"], event: "job_started", target: 4, coins: 120 },
+  { id: "e-photo", title: ["Foto garasimu", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 80 },
+  { id: "e-box", title: ["Buka satu kotak kejutan", "Open a mystery box"], event: "box_opened", target: 1, coins: 80 },
+];
+export const DAILY_ALL = { coins: 300, credits: 1 };
+/** On top of the missions themselves, for finishing this many. */
+export const DAILY_GOALS: { id: string; at: number; pay: { coins: number; credits?: number } }[] = [{ id: "three", at: 3, pay: { coins: 200 } }, { id: "all", at: 5, pay: DAILY_ALL }];
 /** Daily pay grows a little with the level. */
 export const dailyMissionCoins = (m: Mission, level: number) => m.coins + 20 * (level - 1);
 export function missionsOn(day: string): Mission[] {
   let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  const pool = [...dailyPool], out: Mission[] = [];
-  while (out.length < 3) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0; out.push(...pool.splice(h % pool.length, 1)); }
+  const out: Mission[] = [];
+  for (const [list, upTo] of [[dailyPool, 3], [dailyMore, 5]] as const) for (const pool = [...list]; out.length < upTo; ) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0; out.push(...pool.splice(h % pool.length, 1)); }
   return out;
 }
 

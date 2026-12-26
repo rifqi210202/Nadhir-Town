@@ -9,6 +9,7 @@ import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
 import { dayGift, WEEK } from "@/game/login";
+import { WEEK_GOALS } from "@/game/quest";
 import { uid, useLang } from "@/game/i18n";
 import { useGame } from "@/game/store";
 import { ItemPicture } from "./art";
@@ -22,7 +23,8 @@ export function GemsWindow({ onClose }: { onClose: () => void }) {
   const ways: [string, string][] = [
     ...(next <= cat.MAX_LEVEL ? [[t(`Capai level ${next}`, `Reach level ${next}`), `+${cat.GEMS.perLevels}`] as [string, string]] : []),
     [t("Bonus harian, hari ke-2, 4, dan 6 tiap minggu", "The daily bonus on days 2, 4 and 6 of the week"), cat.range(Array.from({ length: WEEK }, (_, i) => dayGift(i + 1).credits ?? []).flat())],
-    [t("Selesaikan ketiga misi hari ini", "Finish all three of today's missions"), `+${cat.DAILY_ALL.credits}`],
+    [t("Selesaikan kelima misi harian", "Finish all five daily missions"), `+${cat.DAILY_ALL.credits}`],
+    [t("Selesaikan kelima misi mingguan", "Finish all five weekly missions"), `+${WEEK_GOALS[1].pay.credits}`],
     [t("Kalahkan bos terakhir petualangan", "Beat the last boss of an adventure"), `+${cat.TRAIL.gems}`],
     [t("Taklukkan satu tempat di peta kota", "Clear a place on the town map"), cat.range(cat.spots.map((s) => s.credits))],
     [t("Tamatkan misi berantai", "Finish a story"), cat.range(cat.chains.map((c) => c.credits))],

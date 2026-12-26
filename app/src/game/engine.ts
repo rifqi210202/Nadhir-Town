@@ -6,6 +6,7 @@ import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
 import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
+import { questNow, weekly } from "./quest.ts";
 import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
@@ -32,6 +33,8 @@ export type State = {
   street: Record<string, number>;
   /** What happened today, for the daily missions. */
   today: { day: string; counts: Partial<Record<cat.EventName, number>>; claimed: string[] };
+  /** The weekly missions: the level the week began with, what happened since, and rewards of older weeks. */
+  quest: { week: number; level: number; counts: Partial<Record<cat.EventName, number>>; claimed: string[]; left: { coins: number; credits: number } };
   /** Where each story is. from is the count when this step opened. A missing entry is the first step, counted from zero. */
   chains: Record<string, { step: number; from: number }>;
   room: cat.RoomLook;
@@ -103,6 +106,7 @@ export function upgradeSave(s: State, now: number): State {
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
   s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null }; s.league ??= { week: 0, points: 0, claimed: [], prizes: [] };
+  s.quest ??= { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } };
   // Until version 1.15 only days in a row were counted.
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
@@ -128,8 +132,8 @@ export const tripOf = (s: Pick<State, "trips">, car: string) => s.trips.find((x)
 /** Today's missions with their progress. Yesterday's numbers count for nothing. */
 export function dailyMissions(s: Pick<State, "today" | "level">, now: number) {
   const day = dayOf(now), t: Pick<State["today"], "counts" | "claimed"> = s.today.day === day ? s.today : { counts: {}, claimed: [] };
-  const list = cat.missionsOn(day).map((m) => ({ m, done: Math.min(m.target, t.counts[m.event] ?? 0), claimed: t.claimed.includes(m.id), coins: cat.dailyMissionCoins(m, s.level) }));
-  return { list, all: { ready: list.every((x) => x.claimed), claimed: t.claimed.includes("all") }, endsAt: (Math.floor(now / 86_400_000) + 1) * 86_400_000 };
+  const list = cat.missionsOn(day).map((m) => { const n = Math.min(m.target, t.counts[m.event] ?? 0); return { m, n, done: n >= m.target, claimed: t.claimed.includes(m.id), pay: { coins: cat.dailyMissionCoins(m, s.level) } }; }), full = list.filter((x) => x.done).length;
+  return { list, full, goals: cat.DAILY_GOALS.map((g) => ({ ...g, done: full >= g.at, claimed: t.claimed.includes(g.id) })), endsAt: (Math.floor(now / 86_400_000) + 1) * 86_400_000 };
 }
 
 type Box = { x: number; y: number; w: number; d: number };
@@ -176,6 +180,7 @@ const happened = (s: State, event: cat.EventName, now: number, times = 1) => {
   if (!times) return;
   rollDay(s, now); s.counts[event] = (s.counts[event] ?? 0) + times; s.today.counts[event] = (s.today.counts[event] ?? 0) + times; advance(s, event);
   s.league = leagueNow(s, now); s.league.points += (POINTS[event] ?? 0) * times; collect(s, event, times, now);
+  s.quest = questNow(s, now); s.quest.counts[event] = (s.quest.counts[event] ?? 0) + times;
 };
 const burn = (s: State, units: number, now: number) => { const f = tank(s, now); need(f.amount >= units, "fuel"); s.fuel = { amount: f.amount - units, at: f.at }; };
 /** A car that is out, or back but not yet collected, can do nothing else. A race left halfway is given up. */
@@ -187,7 +192,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -439,13 +444,18 @@ export const actions = {
     s.trips = s.trips.filter((y) => y !== x); s.lastCollected = [x.id, ...s.lastCollected].slice(0, 20);
     const reward = earn(s, { coins: x.coins, xp: x.xp }); happened(s, x.ride ? "tour_done" : "delivery_done", now); return { reward };
   },
-  /** One of today's missions, or "all" once the three are claimed. */
+  /** One of today's missions, or the extra for finishing three or all of them. */
   claimToday(s: State, i: { mission: string }, now: number): Outcome {
-    rollDay(s, now); const d = dailyMissions(s, now); need(!s.today.claimed.includes(i.mission), "claimed");
-    if (i.mission === "all") { need(d.all.ready, "not_ready"); s.today.claimed.push("all"); return { reward: earn(s, cat.DAILY_ALL) }; }
-    const x = d.list.find((y) => y.m.id === i.mission); need(x, "gone"); need(x.done >= x.m.target, "not_ready");
-    s.today.claimed.push(x.m.id); advance(s, "claim"); return { reward: earn(s, { coins: x.coins }) };
+    rollDay(s, now); const d = dailyMissions(s, now), goal = d.goals.find((g) => g.id === i.mission), one = d.list.find((x) => x.m.id === i.mission), x = goal ?? one; need(!s.today.claimed.includes(i.mission), "claimed"); need(x, "gone"); need(x.done, "not_ready");
+    s.today.claimed.push(i.mission); if (one) { happened(s, "daily_done", now); advance(s, "claim"); } return { reward: earn(s, x.pay) };
   },
+  /** The same for the week. `week` is the one the player saw. */
+  claimWeek(s: State, i: { week: number; mission: string }, now: number): Outcome {
+    s.quest = questNow(s, now); need(s.quest.week === i.week, "ended"); need(!s.quest.claimed.includes(i.mission), "claimed"); const x = weekly(s, now).wait.find((q) => q.id === i.mission); need(x, "not_ready");
+    s.quest.claimed.push(i.mission); return { reward: earn(s, x.pay) };
+  },
+  /** What was finished in an earlier week and never collected. */
+  claimWeekLeft(s: State, _: object, now: number): Outcome { s.quest = questNow(s, now); const { coins, credits } = s.quest.left; need(coins || credits, "claimed"); s.quest.left = { coins: 0, credits: 0 }; return { reward: earn(s, { coins, ...(credits && { credits }) }) }; },
   /** `day` is what the player saw, so nobody enters tomorrow's show by surprise around midnight. */
   enterShow(s: State, i: { day: string; car: string }, now: number): Outcome {
     if (s.show.day === i.day) return {};

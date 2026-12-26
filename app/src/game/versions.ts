@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.17", date: "2026-12-26", name: ["Misi mingguan", "Weekly missions"], changes: [
+    ["Lima misi mingguan baru setiap Senin, dengan hadiah sampai 3 gems kalau semuanya selesai.", "Five new weekly missions every Monday, with 3 gems for finishing them all."],
+    ["Misi harian bertambah dari tiga menjadi lima, dengan hadiah tambahan di misi ketiga dan kelima.", "Daily missions grow from three to five, with extras at the third and the fifth."]] },
   { id: "1.16", date: "2026-12-26", name: ["Hadiah masuk tiap hari", "A gift every day"], changes: [
     ["Bonus harian kini berbeda setiap hari: koin dan gems bergantian, lalu mobil di hari ketujuh.", "The daily bonus is now different every day: coins and gems in turn, then a car on day seven."],
     ["Ada juga hadiah bulanan, dengan mobil yang lebih mahal di hari ke-30.", "There are monthly gifts too, with a more expensive car on day 30."]] },

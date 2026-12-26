@@ -113,6 +113,15 @@ Owner request: a different gift every day, coins and gems in turn, a car at the 
 - Cars take turns from two lists and skip a model you own. They need no level, do not count for the mission to buy cars, and can be sold like any car (450 to 2,000 coins a week, 2,600 to 8,750 a month).
 - `daily.streak` became `daily.days`; old saves keep their number.
 
+## Weekly missions, and five daily ones (v1.17, screen S15)
+
+Owner request: daily and weekly quests with rewards.
+
+- Daily: the three from `dailyPool` stay exactly as they were, and two from `dailyMore` join them. Extras: 200 coins at three, 300 coins and the gem at five. The gem used to come at three; the two added missions are easy, so it takes about the same effort.
+- Weekly (`src/game/quest.ts`): one about the daily missions every week plus four of eight, from Monday 00:00 UTC. 700 to 1,500 coins each, 5% more per level. Extras: 1,500 coins at three, 3,000 coins and 3 gems at five.
+- The level at the start of the week decides which missions come up and what they pay, so nothing changes in the middle of a week.
+- Rewards that were finished but not collected are added up when the week changes and wait in `quest.left`.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

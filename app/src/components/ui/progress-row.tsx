@@ -5,13 +5,14 @@ import { useLang } from "@/game/i18n";
 import { Button } from "./button";
 import { formatAmount } from "./format";
 
-type Props = { title: string; progress: number; target: number; status: "active" | "claimable" | "claimed"; reward: ReactNode; claiming?: boolean; onClaim?: () => void };
+type Props = { /** A picture in front. */ icon?: ReactNode; title: string; progress: number; target: number; status: "active" | "claimable" | "claimed"; reward: ReactNode; claiming?: boolean; onClaim?: () => void };
 
-export function ProgressRow({ title, progress, target, status, reward, claiming, onClaim }: Props) {
+export function ProgressRow({ icon, title, progress, target, status, reward, claiming, onClaim }: Props) {
   const { lang, t } = useLang();
   const done = Math.min(progress, target);
   return (
     <li className="flex items-center gap-4 border-b border-line py-3 last:border-0">
+      {icon}
       <div className="min-w-0 grow">
         <p className="font-bold">{title}</p>
         <div className="mt-1 flex items-center gap-3">
