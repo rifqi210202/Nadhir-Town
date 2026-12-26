@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import { Check, Lock, Trophy } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
@@ -104,7 +105,7 @@ export function RaceWindow({ car, onClose }: { car?: string; onClose: () => void
     const title = v.falseStart ? t("Start terlalu cepat", "You jumped the start") : v.won ? t("Kamu menang", "You won") : t("Belum menang", "Not this time");
     return (
       <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={<><Button variant="secondary" onClick={() => setResult(null)}>{t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (!r.practice && dry)} onClick={() => start(r.rival, r.practice)}>{!r.practice && dry ? t("Bensin habis", "Out of fuel") : t("Balapan lagi", "Race again")}</Button></>}>
-        <h3 role="status" className="wide flex items-center gap-2 text-xl">{v.won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{title}</h3>
+        <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: v.won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><h3 role="status" className="wide flex items-center gap-2 text-xl">{v.won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{title}</h3></div>
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
             {[[t("Waktumu", "Your time"), `${time(v.score)} s`], [r.practice ? t("Pemandu", "Pacer") : cat.racer(r.rival).name, `${time(v.rivalScore)} s`], [t("Reaksi", "Reaction"), `${(v.reaction / 1000).toFixed(2)} s`],

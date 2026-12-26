@@ -143,3 +143,5 @@ Everything is drawn for this project; no art, logo or layout was taken from the 
 - **Car parts** `CarSprite fit`: from the ground up: glow, wheels, tires, rims, then the body with window film, lights and body kit. Rendered by `node scripts/cars/render.mjs parts [body|lights|tires|glass] [car]`.
 - **Suspension, window film, neon** need no picture per option. Heights and colors are in `src/components/ui/car-look.ts`; the ids match the parts in the catalog, and a test checks that.
 - **Part window** `PartWindow kind`: one window for rims, tires, suspension, body, lights and window film. All but rims and tires have a button to see the back.
+- **Avatar** `Avatar look crop`: the player as layered SVG, 200 by 300. Crops: full, face, and one per kind of clothing for the shop tiles. A new piece needs a line in `clothes` (catalog) and a drawing under the same id; the type check fails until both exist.
+- **Avatar window** `AvatarWindow`: tabs, radio tiles, a preview that stays in view, one button that buys everything new and saves the look.

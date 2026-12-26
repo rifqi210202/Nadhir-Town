@@ -3,7 +3,7 @@ import { films, lifts } from "../components/ui/car-look.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { carWorth, carPower, conflicts, dailyMissions, dayOf, GameError, newGame, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
+import { carWorth, carPower, conflicts, dailyMissions, dayOf, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
@@ -103,8 +103,24 @@ test("the tutorial can be finished from a new game with no spare money", () => {
   let s = { ...newGame("Budi", id), coins: 10, credits: 0 }; const car = s.cars[0].id, b = s.items[0].id;
   s = run(s, "startJob", { id: "r", job: "rinse", bay: b }, T).state; s = run(s, "collect", { run: "r" }, T + cat.TUTORIAL_JOB_MS).state;
   s = run(s, "paint", { car, hex: "#123456", with: "coins" }, T).state; s = run(s, "openRace", { id: "q", car, rival: "sari", practice: true, seed: 3 }, T).state;
-  s = run(s, "finishRace", { id: "q", inputs: { launch: 0, shifts: [] } }, T).state; s = run(s, "claimMission", { mission: "first-pay" }, T).state;
+  s = run(s, "finishRace", { id: "q", inputs: { launch: 0, shifts: [] } }, T).state; s = run(s, "dress", { look: s.avatar }, T).state; s = run(s, "claimMission", { mission: "first-pay" }, T).state;
   assert.equal(s.tutorial, TUTORIAL_DONE);
+});
+test("a look is bought as a whole, and clothes are paid once", () => {
+  const s0 = game({ coins: 2000, level: 3 }), base = s0.avatar, price = cat.cloth("batik").price + cat.cloth("cap").price;
+  let s = run(s0, "dress", { look: { ...base, top: "batik", hat: "cap", hair: "long" } }, T).state;
+  assert.equal(s.coins, 2000 - price); assert.equal(s.avatar.hair, "long"); assert.deepEqual([...s.wardrobe].sort(), ["batik", "cap"]); assert.equal(s.counts.clothes_bought, 2);
+  assert.equal(run(s, "dress", { look: s.avatar }, T).state.coins, s.coins, "a repeated click is free");
+  s = run(s, "dress", { look: base }, T).state; s = run(s, "dress", { look: { ...base, top: "batik" } }, T).state; assert.equal(s.coins, 2000 - price, "swapping back is free");
+  refuses("level", () => run(s, "dress", { look: { ...base, hat: "crown" } }, T)); refuses("coins", () => run({ ...s, coins: 299 }, "dress", { look: { ...base, top: "stripe" } }, T));
+  refuses("gone", () => run(s, "dress", { look: { ...base, hat: "batik" } as unknown as cat.Look }, T)); refuses("gone", () => run(s, "dress", { look: { ...base, skin: "red" } }, T));
+  const ids = cat.clothes.map((c) => c.id); assert.equal(new Set(ids).size, ids.length); assert.ok(cat.validLook(cat.DEFAULT_LOOK)); assert.deepEqual(notOwned({ wardrobe: [] }, cat.DEFAULT_LOOK), []);
+});
+test("saves from before the avatar keep their place in the tutorial", () => {
+  const old = (tutorial: number) => { const { avatar: _, wardrobe: __, ...s } = game({ tutorial }); return upgradeSave(structuredClone(s) as State, T); };
+  assert.equal(old(5).tutorial, TUTORIAL_DONE); assert.equal(old(4).tutorial, 4); assert.equal(old(2).tutorial, 2); assert.deepEqual(old(5).avatar, cat.DEFAULT_LOOK);
+  const now = upgradeSave(game({ tutorial: 5 }), T); assert.equal(now.tutorial, 5, "a new save waiting for the last step is left alone");
+  const odd = upgradeSave({ ...game(), avatar: { ...cat.DEFAULT_LOOK, hat: "x" } as unknown as cat.Look, wardrobe: ["cap", "x"] }, T); assert.equal(odd.avatar.hat, "nohat"); assert.deepEqual(odd.wardrobe, ["cap"]);
 });
 test("rims are paid once per car, swap for free, and are locked by level", () => {
   const s0 = game({ coins: 5000 }), car = s0.cars[0].id, star = cat.rim("star");

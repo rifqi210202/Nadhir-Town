@@ -1,6 +1,7 @@
 "use client";
+import { Avatar } from "@/components/ui/avatar";
 import clsx from "clsx";
-import { CalendarCheck, CarFront, Clock, Flag, Lock, Tag, Users } from "lucide-react";
+import { CalendarCheck, Clock, Flag, Lock, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -205,12 +206,12 @@ export function SettingsWindow({ onClose }: Win) {
   const { state, reset, act } = useGame(), { t } = useLang(), [asking, setAsking] = useState(false);
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={t("Pengaturan", "Settings")}>
-      <p className="flex items-center gap-2 font-semibold break-all"><CarFront aria-hidden className="size-5 shrink-0" />{state.name}</p>
+      <p className="flex items-center gap-3 font-semibold break-all"><Avatar look={state.avatar} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />{state.name}</p>
       <p className="mb-4 text-sm text-muted">{t("Progres tersimpan di browser ini saja. Menghapus data browser ikut menghapus garasimu.", "Progress is saved in this browser only. Clearing browser data also clears your garage.")}</p>
       <LanguageChoice />
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         <Link href="/how-to-play" className="inline-flex h-11 items-center font-semibold text-accent underline">{t("Cara bermain", "How to play")}</Link>
-        {state.tutorial < 5 && <Button variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati panduan", "Skip the tutorial")}</Button>}
+        {state.tutorial < TUTORIAL_DONE && <Button variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati panduan", "Skip the tutorial")}</Button>}
       </div>
       {asking ? <div className="mt-4 rounded-md bg-danger-soft p-3"><p className="font-semibold">{t("Hapus garasi ini?", "Delete this garage?")}</p><p className="text-sm">{t("Semua mobil, koin, dan level hilang. Ini tidak bisa dibatalkan.", "All cars, coins and levels are lost. This cannot be undone.")}</p>
         <div className="mt-3 flex gap-2"><Button variant="secondary" onClick={() => setAsking(false)}>{t("Batal", "Cancel")}</Button><Button variant="danger" onClick={reset}>{t("Hapus garasi", "Delete garage")}</Button></div></div>

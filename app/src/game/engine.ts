@@ -23,6 +23,9 @@ export type State = {
   street: Record<string, number>;
   /** What happened today, for the daily missions. */
   today: { day: string; counts: Partial<Record<cat.EventName, number>>; claimed: string[] };
+  avatar: cat.Look;
+  /** Clothes that were paid for. The free ones are not listed. */
+  wardrobe: string[];
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
 export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean };
@@ -56,8 +59,14 @@ export function tank(s: Pick<State, "fuel" | "level">, now: number) {
 /** Saves made before a feature existed get its starting values. */
 export function upgradeSave(s: State, now: number): State {
   s.fuel ??= { amount: cat.fuelCap(s.level), at: now }; s.trips ??= []; s.street ??= {}; s.today ??= { day: "", counts: {}, claimed: [] };
+  // The avatar step came later, between the practice race and the missions. Whoever was done stays done.
+  if (!s.avatar && s.tutorial > tutorialSteps.indexOf("avatar_saved")) s.tutorial = TUTORIAL_DONE;
+  if (!s.avatar || !cat.validLook(s.avatar)) s.avatar = { ...cat.DEFAULT_LOOK };
+  s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
 }
+/** What this look still costs: the clothes in it that were never bought. */
+export const notOwned = (s: Pick<State, "wardrobe">, look: cat.Look) => cat.clothSlots.flatMap((slot) => cat.clothes.filter((c) => c.id === look[slot] && c.price > 0 && !s.wardrobe.includes(c.id)));
 export const tripOf = (s: Pick<State, "trips">, car: string) => s.trips.find((x) => x.car === car);
 /** Today's missions with their progress. Yesterday's numbers count for nothing. */
 export function dailyMissions(s: Pick<State, "today" | "level">, now: number) {
@@ -102,7 +111,7 @@ function earn(s: State, r: { coins?: number; credits?: number; xp?: number }): R
   return { ...r, levels };
 }
 /** The tutorial is a list of events to wait for. The last step is claiming a mission. */
-export const tutorialSteps = ["job_started", "job_collected", "car_painted", "race_run", "claim"] as const;
+export const tutorialSteps = ["job_started", "job_collected", "car_painted", "race_run", "avatar_saved", "claim"] as const;
 export const TUTORIAL_DONE = tutorialSteps.length;
 const advance = (s: State, what: string) => { if (tutorialSteps[s.tutorial] === what) s.tutorial++; };
 const rollDay = (s: State, now: number) => { const day = dayOf(now); if (s.today.day !== day) s.today = { day, counts: {}, claimed: [] }; };
@@ -120,7 +129,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 5, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [],
   };
 }
 
@@ -268,6 +277,14 @@ export const actions = {
     const today = dayOf(now); need(s.daily.day !== today, "claimed");
     s.daily = { day: today, streak: s.daily.day === dayOf(now - 86_400_000) ? s.daily.streak + 1 : 1 };
     return { reward: earn(s, { coins: cat.dailyCoins(s.daily.streak) }) };
+  },
+  /** Puts on a whole look, and first buys whatever in it is new. All or nothing. */
+  dress(s: State, i: { look: cat.Look }, now: number): Outcome {
+    need(cat.validLook(i.look), "gone"); const fresh = notOwned(s, i.look);
+    need(fresh.every((c) => s.level >= c.level), "level"); pay(s, { coins: -fresh.reduce((sum, c) => sum + c.price, 0) });
+    s.wardrobe.push(...fresh.map((c) => c.id)); happened(s, "clothes_bought", now, fresh.length);
+    const { skin, hairColor, face, hair, beard, top, bottom, shoes, hat, glasses } = i.look; s.avatar = { skin, hairColor, face, hair, beard, top, bottom, shoes, hat, glasses };
+    advance(s, "avatar_saved"); return {};
   },
   skipTutorial(s: State, _: object): Outcome { s.tutorial = TUTORIAL_DONE; return {}; },
 };

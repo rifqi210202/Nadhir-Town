@@ -24,7 +24,7 @@ One-page version for any static host: `npm run preview`, files land in `app/prev
 | S13 | 2026-12-25 | done | | |
 | S14 | 2026-12-25 | done | | |
 | S15 | 2026-12-25 | done | daily mission, chains with several steps | |
-| S16 to S21 | | not built | neighbors, visits, trips, avatar, mystery box, map event | the social ones need a server first |
+| S16 to S18, S20, S21 | | not built | neighbors, visits, trips, mystery box, map event | the social ones need a server first |
 | S22 | 2026-12-25 | done | | |
 | S23 | | not built | needs accounts | |
 | S24 | 2026-12-25 | partial | guide yes, version history no | |
@@ -44,6 +44,9 @@ The colored light that used to sit under every car in the studio is gone, becaus
 
 2026-12-26: S09 suspension (5 heights) and window film (6 colors) on all 17 cars. Both are looks only. The car is now drawn as a body with holes where the wheels show, so the browser moves the body over the wheels and a new height needs no new picture. Window film is one grey picture of the glass per car, colored in the browser; the glow under neon cars works the same way, which kept the preview page at 480 files. Nine racers wear the new parts.
 Known detail: a slammed car hides the top of its wheels behind the fender and does not tilt them.
+
+2026-12-26: S19 avatar, and with it the missing step of the tutorial (S05). The player is an own SVG paper doll with a chubby build like the cars; every piece is a layer in `src/components/ui/avatar.tsx`, so no image files were added. Face and hair are free, clothes are bought once. Saves made before the avatar keep their place in the tutorial.
+Bug found by the browser test and fixed: a second look saved within 0.6 s was swallowed by the double-click guard. Rivals and neighbors have no avatar yet.
 
 ## Known limits
 

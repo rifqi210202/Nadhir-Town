@@ -175,7 +175,59 @@ export const spots: Spot[] = [
 export const STREET = { xp: 20, rematchCoins: 100, rematchXp: 8 };
 export const RACE = { coins: 300, xp: 12, perDay: 10 };
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift";
+/** What the player looks like. Skin, face, hair and beard are free and never locked. */
+export const skins = [["Kuning langsat", "Fair", "#f8d3ae"], ["Sawo muda", "Light tan", "#eebb8a"], ["Sawo matang", "Tan", "#d9995f"], ["Cokelat", "Brown", "#b5763f"], ["Cokelat tua", "Deep brown", "#8a5430"], ["Gelap", "Dark", "#5f3a24"]] as const;
+export const hairColors = [["Hitam", "Black", "#2a2422"], ["Cokelat tua", "Dark brown", "#5a3420"], ["Cokelat muda", "Light brown", "#a8693a"], ["Pirang", "Blond", "#f0c04c"], ["Merah", "Red", "#c8452a"], ["Abu-abu", "Grey", "#aab4bd"], ["Biru", "Blue", "#2f7fe0"], ["Pink", "Pink", "#f0669c"]] as const;
+export const faces = [{ id: "smile", name: ["Senyum", "Smile"] }, { id: "grin", name: ["Tertawa", "Grin"] }, { id: "wink", name: ["Kedip", "Wink"] }, { id: "lash", name: ["Lentik", "Lashes"] }, { id: "calm", name: ["Santai", "Calm"] }] as const;
+export const hairs = [{ id: "short", name: ["Pendek", "Short"] }, { id: "spiky", name: ["Jabrik", "Spiky"] }, { id: "curly", name: ["Keriting", "Curly"] }, { id: "bob", name: ["Bob", "Bob"] }, { id: "long", name: ["Panjang", "Long"] }, { id: "pony", name: ["Kuncir", "Ponytail"] }, { id: "buzz", name: ["Cepak", "Buzz cut"] }, { id: "bald", name: ["Botak", "Bald"] }] as const;
+export const beards = [{ id: "none", name: ["Polos", "None"] }, { id: "mustache", name: ["Kumis", "Mustache"] }, { id: "goatee", name: ["Janggut", "Goatee"] }, { id: "full", name: ["Brewok", "Full beard"] }] as const;
+export type ClothSlot = "top" | "bottom" | "shoes" | "hat" | "glasses";
+type Cloth = { id: string; slot: ClothSlot; name: Text; price: number; level: number };
+/** Clothes are bought once and only change the look. Whatever costs nothing is yours from the start. */
+export const clothes = [
+  { id: "tee", slot: "top", name: ["Kaos Garasi", "Garage Tee"], price: 0, level: 1 },
+  { id: "stripe", slot: "top", name: ["Kaos Belang", "Striped Tee"], price: 300, level: 1 },
+  { id: "flannel", slot: "top", name: ["Kemeja Flanel", "Flannel Shirt"], price: 500, level: 2 },
+  { id: "hoodie", slot: "top", name: ["Jaket Hoodie", "Hoodie"], price: 700, level: 2 },
+  { id: "batik", slot: "top", name: ["Kemeja Batik", "Batik Shirt"], price: 900, level: 3 },
+  { id: "montir", slot: "top", name: ["Baju Montir", "Mechanic Suit"], price: 1200, level: 4 },
+  { id: "leather", slot: "top", name: ["Jaket Kulit", "Leather Jacket"], price: 2500, level: 6 },
+  { id: "racesuit", slot: "top", name: ["Baju Balap", "Racing Top"], price: 4500, level: 8 },
+  { id: "jeans", slot: "bottom", name: ["Jins", "Jeans"], price: 0, level: 1 },
+  { id: "shorts", slot: "bottom", name: ["Celana Pendek", "Shorts"], price: 250, level: 1 },
+  { id: "cargo", slot: "bottom", name: ["Celana Kargo", "Cargo Pants"], price: 450, level: 2 },
+  { id: "sarong", slot: "bottom", name: ["Sarung", "Sarong"], price: 500, level: 2 },
+  { id: "black", slot: "bottom", name: ["Celana Hitam", "Black Pants"], price: 800, level: 3 },
+  { id: "racepants", slot: "bottom", name: ["Celana Balap", "Racing Pants"], price: 2500, level: 8 },
+  { id: "sneakers", slot: "shoes", name: ["Sepatu Kets", "Sneakers"], price: 0, level: 1 },
+  { id: "sandals", slot: "shoes", name: ["Sandal Jepit", "Flip-flops"], price: 100, level: 1 },
+  { id: "boots", slot: "shoes", name: ["Sepatu Bot", "Work Boots"], price: 600, level: 3 },
+  { id: "hightops", slot: "shoes", name: ["Sepatu Merah", "Red High-tops"], price: 900, level: 4 },
+  { id: "raceshoes", slot: "shoes", name: ["Sepatu Balap", "Racing Shoes"], price: 1800, level: 7 },
+  { id: "goldshoes", slot: "shoes", name: ["Sepatu Emas", "Golden Shoes"], price: 5000, level: 10 },
+  { id: "nohat", slot: "hat", name: ["Tanpa Topi", "No Hat"], price: 0, level: 1 },
+  { id: "hijab", slot: "hat", name: ["Hijab", "Hijab"], price: 0, level: 1 },
+  { id: "peci", slot: "hat", name: ["Peci", "Peci"], price: 0, level: 1 },
+  { id: "cap", slot: "hat", name: ["Topi Garasi", "Garage Cap"], price: 300, level: 1 },
+  { id: "beanie", slot: "hat", name: ["Kupluk", "Beanie"], price: 450, level: 2 },
+  { id: "headphones", slot: "hat", name: ["Headphone", "Headphones"], price: 1200, level: 4 },
+  { id: "helmet", slot: "hat", name: ["Helm Balap", "Racing Helmet"], price: 3500, level: 7 },
+  { id: "crown", slot: "hat", name: ["Mahkota", "Crown"], price: 12000, level: 12 },
+  { id: "noglasses", slot: "glasses", name: ["Tanpa Kacamata", "No Glasses"], price: 0, level: 1 },
+  { id: "round", slot: "glasses", name: ["Bulat", "Round"], price: 300, level: 1 },
+  { id: "square", slot: "glasses", name: ["Kotak", "Square"], price: 300, level: 1 },
+  { id: "shades", slot: "glasses", name: ["Kacamata Hitam", "Sunglasses"], price: 900, level: 3 },
+  { id: "aviator", slot: "glasses", name: ["Aviator", "Aviators"], price: 1500, level: 5 },
+  { id: "goggles", slot: "glasses", name: ["Kacamata Balap", "Racing Goggles"], price: 2200, level: 6 },
+] as const satisfies readonly Cloth[];
+export type ClothId<S extends ClothSlot = ClothSlot> = Extract<(typeof clothes)[number], { slot: S }>["id"];
+export type Look = { skin: string; hairColor: string; face: (typeof faces)[number]["id"]; hair: (typeof hairs)[number]["id"]; beard: (typeof beards)[number]["id"] } & { [S in ClothSlot]: ClothId<S> };
+export const clothSlots = ["top", "bottom", "shoes", "hat", "glasses"] as const satisfies readonly ClothSlot[];
+export const DEFAULT_LOOK: Look = { skin: "#d9995f", hairColor: "#2a2422", face: "smile", hair: "short", beard: "none", top: "tee", bottom: "jeans", shoes: "sneakers", hat: "nohat", glasses: "noglasses" };
+/** Is every part of this look something the game knows? Used on saves and on input. */
+export const validLook = (l: Look) => [[skins.map((x) => x[2]), l?.skin], [hairColors.map((x) => x[2]), l?.hairColor], [faces.map((x) => x.id), l?.face], [hairs.map((x) => x.id), l?.hair], [beards.map((x) => x.id), l?.beard], ...clothSlots.map((s) => [clothes.filter((c) => c.slot === s).map((c) => c.id), l?.[s]])].every(([list, x]) => (list as string[]).includes(x as string));
+
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -187,6 +239,7 @@ export const missions: Mission[] = [
   { id: "second-car", title: ["Beli satu mobil", "Buy a car"], event: "car_bought", target: 1, coins: 500 },
   { id: "fresh-rims", title: ["Pasang pelek baru", "Fit new rims"], event: "rim_bought", target: 1, coins: 300 },
   { id: "fresh-part", title: ["Pasang part bodi, lampu, atau ban", "Fit a body, light or tire part"], event: "part_bought", target: 1, coins: 300 },
+  { id: "fresh-clothes", title: ["Beli pakaian untuk avatarmu", "Buy clothes for your avatar"], event: "clothes_bought", target: 1, coins: 200 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
   { id: "first-delivery", title: ["Antar satu barang", "Make a delivery"], event: "delivery_done", target: 1, coins: 200 },
@@ -195,6 +248,7 @@ export const missions: Mission[] = [
   { id: "courier", title: ["Antar 15 barang", "Make 15 deliveries"], event: "delivery_done", target: 15, coins: 1500, credits: 1 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },
   { id: "full-build", title: ["Beli 8 part mobil", "Buy 8 car parts"], event: "part_bought", target: 8, coins: 2500, credits: 1 },
+  { id: "full-closet", title: ["Kumpulkan 10 pakaian", "Collect 10 pieces of clothing"], event: "clothes_bought", target: 10, coins: 2500, credits: 1 },
   { id: "collector", title: ["Beli 4 mobil", "Buy 4 cars"], event: "car_bought", target: 4, coins: 5000, credits: 3 },
 ];
 
@@ -218,7 +272,7 @@ export function missionsOn(day: string): Mission[] {
 }
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
-export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), delivery = find(deliveries, "delivery"), spot = find(spots, "place");
+export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), delivery = find(deliveries, "delivery"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
 export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers)], "racer");
 /** Where on the map a racer waits, or null for the rivals on the list. */

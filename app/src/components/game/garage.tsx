@@ -21,9 +21,11 @@ import { DeliveryWindow } from "./delivery";
 import { EngineWindow, PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
 import { Scene } from "./scene";
+import { Avatar } from "@/components/ui/avatar";
+import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, claimable, DailyWindow, dailyReady, JobsWindow, MissionsWindow, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -51,13 +53,14 @@ export function Garage() {
     running ? t("Pekerja sedang sibuk. Begitu selesai, ambil bayarannya.", "Your worker is on it. Collect the pay once it is done.") : t("Mulai pekerjaan lagi, lalu ambil bayarannya.", "Start another job, then collect the pay."),
     t("Klik mobilmu, lalu pilih Cat. Cat pertama gratis.", "Click your car and choose Paint. The first coat is free."),
     t("Buka Balapan dan coba Latihan.", "Open Races and try Practice."),
+    t("Buka Avatar dan pilih gayamu.", "Open Avatar and pick your look."),
     t("Buka Misi dan ambil hadiahmu.", "Open Missions and claim your reward."),
   ];
   const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1), fuel = tank(state, now);
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
-      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
+      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
@@ -74,10 +77,11 @@ export function Garage() {
             <Button size="sm" variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati", "Skip")}</Button>
           </section>
         )}
-        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-5 justify-center border-t-4 border-surface pb-[env(safe-area-inset-bottom)] text-on-hud md:grid-cols-[repeat(5,112px)]">
+        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-6 justify-center border-t-4 border-surface pb-[env(safe-area-inset-bottom)] text-on-hud md:grid-cols-[repeat(6,112px)]">
           <MenuButton icon={<CarIcon className="size-9" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
           <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} onClick={() => setOpen({ w: "race" })} />
-          <MenuButton icon={<ListIcon className="size-9" />} label={t("Misi", "Missions")} lit={step === 4} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
+          <MenuButton icon={<ListIcon className="size-9" />} label={t("Misi", "Missions")} lit={step === 5} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
+          <MenuButton icon={<Avatar look={state.avatar} crop="face" className="size-full rounded-pill" />} label="Avatar" lit={step === 4} onClick={() => setOpen({ w: "avatar" })} />
           <MenuButton icon={<HammerIcon className="size-9" />} label={t("Tata", "Edit")} onClick={() => setEditing(true)} />
           <MenuButton icon={<GearIcon className="size-9" />} label={t("Atur", "Settings")} onClick={() => setOpen({ w: "settings" })} />
         </nav>
@@ -92,6 +96,7 @@ export function Garage() {
       {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "missions" && <MissionsWindow onClose={close} />}
       {open?.w === "daily" && <DailyWindow onClose={close} />}
+      {open?.w === "avatar" && <AvatarWindow onClose={close} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} />}
     </main>
   );
@@ -100,7 +105,7 @@ export function Garage() {
 function MenuButton({ icon, label, lit, badge, badgeText, onClick }: { icon: ReactNode; label: string; lit?: boolean; badge?: number; badgeText?: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="group relative flex h-19 flex-col items-center justify-end pb-1.5 text-sm font-bold -outline-offset-4">
-      <span className={clsx("absolute -top-4 grid size-15 place-items-center rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
+      <span className={clsx("absolute -top-4 grid size-13 sm:size-15 place-items-center rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
       <span className="lettering">{label}</span>
       {!!badge && <span className="absolute -top-5 left-1/2 ml-4 grid h-6 min-w-6 place-items-center rounded-pill border-2 border-surface bg-danger px-1 text-sm text-on-danger"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
     </button>

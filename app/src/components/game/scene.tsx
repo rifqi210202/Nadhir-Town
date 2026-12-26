@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import { ArrowDown, Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { ParcelIcon } from "@/components/ui/game-icons";
@@ -25,10 +26,10 @@ function customer(run: string) {
 }
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
-type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, edit, point }: Props) {
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, edit, point }: Props) {
   const t = useT(), n = lotSize(state), frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
@@ -132,6 +133,10 @@ export function Scene({ state, now, onBay, onCar, onTrip, edit, point }: Props) 
               </div>
             );
           })}
+          {/* The player, on the driveway in front of everything. */}
+          {onAvatar && (() => { const at = iso(n / 2 - 1, n + 1.1); return (
+            <button type="button" aria-label={t(`${state.name}, ubah avatar`, `${state.name}, change avatar`)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal({ x: at.x, y: at.y - 40 })} onClick={(e) => { e.stopPropagation(); onAvatar(); }}
+              className="absolute w-16 rounded-md transition-transform duration-150 hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-accent" style={{ left: at.x - 32, top: at.y - 90, zIndex: 900 }}><Avatar look={state.avatar} className="block w-full" /></button>); })()}
           {!edit && state.trips.map((trip) => {
             const x = things.find((y) => y.id === trip.car); if (!x) return null;
             const c = iso(x.x + x.w / 2, x.y + x.d / 2), out = now < trip.endsAt, job = t(...cat.delivery(trip.delivery).name);
