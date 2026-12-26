@@ -24,11 +24,12 @@ type Props = {
 };
 
 // The second tap of a double tap lands on whatever was behind a window that just closed. That one is dropped: same spot, right after, and not in the next window.
-let tap = { x: 0, y: 0, at: -1e9 }, closedAt = -1e9;
+// `made` is when the finger came down. A slow phone can handle the second tap much later than that, so the time of handling says nothing.
+let tap = { x: 0, y: 0, at: -1e9, made: -1e9 }, closedAt = -1e9;
 if (typeof window !== "undefined") window.addEventListener("click", (e) => {
-  const at = performance.now(), again = e.detail > 0 && at - tap.at < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24;
+  const at = performance.now(), again = e.detail > 0 && (e.detail > 1 || e.timeStamp - tap.made < 320) && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24;
   if (again && closedAt >= tap.at && !(e.target as Element).closest?.("[role=dialog]")) { e.stopPropagation(); e.preventDefault(); return; }
-  tap = { x: e.clientX, y: e.clientY, at };
+  tap = { x: e.clientX, y: e.clientY, at, made: e.timeStamp };
 }, true);
 
 /** What every window needs besides its looks: Escape closes it, and it remembers when it closed for the double tap above. */

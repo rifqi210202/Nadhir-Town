@@ -93,7 +93,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 
 ### Pakai langsung dari `app`, jangan disalin
 
-- **Aturan** di `app/src/game`: `engine`, `catalog`, `save`, `race`, `bet`, `dare`, `expo`, `hood`, `league`, `login`, `market`, `people`, `quest`, `season`, `share`, `show`, `spin`, `story`, `trail`, `iso`, `livery`, `car-facts`, `versions`.
+- **Aturan** di `app/src/game`: `engine`, `catalog`, `save`, `race`, `bet`, `dare`, `expo`, `hood`, `league`, `login`, `market`, `people`, `quest`, `season`, `share`, `show`, `spin`, `story`, `trail`, `climate`, `iso`, `livery`, `car-facts`, `versions`.
 - **Rumus suara**: `motors.ts` dan `synth.ts`. Keduanya menerima konteks audio dari luar.
 - **Letak gambar mobil** di `app/src/components/ui`: `car-look.ts`, `car-layers.ts`, `car-sheets.json`, `car-skins.json`, `car-nets.json`. Di `car-layers.ts` hanya alamat gambarnya (`carSheet`) yang perlu diganti.
 - **Aset** di `app/public`: 243 gambar mobil (37 MB), latar kota (2,4 MB), dan 3 file suara.

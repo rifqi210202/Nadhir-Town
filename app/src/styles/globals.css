@@ -54,6 +54,11 @@
 @utility anim-land { animation: land 1.3s cubic-bezier(.2, .7, .3, 1) both; will-change: transform; }
 @utility anim-burst { animation: burst 3.4s ease-out infinite backwards; will-change: transform, opacity; }
 @utility anim-shake { animation: shake .45s ease-in-out 2; }
+/** Rain, snow, leaves: a layer slides down by one tile and starts again, which nobody sees. */
+@keyframes falling { from { transform: translateY(var(--step)); } to { transform: none; } }
+@utility anim-falling { animation: falling 8s linear infinite; will-change: transform; }
+/* Behind an open window it stands still, so the phone can give all it has to the race. */
+body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto; }
 @utility anim-bob { animation: bob 1s ease-in-out infinite; }
 @utility anim-hop { animation: hop 1.8s ease-in-out infinite; }
 @utility anim-work { animation: work .7s ease-in-out infinite; }
@@ -63,6 +68,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .anim-falling { animation: none !important; will-change: auto !important; }
 }
 
 /* The chapters of the story: little stages with the car driving out of the picture. */

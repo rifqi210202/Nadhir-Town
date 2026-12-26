@@ -15,8 +15,11 @@ import { useLang } from "@/game/i18n";
 import { worker } from "@/game/people";
 import { formatAmount } from "@/components/ui/format";
 import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
+import { climateNow, type ClimateId } from "@/game/climate";
 import { seasonOn } from "@/game/season";
 import { useStopText } from "./car-care";
+import { lookOf } from "./climate-looks";
+import { Weather } from "./weather";
 import { Fireworks } from "./festive";
 import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 
@@ -40,10 +43,10 @@ export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (
 /** Somebody else's garage: the owner and you on the driveway, and the chores on the things they are about. */
 export type VisitProps = { guest: cat.Look; chores: (Chore & { done: boolean })[]; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void };
 const choreIcons: Record<ChoreId, typeof Brush> = { wash: Sparkles, water: Droplets, air: CircleDot, sort: Wrench, mop: SprayCan, sweep: Brush };
-type Props = { visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Props = { /** Shows another season than the one of now. */ climate?: ClimateId; visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, tools, edit, point, visit }: Props) {
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, tools, edit, point, visit, climate: other }: Props) {
   const { lang, t } = useLang(), say = useStopText(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
@@ -115,21 +118,24 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
     const status = runStatus(run, now), job = t(...cat.job(run.job).name);
     return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : { status, job };
   };
-  const season = seasonOn(now)?.season.id;
+  const season = seasonOn(now)?.season.id, climate = other ?? climateNow(now).climate.id, room = { n, next: plot?.size, grid: !!edit, name: state.name, floor: state.room.floor, wall: state.room.wall, season, climate };
   // Cars that can not go out: at the pump, in the workshop, or waiting for either.
   const own = (id: string) => state.cars.find((c) => c.id === id), stops = new Map(edit || visit ? [] : state.cars.map((c) => [c.id, carStop(state, c, now)] as const)), ill = (id: string) => { const x = stops.get(id); return x === "care" || x === "fuel" ? x : null; };
   const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
   const firstCar = state.cars.find((c) => c.place)?.id;
 
   return (
-    <div ref={frame} className="absolute inset-0 touch-none overflow-clip bg-scene-ground select-none"
+    <div ref={frame} className="absolute inset-0 touch-none overflow-clip bg-scene-ground select-none" style={{ backgroundColor: lookOf(climate).ground }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={(e) => scaleBy(e.deltaY < 0 ? 1.12 : 1 / 1.12)}
       onClickCapture={(e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}
       onClick={() => edit?.onSelect(null)}>
+      {/* The street lies under the weather and the garage on top of it, so it stays dry inside. */}
+      {box.w > 0 && <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}><svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><Room {...room} part="street" /></svg></div>}
+      {!edit && <Weather climate={climate} />}
       {box.w > 0 && (
         <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}>
           <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
-            <Room n={n} next={plot?.size} grid={!!edit} name={state.name} floor={state.room.floor} wall={state.room.wall} season={season} />
+            <Room {...room} part="garage" />
             {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
             {jobs.filter((j) => j.spot && !j.done).map((j) => <g key={j.id} transform={`translate(${j.at.x} ${j.at.y})`}><Mess kind={j.id === "mop" ? "oil" : "leaves"} /></g>)}
             {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (

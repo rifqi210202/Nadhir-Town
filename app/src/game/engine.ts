@@ -1,5 +1,6 @@
 // All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage.
 // The local save uses it today. The server can run the same file later.
+import { seasonPay } from "./climate.ts";
 import * as cat from "./catalog.ts";
 import { DARE, dareNow, darePrize, dareRace, dareSeed } from "./dare.ts";
 import { EXPO, expoNow, expoOf, expoPlace, type ExpoEntry } from "./expo.ts";
@@ -301,7 +302,7 @@ export const actions = {
     if (who) { need(who.id in s.crew, "gone"); need(!crewBusy(s, who.id, now), "crew"); } else need(workersBusy(s, now) < cat.workersAt(s.level), "workers");
     pay(s, { coins: -j.cost });
     const x = jobWith(j, who, who && s.crew[who.id]), ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : x.ms;
-    s.runs.push({ id: i.id, job: j.id, bay: i.bay, startedAt: now, endsAt: now + ms, expiresAt: now + ms + (x.safe ? 100 * 365 * 86_400_000 : cat.graceFor(j.ms)), coins: x.coins, xp: x.xp, ...(who && { crew: who.id }) });
+    s.runs.push({ id: i.id, job: j.id, bay: i.bay, startedAt: now, endsAt: now + ms, expiresAt: now + ms + (x.safe ? 100 * 365 * 86_400_000 : cat.graceFor(j.ms)), coins: seasonPay(now, "job", j.id, x.coins), xp: x.xp, ...(who && { crew: who.id }) });
     happened(s, "job_started", now); return {};
   },
   /** Pays for finished work, or clears spoiled work for nothing. */
@@ -553,7 +554,7 @@ export const actions = {
     if (s.trips.some((x) => x.id === i.id)) return {};
     const d = cat.delivery(i.delivery), c = freeCar(s, i.car, now); need(cat.deliveries.includes(d), "gone");
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(c.place, "layout"); need(s.level >= d.level, "level"); drive(s, c, d.fuel, now);
-    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: d.coins, xp: d.xp }); return {};
+    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: seasonPay(now, "delivery", d.id, d.coins), xp: d.xp }); return {};
   },
   /** Takes passengers on a long trip. The fares are fixed by the car as it leaves. */
   startTour(s: State, i: { id: string; tour: string; car: string; guests: string[] }, now: number): Outcome {
@@ -561,7 +562,7 @@ export const actions = {
     const d = cat.tour(i.tour), c = freeCar(s, i.car, now), list = [...new Set(i.guests)].map(guest), here = waitingGuests(s, now);
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(c.place, "layout"); need(s.level >= d.level, "level"); need(list.length > 0 && list.length <= cat.seatsIn(c.model), "seats"); need(list.every((g) => here.includes(g)), "gone");
     drive(s, c, d.fuel, now); pay(s, { coins: -d.cost }); const day = dayOf(now), ids = list.map((g) => g.id); s.rode = { day, ids: [...(s.rode.day === day ? s.rode.ids : []), ...ids] };
-    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: list.reduce((sum, g) => sum + fareOf(d, g, c), 0), xp: d.xp, ride: ids }); return {};
+    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: list.reduce((sum, g) => sum + seasonPay(now, "tour", d.id, fareOf(d, g, c)), 0), xp: d.xp, ride: ids }); return {};
   },
   collectDelivery(s: State, i: { trip: string }, now: number): Outcome {
     if (s.lastCollected.includes(i.trip)) return {};

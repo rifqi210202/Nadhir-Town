@@ -70,10 +70,10 @@ function plate(g: CanvasRenderingContext2D, W: number, H: number, name: string, 
   g.font = `700 ${34 * k}px ${fonts.sans}`; g.fillStyle = "#ffffff"; g.fillText(line, W / 2, y + 122 * k); g.restore();
 }
 
-export async function takePhoto(o: { shape: PhotoShape; frame: Frame; layers: PhotoLayer[]; mood: Mood; lamps: { x: number; y: number }[]; name: string; line: string }): Promise<Blob> {
+export async function takePhoto(o: { /** The color of the grass. */ ground: string; shape: PhotoShape; frame: Frame; layers: PhotoLayer[]; mood: Mood; lamps: { x: number; y: number }[]; name: string; line: string }): Promise<Blob> {
   const [W, H] = shapes[o.shape], k = W / o.frame.w, { c, g } = canvas(W, H), css = getComputedStyle(document.documentElement), fonts = { sign: css.getPropertyValue("--font-sign") || "sans-serif", sans: css.getPropertyValue("--font-sans") || "sans-serif" };
   await Promise.all([document.fonts.load(`40px ${fonts.sign}`), document.fonts.load(`700 40px ${fonts.sans}`)]).catch(() => {});   // without them the photo still works
-  g.fillStyle = "#9ad761"; g.fillRect(0, 0, W, H);
+  g.fillStyle = o.ground; g.fillRect(0, 0, W, H);
   for (const l of o.layers) {
     if ("svg" in l) await drawSvg(g, l.svg, W, H, k);
     else await drawCar(g, { ...l, at: { x: (l.at.x - o.frame.x) * k, y: (l.at.y - o.frame.y) * k, w: l.at.w * k, h: l.at.h * k } });

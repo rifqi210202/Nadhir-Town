@@ -26,6 +26,7 @@ import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
 import { seasonOf, trailNow, trailOf } from "./trail.ts";
+import { CLIMATE, climateNow, climates, climatesAhead, inSeason, seasonPay, type ClimateId } from "./climate.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
 const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, ...patch });
@@ -760,4 +761,15 @@ test("the golden chest: free every two hours, once per click, with the chances s
 test("every car has a category, and a dearer car is never in a lower one", () => {
   const rank = (c: cat.CarModel) => cat.rarities.findIndex((r) => r.id === c.rarity), byPrice = [...cat.cars].sort((a, b) => a.price - b.price); assert.deepEqual(cat.rarities.map((r) => r.id), ["common", "uncommon", "rare", "epic", "legendary"]);
   byPrice.forEach((c, i) => { assert.ok(rank(c) >= 0, c.id); if (i) assert.ok(rank(c) >= rank(byPrice[i - 1]), c.id); }); const n = cat.rarities.map((r) => cat.cars.filter((c) => c.rarity === r.id).length); assert.ok(n.every((x, i) => x > 0 && (!i || x <= n[i - 1])), `${n}`);
+});
+test("five seasons of three days follow each other, and each one raises the pay for its own work", () => {
+  const D = 86_400_000, start = CLIMATE.start, day = (id: ClimateId) => start + climates.findIndex((c) => c.id === id) * CLIMATE.days * D + 5000; assert.equal(climates.length, 5); assert.equal(new Set(climates.map((c) => c.id)).size, 5);
+  assert.equal(climateNow(start).climate.id, "rain"); assert.equal(climateNow(start + 3 * D - 1).climate.id, "rain"); assert.equal(climateNow(start + 3 * D).climate.id, "dry"); assert.equal(climateNow(start - 1).climate.id, "spring", "dates before the first one work too"); assert.equal(climateNow(start + 15 * D).climate.id, "rain");
+  const ahead = climatesAhead(T); assert.equal(new Set(ahead.map((x) => x.climate.id)).size, 5); ahead.forEach((x, i) => { assert.equal(x.end - x.start, 3 * D); if (i) assert.equal(x.start, ahead[i - 1].end); }); assert.ok(ahead[0].start <= T && T < ahead[0].end);
+  const ids = { job: cat.jobs, delivery: cat.deliveries, tour: cat.tours }; for (const c of climates) { for (const x of c.pays.ids ?? []) assert.ok(ids[c.pays.kind].some((k) => k.id === x), x); }
+  for (const j of cat.jobs) assert.equal(climates.filter((c) => inSeason(day(c.id), "job", j.id)).length, 1, `${j.id} has one season`);
+  const s = game({ level: 9, coins: 5000 }), work = (id: ClimateId) => run(s, "startJob", { id: "r", job: "rinse", bay: bay(s) }, day(id)).state.runs[0].coins; assert.equal(work("rain"), Math.round(rinse.coins * 1.25)); assert.equal(work("dry"), rinse.coins);
+  const send = (id: ClimateId) => run(s, "startDelivery", { id: "t", delivery: "pizza", car: s.cars[0].id }, day(id)).state.trips[0].coins; assert.equal(send("autumn"), seasonPay(day("autumn"), "delivery", "pizza", 70)); assert.equal(send("autumn"), 88); assert.equal(send("rain"), 70);
+  const ride = (id: ClimateId) => { const g = guestsOn(dayOf(day(id)))[0], t = cat.tours[0], out = run(s, "startTour", { id: "t", tour: t.id, car: s.cars[0].id, guests: [g.id] }, day(id)).state.trips[0].coins; return out / fareOf(t, g, s.cars[0]); }; assert.ok(Math.abs(ride("spring") - 1.25) < 0.01); assert.equal(ride("snow"), 1);
+  const begun = run(s, "startJob", { id: "r", job: "rinse", bay: bay(s) }, day("rain")).state; assert.equal(run(begun, "collect", { run: "r" }, day("rain") + rinse.ms).reward?.coins, 44, "the pay is fixed when the work begins");
 });

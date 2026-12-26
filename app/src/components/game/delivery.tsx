@@ -11,6 +11,8 @@ import { carStop } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, useStopText } from "./car-care";
+import { seasonPay } from "@/game/climate";
+import { SeasonBonus } from "./climate-window";
 
 /** Pick an errand for one of your cars. */
 export function DeliveryWindow({ car, onClose, onGone, onCar }: { car: string; onCar: (id: string) => void; onClose: () => void; onGone: () => void }) {
@@ -27,9 +29,9 @@ export function DeliveryWindow({ car, onClose, onGone, onCar }: { car: string; o
             <p className="font-semibold">{name}</p>
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
               <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{formatTime(cat.deliveryMs(d, stage) / 1000, lang)}</span>
-              <span className="inline-flex items-center gap-1"><FuelIcon className="size-4" /><span className="sr-only">{t("Bensin", "Fuel")}</span>{d.fuel}</span><span>+{d.xp} XP</span></p>
+              <span className="inline-flex items-center gap-1"><FuelIcon className="size-4" /><span className="sr-only">{t("Bensin", "Fuel")}</span>{d.fuel}</span><span>+{d.xp} XP</span><SeasonBonus now={now} kind="delivery" id={d.id} /></p>
           </div>
-          <Price amount={d.coins} currency="coins" />
+          <Price amount={seasonPay(now, "delivery", d.id, d.coins)} currency="coins" />
           {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {d.level}</p>
             : <Button size="sm" className="w-24" disabled={!!short} loading={pending === d.id} aria-label={short ? `${name}, ${short.toLowerCase()}` : t(`Berangkat ${name}`, `Send on ${name}`)} onClick={async () => { if (await act("startDelivery", { id: uid(), delivery: d.id, car }, d.id)) onGone(); }}>{t("Berangkat", "Go")}</Button>}
         </li>); })}</ul>

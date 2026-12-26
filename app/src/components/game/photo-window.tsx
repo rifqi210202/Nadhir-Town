@@ -12,7 +12,10 @@ import { footprint, lotSize, sideways, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { depthSort, iso, SPRITE, TILE } from "@/game/iso";
 import { useGame } from "@/game/store";
+import { climateNow } from "@/game/climate";
 import { seasonOn } from "@/game/season";
+import { lookOf } from "./climate-looks";
+import { StillWeather } from "./weather";
 import { Festive } from "./festive";
 import { BayPad, ItemArt, Shell, Town, WALL_PX } from "./art";
 import { shapes, skies, takePhoto, type Frame, type Mood, type PhotoLayer, type PhotoShape } from "./photo";
@@ -42,7 +45,7 @@ export function PhotoWindow({ onClose }: { onClose: () => void }) {
   const { state: live, act, pending } = useGame(), { t, lang } = useLang(), [state] = useState(live), saver = useSaver();
   const [shape, setShape] = useState<PhotoShape>("square"), [mood, setMood] = useState<Mood>("day"), [me, setMe] = useState(true), [taken, setTaken] = useState(false), [note, setNote] = useState<"saved" | "failed" | null>(null);
   const [photo, setPhoto] = useState<{ key: string; blob: Blob; url: string } | null>(null), [broken, setBroken] = useState(false), [again, setAgain] = useState(0), stage = useRef<HTMLDivElement>(null), told = useRef<HTMLParagraphElement>(null);
-  const [season] = useState(() => seasonOn(Date.now())?.season.id);
+  const [season] = useState(() => seasonOn(Date.now())?.season.id), [climate] = useState(() => climateNow(Date.now()).climate.id);
   const n = lotSize(state), layers = useMemo(() => stack(state), [state]), key = [shape, mood, me, lang, again].join(), ready = photo?.key === key;
   const frame = useMemo((): Frame => {                     // the garage with its driveway, above the name plate
     const [W, H] = shapes[shape], unit = Math.min(W, H) / 1080, left = n * 2 * TILE + 50, high = WALL_PX + n * TILE + 70, k = Math.min((W - 40 * unit) / left, (H - 290 * unit) / high), w = W / k, h = H / k;
@@ -54,7 +57,7 @@ export function PhotoWindow({ onClose }: { onClose: () => void }) {
     let on = true; setBroken(false);
     const svg = (id: string) => stage.current!.querySelector<SVGSVGElement>(`[data-layer="${id}"]`)!, a = n + 2.6, lamp = (x: number, y: number) => { const p = iso(x, y); return { x: p.x + 23, y: p.y - 98 }; };
     const list: PhotoLayer[] = [{ svg: svg("town"), town: true }, { svg: svg("shell") }, ...layers.map((l, i): PhotoLayer => ("items" in l ? { svg: svg(`${i}`) } : l)), ...(me ? [{ svg: svg("me") }] : [])];
-    takePhoto({ shape, frame, layers: list, mood, name, line, lamps: [lamp(-2, a - 0.4), lamp(a - 0.4, -2)] }).then((blob) => { if (on) setPhoto({ key, blob, url: URL.createObjectURL(blob) }); }, (e) => { console.warn("photo", e); if (on) setBroken(true); });
+    takePhoto({ ground: lookOf(climate).mown, shape, frame, layers: list, mood, name, line, lamps: [lamp(-2, a - 0.4), lamp(a - 0.4, -2)] }).then((blob) => { if (on) setPhoto({ key, blob, url: URL.createObjectURL(blob) }); }, (e) => { console.warn("photo", e); if (on) setBroken(true); });
     return () => { on = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = photo?.url; useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
@@ -74,7 +77,7 @@ export function PhotoWindow({ onClose }: { onClose: () => void }) {
         {saver && <Button onClick={save}><Download aria-hidden className="size-5" />{t("Simpan", "Save")}</Button>}
       </> : <Button className="ml-auto" disabled={!ready} loading={pending === "snap"} onClick={shoot}><Camera aria-hidden className="size-5" />{t("Jepret", "Take photo")}</Button>}>
       <div ref={stage} aria-hidden className="pointer-events-none fixed top-0 left-0 size-0 overflow-hidden opacity-0">
-        <svg data-layer="town" {...box}><Town n={n} /></svg>
+        <svg data-layer="town" {...box}><Town n={n} climate={climate} /><StillWeather climate={climate} box={frame} /></svg>
         <svg data-layer="shell" {...box}><Shell n={n} floor={state.room.floor} wall={state.room.wall} name={state.name} />{season && <Festive n={n} season={season} name={state.name} />}{state.items.filter((i) => i.item === "bay" && i.place).map((i) => { const p = iso(i.place!.x, i.place!.y); return <g key={i.id} transform={`translate(${p.x} ${p.y})`}><BayPad {...footprint(cat.item(i.item), i.place!)} /></g>; })}</svg>
         {layers.map((l, i) => "items" in l && <svg key={i} data-layer={i} {...box}>{l.items.map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><ItemArt item={x.item} turn={x.turn} /></g>; })}</svg>)}
         <svg data-layer="me" {...box}><svg x={stand.x - 32} y={stand.y - 90} width={64} height={96}><Avatar look={state.avatar} /></svg></svg>

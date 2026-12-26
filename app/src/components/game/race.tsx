@@ -25,7 +25,9 @@ import { DarePick, DareRow, Says } from "./dare";
 import { StoryGains, StoryNext, StoryPage } from "./story-page";
 import { TownMap } from "./town-map";
 import { Souvenir } from "./trail-window";
+import { climateNow } from "@/game/climate";
 import { RaceStreet, streetTown } from "./race-street";
+import { Weather } from "./weather";
 
 type Open = NonNullable<State["race"]>;
 const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per second in each gear, then the last stretch
@@ -33,7 +35,7 @@ const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
   const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, car.engine), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
-  const { green, shiftAt } = course(race.seed);
+  const { green, shiftAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
   const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0 }), [call, setCall] = useState<Call>();
   const done = useRef(onDone); useEffect(() => { done.current = onDone; });
@@ -85,8 +87,9 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   return (
     <div ref={start} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
       <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-[clamp(2.5rem,calc(100dvh-616px),5rem)] sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
-        <RaceStreet shift={view.me} town={scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
+        <RaceStreet climate={climate} shift={view.me} town={scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
         {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit)}
+        <Weather climate={climate} race className="z-20" />
       </div>
       <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} speed={view.speed} top={top} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
       <p className="text-center text-sm text-muted short:text-xs [@media(max-height:20.5rem)]:hidden">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p></div>

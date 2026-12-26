@@ -305,6 +305,21 @@ The owner liked the miniatures and asked for the same behind the races.
 - `rarity` in the catalog goes by price: 7 common, 4 uncommon, 4 rare, 3 epic, 2 legendary. A test checks that a dearer car is never in a lower category. It changes no price, no chance and no race. The badge uses colors the game already had.
 - Not balanced by real players yet: how fast the levels go now is a guess.
 
+### Five seasons (1.35, screen S47)
+- Asked for by the owner: a rainy season, a dry one and so on, five in all. They are rain, dry, autumn, snow and spring, three days each, so all five come by in 15 days. The first rain began on 26 December 2026.
+- The rules are in `src/game/climate.ts`. `season.ts` was taken by the events of the calendar (New Year, Lebaran, 17 August), which go on as before: Lebaran can fall in the snow.
+- Nothing is saved. The season follows from the clock, the same for everybody, and changes at midnight UTC like the missions.
+- Each season raises the pay for one kind of work by 25%: two jobs each in rain, dry and snow, deliveries in autumn, long trips in spring. The pay is fixed when the work begins. Races are the same in every season, because timing them is hard enough.
+- `climate-looks.ts` has the colors, `OnGround` in `art.tsx` the puddles, leaves, snow and flowers, and `weather.tsx` what falls. The street is drawn first, then the weather, then the garage, so it never rains inside.
+- What falls is one tile of 240 pixels repeated over two layers that slide. It stands still while a window is open, and for people who asked their device for less motion.
+- Found on the way, and older than the seasons: on a slow device the second tap of a double tap on "Buy this land" went through the closed window and opened Edit. The guard in `game-window.tsx` looked at when a tap was handled. It now looks at when the finger came down.
+- The browser test beats the last boss of the adventure with a race engine now. That step is about the souvenir, and with ten games at once the driver can be late.
+- The town pictures of the races are the same files with a color filter on top. The snow on that road is a gradient, not a drawing.
+- The weather was heavy at first, and the browser test found it: the machine got so busy that its driver shifted late and lost a race that it always won. Measured without a graphics card, before and after:
+  - Garage: 45% of one core at phone size and 110% on a desktop, now about 25% and 55% (9% without weather). It moves in 15 steps a second, both layers at the same moments, so the screen is drawn once for the two.
+  - Race: 75% more work than before the seasons, now 17%. `Weather` is a `memo`, because a race renders 60 times a second; a race has one layer in place of two; and the town behind an open window has no moving layers.
+- Not measured on a real phone: whether the moving layers cost battery or make an old one slow.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

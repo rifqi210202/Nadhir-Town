@@ -14,6 +14,8 @@ import { crewBusy, runStatus, workersBusy } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { crew, gainOf, jobWith, STARS, starsFor, worker, type Perk, type Worker } from "@/game/people";
 import { useGame, useNow } from "@/game/store";
+import { seasonPay } from "@/game/climate";
+import { SeasonBonus } from "./climate-window";
 
 const perkIcon = { speed: Zap, pay: TrendingUp, xp: Star, care: ShieldCheck } satisfies Record<Perk, unknown>;
 export function perkText(w: Worker, jobs: number, t: (a: string, b: string) => string) {
@@ -79,9 +81,9 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
               <WrenchIcon className={clsx("size-9 shrink-0", locked && "opacity-40 grayscale")} />
               <div className="min-w-0 grow">
                 <p className="font-semibold">{name}</p>
-                <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className={clsx("inline-flex items-center gap-1", x.ms < j.ms && better)}><Clock aria-hidden className="size-4" />{formatTime(x.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span className={clsx(x.xp > j.xp && better)}>+{x.xp} XP</span></p>
+                <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className={clsx("inline-flex items-center gap-1", x.ms < j.ms && better)}><Clock aria-hidden className="size-4" />{formatTime(x.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span className={clsx(x.xp > j.xp && better)}>+{x.xp} XP</span><SeasonBonus now={now} kind="job" id={j.id} /></p>
               </div>
-              <Price amount={x.coins} currency="coins" />
+              <Price amount={seasonPay(now, "job", j.id, x.coins)} currency="coins" />
               {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p>
                 : <Button size="sm" className="w-24" disabled={short || full || blocked} loading={pending === j.id} aria-label={short ? t(`${name}, koin kurang`, `${name}, not enough coins`) : t(`Mulai ${name}`, `Start ${name}`)} onClick={async () => { if (await act("startJob", { id: uid(), job: j.id, bay, ...(who && { crew: who.id }) }, j.id)) onClose(); }}>{t("Mulai", "Start")}</Button>}
             </li>

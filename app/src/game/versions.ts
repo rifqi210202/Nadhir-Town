@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.35", date: "2026-12-26", name: ["Lima musim", "Five seasons"], changes: [
+    ["Sekarang ada lima musim: hujan, kemarau, gugur, salju, dan semi. Musim berganti setiap 3 hari, dan kota di sekitar garasimu ikut berubah.", "There are now five seasons: rain, dry, autumn, snow and spring. They change every 3 days, and the town around your garage changes with them."],
+    ["Hujan, salju, daun, dan kelopak bunga turun di luar garasi, di semua balapan, dan di foto garasimu. Hasil balapan tidak terpengaruh.", "Rain, snow, leaves and petals fall outside the garage, in every race and in your garage photo. They do not change the result of a race."],
+    ["Setiap musim punya pekerjaan yang bayarannya naik 25%. Tekan gambar musim di atas garasi untuk melihat jadwalnya, dan untuk melihat garasimu di musim lain.", "Every season has work that pays 25% more. Press the season above the garage for the calendar, and to see your garage in any other season."],
+    ["Ketukan ganda pada tombol beli tidak lagi membuka menu di belakang jendela pada HP yang lambat.", "A double tap on a buy button no longer opens the menu behind the window on a slow phone."]] },
   { id: "1.34", date: "2026-12-26", name: ["Peti emas, XP balapan, dan kategori mobil", "Golden chest, race XP and car categories"], changes: [
     ["Peti emas di pojok kiri garasi bisa dibuka gratis setiap 2 jam. Isinya selalu koin dan XP, ditambah satu bonus. Peluang setiap bonus tertulis di jendelanya.", "The golden chest in the left corner of the garage opens for free every 2 hours. It always holds coins and XP, plus one bonus. The chance of every bonus is on the page."],
     ["Semua balapan sekarang memberi XP, menang ataupun kalah. Menang memberi sekitar empat kali lipat. Hasil balapan menunjukkan berapa lagi sampai level berikutnya.", "Every race now pays XP, win or lose. A win pays about four times as much, and the result shows how far the next level is."],
