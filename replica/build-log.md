@@ -94,6 +94,16 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: a garage as a file for a friend (`src/game/share.ts`, `friends-window.tsx`, S34), behind a Friends button in the row of neighbors. The file holds the player name, avatar, level, room and what is on show, plus a random id so that a newer file replaces the older one. Coins, storage, progress and the backup stay out of it. The player sends it, the game does not. It is a .txt file, because phones share text files with chat apps and refuse .json. A file from outside is checked and then rebuilt field by field, so unknown fields are dropped, and the same check runs on friends inside a backup. The friend screen and the restore screen each recognize the other's file and say where it belongs. The browser test caught a crash when you removed the friend you were visiting. The share sheet was only tested with a stand-in, not on a phone.
 
+## Seasonal events (v1.15, screen S35)
+
+Asked for by the owner. The original's events were not looked up for this, so nothing here claims to match them.
+
+- Three events of 14 days, by UTC day: New Year (22 Dec to 4 Jan), Eid (9 days before 1 Syawal to 4 days after), Independence Day (8 to 21 Aug). `src/game/season.ts` holds the calendar, the tasks and the amounts.
+- 1 Syawal comes from a table made with the Umm al-Qura calendar, up to 2036. The official day in Indonesia can differ by a day, and the event is long enough for both. The table needs new rows before 2037. When Eid falls in the New Year weeks (2033 and 2034), Eid wins.
+- Tokens come from activities (at most 40 a day), a daily gift (10) and three tasks (30 each). They buy nine items the shop does not sell (40, 70, 110). What is left after an event becomes 20 coins each, and waits until the player takes it.
+- Decorations are drawn for everybody during an event: in the own garage, at neighbors and friends, and in the garage photo. The rope on the right wall leaves the name sign free.
+- The browser test must not depend on today's date. `e2e/open.mjs` moves the clock of the page to a day without an event, and `on(day)` moves it to an event.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -70,7 +70,7 @@ export const TIP = 0.5;
 const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992": 6, "toyota-veloz-2022": 6, "toyota-fortuner-2016": 6, "honda-brio-2019": 4, "bmw-m3-e30": 4, "dodge-charger-1969": 4, "toyota-hilux-1988": 2, "mazda-rx7-1993": 1, "toyota-supra-1994": 1, "ferrari-f40-1987": 1, "lamborghini-countach-1985": 1 };
 export const seatsIn = (model: string) => seats[model] ?? 3;
 
-export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure. The price is what it is worth. */ gift?: "box" | "trail" };
+export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure. The price is what it is worth. */ gift?: "box" | "trail" | "season"; season?: "newyear" | "lebaran" | "merdeka"; /** What it costs during its event. */ tokens?: number };
 export const items: Item[] = [
   { id: "bay", name: ["Lapak servis", "Work bay"], kind: "bay", w: 4, d: 3, price: 800, level: 1 },
   { id: "cone", name: ["Kerucut jalan", "Traffic cone"], kind: "decor", w: 1, d: 1, price: 40, level: 1 },
@@ -87,6 +87,15 @@ export const items: Item[] = [
   { id: "surf", name: ["Papan selancar", "Surfboards"], kind: "decor", w: 1, d: 1, price: 2500, level: 1, gift: "trail" },
   { id: "tent", name: ["Tenda kemah", "Camping tent"], kind: "decor", w: 2, d: 2, price: 3000, level: 1, gift: "trail" },
   { id: "cart", name: ["Gerobak bakso", "Meatball cart"], kind: "decor", w: 2, d: 1, price: 3500, level: 1, gift: "trail" },
+  { id: "launcher", name: ["Kembang api", "Fireworks box"], kind: "decor", w: 1, d: 1, price: 800, level: 1, gift: "season", season: "newyear", tokens: 40 },
+  { id: "horn", name: ["Terompet raksasa", "Giant party horn"], kind: "decor", w: 1, d: 1, price: 1400, level: 1, gift: "season", season: "newyear", tokens: 70 },
+  { id: "disco", name: ["Bola disko", "Disco ball"], kind: "decor", w: 1, d: 1, price: 2200, level: 1, gift: "season", season: "newyear", tokens: 110 },
+  { id: "hampers", name: ["Parsel Lebaran", "Eid hamper"], kind: "decor", w: 1, d: 1, price: 800, level: 1, gift: "season", season: "lebaran", tokens: 40 },
+  { id: "ketupat", name: ["Gantungan ketupat", "Ketupat stand"], kind: "decor", w: 1, d: 1, price: 1400, level: 1, gift: "season", season: "lebaran", tokens: 70 },
+  { id: "bedug", name: ["Bedug", "Bedug drum"], kind: "decor", w: 2, d: 1, price: 2200, level: 1, gift: "season", season: "lebaran", tokens: 110 },
+  { id: "flagpole", name: ["Tiang bendera", "Flagpole"], kind: "decor", w: 1, d: 1, price: 800, level: 1, gift: "season", season: "merdeka", tokens: 40 },
+  { id: "crackers", name: ["Lomba makan kerupuk", "Cracker eating game"], kind: "decor", w: 2, d: 1, price: 1400, level: 1, gift: "season", season: "merdeka", tokens: 70 },
+  { id: "pinang", name: ["Panjat pinang", "Greased pole"], kind: "decor", w: 1, d: 1, price: 2200, level: 1, gift: "season", season: "merdeka", tokens: 110 },
   { id: "jukebox", name: ["Jukebox", "Jukebox"], kind: "decor", w: 1, d: 1, price: 2000, level: 2, gems: 8 },
   { id: "robot", name: ["Robot montir", "Robot mechanic"], kind: "decor", w: 1, d: 1, price: 3500, level: 5, gems: 15 },
   { id: "fountain", name: ["Air mancur", "Fountain"], kind: "decor", w: 2, d: 2, price: 5000, level: 8, gems: 25 },
@@ -331,7 +340,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -365,6 +374,8 @@ export const missions: Mission[] = [
   { id: "first-help", title: ["Bantu seorang tetangga sampai beres", "Finish the chores of a neighbor"], event: "neighbor_helped", target: 1, coins: 300 },
   { id: "good-neighbor", title: ["Bantu tetangga 30 kali", "Help neighbors 30 times"], event: "neighbor_helped", target: 30, coins: 4000 },
   { id: "first-share", title: ["Buat file garasimu untuk teman", "Make a file of your garage for a friend"], event: "garage_shared", target: 1, coins: 300 },
+  { id: "season-one", title: ["Tukar satu barang di acara musiman", "Trade for an item in a seasonal event"], event: "season_item", target: 1, coins: 500 },
+  { id: "season-nine", title: ["Tukar 9 barang di acara musiman", "Trade for 9 items in seasonal events"], event: "season_item", target: 9, coins: 5000, credits: 2 },
   { id: "first-bet", title: ["Menangkan mobil lawan", "Win a car from a rival"], event: "bet_won", target: 1, coins: 1000 },
   { id: "bet-king", title: ["Menangkan 5 mobil lawan", "Win 5 cars from rivals"], event: "bet_won", target: 5, coins: 8000 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },

@@ -5,6 +5,7 @@ import { trailNow, type Stop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
 import { cleanPal, type Pal } from "./share.ts";
+import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
 import { judgeCar, placeIn, showOn, total } from "./show.ts";
@@ -52,17 +53,19 @@ export type State = {
   hood: { day: string; done: Record<string, string[]>; friends: Record<string, number> };
   /** Garages friends sent as a file, and the id your own file carries so a newer one replaces the older. Empty until you send one. */
   pals: Pal[]; card: string;
+  /** The seasonal event: tokens, the day of the last gift, tokens from activities today, progress for the tasks, and what is left of an event that ended. */
+  season: { key: string; tokens: number; gift: string; day: string; today: number; counts: Partial<Record<cat.EventName, number>>; claimed: string[]; old: number };
   /** Races for cars: how each one went this week, and the one that is not settled. `again` means the one rerun is used up. */
   bet: { week: number; done: Record<string, "won" | "lost">; open: { id: string; rival: string; car: string; seed: number; again: boolean } | null };
   /** This week's points and claimed goals, and the results that still wait to be collected. */
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number };
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -99,6 +102,7 @@ export function upgradeSave(s: State, now: number): State {
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
   s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null }; s.league ??= { week: 0, points: 0, claimed: [], prizes: [] };
+  s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= "";
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -168,7 +172,7 @@ const rollDay = (s: State, now: number) => { const day = dayOf(now); if (s.today
 const happened = (s: State, event: cat.EventName, now: number, times = 1) => {
   if (!times) return;
   rollDay(s, now); s.counts[event] = (s.counts[event] ?? 0) + times; s.today.counts[event] = (s.today.counts[event] ?? 0) + times; advance(s, event);
-  s.league = leagueNow(s, now); s.league.points += (POINTS[event] ?? 0) * times;
+  s.league = leagueNow(s, now); s.league.points += (POINTS[event] ?? 0) * times; collect(s, event, times, now);
 };
 const burn = (s: State, units: number, now: number) => { const f = tank(s, now); need(f.amount >= units, "fuel"); s.fuel = { amount: f.amount - units, at: f.at }; };
 /** A car that is out, or back but not yet collected, can do nothing else. A race left halfway is given up. */
@@ -180,7 +184,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "",
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 },
   };
 }
 
@@ -324,6 +328,20 @@ export const actions = {
     if (!i.practice) burn(s, cat.FUEL.perRace, now);
     s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
   },
+  seasonGift(s: State, _: object, now: number): Outcome {
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(seasonOn(now), "ended"); s.season = seasonNow(s, now); const day = dayOf(now); need(s.season.gift !== day, "claimed"); s.season.gift = day; s.season.tokens += SEASON.gift; return {};
+  },
+  seasonTask(s: State, i: { task: string }, now: number): Outcome {
+    const task = seasonOn(now)?.season.tasks.find((k) => k.id === i.task); need(task, "ended"); s.season = seasonNow(s, now); need(!s.season.claimed.includes(task.id), "claimed"); need((s.season.counts[task.event] ?? 0) >= task.target, "not_ready");
+    s.season.claimed.push(task.id); s.season.tokens += SEASON.task; return {};
+  },
+  seasonItem(s: State, i: { id: string; item: string }, now: number): Outcome {
+    if (s.items.some((x) => x.id === i.id)) return {};
+    const m = cat.item(i.item), on = seasonOn(now); need(m.season && on?.season.id === m.season, "ended"); s.season = seasonNow(s, now); need(s.season.tokens >= m.tokens!, "tokens"); s.season.tokens -= m.tokens!;
+    give(s, i.id, m.id); happened(s, "season_item", now); return { stored: !s.items.at(-1)!.place };
+  },
+  /** Trades what is left of an event that ended. */
+  seasonRest(s: State, _: object, now: number): Outcome { s.season = seasonNow(s, now); const n = s.season.old; need(n > 0, "claimed"); s.season.old = 0; return { reward: earn(s, { coins: n * SEASON.rest }) }; },
   /** Remembers the id on your file. The file itself is made on the screen and sent by you. */
   shareGarage(s: State, i: { card: string }, now: number): Outcome { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); s.card ||= i.card; happened(s, "garage_shared", now); return {}; },
   /** Keeps the garage of a friend. A newer file of the same friend takes the place of the old one. */

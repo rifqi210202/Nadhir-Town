@@ -15,6 +15,8 @@ import { useLang } from "@/game/i18n";
 import { worker } from "@/game/people";
 import { formatAmount } from "@/components/ui/format";
 import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
+import { seasonOn } from "@/game/season";
+import { Fireworks } from "./festive";
 import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
@@ -111,6 +113,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
     const status = runStatus(run, now), job = t(...cat.job(run.job).name);
     return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : { status, job };
   };
+  const season = seasonOn(now)?.season.id;
   const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
   const firstCar = state.cars.find((c) => c.place)?.id;
 
@@ -122,13 +125,14 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
       {box.w > 0 && (
         <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}>
           <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
-            <Room n={n} next={plot?.size} grid={!!edit} name={state.name} floor={state.room.floor} wall={state.room.wall} />
+            <Room n={n} next={plot?.size} grid={!!edit} name={state.name} floor={state.room.floor} wall={state.room.wall} season={season} />
             {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
             {jobs.filter((j) => j.spot && !j.done).map((j) => <g key={j.id} transform={`translate(${j.at.x} ${j.at.y})`}><Mess kind={j.id === "mop" ? "oil" : "leaves"} /></g>)}
             {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (
               <polygon key={x.id} points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} className={edit.bad.has(x.id) ? "fill-tile-invalid" : "fill-tile-valid"} fillOpacity={0.55} />
             ))}
           </svg>
+          {season === "newyear" && !edit && <Fireworks n={n} />}
           {things.map((x) => {
             const at = iso(x.x, x.y), mid = iso(x.x + x.w / 2, x.y + x.d / 2), bay = x.item === "bay", run = bay && state.runs.find((r) => r.bay === x.id), guest = run && customer(run.id);
             const tall = x.car ? 58 : bay ? 14 : 44, corners = [iso(x.x, x.y), iso(x.x + x.w, x.y), iso(x.x + x.w, x.y + x.d), iso(x.x, x.y + x.d)];

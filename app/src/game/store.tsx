@@ -12,18 +12,19 @@ import { formatAmount } from "@/components/ui/format";
 const messages: Record<ErrorCode, Text> = {
   coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Gems-mu belum cukup", "Not enough gems"], level: ["Levelmu belum cukup", "Your level is too low"],
   bet: ["Mobil ini sedang dipertaruhkan", "This car is at stake"], worth: ["Mobilmu kurang berharga untuk taruhan ini", "Your car is not worth enough for this bet"],
+  tokens: ["Belum cukup untuk ditukar", "You do not have enough to trade yet"],
   pals: ["Tempat untuk teman sudah penuh", "There is no room for more friends"],
   seats: ["Kursinya tidak cukup", "There are not enough seats"],
   crew: ["Karyawan ini masih sibuk", "This employee is still busy"],
   workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
   not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
-  name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], ended: ["Peta ini sudah berganti", "This map has changed"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
+  name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], ended: ["Ini sudah berakhir", "This is over"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
   tutorial: ["Selesaikan panduan dulu", "Finish the tutorial first"],
   fuel: ["Bensinmu belum cukup", "Not enough fuel"], engine_max: ["Mesin ini sudah paling kuat", "This engine is at its best"],
 };
 /** What an action sounds like when it pays or costs nothing. */
-const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work" };
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy" };
 type Gain = Reward & { key: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;

@@ -41,6 +41,7 @@ function check(s: State) {
   if (s.bet.open) { const o = s.bet.open; cat.bettor(o.rival); words([o.id]); count(o.seed); need(typeof o.again === "boolean" && s.cars.some((c) => c.id === o.car)); }
   words([s.hood.day]); need(record(s.hood.done)); Object.entries(s.hood.done).forEach(([id, list]) => { neighbor(id); words(list); }); counts(s.hood.friends); Object.keys(s.hood.friends).forEach(neighbor);
   need(typeof s.card === "string" && s.pals.length <= cat.PALS); s.pals = s.pals.map(cleanPal); need(new Set(s.pals.map((p) => p.id)).size === s.pals.length);
+  words([s.season.key, s.season.gift, s.season.day, ...s.season.claimed]); [s.season.tokens, s.season.today, s.season.old].forEach(count); counts(s.season.counts);
   counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });

@@ -28,6 +28,7 @@ import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
 import { JobsWindow } from "./jobs-window";
 import { LandOffer, LandWindow } from "./land-window";
+import { SeasonPill } from "./season-tab";
 import { RoundTool, Scene } from "./scene";
 import { TourWindow } from "./tour-window";
 import { TrailWindow } from "./trail-window";
@@ -40,7 +41,7 @@ import { VisitGarage } from "./visit";
 import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, DailyWindow, dailyReady, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -86,6 +87,7 @@ export function Garage() {
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
         <HudCounter kind="fuel" value={fuel.amount} max={fuel.cap} low={fuel.amount < cat.FUEL.perRace} />
+        {!learning && <SeasonPill onPress={() => setOpen({ w: "season" })} />}
         {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 ">
@@ -123,7 +125,7 @@ export function Garage() {
       {open?.w === "land" && <LandWindow onClose={close} />}
       {open?.w === "trail" && <TrailWindow onClose={close} onBoss={(boss) => setOpen({ w: "boss", boss })} />}
       {open?.w === "boss" && <RaceWindow boss={open.boss} onBack={() => setOpen({ w: "trail" })} onClose={close} />}
-      {open?.w === "events" && <EventsWindow onClose={close} />}
+      {(open?.w === "events" || open?.w === "season") && <EventsWindow tab={open.w === "season" ? "season" : undefined} onClose={close} />}
       {open?.w === "box" && <BoxWindow onClose={close} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} />}
     </main>

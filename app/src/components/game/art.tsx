@@ -1,5 +1,7 @@
 // Garage furniture, built from boxes and round parts so it can turn. All of it is ours.
 import type * as cat from "@/game/catalog";
+import { Festive } from "./festive";
+import type { SeasonId } from "@/game/season";
 import { floors, WALL, walls } from "./room-styles";
 import { memo, type ReactNode } from "react";
 import { item as itemOf } from "@/game/catalog";
@@ -34,6 +36,24 @@ const parts: Record<string, Part[]> = {
   tent: [box(0.1, 0.1, 0, 1.8, 1.8, 0.05, "#7a5a34"), ...Array.from({ length: 30 }, (_, i) => box(0.2 + i * 0.0265, 0.2, 0.05 + i * 0.04, 1.6 - i * 0.053, 1.6, 0.04, i > 21 && i < 26 ? "#ffd23f" : orange)), ...Array.from({ length: 16 }, (_, i) => box(0.72 + i * 0.0175, 1.8, 0.05 + i * 0.04, 0.56 - i * 0.035, 0.01, 0.04, "#7a3b10")), can(1.72, 1.88, 0.05, 0.09, 0.2, teal), can(1.72, 1.88, 0.25, 0.07, 0.08, "#ffe98f")],
   cart: [can(0.42, 0.82, 0, 0.13, 0.3, dark), can(1.58, 0.82, 0, 0.13, 0.3, dark), box(0.15, 0.2, 0.22, 1.7, 0.62, 0.55, teal), box(0.25, 0.82, 0.32, 1.5, 0.01, 0.34, cream), box(0.45, 0.83, 0.42, 1.1, 0.005, 0.12, red), box(0.1, 0.15, 0.77, 1.8, 0.72, 0.07, wood), can(0.55, 0.5, 0.84, 0.22, 0.24, steel), can(0.55, 0.5, 1.08, 0.23, 0.03, "#dfe7ee"), box(1, 0.3, 0.84, 0.75, 0.4, 0.4, "#cfe6ea"), box(0.12, 0.18, 0.84, 0.06, 0.06, 0.85, wood), box(1.82, 0.18, 0.84, 0.06, 0.06, 0.85, wood), box(0.12, 0.78, 0.84, 0.06, 0.06, 0.85, wood), box(1.82, 0.78, 0.84, 0.06, 0.06, 0.85, wood), ...[0, 1, 2, 3, 4, 5].map((i) => box(0.04 + i * 0.32, 0.06, 1.69, 0.32, 0.9, 0.1, i % 2 ? cream : red))],
 };
+
+// The items of the seasonal events
+const row = (n: number, f: (i: number) => Part) => Array.from({ length: n }, (_, i) => f(i));
+/** A ball or a lying drum out of slices: how wide it is at slice i of n. */
+const bulge = (i: number, n: number) => Math.sqrt(1 - ((2 * (i + 0.5)) / n - 1) ** 2);
+Object.assign(parts, {
+  launcher: [box(0.14, 0.14, 0, 0.72, 0.72, 0.42, "#6d3fdc"), box(0.12, 0.12, 0.42, 0.76, 0.76, 0.07, "#ffd23f"), box(0.24, 0.86, 0.1, 0.52, 0.01, 0.2, "#ffd23f"),
+    ...[[0.32, 0.32, "#ff5a7a", 0.62], [0.68, 0.32, "#4fb4ff", 0.5], [0.32, 0.68, "#7be05a", 0.46], [0.68, 0.68, "#ffd23f", 0.66]].flatMap(([x, y, c, h]) => [can(x as number, y as number, 0.49, 0.1, h as number, c as string), can(x as number, y as number, 0.49 + (h as number) * 0.45, 0.104, 0.09, cream), can(x as number, y as number, 0.49 + (h as number), 0.13, 0.22, red, 0.1)])],
+  horn: [box(0.2, 0.2, 0, 0.6, 0.6, 0.14, dark), can(0.5, 0.5, 0.14, 0.05, 0.3, steel), can(0.5, 0.5, 0.44, 0.09, 0.08, cream), ...row(9, (i) => can(0.5, 0.5, 0.52 + i * 0.13, 0.055 + i * 0.012, 0.13, ["#ff5a7a", "#ffd23f", "#4fb4ff"][i % 3], (0.055 + (i + 1) * 0.012) / (0.055 + i * 0.012))), can(0.5, 0.5, 1.69, 0.165, 0.2, "#ffc823", 1.9), can(0.5, 0.5, 1.89, 0.3, 0.02, "#7a4a00")],
+  disco: [can(0.5, 0.5, 0, 0.32, 0.08, dark), can(0.5, 0.5, 0.08, 0.26, 0.05, "#6d3fdc"), can(0.5, 0.5, 0.13, 0.05, 0.72, steel), ...row(14, (i) => can(0.5, 0.5, 0.85 + i * 0.056, 0.4 * bulge(i, 14), 0.056, i % 2 ? "#eef7ff" : "#a9c6dc", i < 13 ? bulge(i + 1, 14) / bulge(i, 14) : 0.4)), can(0.5, 0.5, 1.634, 0.06, 0.1, "#ffc823"),
+    ...[[0.62, 0.86, 1.05, "#ff7ab8"], [0.74, 0.76, 1.32, "#ffd23f"], [0.86, 0.62, 1.12, "#4fb4ff"], [0.5, 0.88, 1.4, "#7be05a"], [0.88, 0.5, 1.45, "#c58bff"], [0.42, 0.88, 1.18, "#4fb4ff"]].map(([x, y, z, c]) => box((x as number) - 0.045, (y as number) - 0.045, z as number, 0.09, 0.09, 0.09, c as string))],
+  hampers: [can(0.5, 0.5, 0, 0.26, 0.3, "#b8773a", 1.25), can(0.5, 0.5, 0.3, 0.34, 0.05, "#d9974f"), can(0.32, 0.4, 0.35, 0.12, 0.34, "#ffe9a8"), can(0.32, 0.4, 0.69, 0.13, 0.06, "#e0a100"), can(0.66, 0.36, 0.35, 0.12, 0.44, red), can(0.66, 0.36, 0.79, 0.125, 0.05, "#ffd23f"), box(0.36, 0.56, 0.35, 0.32, 0.22, 0.26, "#2f9e5b"), box(0.48, 0.56, 0.35, 0.07, 0.23, 0.27, "#ffd23f"), box(0.4, 0.62, 0.62, 0.1, 0.08, 0.1, "#ffd23f"), box(0.54, 0.62, 0.62, 0.1, 0.08, 0.1, "#ffd23f")],
+  ketupat: [box(0.2, 0.35, 0, 0.6, 0.3, 0.1, "#7a4a28"), box(0.46, 0.46, 0.1, 0.08, 0.08, 1.75, wood), box(0.06, 0.46, 1.78, 0.88, 0.08, 0.08, wood), ...[[0.16, 0.95, 0], [0.5, 0.55, 1], [0.84, 0.95, 2]].flatMap(([x, z, k]) => [box(x - 0.012, 0.56, z + 0.5, 0.024, 0.02, 1.8 - z - 0.5, "#8fc94a"), ...row(9, (i) => { const w = 0.05 + 0.07 * (4 - Math.abs(4 - i)); return box(x - w / 2, 0.55, z + i * 0.058, w, 0.09, 0.058, (i + k) % 2 ? "#a9dc6a" : "#4c9a34"); }), box(x - 0.05, 0.58, z - 0.2, 0.025, 0.02, 0.2, "#8fc94a"), box(x + 0.03, 0.58, z - 0.16, 0.025, 0.02, 0.16, "#8fc94a")])],
+  bedug: [...[0.35, 1.5].flatMap((x) => [box(x, 0.12, 0, 0.14, 0.76, 0.12, "#7a4a28"), box(x, 0.16, 0.12, 0.14, 0.12, 0.42, "#7a4a28"), box(x, 0.72, 0.12, 0.14, 0.12, 0.42, "#7a4a28")]), ...row(12, (i) => { const d = 0.8 * bulge(i, 12); return box(0.2, 0.5 - d / 2, 0.36 + i * 0.075, 1.6, d, 0.075, i > 4 && i < 7 ? "#ffd23f" : "#2f9e5b"); }), ...row(10, (i) => { const d = 0.68 * bulge(i, 10); return box(1.8, 0.5 - d / 2, 0.44 + i * 0.075, 0.03, d, 0.075, "#fff0d0"); }), box(1.84, 0.3, 0.7, 0.02, 0.4, 0.06, "#d9b27a")],
+  flagpole: [box(0.22, 0.22, 0, 0.56, 0.56, 0.16, "#dfe7ee"), box(0.32, 0.32, 0.16, 0.36, 0.36, 0.14, "#c3ccd4"), can(0.5, 0.5, 0.3, 0.035, 2.5, "#f4f7fa"), can(0.5, 0.5, 2.8, 0.06, 0.1, "#ffc823"), box(0.54, 0.49, 2.42, 0.86, 0.02, 0.3, "#e02d2d"), box(0.54, 0.49, 2.12, 0.86, 0.02, 0.3, "#ffffff")],
+  crackers: [box(0.08, 0.3, 0, 0.14, 0.4, 0.1, dark), box(1.78, 0.3, 0, 0.14, 0.4, 0.1, dark), box(0.11, 0.46, 0.1, 0.08, 0.08, 1.7, "#e02d2d"), box(1.81, 0.46, 0.1, 0.08, 0.08, 1.7, "#e02d2d"), box(0.05, 0.45, 1.8, 1.9, 0.1, 0.09, "#ffffff"), ...[0.5, 1, 1.5].flatMap((x, k) => [box(x - 0.01, 0.49, 1.3 - k * 0.12, 0.02, 0.02, 0.5 + k * 0.12, "#8a5a33"), ...row(7, (i) => { const w = 0.38 * bulge(i, 7); return box(x - w / 2, 0.48, 0.92 - k * 0.12 + i * 0.055, w, 0.05, 0.055, i % 2 ? "#ffe3a3" : "#fff3d6"); })])],
+  pinang: [can(0.5, 0.5, 0, 0.34, 0.1, "#7a5a34"), can(0.5, 0.5, 0.1, 0.09, 2.3, "#b8773a", 0.8), can(0.5, 0.5, 2.25, 0.36, 0.06, "#e02d2d"), ...[[0.12, 0.42, red], [0.42, 0.78, teal], [0.76, 0.5, "#ffd23f"], [0.72, 0.16, "#2f9e5b"]].flatMap(([x, y, c], i) => [box((x as number) + 0.08, (y as number) + 0.08, 2.1, 0.02, 0.02, 0.15, "#fff"), box(x as number, y as number, 1.86 - (i % 2) * 0.06, 0.2, 0.18, 0.24, c as string)]), can(0.5, 0.5, 2.31, 0.025, 0.42, steel), box(0.53, 0.49, 2.6, 0.34, 0.02, 0.12, "#e02d2d"), box(0.53, 0.49, 2.48, 0.34, 0.02, 0.12, "#ffffff")],
+} satisfies Record<string, Part[]>);
 
 function turned(p: Part, turn: number, W: number, D: number): Part {
   if (turn === 90) return { ...p, x: D - p.y - p.d, y: p.x, w: p.d, d: p.w };
@@ -153,9 +173,12 @@ export function LandPicture({ n, next, floor, wall, className }: { n: number; ne
 const Lettering = ({ u, z, size, children, fill }: { u: number; z: number; size: number; children: string; fill: string }) => <text transform={`translate(${u} ${z}) scale(${1 / TILE} ${-1 / 39})`} textAnchor="middle" fontSize={size} fill={fill} style={{ fontFamily: '"Lilita One", sans-serif' }}>{children}</text>;
 const Window = ({ u, dark }: { u: number; dark?: boolean }) => <g><path d={rect(u, 1.4, 1.7, 1.25)} fill="#fff" /><path d={rect(u + 0.1, 1.5, 0.7, 1.05) + rect(u + 0.9, 1.5, 0.7, 1.05)} fill={dark ? "#7cc3e6" : "#a5dcf5"} /><path d={`M${u + 0.2} 1.6l.25 .8h.2l-.25-.8ZM${u + 1} 1.6l.25 .8h.2l-.25-.8Z`} fill="#fff" opacity={0.7} /></g>;
 
+/** Where the name sign hangs on the right wall. */
+export const signSpan = (n: number, name: string): [number, number] => { const wide = Math.min(8, Math.max(5, name.length * 0.42 + 2)), mid = n / 2 + 1.2; return [mid - wide / 2 - 0.12, mid + wide / 2 + 0.12]; };
+
 /** The floor and the two back walls, standing on their own. Small ones have no roller door. */
 export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
-  const door = n / 2 - 2, sign = Math.min(8, Math.max(5, (name ?? "").length * 0.42 + 2)), mid = n / 2 + 1.2, floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
+  const door = n / 2 - 2, [from, to] = signSpan(n, name ?? ""), sign = to - from - 0.24, mid = (from + to) / 2, floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
   return (
     <g>
       <polygon points={points([0, n], [n, n], [n, n, -0.2], [0, n, -0.2])} fill="#7d8b98" /><polygon points={points([n, 0], [n, n], [n, n, -0.2], [n, 0, -0.2])} fill="#64727f" />
@@ -189,7 +212,7 @@ export function Mess({ kind }: { kind: "oil" | "leaves" }) {
   return <g stroke="#5c3209" strokeWidth="1.5" strokeLinejoin="round">{([[-22, 0, 20, "#e8892a"], [-8, -7, -30, "#d9541e"], [6, -3, 60, "#f0b429"], [20, 1, -10, "#e8892a"], [-12, 7, 80, "#f0b429"], [4, 8, 10, "#c8431a"], [16, -8, 130, "#d9541e"]] as const).map(([x, y, a, c], i) => <path key={i} transform={`translate(${x} ${y}) scale(1 .7) rotate(${a})`} d="M-10 0C-5-8 5-8 11 0 5 8-5 8-10 0ZM-10 0H6" fill={c} />)}</g>;
 }
 /** The street with the garage on it. */
-export const Room = memo(function Room({ n, next, grid, name, floor, wall }: { n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
+export const Room = memo(function Room({ n, next, grid, name, floor, wall, season }: { season?: SeasonId; n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
   const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
-  return <g><Town n={next ?? n} gate={n} />{next && <Land n={n} next={next} />}<Shell n={n} floor={floor} wall={wall} name={name}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell></g>;
+  return <g><Town n={next ?? n} gate={n} />{next && <Land n={n} next={next} />}<Shell n={n} floor={floor} wall={wall} name={name}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell>{season && <Festive n={n} edge={next} season={season} name={name} />}</g>;
 });

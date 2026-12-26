@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.15", date: "2026-12-26", name: ["Acara musiman", "Seasonal events"], changes: [
+    ["Tahun Baru, Lebaran, dan 17 Agustus dirayakan dua minggu. Kota dan garasimu ikut dihias.", "New Year, Eid and Independence Day last two weeks each, with decorations all around."],
+    ["Kumpulkan tukaran acara dan dapatkan sembilan barang yang tidak dijual di toko.", "Collect tokens and trade them for nine items the shop never sells."]] },
   { id: "1.14", date: "2026-12-26", name: ["Kirim garasi ke teman", "Send your garage to a friend"], changes: [
     ["Buat file kecil berisi garasimu dan kirim lewat chat. Temanmu bisa berkunjung tanpa mengubah apa pun.", "Make a small file of your garage and send it by chat. Your friend can visit without changing anything."],
     ["Garasi teman yang kamu buka tersimpan di baris tetangga, paling banyak 12.", "Garages of friends stay in the row of neighbors, up to 12."]] },

@@ -3,9 +3,13 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 export const { chromium, devices } = createRequire(import.meta.url)("playwright");
 export const score = { failed: 0 };
+// The game follows the calendar, so the test always plays on the same quiet Saturday, at the real time of day. `on` moves a page to another date.
+const DAY = 86_400_000, shift = (day) => Date.parse(day) + (Date.now() % DAY) - Date.now(), QUIET = "2027-02-06";
 
 export async function open(browser, shots, kind, options, url) {
   const ctx = await browser.newContext({ ...options, locale: "id-ID" }), page = await ctx.newPage(), errors = [];
+  await page.addInitScript(([quiet]) => { const real = Date, go = () => Number(sessionStorage.getItem("test-shift") ?? quiet), now = () => real.now() + go(); window.Date = class extends real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }; }, [shift(QUIET)]);
+  const on = async (day) => { await page.evaluate((x) => sessionStorage.setItem("test-shift", x), String(shift(day))); };
   page.setDefaultTimeout(6000);
   page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const check = (ok, name) => { console.log(`${ok ? "ok  " : "FAIL"} ${kind}: ${name}`); if (!ok) score.failed++; };
@@ -29,8 +33,8 @@ export async function open(browser, shots, kind, options, url) {
   const radio = (name) => page.getByRole("dialog").getByRole("radio", { name }).check({ force: true });
   /** Opens a garage written earlier by another part, as if it was played today. */
   const resume = async (name) => {
-    const s = JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), "utf8")), day = new Date().toISOString().slice(0, 10); s.daily.day = day; s.wins.day = s.today.day = day; s.fuel.at = Date.now();
+    const s = JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), "utf8")), day = QUIET; s.daily.day = day; s.wins.day = s.today.day = day; s.fuel.at = Date.now() + shift(QUIET);
     await page.goto(url); await page.evaluate((s) => localStorage.setItem("garage-save-v1", s), JSON.stringify(s)); await page.reload(); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByRole("navigation").waitFor(); return save();
   };
-  return { url, resume, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio };
+  return { on, url, resume, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio };
 }
