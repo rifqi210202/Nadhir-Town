@@ -52,6 +52,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 ## Pilih panduannya
 
 - **Menambah atau memperbaiki mobil:** baca `references/mobil.md`. Prosesnya paling panjang dan paling sering dikoreksi pemilik.
+- **Membuat APK Android:** baca `README-APK.md` di folder utama repo. Harus native, tanpa WebView.
 - **Menambah barang, lantai, dinding, misi, part, aturan, atau jendela baru:** baca `references/konten.md`.
 
 ## Aturan yang menjaga game tetap utuh

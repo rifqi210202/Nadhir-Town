@@ -1,0 +1,250 @@
+# Garasi Gembul: panduan membuat APK Android native
+
+Panduan ini untuk AI coding (Claude Code, Cursor, dan lainnya) yang diminta membuat APK dari game ini. Bagian pertama untuk pemilik, sisanya untuk AI.
+
+**Status: APK belum dibuat.** Yang ada sekarang adalah game versi web di folder `app`.
+
+## Untuk pemilik: cara memakainya
+
+1. Buka repo ini di AI coding pilihanmu.
+2. Tempel perintah ini:
+
+   > Baca README-APK.md, lalu buatkan APK Android native dari game ini sesuai panduannya. Jangan pakai WebView atau pembungkus web apa pun. Kerjakan bertahap, tunjukkan hasil tiap tahap dengan gambar, dan balas dalam bahasa Indonesia sederhana.
+
+3. Minta tahap 1 dulu, pasang APK-nya di HP, baru lanjut ke tahap berikutnya. Seluruh tampilan dibuat ulang untuk Android, jadi ini pekerjaan besar dan tidak selesai dalam satu kali perintah.
+4. Simpan baik-baik file kunci (`.jks`) dan kata sandinya saat AI membuatnya. Tanpa kunci yang sama, APK baru tidak bisa dipasang di atas yang lama, dan progres di HP hilang saat game dihapus.
+
+---
+
+## Untuk AI: aturan yang tidak boleh dilanggar
+
+### 1. Harus native, bukan browser
+
+Permintaan pemilik: *"Harus native apk jangan kayak browser."*
+
+**Dilarang:**
+- WebView dalam bentuk apa pun, termasuk `react-native-webview` dan Expo DOM Components (`"use dom"`)
+- Capacitor, Cordova, Ionic, Tauri, Electron
+- TWA, Bubblewrap, PWABuilder, atau PWA yang dipasang ke layar utama
+- Memuat game dari URL, server lokal, atau file HTML di dalam APK
+
+**Wajib:**
+- Semua layar digambar komponen native Android atau GPU
+- Berjalan penuh tanpa internet. Semua gambar, suara, dan font ada di dalam APK
+- Layar penuh tanpa bilah status dan navigasi, ikon sendiri, dan layar pembuka sendiri
+- Tombol kembali Android menutup jendela yang terbuka. Di garasi, tombol itu bertanya dulu sebelum keluar
+- Tidak ada perilaku khas halaman web: teks tidak terseleksi saat ditekan lama, halaman tidak bisa ditarik untuk memuat ulang, tidak ada jeda ketuk
+
+### 2. Keputusan pemilik yang tetap berlaku
+
+- Mobilnya gembul, tapi tetap mirip mobil asli dan bermerek sungguhan, tanpa logo.
+- Tampilan cerah dan mengilap seperti game Facebook tahun 2010, bukan datar. Warna khas game tidak boleh diubah.
+- Semua gambar, kode, dan teks dibuat sendiri, tidak menyalin dari game lain.
+- Teks selalu dua bahasa: Indonesia dan Inggris.
+- Tanpa login dan tanpa server. Progres hanya tersimpan di HP.
+- Tanpa uang sungguhan. Hadiah acak harus menampilkan peluangnya.
+- Bisa dimainkan tegak dan miring, keduanya layar penuh.
+- Isi game sama dengan versi web. Jangan mengurangi fitur diam-diam. Kalau ada yang belum bisa, katakan.
+
+Baca juga `.claude/skills/garasi-gembul/SKILL.md`, `replica/features.csv`, dan bagian bawah `replica/build-log.md`.
+
+### 3. Versi web tidak boleh rusak
+
+APK dibuat di folder baru bernama `apk`, di samping `app`. Kalau file di `app` harus diubah supaya bisa dipakai bersama, jalankan `npm test`, `npm run typecheck`, dan `npm run e2e` di `app` sebelum commit.
+
+---
+
+## Teknologi yang disarankan
+
+**React Native dengan Expo (prebuild), TypeScript, dan mesin JavaScript Hermes.**
+
+Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 71 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
+
+Kalau pemilik meminta 100% Kotlin, pakai Jetpack Compose. Terjemahkan juga `engine.test.ts`, dan pastikan `random()` di `race.ts` menghasilkan angka yang sama persis.
+
+| Kebutuhan | Di versi web | Di APK |
+|---|---|---|
+| Tombol, jendela, daftar | HTML dan Tailwind | `View`, `Text`, `Pressable`, `FlatList` |
+| Garasi isometrik, mobil, livery | CSS mask, canvas 2D, SVG | `@shopify/react-native-skia` |
+| Ikon dan avatar | SVG | `react-native-svg` atau Skia |
+| Animasi dan gerakan jari | CSS, pointer events | `react-native-reanimated`, `react-native-gesture-handler` |
+| Mobil 3D yang diputar | `three` di WebGL | `expo-gl` dengan `three`, atau `react-native-filament` |
+| Musik, suara mesin, efek | Web Audio | `react-native-audio-api` |
+| Simpanan | `localStorage` | `react-native-mmkv` |
+| Lagu MP3 dan livery milik pemain | IndexedDB, input file | `expo-document-picker`, `expo-image-picker`, `expo-file-system` |
+| Bagikan foto dan file cadangan | unduhan browser | `expo-sharing` |
+| Angka acak dan id | `crypto` | `expo-crypto` |
+| Font | Baloo 2, Lilita One | `@expo-google-fonts/baloo-2`, `@expo-google-fonts/lilita-one` |
+| Ikon garis | `lucide-react` | `lucide-react-native` |
+
+Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang dipakai.
+
+### Yang sudah dibuktikan (26 Desember 2026)
+
+- Aturan game dan simpanan (`engine.ts`, `save.ts`, dan semua yang dipakainya) berhasil dibundel untuk Android oleh Metro dan diterima compiler Hermes, **tanpa mengubah satu baris pun**. Versinya: Expo 58.1.5, React Native 0.88.2, React 19.3.0.
+- `structuredClone`, yang dipakai `engine.ts`, tersedia dari Expo.
+- `react-native-audio-api` 1.0.3 punya semua simpul Web Audio yang dipakai game, kecuali `createDynamicsCompressor` di `sound.ts`. Lewati simpul itu dan turunkan volume induk supaya suara tidak pecah.
+
+**Yang belum dibuktikan:** membangun APK-nya, menjalankannya di HP, dan semua paket lain di tabel.
+
+---
+
+## Yang dipakai ulang dan yang dibuat baru
+
+### Pakai langsung dari `app`, jangan disalin
+
+- **Aturan** di `app/src/game`: `engine`, `catalog`, `save`, `race`, `bet`, `dare`, `expo`, `hood`, `league`, `login`, `market`, `people`, `quest`, `season`, `share`, `show`, `spin`, `story`, `trail`, `iso`, `livery`, `car-facts`, `versions`.
+- **Rumus suara**: `motors.ts` dan `synth.ts`. Keduanya menerima konteks audio dari luar.
+- **Letak gambar mobil** di `app/src/components/ui`: `car-look.ts`, `car-layers.ts`, `car-sheets.json`, `car-skins.json`, `car-nets.json`. Di `car-layers.ts` hanya alamat gambarnya (`carSheet`) yang perlu diganti.
+- **Aset** di `app/public`: 243 gambar mobil (37 MB), latar kota (2,4 MB), dan 3 file suara.
+- **Warna dan ukuran** di `replica/design/tokens.json`. Buat skrip yang mengubahnya menjadi `tokens.ts`.
+
+### Buat versi Androidnya (memakai fitur browser)
+
+| File web | Tugasnya | Catatan |
+|---|---|---|
+| `api.ts` | baca dan tulis simpanan | nama fungsi dan perilakunya sama, tempat simpannya MMKV |
+| `i18n.tsx` | bahasa dan `uid` | tanpa `document` dan `localStorage` |
+| `store.tsx` | penghubung aturan ke layar | hampir sama. Pertahankan penjaga klik ganda 0,6 detik per `tag` |
+| `pictures.ts` | gambar livery pemain | simpan sebagai file di folder app |
+| `songs.ts` | lagu MP3 pemain | salin file ke folder app, paling banyak 20 lagu |
+| `sound.ts` | musik, balapan, efek | berhenti saat app ke latar belakang |
+| `screen.ts` | layar penuh dan putar | tidak perlu, Android yang mengurus |
+
+### Buat ulang tampilannya
+
+Semua file `.tsx` di `app/src/components` menjadi komponen native. Jangan mengarang tampilan baru: jalankan versi web dan tiru.
+
+Hampir setiap layar punya nomor (S02 sampai S46) di komentar di atas komponennya, misalnya `/** S46.`. Untuk mendapat gambar acuan semua layar di ukuran HP dan desktop:
+
+```bash
+cd app && npm install && npm run build
+npm start                                             # terminal pertama
+npm run e2e -- http://localhost:3000 /tmp/layar       # terminal kedua, perlu Playwright
+```
+
+File yang berakhiran `-phone.png` adalah acuan untuk APK. Gambar di `replica/clone-screens` sudah lama dan tidak lengkap.
+
+---
+
+## Susunan proyek
+
+```
+apk/
+  app.json            nama, ikon, id paket, orientasi
+  metro.config.js     menghubungkan ke folder app
+  index.ts
+  src/
+    platform/         api, bahasa, suara, gambar, lagu versi Android
+    ui/               tombol, jendela, mobil, ikon
+    screens/          satu file per layar
+    assets.ts         daftar gambar, dibuat oleh skrip
+    tokens.ts         warna, dibuat oleh skrip
+  scripts/
+```
+
+- Nama app: `Garasi Gembul`
+- Id paket: `com.nadhirtown.garasigembul`. Tidak bisa diganti setelah game dirilis di Play Store, jadi pastikan ke pemilik sebelum rilis.
+- `versionName` mengikuti versi teratas di `app/src/game/versions.ts`. `versionCode` naik setiap APK baru.
+- `orientation`: `default`, supaya bisa tegak dan miring.
+- Ikon: `app/public/icon.png`.
+
+`metro.config.js` ini sudah dicoba dan berhasil:
+
+```js
+const { getDefaultConfig } = require("expo/metro-config");
+const path = require("path");
+
+const config = getDefaultConfig(__dirname);
+const game = path.resolve(__dirname, "../app");
+
+config.watchFolders = [...(config.watchFolders ?? []), path.join(game, "src"), path.join(game, "public")];
+config.resolver.nodeModulesPaths = [path.join(__dirname, "node_modules")];
+// import { run } from "@game/engine"
+config.resolver.resolveRequest = (context, name, platform) =>
+  context.resolveRequest(context, name.startsWith("@game/") ? path.join(game, "src/game", name.slice(6)) : name, platform);
+
+module.exports = config;
+```
+
+Tambahkan juga `"@game/*": ["../app/src/game/*"]` pada `paths` di `apk/tsconfig.json`, dan nyalakan `allowImportingTsExtensions` karena file aturan saling mengimpor dengan akhiran `.ts`. File di `app` yang mengimpor `react` jangan dipakai dari `apk`, karena bisa memuat dua salinan React.
+
+---
+
+## Bagian yang paling mudah salah
+
+1. **Uang dan hadiah hanya berubah di `engine.ts`.** Layar tidak menghitung sendiri. Semua lewat `run(state, action, input, now)`.
+2. **Bentuk simpanan tidak boleh berubah.** Pemain memindahkan progres dari web ke APK dengan **Cadangkan** di web, lalu **Pulihkan** di APK. Pakai `makeBackup` dan `readBackup` dari `save.ts`, dan jangan mengganti `id` di katalog.
+3. **Waktu balapan.** `judge()` menerima waktu dalam milidetik sejak layar start tampil. Catat saat jari menyentuh (`onPressIn`), bukan saat dilepas, dan pakai jam yang sama untuk lampu, jarum, dan pedal. Jeda sedikit saja membuat balapan terasa tidak adil.
+4. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan dari `carLayers()`. Cat memakai mode campur `multiply` atau `hard-light` yang dipotong mengikuti bentuk gambarnya. Skia punya keduanya. Bandingkan 20 mobil dengan versi web, berdampingan.
+5. **Memori.** Satu lembar gambar mobil besar kalau dibuka penuh. Muat hanya yang terlihat, dan pakai ukuran kecil di daftar.
+6. **Gambar di Metro** harus didaftarkan dengan `require` yang tetap. Buat `assets.ts` dengan skrip, jangan ditulis tangan.
+7. **Mobil 3D.** Modelnya dibuat kode di `app/scripts/cars` (`live.js`, `build.js`, `models.js`, `panels.js`) dan memakai canvas browser untuk detail serta shader khusus. Canvas tidak ada di React Native, jadi buat teksturnya lebih dulu di komputer. Kalau 3D gagal di sebuah HP, tampilkan gambar biasa.
+8. **Livery.** `livery-paint.ts`, `livery-art.ts`, dan `livery-net.ts` menggambar di canvas 2D. Pindahkan perintahnya ke Skia, dan simpan hasilnya supaya tidak digambar ulang terus.
+9. **Efek mengilap** (kelas `gloss-*` di `app/src/styles/globals.css`) adalah ciri game ini. Buat sebagai satu komponen dasar yang dipakai semua tombol.
+10. **Waktu tetap berjalan saat app ditutup.** Peti emas, pekerjaan, dan bensin dihitung dari jam, bukan dari penghitung mundur yang harus terus menyala.
+
+---
+
+## Urutan pengerjaan
+
+Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan dan tunjukkan hasilnya sebelum lanjut.
+
+1. **Pondasi.** Proyek, layar pembuka, nama pemain, simpanan, garasi dengan satu mobil yang bisa digeser dan diperbesar, bilah atas dan menu bawah.
+2. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, Tata garasi, misi, bonus harian, tutorial.
+3. **Balapan.** Semua jenis balapan, speedometer, suara mesin, hitungan "one, two, three, go", XP.
+4. **Fitur lain.** Mode cerita, petualangan, acara, pasar mobil, Mystery Box, peti emas, tetangga, avatar, foto garasi.
+5. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari galeri, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman.
+6. **Rasa Android.** Getar halus saat menekan tombol dan oper gigi, serta notifikasi saat peti emas siap atau pekerjaan selesai. Minta izin dulu, sediakan tombol mati di Atur, dan jadwalkan di HP tanpa server.
+
+Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa yang belum ada.
+
+---
+
+## Membangun APK
+
+Perlu Node.js 22.13 atau lebih baru, JDK, dan Android SDK dengan versi yang diminta Expo yang dipakai.
+
+```bash
+cd apk
+npm install
+npx expo prebuild --platform android --clean
+cd android
+./gradlew :app:assembleRelease \
+  -Pandroid.injected.signing.store.file="$KEYSTORE" \
+  -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+  -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+  -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+```
+
+Hasilnya ada di `apk/android/app/build/outputs/apk/release/`. Folder `apk/android` dibuat otomatis, jadi masukkan ke `.gitignore`, begitu juga `node_modules` dan `.expo`.
+
+**Kunci tanda tangan**
+- Buat sekali dengan `keytool`, dan pakai sejak APK pertama yang diberikan ke pemilik.
+- **Repo ini terbuka untuk umum. Jangan pernah commit file `.jks`, `.keystore`, atau kata sandinya.** Simpan di GitHub Secrets dan minta pemilik menyimpan salinannya.
+
+**Kalau tidak ada Android SDK**, buat workflow GitHub Actions `.github/workflows/apk.yml` yang dijalankan manual (`workflow_dispatch`) di `ubuntu-latest`, lalu unggah APK-nya sebagai artifact. Pemilik tinggal mengunduhnya dari tab **Actions**.
+
+APK dipakai untuk dipasang langsung. Play Store meminta AAB: ganti `assembleRelease` dengan `bundleRelease`.
+
+---
+
+## Baru boleh disebut selesai kalau
+
+- [ ] `npm test` di `app` lulus, dan `npx tsc --noEmit` di `apk` bersih
+- [ ] APK rilis terpasang dan terbuka di HP atau emulator dalam **mode pesawat**
+- [ ] Tidak ada WebView. Pencarian ini kosong:
+  `grep -rniE "webview|use dom|capacitor|cordova" apk/package.json apk/src`
+- [ ] Saat game terbuka, `adb shell uiautomator dump /dev/tty` tidak memuat `android.webkit.WebView`
+- [ ] Progres tetap ada setelah app ditutup paksa, HP dinyalakan ulang, dan APK diperbarui
+- [ ] File cadangan dari versi web bisa dipulihkan, dan isinya sama
+- [ ] Balapan diuji di HP sungguhan: pedal langsung bereaksi, suara tidak terlambat
+- [ ] Tegak dan miring sama-sama rapi, termasuk di layar kecil 360×640
+- [ ] Semua teks tampil benar dalam bahasa Indonesia dan Inggris
+- [ ] Gambar layar dibandingkan berdampingan dengan versi web
+
+Kalau hanya diuji di emulator atau belum diuji sama sekali, katakan itu ke pemilik.
+
+## Sebelum dirilis ke umum
+
+Nama dan desain mobil milik pabrikan masing-masing. Izin merek perlu diurus sebelum game masuk Play Store atau dibagikan ke umum.

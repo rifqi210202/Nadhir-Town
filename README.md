@@ -27,6 +27,10 @@ Untuk mencoba dari HP di Wi-Fi yang sama, jalankan `npm run build` lalu `npm sta
 
 Sesudah itu situs ikut diperbarui setiap ada perubahan di `main`. Situsnya terbuka untuk umum, jadi baca dulu bagian "Merek mobil" di bawah.
 
+## Menjadikannya APK Android
+
+APK-nya belum dibuat. Panduan lengkap untuk menyuruh AI membuatnya sebagai aplikasi native, bukan pembungkus browser, ada di [README-APK.md](README-APK.md).
+
 ## Perintah lain (di folder `app`)
 
 | Perintah | Gunanya |
