@@ -11,7 +11,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  size?: "sm" | "lg";
+  /** xl is for the town map, which needs the room. */
+  size?: "sm" | "lg" | "xl";
   status?: "ready" | "loading" | "error";
   onRetry?: () => void;
   tabs?: { value: string; label: string; content: ReactNode }[];
@@ -49,10 +50,11 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
           onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null; }}
           onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}
           className={clsx(
-            "anim-rise fixed z-50 flex flex-col overflow-hidden border-4 border-surface bg-surface shadow-pop",
+            // clip, not hidden: nothing may scroll the title bar out of view.
+            "anim-rise fixed z-50 flex flex-col overflow-clip border-4 border-surface bg-surface shadow-pop",
             "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-lg border-b-0 pb-[env(safe-area-inset-bottom)]",
             "md:inset-0 md:m-auto md:h-fit md:max-h-[80dvh] md:rounded-lg md:border-b-4 md:pb-0",
-            size === "sm" ? "md:max-w-110" : "md:max-w-[var(--l-window)]",
+            size === "sm" ? "md:max-w-110" : size === "xl" ? "md:max-w-[min(1100px,calc(100vw-48px))]" : "md:max-w-[var(--l-window)]",
           )}>
           <header className="on-hud gloss-blue flex items-center justify-between gap-3 rounded-t-[18px] py-1.5 pr-2 pl-4 text-on-hud">
             <Dialog.Title className="wide lettering text-lg">{title}</Dialog.Title>
@@ -68,9 +70,9 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
                   </Tabs.Trigger>
                 ))}
               </Tabs.List>
-              {tabs.map((t) => <Tabs.Content key={t.value} value={t.value} className="min-h-0 overflow-y-auto p-4 -outline-offset-2">{t.content}</Tabs.Content>)}
+              {tabs.map((t) => <Tabs.Content key={t.value} value={t.value} className="relative min-h-0 overflow-y-auto p-4 -outline-offset-2">{t.content}</Tabs.Content>)}
             </Tabs.Root>
-          ) : <div tabIndex={0} role="group" aria-label={title} className="min-h-0 overflow-y-auto p-4 -outline-offset-2">{children}</div>)}
+          ) : <div tabIndex={0} role="group" aria-label={title} className="relative min-h-0 overflow-y-auto p-4 -outline-offset-2">{children}</div>)}
           {footer && !body && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t-2 border-line bg-surface-sunken p-3">{footer}</footer>}
         </Dialog.Content>
       </Dialog.Portal>

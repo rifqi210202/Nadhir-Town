@@ -11,7 +11,7 @@ Uncollected jobs spoil,jobs,must,yes,yes,"ours: after the job length again, neve
 Finish a job instantly for credits,jobs,should,yes,yes,ours: 2 credits
 Worker cap that grows with level,jobs,must,yes,yes,2 at level 1 to 8 at level 25
 Hire neighbors as workers,jobs,should,yes,no,
-Car tasks: deliveries,jobs,should,yes,no,Deliver Pizza 5 min costs 5 coins
+Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; cost 1 to 4 fuel instead of coins; car is away; never spoils; engine stages cut the time
 Car tasks: road trip with neighbor passengers,jobs,should,yes,no,24 h costs 250 coins; pays per passenger
 Car shop with classes and level locks,cars,must,yes,partial,works with 4 classes and level locks; 7 cars where about 20 are planned
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
@@ -23,10 +23,10 @@ Performance upgrades that change race results,customization,should,yes,yes,ours:
 Friendly race minigame (green light then three shifts),racing,must,yes,partial,works against 5 computer rivals; real neighbors need accounts
 Practice race with no rival,racing,must,yes,yes,with a pacer car
 Daily cap on friendly race rewards,racing,must,yes,yes,10 a day per rival
-Street races at town locations,racing,should,yes,no,theirs: Pizza Place; Coffee Place; Movie Theater; Diner
+Street races at town locations,racing,should,yes,yes,ours: five own places with three racers each on a drawn map; first win pays the prize; weekly board needs accounts
 Server checks prices timers rewards and race scores,integrity,must,yes,no,"rules are ready to move: one rules file checks everything and replays races; it runs in the browser until the server exists, so a player could cheat"
-Missions as step chains,missions,must,yes,partial,12 single-goal missions; no multi-step chains
-Daily mission,missions,should,yes,no,
+Missions as step chains,missions,must,yes,partial,16 single-goal missions; no multi-step chains
+Daily mission,missions,should,yes,yes,ours: three a day from a pool of six plus a bonus credit; day changes at 00:00 UTC
 Daily login bonus with streak,missions,should,yes,yes,day changes at 00:00 UTC
 Neighbor search and requests and invite link,social,should,yes,no,
 Visit a neighbor's garage,social,should,yes,no,

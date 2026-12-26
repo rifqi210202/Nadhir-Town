@@ -30,6 +30,18 @@ export const graceFor = (ms: number) => Math.max(ms, 10 * MIN);
 export const RUSH_CREDITS = 2;
 export const TUTORIAL_JOB_MS = 8000;
 
+/** Errands for a car of your own. The car is away until it comes back, then waits for you. Nothing is lost by coming late. */
+export type Delivery = { id: string; name: Text; ms: number; fuel: number; coins: number; xp: number; level: number };
+export const deliveries: Delivery[] = [
+  { id: "pizza", name: ["Antar pizza", "Pizza run"], ms: 5 * MIN, fuel: 1, coins: 70, xp: 10, level: 1 },
+  { id: "parcel", name: ["Antar paket", "Parcel round"], ms: 20 * MIN, fuel: 1, coins: 140, xp: 18, level: 2 },
+  { id: "cake", name: ["Antar kue pengantin", "Wedding cake"], ms: HOUR, fuel: 2, coins: 340, xp: 45, level: 3 },
+  { id: "catering", name: ["Antar katering", "Catering trays"], ms: 3 * HOUR, fuel: 3, coins: 800, xp: 100, level: 5 },
+  { id: "island", name: ["Antar ke luar kota", "Out of town"], ms: 8 * HOUR, fuel: 4, coins: 1700, xp: 200, level: 7 },
+];
+/** Each engine stage takes 5% off the trip. */
+export const deliveryMs = (d: Delivery, stage = 0) => Math.round((d.ms * (1 - 0.05 * stage)) / 1000) * 1000;
+
 export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number };
 export const items: Item[] = [
   { id: "bay", name: ["Lapak servis", "Work bay"], kind: "bay", w: 4, d: 3, price: 800, level: 1 },
@@ -81,7 +93,7 @@ export const levelReward = (level: number) => ({ coins: 200 + level * 100, credi
 export const workersAt = (level: number) => Math.min(8, 2 + Math.floor((level - 1) / 4));
 export const dailyCoins = (streak: number) => 100 + 50 * Math.min(streak - 1, 6);
 
-export type Rival = { id: string; name: string; car: string; paint: string; skill: number; level: number };
+export type Rival = { id: string; name: string; car: string; paint: string; skill: number; level: number; engine?: number; rim?: string };
 export const rivals: Rival[] = [
   { id: "sari", name: "Bu Sari", car: "vw-beetle-1967", paint: "#d98880", skill: 0.45, level: 1 },
   { id: "bagas", name: "Bagas", car: "toyota-hilux-1988", paint: "#2b6a8c", skill: 0.58, level: 1 },
@@ -89,9 +101,35 @@ export const rivals: Rival[] = [
   { id: "tigor", name: "Tigor", car: "toyota-ae86", paint: "#c0c4c8", skill: 0.76, level: 4 },
   { id: "wayan", name: "Wayan", car: "ford-mustang-1967", paint: "#24292b", skill: 0.84, level: 7 },
 ];
+/** Street races. Three racers per place, in order. The first win pays the prize, a rematch pays a little. */
+export type StreetRacer = Omit<Rival, "level"> & { prize: number };
+export type Spot = { id: string; name: Text; level: number; credits: number; time: "day" | "dusk" | "night"; racers: [StreetRacer, StreetRacer, StreetRacer] };
+export const spots: Spot[] = [
+  { id: "coffee", name: ["Warung Kopi", "Coffee Stall"], level: 1, credits: 1, time: "day", racers: [
+    { id: "dodi", name: "Dodi", car: "mini-cooper-1965", paint: "#3f7d4e", skill: 0.5, prize: 150 },
+    { id: "rina", name: "Rina", car: "vw-beetle-1967", paint: "#e8a317", skill: 0.57, engine: 2, prize: 250 },
+    { id: "joko", name: "Pak Joko", car: "toyota-hilux-1988", paint: "#f1f2f2", skill: 0.63, engine: 1, rim: "star", prize: 400 }] },
+  { id: "market", name: ["Pasar Malam", "Night Market"], level: 3, credits: 1, time: "night", racers: [
+    { id: "yuni", name: "Yuni", car: "vw-beetle-1967", paint: "#6b3f7a", skill: 0.66, engine: 3, prize: 300 },
+    { id: "ucok", name: "Ucok", car: "mini-cooper-1965", paint: "#24292b", skill: 0.7, engine: 3, rim: "wire", prize: 450 },
+    { id: "ningsih", name: "Ningsih", car: "toyota-veloz-2022", paint: "#a63a2b", skill: 0.72, engine: 2, rim: "turbine", prize: 700 }] },
+  { id: "cinema", name: ["Bioskop Lama", "Old Cinema"], level: 5, credits: 2, time: "dusk", racers: [
+    { id: "leo", name: "Leo", car: "toyota-ae86", paint: "#f4f2ea", skill: 0.73, prize: 600 },
+    { id: "tari", name: "Tari", car: "toyota-veloz-2022", paint: "#d98880", skill: 0.76, engine: 4, rim: "mesh", prize: 900 },
+    { id: "frans", name: "Frans", car: "toyota-ae86", paint: "#a63a2b", skill: 0.79, engine: 2, rim: "dish", prize: 1400 }] },
+  { id: "harbor", name: ["Pelabuhan", "Harbor"], level: 7, credits: 2, time: "day", racers: [
+    { id: "rudi", name: "Rudi", car: "toyota-hilux-1988", paint: "#24292b", skill: 0.8, engine: 5, rim: "split", prize: 1100 },
+    { id: "sinta", name: "Sinta", car: "ford-mustang-1967", paint: "#d98880", skill: 0.8, engine: 1, prize: 1600 },
+    { id: "togar", name: "Bang Togar", car: "ford-mustang-1967", paint: "#a63a2b", skill: 0.84, engine: 3, rim: "dish", prize: 2400 }] },
+  { id: "airport", name: ["Bandara", "Airport"], level: 10, credits: 3, time: "night", racers: [
+    { id: "dewi", name: "Dewi", car: "nissan-skyline-r34", paint: "#c0c4c8", skill: 0.82, prize: 2000 },
+    { id: "arya", name: "Arya", car: "ford-mustang-1967", paint: "#2b6a8c", skill: 0.86, engine: 5, rim: "star", prize: 3000 },
+    { id: "bima", name: "Kapten Bima", car: "nissan-skyline-r34", paint: "#24292b", skill: 0.89, engine: 3, rim: "split", prize: 5000 }] },
+];
+export const STREET = { xp: 20, rematchCoins: 100, rematchXp: 8 };
 export const RACE = { coins: 300, xp: 12, perDay: 10 };
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "engine_upgraded";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -104,9 +142,36 @@ export const missions: Mission[] = [
   { id: "fresh-rims", title: ["Pasang pelek baru", "Fit new rims"], event: "rim_bought", target: 1, coins: 300 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
+  { id: "first-delivery", title: ["Antar satu barang", "Make a delivery"], event: "delivery_done", target: 1, coins: 200 },
+  { id: "street-name", title: ["Taklukkan satu tempat di peta", "Clear a place on the map"], event: "spot_cleared", target: 1, coins: 600, credits: 1 },
   { id: "busy-shop", title: ["Selesaikan 50 pekerjaan", "Finish 50 jobs"], event: "job_collected", target: 50, coins: 2500, credits: 2 },
+  { id: "courier", title: ["Antar 15 barang", "Make 15 deliveries"], event: "delivery_done", target: 15, coins: 1500, credits: 1 },
+  { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },
   { id: "collector", title: ["Beli 4 mobil", "Buy 4 cars"], event: "car_bought", target: 4, coins: 5000, credits: 3 },
 ];
 
+/** Three of these come up each day. Everyone gets the same three. */
+export const dailyPool: Mission[] = [
+  { id: "d-jobs", title: ["Selesaikan 3 pekerjaan", "Finish 3 jobs"], event: "job_collected", target: 3, coins: 150 },
+  { id: "d-deliver", title: ["Antar 2 barang", "Make 2 deliveries"], event: "delivery_done", target: 2, coins: 150 },
+  { id: "d-win", title: ["Menang 2 balapan", "Win 2 races"], event: "race_won", target: 2, coins: 200 },
+  { id: "d-street", title: ["Menang sekali di peta kota", "Win once on the town map"], event: "street_won", target: 1, coins: 200 },
+  { id: "d-perfect", title: ["Oper gigi sempurna 5 kali", "Make 5 perfect shifts"], event: "perfect_shift", target: 5, coins: 150 },
+  { id: "d-run", title: ["Ikut 3 balapan atau latihan", "Run 3 races or practice laps"], event: "race_run", target: 3, coins: 100 },
+];
+export const DAILY_ALL = { credits: 1 };
+/** Daily pay grows a little with the level. */
+export const dailyMissionCoins = (m: Mission, level: number) => m.coins + 20 * (level - 1);
+export function missionsOn(day: string): Mission[] {
+  let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const pool = [...dailyPool], out: Mission[] = [];
+  while (out.length < 3) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0; out.push(...pool.splice(h % pool.length, 1)); }
+  return out;
+}
+
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
-export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim");
+export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), delivery = find(deliveries, "delivery"), spot = find(spots, "place");
+/** Anyone you can race, from the list or from the map. */
+export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers)], "racer");
+/** Where on the map a racer waits, or null for the rivals on the list. */
+export function streetOf(id: string) { for (const s of spots) { const stage = s.racers.findIndex((r) => r.id === id); if (stage >= 0) return { spot: s, stage, prize: s.racers[stage].prize }; } return null; }

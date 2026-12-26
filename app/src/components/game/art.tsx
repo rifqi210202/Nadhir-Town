@@ -3,9 +3,9 @@ import { memo, type ReactNode } from "react";
 import { item as itemOf } from "@/game/catalog";
 import { depthSort, iso, points, TILE, type Solid } from "@/game/iso";
 
-type Part = Solid & { h: number; c: string; /** Round part. top is the radius at the top, as a share of the bottom. */ round?: true; top?: number };
-const box = (x: number, y: number, z: number, w: number, d: number, h: number, c: string): Part => ({ x, y, z, w, d, h, c });
-const can = (x: number, y: number, z: number, r: number, h: number, c: string, top = 1): Part => ({ x: x - r, y: y - r, z, w: 2 * r, d: 2 * r, h, c, round: true, top });
+export type Part = Solid & { h: number; c: string; /** Round part. top is the radius at the top, as a share of the bottom. */ round?: true; top?: number };
+export const box = (x: number, y: number, z: number, w: number, d: number, h: number, c: string): Part => ({ x, y, z, w, d, h, c });
+export const can = (x: number, y: number, z: number, r: number, h: number, c: string, top = 1): Part => ({ x: x - r, y: y - r, z, w: 2 * r, d: 2 * r, h, c, round: true, top });
 
 const steel = "#b4c2ce", dark = "#26333f", rubber = "#3d4852", red = "#e8402c", wood = "#d9974f", cream = "#fff3d6", leaf = "#3f9a35", teal = "#1f6fc4", orange = "#ff8a1f";
 const parts: Record<string, Part[]> = {
@@ -28,7 +28,7 @@ function turned(p: Part, turn: number, W: number, D: number): Part {
 }
 const shade = (c: string, k: number) => `color-mix(in srgb, ${c}, black ${k}%)`;
 
-function Shape({ p }: { p: Part }) {
+export function Shape({ p }: { p: Part }) {
   const { x, y, w, d, h, c } = p, z = p.z ?? 0, t = z + h;
   if (p.round) {
     const r = (w / 2) * Math.SQRT2 * TILE, r2 = r * (p.top ?? 1), a = iso(x + w / 2, y + d / 2, z), b = iso(x + w / 2, y + d / 2, t);
@@ -69,16 +69,16 @@ export const BayPad = memo(function BayPad({ w, d }: { w: number; d: number }) {
 const WALL = 3.1;
 export const WALL_PX = 132;
 const quad = (x: number, y: number, w: number, d: number) => points([x, y], [x + w, y], [x + w, y + d], [x, y + d]);
-const Area = ({ x, y, w, d, c }: { x: number; y: number; w: number; d: number; c: string }) => <polygon points={quad(x, y, w, d)} style={{ fill: c }} />;
+export const Area = ({ x, y, w, d, c }: { x: number; y: number; w: number; d: number; c: string }) => <polygon points={quad(x, y, w, d)} style={{ fill: c }} />;
 const cell = (x: number, y: number, k = 1) => { const a = iso(x, y), b = iso(x + k, y), c = iso(x + k, y + k), d = iso(x, y + k); return `M${a.x} ${a.y}L${b.x} ${b.y}L${c.x} ${c.y}L${d.x} ${d.y}Z`; };
 const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 
-function Tree({ x, y, k = 1 }: { x: number; y: number; k?: number }) {
+export function Tree({ x, y, k = 1 }: { x: number; y: number; k?: number }) {
   const p = iso(x, y);
   return <g transform={`translate(${p.x} ${p.y}) scale(${k})`}><ellipse cx={6} cy={2} rx={34} ry={14} fill="#12283c" opacity={0.2} /><path d="M-6 0V-34h12V0Q0 5-6 0Z" fill="#8a5a33" /><path d="M1-34h5V0Q4 3 1 3Z" fill="#6d4526" />
     <circle cx={-15} cy={-46} r={20} fill="#3f9a35" /><circle cx={15} cy={-44} r={21} fill="#328529" /><circle cx={0} cy={-66} r={24} fill="#4cad3c" /><circle cx={-7} cy={-74} r={12} fill="#77ce57" /><circle cx={-20} cy={-52} r={8} fill="#66c04c" /></g>;
 }
-function Shop({ x, y, w, d, h, c, roof }: { x: number; y: number; w: number; d: number; h: number; c: string; roof: string }) {
+export function Shop({ x, y, w, d, h, c, roof }: { x: number; y: number; w: number; d: number; h: number; c: string; roof: string }) {
   const s = 0.55, cols = (k: number) => Array.from({ length: Math.floor((k - 0.4) / 1.2) }, (_, i) => 0.4 + i * 1.2), rows = Array.from({ length: Math.floor((h - 0.9) / 1.2) }, (_, i) => 1.1 + i * 1.2);
   return <g>
     <Shape p={box(x, y, 0, w, d, h, c)} /><Shape p={box(x - 0.12, y - 0.12, h, w + 0.24, d + 0.24, 0.28, roof)} />

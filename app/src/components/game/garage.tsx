@@ -13,22 +13,23 @@ import { HudCounter } from "@/components/ui/hud-counter";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { carWorth, conflicts, freeSpot, runStatus, salePrice, tank, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { carWorth, conflicts, freeSpot, runStatus, salePrice, tank, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
+import { DeliveryWindow } from "./delivery";
 import { EngineWindow, RimWindow } from "./parts";
 import { RaceWindow } from "./race";
 import { Scene } from "./scene";
 import { CarShop, CarWindow, claimable, DailyWindow, dailyReady, JobsWindow, MissionsWindow, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "rims" | "engine"; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "rims" | "engine" | "delivery"; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(), toast = useToast();
   const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), close = () => setOpen(null);
-  const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state), bonus = !learning && dailyReady(state, now);
+  const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now);
 
   // Offer the daily bonus once per visit, never on top of something else.
   const offered = useRef(false);
@@ -43,6 +44,7 @@ export function Garage() {
     const spoiled = runStatus(run, now) === "spoiled";
     if ((await act("collect", { run: run.id }, run.id)) && spoiled) toast({ tone: "error", title: t("Pekerjaan hangus", "That job spoiled"), detail: t("Terlalu lama dibiarkan, jadi tidak ada bayaran.", "It waited too long, so it pays nothing.") });
   };
+  const trip = async (car: string) => { const x = tripOf(state, car); if (x && now >= x.endsAt) await act("collectDelivery", { trip: x.id }, x.id); else setOpen({ w: "car", car }); };
   const running = state.runs.some((r) => runStatus(r, now) !== "spoiled");
   const hints = [
     t("Buka lapak servis, lalu pilih satu pekerjaan.", "Open the work bay and pick a job."),
@@ -55,7 +57,7 @@ export function Garage() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
-      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
+      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
@@ -81,7 +83,8 @@ export function Garage() {
         </nav>
       </div>
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
-      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onRims={() => setOpen({ w: "rims", car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
+      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onRims={() => setOpen({ w: "rims", car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
+      {open?.w === "delivery" && <DeliveryWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} />}
       {open?.w === "rims" && <RimWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={close} />}
@@ -132,7 +135,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
   const [moved, setMoved] = useState<Record<string, Place | null>>({}), [selected, setSelected] = useState<string | null>(null), [adding, setAdding] = useState<null | string>(null), [selling, setSelling] = useState(false);
   const withDraft = (s: State): State => ({ ...s, cars: s.cars.map((c) => (c.id in moved ? { ...c, place: moved[c.id] } : c)), items: s.items.map((i) => (i.id in moved ? { ...i, place: moved[i.id] } : i)) });
   const draft = withDraft(state), bad = conflicts(draft), changed = Object.keys(moved).length > 0;
-  const car = draft.cars.find((c) => c.id === selected), it = draft.items.find((i) => i.id === selected), thing = car ?? it, name = car ? cat.carModel(car.model).name : it ? t(...cat.item(it.item).name) : "", busy = state.runs.some((r) => r.bay === selected);
+  const car = draft.cars.find((c) => c.id === selected), it = draft.items.find((i) => i.id === selected), thing = car ?? it, name = car ? cat.carModel(car.model).name : it ? t(...cat.item(it.item).name) : "", busy = state.runs.some((r) => r.bay === selected) || state.trips.some((x) => x.car === selected);
   const select = (id: string | null) => { setSelected(id); setSelling(false); };
   const move = (id: string, p: Place | null) => setMoved((m) => ({ ...m, [id]: p }));
   const turn = (id: string) => { const x = [...draft.cars, ...draft.items].find((y) => y.id === id); if (x?.place) move(id, { ...x.place, turn: ((x.place.turn + 90) % 360) as Place["turn"] }); };

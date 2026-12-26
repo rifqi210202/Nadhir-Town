@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { carPower, conflicts, dayOf, GameError, newGame, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
+import { carPower, conflicts, dailyMissions, dayOf, GameError, newGame, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
@@ -134,4 +134,37 @@ test("fuel: races use it, practice does not, it refills by the clock and never p
 test("a save from before fuel existed opens with a full tank and keeps everything else", () => {
   const { fuel: _, ...old } = game({ coins: 777, level: 4 }), s = upgradeSave(structuredClone(old) as State, T);
   assert.equal(tank(s, T).amount, cat.fuelCap(4)); assert.equal(s.coins, 777); assert.equal(carPower(s.cars[0]), cat.carModel(s.cars[0].model).power);
+});
+test("a delivery takes the car away, costs fuel, pays once and never spoils", () => {
+  const s0 = game({ level: 2 }), car = s0.cars[0].id, d = cat.delivery("pizza"), go = { id: "t1", delivery: "pizza", car };
+  let s = run(s0, "startDelivery", go, T).state; assert.equal(tank(s, T).amount, cat.fuelCap(2) - d.fuel); assert.deepEqual(run(s, "startDelivery", go, T).state, s);
+  for (const f of [() => run(s, "startDelivery", { ...go, id: "t2" }, T), () => run(s, "openRace", { id: "q", car, rival: "sari", practice: true, seed: 1 }, T), () => run(s, "upgradeEngine", { car, to: 1 }, T), () => run({ ...s, cars: [...s.cars, { ...s.cars[0], id: "x", place: null }] }, "sellCar", { car }, T), () => run(s, "saveLayout", { places: { [car]: null } }, T)]) refuses("busy", f);
+  refuses("not_ready", () => run(s, "collectDelivery", { trip: "t1" }, T + d.ms - 1));
+  const out = run(s, "collectDelivery", { trip: "t1" }, T + d.ms * 500); assert.equal(out.reward?.coins, d.coins); s = out.state;
+  assert.equal(s.trips.length, 0); assert.deepEqual(run(s, "collectDelivery", { trip: "t1" }, T + d.ms * 500).state, s);
+  refuses("tutorial", () => run({ ...s0, tutorial: 2 }, "startDelivery", go, T)); refuses("level", () => run(s0, "startDelivery", { ...go, delivery: "island" }, T)); refuses("fuel", () => run({ ...s0, fuel: { amount: 0, at: T } }, "startDelivery", go, T));
+  const fast = run({ ...s0, cars: [{ ...s0.cars[0], engine: 4 }] }, "startDelivery", go, T).state; assert.equal(fast.trips[0].endsAt - T, d.ms * 0.8, "four engine stages save a fifth of the time");
+});
+test("street races go in order, pay the prize once, and the last win clears the place", () => {
+  const spot = cat.spots[0], ids = spot.racers.map((r) => r.id); let s = game({ cars: [{ ...game().cars[0], id: "c", engine: 5 }] }); const power = carPower(s.cars[0]), credits = s.credits;
+  const race = (st: State, rival: string, id: string) => run(run({ ...st, fuel: { amount: 9, at: T } }, "openRace", { id, car: "c", rival, practice: false, seed: 7 }, T).state, "finishRace", { id, inputs: perfectRun(7, power) }, T);
+  refuses("not_ready", () => race(s, ids[1], "early")); refuses("level", () => race(s, cat.spots[1].racers[0].id, "far"));
+  spot.racers.forEach((r, k) => { const o = race(s, r.id, `w${k}`); assert.equal(o.reward?.coins, r.prize); assert.equal(o.reward?.credits, k === 2 ? spot.credits : undefined); s = { ...o.state, level: 1 }; });
+  assert.equal(s.street.coffee, 3); assert.equal(s.counts.spot_cleared, 1); assert.ok(s.credits >= credits + spot.credits);
+  const again = race(s, ids[2], "again"); assert.equal(again.reward?.coins, cat.STREET.rematchCoins); assert.equal(again.state.street.coffee, 3); assert.equal(again.state.counts.spot_cleared, 1);
+});
+test("a race left halfway does not lock the car", () => {
+  const s0 = game({ coins: 99999 }), car = s0.cars[0].id, s = run(s0, "openRace", { id: "left", car, rival: "sari", practice: false, seed: 7 }, T).state;
+  const up = run(s, "upgradeEngine", { car, to: 1 }, T).state; assert.equal(up.cars[0].engine, 1); refuses("race", () => run(up, "finishRace", { id: "left", inputs: perfectRun(7, 230) }, T));
+});
+test("daily missions: three a day, counted for that day only, paid once, then a bonus", () => {
+  for (let d = 0; d < 400; d++) { const l = cat.missionsOn(dayOf(T + d * 86_400_000)).map((m) => m.id); assert.equal(new Set(l).size, 3); }
+  assert.equal(new Set(Array.from({ length: 60 }, (_, d) => cat.missionsOn(dayOf(T + d * 86_400_000)).map((m) => m.id)).flat()).size, cat.dailyPool.length, "each one comes up");
+  let s = game(); const day = dayOf(T), list = cat.missionsOn(day), full = Object.fromEntries(cat.dailyPool.map((m) => [m.event, m.target]));
+  refuses("not_ready", () => run(s, "claimToday", { mission: list[0].id }, T)); refuses("gone", () => run(s, "claimToday", { mission: cat.dailyPool.find((m) => !list.includes(m))!.id }, T));
+  s = { ...s, today: { day, counts: full, claimed: [] } }; refuses("not_ready", () => run(s, "claimToday", { mission: "all" }, T));
+  const c = s.coins; for (const m of list) s = run(s, "claimToday", { mission: m.id }, T).state; assert.equal(s.coins, c + list.reduce((a, m) => a + m.coins, 0)); refuses("claimed", () => run(s, "claimToday", { mission: list[0].id }, T));
+  const b = run(s, "claimToday", { mission: "all" }, T); assert.equal(b.reward?.credits, 1); refuses("claimed", () => run(b.state, "claimToday", { mission: "all" }, T));
+  refuses("not_ready", () => run(b.state, "claimToday", { mission: cat.missionsOn(dayOf(T + 86_400_000))[0].id }, T + 86_400_000));
+  assert.equal(dailyMissions(b.state, T + 86_400_000).list.every((x) => x.done === 0 && !x.claimed), true);
 });

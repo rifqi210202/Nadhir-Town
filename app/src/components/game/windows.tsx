@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { EngineIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { EngineIcon, ParcelIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ import { ProgressRow } from "@/components/ui/progress-row";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { carPower, carWorth, dayOf, runStatus, salePrice, workersBusy } from "@/game/engine";
+import { carPower, carWorth, dayOf, runStatus, dailyMissions, TUTORIAL_DONE, salePrice, tripOf, workersBusy } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 
@@ -55,7 +55,7 @@ export function JobsWindow({ bay, onClose }: Win & { bay: string }) {
                 <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{formatTime(j.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span>+{j.xp} XP</span></p>
               </div>
               <Price amount={j.coins} currency="coins" />
-              {locked ? <p className="inline-flex w-24 items-center justify-end gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p>
+              {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p>
                 : <Button size="sm" className="w-24" disabled={short || full || !!run} loading={pending === j.id} aria-label={short ? t(`${name}, koin kurang`, `${name}, not enough coins`) : t(`Mulai ${name}`, `Start ${name}`)} onClick={async () => { if (await act("startJob", { id: uid(), job: j.id, bay }, j.id)) onClose(); }}>{t("Mulai", "Start")}</Button>}
             </li>
           );
@@ -66,15 +66,22 @@ export function JobsWindow({ bay, onClose }: Win & { bay: string }) {
 }
 
 /** S07. */
-export function CarWindow({ car, onClose, onPaint, onRims, onEngine, onRace }: Win & { car: string; onPaint: () => void; onRims: () => void; onEngine: () => void; onRace: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), [selling, setSelling] = useState(false), toast = useToast();
+export function CarWindow({ car, onClose, onPaint, onRims, onEngine, onRace, onDeliver }: Win & { car: string; onPaint: () => void; onRims: () => void; onEngine: () => void; onRace: () => void; onDeliver: () => void }) {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
-  const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), power = carPower(own);
+  const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
       <CarStage model={own.model} paint={own.paint} rim={own.rim} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power}`, `${power} power`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
-      {selling ? (
+      {trip ? (
+        <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
+          <p className="flex items-center justify-center gap-2 font-bold"><ParcelIcon className="size-7" />{t(...cat.delivery(trip.delivery).name)}</p>
+          <p role="status" className="mt-1">{out ? t(`Kembali dalam ${formatTime((trip.endsAt - now) / 1000, lang)}`, `Back in ${formatTime((trip.endsAt - now) / 1000, lang)}`) : t("Mobil sudah kembali", "The car is back")}</p>
+          {out ? <p className="mt-1 flex items-center justify-center gap-2 text-sm">{t("Bayaran", "Pay")} <Price amount={trip.coins} currency="coins" /> +{trip.xp} XP</p>
+            : <Button className="mt-3 w-full" loading={pending === trip.id} onClick={() => act("collectDelivery", { trip: trip.id }, trip.id)}>{t("Ambil bayaran", "Collect pay")} <Price amount={trip.coins} currency="coins" className="text-on-cta" /></Button>}
+        </div>
+      ) : selling ? (
         <div className="mt-4 rounded-md bg-danger-soft p-3">
           <p className="flex flex-wrap items-center gap-x-1 font-semibold">{t("Jual mobil ini seharga", "Sell this car for")} <Price amount={back} currency="coins" />?</p>
           <p className="text-sm">{t("Cat, pelek, dan mesinnya ikut terjual. Ini tidak bisa dibatalkan.", "Its paint, rims and engine go with it. This cannot be undone.")}</p>
@@ -86,8 +93,10 @@ export function CarWindow({ car, onClose, onPaint, onRims, onEngine, onRace }: W
           <Button onClick={onPaint}><PaintBucket aria-hidden className="size-5" />{t("Cat", "Paint")}</Button>
           <Button onClick={onRims}><WheelIcon className="size-6" />{t("Pelek", "Rims")}</Button>
           <Button onClick={onEngine}><EngineIcon className="size-6" />{t("Mesin", "Engine")}</Button>
+          <Button disabled={learning || !own.place} onClick={onDeliver}><ParcelIcon className="size-6" />{t("Antar barang", "Deliveries")}</Button>
           <Button variant="secondary" onClick={onRace}><Flag aria-hidden className="size-5" />{t("Balapan", "Race")}</Button>
-          <Button variant="ghost" className="col-span-2" disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>
+          <Button variant="ghost" className={clsx(last && "col-span-2")} disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>
+          {(learning || !own.place) && <p className="col-span-2 text-center text-sm text-muted">{learning ? t("Antar barang terbuka setelah panduan.", "Deliveries open after the tutorial.") : t("Taruh mobil ini di garasi dulu supaya bisa mengantar.", "Park this car in the garage before it can deliver.")}</p>}
         </div>
       )}
     </GameWindow>
@@ -140,14 +149,25 @@ export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void 
   );
 }
 
-export const claimable = (s: ReturnType<typeof useGame>["state"]) => cat.missions.filter((m) => !s.claimed.includes(m.id) && (s.counts[m.event] ?? 0) >= m.target).length;
+export const claimable = (s: ReturnType<typeof useGame>["state"], now: number) => {
+  const d = dailyMissions(s, now);
+  return cat.missions.filter((m) => !s.claimed.includes(m.id) && (s.counts[m.event] ?? 0) >= m.target).length + d.list.filter((x) => !x.claimed && x.done >= x.m.target).length + (d.all.ready && !d.all.claimed ? 1 : 0);
+};
 /** S15. */
 export function MissionsWindow({ onClose }: Win) {
-  const { state, act, pending } = useGame(), { t } = useLang();
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), today = dailyMissions(state, now), three = today.list.filter((x) => x.claimed).length;
   const list = cat.missions.map((m) => ({ m, done: state.counts[m.event] ?? 0, claimed: state.claimed.includes(m.id) })), rank = (x: (typeof list)[number]) => (x.claimed ? 2 : x.done >= x.m.target ? 0 : 1);
   const left = list.filter((x) => !x.claimed);
   return (
     <GameWindow open onOpenChange={closer(onClose)} title={t("Misi", "Missions")}>
+      <section aria-labelledby="today" className="mb-5 rounded-md border-2 border-accent bg-accent-soft px-3 pt-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3"><h3 id="today" className="wide text-lg text-accent">{t("Misi hari ini", "Today's missions")}</h3><p className="text-sm">{t(`Berganti dalam ${formatTime(Math.ceil((today.endsAt - now) / 60000) * 60, lang)}`, `New ones in ${formatTime(Math.ceil((today.endsAt - now) / 60000) * 60, lang)}`)}</p></div>
+        <ul>{today.list.map(({ m, done, claimed, coins }) => (
+          <ProgressRow key={m.id} title={t(...m.title)} progress={done} target={m.target} status={claimed ? "claimed" : done >= m.target ? "claimable" : "active"} claiming={pending === m.id} onClaim={() => act("claimToday", { mission: m.id }, m.id)} reward={<Price amount={coins} currency="coins" />} />))}
+          <ProgressRow title={t("Bonus tiga misi", "All three bonus")} progress={three} target={3} status={today.all.claimed ? "claimed" : today.all.ready ? "claimable" : "active"} claiming={pending === "all"} onClaim={() => act("claimToday", { mission: "all" }, "all")} reward={<Price amount={cat.DAILY_ALL.credits} currency="credits" />} />
+        </ul>
+      </section>
+      <h3 className="wide text-lg">{t("Misi tetap", "Long-term missions")}</h3>
       {!left.length && <EmptyState icon={CalendarCheck} title={t("Semua misi beres", "Every mission is done")}>{t("Misi baru menyusul. Sementara itu, kejar mobil berikutnya.", "New ones will follow. Until then, go for your next car.")}</EmptyState>}
       <ul>{list.sort((a, b) => rank(a) - rank(b)).map(({ m, done, claimed }) => (
         <ProgressRow key={m.id} title={t(...m.title)} progress={done} target={m.target} status={claimed ? "claimed" : done >= m.target ? "claimable" : "active"} claiming={pending === m.id} onClaim={() => act("claimMission", { mission: m.id }, m.id)}

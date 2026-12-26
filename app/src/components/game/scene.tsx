@@ -4,6 +4,7 @@ import { ArrowDown, Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
+import { ParcelIcon } from "@/components/ui/game-icons";
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
@@ -24,10 +25,10 @@ function customer(run: string) {
 }
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
-type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
-type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string }; item?: string };
+type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
+export function Scene({ state, now, onBay, onCar, onTrip, edit, point }: Props) {
   const t = useT(), n = lotSize(state), frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
@@ -59,7 +60,7 @@ export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
 
   const count = new Map<string, number>();
   const things: Thing[] = [
-    ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint, rim: c.rim } }] : [])),
+    ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint, rim: c.rim }, away: !edit && state.trips.some((x) => x.car === c.id && now < x.endsAt) }] : [])),
     ...state.items.flatMap((i) => {
       const m = cat.item(i.item), k = (count.get(i.item) ?? 0) + 1; count.set(i.item, k);
       return i.place ? [{ id: i.id, name: `${t(...m.name)} ${k}`, place: i.place, x: i.place.x, y: i.place.y, ...footprint(m, i.place), item: i.item }] : [];
@@ -113,20 +114,30 @@ export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
             const tall = x.car ? 58 : bay ? 14 : 44, corners = [iso(x.x, x.y), iso(x.x + x.w, x.y), iso(x.x + x.w, x.y + x.d), iso(x.x, x.y + x.d)];
             const left = corners[3].x, topY = at.y - tall, W = corners[1].x - left, H = corners[2].y - topY;
             const clip = [corners[3], corners[0], corners[1]].map((c) => `${c.x - left}px ${c.y - tall - topY}px`).concat([corners[1], corners[2], corners[3]].map((c) => `${c.x - left}px ${c.y - topY}px`)).join(",");
-            const clickable = edit || x.car;
+            const clickable = edit || (x.car && !x.away);   // the marker opens a car that is away
             return (
               <div key={x.id} className="group absolute top-0 left-0" style={{ zIndex: order.get(x.id) }}>
                 {clickable && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
                   <polygon points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} strokeWidth={3} className="fill-none stroke-accent opacity-0 group-has-focus-visible:opacity-100" />
                 </svg>}
                 {x.item && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: at.x, top: at.y }}><ItemArt item={x.item} turn={x.place.turn} /></svg>}
-                {(x.car || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
+                {x.away && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><polygon points={points([x.x + 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + x.d - 0.1], [x.x + 0.1, x.y + x.d - 0.1])} strokeWidth={3} strokeDasharray="10 7" className="fill-accent/10 stroke-accent" /></svg>}
+                {((x.car && !x.away) || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
                 {clickable && (
                   <button type="button" aria-label={edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
                     className={clsx("absolute outline-none", edit && "cursor-grab touch-none active:cursor-grabbing")} style={{ left, top: topY, width: W, height: H, clipPath: `polygon(${clip})` }}
                     onFocus={(e) => e.currentTarget.matches(":focus-visible") && !grab.current && reveal(mid)} onClick={(e) => { e.stopPropagation(); if (edit) edit.onSelect(x.id); else onCar(x.id); }} {...drag(x)} />
                 )}
                 {point === "car" && x.id === firstCar && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y - 88, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}><Pointer /></div>}
+              </div>
+            );
+          })}
+          {!edit && state.trips.map((trip) => {
+            const x = things.find((y) => y.id === trip.car); if (!x) return null;
+            const c = iso(x.x + x.w / 2, x.y + x.d / 2), out = now < trip.endsAt, job = t(...cat.delivery(trip.delivery).name);
+            return (
+              <div key={trip.id} className="absolute w-max" style={{ left: c.x, top: c.y - (out ? -10 : 66), zIndex: 1001, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
+                <BayMarker bay={x.name} icon={ParcelIcon} state={out ? { status: "working", job, secondsLeft: (trip.endsAt - now) / 1000, duration: (trip.endsAt - trip.startedAt) / 1000 } : { status: "ready", job }} onPress={() => onTrip?.(x.id)} />
               </div>
             );
           })}
