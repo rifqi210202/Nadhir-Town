@@ -53,6 +53,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 
 - **Menambah atau memperbaiki mobil:** baca `references/mobil.md`. Prosesnya paling panjang dan paling sering dikoreksi pemilik.
 - **Membuat APK Android:** baca `README-APK.md` di folder utama repo. Harus native, tanpa WebView.
+- **Membuat versi Windows:** baca `README-WINDOWS.md`. Ditulis dengan Rust, tanpa browser, dan gambar mobil tidak boleh dikecilkan.
 - **Menambah barang, lantai, dinding, misi, part, aturan, atau jendela baru:** baca `references/konten.md`.
 
 ## Aturan yang menjaga game tetap utuh

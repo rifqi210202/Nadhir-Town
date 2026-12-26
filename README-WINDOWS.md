@@ -1,0 +1,305 @@
+# Garasi Gembul: panduan membuat versi Windows native dengan Rust
+
+Panduan ini untuk AI coding (Claude Code, Cursor, dan lainnya) yang diminta membuat versi Windows dari game ini. Bagian pertama untuk pemilik, sisanya untuk AI.
+
+**Status: versi Windows belum dibuat.** Yang ada sekarang adalah game versi web di folder `app`. Untuk Android, lihat [README-APK.md](README-APK.md).
+
+## Untuk pemilik
+
+### Menyuruh AI membuatnya
+
+1. Buka repo ini di AI coding pilihanmu.
+2. Tempel perintah ini:
+
+   > Baca README-WINDOWS.md, lalu buatkan versi Windows native dari game ini dengan bahasa Rust sesuai panduannya. Jangan pakai browser atau WebView apa pun, dan jangan mengecilkan gambar mobilnya. Kerjakan bertahap, tunjukkan hasil tiap tahap dengan gambar, dan balas dalam bahasa Indonesia sederhana.
+
+3. Minta tahap 1 dulu, coba di komputermu, baru lanjut. Semua layar dan aturan ditulis ulang dalam Rust, jadi ini pekerjaan besar dan tidak selesai dalam satu kali perintah.
+
+### Memasangnya nanti
+
+AI akan memberi dua pilihan. Pilih salah satu:
+
+- **`GarasiGembul-Setup.exe`**: klik dua kali dan ikuti langkahnya. Game muncul di Start Menu dan bisa dihapus lewat Settings.
+- **`GarasiGembul.exe`**: tanpa dipasang. Klik dua kali, game langsung terbuka.
+
+Windows mungkin menampilkan peringatan "Windows protected your PC", karena game ini belum punya tanda tangan digital berbayar. Kalau filenya memang dari repo kamu sendiri, pilih **More info**, lalu **Run anyway**.
+
+Progres dari versi web bisa dipindah: tekan **Cadangkan** di web, lalu **Pulihkan** di versi Windows.
+
+### Seberapa kecil ukurannya
+
+| Bagian | Ukuran | Dari mana angkanya |
+|---|---|---|
+| Program Rust | sekitar 2 sampai 4 MB | perkiraan. Program percobaan yang sudah bisa menggambar mobil, membaca MP3, dan membunyikan suara berukuran 1,1 MB |
+| Gambar mobil dan kota | 39,5 MB | diukur, mutu asli |
+| Suara dan font | kurang dari 2 MB | perkiraan |
+| **Jumlah** | **sekitar 45 MB** | |
+
+Hematnya datang dari Rust: tidak ada browser yang ikut dibungkus. Aplikasi yang membungkus browser, misalnya dengan Electron, biasanya menambah lebih dari 100 MB sebelum gamenya sendiri dihitung.
+
+---
+
+## Untuk AI: aturan yang tidak boleh dilanggar
+
+### 1. Rust dan native, tanpa browser
+
+**Dilarang:**
+- Tauri, Wry, Dioxus Desktop, dan semua yang memakai WebView2. Tauri memang ditulis dengan Rust, tetapi layarnya tetap browser
+- Electron, NW.js, CEF, Neutralino, atau PWA
+- Membuka game lewat server lokal atau file HTML
+
+**Wajib:**
+- Semua layar digambar langsung lewat GPU oleh program Rust
+- Berjalan penuh tanpa internet
+- Tidak perlu memasang apa pun lebih dulu, termasuk Visual C++ Runtime
+- Tidak meminta hak administrator
+- Windows 10 dan 11, 64-bit
+
+### 2. Ukuran kecil datang dari programnya, bukan dari gambarnya
+
+Kata pemilik: *"Bukan kecilkan mobilnya tapi karena make bahasa Rust size gamenya bisa jadi kecil."*
+
+- **Pakai semua gambar di `app/public` apa adanya.** Jangan memperkecil, mengompres ulang, menurunkan mutu, atau membuang satu pun.
+- Mobil tampil sebesar dan setajam di versi web.
+- Yang dijaga kecil adalah programnya: pakai pustaka ringan, matikan fitur yang tidak dipakai, dan bangun dengan pengaturan di bawah. Batas untuk program tanpa aset: **8 MB**. Kalau lewat, cari penyebabnya dengan `cargo bloat`.
+- Jangan pakai UPX atau pemadat `.exe` lain. Antivirus sering salah mengiranya sebagai virus.
+
+### 3. Keputusan pemilik yang tetap berlaku
+
+- Mobilnya gembul, tapi tetap mirip mobil asli dan bermerek sungguhan, tanpa logo.
+- Tampilan cerah dan mengilap seperti game Facebook tahun 2010, bukan datar. Warna khas game tidak boleh diubah.
+- Semua gambar, kode, dan teks dibuat sendiri, tidak menyalin dari game lain.
+- Teks selalu dua bahasa: Indonesia dan Inggris.
+- Tanpa login dan tanpa server. Progres hanya tersimpan di komputer.
+- Tanpa uang sungguhan. Hadiah acak harus menampilkan peluangnya.
+- Isi game sama dengan versi web. Jangan mengurangi fitur diam-diam. Kalau ada yang belum bisa, katakan.
+
+Baca juga `.claude/skills/garasi-gembul/SKILL.md`, `replica/features.csv`, dan bagian bawah `replica/build-log.md`.
+
+### 4. Versi web tidak boleh rusak
+
+Semua dikerjakan di folder baru bernama `windows`, di samping `app`. Isi `app` hanya dibaca.
+
+---
+
+## Teknologi yang disarankan
+
+| Kebutuhan | Di versi web | Di Rust |
+|---|---|---|
+| Jendela, gambar, tombol, 3D | HTML, CSS, canvas, WebGL | `macroquad` |
+| Membuka gambar WebP | browser | `image-webp` |
+| Suara dan musik | Web Audio | `cpal`, dengan pencampur suara sendiri |
+| Lagu MP3 milik pemain | browser | `symphonia` (hanya fitur `mp3`) |
+| Memilih file (MP3, livery, cadangan) | input file | `rfd` |
+| Simpanan | `localStorage` | `serde_json` dan `directories` |
+| Font | Baloo 2, Lilita One | file TTF dari paket npm `@expo-google-fonts/baloo-2` dan `@expo-google-fonts/lilita-one` |
+
+Bevy juga bagus, tetapi terlalu besar untuk game 2D seperti ini.
+
+`Cargo.toml` ini sudah dicoba dan berhasil dibangun untuk Windows:
+
+```toml
+[package]
+name = "garasi-gembul"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+macroquad = { version = "0.4.16", default-features = false }
+image-webp = "0.2.5"
+cpal = "0.18.2"
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3"] }
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
+serde_json = "1.0.157"
+directories = "6.0.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Kecil boleh, tetapi membuka gambar harus tetap cepat.
+[profile.release.package.image-webp]
+opt-level = 3
+```
+
+### Yang sudah dibuktikan (26 Desember 2026, Rust 1.100.1)
+
+- Program percobaan dengan semua pustaka di atas berhasil dibangun menjadi `.exe` Windows 64-bit. Ukurannya **1,1 MB**, sudah termasuk dua gambar mobil, satu font, dan satu suara.
+- Program yang sama dijalankan di Linux. Mobil dengan cat berwarna, font, dan teks tampil benar.
+- Semua 291 gambar WebP di `app/public/cars` dan `app/public/story` terbuka dengan `image-webp`. Peta livery yang dicoba hasilnya sama persis dengan pustaka WebP resmi.
+- Pengacak angka dari `race.ts` yang ditulis ulang ke Rust menghasilkan angka yang sama persis pada empat benih yang dicoba.
+
+**Yang belum dibuktikan:** menjalankan `.exe` di Windows, bunyi suaranya, kotak pilih file, mobil 3D, dan pemasangnya.
+
+---
+
+## Memindahkan game ke Rust
+
+### Data: ambil dari game, jangan diketik ulang
+
+Harga, level, nama mobil, dan teks di `app/src/game/catalog.ts` tidak berisi fungsi di dalam tabelnya, jadi bisa diekspor utuh ke JSON. Percobaan menghasilkan 54 tabel, sekitar 40 KB. Buat `windows/scripts/export-data.mjs` dengan isi dasar ini, dan jalankan lagi setiap kali versi web berubah:
+
+```js
+import * as cat from "../../app/src/game/catalog.ts";
+const data = Object.fromEntries(Object.entries(cat).filter(([, v]) => typeof v !== "function"));
+console.log(JSON.stringify(data));
+```
+
+Tabel di file lain (`story.ts`, `dare.ts`, `expo.ts`, `hood.ts`, dan seterusnya) diambil dengan cara yang sama. Data gambar ada di `app/src/components/ui`: `car-sheets.json`, `car-skins.json`, `car-nets.json`. Warna ada di `replica/design/tokens.json`.
+
+### Aturan: tulis ulang, lalu buktikan sama
+
+Aturan ada di `app/src/game`, sekitar 2.500 baris fungsi murni tanpa tampilan. Pindahkan file demi file, dengan nama fungsi yang mirip.
+
+Kesamaannya harus diuji, bukan dikira-kira:
+
+1. Buat skrip Node yang menjalankan ribuan aksi acak lewat `run()` di `engine.ts`, lalu simpan aksi, waktu, dan hasilnya ke file.
+2. Uji Rust menjalankan aksi yang sama dan membandingkan hasilnya.
+3. Pindahkan juga uji di `app/src/game/engine.test.ts`.
+
+Yang sering berbeda antara JavaScript dan Rust:
+
+| JavaScript | Di Rust |
+|---|---|
+| `Math.round(x)` | `(x + 0.5).floor()`. `f64::round` berbeda untuk angka negatif |
+| `Math.imul`, `>>>`, `\| 0` | `u32` dengan `wrapping_mul` dan `wrapping_add` |
+| angka biasa | `f64` saat menghitung, baru dibulatkan di tempat yang sama |
+| urutan isi objek | `serde_json` dengan fitur `preserve_order` |
+| `toISOString().slice(0, 10)` | tanggal UTC, bukan jam setempat |
+| kolom yang tidak ada | `Option`, dan jangan ditulis saat kosong |
+
+### Simpanan
+
+- Bentuknya sama persis dengan versi web, termasuk semua `id` di katalog. File dari **Cadangkan** di web harus bisa dibuka, dan sebaliknya. Lihat `save.ts`, serta `upgradeSave` di `engine.ts`.
+- Letaknya di folder data pengguna (`directories::ProjectDirs`), bukan di samping `.exe`.
+- Tulis ke file sementara dulu, baru ganti nama. Simpan satu salinan sebelumnya, supaya progres selamat kalau listrik mati.
+- Menghapus game tidak menghapus progres, kecuali pemain memilihnya.
+
+### Tampilan
+
+Jangan mengarang tampilan baru: jalankan versi web dan tiru. Hampir setiap layar punya nomor (S02 sampai S46) di komentar di atas komponennya. Untuk mendapat gambar acuan semua layar:
+
+```bash
+cd app && npm install && npm run build
+npm start                                             # terminal pertama
+npm run e2e -- http://localhost:3000 /tmp/layar       # terminal kedua, perlu Playwright
+```
+
+Acuan untuk Windows adalah gambar yang **tidak** berakhiran `-phone.png`.
+
+---
+
+## Susunan proyek
+
+```
+windows/
+  Cargo.toml
+  Cargo.lock          ikut di-commit
+  build.rs            ikon dan keterangan versi
+  data/               JSON hasil ekspor
+  scripts/            ekspor data dan contoh uji
+  src/
+    main.rs
+    rules/            satu file untuk setiap file di app/src/game
+    platform/         simpanan, suara, pilih file
+    ui/               tombol, jendela, mobil, ikon
+    screens/          satu file per layar
+  tests/
+  installer/          skrip Inno Setup
+```
+
+Gambar dan suara dimasukkan ke dalam `.exe` saat dibangun, langsung dari `app/public`. Jangan membuat salinan kedua di repo.
+
+---
+
+## Bagian yang paling mudah salah
+
+1. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan, lihat `carLayers()` di `car-layers.ts`. Cat memakai mode `multiply`, kaca film `hard-light`, dan neon `flat`. Ketiganya mencampur warna dengan gambar lapisan itu sendiri, jadi cukup satu shader pendek. Bandingkan ke-20 mobil dengan versi web, berdampingan.
+2. **Memori.** File WebP kecil menjadi besar setelah dibuka: satu lembar body kit memakan sekitar 17 MB. Buka hanya yang terlihat, dan lepaskan yang lama tidak dipakai.
+3. **Membuka gambar jangan di jalur utama.** Satu gambar butuh sekitar 30 milidetik, cukup untuk membuat game tersendat. Kerjakan di thread lain.
+4. **Peta livery (`*-skin.webp`) berisi angka, bukan foto.** Matikan penghalusan tekstur (`FilterMode::Nearest`). Cara membacanya ada di `livery-paint.ts`.
+5. **Waktu balapan.** `judge()` menerima milidetik sejak layar start tampil. Catat saat tombol ditekan, bukan saat dilepas, dan pakai jam yang sama untuk lampu, jarum, dan pedal.
+6. **Suara.** `synth.ts` dan `motors.ts` berisi rumus musik dan suara mesin untuk Web Audio. Tulis ulang sebagai pencampur suara. Jangan mengunci atau memesan memori di dalam fungsi suara `cpal`, karena suaranya akan putus-putus.
+7. **Mobil 3D.** Modelnya dibuat oleh kode di `app/scripts/cars`. Ekspor bentuknya sekali ke file ringkas dengan skrip, lalu gambar di Rust.
+8. **Efek mengilap** (kelas `gloss-*` di `app/src/styles/globals.css`) adalah ciri game ini. Buat satu komponen dasar untuk semua tombol dan jendela.
+9. **Waktu tetap berjalan saat game ditutup.** Peti emas, pekerjaan, dan bensin dihitung dari jam.
+10. **Hemat daya.** Batasi gambar ulang saat jendela diperkecil atau tidak ada yang bergerak.
+
+### Rasa Windows
+
+- Jendela bisa diubah ukurannya, `F11` untuk layar penuh, `Esc` menutup jendela yang terbuka
+- Tetap tajam di layar dengan skala 125% sampai 200%
+- Balapan bisa dimainkan dengan spasi dan tetikus
+- Ikon sendiri di taskbar dan Start Menu
+- Kalau game dibuka dua kali, jendela yang sudah ada yang muncul, supaya simpanan tidak saling menimpa
+
+---
+
+## Urutan pengerjaan
+
+Setiap tahap menghasilkan `.exe` yang bisa dicoba. Selesaikan dan tunjukkan hasilnya sebelum lanjut.
+
+1. **Pondasi.** Ekspor data, jendela, nama pemain, simpanan, garasi dengan satu mobil, bilah atas dan menu bawah.
+2. **Aturan.** Semua isi `app/src/game` dalam Rust, dengan uji kesamaan yang lulus.
+3. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, Tata garasi, misi, bonus harian, tutorial.
+4. **Balapan.** Semua jenis balapan, speedometer, suara mesin, hitungan "one, two, three, go", XP.
+5. **Fitur lain.** Mode cerita, petualangan, acara, pasar mobil, Mystery Box, peti emas, tetangga, avatar, foto garasi.
+6. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari komputer, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman.
+7. **Pemasang.** Setup, ikon, dan uji di Windows yang bersih.
+
+Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa yang belum ada.
+
+---
+
+## Membangun
+
+**Di Windows.** Pasang Rust dari https://rustup.rs dan Visual Studio Build Tools dengan pilihan "Desktop development with C++". Lalu:
+
+```powershell
+cd windows
+$env:RUSTFLAGS = "-C target-feature=+crt-static"
+cargo test
+cargo build --release
+```
+
+Hasilnya `windows\target\release\garasi-gembul.exe`. Pengaturan `crt-static` membuat pemain tidak perlu memasang Visual C++ Runtime.
+
+**Dari Linux.** Cara ini yang sudah dicoba:
+
+```bash
+sudo apt install gcc-mingw-w64-x86-64
+rustup target add x86_64-pc-windows-gnu
+cd windows && cargo build --release --target x86_64-pc-windows-gnu
+```
+
+**Tanpa memasang apa pun.** Buat workflow `.github/workflows/windows.yml` yang dijalankan manual (`workflow_dispatch`) di `windows-latest`: uji, bangun, buat pemasang, lalu unggah keduanya sebagai artifact. Pemilik mengunduhnya dari tab **Actions**. Cara ini paling mudah untuk pemilik.
+
+**Pemasang** dibuat dengan Inno Setup. Pakai `PrivilegesRequired=lowest`, supaya terpasang untuk pengguna itu saja tanpa hak administrator.
+
+Masukkan `windows/target` ke `.gitignore`. Kalau nanti ada sertifikat tanda tangan, jangan pernah commit ke repo ini, karena repo ini terbuka untuk umum.
+
+---
+
+## Baru boleh disebut selesai kalau
+
+- [ ] `cargo test` lulus, termasuk uji kesamaan dengan versi web
+- [ ] `npm test` di `app` tetap lulus, dan tidak ada gambar di `app/public` yang berubah
+- [ ] Game terpasang dan terbuka di Windows yang belum pernah dipasangi alat pemrograman, **tanpa internet**
+- [ ] Tidak ada browser. Perintah ini tidak menemukan apa pun:
+  `cargo tree --target x86_64-pc-windows-msvc | grep -iE "webview|wry|tauri|cef"`
+- [ ] Di Task Manager tidak ada proses `msedgewebview2.exe` milik game
+- [ ] Program tanpa aset tidak lebih dari 8 MB, dan ukuran akhirnya dilaporkan
+- [ ] Progres tetap ada setelah game ditutup paksa dan setelah versi baru dipasang
+- [ ] File cadangan dari versi web bisa dipulihkan, dan isinya sama
+- [ ] Balapan diuji di komputer sungguhan: pedal langsung bereaksi, suara tidak putus
+- [ ] Semua teks tampil benar dalam bahasa Indonesia dan Inggris
+- [ ] Gambar layar dibandingkan berdampingan dengan versi web
+
+Kalau belum diuji di Windows sungguhan, katakan itu ke pemilik.
+
+## Sebelum dirilis ke umum
+
+Nama dan desain mobil milik pabrikan masing-masing. Izin merek perlu diurus sebelum game dibagikan ke umum atau masuk Microsoft Store.

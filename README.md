@@ -31,6 +31,10 @@ Sesudah itu situs ikut diperbarui setiap ada perubahan di `main`. Situsnya terbu
 
 APK-nya belum dibuat. Panduan lengkap untuk menyuruh AI membuatnya sebagai aplikasi native, bukan pembungkus browser, ada di [README-APK.md](README-APK.md).
 
+## Menjadikannya game Windows
+
+Versi Windows juga belum dibuat. Panduan untuk menyuruh AI membuatnya dengan bahasa Rust, tanpa browser di dalamnya supaya ukurannya kecil, ada di [README-WINDOWS.md](README-WINDOWS.md).
+
 ## Perintah lain (di folder `app`)
 
 | Perintah | Gunanya |
