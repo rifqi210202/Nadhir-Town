@@ -1,31 +1,35 @@
 "use client";
 import Link from "next/link";
 import { CarSprite } from "@/components/ui/car-sprite";
+import { CarStage, Glow } from "@/components/ui/car-stage";
 import * as cat from "@/game/catalog";
 import { useLang } from "@/game/i18n";
+import { TownView } from "./town-view";
 import { LanguageChoice } from "./windows";
 
-export const linkButton = "inline-flex h-13 items-center rounded-md bg-accent px-6 font-semibold text-on-accent shadow-[inset_0_-3px_0_var(--c-accent-hover)] hover:bg-accent-hover";
+export const linkButton = "gloss-cta inline-flex h-15 items-center rounded-md px-8 text-lg font-bold text-on-cta hover:brightness-108 active:translate-y-0.5";
+const row = ["nissan-skyline-r34", "mini-cooper-1965", "toyota-veloz-2022", "ford-mustang-1967", "toyota-hilux-1988"];
 /** S01. */
 export function Landing() {
-  const { t } = useLang(), hero = cat.carModel(cat.STARTER_CAR);
+  const { t } = useLang();
   return (
     <main>
-      <section className="bg-surface">
-        <div className="mx-auto grid max-w-[var(--l-page)] items-center gap-6 px-4 py-8 md:grid-cols-2 md:px-6 md:py-12">
-          <div>
-            <h1 className="wide text-xl md:text-display">{t("Garasi kecil, mobil gembul, banyak kerjaan.", "Small garage, chubby cars, plenty to do.")}</h1>
-            <p className="mt-3 max-w-110 text-muted">{t("Terima servis, tinggalkan sebentar, lalu ambil bayarannya. Pakai koinmu untuk mobil, cat, dan garasi yang lebih luas.", "Take a job, leave for a while, then collect the pay. Spend it on cars, paint and a bigger garage.")}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/play" className={linkButton}>{t("Buka garasi", "Open the garage")}</Link><Link href="/how-to-play" className="inline-flex h-11 items-center font-semibold text-accent underline">{t("Cara bermain", "How to play")}</Link></div>
+      <section className="relative overflow-hidden">
+        <TownView road={74} />
+        <div className="relative mx-auto max-w-[var(--l-page)] px-4 pt-8 text-center md:pt-12">
+          <h1 className="wide text-[clamp(3rem,11vw,6.5rem)] leading-none text-coins [-webkit-text-stroke:0.14em_var(--c-hud)] [paint-order:stroke_fill] drop-shadow-[0_6px_0_var(--c-hud)]">Garasi Gembul</h1>
+          <div className="mx-auto mt-5 max-w-130 rounded-lg border-4 border-accent bg-surface p-4 shadow-pop">
+            <p>{t("Terima servis, tinggalkan sebentar, lalu ambil bayarannya. Pakai koinmu untuk mobil, cat, dan garasi yang lebih luas.", "Take a job, leave for a while, then collect the pay. Spend it on cars, paint and a bigger garage.")}</p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2"><Link href="/play" className={linkButton}>{t("Buka garasi", "Open the garage")}</Link><Link href="/how-to-play" className="inline-flex h-11 items-center font-bold text-accent underline">{t("Cara bermain", "How to play")}</Link></div>
           </div>
-          <CarSprite model={hero.id} paint={hero.paint} label={hero.name} />
+          <div aria-hidden className="mt-2 flex justify-center">{row.map((id, i) => <div key={id} className={`relative w-[46%] shrink-0 sm:w-[34%] md:w-[27%] ${i ? "-ml-[9%] sm:-ml-[7%]" : ""} ${i === 2 ? "z-10 scale-115" : "mt-3"}`}><Glow /><CarSprite model={id} paint={cat.carModel(id).paint} className="relative" /></div>)}</div>
         </div>
       </section>
       <section className="mx-auto max-w-[var(--l-page)] px-4 py-8 md:px-6">
-        <h2 className="wide text-lg">{t("Mobil yang bisa kamu koleksi", "Cars you can collect")}</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">{cat.cars.map((m) => <li key={m.id}><CarSprite model={m.id} paint={m.paint} /><p className="font-semibold">{m.name}</p><p className="text-sm text-muted">{m.year}</p></li>)}</ul>
+        <h2 className="wide text-xl text-accent">{t("Mobil yang bisa kamu koleksi", "Cars you can collect")}</h2>
+        <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{cat.cars.map((m) => <li key={m.id} className="overflow-hidden rounded-md border-2 border-line bg-surface shadow-card"><CarStage model={m.id} paint={m.paint} /><p className="px-3 pt-2 leading-5 font-bold">{m.name}</p><p className="px-3 pb-2 text-sm text-muted">{m.year}</p></li>)}</ul>
       </section>
-      <footer className="mx-auto max-w-[var(--l-page)] space-y-4 border-t border-line-input px-4 py-6 md:px-6"><LanguageChoice /><p className="text-sm text-muted">{t("Nama mobil adalah merek milik pembuatnya. Game ini tidak berafiliasi dengan mereka.", "Car names are trademarks of their makers. This game is not affiliated with them.")}</p></footer>
+      <footer className="border-t-4 border-line bg-surface"><div className="mx-auto max-w-[var(--l-page)] space-y-4 px-4 py-6 md:px-6"><LanguageChoice /><p className="text-sm text-muted">{t("Nama mobil adalah merek milik pembuatnya. Game ini tidak berafiliasi dengan mereka.", "Car names are trademarks of their makers. This game is not affiliated with them.")}</p></div></footer>
     </main>
   );
 }
@@ -40,8 +44,8 @@ export function Guide() {
     [t("Kredit", "Credits"), t("Kamu mendapat satu kredit tiap naik level, dan beberapa dari misi. Kredit tidak dijual.", "You get one credit per level and a few from missions. Credits are not for sale.")],
   ];
   return (
-    <main className="mx-auto max-w-160 px-4 py-8"><h1 className="wide text-xl">{t("Cara bermain", "How to play")}</h1>
-      {parts.map(([h, p]) => <section key={h} className="mt-6"><h2 className="text-lg">{h}</h2><p className="mt-1">{p}</p></section>)}
-      <Link href="/play" className={`${linkButton} mt-8`}>{t("Buka garasi", "Open the garage")}</Link></main>
+    <main className="mx-auto max-w-170 p-4 sm:py-8"><div className="rounded-lg border-4 border-accent bg-surface p-5 shadow-pop"><h1 className="wide text-xl text-accent">{t("Cara bermain", "How to play")}</h1>
+      {parts.map(([h, p]) => <section key={h} className="mt-6"><h2 className="wide text-lg">{h}</h2><p className="mt-1">{p}</p></section>)}
+      <Link href="/play" className={`${linkButton} mt-8`}>{t("Buka garasi", "Open the garage")}</Link></div></main>
   );
 }

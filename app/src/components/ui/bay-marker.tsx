@@ -1,6 +1,7 @@
 "use client";
 import clsx from "clsx";
-import { Coins, Plus, Trash2, Wrench } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { CoinIcon, WrenchIcon } from "./game-icons";
 import { formatTime } from "./format";
 import { useLang } from "@/game/i18n";
 
@@ -14,9 +15,9 @@ export type BayState =
 export function BayMarker({ bay, state, onPress }: { bay: string; state: BayState; onPress?: () => void }) {
   const { lang, t } = useLang();
   const view = {
-    idle: { Icon: Plus, text: t("Mulai kerja", "Start a job"), look: "bg-surface text-ink border-line-input" },
-    working: { Icon: Wrench, text: "", look: "bg-hud text-on-hud border-hud" },
-    ready: { Icon: Coins, text: t("Ambil", "Collect"), look: "bg-coins text-hud border-hud" },
+    idle: { Icon: Plus, text: t("Mulai kerja", "Start a job"), look: "gloss-cta text-on-cta" },
+    working: { Icon: WrenchIcon, text: "", look: "gloss-blue text-on-hud border-surface" },
+    ready: { Icon: CoinIcon, text: t("Ambil", "Collect"), look: "gloss-cta text-on-cta" },
     spoiled: { Icon: Trash2, text: t("Bersihkan", "Clear"), look: "bg-surface text-danger border-danger" },
   }[state.status];
   const time = state.status === "working" ? formatTime(state.secondsLeft, lang) : "";
@@ -28,11 +29,11 @@ export function BayMarker({ bay, state, onPress }: { bay: string; state: BayStat
   }[state.status];
   return (
     <button type="button" aria-label={label} onClick={onPress}
-      className={clsx("relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-md border-2 px-3 text-sm font-semibold shadow-card transition active:translate-y-px", view.look, state.status === "working" && "on-hud")}>
-      <view.Icon aria-hidden className={clsx("size-4", state.status === "ready" && "anim-pop")} strokeWidth={2.5} />
+      className={clsx("relative inline-flex h-11 items-center gap-1.5 overflow-hidden rounded-pill border-2 px-3.5 text-sm font-bold transition active:translate-y-px", view.look, state.status === "working" && "on-hud")}>
+      <view.Icon aria-hidden className={clsx("size-6 shrink-0", state.status === "ready" && "anim-bob")} strokeWidth={3.5} />
       <span aria-hidden>{time || view.text}</span>
       {state.status === "working" && (
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-light-off">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-light-off">
           <span className="block h-full bg-xp" style={{ width: `${100 - (state.secondsLeft / state.duration) * 100}%` }} />
         </span>
       )}

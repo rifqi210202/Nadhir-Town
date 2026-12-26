@@ -2,7 +2,7 @@
 import { LoaderCircle, TriangleAlert } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { CarSprite } from "@/components/ui/car-sprite";
+import { CarStage } from "@/components/ui/car-stage";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/field";
 import { ToastProvider } from "@/components/ui/toast";
@@ -10,6 +10,7 @@ import { carModel, STARTER_CAR } from "@/game/catalog";
 import { useT } from "@/game/i18n";
 import { GameProvider } from "@/game/store";
 import { Garage } from "./garage";
+import { TownView } from "./town-view";
 import { LanguageChoice } from "./windows";
 
 export function Play() {
@@ -34,9 +35,10 @@ function Start({ create }: { create: (name: string) => Promise<void> }) {
     setBusy(true); try { await create(name); } catch { setError(t("Browser menolak menyimpan data", "The browser refused to store data")); setBusy(false); }
   };
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
-      <form onSubmit={go} noValidate className="w-full max-w-110 rounded-lg bg-surface p-5 shadow-pop">
-        <CarSprite model={car.id} paint={car.paint} label={car.name} className="mx-auto max-w-70" />
+    <main className="relative grid min-h-dvh place-items-center p-4">
+      <TownView road={62} />
+      <form onSubmit={go} noValidate className="relative w-full max-w-110 rounded-lg border-4 border-accent bg-surface p-4 shadow-pop">
+        <CarStage model={car.id} paint={car.paint} label={car.name} className="mb-4 rounded-md" carClass="max-w-70" />
         <h1 className="wide text-xl">{t("Beri nama garasimu", "Name your garage")}</h1>
         <p className="mt-1 mb-4 text-muted">{t(`Kamu mulai dengan ${car.name}, satu lapak servis, dan 1.200 koin.`, `You start with a ${car.name}, one work bay and 1,200 coins.`)}</p>
         <Field label={t("Nama pemain", "Player name")} value={name} autoComplete="off" maxLength={24} onChange={(e) => { setName(e.target.value); setError(undefined); }} error={error} hint={t("3 sampai 20 huruf atau angka", "3 to 20 letters or numbers")} />

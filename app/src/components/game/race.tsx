@@ -13,6 +13,7 @@ import { dayOf, type Outcome, type State } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { callFor, course, gearMs, judge, rpmAt, seconds, type Call, type RaceInputs } from "@/game/race";
 import { useGame, useNow } from "@/game/store";
+import { TownView } from "./town-view";
 
 type Open = NonNullable<State["race"]>;
 const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per second in each gear, then the last stretch
@@ -54,19 +55,21 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
     if (r.shifts.length === 3) finish();
   };
   const lane = (label: string, at: number, model: string, paint: string) => (
-    <div className="relative border-b-2 border-dashed border-hud-line last:border-0">
-      <p className="absolute top-1 left-2 z-10 text-xs text-on-hud">{label}</p>
-      <div className="w-28 pt-3 sm:w-40" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} view="side" className="-my-3" /></div>
+    <div className="relative flow-root pb-5">
+      <p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{label}</p>
+      <div className="w-32 sm:w-44" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} view="side" className="-mt-[14%] -mb-[7%]" /></div>
     </div>
   );
   return (
     <div className="space-y-3">
-      <div className="@container relative overflow-hidden rounded-lg bg-hud-raised">
-        <div aria-hidden className="absolute inset-y-0 right-2 w-2 bg-[repeating-linear-gradient(var(--c-on-hud)_0_8px,var(--c-hud)_8px_16px)]" />
+      <div className="@container relative overflow-hidden rounded-lg border-3 border-hud pt-14 sm:pt-20">
+        <TownView road={34} shift={view.me} />
+        <div aria-hidden className="absolute inset-x-0 top-[66%] h-1 bg-[repeating-linear-gradient(90deg,var(--c-coins)_0_32px,transparent_32px_56px)]" />
+        <div aria-hidden className="absolute top-[34%] right-6 bottom-0 w-6 bg-[conic-gradient(var(--c-on-hud)_25%,var(--c-text)_0_50%,var(--c-on-hud)_0_75%,var(--c-text)_0)] bg-size-[12px_12px]" />
         {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint)}{lane(t("Kamu", "You"), view.me, car.model, car.paint)}
       </div>
       <RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
-      <p className="text-center text-sm text-muted">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis hijau. Bisa pakai spasi.", "Press on green, then shift right on the green line. The space bar works too.")}</p>
+      <p className="text-center text-sm text-muted">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p>
     </div>
   );
 }
@@ -102,7 +105,7 @@ export function RaceWindow({ car, onClose }: { car?: string; onClose: () => void
     <GameWindow open onOpenChange={close} title={t("Balapan", "Races")}>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="min-w-0 grow"><span className="mb-1 block text-sm font-semibold">{t("Mobilmu", "Your car")}</span>
-          <select value={own.id} onChange={(e) => setMine(e.target.value)} className="h-11 w-full rounded-md border border-line-input bg-surface px-3">{state.cars.map((c, i) => { const m = cat.carModel(c.model); return <option key={c.id} value={c.id}>{i + 1}. {m.name}, {t(`tenaga ${m.power}`, `${m.power} power`)}</option>; })}</select></label>
+          <select value={own.id} onChange={(e) => setMine(e.target.value)} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-3">{state.cars.map((c, i) => { const m = cat.carModel(c.model); return <option key={c.id} value={c.id}>{i + 1}. {m.name}, {t(`tenaga ${m.power}`, `${m.power} power`)}</option>; })}</select></label>
         <Button variant="secondary" loading={pending === "practice"} onClick={() => start("sari", true)}>{t("Latihan", "Practice")}</Button>
       </div>
       <h3 className="font-semibold">{t("Lawan komputer", "Computer rivals")}</h3>

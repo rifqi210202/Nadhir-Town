@@ -1,17 +1,28 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/baloo-2/wght.css";
+@import "@fontsource/lilita-one/latin-400.css";
 @import "./tokens.css";
 @import "./tailwind.css";
 
 @layer base {
   body { background: var(--c-bg); color: var(--c-text); font-variant-numeric: tabular-nums; }
   h1, h2, h3 { text-wrap: balance; }
+  html { background: var(--c-bg); }
   button:not(:disabled) { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
   .on-hud :focus-visible, .on-hud:focus-visible { outline-color: var(--c-on-hud); }
 }
 
-@utility wide { font-stretch: 116%; letter-spacing: -0.01em; }
+/** Sign lettering for titles. */
+@utility wide { font-family: var(--font-sign, "Lilita One"), var(--font-sans, sans-serif); font-weight: 400 !important; letter-spacing: 0.01em; }
+/* The glossy, chunky surfaces every control shares. */
+@utility gloss-cta { background: linear-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / .12) 46%, transparent 47%), linear-gradient(var(--c-cta-top), var(--c-cta)); border: 2px solid var(--c-cta-edge); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55), 0 3px 0 var(--c-cta-edge); }
+@utility gloss-blue { background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .05) 46%, transparent 47%), linear-gradient(var(--c-hud-raised), var(--c-hud)); }
+@utility gloss-red { background: linear-gradient(rgb(255 255 255 / .18), rgb(255 255 255 / .04) 46%, transparent 47%), var(--c-danger); border: 2px solid var(--c-surface); box-shadow: 0 2px 0 rgb(8 38 74 / .4); }
+@utility gloss-plain { background: linear-gradient(var(--c-surface) 50%, var(--c-surface-sunken) 51%); border: 2px solid var(--c-border-input); box-shadow: 0 3px 0 var(--c-border-input); }
+@utility lettering { text-shadow: 0 2px 0 rgb(8 38 74 / .55); }
+/** Silver studio with colored light under the car. */
+@utility stage { background: linear-gradient(var(--c-stage), var(--c-stage-low)); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade { from { opacity: 0; } }

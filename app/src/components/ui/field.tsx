@@ -16,7 +16,7 @@ export function Field({ label, hint, error, className, ...rest }: Props) {
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
         className={clsx(
-          "h-11 w-full rounded-md border bg-surface px-3 text-base placeholder:text-muted disabled:bg-surface-sunken disabled:text-muted",
+          "h-11 w-full rounded-md border-2 bg-surface px-3 text-base placeholder:text-muted disabled:bg-surface-sunken disabled:text-muted",
           error ? "border-danger" : "border-line-input",
         )}
       />

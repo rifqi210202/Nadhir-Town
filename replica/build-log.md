@@ -30,6 +30,8 @@ One-page version for any static host: `npm run preview`, files land in `app/prev
 | S24 | 2026-12-25 | partial | guide yes, version history no | |
 | S25 | | not built | needs a server | |
 
+2026-12-26: every built screen restyled in a bright, glossy style after owner feedback. Rules and flows did not change. Still not compared with the original, whose screens we could not see.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.

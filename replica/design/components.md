@@ -122,3 +122,16 @@ Placeable object
 ## Changing the look
 
 Edit the values in `tokens.json`, then in `app/` run `npm run tokens && npm run contrast`. The second command fails if any pair drops below AA.
+
+## Look, second version (2026-12-26)
+
+The owner rejected the first look (flat, grey-green, thin icons) and asked for the feel of the reference game. Its screens could not be
+viewed (the site answers 403) and only one car picture was supplied, so this follows the general style of 2010 Facebook tycoon games.
+Everything is drawn for this project; no art, logo or layout was taken from the original.
+
+- **World** `art.tsx`: brick garage on a street corner, checkered floor, player's name on the sign, shops, trees, road.
+- **Surfaces** `globals.css`: gloss-cta (orange), gloss-blue, gloss-red, gloss-plain, stage (silver studio).
+- **Light under cars** `car-stage.tsx`: taken as an idea from the owner's Skyline picture. In the garage it shows on hover and focus.
+- **Icons** `game-icons.tsx`: own illustrations for coins, credits, XP and the menu. Lucide stays for small controls.
+- **Type**: Lilita One for signs and titles, Baloo 2 for everything else. Both are under the SIL Open Font License.
+- Moving targets are not allowed: a button stays still and only its icon may bounce.

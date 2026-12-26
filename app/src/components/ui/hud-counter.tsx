@@ -19,21 +19,21 @@ export function HudCounter({ kind, value, max, gain, low }: Props) {
   const { lang, t } = useLang();
   const full = max !== undefined && value >= max;
   return (
-    <div className="on-hud relative flex h-11 items-center gap-2 rounded-md bg-hud px-3 text-on-hud">
-      <Icon aria-hidden className={clsx("size-5 shrink-0", hud, gain && "anim-pop")} strokeWidth={2.25} />
+    <div className="on-hud gloss-blue relative flex h-11 items-center gap-1.5 rounded-pill border-2 border-surface pr-3.5 pl-1.5 text-on-hud shadow-pop">
+      <Icon className={clsx("size-8 shrink-0", gain && "anim-pop")} />
       <div>
-        <p className="text-sm font-semibold whitespace-nowrap">
+        <p className="lettering text-base leading-5 font-bold whitespace-nowrap">
           <span className="sr-only">{t(label[0], label[1])}: </span>{formatAmount(value, lang)}
           {max !== undefined && <span className="font-normal text-on-hud-muted"><span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</span>}
           {(low || full) && <span className={clsx("ml-1 text-xs", low ? "text-light-early" : "text-on-hud-muted")}>{low ? t("Tipis", "Low") : t("Penuh", "Full")}</span>}
         </p>
         {max !== undefined && (
-          <div aria-hidden className="mt-0.5 h-1 min-w-16 overflow-hidden rounded-pill bg-light-off">
+          <div aria-hidden className="h-2 min-w-18 border border-hud overflow-hidden rounded-pill bg-light-off">
             <div className={clsx("h-full rounded-pill bg-current", hud)} style={{ width: `${Math.min(100, (value / max) * 100)}%` }} />
           </div>
         )}
       </div>
-      {gain ? <span className={clsx("anim-rise pointer-events-none absolute top-full right-1 mt-1 rounded-pill bg-hud px-2 text-sm font-semibold", hud)}>+{formatAmount(gain, lang)}</span> : null}
+      {gain ? <span className={clsx("anim-rise pointer-events-none absolute top-full right-1 mt-1 rounded-pill border-2 border-surface bg-hud px-2 text-sm font-semibold", hud)}>+{formatAmount(gain, lang)}</span> : null}
     </div>
   );
 }

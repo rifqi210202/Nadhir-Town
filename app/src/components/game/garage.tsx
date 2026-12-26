@@ -1,9 +1,11 @@
 "use client";
 import clsx from "clsx";
-import { ArrowDownRight, CalendarCheck, CarFront, Flag, Hammer, ListChecks, PackageOpen, Plus, RotateCw, Settings, Tag, Warehouse } from "lucide-react";
+import { ArrowDownRight, PackageOpen, Plus, RotateCw, Tag, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { CarSprite } from "@/components/ui/car-sprite";
+import { CarStage } from "@/components/ui/car-stage";
+import { CarIcon, FlagIcon, GearIcon, GiftIcon, HammerIcon, ListIcon } from "@/components/ui/game-icons";
+import { formatAmount } from "@/components/ui/format";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
 import { GameWindow } from "@/components/ui/game-window";
@@ -53,27 +55,27 @@ export function Garage() {
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
       <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-3 md:p-4">
-        <div className="on-hud flex h-11 items-center rounded-md bg-hud px-3 font-semibold text-on-hud"><span className="sr-only">Level </span><span aria-hidden className="mr-1 text-xs text-on-hud-muted">Lv</span>{state.level}</div>
-        <HudCounter key={`x${gain?.xp ? gain.key : 0}`} kind="xp" value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
+        <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} />
-        {bonus && <Button size="md" className="pointer-events-auto" onClick={() => setOpen({ w: "daily" })}><CalendarCheck aria-hidden className="size-5" />Bonus</Button>}
+        {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
-      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)] md:p-4">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 ">
         {learning && (
-          <section aria-label={t("Panduan", "Tutorial")} className="mx-3 flex max-w-110 items-center gap-3 rounded-md bg-surface p-3 shadow-pop">
-            <p className="shrink-0 rounded-pill bg-accent-soft px-2 text-sm font-semibold text-accent">{step + 1}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{TUTORIAL_DONE}</p>
+          <section aria-label={t("Panduan", "Tutorial")} className="mx-3 mb-3 flex max-w-130 items-center gap-3 rounded-lg border-4 border-accent bg-surface py-2 pr-2 pl-3 shadow-pop">
+            <Mechanic className="-mt-9 size-18 shrink-0" />
+            <p className="shrink-0 rounded-pill bg-accent px-2 text-sm font-bold text-on-accent">{step + 1}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{TUTORIAL_DONE}</p>
             <p role="status" className="grow">{hints[step]}</p>
             <Button size="sm" variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati", "Skip")}</Button>
           </section>
         )}
-        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud grid w-full grid-cols-5 bg-hud text-on-hud md:w-auto md:rounded-lg md:p-1">
-          <MenuButton icon={<CarFront aria-hidden className="size-6" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
-          <MenuButton icon={<Flag aria-hidden className="size-6" />} label={t("Balapan", "Races")} lit={step === 3} onClick={() => setOpen({ w: "race" })} />
-          <MenuButton icon={<ListChecks aria-hidden className="size-6" />} label={t("Misi", "Missions")} lit={step === 4} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
-          <MenuButton icon={<Hammer aria-hidden className="size-6" />} label={t("Tata", "Edit")} onClick={() => setEditing(true)} />
-          <MenuButton icon={<Settings aria-hidden className="size-6" />} label={t("Atur", "Settings")} onClick={() => setOpen({ w: "settings" })} />
+        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-5 justify-center border-t-4 border-surface pb-[env(safe-area-inset-bottom)] text-on-hud md:grid-cols-[repeat(5,112px)]">
+          <MenuButton icon={<CarIcon className="size-9" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
+          <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} onClick={() => setOpen({ w: "race" })} />
+          <MenuButton icon={<ListIcon className="size-9" />} label={t("Misi", "Missions")} lit={step === 4} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
+          <MenuButton icon={<HammerIcon className="size-9" />} label={t("Tata", "Edit")} onClick={() => setEditing(true)} />
+          <MenuButton icon={<GearIcon className="size-9" />} label={t("Atur", "Settings")} onClick={() => setOpen({ w: "settings" })} />
         </nav>
       </div>
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
@@ -90,11 +92,34 @@ export function Garage() {
 
 function MenuButton({ icon, label, lit, badge, badgeText, onClick }: { icon: ReactNode; label: string; lit?: boolean; badge?: number; badgeText?: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={clsx("relative flex h-16 flex-col items-center justify-center gap-1 px-2 text-xs font-semibold -outline-offset-2 md:w-24 md:rounded-md", lit ? "bg-accent text-on-accent" : "hover:bg-hud-raised")}>
-      <span className={clsx(lit && "anim-bob")}>{icon}</span>{label}
-      {!!badge && <span className="absolute top-1 left-1/2 ml-2 grid h-5 min-w-5 place-items-center rounded-pill bg-coins px-1 text-hud"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
+    <button type="button" onClick={onClick} className="group relative flex h-19 flex-col items-center justify-end pb-1.5 text-sm font-bold -outline-offset-4">
+      <span className={clsx("absolute -top-4 grid size-15 place-items-center rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
+      <span className="lettering">{label}</span>
+      {!!badge && <span className="absolute -top-5 left-1/2 ml-4 grid h-6 min-w-6 place-items-center rounded-pill border-2 border-surface bg-danger px-1 text-sm text-on-danger"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
     </button>
   );
+}
+
+/** The level star and the bar to the next one. */
+function LevelBar({ level, value, max, popped }: { level: number; value: number; max?: number; popped: boolean }) {
+  const { lang, t } = useLang();
+  return (
+    <div className="gloss-blue on-hud relative flex h-11 items-center rounded-pill border-2 border-surface pr-3 pl-12 text-on-hud shadow-pop">
+      <div className={clsx("absolute -top-1.5 -left-1 grid size-13 place-items-center", popped && "anim-pop")}>
+        <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0"><path d="m24 2 6.6 13.6 15 2.1-10.9 10.5 2.6 14.8L24 36 10.7 43l2.6-14.8L2.400 17.7l15-2.1Z" className="fill-coins stroke-cta-edge" strokeWidth="2.5" strokeLinejoin="round" /></svg>
+        <p className="wide relative pt-1 text-base text-on-cta"><span className="sr-only">Level </span>{level}</p>
+      </div>
+      <div className="relative h-5 w-18 overflow-hidden rounded-pill border border-hud bg-hud sm:w-28">
+        <div aria-hidden className="absolute inset-y-0 left-0 bg-tile-valid" style={{ width: `${max ? Math.min(100, (value / max) * 100) : 100}%` }} />
+        <p className="relative text-center text-sm leading-[18px] font-bold whitespace-nowrap"><span className="sr-only">XP: </span>{max ? <>{formatAmount(value, lang)}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</> : t("Penuh", "Full")}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Mang Ujang, who explains things during the tutorial. */
+function Mechanic({ className }: { className?: string }) {
+  return <svg aria-hidden viewBox="0 0 96 96" className={className} strokeLinejoin="round" strokeLinecap="round" stroke="#3a1c00" strokeWidth="3"><path d="M12 94c0-18 14-26 36-26s36 8 36 26Z" fill="#1f6fc4" /><path d="M36 68h24l-4 26H40Z" fill="#fff3d6" /><circle cx="19" cy="46" r="7" fill="#d9925c" /><circle cx="77" cy="46" r="7" fill="#d9925c" /><path d="M20 36c0-4 56-4 56 0v12c0 18-12 28-28 28S20 66 20 48Z" fill="#e8a56e" /><path d="M18 36C16 12 34 6 48 6s32 6 30 30Z" fill="#e8402c" /><path d="M14 36c10-8 58-8 68 0-10 6-58 6-68 0Z" fill="#b92a18" /><circle cx="48" cy="19" r="8" fill="#ffd23f" /><circle cx="37" cy="48" r="3" fill="#3a1c00" /><circle cx="59" cy="48" r="3" fill="#3a1c00" /><path d="M32 61c4-7 12-6 16-2 4-4 12-5 16 2-6 3-12 3-16 0-4 3-10 3-16 0Z" fill="#3a1c00" /><path d="M42 68q6 4 12 0" fill="none" /></svg>;
 }
 
 /** S10. Moves are a draft until Save. Buying and selling happen at once. */
@@ -114,18 +139,18 @@ function EditGarage({ onDone }: { onDone: () => void }) {
     const spot = freeSpot(draft, m); move(id, spot); select(spot ? id : null); setAdding(null);
     toast(spot ? { tone: "reward", title: t(`${t(...m.name)} dibeli`, `${m.name[1]} bought`), detail: t("Geser ke tempat yang kamu mau, lalu simpan.", "Drag it where you want it, then save.") } : { tone: "error", title: t("Dibeli, tapi garasi penuh", "Bought, but the garage is full"), detail: t("Barangnya ada di gudang.", "You will find it in storage.") });
   };
-  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarSprite model={c.model} paint={c.paint} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
+  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarStage model={c.model} paint={c.paint} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
   const stateOf = (price: number, level: number, id: string): ShopState => (state.level < level ? { status: "locked", level } : pending === id ? { status: "buying" } : state.coins < price ? { status: "short", missing: price - state.coins } : { status: "available" });
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   return (
     <main className="relative h-dvh overflow-hidden">
       <Scene state={draft} now={now} onBay={() => {}} onCar={() => {}} edit={{ selected, bad, onSelect: select, onMove: move, onTurn: turn }} />
-      <header className="on-hud absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 bg-hud px-3 text-on-hud">
-        <h1 className="wide grow truncate text-lg">{t("Tata garasi", "Edit garage")}</h1>
+      <header className="on-hud gloss-blue absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b-4 border-surface px-3 text-on-hud">
+        <h1 className="wide lettering grow truncate text-lg">{t("Tata garasi", "Edit garage")}</h1>
         <HudCounter kind="coins" value={state.coins} />
       </header>
-      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)] md:p-4">
-        <section aria-label={t("Barang terpilih", "Selected item")} className="mx-3 rounded-md bg-surface p-3 shadow-pop">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)]">
+        <section aria-label={t("Barang terpilih", "Selected item")} className="mx-3 rounded-lg border-4 border-accent bg-surface p-3 shadow-pop">
           {thing ? selling ? (
             <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1 font-semibold">{t(`Jual ${name} seharga`, `Sell ${name} for`)} <Price amount={salePrice(car ? cat.carModel(car.model).price : cat.item(it!.item).price)} currency="coins" />?</p>
               <Button size="sm" variant="secondary" onClick={() => setSelling(false)}>{t("Batal", "Cancel")}</Button>
@@ -138,7 +163,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
           ) : <p className="text-sm">{t("Geser barang untuk memindahkannya. Di keyboard, pakai Tab, panah, dan R untuk memutar.", "Drag things to move them. On a keyboard use Tab, the arrow keys, and R to rotate.")}</p>}
           <p role="status" className={clsx("text-sm font-semibold text-danger", bad.size > 0 && "mt-2")}>{bad.size > 0 && t("Barang yang merah bertumpuk atau keluar garis.", "Red things overlap or stick out of the lot.")}</p>
         </section>
-        <div className="on-hud flex w-full items-center justify-center gap-2 bg-hud p-2 md:w-auto md:rounded-lg">
+        <div className="on-hud gloss-blue flex w-full items-center justify-center gap-3 border-t-4 border-surface px-3 pt-2 pb-3">
           <Button variant="secondary" onClick={() => setAdding("buy")}><Plus aria-hidden className="size-5" />{t("Tambah", "Add")}</Button>
           <Button variant="secondary" onClick={onDone}>{t("Batal", "Cancel")}</Button>
           <Button confirm disabled={bad.size > 0} loading={pending === "save"} onClick={save}>{t("Simpan", "Save")}</Button>
@@ -146,7 +171,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       </div>
       {adding && <GameWindow open onOpenChange={(o) => !o && setAdding(null)} title={t("Tambah ke garasi", "Add to garage")} defaultTab={adding} tabs={[
         { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
-        { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="rounded-md border border-line p-3">{x.image}<p className="my-2 font-semibold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
+        { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="overflow-hidden rounded-md border-2 border-line pb-3 text-center shadow-card">{x.image}<p className="my-2 font-bold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
           : <EmptyState icon={PackageOpen} title={t("Gudang kosong", "Storage is empty")}>{t("Barang dan mobil yang tidak dipajang ada di sini.", "Items and cars that are not on show end up here.")}</EmptyState> },
         { value: "lot", label: t("Perluas", "Expand"), content: next ? (
           <div className="space-y-3"><p className="flex items-center gap-2 text-lg"><ArrowDownRight aria-hidden className="size-6 text-accent" />{cat.lots[state.lot].size} x {cat.lots[state.lot].size} {t("menjadi", "to")} {next.size} x {next.size}</p>

@@ -4,6 +4,7 @@ import { ArrowDown, Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
+import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
 import { footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
@@ -31,7 +32,7 @@ export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
-  const pad = { top: 72, bottom: 96 }, high = n * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (n * 2 * TILE + 50), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom);
+  const pad = { top: 60, bottom: 100 }, high = n * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (n * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom);
   const limit = (p: { x: number; y: number }, k = s) => { const mx = (n * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
   const scaleBy = (f: number) => { const next = Math.max(1, Math.min(3.5, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
   const origin = { x: box.w / 2 + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
@@ -90,7 +91,7 @@ export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
     const status = runStatus(run, now), job = t(...cat.job(run.job).name);
     return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : { status, job };
   };
-  const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-10 text-accent drop-shadow" strokeWidth={3} />;
+  const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
   const firstCar = state.cars.find((c) => c.place)?.id;
 
   return (
@@ -101,7 +102,7 @@ export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
       {box.w > 0 && (
         <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}>
           <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
-            <Room n={n} grid={!!edit} />
+            <Room n={n} grid={!!edit} name={state.name} />
             {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
             {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (
               <polygon key={x.id} points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} className={edit.bad.has(x.id) ? "fill-tile-invalid" : "fill-tile-valid"} fillOpacity={0.55} />
@@ -116,10 +117,10 @@ export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
             return (
               <div key={x.id} className="group absolute top-0 left-0" style={{ zIndex: order.get(x.id) }}>
                 {clickable && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
-                  <polygon points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} strokeWidth={3} className="fill-none stroke-accent opacity-0 group-hover:opacity-60 group-has-focus-visible:opacity-100" />
+                  <polygon points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} strokeWidth={3} className="fill-none stroke-accent opacity-0 group-has-focus-visible:opacity-100" />
                 </svg>}
                 {x.item && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: at.x, top: at.y }}><ItemArt item={x.item} turn={x.place.turn} /></svg>}
-                {(x.car || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}><GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
+                {(x.car || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
                 {clickable && (
                   <button type="button" aria-label={edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
                     className={clsx("absolute outline-none", edit && "cursor-grab touch-none active:cursor-grabbing")} style={{ left, top: topY, width: W, height: H, clipPath: `polygon(${clip})` }}
@@ -140,9 +141,9 @@ export function Scene({ state, now, onBay, onCar, edit, point }: Props) {
           })}
         </div>
       )}
-      <div role="group" aria-label={t("Perbesaran", "Zoom")} className="absolute top-18 right-3 z-10 flex flex-col overflow-hidden rounded-md border border-line bg-surface shadow-card md:top-20 md:right-4">
+      <div role="group" aria-label={t("Perbesaran", "Zoom")} className="absolute top-18 right-3 z-10 gloss-blue on-hud flex flex-col overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4">
         {([[Plus, t("Perbesar", "Zoom in"), 1.35], [Minus, t("Perkecil", "Zoom out"), 1 / 1.35], [Maximize, t("Lihat semua", "Show all"), 0]] as const).map(([Icon, label, f]) => (
-          <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-2 hover:bg-surface-sunken"><Icon aria-hidden className="size-5" /></button>
+          <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
         ))}
       </div>
     </div>

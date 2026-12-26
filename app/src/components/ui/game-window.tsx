@@ -44,26 +44,26 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="anim-fade fixed inset-0 z-40 bg-hud/60" />
+        <Dialog.Overlay className="anim-fade fixed inset-0 z-40 bg-hud/55" />
         <Dialog.Content aria-describedby={undefined}
           onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null; }}
           onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}
           className={clsx(
-            "anim-rise fixed z-50 flex flex-col overflow-hidden bg-surface shadow-pop",
-            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-lg pb-[env(safe-area-inset-bottom)]",
-            "md:inset-0 md:m-auto md:h-fit md:max-h-[80dvh] md:rounded-lg md:pb-0",
+            "anim-rise fixed z-50 flex flex-col overflow-hidden border-4 border-surface bg-surface shadow-pop",
+            "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-lg border-b-0 pb-[env(safe-area-inset-bottom)]",
+            "md:inset-0 md:m-auto md:h-fit md:max-h-[80dvh] md:rounded-lg md:border-b-4 md:pb-0",
             size === "sm" ? "md:max-w-110" : "md:max-w-[var(--l-window)]",
           )}>
-          <header className="on-hud flex items-center justify-between gap-3 bg-hud py-2 pr-2 pl-4 text-on-hud">
-            <Dialog.Title className="wide text-lg">{title}</Dialog.Title>
-            <Dialog.Close aria-label={tr("Tutup", "Close")} className="grid size-11 place-items-center rounded-md hover:bg-hud-raised"><X aria-hidden className="size-5" /></Dialog.Close>
+          <header className="on-hud gloss-blue flex items-center justify-between gap-3 rounded-t-[18px] py-1.5 pr-2 pl-4 text-on-hud">
+            <Dialog.Title className="wide lettering text-lg">{title}</Dialog.Title>
+            <Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
           </header>
           {body ?? (tabs ? (
             <Tabs.Root defaultValue={defaultTab ?? tabs[0]?.value} className="flex min-h-0 flex-col">
-              <Tabs.List aria-label={title} className="flex shrink-0 overflow-x-auto border-b border-line px-2">
+              <Tabs.List aria-label={title} className="flex shrink-0 gap-1 overflow-x-auto border-b-2 border-accent bg-accent-soft px-2 pt-2">
                 {tabs.map((t) => (
                   <Tabs.Trigger key={t.value} value={t.value}
-                    className="h-11 shrink-0 border-b-3 border-transparent px-3 text-sm font-semibold text-muted -outline-offset-2 hover:text-ink data-[state=active]:border-accent data-[state=active]:text-ink">
+                    className="h-11 shrink-0 rounded-t-md px-3 text-sm font-bold text-accent -outline-offset-2 hover:bg-surface data-[state=active]:bg-accent data-[state=active]:text-on-accent data-[state=active]:outline-on-accent">
                     {t.label}
                   </Tabs.Trigger>
                 ))}
@@ -71,7 +71,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
               {tabs.map((t) => <Tabs.Content key={t.value} value={t.value} className="min-h-0 overflow-y-auto p-4 -outline-offset-2">{t.content}</Tabs.Content>)}
             </Tabs.Root>
           ) : <div tabIndex={0} role="group" aria-label={title} className="min-h-0 overflow-y-auto p-4 -outline-offset-2">{children}</div>)}
-          {footer && !body && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-line p-3">{footer}</footer>}
+          {footer && !body && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t-2 border-line bg-surface-sunken p-3">{footer}</footer>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -1,5 +1,5 @@
 // Garage furniture, built from boxes and round parts so it can turn. All of it is ours.
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { item as itemOf } from "@/game/catalog";
 import { depthSort, iso, points, TILE, type Solid } from "@/game/iso";
 
@@ -7,15 +7,15 @@ type Part = Solid & { h: number; c: string; /** Round part. top is the radius at
 const box = (x: number, y: number, z: number, w: number, d: number, h: number, c: string): Part => ({ x, y, z, w, d, h, c });
 const can = (x: number, y: number, z: number, r: number, h: number, c: string, top = 1): Part => ({ x: x - r, y: y - r, z, w: 2 * r, d: 2 * r, h, c, round: true, top });
 
-const steel = "#9aa3a8", dark = "#2b3135", rubber = "#3a4044", red = "#b8402f", wood = "#b98a55", cream = "#f0ead9", leaf = "#4f8a57", teal = "#2f7f78", orange = "#e27a2c";
+const steel = "#b4c2ce", dark = "#26333f", rubber = "#3d4852", red = "#e8402c", wood = "#d9974f", cream = "#fff3d6", leaf = "#3f9a35", teal = "#1f6fc4", orange = "#ff8a1f";
 const parts: Record<string, Part[]> = {
   bay: [box(0.05, 0.05, 0, 0.22, 0.22, 1.7, teal), box(0.02, 0.02, 1.7, 0.7, 0.28, 0.16, cream)],
   cone: [box(0.2, 0.2, 0, 0.6, 0.6, 0.07, dark), can(0.5, 0.5, 0.07, 0.22, 0.3, orange, 0.68), can(0.5, 0.5, 0.37, 0.15, 0.16, cream, 0.72), can(0.5, 0.5, 0.53, 0.108, 0.24, orange, 0.4)],
   tires: [0, 1, 2].flatMap((i) => [can(0.5, 0.5, i * 0.27, 0.4, 0.23, rubber), can(0.5, 0.5, i * 0.27 + 0.23, 0.35, 0.04, "#23282b")]).concat(can(0.5, 0.5, 0.81, 0.2, 0.01, "#6d767b")),
-  toolbox: [box(0.12, 0.18, 0, 0.76, 0.6, 0.12, dark), ...[0, 1, 2, 3].flatMap((i) => [box(0.1, 0.15, 0.12 + i * 0.25, 0.8, 0.66, 0.21, red), box(0.13, 0.18, 0.33 + i * 0.25, 0.74, 0.6, 0.04, "#6f261c")]), box(0.1, 0.15, 1.12, 0.8, 0.66, 0.05, steel)],
-  plant: [can(0.5, 0.5, 0, 0.2, 0.36, "#c4694a", 1.35), can(0.5, 0.5, 0.36, 0.24, 0.04, "#57402f"), can(0.5, 0.5, 0.4, 0.2, 0.3, leaf, 1.8), can(0.5, 0.5, 0.7, 0.36, 0.3, "#5e9d63", 0.6), can(0.5, 0.5, 1, 0.21, 0.25, "#73b174", 0.2)],
+  toolbox: [box(0.12, 0.18, 0, 0.76, 0.6, 0.12, dark), ...[0, 1, 2, 3].flatMap((i) => [box(0.1, 0.15, 0.12 + i * 0.25, 0.8, 0.66, 0.21, red), box(0.13, 0.18, 0.33 + i * 0.25, 0.74, 0.6, 0.04, "#9c1f12")]), box(0.1, 0.15, 1.12, 0.8, 0.66, 0.05, steel)],
+  plant: [can(0.5, 0.5, 0, 0.2, 0.36, "#c4694a", 1.35), can(0.5, 0.5, 0.36, 0.24, 0.04, "#57402f"), can(0.5, 0.5, 0.4, 0.2, 0.3, leaf, 1.8), can(0.5, 0.5, 0.7, 0.36, 0.3, "#57b545", 0.6), can(0.5, 0.5, 1, 0.21, 0.25, "#86d562", 0.2)],
   bench: [box(0.12, 0.2, 0, 0.12, 0.6, 0.7, steel), box(1.76, 0.2, 0, 0.12, 0.6, 0.7, steel), box(0.3, 0.25, 0.1, 1.4, 0.5, 0.3, red), box(0.05, 0.12, 0.7, 1.9, 0.76, 0.1, wood), box(0.2, 0.3, 0.8, 0.4, 0.3, 0.22, teal), can(1.1, 0.45, 0.8, 0.12, 0.26, cream), can(1.5, 0.5, 0.8, 0.1, 0.16, orange)],
-  sofa: [box(0.1, 0.1, 0.08, 1.8, 0.8, 0.28, teal), box(0.1, 0.1, 0.36, 1.8, 0.24, 0.5, "#3c948c"), box(0.1, 0.34, 0.36, 0.2, 0.56, 0.24, "#3c948c"), box(1.7, 0.34, 0.36, 0.2, 0.56, 0.24, "#3c948c"), box(0.32, 0.36, 0.36, 0.67, 0.5, 0.1, cream), box(1.01, 0.36, 0.36, 0.67, 0.5, 0.1, cream)],
+  sofa: [box(0.1, 0.1, 0.08, 1.8, 0.8, 0.28, teal), box(0.1, 0.1, 0.36, 1.8, 0.24, 0.5, "#4a97e8"), box(0.1, 0.34, 0.36, 0.2, 0.56, 0.24, "#4a97e8"), box(1.7, 0.34, 0.36, 0.2, 0.56, 0.24, "#4a97e8"), box(0.32, 0.36, 0.36, 0.67, 0.5, 0.1, cream), box(1.01, 0.36, 0.36, 0.67, 0.5, 0.1, cream)],
   drinks: [box(0.12, 0.15, 0, 0.76, 0.62, 1.7, red), box(0.2, 0.77, 0.3, 0.6, 0.04, 1.05, "#cfe6ea"), box(0.18, 0.77, 1.42, 0.64, 0.04, 0.2, cream), ...[0.45, 0.8, 1.12].map((z) => box(0.22, 0.81, z, 0.56, 0.01, 0.1, orange))],
   pump: [box(0.15, 0.2, 0, 0.7, 0.6, 0.12, dark), box(0.22, 0.26, 0.12, 0.56, 0.48, 1.2, orange), box(0.27, 0.74, 0.75, 0.46, 0.03, 0.42, cream), can(0.5, 0.5, 1.32, 0.12, 0.12, steel), can(0.5, 0.5, 1.44, 0.24, 0.32, cream)],
 };
@@ -55,7 +55,7 @@ export const ItemArt = memo(function ItemArt({ item, turn }: { item: string; tur
 export function ItemPicture({ item }: { item: string }) {
   const { w, d, kind } = itemOf(item), wide = kind === "bay" ? 270 : 130, high = (wide * 5) / 8, at = iso(w / 2, d / 2, kind === "bay" ? 0.3 : 0.65);
   return (
-    <svg aria-hidden viewBox={`${at.x - wide / 2} ${at.y - high / 2} ${wide} ${high}`} className="w-full">
+    <svg aria-hidden viewBox={`${at.x - wide / 2} ${at.y - high / 2} ${wide} ${high}`} className="stage block w-full">
       {kind === "bay" ? <BayPad w={w} d={d} /> : <polygon points={points([0, 0], [w, 0], [w, d], [0, d])} className="fill-line" />}<ItemArt item={item} turn={0} />
     </svg>
   );
@@ -63,31 +63,93 @@ export function ItemPicture({ item }: { item: string }) {
 
 export const BayPad = memo(function BayPad({ w, d }: { w: number; d: number }) {
   const rect = (i: number) => points([i, i], [w - i, i], [w - i, d - i], [i, d - i]);
-  return <g><polygon points={rect(0.06)} style={{ fill: "#a9b0a9" }} /><polygon points={rect(0.2)} fill="none" style={{ stroke: "#f2b632", strokeWidth: 3, strokeDasharray: "16 8" }} /><polygon points={rect(0.42)} style={{ fill: "#b9c0b8" }} /></g>;
+  return <g><polygon points={rect(0.06)} style={{ fill: "#3b4855" }} /><polygon points={rect(0.2)} fill="none" style={{ stroke: "#ffd23f", strokeWidth: 5, strokeDasharray: "16 8" }} /><polygon points={rect(0.42)} style={{ fill: "#5d6c7a" }} /></g>;
 });
 
-const WALL = 2.7;
-/** Floor and the two back walls of a lot with n by n tiles. */
-export const Room = memo(function Room({ n, grid }: { n: number; grid: boolean }) {
-  const back = (a: number, b: number, lo: number, hi: number) => points([a, 0, lo], [b, 0, lo], [b, 0, hi], [a, 0, hi]);
-  const left = (a: number, b: number, lo: number, hi: number) => points([0, a, lo], [0, b, lo], [0, b, hi], [0, a, hi]);
-  const windows = Array.from({ length: Math.floor(n / 4) }, (_, i) => 1.4 + i * 3.6);
-  const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
+const WALL = 3.1;
+export const WALL_PX = 132;
+const quad = (x: number, y: number, w: number, d: number) => points([x, y], [x + w, y], [x + w, y + d], [x, y + d]);
+const Area = ({ x, y, w, d, c }: { x: number; y: number; w: number; d: number; c: string }) => <polygon points={quad(x, y, w, d)} style={{ fill: c }} />;
+const cell = (x: number, y: number, k = 1) => { const a = iso(x, y), b = iso(x + k, y), c = iso(x + k, y + k), d = iso(x, y + k); return `M${a.x} ${a.y}L${b.x} ${b.y}L${c.x} ${c.y}L${d.x} ${d.y}Z`; };
+const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+
+function Tree({ x, y, k = 1 }: { x: number; y: number; k?: number }) {
+  const p = iso(x, y);
+  return <g transform={`translate(${p.x} ${p.y}) scale(${k})`}><ellipse cx={6} cy={2} rx={34} ry={14} fill="#12283c" opacity={0.2} /><path d="M-6 0V-34h12V0Q0 5-6 0Z" fill="#8a5a33" /><path d="M1-34h5V0Q4 3 1 3Z" fill="#6d4526" />
+    <circle cx={-15} cy={-46} r={20} fill="#3f9a35" /><circle cx={15} cy={-44} r={21} fill="#328529" /><circle cx={0} cy={-66} r={24} fill="#4cad3c" /><circle cx={-7} cy={-74} r={12} fill="#77ce57" /><circle cx={-20} cy={-52} r={8} fill="#66c04c" /></g>;
+}
+function Shop({ x, y, w, d, h, c, roof }: { x: number; y: number; w: number; d: number; h: number; c: string; roof: string }) {
+  const s = 0.55, cols = (k: number) => Array.from({ length: Math.floor((k - 0.4) / 1.2) }, (_, i) => 0.4 + i * 1.2), rows = Array.from({ length: Math.floor((h - 0.9) / 1.2) }, (_, i) => 1.1 + i * 1.2);
+  return <g>
+    <Shape p={box(x, y, 0, w, d, h, c)} /><Shape p={box(x - 0.12, y - 0.12, h, w + 0.24, d + 0.24, 0.28, roof)} />
+    {rows.flatMap((z) => [...cols(w).map((u) => <polygon key={`a${u}${z}`} points={points([x + u, y + d, z], [x + u + s, y + d, z], [x + u + s, y + d, z + 0.7], [x + u, y + d, z + 0.7])} fill="#dff3fd" />), ...cols(d).map((u) => <polygon key={`b${u}${z}`} points={points([x + w, y + u, z], [x + w, y + u + s, z], [x + w, y + u + s, z + 0.7], [x + w, y + u, z + 0.7])} fill="#a8d2e8" />)])}
+    <polygon points={points([x + 0.2, y + d, 0.72], [x + w - 0.2, y + d, 0.72], [x + w - 0.2, y + d + 0.5, 0.5], [x + 0.2, y + d + 0.5, 0.5])} style={{ fill: roof }} />
+  </g>;
+}
+function Lamp({ x, y }: { x: number; y: number }) { const p = iso(x, y); return <g transform={`translate(${p.x} ${p.y})`}><ellipse rx={9} ry={4} fill="#12283c" opacity={0.25} /><path d="M0 0V-96q0-10 12-10h8" fill="none" stroke="#35506b" strokeWidth={4} /><path d="M15-109h16l-3 8H18Z" fill="#35506b" /><ellipse cx={23} cy={-100} rx={7} ry={3} fill="#fff2b0" /></g>; }
+
+/** The street corner the garage stands on. */
+const Town = memo(function Town({ n }: { n: number }) {
+  const R = 40, a = n + 2.6, b = a + 4.2, mid = (a + b) / 2;
+  const mown = []; for (let x = -R; x < R + n; x += 4) for (let y = -R; y < R + n; y += 4) if (((x + y) / 4) % 2 === 0) mown.push(cell(x, y, 4));
+  const dashes = []; for (let u = -R; u < R + n; u += 2) if (u < a - 1 || u > b) dashes.push(quad(u, mid - 0.07, 1.1, 0.14), quad(mid - 0.07, u, 0.14, 1.1));
+  const zebra = [0, 1, 2, 3, 4, 5].flatMap((i) => [quad(a - 1.5, a + 0.35 + i * 0.62, 1.1, 0.34), quad(a + 0.35 + i * 0.62, a - 1.5, 0.34, 1.1)]);
+  const trees: [number, number, number?][] = [[-3, 2], [-3.4, 6, 0.85], [-3, 11, 1.1], [2, -3, 0.9], [6.5, -3.3, 1.1], [11, -3], [-3.4, 16, 0.9], [15.5, -3.2], [b + 2.4, 1], [b + 2.6, 6, 0.85], [1, b + 2.4, 0.95], [6, b + 2.6], [b + 2.6, b + 2.6, 1.1], [-7, b + 2.4, 1.1], [b + 2.4, -6, 1.1], [b + 6, 3], [3.5, b + 6], [b + 7, b + 1], [b + 1, b + 7], [11, b + 5.5, 0.9], [b + 5.5, 11, 0.9], [-9, 14], [15, -9], [-14, 18, 1.1], [19, -14, 1.1]];
   return (
     <g>
-      <polygon points={points([-0.6, -0.6], [n + 1.4, -0.6], [n + 1.4, n + 1.4], [-0.6, n + 1.4])} style={{ fill: "#b3b9ae" }} />
-      <polygon points={points([0, n], [n, n], [n, n, -0.22], [0, n, -0.22])} style={{ fill: "#8d948a" }} /><polygon points={points([n, 0], [n, n], [n, n, -0.22], [n, 0, -0.22])} style={{ fill: "#777f76" }} />
-      <polygon points={points([0, 0], [n, 0], [n, n], [0, n])} style={{ fill: "#d9dcd3" }} />
-      <path d={lines} fill="none" className="stroke-scene-grid" strokeWidth={1} opacity={grid ? 0.9 : 0.35} />
-      <polygon points={left(0, n, 0, WALL)} style={{ fill: "#dfe6e1" }} /><polygon points={left(0, n, 0, 0.85)} style={{ fill: "#2f7f78" }} />
-      <polygon points={back(0, n, 0, WALL)} style={{ fill: "#cbd5cf" }} /><polygon points={back(0, n, 0, 0.85)} style={{ fill: "#276b65" }} />
-      <polygon points={left(0, n, 0.85, 0.93)} style={{ fill: "#f2b632" }} /><polygon points={back(0, n, 0.85, 0.93)} style={{ fill: "#d79f26" }} />
-      {windows.map((w) => <g key={w}>
-        <polygon points={left(w, w + 2, 1.2, 2.3)} style={{ fill: "#f7f8f5" }} /><polygon points={left(w + 0.1, w + 0.95, 1.27, 2.23)} style={{ fill: "#a9cfe0" }} /><polygon points={left(w + 1.05, w + 1.9, 1.27, 2.23)} style={{ fill: "#b9d9e6" }} />
-        <polygon points={back(w, w + 2, 1.2, 2.3)} style={{ fill: "#eceee9" }} /><polygon points={back(w + 0.1, w + 0.95, 1.27, 2.23)} style={{ fill: "#98bfd1" }} /><polygon points={back(w + 1.05, w + 1.9, 1.27, 2.23)} style={{ fill: "#a5c9d9" }} />
-      </g>)}
-      <polygon points={points([0, 0, WALL], [n, 0, WALL], [n, -0.18, WALL], [-0.18, -0.18, WALL], [-0.18, n, WALL], [0, n, WALL])} style={{ fill: "#f7f8f5" }} />
+      <path d={mown.join("")} fill="#9ad761" />
+      <Area x={-1.5} y={-1.5} w={n + 4.1} d={n + 4.1} c="#c3ccd4" /><Area x={-R} y={a - 1.3} w={R * 2 + n} d={1.3} c="#c3ccd4" /><Area x={a - 1.3} y={-R} w={1.3} d={R * 2 + n} c="#c3ccd4" /><Area x={-R} y={b} w={R * 2 + n} d={1.2} c="#c3ccd4" /><Area x={b} y={-R} w={1.2} d={R * 2 + n} c="#c3ccd4" />
+      <path d={Array.from({ length: Math.ceil((n + 4) / 2) }, (_, i) => cell(-1.5 + i * 2, a - 1.3, 1.3) + cell(a - 1.3, -1.5 + i * 2, 1.3)).join("")} fill="#d3dae0" />
+      <Area x={-R} y={a} w={R * 2 + n} d={b - a} c="#59636e" /><Area x={a} y={-R} w={b - a} d={R * 2 + n} c="#59636e" />
+      <Area x={-R} y={a} w={R + a} d={0.12} c="#8f9aa5" /><Area x={a} y={-R} w={0.12} d={R + a} c="#8f9aa5" />
+      {dashes.map((p) => <polygon key={p} points={p} fill="#ffd23f" />)}{zebra.map((p) => <polygon key={p} points={p} fill="#f4f7fa" />)}
+      <Area x={n / 2 - 2} y={n} w={4} d={a - n} c="#aab5bf" /><Area x={n} y={n / 2 - 2} w={a - n} d={4} c="#aab5bf" />
+      <Shop x={-9} y={-9} w={5} d={5} h={4.2} c="#ffb45e" roof="#c9482f" /><Shop x={-10} y={-1.5} w={4.5} d={5} h={3} c="#79c7e8" roof="#1557a3" /><Shop x={-1.5} y={-10} w={5} d={4.5} h={3.4} c="#ff9d8a" roof="#8f2f56" />
+      <Shop x={-10} y={5.5} w={4.5} d={4.5} h={4.2} c="#f6e0a8" roof="#3c8a34" /><Shop x={5.5} y={-10} w={4.5} d={4.5} h={4.6} c="#b9a3f0" roof="#4a3796" /><Shop x={12} y={-10} w={5} d={4.5} h={2.8} c="#ffe08a" roof="#c9482f" /><Shop x={-10} y={12} w={4.5} d={5} h={2.8} c="#9fe0c0" roof="#1557a3" />
+      {trees.sort((p, q) => p[0] + p[1] - q[0] - q[1]).map(([x, y, k]) => <Tree key={`${x},${y}`} x={x} y={y} k={k} />)}
+      <Lamp x={-2} y={a - 0.4} /><Lamp x={a - 0.4} y={-2} />
     </g>
   );
 });
-export const WALL_PX = 110;
+
+const bricks = (n: number) => { let d = ""; for (let r = 0, z = 1.16; z < WALL - 0.1; r++, z += 0.27) for (let u = r % 2 ? -0.33 : 0; u < n; u += 0.66) { const from = Math.max(0, u), to = Math.min(n, u + 0.61); if (to > from) d += rect(from, z, to - from, 0.225); } return d; };
+const checks = (n: number) => { let d = ""; for (let i = 0; i < n * 5; i++) d += rect(i * 0.2, i % 2 ? 0.9 : 1.02, 0.2, 0.12); return d; };
+/** Writing on a wall, in pixels, leaning with it. */
+const Lettering = ({ u, z, size, children, fill }: { u: number; z: number; size: number; children: string; fill: string }) => <text transform={`translate(${u} ${z}) scale(${1 / TILE} ${-1 / 39})`} textAnchor="middle" fontSize={size} fill={fill} style={{ fontFamily: '"Lilita One", sans-serif' }}>{children}</text>;
+const Window = ({ u, dark }: { u: number; dark?: boolean }) => <g><path d={rect(u, 1.4, 1.7, 1.25)} fill="#fff" /><path d={rect(u + 0.1, 1.5, 0.7, 1.05) + rect(u + 0.9, 1.5, 0.7, 1.05)} fill={dark ? "#7cc3e6" : "#a5dcf5"} /><path d={`M${u + 0.2} 1.6l.25 .8h.2l-.25-.8ZM${u + 1} 1.6l.25 .8h.2l-.25-.8Z`} fill="#fff" opacity={0.7} /></g>;
+
+function Wall({ n, dark, children }: { n: number; dark?: boolean; children: ReactNode }) {
+  return <g transform={dark ? `matrix(${TILE} ${TILE / 2} 0 -39 0 0)` : `matrix(${TILE} ${-TILE / 2} 0 -39 ${-TILE * n} ${(TILE / 2) * n})`}>
+    <path d={rect(0, 0, n, WALL)} fill={dark ? "#a8452f" : "#d2705a"} /><path d={bricks(n)} fill={dark ? "#c65a40" : "#ec8a6c"} />
+    <path d={rect(0, 0, n, 0.9)} fill={dark ? "#dbe6ef" : "#f7fbfe"} /><path d={rect(0, 0, n, 0.16)} fill={dark ? "#0c3c74" : "#1557a3"} />
+    <path d={rect(0, 0.9, n, 0.24)} fill="#fff" /><path d={checks(n)} fill="#12283c" />
+    {children}
+  </g>;
+}
+
+/** The street, the floor and the two back walls of a lot with n by n tiles. */
+export const Room = memo(function Room({ n, grid, name }: { n: number; grid: boolean; name: string }) {
+  const dark = []; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) if ((x + y) % 2) dark.push(cell(x, y));
+  const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
+  const door = n / 2 - 2, sign = Math.min(8, Math.max(5, name.length * 0.42 + 2)), mid = n / 2 + 1.2;
+  return (
+    <g>
+      <Town n={n} />
+      <polygon points={points([0, n], [n, n], [n, n, -0.2], [0, n, -0.2])} fill="#7d8b98" /><polygon points={points([n, 0], [n, n], [n, n, -0.2], [n, 0, -0.2])} fill="#64727f" />
+      <polygon points={quad(0, 0, n, n)} fill="#f6fafd" /><path d={dark.join("")} fill="#c4d4e2" />
+      {grid && <path d={lines} fill="none" stroke="#1557a3" strokeWidth={1.2} opacity={0.45} />}
+      <polygon points={points([0, 0], [0.9, 0], [0.9, 0.9], [0.9, n], [0, n])} fill="#12283c" opacity={0.08} />
+      <Wall n={n}>
+        <path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
+        {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : [])].map((u) => <Window key={u} u={u} />)}
+      </Wall>
+      <Wall n={n} dark>
+        <path d={rect(mid - sign / 2 - 0.12, 1.42, sign + 0.24, 1.32)} fill="#ffd23f" /><path d={rect(mid - sign / 2, 1.5, sign, 1.16)} fill="#0c3c74" />
+        <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">GARASI</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering>
+        {n >= 12 && <Window u={n - 2.2} dark />}
+      </Wall>
+      <polygon points={points([0, 0, WALL], [n, 0, WALL], [n, -0.3, WALL], [-0.3, -0.3, WALL], [-0.3, n, WALL], [0, n, WALL])} fill="#fff" />
+      <polygon points={points([0, n, 0], [-0.3, n, 0], [-0.3, n, WALL], [0, n, WALL])} fill="#dbe6ef" /><polygon points={points([n, 0, 0], [n, -0.3, 0], [n, -0.3, WALL], [n, 0, WALL])} fill="#b9c9d6" />
+    </g>
+  );
+});

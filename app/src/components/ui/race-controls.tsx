@@ -23,27 +23,27 @@ export function RaceControls({ phase, gear, rpm, shiftAt, call, onAction }: Prop
   const green = phase === "go" || phase === "shift";
   const stopped = phase === "early" || phase === "done";
   return (
-    <div className="on-hud space-y-3 rounded-lg bg-hud p-4 text-on-hud">
+    <div className="on-hud gloss-blue space-y-3 rounded-lg border-2 border-hud p-4 text-on-hud">
       <div className="flex items-center justify-between gap-4">
         <div aria-hidden className="flex gap-2">
           {[0, 1, 2].map((i) => (
-            <span key={i} className={clsx("size-6 rounded-pill border-2 border-hud-line",
+            <span key={i} className={clsx("size-9 rounded-pill border-3 border-hud shadow-[inset_0_4px_0_rgb(255_255_255/.35)]",
               i < 2 ? (phase === "wait" ? "bg-light-wait" : "bg-light-off") : green ? "bg-light-go" : "bg-light-off")} />
           ))}
         </div>
         <p role="status" className={clsx("text-sm font-semibold", call === "Too early" || call === "Late" ? "text-light-early" : "text-light-go")}>{call && t(calls[call][0], calls[call][1])}</p>
         <p className="text-sm text-on-hud-muted">{t("Gigi", "Gear")} <span className="text-lg text-on-hud">{gear}</span></p>
       </div>
-      <div aria-hidden className="relative h-6 overflow-hidden rounded-sm bg-hud-raised">
-        <div className="absolute inset-y-0 left-0 bg-on-hud-muted" style={{ width: `${rpm * 100}%` }} />
-        <div className="absolute inset-y-0 w-1 bg-light-go shadow-[0_0_0_2px_var(--c-hud)]" style={{ left: `${shiftAt * 100}%` }} />
+      <div aria-hidden className="relative h-9 overflow-hidden rounded-sm border-2 border-surface bg-hud">
+        <div className="absolute inset-y-0 left-0 bg-linear-to-r from-xp via-coins to-light-early" style={{ width: `${rpm * 100}%` }} />
+        <div className="absolute inset-y-0 w-1.5 bg-surface shadow-[0_0_0_3px_var(--c-hud)]" style={{ left: `${shiftAt * 100}%` }} />
       </div>
       {/* Acts on press, not release: reaction time is the game. Keys act on press too. A click with detail 0 is a screen reader. */}
       <button type="button" disabled={stopped}
         onPointerDown={onAction} onClick={(e) => e.detail === 0 && onAction?.()}
         onKeyDown={(e) => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (!e.repeat) onAction?.(); }} onKeyUp={(e) => e.key === " " && e.preventDefault()}
-        className={clsx("h-16 w-full touch-manipulation select-none rounded-md text-lg transition active:translate-y-px disabled:bg-hud-raised disabled:text-on-hud-muted",
-          green ? "bg-light-go text-hud" : "bg-hud-raised text-on-hud")}>
+        className={clsx("wide h-16 w-full touch-manipulation select-none rounded-md border-3 border-surface text-lg transition active:translate-y-0.5 disabled:bg-hud-raised disabled:text-on-hud-muted",
+          green ? "bg-light-go text-hud" : "bg-danger text-on-danger")}>
         {t(copy[phase][0], copy[phase][1])}
       </button>
     </div>

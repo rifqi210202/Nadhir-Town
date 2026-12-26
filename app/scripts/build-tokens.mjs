@@ -28,7 +28,7 @@ const tailwind = `${head}@theme inline {
   --breakpoint-*: initial;
   --spacing: 4px;
 ${lines(t.color, (k) => `--color-${alias[k] ?? k}: var(--c-${k});`)}
-  --font-sans: ${t.font.sans};
+${lines(t.font, (k, v) => `--font-${k}: ${v};`)}
 ${lines(t.type, (k, v) => `--text-${k}: ${v.size / 16}rem; --text-${k}--line-height: ${v.line / 16}rem; --text-${k}--font-weight: ${v.weight};`)}
 ${lines(t.radius, (k, v) => `--radius-${k}: ${v}px;`)}
 ${lines(t.shadow, (k) => `--shadow-${k}: var(--sh-${k});`)}

@@ -18,11 +18,11 @@ type Props = { name: string; detail: string; image: ReactNode; price: number; cu
 export function ShopCard({ name, detail, image, price, currency, state, onBuy }: Props) {
   const { lang, t } = useLang();
   return (
-    <article className="flex flex-col overflow-hidden rounded-md border border-line bg-surface shadow-card">
-      <div className="bg-surface-sunken px-4 py-3">{image}</div>
+    <article className="flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
+      {image}
       <div className="flex grow flex-col gap-3 p-3">
         <div className="grow">
-          <h3 className="font-semibold">{name}</h3>
+          <h3 className="leading-5 font-bold">{name}</h3>
           <p className="text-sm text-muted">{detail}</p>
         </div>
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">

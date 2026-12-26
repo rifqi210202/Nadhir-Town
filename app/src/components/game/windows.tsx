@@ -1,10 +1,12 @@
 "use client";
 import clsx from "clsx";
-import { CalendarCheck, CarFront, Clock, Flag, Lock, PaintBucket, Tag, Users, Wrench } from "lucide-react";
+import { CalendarCheck, CarFront, Clock, Flag, Lock, PaintBucket, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
+import { CarStage } from "@/components/ui/car-stage";
+import { WrenchIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -47,7 +49,7 @@ export function JobsWindow({ bay, onClose }: Win & { bay: string }) {
           const locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name);
           return (
             <li key={j.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
-              <Wrench aria-hidden className={clsx("hidden size-6 shrink-0 sm:block", locked ? "text-line-input" : "text-accent")} />
+              <WrenchIcon className={clsx("size-9 shrink-0", locked && "opacity-40 grayscale")} />
               <div className="min-w-0 grow">
                 <p className="font-semibold">{name}</p>
                 <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{formatTime(j.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span>+{j.xp} XP</span></p>
@@ -70,7 +72,7 @@ export function CarWindow({ car, onClose, onPaint, onRace }: Win & { car: string
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(m.price);
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
-      <CarSprite model={own.model} paint={own.paint} label={m.name} className="mx-auto max-w-80" />
+      <CarStage model={own.model} paint={own.paint} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${m.power}`, `${m.power} power`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
       {selling ? (
         <div className="mt-4 rounded-md bg-danger-soft p-3">
@@ -106,7 +108,7 @@ export function PaintWindow({ car, onClose }: Win & { car: string }) {
         <Button confirm disabled={same || short} loading={pending === "paint"} onClick={async () => { if (await act("paint", { car, hex, with: pay }, "paint")) { onClose(); toast({ tone: "reward", title: t("Cat baru sudah kering", "The new paint is dry") }); } }}>
           {same ? t("Pilih warna baru", "Pick a new color") : short ? (pay === "coins" ? t("Koin kurang", "Not enough coins") : t("Kredit kurang", "Not enough credits")) : t("Cat mobil", "Paint car")}</Button>
       </>}>
-      <div className="grid items-center gap-4 md:grid-cols-2"><div className="rounded-md bg-surface-sunken px-2"><CarSprite model={own.model} paint={hex} label={t(`Pratinjau ${name}`, `Preview of ${name}`)} className="mx-auto max-w-70 md:max-w-none" /></div><ColorPicker value={hex} onChange={setHex} /></div>
+      <div className="grid items-center gap-4 md:grid-cols-2"><CarStage model={own.model} paint={hex} label={t(`Pratinjau ${name}`, `Preview of ${name}`)} className="rounded-md" carClass="max-w-70 md:max-w-none" /><ColorPicker value={hex} onChange={setHex} /></div>
     </GameWindow>
   );
 }
@@ -121,7 +123,7 @@ export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void 
   const card = (m: cat.CarModel) => {
     const own = state.cars.filter((c) => c.model === m.id).length;
     const st: ShopState = state.level < m.level ? { status: "locked", level: m.level } : pending === m.id ? { status: "buying" } : state.coins < m.price ? { status: "short", missing: m.price - state.coins } : { status: "available" };
-    return <ShopCard key={m.id} name={m.name} detail={`${m.year} · ${t(`Tenaga ${m.power}`, `${m.power} power`)}${own ? ` · ${t(`Punya ${own}`, `${own} owned`)}` : ""}`} image={<CarSprite model={m.id} paint={m.paint} />} price={m.price} currency="coins" state={st} onBuy={() => buy(m)} />;
+    return <ShopCard key={m.id} name={m.name} detail={`${m.year} · ${t(`Tenaga ${m.power}`, `${m.power} power`)}${own ? ` · ${t(`Punya ${own}`, `${own} owned`)}` : ""}`} image={<CarStage model={m.id} paint={m.paint} />} price={m.price} currency="coins" state={st} onBuy={() => buy(m)} />;
   };
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   const shop = (list: cat.CarModel[]) => <div className={grid}>{list.map(card)}</div>;
@@ -131,7 +133,7 @@ export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void 
       ...(["street", "classic", "muscle", "sport"] as const).map((c) => ({ value: c, label: t(...classNames[c]), content: shop(cat.cars.filter((m) => m.class === c)) })),
       { value: "mine", label: t(`Mobilku (${state.cars.length})`, `My cars (${state.cars.length})`), content: (
         <ul className={grid}>{state.cars.map((c) => { const m = cat.carModel(c.model); return (
-          <li key={c.id}><button type="button" onClick={() => onCar(c.id)} className="w-full rounded-md border border-line bg-surface p-3 text-left shadow-card hover:bg-surface-sunken"><CarSprite model={c.model} paint={c.paint} /><span className="block font-semibold">{m.name}</span><span className="text-sm text-muted">{c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")}</span></button></li>); })}</ul>) },
+          <li key={c.id}><button type="button" onClick={() => onCar(c.id)} className="w-full overflow-hidden rounded-md border-2 border-line bg-surface pb-2 text-left shadow-card hover:border-accent"><CarStage model={c.model} paint={c.paint} /><span className="block px-3 pt-2 leading-5 font-bold">{m.name}</span><span className="px-3 text-sm text-muted">{c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")}</span></button></li>); })}</ul>) },
     ]} />
   );
 }

@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           const { Icon, look } = tones[tone];
           return (
             <Toast.Root key={id} type={tone === "error" ? "foreground" : "background"} onOpenChange={(open) => !open && setItems((all) => all.filter((m) => m.id !== id))}
-              className="anim-rise flex items-start gap-3 rounded-md border border-line bg-surface p-3 shadow-pop">
+              className="anim-rise flex items-start gap-3 rounded-md border-3 border-accent bg-surface p-3 shadow-pop">
               <Icon aria-hidden className={clsx("mt-0.5 size-5 shrink-0", look)} />
               <div className="grow">
                 <Toast.Title className="font-semibold">{title}</Toast.Title>

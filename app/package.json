@@ -14,7 +14,8 @@
     "contrast": "python3 scripts/contrast.py ../replica/design/tokens.json"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource-variable/baloo-2": "^6.0.0",
+    "@fontsource/lilita-one": "^6.0.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
