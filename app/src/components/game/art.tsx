@@ -183,6 +183,11 @@ export function RoomPicture({ floor, wall, n = 4, className }: { floor: cat.Room
   const w = (n + 0.4) * 2 * TILE, up = WALL * 39 + 14;
   return <svg aria-hidden viewBox={`${-w / 2} ${-up} ${w} ${up + n * TILE + 14}`} className={className}><Shell n={n} floor={floor} wall={wall} /></svg>;
 }
+/** Something to clean up on one tile. The middle of the tile is the origin. */
+export function Mess({ kind }: { kind: "oil" | "leaves" }) {
+  if (kind === "oil") return <g><path d="M-30 1C-28-10-10-14 2-12c14 2 30 2 29 11 0 8-14 8-22 12-9 4-20 3-24-2-6-2-16-2-15-8Z" fill="#23242e" opacity=".88" /><path d="M-18-2c4-5 12-7 20-6" fill="none" stroke="#8fa6ff" strokeWidth="3" strokeLinecap="round" opacity=".8" /><path d="M4 5c6 1 12-1 15-4" fill="none" stroke="#f0a0e0" strokeWidth="2.5" strokeLinecap="round" opacity=".7" /><ellipse cx="33" cy="10" rx="4" ry="2" fill="#23242e" opacity=".88" /></g>;
+  return <g stroke="#5c3209" strokeWidth="1.5" strokeLinejoin="round">{([[-22, 0, 20, "#e8892a"], [-8, -7, -30, "#d9541e"], [6, -3, 60, "#f0b429"], [20, 1, -10, "#e8892a"], [-12, 7, 80, "#f0b429"], [4, 8, 10, "#c8431a"], [16, -8, 130, "#d9541e"]] as const).map(([x, y, a, c], i) => <path key={i} transform={`translate(${x} ${y}) scale(1 .7) rotate(${a})`} d="M-10 0C-5-8 5-8 11 0 5 8-5 8-10 0ZM-10 0H6" fill={c} />)}</g>;
+}
 /** The street with the garage on it. */
 export const Room = memo(function Room({ n, next, grid, name, floor, wall }: { n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
   const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");

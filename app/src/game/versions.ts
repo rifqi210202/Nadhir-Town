@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.13", date: "2026-12-26", name: ["Kunjungi tetangga", "Visit the neighbors"], changes: [
+    ["Enam tetangga komputer punya garasi sendiri. Lihat isinya, dan klik mobilnya untuk tahu part yang dipakai.", "Six computer neighbors have garages of their own. Look around, and click a car to see what is on it."],
+    ["Setiap hari ada tiga bantuan kecil di setiap garasi. Sering membantu memberi hati dan hadiah.", "Every garage has three small chores a day. Helping often earns hearts and gifts."]] },
   { id: "1.12", date: "2026-12-26", name: ["Taruhan mobil", "Race for cars"], changes: [
     ["Tiga penantang setiap minggu mempertaruhkan mobilnya. Menang, mobilnya jadi milikmu. Kalah, mobilmu hilang selamanya.", "Three owners put up their cars every week. Win, and the car is yours. Lose, and yours is gone for good."],
     ["Latihannya gratis, dan mobil terakhirmu tidak bisa dipertaruhkan.", "Practice is free, and your last car cannot be put up."]] },

@@ -30,7 +30,7 @@ Missions as step chains,missions,must,yes,yes,"5 stories of 4 or 5 steps, four o
 Daily mission,missions,should,yes,yes,ours: three a day from a pool of six plus a bonus credit; day changes at 00:00 UTC
 Daily login bonus with streak,missions,should,yes,yes,day changes at 00:00 UTC
 Neighbor search and requests and invite link,social,should,yes,no,
-Visit a neighbor's garage,social,should,yes,no,
+Visit a neighbor's garage,social,should,yes,partial,"six computer neighbors with garages of their own, three chores a day each, hearts and gifts; garages of real players need a server"
 Messages and gifts between neighbors,social,could,yes,no,needs moderation and block/report
 Weekly leaderboards with goal rewards,social,could,yes,partial,"theirs: score, wins, perfect shifts, job money, refreshed every 10 min; ours: one board against eleven computer rivals, four goals and a prize for the final place; real players need a server"
 Avatar clothing,avatar,could,yes,yes,"32 pieces of clothing, 5 faces, 8 hair styles, facial hair, colors; shown in the garage, the menu, settings and race results"

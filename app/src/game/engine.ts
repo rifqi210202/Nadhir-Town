@@ -3,6 +3,7 @@
 import * as cat from "./catalog.ts";
 import { trailNow, type Stop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
+import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
 import { judgeCar, placeIn, showOn, total } from "./show.ts";
@@ -46,13 +47,15 @@ export type State = {
   rode: { day: string; ids: string[] };
   /** The last car show: the car as the judges saw it, and the level that decided who else came. */
   show: { day: string; level: number; place: number; car: Seen | null };
-  /** This week's points and claimed goals, and the results that still wait to be collected. */
+  /** Neighbors: the chores done today, and on how many days you helped each of them. */
+  hood: { day: string; done: Record<string, string[]>; friends: Record<string, number> };
   /** Races for cars: how each one went this week, and the one that is not settled. `again` means the one rerun is used up. */
   bet: { week: number; done: Record<string, "won" | "lost">; open: { id: string; rival: string; car: string; seed: number; again: boolean } | null };
+  /** This week's points and claimed goals, and the results that still wait to be collected. */
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar } };
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
@@ -93,6 +96,7 @@ export function upgradeSave(s: State, now: number): State {
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
   s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null }; s.league ??= { week: 0, points: 0, claimed: [], prizes: [] };
+  s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
@@ -172,7 +176,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} },
   };
 }
 
@@ -315,6 +319,15 @@ export const actions = {
     need(!street || street.stage <= (s.street[street.spot.id] ?? 0), "not_ready");
     if (!i.practice) burn(s, cat.FUEL.perRace, now);
     s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
+  },
+  /** One chore in a neighbor's garage. The last one of the day counts as a day of help, and some of those bring a gift. */
+  help(s: State, i: { neighbor: string; chore: string }, now: number): Outcome {
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); const n = neighbors.find((x) => x.id === i.neighbor); need(n, "gone"); need(s.level >= n.level, "level");
+    const day = dayOf(now); need(choresOn(n, day).some((c) => c.id === i.chore), "gone"); if (s.hood.day !== day) s.hood = { ...s.hood, day, done: {} };
+    const done = helpedAt(s, n.id, day); need(!done.includes(i.chore), "claimed"); s.hood.done[n.id] = [...done, i.chore];
+    if (done.length + 1 < CHORES) return { reward: earn(s, { coins: n.tip, xp: 2 }) };
+    const days = (s.hood.friends[n.id] ?? 0) + 1, at = HEARTS.findIndex((h) => h.days === days), gift = HEARTS[at]; s.hood.friends[n.id] = days; happened(s, "neighbor_helped", now);
+    return { ...(gift && { heart: at + 1 }), reward: earn(s, { coins: n.tip + (gift?.coins ?? 0), credits: gift?.credits, xp: 2 }) };
   },
   /** Puts a car up against one of the three owners of the week. `finishRace` settles it. */
   openBet(s: State, i: { id: string; car: string; rival: string; seed: number }, now: number): Outcome {

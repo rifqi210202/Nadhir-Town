@@ -8,6 +8,7 @@ import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
+import { CHORES, choresOn, garageOf, HEARTS, helpedAt, markAt, needHelp, neighbors } from "./hood.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
@@ -410,4 +411,19 @@ test("races for cars: fair stakes, one race each, and exactly one car changes ha
   // A careful player can beat everybody, whatever the seed, with a car as strong as theirs
   for (const b of cat.bettors) for (let seed = 1; seed < 60; seed++) { const p = cat.powerAt(b.car, b.engine); assert.ok(judge(seed, p, { power: p, skill: b.skill }, perfectRun(seed, p)).won, b.id); }
   const old = JSON.parse(JSON.stringify(base)); delete old.bet; assert.deepEqual(upgradeSave(old, T).bet, { week: 0, done: {}, open: null });
+});
+test("neighbors: tidy garages, three chores a day each, and hearts for days of help", () => {
+  const DAY = 86_400_000, day = (k: number) => new Date(T + k * DAY).toISOString().slice(0, 10), seen = new Set<string>();
+  for (const n of neighbors) { const g = garageOf(n); assert.equal(conflicts(g).size, 0, n.name); assert.ok(cat.validLook(n.look), n.name); assert.ok(cat.isRoomStyle("floor", g.room.floor) && cat.isRoomStyle("wall", g.room.wall)); for (const c of g.cars) for (const [slot, p] of Object.entries(c.fit ?? {})) assert.equal(cat.part(p).slot, slot);
+    for (let k = 0; k < 400; k++) { const list = choresOn(n, day(k)); assert.equal(new Set(list.map((c) => c.id)).size, CHORES); assert.deepEqual(list, choresOn(n, day(k)));
+      const at = list.map((c) => markAt(g, c)), far = cat.lots[n.lot].size * 9; assert.ok(at.every((a, i) => at.every((b, j) => i === j || Math.abs(a.x - b.x) >= far || Math.abs(a.y - b.y) >= far)), "the buttons do not cover each other");
+      for (const c of list) { seen.add(c.id); if (c.thing) assert.ok([...g.cars, ...g.items].some((x) => x.id === c.thing)); else assert.equal(conflicts({ ...g, items: [...g.items, { id: "mess", item: "cone", place: { ...c.spot!, turn: 0 } }] }).size, 0, "a mess lies on a free tile"); } } }
+  assert.equal(seen.size, 6); assert.ok(neighbors.every((n, i) => !i || (n.level > neighbors[i - 1].level && n.tip > neighbors[i - 1].tip)));
+  const n = neighbors[0], base = game(), all = (s: State, k: number) => choresOn(n, day(k)).reduce((o, c) => run(o.state, "help", { neighbor: n.id, chore: c.id }, T + k * DAY), { state: s } as ReturnType<typeof run>), first = choresOn(n, day(0))[0].id;
+  refuses("level", () => run(base, "help", { neighbor: "wayan", chore: first }, T)); refuses("gone", () => run(base, "help", { neighbor: "nobody", chore: first }, T)); refuses("gone", () => run(base, "help", { neighbor: n.id, chore: "dance" }, T)); refuses("tutorial", () => run({ ...base, tutorial: 0 }, "help", { neighbor: n.id, chore: first }, T));
+  assert.equal(needHelp(base, day(0)).length, 1); const one = run(base, "help", { neighbor: n.id, chore: first }, T); assert.equal(one.reward?.coins, n.tip); assert.equal(one.heart, undefined); assert.equal(one.state.counts.neighbor_helped, undefined); refuses("claimed", () => run(one.state, "help", { neighbor: n.id, chore: first }, T));
+  const full = all(base, 0); assert.equal(full.heart, 1); assert.equal(full.reward?.coins, n.tip + HEARTS[0].coins); assert.equal(full.state.coins, base.coins + 3 * n.tip + HEARTS[0].coins); assert.equal(full.state.counts.neighbor_helped, 1); assert.equal(needHelp(full.state, day(0)).length, 0); assert.equal(needHelp(full.state, day(1)).length, 1); assert.deepEqual(helpedAt(full.state, n.id, day(1)), []);
+  // Thirty days bring five hearts and one gem, whatever days are skipped
+  let s = full.state; const hearts = [1]; for (let k = 1; k < 30; k++) { const o = all({ ...s, level: 1, xp: 0 }, k * 2); if (o.heart) hearts.push(o.heart); s = o.state; } assert.deepEqual(hearts, [1, 2, 3, 4, 5]); assert.equal(s.hood.friends[n.id], 30); assert.equal(s.credits, base.credits + 1); assert.equal(all(s, 99).heart, undefined);
+  assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.hood, s.hood); const old = JSON.parse(JSON.stringify(base)); delete old.hood; assert.deepEqual(upgradeSave(old, T).hood, { day: "", done: {}, friends: {} }); const odd = JSON.parse(makeBackup(s, T)); odd.save.hood.friends.nobody = 1; assert.equal(readBackup(JSON.stringify(odd), T), null);
 });

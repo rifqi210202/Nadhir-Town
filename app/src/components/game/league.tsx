@@ -11,7 +11,7 @@ import { GOALS, leagueNow, leaguePlace, POINTS, prizeFor, rivalsAt, weekEnd } fr
 import { useGame, useNow } from "@/game/store";
 
 const Prize = ({ of }: { of: { coins: number; credits?: number } }) => <span className="inline-flex flex-wrap items-center gap-x-2"><Price amount={of.coins} currency="coins" className="text-sm" />{of.credits && <Price amount={of.credits} currency="credits" className="text-sm" />}</span>;
-const deeds: [cat.EventName, Text][] = [["tour_done", ["Jalan-jalan", "Long trip"]], ["show_joined", ["Ikut kontes", "Car show"]], ["race_won", ["Menang balapan", "Race won"]], ["delivery_done", ["Antar barang", "Delivery"]], ["job_collected", ["Pekerjaan", "Job"]], ["perfect_shift", ["Oper gigi sempurna", "Perfect shift"]], ["trail_step", ["Titik petualangan", "Adventure stop"]]];
+const deeds: [cat.EventName, Text][] = [["tour_done", ["Jalan-jalan", "Long trip"]], ["show_joined", ["Ikut kontes", "Car show"]], ["race_won", ["Menang balapan", "Race won"]], ["delivery_done", ["Antar barang", "Delivery"]], ["job_collected", ["Pekerjaan", "Job"]], ["neighbor_helped", ["Bantu tetangga", "Help a neighbor"]], ["perfect_shift", ["Oper gigi sempurna", "Perfect shift"]], ["trail_step", ["Titik petualangan", "Adventure stop"]]];
 
 /** S31. */
 export function League() {

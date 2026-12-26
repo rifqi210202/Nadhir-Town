@@ -4,7 +4,7 @@ import { PaintRoller, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Wareho
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
-import { CarIcon, FlagIcon, GearIcon, GiftIcon, MapIcon, HammerIcon, ListIcon, TrophyIcon } from "@/components/ui/game-icons";
+import { CarIcon, FlagIcon, GearIcon, GiftIcon, MapIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon } from "@/components/ui/game-icons";
 import { formatAmount } from "@/components/ui/format";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,7 +13,8 @@ import { HudCounter } from "@/components/ui/hud-counter";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { boxFree, carWorth, conflicts, freeSpot, runStatus, salePrice, tank, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { boxFree, carWorth, conflicts, dayOf, freeSpot, runStatus, salePrice, tank, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { needHelp } from "@/game/hood";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
@@ -35,6 +36,7 @@ import { Mechanic } from "@/components/ui/mechanic";
 import { claimable, MissionsWindow } from "./missions";
 import { PhotoWindow } from "./photo-window";
 import { RoomWindow } from "./room-window";
+import { VisitGarage } from "./visit";
 import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, DailyWindow, dailyReady, PaintWindow, SettingsWindow } from "./windows";
 
@@ -43,16 +45,17 @@ type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "deli
 /** S04, the home of the game. */
 export function Garage() {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(), toast = useToast(), sound = useSoundChoice(), loud = sound.music || sound.effects;
-  const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), close = () => setOpen(null);
-  const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now);
+  const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), [visiting, setVisiting] = useState(false), close = () => setOpen(null);
+  const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now), wanted = needHelp(state, dayOf(now)).length > 0;
 
   // Offer the daily bonus once per visit, never on top of something else.
   const offered = useRef(false);
-  useEffect(() => { if (bonus && !offered.current && !open && !editing) { offered.current = true; setOpen({ w: "daily" }); } }, [bonus, open, editing]);
+  useEffect(() => { if (bonus && !offered.current && !open && !editing && !visiting) { offered.current = true; setOpen({ w: "daily" }); } }, [bonus, open, editing, visiting]);
   const before = useRef(step);
   useEffect(() => { if (before.current === TUTORIAL_DONE - 1 && step === TUTORIAL_DONE) toast({ tone: "reward", title: t("Kamu sudah siap", "You are ready"), detail: t("Garasi ini sekarang milikmu sepenuhnya.", "The garage is all yours now.") }); before.current = step; }, [step, t, toast]);
 
   if (editing) return <EditGarage onDone={() => setEditing(false)} />;
+  if (visiting) return <VisitGarage onHome={() => setVisiting(false)} />;
   const press = async (bay: string) => {
     const run = state.runs.find((r) => r.bay === bay);
     if (!run || runStatus(run, now) === "working") return setOpen({ w: "jobs", bay });
@@ -76,6 +79,7 @@ export function Garage() {
       <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={!learning && <><RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
+        <RoundTool label={wanted ? t("Tetangga, ada yang butuh bantuan", "Neighbors, somebody needs a hand") : t("Tetangga", "Neighbors")} dot={wanted} onPress={() => setVisiting(true)}><NeighborIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />

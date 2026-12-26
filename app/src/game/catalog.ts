@@ -329,7 +329,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -360,6 +360,8 @@ export const missions: Mission[] = [
   { id: "first-show", title: ["Ikut satu kontes mobil", "Enter a car show"], event: "show_joined", target: 1, coins: 300 },
   { id: "show-star", title: ["Juara satu di kontes mobil", "Win a car show"], event: "show_won", target: 1, coins: 1000, credits: 1 },
   { id: "show-king", title: ["Juara satu 10 kali di kontes mobil", "Win 10 car shows"], event: "show_won", target: 10, coins: 6000, credits: 3 },
+  { id: "first-help", title: ["Bantu seorang tetangga sampai beres", "Finish the chores of a neighbor"], event: "neighbor_helped", target: 1, coins: 300 },
+  { id: "good-neighbor", title: ["Bantu tetangga 30 kali", "Help neighbors 30 times"], event: "neighbor_helped", target: 30, coins: 4000 },
   { id: "first-bet", title: ["Menangkan mobil lawan", "Win a car from a rival"], event: "bet_won", target: 1, coins: 1000 },
   { id: "bet-king", title: ["Menangkan 5 mobil lawan", "Win 5 cars from rivals"], event: "bet_won", target: 5, coins: 8000 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },

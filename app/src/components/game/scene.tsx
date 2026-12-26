@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { ArrowDown, Camera, Lock, Maximize, Minus, Plus } from "lucide-react";
+import { ArrowDown, Brush, Camera, Check, Droplets, Lock, Maximize, Minus, Plus, Sparkles, SprayCan, Wrench, CircleDot } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
@@ -10,11 +10,12 @@ import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
 import { footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
+import { markAt, type Chore, type ChoreId } from "@/game/hood";
 import { useLang } from "@/game/i18n";
 import { worker } from "@/game/people";
 import { formatAmount } from "@/components/ui/format";
 import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
-import { BayPad, ItemArt, Room, WALL_PX } from "./art";
+import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
 export const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
@@ -33,15 +34,18 @@ export function RoundTool({ label, onPress, dot, children }: { label: string; on
 }
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
-type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+/** Somebody else's garage: the owner and you on the driveway, and the chores on the things they are about. */
+export type VisitProps = { guest: cat.Look; chores: (Chore & { done: boolean })[]; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void };
+const choreIcons: Record<ChoreId, typeof Brush> = { wash: Sparkles, water: Droplets, air: CircleDot, sort: Wrench, mop: SprayCan, sweep: Brush };
+type Props = { visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, tools, edit, point }: Props) {
-  const { lang, t } = useLang(), n = lotSize(state), plot = cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, tools, edit, point, visit }: Props) {
+  const { lang, t } = useLang(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
-  const pad = { top: 60, bottom: 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
+  const pad = { top: 60, bottom: visit ? 230 : 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
   const limit = (p: { x: number; y: number }, k = s) => { const mx = (view * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
   const scaleBy = (f: number) => { const next = Math.max(1, Math.min(closest, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
   const origin = { x: box.w / 2 + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
@@ -98,6 +102,9 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
     },
   };
 
+  // Where each chore is, and what still looks neglected because of it.
+  const jobs = visit?.chores.map((c) => { const on = things.find((x) => x.id === c.thing), mark = markAt(state, c), at = c.spot ? iso(c.spot.x + 0.5, c.spot.y + 0.5) : mark; return { ...c, at, mark, front: on ? iso(on.x + on.w * 0.4, on.y + on.d + 0.5) : iso(c.spot!.x + 0.1, c.spot!.y + 1) }; }) ?? [];
+  const dull = (id: string) => (jobs.some((j) => j.thing === id && !j.done && (j.id === "wash" || j.id === "water")) ? "sepia-[.45] saturate-[.45] brightness-[.8]" : ""), beside = jobs.find((j) => j.done && j.id === visit?.last);
   const bays = state.items.filter((i) => isBay(i) && i.place);
   const bayState = (id: string): BayState => {
     const run = state.runs.find((r) => r.bay === id); if (!run) return { status: "idle" };
@@ -117,6 +124,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
             <Room n={n} next={plot?.size} grid={!!edit} name={state.name} floor={state.room.floor} wall={state.room.wall} />
             {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
+            {jobs.filter((j) => j.spot && !j.done).map((j) => <g key={j.id} transform={`translate(${j.at.x} ${j.at.y})`}><Mess kind={j.id === "mop" ? "oil" : "leaves"} /></g>)}
             {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (
               <polygon key={x.id} points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} className={edit.bad.has(x.id) ? "fill-tile-invalid" : "fill-tile-valid"} fillOpacity={0.55} />
             ))}
@@ -132,9 +140,9 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
                 {clickable && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
                   <polygon points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} strokeWidth={3} className="fill-none stroke-accent opacity-0 group-has-focus-visible:opacity-100" />
                 </svg>}
-                {x.item && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: at.x, top: at.y }}><ItemArt item={x.item} turn={x.place.turn} /></svg>}
+                {x.item && <svg aria-hidden className={clsx("pointer-events-none absolute size-px overflow-visible transition duration-500", dull(x.id))} style={{ left: at.x, top: at.y }}><ItemArt item={x.item} turn={x.place.turn} /></svg>}
                 {x.away && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><polygon points={points([x.x + 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + x.d - 0.1], [x.x + 0.1, x.y + x.d - 0.1])} strokeWidth={3} strokeDasharray="10 7" className="fill-accent/10 stroke-accent" /></svg>}
-                {((x.car && !x.away) || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow className="bg-cta" /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
+                {((x.car && !x.away) || guest) && <div className={clsx("pointer-events-none absolute transition duration-500", dull(x.id))} style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow className="bg-cta" /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
                 {run && run.crew && !edit && runStatus(run, now) === "working" && (() => { const at = iso(x.x + 0.5, x.y + x.d - 0.2); return <div aria-hidden className="pointer-events-none absolute w-14" style={{ left: at.x - 28, top: at.y - 78 }}><Avatar look={worker(run.crew!).look} className="anim-work block w-full" /></div>; })()}
                 {clickable && (
                   <button type="button" aria-label={edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
@@ -149,6 +157,11 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           {onAvatar && (() => { const at = iso(n / 2 - 1, n + 1.1); return (
             <button type="button" aria-label={t(`${state.name}, ubah avatar`, `${state.name}, change avatar`)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal({ x: at.x, y: at.y - 40 })} onClick={(e) => { e.stopPropagation(); onAvatar(); }}
               className="absolute w-16 rounded-md transition-transform duration-150 hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-accent" style={{ left: at.x - 32, top: at.y - 90, zIndex: 900 }}><Avatar look={state.avatar} className="block w-full" /></button>); })()}
+          {visit && [{ look: state.avatar, at: iso(n / 2 + 0.6, n + 1.1), busy: false }, { look: visit.guest, at: beside?.front ?? iso(n / 2 - 1.6, n + 1.1), busy: !!beside }].map((p, i) => <div key={i} aria-hidden className="pointer-events-none absolute w-16 transition-all duration-500" style={{ left: p.at.x - 32, top: p.at.y - 90, zIndex: 900 }}><Avatar look={p.look} className={clsx("block w-full", p.busy && "anim-work")} /></div>)}
+          {jobs.map((j) => { const Icon = j.done ? Check : choreIcons[j.id]; return (
+            <div key={j.id} className="absolute" style={{ left: j.mark.x, top: j.mark.y, zIndex: 1000, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
+              {j.done ? <span aria-hidden className="anim-pop grid size-12 place-items-center rounded-pill border-3 border-surface bg-success text-on-hud shadow-pop"><Icon className="size-7" strokeWidth={3.5} /></span>
+                : <button type="button" aria-label={t(`${j.name[0]}, dapat ${visit!.tip} koin`, `${j.name[1]}, pays ${visit!.tip} coins`)} title={t(...j.name)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(j.at)} onClick={(e) => { e.stopPropagation(); visit!.onChore(j.id); }} className="gloss-cta anim-bob grid size-12 place-items-center rounded-pill border-3 border-surface text-on-cta shadow-pop hover:brightness-105"><Icon aria-hidden className="size-7" strokeWidth={2.75} /></button>}</div>); })}
           {/* The plot next door. The button is the sign on it. */}
           {!edit && plot && onLand && (() => { const at = iso((n + plot.size) / 2, (n + plot.size) / 2), low = state.level < plot.level; return (
             <div className="absolute w-max" style={{ left: at.x, top: at.y, zIndex: 950, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
@@ -167,7 +180,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
               </div>
             );
           })}
-          {!edit && bays.map((b, i) => {
+          {!edit && !visit && bays.map((b, i) => {
             const f = footprint(cat.item(b.item), b.place!), c = iso(b.place!.x + f.w / 2, b.place!.y + f.d / 2), st = bayState(b.id);
             return (
               <div key={b.id} className="absolute w-max text-center" style={{ left: c.x, top: c.y - (st.status === "idle" ? -10 : 70), zIndex: 1000, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
@@ -178,13 +191,13 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           })}
         </div>
       )}
-      <div role="group" aria-label={t("Perbesaran", "Zoom")} className="absolute top-18 right-3 z-10 gloss-blue on-hud flex flex-col overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4">
+      <div role="group" aria-label={t("Perbesaran", "Zoom")} className={clsx("absolute right-3 z-10 gloss-blue on-hud flex overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4", visit ? "top-16 md:flex-col" : "top-18 flex-col")}>
         {([[Plus, t("Perbesar", "Zoom in"), 1.35], [Minus, t("Perkecil", "Zoom out"), 1 / 1.35], [Maximize, t("Lihat semua", "Show all"), 0]] as const).map(([Icon, label, f]) => (
           <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
         ))}
       </div>
       {/* On a short screen the buttons continue in a second column, away from the menu. */}
-      <div className="absolute top-56 right-3 z-10 flex max-h-[calc(100dvh-324px)] flex-col flex-wrap-reverse content-start gap-3 md:top-58 md:right-4">
+      <div className="absolute top-56 right-3 z-10 flex max-h-[calc(100dvh-324px)] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4">
         {onPhoto && <RoundTool label={t("Foto garasi", "Garage photo")} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );
