@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { conflicts, dayOf, GameError, newGame, run, TUTORIAL_DONE, type State } from "./engine.ts";
+import { carPower, conflicts, dayOf, GameError, newGame, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
@@ -82,7 +82,7 @@ test("race: a clean run beats every rival it can reach, a false start loses", ()
 });
 test("race: pays at most ten times a day per rival, practice pays nothing, results count once", () => {
   let s = game(); const car = s.cars[0].id, power = cat.carModel(s.cars[0].model).power;
-  const race = (st: State, id: string, practice = false, now = T) => run(run(st, "openRace", { id, car, rival: "sari", practice, seed: 7 }, now).state, "finishRace", { id, inputs: perfectRun(7, power) }, now);
+  const race = (st: State, id: string, practice = false, now = T) => run(run({ ...st, fuel: { amount: 9, at: now } }, "openRace", { id, car, rival: "sari", practice, seed: 7 }, now).state, "finishRace", { id, inputs: perfectRun(7, power) }, now);
   assert.equal(race(s, "p", true).reward, undefined);
   for (let i = 0; i < 10; i++) { const o = race(s, `r${i}`); assert.equal(o.reward?.coins, cat.RACE.coins); s = o.state; }
   assert.equal(race(s, "x").capped, true); assert.ok(race(s, "y", false, T + 86_400_000).reward);
@@ -103,4 +103,35 @@ test("the tutorial can be finished from a new game with no spare money", () => {
   s = run(s, "paint", { car, hex: "#123456", with: "coins" }, T).state; s = run(s, "openRace", { id: "q", car, rival: "sari", practice: true, seed: 3 }, T).state;
   s = run(s, "finishRace", { id: "q", inputs: { launch: 0, shifts: [] } }, T).state; s = run(s, "claimMission", { mission: "first-pay" }, T).state;
   assert.equal(s.tutorial, TUTORIAL_DONE);
+});
+test("rims are paid once per car, swap for free, and are locked by level", () => {
+  const s0 = game({ coins: 5000 }), car = s0.cars[0].id, star = cat.rim("star");
+  let s = run(s0, "fitRim", { car, rim: "star" }, T).state; assert.equal(s.coins, 5000 - star.price); assert.equal(s.cars[0].rim, "star");
+  assert.equal(run(s, "fitRim", { car, rim: "star" }, T).state.coins, s.coins, "a repeated click is free");
+  s = run(s, "fitRim", { car, rim: "standard" }, T).state; assert.equal(s.cars[0].rim, undefined);
+  s = run(s, "fitRim", { car, rim: "star" }, T).state; assert.equal(s.coins, 5000 - star.price); assert.equal(s.counts.rim_bought, 1);
+  refuses("level", () => run(s, "fitRim", { car, rim: "split" }, T)); refuses("coins", () => run({ ...s, coins: 0, level: 9 }, "fitRim", { car, rim: "split" }, T));
+});
+test("engine stages come in order, cost coins, add power and raise the sale price", () => {
+  let s = game({ coins: 99999, level: 9 }); const car = s.cars[0].id, model = s.cars[0].model;
+  refuses("engine_max", () => run(s, "upgradeEngine", { car, to: 2 }, T)); refuses("level", () => run({ ...s, level: 1, cars: [{ ...s.cars[0], engine: 1 }] }, "upgradeEngine", { car, to: 2 }, T));
+  let paid = 0;
+  for (let to = 1; to <= cat.engine.length; to++) { const c = s.coins, p = carPower(s.cars[0]); s = run(s, "upgradeEngine", { car, to }, T).state; paid += c - s.coins; assert.equal(c - s.coins, cat.enginePrice(model, to)); assert.ok(carPower(s.cars[0]) > p); assert.deepEqual(run(s, "upgradeEngine", { car, to }, T).state, s); }
+  refuses("engine_max", () => run(s, "upgradeEngine", { car, to: 6 }, T));
+  s.cars.push({ id: "spare", model, paint: "#ffffff", place: null }); assert.equal(run(s, "sellCar", { car }, T).reward?.coins, Math.floor((cat.carModel(model).price + paid) / 2));
+});
+test("fuel: races use it, practice does not, it refills by the clock and never past the cap", () => {
+  let s = game(); const car = s.cars[0].id, cap = cat.fuelCap(1), open = (st: State, id: string, now = T, practice = false) => run(st, "openRace", { id, car, rival: "sari", practice, seed: 7 }, now).state;
+  assert.equal(tank(open(s, "p", T, true), T).amount, cap);
+  s = open(s, "a"); assert.equal(tank(s, T).amount, cap - 2); assert.equal(tank(open(s, "a"), T).amount, cap - 2, "the same race is charged once");
+  assert.equal(tank(s, T + cat.FUEL.every - 1).amount, cap - 2); assert.equal(tank(s, T + cat.FUEL.every).amount, cap - 1); assert.equal(tank(s, T + 1e9).amount, cap); assert.equal(tank(s, T - 1e9).amount, cap - 2, "a clock set back takes nothing");
+  // Half a unit of waiting is kept when more fuel is spent.
+  const half = open(s, "b", T + cat.FUEL.every * 1.5); assert.equal(tank(half, T + cat.FUEL.every * 1.5).amount, cap - 3); assert.equal(tank(half, T + cat.FUEL.every * 2).amount, cap - 2);
+  for (const id of ["c", "d", "e", "f"]) s = open(s, id); refuses("fuel", () => open(s, "g"));
+  const full = run(s, "refuel", {}, T).state; assert.equal(tank(full, T).amount, cap); assert.equal(full.credits, s.credits - 2); assert.equal(run(full, "refuel", {}, T).state.credits, full.credits, "a full tank costs nothing");
+  s.xp = 95; const up = run({ ...s, race: null, runs: [{ id: "r", job: "rinse", bay: bay(s), startedAt: T, endsAt: T, expiresAt: T + 1, coins: 1, xp: 8 }] }, "collect", { run: "r" }, T).state; assert.equal(up.level, 2); assert.equal(tank(up, T).amount, cat.fuelCap(2), "a new level fills the tank");
+});
+test("a save from before fuel existed opens with a full tank and keeps everything else", () => {
+  const { fuel: _, ...old } = game({ coins: 777, level: 4 }), s = upgradeSave(structuredClone(old) as State, T);
+  assert.equal(tank(s, T).amount, cat.fuelCap(4)); assert.equal(s.coins, 777); assert.equal(carPower(s.cars[0]), cat.carModel(s.cars[0].model).power);
 });

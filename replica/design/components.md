@@ -135,3 +135,4 @@ Everything is drawn for this project; no art, logo or layout was taken from the 
 - **Icons** `game-icons.tsx`: own illustrations for coins, credits, XP and the menu. Lucide stays for small controls.
 - **Type**: Lilita One for signs and titles, Baloo 2 for everything else. Both are under the SIL Open Font License.
 - Moving targets are not allowed: a button stays still and only its icon may bounce.
+- **Rims** `CarSprite rim=…`, `RimPicture`: six own designs without brand names. Pick them with radio cards; the preview stays in view on phones.

@@ -13,15 +13,16 @@ import { HudCounter } from "@/components/ui/hud-counter";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { conflicts, freeSpot, runStatus, salePrice, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { carWorth, conflicts, freeSpot, runStatus, salePrice, tank, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
+import { EngineWindow, RimWindow } from "./parts";
 import { RaceWindow } from "./race";
 import { Scene } from "./scene";
 import { CarShop, CarWindow, claimable, DailyWindow, dailyReady, JobsWindow, MissionsWindow, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint"; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "rims" | "engine"; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -50,7 +51,7 @@ export function Garage() {
     t("Buka Balapan dan coba Latihan.", "Open Races and try Practice."),
     t("Buka Misi dan ambil hadiahmu.", "Open Missions and claim your reward."),
   ];
-  const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1);
+  const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1), fuel = tank(state, now);
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
@@ -59,6 +60,7 @@ export function Garage() {
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} />
+        <HudCounter kind="fuel" value={fuel.amount} max={fuel.cap} low={fuel.amount < cat.FUEL.perRace} />
         {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 ">
@@ -79,7 +81,9 @@ export function Garage() {
         </nav>
       </div>
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
-      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
+      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onRims={() => setOpen({ w: "rims", car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
+      {open?.w === "rims" && <RimWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
+      {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={close} />}
       {open?.w === "race" && <RaceWindow car={open.car} onClose={close} />}
       {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
@@ -139,7 +143,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
     const spot = freeSpot(draft, m); move(id, spot); select(spot ? id : null); setAdding(null);
     toast(spot ? { tone: "reward", title: t(`${t(...m.name)} dibeli`, `${m.name[1]} bought`), detail: t("Geser ke tempat yang kamu mau, lalu simpan.", "Drag it where you want it, then save.") } : { tone: "error", title: t("Dibeli, tapi garasi penuh", "Bought, but the garage is full"), detail: t("Barangnya ada di gudang.", "You will find it in storage.") });
   };
-  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarStage model={c.model} paint={c.paint} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
+  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarStage model={c.model} paint={c.paint} rim={c.rim} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
   const stateOf = (price: number, level: number, id: string): ShopState => (state.level < level ? { status: "locked", level } : pending === id ? { status: "buying" } : state.coins < price ? { status: "short", missing: price - state.coins } : { status: "available" });
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   return (
@@ -152,7 +156,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)]">
         <section aria-label={t("Barang terpilih", "Selected item")} className="mx-3 rounded-lg border-4 border-accent bg-surface p-3 shadow-pop">
           {thing ? selling ? (
-            <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1 font-semibold">{t(`Jual ${name} seharga`, `Sell ${name} for`)} <Price amount={salePrice(car ? cat.carModel(car.model).price : cat.item(it!.item).price)} currency="coins" />?</p>
+            <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1 font-semibold">{t(`Jual ${name} seharga`, `Sell ${name} for`)} <Price amount={salePrice(car ? carWorth(car) : cat.item(it!.item).price)} currency="coins" />?</p>
               <Button size="sm" variant="secondary" onClick={() => setSelling(false)}>{t("Batal", "Cancel")}</Button>
               <Button size="sm" variant="danger" loading={pending === "sell"} onClick={async () => { if (await (car ? act("sellCar", { car: car.id }, "sell") : act("sellItem", { item: it!.id }, "sell"))) { setMoved(({ [thing.id]: _, ...m }) => m); select(null); } }}>{t("Jual", "Sell")}</Button></div>
           ) : (

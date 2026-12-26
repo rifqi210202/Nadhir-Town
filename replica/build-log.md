@@ -32,6 +32,9 @@ One-page version for any static host: `npm run preview`, files land in `app/prev
 
 2026-12-26: every built screen restyled in a bright, glossy style after owner feedback. Rules and flows did not change. Still not compared with the original, whose screens we could not see.
 
+2026-12-26: S09 rims and engine, fuel in the HUD and in S12. Rims are drawn as a layer over the existing car renders (`npm run cars -- rims`), one sheet per car and design. Old saves open with a full tank. Harder than expected: the rims need the body as an invisible mask, and the double-click guard refused a quick switch to another set until each set got its own tag.
+Simulated wins of an average player in the starter car, stock against fully tuned: Tigor 58% to 88%, Wayan 2% to 21%. Missing from S09: tires, body, suspension, tint, lights. Rules still run in the browser.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.

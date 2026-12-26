@@ -2,7 +2,7 @@
 // The data layer. Every call is async and named after a route in architecture.md, so a server can replace
 // this file and no screen changes. Until then the save lives in this browser, and a player could edit it.
 import * as cat from "./catalog";
-import { GameError, newGame, run, type Actions, type Input, type Outcome, type State } from "./engine";
+import { GameError, newGame, run, upgradeSave, type Actions, type Input, type Outcome, type State } from "./engine";
 import { uid } from "./i18n";
 
 const KEY = "garage-save-v1";
@@ -14,8 +14,8 @@ function read(): Loaded {
   try {
     const s = JSON.parse(text) as State;
     if (s.version !== 1 || !Number.isFinite(s.coins) || !cat.lots[s.lot]) return { status: "broken" };
-    s.cars.forEach((c) => cat.carModel(c.model)); s.items.forEach((i) => cat.item(i.item)); s.runs.forEach((r) => cat.job(r.job));
-    return s.cars.length ? { status: "ready", state: s } : { status: "broken" };
+    s.cars.forEach((c) => cat.carModel(c.model)); s.items.forEach((i) => cat.item(i.item)); s.runs.forEach((r) => cat.job(r.job)); s.cars.forEach((c) => (c.rims ?? []).forEach((r) => cat.rim(r)));
+    return s.cars.length ? { status: "ready", state: upgradeSave(s, Date.now()) } : { status: "broken" };
   } catch { return { status: "broken" }; }
 }
 const write = (s: State) => localStorage.setItem(KEY, JSON.stringify(s));

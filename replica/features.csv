@@ -15,17 +15,17 @@ Car tasks: deliveries,jobs,should,yes,no,Deliver Pizza 5 min costs 5 coins
 Car tasks: road trip with neighbor passengers,jobs,should,yes,no,24 h costs 250 coins; pays per passenger
 Car shop with classes and level locks,cars,must,yes,partial,works with 4 classes and level locks; 7 cars where about 20 are planned
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
-XP and levels with rewards,economy,must,yes,yes,30 levels; no fuel yet
-Fuel that refills over time,economy,should,yes,no,about 1 unit per 9 min; cap grows with level
+XP and levels with rewards,economy,must,yes,yes,30 levels; a new level also fills the tank
+Fuel that refills over time,economy,should,yes,yes,ours: 1 per 9 min; cap 10 at level 1 plus 1 per level; a race costs 2; full on level up; 2 credits fill it
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
-Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,no,confirm with the green check
-Performance upgrades that change race results,customization,should,yes,no,race formula not published
+Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,partial,six rim sets with live preview on all cars; no tires body suspension tint or lights yet
+Performance upgrades that change race results,customization,should,yes,yes,ours: five engine stages per car; +10% power each; checked by simulation
 Friendly race minigame (green light then three shifts),racing,must,yes,partial,works against 5 computer rivals; real neighbors need accounts
 Practice race with no rival,racing,must,yes,yes,with a pacer car
 Daily cap on friendly race rewards,racing,must,yes,yes,10 a day per rival
 Street races at town locations,racing,should,yes,no,theirs: Pizza Place; Coffee Place; Movie Theater; Diner
 Server checks prices timers rewards and race scores,integrity,must,yes,no,"rules are ready to move: one rules file checks everything and replays races; it runs in the browser until the server exists, so a player could cheat"
-Missions as step chains,missions,must,yes,partial,10 single-goal missions; no multi-step chains
+Missions as step chains,missions,must,yes,partial,12 single-goal missions; no multi-step chains
 Daily mission,missions,should,yes,no,
 Daily login bonus with streak,missions,should,yes,yes,day changes at 00:00 UTC
 Neighbor search and requests and invite link,social,should,yes,no,

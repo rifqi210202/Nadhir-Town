@@ -2,11 +2,11 @@ import clsx from "clsx";
 import { CarSprite } from "./car-sprite";
 
 /** A car in the silver studio, with colored light spilling out from under it. */
-export function CarStage({ model, paint, label, className, carClass }: { model: string; paint: string; label?: string; className?: string; carClass?: string }) {
+export function CarStage({ model, paint, rim, label, className, carClass }: { model: string; paint: string; rim?: string; label?: string; className?: string; carClass?: string }) {
   return (
     <div className={clsx("stage relative overflow-hidden", className)}>
       <div className={clsx("relative mx-auto", carClass)}>
-        <Glow /><CarSprite model={model} paint={paint} label={label} className="relative" />
+        <Glow /><CarSprite model={model} paint={paint} rim={rim} label={label} className="relative" />
       </div>
     </div>
   );

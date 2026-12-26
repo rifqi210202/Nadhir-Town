@@ -48,6 +48,33 @@ export const lots = [
 ];
 
 export const PAINT = { coins: 500, credits: 3, xp: 10 };
+/** Rims fit every car. "standard" is what the car came with and is always free to put back. */
+export type Rim = { id: string; name: Text; price: number; level: number };
+export const STANDARD_RIM = "standard";
+export const rims: Rim[] = [
+  { id: "star", name: ["Bintang Lima", "Five Star"], price: 600, level: 1 },
+  { id: "dish", name: ["Krom Celong", "Deep Dish"], price: 900, level: 2 },
+  { id: "turbine", name: ["Turbin", "Turbine"], price: 1400, level: 3 },
+  { id: "wire", name: ["Jari-jari", "Wire"], price: 2200, level: 4 },
+  { id: "mesh", name: ["Jaring Emas", "Gold Mesh"], price: 3500, level: 6 },
+  { id: "split", name: ["Garis Merah", "Red Line"], price: 5000, level: 8 },
+];
+
+/** Engine stages, bought in order for one car. The price follows the price of the car. */
+export const engine = [
+  { name: ["Filter udara", "Air filter"], level: 1, share: 0.15 },
+  { name: ["Knalpot racing", "Sport exhaust"], level: 2, share: 0.25 },
+  { name: ["Setelan ECU", "ECU tune"], level: 4, share: 0.4 },
+  { name: ["Turbo", "Turbo"], level: 6, share: 0.6 },
+  { name: ["Mesin balap", "Race engine"], level: 9, share: 0.9 },
+] satisfies { name: Text; level: number; share: number }[];
+export const enginePrice = (model: string, stage: number) => Math.max(200, Math.round((carModel(model).price * engine[stage - 1].share) / 50) * 50);
+export const powerAt = (model: string, stage = 0) => Math.round(carModel(model).power * (1 + 0.1 * stage));
+
+/** One unit comes back every nine minutes. Levelling up fills the tank. */
+export const FUEL = { every: 9 * MIN, perRace: 2, refillCredits: 2 };
+export const fuelCap = (level: number) => 9 + level;
+
 export const MAX_LEVEL = 30;
 export const xpFor = (level: number) => 50 * level * (level - 1);
 export const levelReward = (level: number) => ({ coins: 200 + level * 100, credits: 1 });
@@ -64,7 +91,7 @@ export const rivals: Rival[] = [
 ];
 export const RACE = { coins: 300, xp: 12, perDay: 10 };
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "engine_upgraded";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -74,10 +101,12 @@ export const missions: Mission[] = [
   { id: "regulars", title: ["Selesaikan 10 pekerjaan", "Finish 10 jobs"], event: "job_collected", target: 10, coins: 500, credits: 1 },
   { id: "winner", title: ["Menang 3 balapan", "Win 3 races"], event: "race_won", target: 3, coins: 600, credits: 1 },
   { id: "second-car", title: ["Beli satu mobil", "Buy a car"], event: "car_bought", target: 1, coins: 500 },
+  { id: "fresh-rims", title: ["Pasang pelek baru", "Fit new rims"], event: "rim_bought", target: 1, coins: 300 },
+  { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
   { id: "busy-shop", title: ["Selesaikan 50 pekerjaan", "Finish 50 jobs"], event: "job_collected", target: 50, coins: 2500, credits: 2 },
   { id: "collector", title: ["Beli 4 mobil", "Buy 4 cars"], event: "car_bought", target: 4, coins: 5000, credits: 3 },
 ];
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
-export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival");
+export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim");

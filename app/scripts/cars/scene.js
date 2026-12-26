@@ -111,6 +111,7 @@ const vertex = `attribute vec2 info; attribute float wrap; varying vec3 p, n, o;
 void main(){ p = position; u = wrap; o = normal; vInfo = info; n = normalize(mat3(modelMatrix) * normal); vec4 q = modelMatrix * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * q; }`;
 
 // layer 0 = paint in greys, to be tinted. layer 1 = everything else plus highlights.
+// layer 2 = only the rims in a shop design. Everything else is erased, so the body still hides what it should.
 const common = `// n is the normal in the world, for light. o is the normal on the car itself, for deciding what is side, nose or tail.
 precision highp float; varying vec3 p, n, o; varying vec2 vInfo; varying float u;
 uniform sampler2D ink, shade; uniform vec4 frame; uniform float drawn;  // hand-drawn panels; frame is x, y, width, height
@@ -121,6 +122,7 @@ float light(vec3 N){ return .5 + .44 * max(dot(N, normalize(vec3(-.15, 1., .1)))
 vec3 N(){ vec3 m = normalize(n); return gl_FrontFacing ? m : -m; }
 float gloss(vec3 N){ vec3 r = reflect(-eye, N); float sun = pow(max(dot(r, normalize(vec3(-.25, .85, .45))), 0.), 38.); float sky = smoothstep(.5, .62, r.y) * (1. - smoothstep(.72, .95, r.y)); return clamp(sun * .75 + sky * .2, 0., .85); }
 void emit(vec3 col, float solid, float shade, float shine){
+  if (layer == 2) { gl_FragColor = vec4(0.); return; }
   if (layer == 0) gl_FragColor = vec4(vec3(min(shade, 1.)), 1.);
   else { float a = max(solid, shine); gl_FragColor = vec4(mix(vec3(1.), col, a > 0. ? solid / a : 0.), a); }
 }`;
@@ -227,7 +229,30 @@ void main(){
 }`;
 
 const wheelFragment = common + `
-uniform float R, style;
+uniform float R, style; uniform int kit;
+float spokes(float a, float n){ return abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n; }     // angle to the nearest spoke
+/** The shop designs. r is 0 in the middle and 1 at the edge, L is the light. */
+vec3 design(float r, float a, float L){
+  float d = r * R * .84; vec3 back = vec3(.1, .105, .115), silver = vec3(.8, .82, .85) * (L + .28), c = back;
+  if (kit == 1) {                                                        // five broad white spokes
+    vec3 w = vec3(.95) * (L + .3); float s = spokes(a + .31, 5.) * d;
+    c = mix(c, w * .72, aa(s - .062 + .016 * r)); c = mix(c, w, aa(s - .044 + .016 * r)); c = mix(c, w, aa(.88 - r)); c = mix(c, w * .8, aa(abs(r - .88) - .012)); c = mix(c, w, aa(r - .27)); c = mix(c, vec3(.85, .16, .12), aa(r - .13));
+  } else if (kit == 2) {                                                 // gold mesh inside a polished lip
+    vec3 g = vec3(.93, .69, .2) * (L + .3); float s = min(spokes(a + r * .75, 12.), spokes(a - r * .75, 12.)) * d;
+    c = mix(c, g * .7, aa(s - .015)); c = mix(c, g, aa(s - .009)); c = mix(c, g, aa(r - .26)); c = mix(c, silver, aa(r - .12)); c = mix(c, silver * 1.1, aa(.8 - r)); c = mix(c, silver * .6, aa(abs(r - .8) - .012));
+  } else if (kit == 3) {                                                 // turbine blades
+    float s = fract((a + r * 1.5) / 6.28318 * 11.); c = mix(back, silver * (.62 + .5 * s), smoothstep(.0, .1, s - .3)); c = mix(c, silver, aa(.9 - r)); c = mix(c, silver * .9, aa(r - .24)); c = mix(c, vec3(.12, .37, .72), aa(r - .14));
+  } else if (kit == 4) {                                                 // deep chrome dish with round holes
+    vec3 ch = vec3(.88, .9, .93) * (.45 + .75 * pow(abs(sin(a * 1. + .9)), 1.5)); c = ch * (L + .15); c = mix(c, vec3(.35, .37, .4), aa(abs(r - .62) - .016));
+    vec3 g = vec3(.36, .38, .41) * (L + .35); c = mix(c, g, aa(r - .6)); float q = mod(a, 1.0472) - .5236; vec2 h = r * vec2(cos(q), sin(q)); c = mix(c, back * .7, aa(length(h - vec2(.4, 0.)) - .115)); c = mix(c, silver, aa(r - .16));
+  } else if (kit == 5) {                                                 // black split spokes, red lip
+    vec3 k = vec3(.27, .28, .3) * (L + .35); float t = abs(mod(a + .31, 1.25664) - .62832), gap = .06 + .3 * smoothstep(.3, 1., r); c = back * .45;
+    c = mix(c, k, aa((abs(t - gap) * d) - .021)); c = mix(c, k, aa(r - .3)); c = mix(c, vec3(.62, .64, .67), aa(r - .12)); c = mix(c, vec3(.9, .13, .1) * (L + .25), aa(.9 - r));
+  } else {                                                               // thin crossed wires, big hub
+    float s = min(spokes(a + .55 * (1. - r), 20.), spokes(a - .55 * (1. - r), 20.)) * d; c = mix(c, silver * 1.05, aa(s - .0065)); c = mix(c, silver * 1.12, aa(.86 - r)); c = mix(c, silver * .55, aa(abs(r - .86) - .012)); c = mix(c, silver * 1.1, aa(r - .25)); c = mix(c, silver * .6, aa(abs(r - .15) - .015));
+  }
+  return min(c, 1.);
+}
 void main(){
   vec3 m = N(); float L = light(m); vec2 q = p.xy; float d = length(q), a = atan(q.y, q.x), face = step(.5, abs(normalize(o).z));
   vec3 c = vec3(.105, .11, .115) * (L + .5);
@@ -239,11 +264,12 @@ void main(){
   else { float sp = abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n * d; k = mix(k, metal, aa(sp - (n < 6. ? .046 : style > 3.5 ? .012 + .02 * smoothstep(R * .2, R * .75, d) : .02))); }
   k = mix(k, style > 3.5 ? vec3(.12) : metal * 1.08, aa(rim * (style > 3.5 ? .93 : .9) - d)); k = mix(k, metal, aa(d - rim * .22)); k = mix(k, vec3(.3), aa(abs(d - rim * .22) - .005));
   c = mix(c, k, aa(d - rim) * face);
+  if (layer == 2) { gl_FragColor = vec4(design(d / rim, a, L), aa(d - rim) * face); return; }
   emit(min(c, 1.), 1., .2, 0.);
 }`;
 
-const eye = new THREE.Vector3(), layer = { value: 0 };
-const mat = (fragmentShader, u) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])) } });
+const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 };
+const mat = (fragmentShader, u) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])) } });
 
 /** A canvas measured in car units with y up. */
 function sheet(x, y, w, h, fill) {
@@ -310,20 +336,38 @@ const views = { show: { turn: -0.72, tilt: 13, lens: 20 }, front: { turn: -Math.
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
 renderer.setSize(W * SS, H * SS, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
 
-/** Returns { "slug-view-layer": dataURL }. Every image shares one scale and one ground point. */
-window.renderCar = (slug) => {
-  const c = cars[slug], car = build(c), sh = shadow(c), scene = new THREE.Scene().add(car, sh), out = {};
+const shoot = (scene, cam, x, left, top) => { renderer.render(scene, cam); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, left, top, W, H); };
+const canvas = (w, h) => { const o = document.createElement("canvas"); o.width = w; o.height = h; return o; };
+/** The rim designs in the shop, in the order of `kit` in the shader. */
+const rims = ["star", "mesh", "turbine", "dish", "split", "wire"];
+/** Returns { "slug-view-layer": dataURL }. Every image shares one scale and one ground point.
+ *  With `only` set it returns the rims instead: one sheet per design (show, front / rear, side) and a close-up of the car's own rim. */
+window.renderCar = (slug, only) => {
+  const c = cars[slug], car = build(c), sh = shadow(c), scene = new THREE.Scene().add(car, sh), out = {}, sheets = {};
   for (const [name, v] of Object.entries(views)) {
     const width = 3.3, height = (width * H) / W, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? height / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20,
       cam = v.lens ? new THREE.PerspectiveCamera(v.lens, W / H, 0.1, 50) : new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 50);
     car.rotation.y = v.turn; sh.rotation.set(-Math.PI / 2, 0, v.turn);
     eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); cam.updateMatrixWorld();
+    if (only) {
+      const n = Object.keys(views).indexOf(name); layer.value = 2; sh.visible = false;
+      rims.forEach((id, i) => { kit.value = i + 1; shoot(scene, cam, (sheets[id] ??= canvas(W * 2, H * 2)).getContext("2d"), (n % 2) * W, n > 1 ? H : 0); });
+      continue;
+    }
     for (const [i, id] of [[0, "paint"], [1, "top"]]) {
       layer.value = i; sh.visible = i === 1; renderer.render(scene, cam);
       const o = document.createElement("canvas"); o.width = W; o.height = H;
       const x = o.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, 0, 0, W, H);
       out[`${slug}-${name}-${id}`] = o.toDataURL("image/webp", 0.9);
     }
+  }
+  for (const [id, o] of Object.entries(sheets)) out[`${slug}-rim-${id}`] = o.toDataURL("image/webp", 0.88);
+  if (only) {                                              // close-ups for the shop: the standard rim, then each design once
+    car.rotation.y = 0; const S = 192, near = new THREE.OrthographicCamera(-0.37, 0.37, 0.37, -0.37, 0.1, 50); near.position.set(c.wheels[1], c.wheelR, 20); eye.set(0, 0, 1); near.updateMatrixWorld();
+    const close = (name) => { const o = canvas(S, S), x = o.getContext("2d"), r = (S * c.wheelR) / 0.74, side = renderer.domElement; renderer.setSize(S * SS, S * SS, false); renderer.render(scene, near); x.beginPath(); x.arc(S / 2, S / 2, r, 0, 7); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(side, 0, 0, S, S); return o; };
+    layer.value = 1; const base = close(); out[`${slug}-rim-standard`] = base.toDataURL("image/webp", 0.9);
+    if (slug === window.slugs[0]) { layer.value = 2; rims.forEach((id, i) => { kit.value = i + 1; const o = canvas(S, S), x = o.getContext("2d"); x.drawImage(base, 0, 0); x.drawImage(close(), 0, 0); out[`rim-${id}`] = o.toDataURL("image/webp", 0.9); }); }
+    renderer.setSize(W * SS, H * SS, false);
   }
   return out;
 };
