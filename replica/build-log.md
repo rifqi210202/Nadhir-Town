@@ -231,6 +231,18 @@ The owner liked the miniatures and asked for the same behind the races.
 - `show` and `turn` did not change. All parts were drawn again from the 3D models and not copied from the old pictures, so they lost no quality.
 - The tests check that every part of every car has a place, that no two overlap, and that no file is left over.
 
+### The car market (1.27, screen S42)
+
+- Asked for by the owner: buy and sell cars, with coins or gems depending on the car, at prices that follow the demand. It uses the 20 cars there are.
+- `src/game/market.ts` holds the rules. The demand of a model is a smooth walk between points drawn from the calendar, plus news about two classes each day, so it needs no server and everybody sees the same prices. They move every 3 hours, between 65% and 135% of the shop price.
+- Your own trades push the demand: 8 points down for a sale, 6 up for a purchase, and 2 points wear off every 3 hours (`State.market`).
+- The market pays 68% of its price. So buying and selling at once always loses, and the best offer (92%) stays under the shop price: nobody can buy in the shop and sell here for more. Somebody who knew all prices of 90 days ahead would make about 5,700 coins with a Skyline, so waiting for a good day pays a little and never breaks the game.
+- Six cars for collectors cost gems, at 500 coins a gem. Only a car bought with gems (`OwnedCar.gems`) pays gems when sold. A Ferrari from the shop pays coins, because coins must not turn into gems.
+- The quick sale in the garage (half price) stays. On a quiet day it pays more than the market, and the page says so.
+- The page sends the price it showed. If the market moved in between, the engine refuses and nothing is bought or sold.
+- The market needs the same level for a car as the shop.
+- New cars show up in the market by themselves. Put a new one in `collectors` to sell it for gems.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

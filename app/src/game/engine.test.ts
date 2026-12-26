@@ -1,11 +1,12 @@
 import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThemes, judgeExpo, places } from "./expo.ts";
+import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { careDue, careOf, carStop, carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
+import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
@@ -632,4 +633,30 @@ test("the exhibition: invited, refused, entered, improved, and paid in gems afte
   assert.ok(readBackup(makeBackup(s, now), now)); assert.equal(expoCall(s, e.end + 1e10)?.kind, "result", "the prize waits"); refuses("not_ready", () => enter(s, expoOf(e.n + 1).start, e.n + 1));
   const out = run(s, "claimExpo", { n: e.n }, e.end); assert.equal(out.reward!.credits, EXPO.prizes[0]); assert.equal(out.reward!.coins, undefined); assert.equal(out.state.expo.entry, null); refuses("claimed", () => run(out.state, "claimExpo", { n: e.n }, e.end)); assert.ok(EXPO.prizes.every((x, i) => x > 0 && (!i || x <= EXPO.prizes[i - 1]))); assert.equal(EXPO.prizes.length, 8);
   const { expo: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).expo, { said: -1, entry: null });
+});
+test("the market: prices move with the demand, and nobody can get rich without waiting", () => {
+  const from = tickOf(T), all = cat.cars.flatMap((c) => Array.from({ length: 8 * 60 }, (_, i) => ({ c, d: demand({}, c.id, from + i), tick: from + i }))); assert.deepEqual(collectors.filter((id) => !cat.cars.some((c) => c.id === id)), []);
+  for (const { c, d, tick } of all) {
+    assert.ok(d >= MARKET.low && d <= MARKET.high); assert.equal(d, demand({}, c.id, tick), "the same for everyone"); assert.ok(Math.abs(d - demand({}, c.id, tick + 1)) < 0.25, "no wild jumps");
+    const gems = forGems(c.id), ask = asks(c.id, d), pay = offers({ model: c.id, ...(gems && { gems: true as const }) }, 0, d); assert.ok((gems ? pay.credits : pay.coins) < ask, `${c.id}: buying and selling at once loses`); assert.ok(offers({ model: c.id }, 0, MARKET.high).coins < c.price, "never more than the shop asks"); assert.equal(offers({ model: c.id }, 0, d).credits, 0, "coins never turn into gems");
+  }
+  assert.equal(new Set(all.map((x) => heat(x.d))).size, 5, "every level of demand happens");
+  for (let i = 0; i < 200; i++) { const n = newsOf(from + i * MARKET.day); assert.notEqual(n.up, n.down); assert.ok(n.good[0] && n.good[1] && n.bad[0] && n.bad[1]); assert.deepEqual(newsOf(Math.floor(from / 8) * 8), newsOf(Math.floor(from / 8) * 8 + 7)); }
+  const week = history({}, "toyota-ae86", from); assert.equal(week.length, 57); assert.equal(week.at(-1)!.d, demand({}, "toyota-ae86", from)); assert.equal(week[0].tick, from - 56);
+});
+test("the market: buying, selling, and what your own trades do to the price", () => {
+  const model = "honda-brio-2019", k = tickOf(T), ask = (s: State, id = model, at = T) => asks(id, demand(s.market, id, tickOf(at))), s = game({ level: 20, coins: 100000, credits: 200 }), price = ask(s), buy = (st: State, id = "m1", m = model, p = ask(st, m), at = T) => run(st, "marketBuy", { id, model: m, price: p }, at);
+  const a = buy(s).state, car = a.cars.at(-1)!; assert.equal(a.coins, s.coins - price); assert.equal(a.credits, s.credits); assert.equal(car.model, model); assert.equal(car.gems, undefined); assert.deepEqual(buy(a, "m1").state, a, "a repeated click buys once");
+  assert.ok(ask(a) > price, "wanted a little more"); assert.equal(ask(a, "toyota-ae86"), ask(s, "toyota-ae86"), "other models do not move"); assert.equal(pushOf(a.market, model, k + 3), 0, "and it wears off");
+  refuses("price", () => buy(a, "m2", model, price)); refuses("level", () => buy({ ...s, level: 1 }, "m2")); refuses("coins", () => buy({ ...s, coins: price - 1 }, "m2")); refuses("credits", () => buy({ ...s, credits: 0 }, "m2", "ferrari-f40-1987"));
+  // Selling pays what the page says, with parts and engine at half price, and lowers the demand.
+  const own = { ...car, parts: ["led"], engine: 1 }, b = { ...a, cars: [a.cars[0], own] }, pays = marketPays(b, own, T); assert.equal(pays.credits, 0); assert.equal(pays.coins, marketPays(b, car, T).coins + Math.floor((cat.part("led").price + cat.enginePrice(model, 1)) / 2));
+  const sold = run(b, "marketSell", { car: "m1", ...pays }, T); assert.equal(sold.state.coins, b.coins + pays.coins); assert.equal(sold.state.cars.length, 1); assert.equal(pushOf(sold.state.market, model, k), MARKET.bought + MARKET.sold); assert.ok(sold.state.coins < s.coins, "there and back costs money"); refuses("gone", () => run(sold.state, "marketSell", { car: "m1", ...pays }, T));
+  refuses("price", () => run(b, "marketSell", { car: "m1", coins: pays.coins + 1, credits: 0 }, T)); refuses("last_car", () => run(sold.state, "marketSell", { car: s.cars[0].id, ...marketPays(sold.state, sold.state.cars[0], T) }, T));
+  // A car bought with gems pays in gems. The same car from the shop pays coins.
+  const gem = "ferrari-f40-1987", g = buy(s, "g1", gem).state; assert.equal(g.credits, s.credits - ask(s, gem)); assert.equal(g.coins, s.coins); assert.equal(g.cars.at(-1)!.gems, true); const back = marketPays(g, g.cars.at(-1)!, T); assert.ok(back.credits > 0 && back.coins === 0); const out = run(g, "marketSell", { car: "g1", ...back }, T).state; assert.equal(out.credits, g.credits + back.credits); assert.ok(out.credits < s.credits);
+  const shop = run(s, "buyCar", { id: "c1", model: gem }, T).state; assert.equal(marketPays(shop, shop.cars.at(-1)!, T).credits, 0);
+  // The market is part of the save, and a broken one is refused.
+  assert.ok(readBackup(makeBackup(g, T), T)); assert.equal(readBackup(makeBackup({ ...g, market: { [model]: { by: 900, tick: k } } }, T), T), null); assert.equal(readBackup(makeBackup({ ...g, market: { nope: { by: 1, tick: k } } }, T), T), null); const { market: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).market, {});
+  let many = s; for (let i = 0; i < 12; i++) many = buy(many, `x${i}`).state; assert.equal(ask(many), asks(model, MARKET.high)); assert.ok(mood(model, k) > 0);
 });

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { BodyIcon, Car3dIcon, EngineIcon, GlassIcon, LampIcon, MapIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BodyIcon, Car3dIcon, EngineIcon, GlassIcon, LampIcon, MapIcon, MarketIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ import { GameWindow } from "@/components/ui/game-window";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { carPower, carWorth, dayOf, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
+import { carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { guest } from "@/game/people";
 import { chooseSound, useSoundChoice } from "@/game/sound";
@@ -31,10 +31,10 @@ const closer = (f: () => void) => (open: boolean) => { if (!open) f(); };
 export const classNames: Record<cat.CarClass, readonly [string, string]> = { street: ["Jalanan", "Street"], classic: ["Klasik", "Classic"], muscle: ["Muscle", "Muscle"], sport: ["Sport", "Sport"] };
 
 /** S07. */
-export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare }: Win & { car: string; onLook: () => void; onCare: () => void; onPaint: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
+export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onMarket }: Win & { car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
-  const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
+  const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), offer = marketPays(state, own, now), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
       <CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
@@ -51,6 +51,7 @@ export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onD
         <div className="mt-4 rounded-md bg-danger-soft p-3">
           <p className="flex flex-wrap items-center gap-x-1 font-semibold">{t("Jual mobil ini seharga", "Sell this car for")} <Price amount={back} currency="coins" />?</p>
           <p className="text-sm">{t("Cat, part, dan mesinnya ikut terjual. Ini tidak bisa dibatalkan.", "Its paint, parts and engine go with it. This cannot be undone.")}</p>
+          {!learning && <button type="button" onClick={onMarket} className="mt-2 flex min-h-11 w-full flex-wrap items-center gap-x-2 rounded-md border-2 border-accent bg-surface px-3 text-left font-semibold hover:bg-accent-soft"><MarketIcon className="size-8" />{t("Pasar mobil membayar", "The car market pays")}<span className="ml-auto flex gap-2">{offer.credits > 0 && <Price amount={offer.credits} currency="credits" />}{offer.coins > 0 && <Price amount={offer.coins} currency="coins" />}</span></button>}
           <div className="mt-3 flex gap-2"><Button variant="secondary" className="grow" onClick={() => setSelling(false)}>{t("Batal", "Cancel")}</Button>
             <Button variant="danger" className="grow" loading={pending === "sell"} onClick={async () => { if (await act("sellCar", { car }, "sell")) { onClose(); toast({ tone: "reward", title: t(`${m.name} terjual`, `${m.name} sold`), detail: t(`${formatAmount(back, lang)} koin masuk.`, `${formatAmount(back, lang)} coins added.`) }); } }}>{t("Jual mobil", "Sell car")}</Button></div>
         </div>
@@ -95,7 +96,7 @@ export function PaintWindow({ car, onClose }: Win & { car: string }) {
 }
 
 /** S08, with your own cars on the last tab so stored cars stay reachable. */
-export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void }) {
+export function CarShop({ onClose, onCar, onMarket }: Win & { onMarket: () => void; onCar: (id: string) => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), toast = useToast();
   const buy = async (m: cat.CarModel) => {
     const id = uid(); if (!(await act("buyCar", { id, model: m.id }, m.id))) return;
@@ -109,7 +110,7 @@ export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void 
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   const shop = (list: cat.CarModel[]) => <div className={grid}>{list.map(card)}</div>;
   return (
-    <GameWindow open onOpenChange={closer(onClose)} title={t("Toko mobil", "Car shop")} tabs={[
+    <GameWindow open onOpenChange={closer(onClose)} title={t("Toko mobil", "Car shop")} footer={state.tutorial < TUTORIAL_DONE ? undefined : <><p className="mr-auto text-sm">{t("Harga di toko selalu tetap. Di pasar bisa lebih murah.", "Shop prices never change. The market can be cheaper.")}</p><Button size="sm" variant="secondary" onClick={onMarket}><MarketIcon className="size-7" />{t("Pasar mobil", "Car market")}</Button></>} tabs={[
       { value: "all", label: t("Semua", "All"), content: shop(cat.cars) },
       ...(["street", "classic", "muscle", "sport"] as const).map((c) => ({ value: c, label: t(...classNames[c]), content: shop(cat.cars.filter((m) => m.class === c)) })),
       { value: "mine", label: t(`Mobilku (${state.cars.length})`, `My cars (${state.cars.length})`), content: (

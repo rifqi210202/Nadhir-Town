@@ -3,6 +3,7 @@
 import * as cat from "./catalog.ts";
 import { DARE, dareNow, darePrize, dareRace, dareSeed } from "./dare.ts";
 import { EXPO, expoNow, expoOf, expoPlace, type ExpoEntry } from "./expo.ts";
+import { asks, demand, forGems, MARKET, offers, pushOf, tickOf } from "./market.ts";
 import { trailNow, type Stop as TrailStop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
@@ -18,7 +19,7 @@ import { judge, random, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
 /** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for the slots in the catalog. */
-export type OwnedCar = { id: string; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number;
+export type OwnedCar = { id: string; /** Bought with gems at the market, which pays for it in gems again. */ gems?: true; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number;
   /** What is in the tank. Missing means full. */ fuel?: number;
   /** Since when each part is good, and how many hard races it has seen. Missing means just serviced. */ care?: Partial<Record<cat.CareId, { at: number; races: number }>>;
   /** At the pump or the workshop until `endsAt`. It is paid for, so it counts as done from then on. */ shop?: { what: "fuel" | "care"; startedAt: number; endsAt: number } };
@@ -61,6 +62,8 @@ export type State = {
   show: { day: string; level: number; place: number; car: Seen | null };
   /** The exhibition: the last invitation that was answered, and the car as it stands in the hall. */
   expo: { said: number; entry: ExpoEntry | null };
+  /** The car market: how far your own trades moved the demand for a model, and when. */
+  market: Record<string, { by: number; tick: number }>;
   /** Neighbors: the chores done today, and on how many days you helped each of them. */
   hood: { day: string; done: Record<string, string[]>; friends: Record<string, number> };
   /** Garages friends sent as a file, and the id your own file carries so a newer one replaces the older. Empty until you send one. */
@@ -83,7 +86,7 @@ export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -137,7 +140,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null };
+  s.expo ??= { said: -1, entry: null }; s.market ??= {};
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -212,6 +215,12 @@ const happened = (s: State, event: cat.EventName, now: number, times = 1) => {
 };
 /** A car that is out, or back but not yet collected, can do nothing else. A race left halfway is given up. */
 const freeCar = (s: State, id: string, now: number) => { const c = s.cars.find((x) => x.id === id); need(c, "gone"); need(!tripOf(s, id), "busy"); need(s.bet.open?.car !== id, "bet"); need(!inShop(c, now), "shop"); delete c.shop; if (s.race?.car === id) s.race = null; return c; };
+/** A car leaves the garage for good. One always stays, besides the one in an open bet. */
+const letGo = (s: State, id: string, now: number) => { need(s.cars.length > (s.bet.open ? 2 : 1), "last_car"); const c = freeCar(s, id, now); s.cars = s.cars.filter((x) => x !== c); return c; };
+/** Your own trade moves the demand for this model. */
+const trade = (s: State, model: string, by: number, now: number) => { const tick = tickOf(now); s.market[model] = { by: Math.min(40, Math.max(-40, pushOf(s.market, model, tick) + by)), tick }; };
+/** What the market pays for this car right now. */
+export const marketPays = (s: Pick<State, "market">, c: OwnedCar, now: number) => offers(c, carWorth(c) - cat.carModel(c.model).price, demand(s.market, c.model, tickOf(now)));
 /** Takes the fuel for a race or a drive out of this car. One that needs service stays home. */
 const drive = (s: State, c: OwnedCar, units: number, now: number) => { need(!careDue(c, now).length, "care"); const { amount } = tank(c); need(amount >= units, "fuel"); c.fuel = amount - units; };
 /** One hard race more for every part. */
@@ -223,7 +232,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -310,8 +319,18 @@ export const actions = {
     s.cars.push({ id: i.id, model: m.id, paint: m.paint, place: freeSpot(s, cat.CAR_SIZE) }); happened(s, "car_bought", now); return {};
   },
   sellCar(s: State, i: { car: string }, now: number): Outcome {
-    need(s.cars.length > (s.bet.open ? 2 : 1), "last_car"); const c = freeCar(s, i.car, now);
-    s.cars = s.cars.filter((x) => x !== c); return { reward: earn(s, { coins: salePrice(carWorth(c)) }) };
+    const c = letGo(s, i.car, now); return { reward: earn(s, { coins: salePrice(carWorth(c)) }) };
+  },
+  /** `price` is what the player saw. When the market moved in between, nothing happens. */
+  marketBuy(s: State, i: { id: string; model: string; price: number }, now: number): Outcome {
+    if (s.cars.some((c) => c.id === i.id)) return {};
+    const m = cat.carModel(i.model), gems = forGems(m.id), price = asks(m.id, demand(s.market, m.id, tickOf(now))); need(s.level >= m.level, "level"); need(price === i.price, "price");
+    pay(s, gems ? { credits: -price } : { coins: -price }); trade(s, m.id, MARKET.bought, now);
+    const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: i.id, model: m.id, paint: m.paint, place, ...(gems && { gems: true as const }) }); happened(s, "car_bought", now); return { stored: !place };
+  },
+  marketSell(s: State, i: { car: string; coins: number; credits: number }, now: number): Outcome {
+    const own = s.cars.find((c) => c.id === i.car); need(own, "gone"); const pays = marketPays(s, own, now); need(pays.coins === i.coins && pays.credits === i.credits, "price");
+    letGo(s, i.car, now); trade(s, own.model, MARKET.sold, now); return { reward: earn(s, { ...(pays.coins && { coins: pays.coins }), ...(pays.credits && { credits: pays.credits }) }) };
   },
   paint(s: State, i: { car: string; hex: string; with: "coins" | "credits" }, now: number): Outcome {
     const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(/^#[0-9a-f]{6}$/.test(i.hex), "color");

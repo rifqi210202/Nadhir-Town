@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.27", date: "2026-12-26", name: ["Pasar mobil", "The car market"], changes: [
+    ["Jual dan beli mobil di pasar mobil. Harganya naik dan turun setiap 3 jam mengikuti peminatnya.", "Buy and sell cars at the car market. Prices go up and down every 3 hours with the demand."],
+    ["Enam mobil incaran kolektor dibeli dengan gems, mobil lainnya dengan koin.", "Six cars for collectors cost gems, the others cost coins."],
+    ["Lihat grafik harga tujuh hari terakhir sebelum membeli atau menjual.", "See the price of the last seven days before you buy or sell."]] },
   { id: "1.26", date: "2026-12-26", name: ["Pameran mobil", "The car exhibition"], changes: [
     ["Aula Pameran dibuka kira-kira seminggu sekali selama 2 atau 3 hari. Panitia mengundangmu lewat pesan di garasi, dan kamu boleh menerima atau menolak.", "The Exhibition Hall opens about once a week for 2 or 3 days. The committee invites you with a message in your garage, and you may accept or decline."],
     ["Pajang mobil terbaikmu. Juri menilai desain dan modifikasinya, dan kamu boleh memperbaikinya sampai hari terakhir.", "Show your best car. The judges look at its design and changes, and you can improve it until the last day."],
