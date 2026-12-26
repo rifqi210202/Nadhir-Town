@@ -68,6 +68,8 @@ The browser test now has two files that run side by side: `e2e/play.mjs` for the
 2026-12-26: four bigger lots, up to 32 x 32 at level 22. The street, the shops and the windows grow with it, and on a phone a big garage opens zoomed in on the things that stand in it. An extra floor is not built.
 The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play.mjs`) that run side by side with `e2e/more.mjs`. The later parts start from `e2e/bought.json` and `e2e/edited.json`. When an earlier part changes on purpose, run the test with `KEEP=1` to write those two files again.
 
+2026-12-26: sound. `app/src/game/synth.ts` holds every effect and two own tunes (garage and race) as tones and noise, so there are no audio files and no licences. `sound.ts` starts it after the first click, pauses it in a hidden tab, and keeps the choice under `garage-sound`, outside the save. The volume was measured by drawing the sounds to a buffer. Nobody has listened to it through real speakers yet.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

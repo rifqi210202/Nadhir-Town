@@ -1,7 +1,9 @@
 // Features that do not need the long game: each starts from a garage of its own.
 export async function more({ url, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio }) {
   const settle = (ms = 250) => page.waitForTimeout(ms), dialog = page.getByRole("dialog");
-  await page.goto(url); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByLabel("Nama pemain").fill("Penguji"); await button("Buka garasi").click(); await button("Lewati").click(); await dialog.waitFor(); await button(/Ambil 100 koin/).click(); await dialog.waitFor({ state: "detached" });
+  // Counts what the page asks of the sound card, since nobody can listen here
+  await page.addInitScript(() => { const Real = window.AudioContext, heard = (window.heard = { made: 0, notes: 0, all: [] }); window.AudioContext = class extends Real { constructor() { super(); heard.made++; heard.all.push(this); } createOscillator() { heard.notes++; return super.createOscillator(); } }; });
+  await page.goto(url); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByLabel("Nama pemain").fill("Penguji"); check((await page.evaluate(() => window.heard.made)) === 0, "no sound before the garage opens"); await button("Buka garasi").click(); await button("Lewati").click(); await dialog.waitFor(); await button(/Ambil 100 koin/).click(); await dialog.waitFor({ state: "detached" });
 
   // S20 the mystery box: one free, then credits, and never twice for a double click
   await patch((s) => { s.credits = 7; s.box = { day: "", last: "" }; }); await button("Kotak kejutan, satu gratis").click(); await shot("S20"); await fits("mystery box"); const odds = await dialog.getByRole("region", { name: "Isi dan peluangnya" }).getByRole("listitem").allInnerTexts();
@@ -30,6 +32,13 @@ export async function more({ url, ctx, page, errors, check, shot, save, patch, m
   await settle(600); await shot("S04-32"); const frames = await page.evaluate(() => new Promise((done) => { const t0 = performance.now(); let n = 0; const tick = () => (++n < 30 ? requestAnimationFrame(tick) : done((performance.now() - t0) / n)); requestAnimationFrame(tick); })); check(frames < 120, `the full 32 x 32 garage draws in ${Math.round(frames)} ms a frame`);
   await button("Lihat semua").click(); await settle(); await shot("S04-32-semua"); await menu("Tata"); await settle(400); await shot("S10-32"); await button("Tambah").click(); await tab("Perluas"); check(await dialog.getByText("Sudah paling luas").isVisible(), "32 x 32 is the end"); await close(); await button("Batal").click();
   await button("Foto garasi").click(); await dialog.getByRole("img", { name: /^Foto Garasi/ }).waitFor({ timeout: 15000 }); await settle(500); await shot("S26-32"); await close();
+
+  // Sound: plays after a click, stops when asked, and remembers the choice
+  const notes = () => page.evaluate(() => window.heard.notes), running = () => page.evaluate(() => window.heard.all.some((c) => c.state === "running"));
+  await page.waitForFunction(() => window.heard.all.some((c) => c.state === "running")); const n0 = await notes(); await settle(2700);   // a bar takes 2.3 seconds and is planned in one go
+  { const more = (await notes()) - n0, made = await page.evaluate(() => window.heard.made); check(more > 5 && made === 1, `the music plays by itself, from one source (${more} notes, ${made})`); }
+  await menu("Atur"); await dialog.getByLabel("Musik").uncheck(); await settle(400); const n1 = await notes(); await settle(2700); check((await notes()) === n1, "the music can be turned off"); await shot("S23-suara"); await dialog.getByLabel("Efek suara").focus(); await close(); check((await notes()) === n1, "keys alone make no sound"); await menu("Atur"); check((await notes()) > n1, "a click still ticks"); await close();
+  await button("Matikan suara").click(); await settle(300); check(!(await running()), "the speaker button turns everything off"); await page.reload(); await button("Nyalakan suara").waitFor(); check((await page.evaluate(() => window.heard.made)) === 0, "and it stays off after a reload"); await button("Nyalakan suara").click(); await page.waitForFunction(() => window.heard.all.some((c) => c.state === "running")); await shot("S04-suara");
 
   check(errors.length === 0, `no console errors in the features ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }

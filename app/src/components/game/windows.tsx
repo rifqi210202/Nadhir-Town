@@ -1,7 +1,7 @@
 "use client";
 import { Avatar } from "@/components/ui/avatar";
 import clsx from "clsx";
-import { Clock, Flag, Lock, Tag, Users } from "lucide-react";
+import { Clock, Flag, Lock, Music, Tag, Users, Volume2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, runStatus, TUTORIAL_DONE, salePrice, tripOf, workersBusy } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
+import { chooseSound, useSoundChoice } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { BackupButton, RestoreButton } from "./backup";
 import type { Kind } from "./parts";
@@ -174,6 +175,16 @@ export function LanguageChoice() {
       <div className="flex gap-4">{([["id", "Indonesia"], ["en", "English"]] as [Lang, string][]).map(([v, label]) => <label key={v} lang={v} className="flex h-11 cursor-pointer items-center gap-2"><input type="radio" name="lang" className="size-5 accent-accent" checked={lang === v} onChange={() => setLang(v)} />{label}</label>)}</div></fieldset>
   );
 }
+function SoundChoices() {
+  const { t } = useLang(), sound = useSoundChoice();
+  return (
+    <fieldset className="mt-4"><legend className="wide mb-1.5 text-base">{t("Suara", "Sound")}</legend>
+      <div className="flex flex-wrap gap-2">{([["music", t("Musik", "Music"), Music], ["effects", t("Efek suara", "Sound effects"), Volume2]] as const).map(([k, label, Icon]) => (
+        <label key={k} className="flex h-11 cursor-pointer items-center gap-2 rounded-md border-2 border-line px-3 font-semibold select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+          <input type="checkbox" checked={sound[k]} onChange={(e) => chooseSound({ [k]: e.target.checked })} className="size-5 accent-accent" /><Icon aria-hidden className="size-5 text-accent" />{label}</label>))}</div>
+    </fieldset>
+  );
+}
 export function SettingsWindow({ onClose }: Win) {
   const { state, reset, restore, act } = useGame(), { t } = useLang(), [asking, setAsking] = useState(false);
   return (
@@ -181,6 +192,7 @@ export function SettingsWindow({ onClose }: Win) {
       <p className="flex items-center gap-3 font-semibold break-all"><Avatar look={state.avatar} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />{state.name}</p>
       <p className="mb-4 text-sm text-muted">{t("Progres tersimpan di browser ini saja. Menghapus data browser ikut menghapus garasimu.", "Progress is saved in this browser only. Clearing browser data also clears your garage.")}</p>
       <LanguageChoice />
+      <SoundChoices />
       <section aria-labelledby="backup" className="mt-4 border-t border-line pt-4"><h3 id="backup" className="wide text-base">{t("Cadangan", "Backup")}</h3>
         <p className="mb-3 text-sm text-muted">{t("Simpan progresmu sebagai file, lalu pulihkan di browser atau perangkat lain.", "Save your progress as a file, then restore it in another browser or on another device.")}</p>
         <div className="flex flex-wrap gap-2"><BackupButton /><RestoreButton variant="secondary" label={t("Pulihkan", "Restore")} replaces={state} onRestore={async (s) => { const ok = await restore(s); if (ok) onClose(); return ok; }} /></div></section>

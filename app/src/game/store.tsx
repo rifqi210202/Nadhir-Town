@@ -5,6 +5,8 @@ import { api, type Loaded } from "./api";
 import { levelReward } from "./catalog";
 import { GameError, type Actions, type ErrorCode, type Input, type Outcome, type Reward, type State } from "./engine";
 import { useLang, type Text } from "./i18n";
+import { enterGame, play } from "./sound";
+import type { Effect } from "./synth";
 import { formatAmount } from "@/components/ui/format";
 
 const messages: Record<ErrorCode, Text> = {
@@ -16,6 +18,8 @@ const messages: Record<ErrorCode, Text> = {
   tutorial: ["Selesaikan panduan dulu", "Finish the tutorial first"],
   fuel: ["Bensinmu belum cukup", "Not enough fuel"], engine_max: ["Mesin ini sudah paling kuat", "This engine is at its best"],
 };
+/** What an action sounds like when it pays or costs nothing. */
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", snap: "snap", saveLayout: "work" };
 type Gain = Reward & { key: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;
@@ -31,8 +35,10 @@ export const useGame = () => { const s = useContext(Ctx); if (!s) throw new Erro
 export function GameProvider({ children, fallback }: { children: ReactNode; fallback: (status: "loading" | "none" | "broken", api: { create: (name: string) => Promise<void>; reset: () => Promise<void>; restore: Store["restore"] }) => ReactNode }) {
   const [loaded, setLoaded] = useState<Loaded | { status: "loading" }>({ status: "loading" });
   const [gain, setGain] = useState<Gain | null>(null), [pending, setPending] = useState<string | null>(null);
-  const last = useRef({ tag: "", at: 0 }), busy = useRef(false), toast = useToast(), { lang, t } = useLang();
+  const last = useRef({ tag: "", at: 0 }), purse = useRef<State | null>(null), busy = useRef(false), toast = useToast(), { lang, t } = useLang();
   useEffect(() => { const load = () => api.load().then(setLoaded, () => setLoaded({ status: "broken" })); load(); return api.onChange(load); }, []);
+  useEffect(enterGame, []);
+  useEffect(() => { purse.current = loaded.status === "ready" ? loaded.state : null; }, [loaded]);
 
   const act = useCallback<Store["act"]>(async (action, input, tag) => {
     // A double click is one wish, not two. Saves are instant here, so waiting for the first one is not enough.
@@ -42,13 +48,15 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     busy.current = true; setPending(key);
     try {
       const { state, ...out } = await api.act(action, input);
-      setLoaded({ status: "ready", state });
+      setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel") play("drive");
+      if (!out.prize && !out.verdict) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now() });
         for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin dan 1 kredit. Tangki diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins and 1 credit. The tank is full again.`) });
       }
       return out;
     } catch (e) {
+      play("no");
       if (e instanceof GameError) toast({ tone: "error", title: t(...messages[e.code]) });
       else { console.warn(e); toast({ tone: "error", title: t("Tidak tersimpan", "Not saved"), detail: t("Browser menolak menyimpan data. Periksa ruang penyimpanan.", "The browser refused to store data. Check its storage.") }); }
       return null;

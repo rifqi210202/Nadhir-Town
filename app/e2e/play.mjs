@@ -127,6 +127,10 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
 }
 // Four parts of the game run side by side, each on both sizes and in a browser of its own.
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
-const runs = sizes.flatMap(([kind, options]) => [start, tune, keepUp, more].map(async (part) => part(await open(browser, shots, kind, options, url))));
+const runs = sizes.flatMap(([kind, options]) => [start, tune, keepUp, more].map(async (part) => {
+  const helpers = await open(browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
+  if (part !== more) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
+  return part(helpers);
+}));
 for (const r of await Promise.allSettled(runs)) if (r.status === "rejected") { score.failed++; console.log("FAIL", String(r.reason).slice(0, 900)); }
 await browser.close(); console.log(score.failed ? `${score.failed} failed` : "all passed"); process.exit(score.failed ? 1 : 0);

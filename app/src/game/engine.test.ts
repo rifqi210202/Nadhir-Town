@@ -6,6 +6,7 @@ import * as cat from "./catalog.ts";
 import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
+import { tunes } from "./synth.ts";
 import { seasonOf, trailNow, trailOf } from "./trail.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
@@ -321,4 +322,7 @@ test("the garage grows step by step to 32 x 32, and things may stand anywhere on
   let s = game({ level: 30, coins: cat.lots.reduce((a, l) => a + l.price, 0) }); cat.lots.forEach((l, i) => { if (!i) return; assert.ok(l.size > cat.lots[i - 1].size && l.price > cat.lots[i - 1].price && l.level > cat.lots[i - 1].level); s = run(s, "expand", { to: i }, T).state; });
   assert.equal(s.coins, 0); assert.equal(cat.lots[s.lot].size, 32); refuses("max", () => run(s, "expand", { to: cat.lots.length }, T));
   const id = s.cars[0].id; assert.equal(run(s, "saveLayout", { places: { [id]: { x: 28, y: 29, turn: 0 } } }, T).state.cars[0].place!.x, 28); refuses("layout", () => run(s, "saveLayout", { places: { [id]: { x: 31, y: 29, turn: 0 } } }, T));
+});
+test("the tunes have eight notes in every bar", () => {
+  for (const t of Object.values(tunes)) { assert.equal(t.melody.length, t.chords.length * 8); for (const x of t.melody) assert.ok(x === "." || /^[A-G][3-6]$/.test(x), x); }
 });

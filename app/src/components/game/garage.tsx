@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { PaintRoller, ArrowDownRight, PackageOpen, Plus, RotateCw, Tag, Warehouse } from "lucide-react";
+import { PaintRoller, ArrowDownRight, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
@@ -20,6 +20,7 @@ import { ItemPicture } from "./art";
 import { DeliveryWindow } from "./delivery";
 import { EngineWindow, PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
+import { chooseSound, useSoundChoice } from "@/game/sound";
 import { seasonOf } from "@/game/trail";
 import { BoxWindow } from "./box-window";
 import { RoundTool, Scene } from "./scene";
@@ -36,7 +37,7 @@ type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "deli
 
 /** S04, the home of the game. */
 export function Garage() {
-  const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(), toast = useToast();
+  const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(), toast = useToast(), sound = useSoundChoice(), loud = sound.music || sound.effects;
   const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), close = () => setOpen(null);
   const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now);
 
@@ -68,7 +69,8 @@ export function Garage() {
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
       <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} tools={!learning && <><RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
-        <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool></>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
+        <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
+        <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />

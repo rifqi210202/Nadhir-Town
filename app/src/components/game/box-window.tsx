@@ -10,6 +10,7 @@ import { newSeed } from "@/game/api";
 import * as cat from "@/game/catalog";
 import { boxFree, type Drawn } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
+import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
 
@@ -33,9 +34,9 @@ export function BoxWindow({ onClose }: { onClose: () => void }) {
   const { state, act } = useGame(), { lang, t } = useLang(), now = useNow(1000), free = boxFree(state, now), short = !free && state.credits < cat.BOX.credits;
   const [shaking, setShaking] = useState(false), [won, setWon] = useState<Drawn | null>(null), said = useRef<HTMLParagraphElement>(null);
   const open = async () => {
-    setWon(null); setShaking(true);
+    setWon(null); setShaking(true); play("shake");
     const [out] = await Promise.all([act("openBox", { id: uid(), seed: newSeed(), free }), new Promise((done) => setTimeout(done, SHAKE))]);
-    setShaking(false); if (out?.prize) setWon(out.prize);
+    setShaking(false); if (out?.prize) { setWon(out.prize); play("prize"); }
   };
   const n = (x: number) => formatAmount(x, lang), prize = won && cat.prizes.find((p) => p.id === won.id)!, item = won?.item ? cat.item(won.item) : null;
   const nameOf = (p: cat.Prize) => (p.coins ? t(`${n(p.coins)} koin`, `${n(p.coins)} coins`) : p.credits ? t(`${p.credits} kredit`, `${p.credits} ${p.credits === 1 ? "credit" : "credits"}`) : p.fuel ? t(`${p.fuel} bensin`, `${p.fuel} fuel`) : t("Barang langka", "Rare item"));

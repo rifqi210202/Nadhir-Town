@@ -1,0 +1,62 @@
+// Every sound of the game, built from tones and noise in the browser. No audio files, and the tune is our own.
+// The functions take any audio context, so a test can also draw them to a file and measure them.
+type Ctx = BaseAudioContext;
+type Tone = { f: number; to?: number; at?: number; len?: number; vol?: number; type?: OscillatorType };
+
+function tone(c: Ctx, out: AudioNode, t: number, { f, to, at = 0, len = 0.15, vol = 0.3, type = "sine" }: Tone) {
+  const o = c.createOscillator(), g = c.createGain(), a = t + at; o.type = type; o.frequency.setValueAtTime(f, a); if (to) o.frequency.exponentialRampToValueAtTime(to, a + len);
+  g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(vol, a + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, a + len); o.connect(g).connect(out); o.start(a); o.stop(a + len + 0.02);
+}
+const hiss = new WeakMap<Ctx, AudioBuffer>();
+function noise(c: Ctx, out: AudioNode, t: number, { at = 0, len = 0.05, vol = 0.2, f = 6000, q = 0.8, type = "bandpass" as BiquadFilterType }) {
+  let b = hiss.get(c); if (!b) { b = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; hiss.set(c, b); }
+  const s = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain(), a = t + at; s.buffer = b; k.type = type; k.frequency.value = f; k.Q.value = q;
+  g.gain.setValueAtTime(vol, a); g.gain.exponentialRampToValueAtTime(0.0001, a + len); s.connect(k).connect(g).connect(out); s.start(a, Math.random() * 0.5); s.stop(a + len + 0.02);
+}
+const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+const bells = (notes: number[], gap: number, len = 0.28, vol = 0.2) => (c: Ctx, o: AudioNode, t: number) => notes.forEach((n, i) => { tone(c, o, t, { f: hz(n), at: i * gap, len, vol }); tone(c, o, t, { f: hz(n) * 3, at: i * gap, len: len * 0.4, vol: vol * 0.25 }); });
+
+export const effects = {
+  tap: (c: Ctx, o: AudioNode, t: number) => { tone(c, o, t, { f: 520, to: 340, len: 0.06, vol: 0.12, type: "triangle" }); },
+  coins: bells([88, 93, 97], 0.07),
+  gems: bells([84, 88, 91, 96], 0.08, 0.4),
+  level: bells([72, 76, 79, 84, 88], 0.11, 0.5, 0.22),
+  buy: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.07, vol: 0.18, f: 3200 }); tone(c, o, t, { f: hz(86), at: 0.07, len: 0.25, vol: 0.2 }); tone(c, o, t, { f: hz(93), at: 0.12, len: 0.35, vol: 0.18 }); },
+  no: (c: Ctx, o: AudioNode, t: number) => [0, 0.12].forEach((at) => tone(c, o, t, { f: 196, to: 150, at, len: 0.11, vol: 0.2, type: "triangle" })),
+  work: (c: Ctx, o: AudioNode, t: number) => [0, 0.13, 0.26].forEach((at, i) => { noise(c, o, t, { at, len: 0.04, vol: 0.16, f: 2600 + i * 500, q: 5 }); tone(c, o, t, { f: 940 + i * 130, at, len: 0.09, vol: 0.09 }); }),
+  drive: (c: Ctx, o: AudioNode, t: number) => { tone(c, o, t, { f: 70, to: 165, len: 0.45, vol: 0.16, type: "triangle" }); noise(c, o, t, { len: 0.45, vol: 0.05, f: 700 }); },
+  shake: (c: Ctx, o: AudioNode, t: number) => Array.from({ length: 8 }, (_, i) => { noise(c, o, t, { at: i * 0.1, len: 0.06, vol: 0.14, f: 1500 + (i % 2) * 900, q: 2 }); tone(c, o, t, { f: hz(60 + i * 2), at: i * 0.1, len: 0.08, vol: 0.08, type: "triangle" }); }),
+  prize: bells([79, 84, 88, 91, 96, 100], 0.07, 0.5),
+  snap: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.03, vol: 0.3, f: 4200 }); noise(c, o, t, { at: 0.09, len: 0.05, vol: 0.22, f: 2400 }); },
+  green: (c: Ctx, o: AudioNode, t: number) => tone(c, o, t, { f: 1046, len: 0.4, vol: 0.2, type: "triangle" }),
+  shift: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.06, vol: 0.2, f: 1100, q: 1.5 }); tone(c, o, t, { f: 210, to: 90, len: 0.09, vol: 0.2, type: "triangle" }); },
+  perfect: (c: Ctx, o: AudioNode, t: number) => { effects.shift(c, o, t); bells([91, 98], 0.06, 0.25, 0.16)(c, o, t); },
+  win: bells([72, 72, 76, 79, 76, 79, 84], 0.12, 0.45, 0.22),
+  lose: bells([67, 64, 60], 0.2, 0.45, 0.16),
+};
+export type Effect = keyof typeof effects;
+
+const N: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, midi = (x: string) => 12 * (Number(x[1]) + 1) + N[x[0]];
+type Tune = { bpm: number; chords: string[]; melody: string[] };
+/** One word per bar for the chord, eight eighths per bar for the melody. A dot is a rest. */
+export const tunes = {
+  garage: { bpm: 104, chords: "C A F G C E F G F G E A D G C G".split(" "), melody: ("E5 . G5 . A5 G5 E5 . C5 . E5 . D5 C5 A4 . A4 . C5 . F5 . E5 D5 D5 . . B4 D5 . . . E5 . G5 . C6 B5 G5 . B4 . E5 . G5 . E5 . F5 E5 D5 C5 A4 . C5 . D5 . B4 . C5 . . . " +
+    "A5 . . G5 F5 . A5 . G5 . . F5 D5 . . . G5 . E5 . B4 . E5 . A4 . C5 E5 A5 . . . F5 . D5 . A4 . D5 . G5 F5 D5 . B4 . . . E5 . G5 . E5 . C5 . D5 . E5 D5 B4 . . .").split(" ") },
+  race: { bpm: 144, chords: "A A F G A A D E".split(" "), melody: "A4 . C5 A4 . E5 . D5 C5 . A4 . E4 . A4 . F4 . A4 C5 . F5 . E5 D5 . B4 . G4 . B4 . A4 . C5 A4 . E5 . G5 A5 . E5 . C5 . A4 . D5 . F5 D5 . A4 . F5 E5 . B4 . E4 . . .".split(" ") },
+} satisfies Record<string, Tune>;
+export type Mood = keyof typeof tunes;
+const minor = new Set(["A", "E", "D"]);
+export const barLength = (mood: Mood) => 240 / tunes[mood].bpm;
+
+/** Plays one bar. The caller asks for the next one before this one ends. */
+export function playBar(c: Ctx, out: AudioNode, mood: Mood, bar: number, t: number) {
+  const { chords, melody } = tunes[mood], race = mood === "race", b = bar % chords.length, step = barLength(mood) / 8, root = midi(`${chords[b]}3`), third = root + (minor.has(chords[b]) && !(race && chords[b] === "E") ? 3 : 4);
+  for (let i = 0; i < 8; i++) {
+    const at = i * step, note = melody[b * 8 + i];
+    if (note !== ".") { tone(c, out, t, { f: hz(midi(note)), at, len: 0.42, vol: race ? 0.13 : 0.2, type: race ? "triangle" : "sine" }); tone(c, out, t, { f: hz(midi(note)) * 4, at, len: 0.09, vol: 0.05 }); }
+    if (race ? true : i % 4 === 0 || i === 3) tone(c, out, t, { f: hz(root - 12 + (i >= 4 && !race ? 7 : 0)), at, len: race ? 0.13 : 0.32, vol: 0.24, type: "triangle" });
+    if (i % 2 === 1) [root, third, root + 7].forEach((n, k) => tone(c, out, t, { f: hz(n + 12), at: at + k * 0.012, len: 0.14, vol: 0.05, type: "triangle" }));
+    noise(c, out, t, { at, len: i % 2 ? 0.05 : 0.025, vol: race ? 0.07 : 0.035, f: 8000, type: "highpass" });
+    if (race && i % 2 === 0) tone(c, out, t, { f: 130, to: 48, at, len: 0.12, vol: 0.3 });
+  }
+}
