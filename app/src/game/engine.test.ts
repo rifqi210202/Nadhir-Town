@@ -10,6 +10,7 @@ import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, garageOf, HEARTS, helpedAt, markAt, needHelp, neighbors } from "./hood.ts";
 import { makeVisit, palGarage, readVisit, type Pal } from "./share.ts";
+import { dayGift, giftCar, giftCars, monthGift } from "./login.ts";
 import { collect, EID, SEASON, seasonNow, seasonOn, seasons, seasonsAhead, seasonWaits, TOKENS } from "./season.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
@@ -102,12 +103,12 @@ test("race: pays at most ten times a day per rival, practice pays nothing, resul
   const open = run(s, "openRace", { id: "bad", car, rival: "sari", practice: false, seed: 7 }, T).state;
   refuses("race", () => run(open, "finishRace", { id: "bad", inputs: { launch: 9999, shifts: [1, 2, 3] } }, T)); refuses("race", () => run(open, "finishRace", { id: "bad", inputs: { launch: 9999, shifts: [] } }, T));
 });
-test("missions and daily bonus pay once, the streak breaks after a missed day", () => {
+test("missions and daily bonus pay once, and a missed day does not reset the count", () => {
   let s = game({ counts: { job_collected: 1 } }); const c = s.coins;
   s = run(s, "claimMission", { mission: "first-pay" }, T).state; assert.equal(s.coins, c + 150); refuses("claimed", () => run(s, "claimMission", { mission: "first-pay" }, T)); refuses("not_ready", () => run(s, "claimMission", { mission: "winner" }, T));
   s = run(s, "claimDaily", {}, T).state; refuses("claimed", () => run(s, "claimDaily", {}, T + 1000));
-  s = run(s, "claimDaily", {}, T + 86_400_000).state; assert.equal(s.daily.streak, 2);
-  assert.equal(run(s, "claimDaily", {}, T + 3 * 86_400_000).state.daily.streak, 1); assert.equal(dayOf(T), "2026-01-10");
+  s = run(s, "claimDaily", {}, T + 86_400_000).state; assert.equal(s.daily.days, 2);
+  assert.equal(run(s, "claimDaily", {}, T + 3 * 86_400_000).state.daily.days, 3); assert.equal(dayOf(T), "2026-01-10");
 });
 test("the tutorial can be finished from a new game with no spare money", () => {
   let s = { ...newGame("Budi", id), coins: 10, credits: 0 }; const car = s.cars[0].id, b = s.items[0].id;
@@ -460,4 +461,19 @@ test("seasonal events: the calendar, tokens with a daily limit, tasks, items, an
   // After the event the rest waits for as long as it takes, also through the next event
   const left = got.state.season.tokens, late = at("2028-01-02"), over = seasonNow(got.state, late); assert.deepEqual([over.tokens, over.old, over.claimed.length], [0, left, 0]); const cash = run(got.state, "seasonRest", {}, late); assert.equal(cash.reward?.coins, left * SEASON.rest); refuses("claimed", () => run(cash.state, "seasonRest", {}, late)); refuses("claimed", () => run(got.state, "seasonRest", {}, day + 2 * D));
   assert.deepEqual(readBackup(makeBackup(got.state, day), day)?.state.season, got.state.season); const old = JSON.parse(JSON.stringify(base)); delete old.season; assert.equal(upgradeSave(old, T).season.tokens, 0);
+});
+test("daily gifts: every day differs from the one before, a car ends the week and the month", () => {
+  const D = 86_400_000; let s = game({ coins: 0, credits: 0 }); const start = s.cars.length, seen: string[] = []; let coins = 0, credits = 0;
+  for (let n = 1; n <= 210; n++) {
+    const g = dayGift(n), m = monthGift(n), wish = (["week", "month"] as const).filter((b) => (b === "week" ? g : m)?.car).length, before = s.cars.length, own = new Set(s.cars.map((c) => c.model));
+    assert.notDeepEqual(g, dayGift(n + 1)); assert.equal(!!g.car, n % 7 === 0); assert.equal(!!m?.car, n % 30 === 0); if (!g.car && !dayGift(n + 1).car) assert.notEqual(!!g.coins, !!dayGift(n + 1).coins, "coins and gems take turns");
+    const out = run(s, "claimDaily", {}, T + n * D); coins += (g.coins ?? 0) + (m?.coins ?? 0); credits += (g.credits ?? 0) + (m?.credits ?? 0); s = out.state;
+    assert.equal(out.cars?.length ?? 0, wish); assert.equal(s.cars.length, before + wish); for (const c of out.cars ?? []) { seen.push(c.model); assert.equal(s.cars.find((x) => x.id === c.id)?.place === null, c.stored); if (s.cars.length <= start + 8) assert.ok(!own.has(c.model), "a new model while there is one"); }
+    refuses("claimed", () => run(s, "claimDaily", {}, T + n * D + 1000));
+  }
+  assert.deepEqual([s.coins, s.credits], [coins, credits]); assert.equal(seen.length, 30 + 7); assert.equal(new Set(s.cars.map((c) => c.id)).size, s.cars.length); assert.ok(readBackup(makeBackup(s, T), T));
+  // The window shows the car before you get it, and a month's car is always worth more
+  const six = game({ daily: { day: "", days: 6 } }); assert.equal(run(six, "claimDaily", {}, T).cars?.[0].model, giftCar(six.cars, "week", 7).id); assert.ok(Math.min(...giftCars.month.map((id) => cat.carModel(id).price)) > Math.max(...giftCars.week.map((id) => cat.carModel(id).price)));
+  const all = giftCars.week.map((model) => ({ model })); assert.ok(giftCars.week.includes(giftCar(all, "week", 7).id), "with every model owned it still gives one");
+  const old = JSON.parse(JSON.stringify(six)); old.daily = { day: "2026-01-09", streak: 4 }; assert.deepEqual(upgradeSave(old, T).daily, { day: "2026-01-09", days: 4 });
 });

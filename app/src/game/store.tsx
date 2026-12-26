@@ -24,7 +24,7 @@ const messages: Record<ErrorCode, Text> = {
   fuel: ["Bensinmu belum cukup", "Not enough fuel"], engine_max: ["Mesin ini sudah paling kuat", "This engine is at its best"],
 };
 /** What an action sounds like when it pays or costs nothing. */
-const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy" };
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level" };
 type Gain = Reward & { key: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;

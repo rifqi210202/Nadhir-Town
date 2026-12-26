@@ -5,6 +5,7 @@ import { trailNow, type Stop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
 import { cleanPal, type Pal } from "./share.ts";
+import { dayGift, giftCar, monthGift } from "./login.ts";
 import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
@@ -22,7 +23,7 @@ export type State = {
   version: 1; name: string; coins: number; credits: number; xp: number; level: number; lot: number;
   cars: OwnedCar[]; items: OwnedItem[]; runs: Run[]; lastCollected: string[];
   counts: Partial<Record<cat.EventName, number>>; claimed: string[]; tutorial: number;
-  daily: { day: string; streak: number }; race: { id: string; seed: number; car: string; rival: string; practice: boolean; /** The car is at stake. */ stake?: true } | null;
+  /** The last day you took the gift, and how many you took so far. */ daily: { day: string; days: number }; race: { id: string; seed: number; car: string; rival: string; practice: boolean; /** The car is at stake. */ stake?: true } | null;
   wins: { day: string; by: Record<string, number> };
   /** What was in the tank at that time. The refill since then is worked out, never stored. */
   fuel: { amount: number; at: number };
@@ -61,7 +62,7 @@ export type State = {
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean };
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[] };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
@@ -102,6 +103,8 @@ export function upgradeSave(s: State, now: number): State {
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
   s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null }; s.league ??= { week: 0, points: 0, claimed: [], prizes: [] };
+  // Until version 1.15 only days in a row were counted.
+  s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= "";
   s.hood ??= { day: "", done: {}, friends: {} };
@@ -184,7 +187,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 },
   };
 }
 
@@ -460,10 +463,12 @@ export const actions = {
     s.league = leagueNow(s, now); const p = s.league.prizes.find((x) => x.week === i.week); need(p, "claimed");
     s.league.prizes = s.league.prizes.filter((x) => x !== p); return { reward: earn(s, prizeFor(p.place)) };
   },
+  /** The gift for coming back today, from the board of the week and now and then from the board of the month. */
   claimDaily(s: State, _: object, now: number): Outcome {
-    const today = dayOf(now); need(s.daily.day !== today, "claimed");
-    s.daily = { day: today, streak: s.daily.day === dayOf(now - 86_400_000) ? s.daily.streak + 1 : 1 };
-    return { reward: earn(s, { coins: cat.dailyCoins(s.daily.streak) }) };
+    const today = dayOf(now); need(s.daily.day !== today, "claimed"); const n = s.daily.days + 1, gifts = [["week", dayGift(n)], ["month", monthGift(n)]] as const, cars: NonNullable<Outcome["cars"]> = []; s.daily = { day: today, days: n };
+    for (const [board, g] of gifts) if (g?.car) { const m = giftCar(s.cars, board, n), place = freeSpot(s, cat.CAR_SIZE), id = `gift-${board}-${n}`; s.cars.push({ id, model: m.id, paint: m.paint, place }); cars.push({ id, model: m.id, stored: !place }); }
+    const sum = (k: "coins" | "credits") => gifts.reduce((a, [, g]) => a + (g?.[k] ?? 0), 0), coins = sum("coins"), credits = sum("credits");
+    return { ...(cars.length && { cars }), ...((coins || credits) && { reward: earn(s, { ...(coins && { coins }), ...(credits && { credits }) }) }) };
   },
   /** Puts on a whole look, and first buys whatever in it is new. All or nothing. */
   dress(s: State, i: { look: cat.Look }, now: number): Outcome {

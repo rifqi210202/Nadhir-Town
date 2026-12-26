@@ -39,7 +39,8 @@ import { PhotoWindow } from "./photo-window";
 import { RoomWindow } from "./room-window";
 import { VisitGarage } from "./visit";
 import { AvatarWindow } from "./avatar-window";
-import { CarShop, CarWindow, DailyWindow, dailyReady, PaintWindow, SettingsWindow } from "./windows";
+import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
+import { dailyReady, LoginWindow } from "./login-window";
 
 type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | null;
 
@@ -118,14 +119,14 @@ export function Garage() {
       {open?.w === "race" && <RaceWindow car={open.car} onClose={close} />}
       {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "missions" && <MissionsWindow onClose={close} />}
-      {open?.w === "daily" && <DailyWindow onClose={close} />}
+      {open?.w === "daily" && <LoginWindow onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "avatar" && <AvatarWindow onClose={close} />}
       {open?.w === "photo" && <PhotoWindow onClose={close} />}
       {open?.w === "gems" && <GemsWindow onClose={close} />}
       {open?.w === "land" && <LandWindow onClose={close} />}
       {open?.w === "trail" && <TrailWindow onClose={close} onBoss={(boss) => setOpen({ w: "boss", boss })} />}
       {open?.w === "boss" && <RaceWindow boss={open.boss} onBack={() => setOpen({ w: "trail" })} onClose={close} />}
-      {(open?.w === "events" || open?.w === "season") && <EventsWindow tab={open.w === "season" ? "season" : undefined} onClose={close} />}
+      {(open?.w === "events" || open?.w === "season") && <EventsWindow tab={open.w === "season" ? "season" : undefined} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "box" && <BoxWindow onClose={close} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} />}
     </main>

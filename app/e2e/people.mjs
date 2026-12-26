@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 // The people around the garage, and everything that comes back every week. Starts from a garage of its own.
 export async function people({ url, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, radio, drive, on }) {
   const settle = (ms = 250) => page.waitForTimeout(ms), dialog = page.getByRole("dialog"), toast = (text) => page.getByText(text).first().waitFor(); let s;
-  await page.goto(url); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByLabel("Nama pemain").fill("Penguji"); await button("Buka garasi").click(); await button("Lewati").click(); await dialog.waitFor(); await button(/Ambil 100 koin/).click(); await dialog.waitFor({ state: "detached" });
+  await page.goto(url); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByLabel("Nama pemain").fill("Penguji"); await button("Buka garasi").click(); await button("Lewati").click(); await dialog.waitFor(); await button(/Ambil 200 koin/).click(); await dialog.waitFor({ state: "detached" });
 
   // S28 employees: hire one, give them a job, and see them at work
   await patch((s) => { s.level = 6; s.xp = 1500; s.coins = 8000; s.crew = { dewi: 39 }; }); await button("Lapak 1: mulai kerja").click(); check(await dialog.getByRole("radio", { name: /Mbak Wulan/ }).isChecked(), "an employee who is free is picked first"); await fits("jobs"); await shot("S06-karyawan");
@@ -67,6 +67,16 @@ export async function people({ url, ctx, page, errors, check, shot, save, patch,
     await patch((s, w) => { const more = { merdeka: ["flagpole", "crackers", "pinang"], lebaran: ["hampers", "ketupat", "bedug"], newyear: ["launcher", "horn", "disco"] }[w]; s.items = [...s.items.slice(0, 3), ...more.map((item, i) => ({ id: `e${i}`, item, place: { x: 1 + i * 2, y: 8, turn: 0 } }))]; }, w); await settle(400); await shot(`S04-${w}-barang`);
   }
   await on("2027-02-06"); await patch((s) => { s.daily.day = "2027-02-06"; s.season.tokens = 7; s.coins = 0; }); await button("Acara, ada yang menunggu").click(); await button("Ambil koin").dblclick(); await settle(300); s = await save(); check(s.coins === 140 && s.season.old === 0 && s.season.tokens === 0, "what is left after an event becomes coins, once"); await close();
+
+  // S22 the daily gifts: a coin day, a gem day, the car of the week, and the car of the month
+  // The window opens by itself and covers the menu, so this waits for the window instead of using `patch`
+  const daily = async (days) => { await page.evaluate((days) => { const s = JSON.parse(localStorage.getItem("garage-save-v1")); s.daily = { day: "", days }; s.coins = 0; s.credits = 0; s.season.old = 0; s.cars = s.cars.filter((c) => !c.id.startsWith("gift-")); localStorage.setItem("garage-save-v1", JSON.stringify(s)); }, days); await page.reload(); await page.getByRole("dialog", { name: "Bonus harian" }).waitFor(); };
+  await daily(2); await shot("S22-hari3"); await fits("daily gifts"); await button("Ambil 400 koin").dblclick(); await dialog.waitFor({ state: "detached" }); s = await save(); check(s.coins === 400 && s.daily.days === 3, "day 3 pays 400 coins once");
+  await button("Acara", false).first().click(); await tab("Bonus harian"); await dialog.getByText("Sudah diambil. Hadiah berikutnya").waitFor(); check((await dialog.getByText("sudah diambil").count()) >= 3, "the board can be seen again under Events"); await shot("S22-acara"); await fits("the board under Events"); await close();
+  await daily(3); await button("Ambil 1 gems").click(); await dialog.waitFor({ state: "detached" }); check((await save()).credits === 1, "day 4 gives a gem");
+  await daily(6); await shot("S22-hari7"); const had = (await save()).cars.length; await button("Ambil mobilmu").dblclick(); await dialog.getByRole("heading", { name: "Mobil baru untukmu!" }).waitFor(); s = await save(); check(s.cars.length === had + 1 && s.cars.at(-1).id === "gift-week-7", "day 7 gives one car"); await shot("S22-mobil"); await button("Lihat mobilnya").click(); await dialog.getByRole("button", { name: /Cat/ }).first().waitFor(); check(true, "the new car opens"); await close();
+  await daily(19); await shot("S22-hari20"); await button("Ambil kedua hadiah").click(); await dialog.waitFor({ state: "detached" }); check((await save()).credits === 5, "day 20 gives the gems of the day and of the month");
+  await daily(29); await shot("S22-hari30"); await button("Ambil kedua hadiah").click(); await dialog.getByRole("heading", { name: "Mobil baru untukmu!" }).waitFor(); s = await save(); check(s.cars.at(-1).id === "gift-month-30" && s.credits === 1, "day 30 gives the car of the month and the gem of the day"); await shot("S22-mobil-bulan"); await fits("the car of the month"); await close();
 
   check(errors.length === 0, `no console errors around the people ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }

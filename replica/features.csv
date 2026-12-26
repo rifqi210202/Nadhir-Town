@@ -28,7 +28,7 @@ Street races at town locations,racing,should,yes,yes,ours: five own places with 
 Server checks prices timers rewards and race scores,integrity,must,yes,skip,"no server by owner decision; one rules file checks everything in the browser, so a player can only cheat in their own save"
 Missions as step chains,missions,must,yes,yes,"5 stories of 4 or 5 steps, four of them end with a floor or wall that is not for sale; plus 20 single goals"
 Daily mission,missions,should,yes,yes,ours: three a day from a pool of six plus a bonus credit; day changes at 00:00 UTC
-Daily login bonus with streak,missions,should,yes,yes,day changes at 00:00 UTC
+Daily login bonus with streak,missions,should,yes,yes,"ours, by owner request: a board of 7 days (coins and gems in turn, then a car) and one of 30 (bonuses at 10 and 20, a better car at 30); a missed day does not reset it; day changes at 00:00 UTC"
 Neighbor search and requests and invite link,social,should,yes,no,
 Visit a neighbor's garage,social,should,yes,partial,"six computer neighbors with garages of their own, three chores a day each, hearts and gifts; garages of real players can be visited as a file they send, up to 12; live visits need a server"
 Messages and gifts between neighbors,social,could,yes,no,needs moderation and block/report

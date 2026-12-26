@@ -104,6 +104,15 @@ Asked for by the owner. The original's events were not looked up for this, so no
 - Decorations are drawn for everybody during an event: in the own garage, at neighbors and friends, and in the garage photo. The rope on the right wall leaves the name sign free.
 - The browser test must not depend on today's date. `e2e/open.mjs` moves the clock of the page to a day without an event, and `on(day)` moves it to an event.
 
+## Daily and monthly gifts (v1.16, screen S22)
+
+Owner request: a different gift every day, coins and gems in turn, a car at the end of the week and of the month. Replaces the coins-only daily bonus.
+
+- `src/game/login.ts` holds both boards. The week: 200 coins, 1 gem, 400 coins, 1 gem, 700 coins, 2 gems, a car. Coins grow by 100 a week for four weeks. The month: 2,000 coins on day 10, 3 gems on day 20, a more expensive car on day 30.
+- "End of the week" and "end of the month" are the 7th and 30th day you come back, not Sunday or the 31st. By the calendar a new player could miss the first car, or get one for opening the game only on Sundays. A missed day does not reset the count.
+- Cars take turns from two lists and skip a model you own. They need no level, do not count for the mission to buy cars, and can be sold like any car (450 to 2,000 coins a week, 2,600 to 8,750 a month).
+- `daily.streak` became `daily.days`; old saves keep their number.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -187,7 +187,6 @@ export const MAX_LEVEL = 30;
 export const xpFor = (level: number) => 50 * level * (level - 1);
 export const levelReward = (level: number) => ({ coins: 200 + level * 100, ...(level % GEMS.everyLevels === 0 && { credits: GEMS.perLevels }) });
 export const workersAt = (level: number) => Math.min(8, 2 + Math.floor((level - 1) / 4));
-export const dailyCoins = (streak: number) => 100 + 50 * Math.min(streak - 1, 6);
 
 export type Rival = { id: string; name: string; car: string; paint: string; skill: number; level: number; engine?: number; rim?: string; fit?: Fit };
 export const rivals: Rival[] = [

@@ -3,7 +3,7 @@ export async function more({ url, ctx, page, errors, check, shot, save, patch, m
   const settle = (ms = 250) => page.waitForTimeout(ms), dialog = page.getByRole("dialog");
   // Counts what the page asks of the sound card, since nobody can listen here
   await page.addInitScript(() => { const Real = window.AudioContext, heard = (window.heard = { made: 0, notes: 0, all: [] }); window.AudioContext = class extends Real { constructor() { super(); heard.made++; heard.all.push(this); } createOscillator() { heard.notes++; return super.createOscillator(); } }; });
-  await page.goto(url); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByLabel("Nama pemain").fill("Penguji"); check((await page.evaluate(() => window.heard.made)) === 0, "no sound before the garage opens"); await button("Buka garasi").click(); await button("Lewati").click(); await dialog.waitFor(); await button(/Ambil 100 koin/).click(); await dialog.waitFor({ state: "detached" });
+  await page.goto(url); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByLabel("Nama pemain").fill("Penguji"); check((await page.evaluate(() => window.heard.made)) === 0, "no sound before the garage opens"); await button("Buka garasi").click(); await button("Lewati").click(); await dialog.waitFor(); await button(/Ambil 200 koin/).click(); await dialog.waitFor({ state: "detached" });
 
   // S20 the mystery box: one free, then credits, and never twice for a double click
   await patch((s) => { s.credits = 7; s.box = { day: "", last: "" }; }); await button("Kotak kejutan, satu gratis").click(); await shot("S20"); await fits("mystery box"); const odds = await dialog.getByRole("region", { name: "Isi dan peluangnya" }).getByRole("listitem").allInnerTexts();

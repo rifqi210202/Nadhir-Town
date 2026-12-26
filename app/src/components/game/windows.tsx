@@ -115,21 +115,6 @@ export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void 
   );
 }
 
-export const dailyReady = (s: ReturnType<typeof useGame>["state"], now: number) => s.daily.day !== dayOf(now);
-/** S22. */
-export function DailyWindow({ onClose }: Win) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000);
-  const kept = state.daily.day === dayOf(now - 86_400_000), streak = kept ? state.daily.streak + 1 : 1, lost = !kept && state.daily.streak > 1;
-  return (
-    <GameWindow open onOpenChange={closer(onClose)} size="sm" title={t("Bonus harian", "Daily bonus")} footer={<Button loading={pending === "daily"} onClick={async () => { if (await act("claimDaily", {}, "daily")) onClose(); }}>{t(`Ambil ${cat.dailyCoins(streak)} koin`, `Claim ${cat.dailyCoins(streak)} coins`)}</Button>}>
-      <p>{lost ? t("Kemarin terlewat, jadi hitungan mulai lagi dari hari pertama.", "You missed a day, so the count starts again at day one.") : streak === 1 ? t("Datang lagi besok, bonusnya naik setiap hari.", "Come back tomorrow, the bonus grows every day.") : t(`Sudah ${streak} hari berturut-turut.`, `${streak} days in a row.`)}</p>
-      <ol className="mt-4 grid grid-cols-7 gap-1">{[1, 2, 3, 4, 5, 6, 7].map((d) => { const on = d === Math.min(streak, 7), past = d < streak; return (
-        <li key={d} aria-current={on || undefined} className={clsx("rounded-md border py-2 text-center text-sm", on ? "border-accent bg-accent font-semibold text-on-accent" : past ? "border-line bg-success-soft text-success" : "border-line text-muted")}><span className="block text-xs"><span className="sr-only">{t("Hari", "Day")} </span>{d === 7 ? "7+" : d}</span>{formatAmount(cat.dailyCoins(d), lang)}</li>); })}</ol>
-      <p className="mt-3 text-sm text-muted">{t("Hari berganti pukul 07.00 WIB (00.00 UTC).", "The day changes at 00:00 UTC.")}</p>
-    </GameWindow>
-  );
-}
-
 export function LanguageChoice() {
   const { lang, setLang, t } = useLang();
   return (
