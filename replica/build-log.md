@@ -133,6 +133,18 @@ Owner request: see the own collection, turn every car all the way round in 3D, a
 - Facts about the real cars are in `src/game/car-facts.ts`. A unit test asks for an entry for every car in the catalog.
 - The worth shown is the price of the car, rims, add-ons and engine stages, without paint (`carWorth`); the sale price is half of it, as in the workshop.
 
+## The showroom (v1.19, screen S36)
+
+The owner sent a screenshot of the car screen of the game that inspired this one and asked for the same layout with the colors of this game. Only the arrangement was followed; icons, gauge, lettering and floor are our own.
+
+- Fixed places, as shares of a frame of 1.084 to 1: gauge with counter, coins and gems top left; car on the left on a ring; year, brand, name, class and power on the right; round turn button; two tabs on the edge of the panel, Done on the right edge; eight shelves; tiles with the price below. Phones fill the screen instead of showing bars above and below.
+- Sizes use `--u` (`.showroom` in `globals.css`), one hundredth of the width or less on low screens, so a phone on its side works too.
+- The first tab is a real shop: a part is tried on in 3D for free, and the price under the picked tile is the button that buys it. It uses the same actions as the older windows, which stay for the tutorial and for a car clicked in the garage.
+- The second tab holds what the screenshot does not have but the owner asked for before: the collection, the details and the real car.
+- The stickers of the screenshot do not exist here, so the two tiles under paint are ready colors and any color.
+- The class letter is only a summary of the power (`gradeOf`): D, C from 250, B from 400, A from 550, S from 700.
+- The turning stage, the buttons for zoom and the turning by itself are gone. Zoom is two fingers, the mouse wheel or + and -.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

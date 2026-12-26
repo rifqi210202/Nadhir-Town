@@ -7,13 +7,10 @@ import { cars } from "./models.js";
 const rimIds = ["star", "mesh", "turbine", "dish", "split", "wire"], tireIds = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];   // the order of the shader
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);   // no color management, just like the pictures
 
-/** A round stage that turns with the car. */
-function podium() {
-  const m = mat(common + `void main(){ vec3 m = N(); float L = light(m), r = length(p.xz), a = atan(p.z, p.x), up = step(.5, o.y); vec3 blue = vec3(.08, .39, .75);
-    vec3 top = mix(vec3(.93, .95, .97), vec3(.8, .84, .88), smoothstep(.2, 1.5, r)) * (L * .35 + .68); top = mix(top, vec3(1.), aa(abs(r - 1.36) - .012)); top = mix(top, blue, aa(1.5 - r));
-    float d = abs(fract(a / 6.28318 * 36.) - .5) * 6.28318 / 36. * r; top = mix(top, vec3(1., .82, .25), aa(length(vec2(d, r - 1.43)) - .02));
-    vec3 side = mix(blue * (.55 + .5 * L), vec3(1., .82, .25), aa(abs(p.y + .03) - .012)); gl_FragColor = vec4(mix(side, top, up), 1.); }`, {});
-  const g = new THREE.CylinderGeometry(1.54, 1.58, 0.13, 96); g.translate(0, -0.067, 0); return new THREE.Mesh(g, m);
+/** The thin line drawn on the floor around the car. */
+function ring() {
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.36, 0.55, 0.72, THREE.LinearSRGBColorSpace), transparent: true, opacity: 0.55, depthWrite: false });
+  const mesh = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.135, 128), m); mesh.rotation.x = -Math.PI / 2; mesh.position.y = -0.004; return mesh;
 }
 function neon(c) {
   const [a, b] = c.ends, m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: new THREE.Vector2((b - a) / 2 - 0.1, c.half - 0.05) }, color: { value: new THREE.Vector3() } },
@@ -31,22 +28,23 @@ function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = 
  */
 export function createViewer(canvas, onTurn) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
-  const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); table.add(podium());
-  let model = "", stand = null, turn = 0, tilt = 13, zoom = 1, speed = 0, auto = false, dirty = true, frame = 0, last = 0, hold = false, gone = false;
+  const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); table.add(ring());
+  let model = "", stand = null, turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
   detail.value = 700; layer.value = 9; ghost.value = 0;
 
   const draw = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
     const ratio = Math.min(2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
-    const t = THREE.MathUtils.degToRad(tilt), high = Math.max(3.75 / (w / h), 2.75 + 1.1 * Math.sin(t)) / zoom, away = high / 2 / Math.tan(THREE.MathUtils.degToRad(10)), y = 0.66;
+    const t = THREE.MathUtils.degToRad(tilt), high = Math.max((4.65 * h) / w, 3.9) / zoom, away = high / 2 / Math.tan(THREE.MathUtils.degToRad(10)), y = Math.max(0.55, 0.26 * high);   // the wheels stand low in the picture, with sky above the roof
     eye.set(0, Math.sin(t), Math.cos(t)); cam.aspect = w / h; cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, y, 0)); cam.lookAt(0, y, 0); cam.updateProjectionMatrix();
     table.rotation.y = THREE.MathUtils.degToRad(turn) - 0.72; renderer.render(scene, cam); return true;
   };
   const step = (now) => {
     frame = 0; if (gone) return; const dt = Math.min(50, now - last) / 1000; last = now;
-    if (!hold) { if (auto) speed += (24 - speed) * Math.min(1, dt * 3); else speed *= Math.exp(-dt * 4); if (Math.abs(speed) > 0.5) { turn += speed * dt; dirty = true; } else speed = 0; }
+    if (!hold && goal !== null) { turn += (goal - turn) * (1 - Math.exp(-dt * 8)); if (Math.abs(goal - turn) < 0.3) { turn = goal; goal = null; } dirty = true; }
+    else if (!hold) { speed *= Math.exp(-dt * 4); if (Math.abs(speed) > 0.5) { turn += speed * dt; dirty = true; } else speed = 0; }
     if (dirty && draw()) { dirty = false; onTurn?.(((Math.round(turn) % 360) + 360) % 360); }
-    if (auto || speed || dirty) wake();
+    if (speed || goal !== null || dirty) wake();
   };
   const wake = () => { if (!frame && !gone) frame = requestAnimationFrame(step); };
   const stir = () => { dirty = true; wake(); };
@@ -68,13 +66,13 @@ export function createViewer(canvas, onTurn) {
       stir();
     },
     /** Follows a finger or mouse: degrees to the side and up. */
-    drag(x, y) { hold = true; turn += x; tilt = Math.min(38, Math.max(3, tilt + y)); stir(); },
+    drag(x, y) { hold = true; goal = null; turn += x; tilt = Math.min(38, Math.max(3, tilt + y)); stir(); },
     /** Lets go, with the speed it had in degrees a second. */
     release(v = 0) { hold = false; speed = Math.max(-400, Math.min(400, v)); last = performance.now(); wake(); },
-    turnBy(x) { turn += x; stir(); },
-    face(x) { turn = x; tilt = 13; speed = 0; stir(); },
+    /** A turn by button or key. It glides there, unless the player wants less motion. */
+    turnBy(x, glide = false) { speed = 0; if (!glide) turn = (goal ?? turn) + x; goal = glide ? (goal ?? turn) + x : null; last = performance.now(); stir(); },
+    face(x) { goal = null; turn = x; tilt = 9; speed = 0; stir(); },
     zoom(x) { zoom = Math.min(1.9, Math.max(1, zoom * x)); stir(); return zoom; },
-    spin(on) { auto = on; last = performance.now(); wake(); },
     dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); drop(table); renderer.dispose(); },
   };
 }

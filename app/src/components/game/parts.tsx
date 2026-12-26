@@ -15,7 +15,7 @@ import { useGame } from "@/game/store";
 type Props = { car: string; onClose: () => void };
 
 export type Kind = "rims" | cat.Slot;
-const words: Record<Kind, readonly [id: string, en: string]> = { rims: ["Pelek", "Rims"], body: ["Bodi", "Body"], lights: ["Lampu", "Lights"], tires: ["Ban", "Tires"], suspension: ["Suspensi", "Suspension"], glass: ["Kaca", "Windows"] };
+export const words: Record<Kind, readonly [id: string, en: string]> = { rims: ["Pelek", "Rims"], body: ["Bodi", "Body"], lights: ["Lampu", "Lights"], tires: ["Ban", "Tires"], suspension: ["Suspensi", "Suspension"], glass: ["Kaca", "Windows"] };
 
 /** S09, everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on. */
 export function PartWindow({ kind, car, onClose }: Props & { kind: Kind }) {

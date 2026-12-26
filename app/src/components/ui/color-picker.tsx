@@ -19,7 +19,7 @@ export function parseHex(text: string) {
 }
 
 /** Contrast-safe check mark on any swatch. */
-const isLight = (hex: string) => {
+export const isLight = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 140;
 };

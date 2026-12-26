@@ -178,6 +178,9 @@ export const engine = [
 ] satisfies { name: Text; level: number; share: number }[];
 export const enginePrice = (model: string, stage: number) => Math.max(200, Math.round((carModel(model).price * engine[stage - 1].share) / 50) * 50);
 export const powerAt = (model: string, stage = 0) => Math.round(carModel(model).power * (1 + 0.1 * stage));
+/** The letter that sums up how strong a car is. It climbs with the engine. */
+export const grades = [["S", 700], ["A", 550], ["B", 400], ["C", 250], ["D", 0]] as const;
+export const gradeOf = (power: number) => grades.find(([, from]) => power >= from)![0];
 
 /** One unit comes back every nine minutes. Levelling up fills the tank. */
 export const FUEL = { every: 9 * MIN, perRace: 2, refillCredits: 2 };

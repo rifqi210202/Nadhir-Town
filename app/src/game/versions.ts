@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.19", date: "2026-12-26", name: ["Ruang pamer baru", "A new showroom"], changes: [
+    ["My Own Cars kini berupa ruang pamer satu layar, dengan nama, kelas, dan tenaga di samping mobil.", "My Own Cars is now a showroom, with the name, class and power beside the car."],
+    ["Cat, pelek, ban, bodi, mesin, suspensi, kaca, dan lampu bisa dicoba dalam 3D dan dibeli di tempat yang sama.", "Try paint, rims, tires, body, engine, suspension, windows and lights in 3D, and buy them in the same place."],
+    ["Mobil punya kelas dari D sampai S menurut tenaganya.", "Cars have a class from D to S, by their power."]] },
   { id: "1.18", date: "2026-12-26", name: ["My Own Cars", "My Own Cars"], changes: [
     ["Koleksi mobilmu kini bisa dilihat dalam 3D dan diputar 360 derajat, lengkap dengan part yang terpasang.", "See your cars in 3D and turn them all the way round, with every part you fitted."],
     ["Setiap mobil punya data lengkap dan cerita singkat tentang mobil aslinya.", "Every car has its full details and a short story about the real one."]] },

@@ -500,3 +500,8 @@ test("daily gifts: every day differs from the one before, a car ends the week an
 test("the collection knows the real car behind every model", () => {
   assert.deepEqual(Object.keys(carFacts).sort(), cat.cars.map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
 });
+
+test("the class of a car follows its power", () => {
+  assert.deepEqual([0, 249, 250, 399, 400, 549, 550, 699, 700].map(cat.gradeOf), ["D", "D", "C", "C", "B", "B", "A", "A", "S"]);
+  const order = cat.grades.map(([g]) => g); for (const c of cat.cars) assert.ok(order.indexOf(cat.gradeOf(cat.powerAt(c.id, cat.engine.length))) <= order.indexOf(cat.gradeOf(c.power)));
+});

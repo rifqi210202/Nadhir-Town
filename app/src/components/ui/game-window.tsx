@@ -29,6 +29,19 @@ if (typeof window !== "undefined") window.addEventListener("click", (e) => {
   tap = { x: e.clientX, y: e.clientY, at };
 }, true);
 
+/** What every window needs besides its looks: Escape closes it, and it remembers when it closed for the double tap above. */
+export function useWindowKeys(open: boolean, onOpenChange: (open: boolean) => void) {
+  useEffect(() => () => { closedAt = performance.now(); }, []);
+  const latest = useRef(onOpenChange);
+  useEffect(() => { latest.current = onOpenChange; });
+  // Escape belongs to this window even while a message is showing, which would otherwise take the key.
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); latest.current(false); } };
+    addEventListener("keydown", key, true); return () => removeEventListener("keydown", key, true);
+  }, [open]);
+}
+
 /** Every menu in the game. Centered on wide screens, a bottom sheet on phones. */
 export function GameWindow({ open, onOpenChange, title, size = "lg", status = "ready", onRetry, tabs, defaultTab, children, footer }: Props) {
   const { t: tr } = useLang();
@@ -42,15 +55,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
         {tr("Garasimu aman. Periksa koneksimu.", "Your garage is safe. Check your connection.")}
       </EmptyState>
     ) : null;
-  // Escape belongs to this window even while a message is showing, which would otherwise take the key.
-  useEffect(() => () => { closedAt = performance.now(); }, []);
-  const latest = useRef(onOpenChange);
-  useEffect(() => { latest.current = onOpenChange; });
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); latest.current(false); } };
-    addEventListener("keydown", key, true); return () => removeEventListener("keydown", key, true);
-  }, [open]);
+  useWindowKeys(open, onOpenChange);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

@@ -15,7 +15,7 @@ export async function open(browser, shots, kind, options, url) {
   page.setDefaultTimeout(6000);
   page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const check = (ok, name) => { console.log(`${ok ? "ok  " : "FAIL"} ${kind}: ${name}`); if (!ok) score.failed++; };
-  const shot = async (id) => { if (!shots) return; await page.waitForTimeout(280); await page.screenshot({ path: `${shots}/${id}${kind === "phone" ? "-phone" : ""}.png` }); };
+  const shot = async (id) => { if (!shots) return; await page.waitForTimeout(280); await page.screenshot({ path: `${shots}/${id}${kind === "phone" ? "-phone" : ""}.png`, timeout: 30_000 }); };   // taking a picture says nothing about the speed of the game, and a small machine that also draws 3D can be slow at it
   const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("garage-save-v1")));
   const patch = async (f, arg) => { await page.evaluate(([src, a]) => { const s = JSON.parse(localStorage.getItem("garage-save-v1")); new Function("s", "a", `(${src})(s,a)`)(s, a); localStorage.setItem("garage-save-v1", JSON.stringify(s)); }, [f.toString(), arg]); await page.reload(); await page.getByRole("navigation").waitFor(); };
   const menu = (name) => page.getByRole("navigation").getByRole("button", { name }).click();
