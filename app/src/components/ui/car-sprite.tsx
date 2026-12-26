@@ -16,10 +16,10 @@ function Layer({ sheet, grid, cell, tint, band, dark, shift }: CarLayer & { shif
 
 /** A car on the page. What it is made of is in car-layers.ts. */
 export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className }: Props) {
-  const { lift, arches, ground, body } = carLayers({ model, paint, rim, fit }, view), shift = lift ? `translateY(${-lift}%)` : undefined;
+  const { lift, arches: under, ground, body } = carLayers({ model, paint, rim, fit }, view), shift = lift ? `translateY(${-lift}%)` : undefined;
   return (
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)}>
-      {arches && <Layer {...arches} shift={shift} />}
+      {(under ? [under] : []).map(({ key, ...x }) => <Layer key={key} {...x} shift={shift} />)}
       {ground.map(({ key, ...x }) => <Layer key={key} {...x} />)}
       <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => <Layer key={key} {...x} />)}</div>
     </div>

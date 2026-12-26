@@ -1,0 +1,19 @@
+// Packs the game into app/preview: plain files any static host can serve. Uses the CSS from the last `next build`.
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+const root = fileURLToPath(new URL("../../", import.meta.url)), out = root + "preview/";
+await rm(out, { recursive: true, force: true }); await mkdir(out + "fonts", { recursive: true });
+await build({ entryPoints: [root + "scripts/preview/main.tsx"], bundle: true, minify: true, format: "iife", target: "es2022", jsx: "automatic", outfile: out + "game.js", alias: { "next/link": root + "scripts/preview/link.tsx" }, define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_ASSETS": '""' }, logLevel: "error" });
+const chunks = root + ".next/static/", files = (await readdir(chunks, { recursive: true })).filter((f) => /\.(css|woff2?)$/.test(f));
+let css = ""; for (const f of files.filter((x) => x.endsWith(".css"))) css += await readFile(chunks + f, "utf8");
+css = css.replace(/url\(["']?[^)"']*?([^/)"']+\.woff2?)["']?\)/g, "url(fonts/$1)"); await writeFile(out + "style.css", css);
+for (const f of files.filter((x) => /woff2?$/.test(x))) await cp(chunks + f, out + "fonts/" + f.split("/").pop());
+await cp(root + "public/cars", out + "cars", { recursive: true });
+await writeFile(out + "index.html", `<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Garasi Gembul</title>
+<meta name="claude:search" content="A playable garage management game in Indonesian and English. The player takes timed service jobs, collects coins, buys and paints chubby versions of real cars, arranges an isometric garage and runs reflex drag races against computer rivals. Tycoon, idle and car collecting game.">
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light}</style><link rel="stylesheet" href="style.css"></head>
+<body class="font-sans text-base"><div id="root"><p style="padding:24px">Membuka garasi</p></div><script src="game.js"></script></body></html>
+`);
+console.log((await readdir(out, { recursive: true })).length, "files in app/preview");

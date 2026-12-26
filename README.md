@@ -4,17 +4,28 @@ Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
-## Menjalankan
+## Menjalankan di komputer
 
-Perlu Node.js 22 atau lebih baru.
+Pasang [Node.js](https://nodejs.org) 22 atau lebih baru dan [Git](https://git-scm.com), lalu jalankan di terminal:
 
 ```bash
-cd app
+git clone https://github.com/rifqi210202/Nadhir-Town
+cd Nadhir-Town/app
 npm install
 npm run dev
 ```
 
 Buka http://localhost:3000. Progres pemain tersimpan di browser masing-masing, belum ada akun atau server.
+
+Untuk mencoba dari HP di Wi-Fi yang sama, buka alamat "Network" yang muncul di terminal.
+
+## Menjadikannya situs online (GitHub Pages)
+
+1. Di GitHub, buka **Settings → Pages**. Pada **Source**, pilih **GitHub Actions**.
+2. Buka tab **Actions → Situs → Run workflow**.
+3. Setelah selesai, game ada di https://rifqi210202.github.io/Nadhir-Town/
+
+Sesudah itu situs ikut diperbarui setiap ada perubahan di `main`. Situsnya terbuka untuk umum, jadi baca dulu bagian "Merek mobil" di bawah.
 
 ## Perintah lain (di folder `app`)
 
@@ -22,6 +33,7 @@ Buka http://localhost:3000. Progres pemain tersimpan di browser masing-masing, b
 |---|---|
 | `npm run build` lalu `npm start` | versi siap pakai |
 | `npm test` | uji aturan game |
+| `npm run preview` | versi satu halaman di `app/preview`, bisa ditaruh di hosting statis mana pun |
 | `npm run typecheck` | periksa tipe TypeScript |
 | `npm run e2e` | uji klik otomatis, game harus sedang berjalan dan Playwright terpasang |
 | `npm run cars` | gambar ulang semua mobil, perlu Playwright |

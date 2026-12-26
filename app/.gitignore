@@ -4,4 +4,4 @@ next-env.d.ts
 *.tsbuildinfo
 .env*
 
-preview
+/preview
