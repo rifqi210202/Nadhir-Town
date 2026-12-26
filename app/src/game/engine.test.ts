@@ -9,6 +9,7 @@ import { test } from "node:test";
 import * as cat from "./catalog.ts";
 import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
+import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
@@ -159,7 +160,7 @@ test("every car has all its pictures, and the wheel sheets follow the catalog", 
   const files = new Set(readdirSync(new URL("../../public/cars/", import.meta.url))), places = JSON.parse(readFileSync(new URL("../components/ui/car-sheets.json", import.meta.url), "utf8")) as Record<string, Record<string, { size: number[]; at: Record<string, number[][]> }>>, of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id);
   const parts = ["standard", ...rimSheets, ...tireSheets, ...of("body").flatMap((x) => [x, `${x}-paint`]), ...of("lights").filter((x) => !(x in neons)), "glow", "glass"].sort(); for (const x of ["rims", "tires"]) assert.ok(files.delete(`${x}.webp`), x);
   for (const c of cat.cars) {
-    const sheets = places[c.id]; for (const x of ["show", "turn", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
+    const sheets = places[c.id]; for (const x of ["show", "turn", "skin", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
   }
   assert.deepEqual([...files], [], "no pictures that nobody uses");
@@ -557,7 +558,7 @@ test("story: ten chapters with a number of races of their own, and never the sam
       counts.add(races.length); assert.ok(races.length >= RACES.min && races.length <= RACES.max); assert.equal(new Set(races.map((r) => r.rival.name)).size, races.length);
       const small = races.filter((r) => !r.champion).map((r) => kind(r.prize)); assert.equal(new Set(small).size, small.length); assert.ok(races.every((r) => r.prize.coins > 0));
       const last = races.at(-1)!, p = last.prize; assert.ok(last.champion && last.rival.name === chapters[c].champ.name); assert.equal(!!p.car, c === HALF || c === LAST); assert.equal(!!p.item, c === LAST);
-      for (const { rival: x, prize: q } of races) { cat.carModel(x.car); if (x.rim) cat.rim(x.rim); Object.values(x.fit ?? {}).forEach(cat.part); if (q.cloth) cat.cloth(q.cloth); if (q.rim) cat.rim(q.rim); if (q.part) cat.part(q.part); }
+      for (const { rival: x, prize: q } of races) { cat.carModel(x.car); if (x.rim) cat.rim(x.rim); { const { livery: l, ...fit } = x.fit ?? {}; Object.values(fit).forEach(cat.part); if (l) livery(l); } if (q.cloth) cat.cloth(q.cloth); if (q.rim) cat.rim(q.rim); if (q.part) cat.part(q.part); }
       assert.ok(last.rival.skill > before); before = last.rival.skill;
       // Nobody is out of reach: a clean run in an equal car always wins.
       for (const { rival: x } of races) { const power = cat.powerAt(x.car, x.engine); assert.ok(judge(seed, power, { power, skill: x.skill }, perfectRun(seed, power)).won, `${m.id} ${c + 1} ${x.name}`); }
@@ -679,4 +680,24 @@ test("the car box: pay, spin again, claim, and nothing twice", () => {
   assert.ok(readBackup(makeBackup(b, T), T), "a waiting car is part of the save"); assert.equal(readBackup(makeBackup({ ...b, spin: { last: "s1", open: { ...b.spin.open!, model: "ferrari-f40-1987" } } }, T), T), null, "a car this box does not hold");
   const c = run(b, "claimSpin", { id: "s1" }, T).state, car = c.cars.at(-1)!; assert.equal(car.model, b.spin.open!.model); assert.equal(car.gems, undefined); assert.equal(c.spin.open, null); assert.equal(c.cars.length, s.cars.length + 1); assert.equal(conflicts(c).size, 0); assert.deepEqual(run(c, "claimSpin", { id: "s1" }, T).state, c); refuses("gone", () => run(c, "claimSpin", { id: "nope" }, T)); assert.deepEqual(spin(c, "bronze"), c, "the old click still does nothing");
   const { spin: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).spin, { last: "", open: null });
+});
+test("liveries: paid once for the whole garage, coins for simple ones and gems for rare ones", () => {
+  assert.equal(new Set(liveries.map((l) => l.id)).size, liveries.length); for (const l of liveries) assert.ok(!l.coins !== !l.credits && l.level >= 1 && l.level <= 10, l.id);
+  const base = game({ level: 5, coins: 20000, credits: 60 }), s = { ...base, cars: [...base.cars, { ...structuredClone(base.cars[0]), id: "second", place: null }] } as State, car = s.cars[0].id, on = (st: State, livery: string, c = car) => run(st, "fitLivery", { car: c, livery }, T).state;
+  const a = on(s, "stripes"); assert.equal(a.coins, s.coins - 600); assert.equal(a.credits, s.credits); assert.equal(a.cars[0].fit?.livery, "stripes"); assert.equal(a.counts.livery_on, 1); assert.deepEqual(on(a, "stripes"), a); const both = on(a, "stripes", "second"); assert.equal(both.coins, a.coins, "the second car wears it for free");
+  const g = on(a, "kawung"); assert.equal(g.credits, a.credits - livery("kawung").credits!); assert.equal(g.coins, a.coins); const off = on(g, "standard"); assert.equal(off.cars[0].fit?.livery, undefined); assert.equal(on(off, "kawung").credits, off.credits, "still yours after taking it off");
+  refuses("level", () => on(s, "holo")); refuses("coins", () => on({ ...s, coins: 1 }, "stripes")); refuses("credits", () => on({ ...s, credits: 1 }, "kawung")); refuses("gone", () => on(s, "stripes", "nope")); assert.throws(() => on(s, "nope"));
+  assert.ok(readBackup(makeBackup(both, T), T)); for (const word of ["nope", "my:short:wrap:100:0:0:0", "lip"]) assert.equal(readBackup(makeBackup({ ...a, cars: [{ ...a.cars[0], fit: { livery: word } }] }, T), T), null, word); assert.equal(readBackup(makeBackup({ ...a, liveries: ["nope"] }, T), T), null);
+  const { liveries: _, prints: __, ...rest } = game(); const old = upgradeSave(structuredClone(rest) as State, T); assert.deepEqual([old.liveries, old.prints], [[], []]);
+});
+test("liveries: a picture of the player goes on the car, into the backup, and not to friends", () => {
+  const s = game(), car = s.cars[0].id, own = (picture: string, more: Partial<Own> = {}): Own => ({ picture, way: "wrap", size: 100, right: 0, down: 0, mirrored: false, ...more }), id = "picture-1", word = ownWord(own(id)), png = "data:image/png;base64,iVBORw0KGgo=";
+  assert.deepEqual(readOwn(ownWord(own(id, { way: "sticker", size: 140, right: -20, down: 8, mirrored: true }))), own(id, { way: "sticker", size: 140, right: -20, down: 8, mirrored: true })); assert.equal(readOwn("stripes"), null);
+  for (const bad of [own(id, { size: LIMITS.size[1] + 5 }), own(id, { right: 0.5 }), own(id, { way: "nope" as Own["way"] }), own("a:b")]) assert.throws(() => readOwn(ownWord(bad)));
+  assert.equal(labelOf("Livery_naga  merah.final.PNG"), "Livery naga merah.final"); assert.equal(labelOf("<<>>.png"), "Livery"); assert.equal(labelOf("a".repeat(90) + ".jpg").length, 24);
+  const add = (st: State, i: string, name = "naga") => run(st, "addPrint", { car, print: { id: i, name }, livery: ownWord(own(i)) }, T).state, a = add(s, id); assert.equal(a.cars[0].fit?.livery, word); assert.deepEqual(a.prints, [{ id, name: "naga" }]); assert.deepEqual([a.coins, a.credits], [s.coins, s.credits], "free"); assert.deepEqual(add(a, id), a);
+  const moved = run(a, "fitLivery", { car, livery: ownWord(own(id, { size: 150 })) }, T).state; assert.equal(readOwn(moved.cars[0].fit?.livery)?.size, 150); refuses("gone", () => run(s, "fitLivery", { car, livery: word }, T)); refuses("gone", () => add(s, id, "")); refuses("gone", () => run(s, "addPrint", { car, print: { id, name: "x" }, livery: ownWord(own("picture-2")) }, T));
+  let many = a; for (let i = 2; i <= PRINTS; i++) many = add(many, `picture-${i}`); refuses("prints", () => add(many, "picture-99")); const less = run(many, "dropPrint", { id: `picture-${PRINTS}` }, T).state; assert.equal(less.prints.length, PRINTS - 1); assert.equal(less.cars[0].fit?.livery, undefined, "the paint shows again"); assert.equal(run(a, "dropPrint", { id: "picture-7" }, T).state.cars[0].fit?.livery, word);
+  const back = readBackup(makeBackup(a, T, { [id]: png }), T); assert.deepEqual(back?.pictures, { [id]: png }); assert.deepEqual(back?.state.prints, a.prints); assert.equal(back?.state.cars[0].fit?.livery, word); for (const x of ["data:text/html;base64,PGI+", "javascript:1", "data:image/svg+xml;base64,AAAA", `data:image/png;base64,${"A".repeat(300_000)}`]) { const b = readBackup(makeBackup(a, T, { [id]: x }), T); assert.ok(b); assert.equal(b.pictures, undefined, x.slice(0, 30)); } assert.equal(readBackup(makeBackup(a, T, { "other-one": png }), T)?.pictures, undefined);
+  const seen = readVisit(makeVisit({ ...a, card: "card-1234" }, T)); assert.ok(seen && seen !== "backup"); assert.equal(seen.cars[0].fit?.livery, undefined); const made = readVisit(makeVisit({ ...run(a, "fitLivery", { car, livery: "stripes" }, T).state, card: "card-1234" }, T)); assert.ok(made && made !== "backup"); assert.equal(made.cars[0].fit?.livery, "stripes");
 });

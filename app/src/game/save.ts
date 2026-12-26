@@ -3,15 +3,16 @@
 import * as cat from "./catalog.ts";
 import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
+import { checkLivery, isPicture, isPrint, livery, PRINTS } from "./livery.ts";
 import { spinBox } from "./spin.ts";
 import { modes, roadOf } from "./story.ts";
 import { guest, type Seen } from "./people.ts";
 import { TUTORIAL_DONE, upgradeSave, type Place, type State } from "./engine.ts";
 
 const MARK = "garasi-gembul";
-export type Backup = { state: State; /** When it was made, or null when the file does not say. */ made: number | null };
+export type Backup = { state: State; /** When it was made, or null when the file does not say. */ made: number | null; /** The pictures the player uses as a livery, by id. */ pictures?: Record<string, string> };
 
-export const makeBackup = (state: State, now: number) => JSON.stringify({ game: MARK, made: new Date(now).toISOString(), save: state });
+export const makeBackup = (state: State, now: number, pictures: Record<string, string> = {}) => JSON.stringify({ game: MARK, made: new Date(now).toISOString(), save: state, ...(Object.keys(pictures).length && { pictures }) });
 
 function need(ok: unknown): asserts ok { if (!ok) throw new Error("not a backup"); }
 const count = (x: unknown) => need(Number.isSafeInteger(x) && (x as number) >= 0);
@@ -21,7 +22,7 @@ const record = (x: unknown): x is Record<string, unknown> => typeof x === "objec
 const counts = (x: unknown) => { need(record(x)); Object.values(x).forEach(count); };
 const place = (p: Place | null) => need(p === null || (Number.isInteger(p.x) && Number.isInteger(p.y) && [0, 90, 180, 270].includes(p.turn)));
 
-const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) need(cat.part(p).slot === slot); };
+const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) if (slot === "livery") checkLivery(p); else need(cat.part(p).slot === slot); };
 /** Throws on anything the game could not have written itself. The lookups in the catalog throw on unknown ids. */
 function check(s: State) {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(s.name)); [s.coins, s.credits, s.xp, s.lot, s.tutorial].forEach(count);
@@ -52,6 +53,7 @@ function check(s: State) {
   need(record(s.dare)); [s.dare.seed, s.dare.n, s.dare.done].forEach(count); need(s.dare.seed > 0); time(s.dare.at); words([s.dare.day]);
   need(record(s.expo) && Number.isInteger(s.expo.said) && s.expo.said >= -1); if (s.expo.entry) { const x = s.expo.entry; count(x.n); count(x.level); need(x.level >= 1); look(x.car); }
   need(record(s.market)); for (const [id, p] of Object.entries(s.market)) { cat.carModel(id); need(record(p) && Number.isInteger(p.by) && Math.abs(p.by) <= 40); count(p.tick); }
+  words(s.liveries); s.liveries.forEach(livery); need(Array.isArray(s.prints) && s.prints.length <= PRINTS && s.prints.every(isPrint) && new Set(s.prints.map((p) => p.id)).size === s.prints.length);
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
@@ -61,12 +63,14 @@ function check(s: State) {
 /** Reads the text of a file. Returns null when it is not a backup of this game or is damaged. */
 export function readBackup(text: string, now: number): Backup | null {
   try {
-    const file = JSON.parse(text) as { game?: unknown; made?: unknown; save?: State };
+    const file = JSON.parse(text) as { game?: unknown; made?: unknown; save?: State; pictures?: unknown };
     need(file.game === MARK && record(file.save) && file.save.version === 1);
     const state = upgradeSave(file.save, now); check(state);
     // A race cannot be picked up halfway on another device.
     state.race = null;
     const made = typeof file.made === "string" ? Date.parse(file.made) : NaN;
-    return { state, made: Number.isFinite(made) ? made : null };
+    // Only pictures this garage knows, and only real ones. A missing picture is no reason to refuse the garage.
+    const pictures = Object.fromEntries(state.prints.flatMap((p) => { const x = record(file.pictures) ? file.pictures[p.id] : null; return isPicture(x) ? [[p.id, x]] : []; }));
+    return { state, made: Number.isFinite(made) ? made : null, ...(Object.keys(pictures).length && { pictures }) };
   } catch { return null; }
 }

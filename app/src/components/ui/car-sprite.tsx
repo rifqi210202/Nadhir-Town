@@ -1,10 +1,12 @@
+"use client";
 import clsx from "clsx";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { carLayers, carPart, carSheet, H, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
 import { rimSheets, tireSheets } from "./car-look";
+import { coat, coatKey, type Coat } from "./livery-paint";
 
 export type { CarFit, CarView } from "./car-layers";
-type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string };
+type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string; /** Shown small, so a livery may be drawn at half the size. */ small?: boolean };
 
 const url = (name: string) => `url("${carSheet(name)}")`;
 const added = (id?: string) => id && id !== "standard";
@@ -21,14 +23,26 @@ function Layer({ sheet, size, from, only, tint, dark, shift }: CarLayer & { shif
   return <div className="absolute inset-0 overflow-hidden"><div className="absolute top-0 left-0" style={{ ...look, width: percent(size[0] / W), height: percent(size[1] / H), transform: `translate(${percent(-from[0] / size[0])}, ${percent(-from[1] / size[1])})`, clipPath: `inset(${percent(y / size[1])} ${percent(1 - (x + only[2]) / size[0])} ${percent(1 - (y + only[3]) / size[1])} ${percent(x / size[0])})` }} /></div>;
 }
 
+/** The paint under its livery. Until that is drawn, and when the picture is not on this device, it is the plain paint. */
+function LiveryPaint({ look, plain }: { look: Coat; plain: CarLayer }) {
+  const box = useRef<HTMLCanvasElement>(null), key = coatKey(look), [done, setDone] = useState("");
+  useEffect(() => {
+    let off = false; const c = box.current!;
+    coat(look).then((x) => { if (off) return; if (!x) return setDone(""); c.width = x.width; c.height = x.height; c.getContext("2d")!.drawImage(x, 0, 0); setDone(key); }, (e) => console.warn(e)); return () => { off = true; };
+    // The key says everything there is to know about the look.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return <>{!done && <Layer {...plain} />}<canvas ref={box} data-livery={done === key ? "ready" : "loading"} className={clsx("absolute inset-0 size-full", !done && "invisible")} /></>;
+}
+
 /** A car on the page. What it is made of is in car-layers.ts. */
-export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className }: Props) {
+export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, small }: Props) {
   const { lift, arches: under, ground, body } = carLayers({ model, paint, rim, fit }, view), shift = lift ? `translateY(${-lift}%)` : undefined;
   return (
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)}>
       {(under ? [under] : []).map(({ key, ...x }) => <Layer key={key} {...x} shift={shift} />)}
       {ground.map(({ key, ...x }) => <Layer key={key} {...x} />)}
-      <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => <Layer key={key} {...x} />)}</div>
+      <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => (key === "paint" && added(fit?.livery) ? <LiveryPaint key={key} plain={{ key, ...x }} look={{ model, paint, livery: fit!.livery!, view, flip, small }} /> : <Layer key={key} {...x} />))}</div>
     </div>
   );
 }

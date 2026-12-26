@@ -1,6 +1,6 @@
 # Menambah atau memperbaiki mobil
 
-Satu mobil disentuh di empat file, lalu digambar menjadi 21 gambar. Kerjakan berurutan, dan lihat hasilnya sebelum menggambar part-nya.
+Satu mobil disentuh di empat file, lalu digambar menjadi 11 file gambar. Kerjakan berurutan, dan lihat hasilnya sebelum menggambar part-nya.
 
 ## 1. Kenali mobil aslinya
 
@@ -64,7 +64,7 @@ npm run cars -- rims toyota-avanza-2012
 npm run cars -- parts toyota-avanza-2012
 ```
 
-Untuk satu mobil, ketiga jenis gambar butuh sekitar satu menit. Setelah itu harus ada 10 file `public/cars/<id>-*.webp`: `show`, `turn`, `rims`, `body-a` sampai `body-c`, `lights-a`, `lights-b`, `tires-a`, dan `tires-b`. Beberapa part berbagi satu lembar, dan letaknya ditulis otomatis ke `src/components/ui/car-sheets.json`. Jangan mengubah file itu dengan tangan, tapi ikutkan di commit. `npm test` memeriksa kelengkapannya.
+Untuk satu mobil, ketiga jenis gambar butuh sekitar satu menit. Setelah itu harus ada 11 file `public/cars/<id>-*.webp`: `show`, `turn`, `skin`, `rims`, `body-a` sampai `body-c`, `lights-a`, `lights-b`, `tires-a`, dan `tires-b`. Beberapa part berbagi satu lembar, dan letaknya ditulis otomatis ke `src/components/ui/car-sheets.json`. `skin` bukan foto, melainkan peta bodi untuk livery; ukurannya ditulis ke `car-skins.json`. Jangan mengubah kedua file itu dengan tangan, tapi ikutkan di commit. `npm test` memeriksa kelengkapannya.
 
 Kalau menambah desain pelek atau ban baru, urutannya di `src/components/ui/car-look.ts` harus sama dengan di `scripts/cars/scene.js`. Bodi, lampu, dan ban baru juga ditulis di `shelves` (di `scene.js`) supaya punya lembar. Lalu semua mobil digambar ulang, sekitar 8 menit.
 

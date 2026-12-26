@@ -29,7 +29,7 @@ export function Play() {
 }
 
 /** S02. The game has no accounts by choice: a name is all it asks, and the save stays in this browser. */
-function Start({ create, restore }: { create: (name: string) => Promise<void>; restore: (s: State) => Promise<boolean> }) {
+function Start({ create, restore }: { create: (name: string) => Promise<void>; restore: (s: State, pictures?: Record<string, string>) => Promise<boolean> }) {
   const t = useT(), [name, setName] = useState(""), [error, setError] = useState<string>(), [busy, setBusy] = useState(false), car = carModel(STARTER_CAR);
   const go = async (e: FormEvent) => {
     e.preventDefault();

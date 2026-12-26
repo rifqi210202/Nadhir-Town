@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.29", date: "2026-12-26", name: ["Livery mobil", "Car liveries"], changes: [
+    ["18 livery siap pakai, dari garis balap sampai Mega Mendung dan sisik naga. Yang sederhana dibeli dengan koin, yang langka dengan gems, dan sekali beli bisa dipasang di semua mobilmu.", "18 ready-made liveries, from racing stripes to Mega Mendung and dragon scales. Simple ones cost coins, rare ones gems, and once bought they fit all your cars."],
+    ["Unggah gambar PNG atau JPG buatanmu, dan gambarnya langsung menempel di mobil. Ukuran dan letaknya bisa diatur.", "Upload your own PNG or JPG picture and it goes straight onto the car. You can change its size and place."],
+    ["Livery terlihat di garasi, di tampilan 3D, di balapan, dan di foto.", "Liveries show in the garage, in 3D, in races and in photos."]] },
   { id: "1.28", date: "2026-12-26", name: ["Mystery Box berisi mobil", "A Mystery Box full of cars"], changes: [
     ["Mesin Mystery Box di tombol kado: tekan Mulai, lalu Stop, dan mobilnya keluar. Ada kotak perunggu, perak, dan emas.", "The Mystery Box machine behind the gift button: press Start, then Stop, and out comes a car. There is a bronze, a silver and a gold box."],
     ["Mobil yang kamu dapat tampil di panggung sewarna catnya. Ambil, atau putar lagi dengan gems.", "The car you got shows up on a stage in its own color. Take it, or spin again for gems."],

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { BodyIcon, Car3dIcon, EngineIcon, GlassIcon, LampIcon, MapIcon, MarketIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BodyIcon, Car3dIcon, EngineIcon, GlassIcon, LampIcon, LiveryIcon, MapIcon, MarketIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -31,7 +31,7 @@ const closer = (f: () => void) => (open: boolean) => { if (!open) f(); };
 export const classNames: Record<cat.CarClass, readonly [string, string]> = { street: ["Jalanan", "Street"], classic: ["Klasik", "Classic"], muscle: ["Muscle", "Muscle"], sport: ["Sport", "Sport"] };
 
 /** S07. */
-export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onMarket }: Win & { car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
+export function CarWindow({ car, onClose, onPaint, onLivery, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onMarket }: Win & { car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onLivery: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), offer = marketPays(state, own, now), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
@@ -59,6 +59,7 @@ export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onD
         <><div className="mt-3"><CarCare car={own} /></div><div className="grid grid-cols-4 gap-2">
           {([[PaintIcon, t("Cat", "Paint"), onPaint], [BodyIcon, t("Bodi", "Body"), () => onPart("body")], [GlassIcon, t("Kaca", "Windows"), () => onPart("glass")], [LampIcon, t("Lampu", "Lights"), () => onPart("lights")], [WheelIcon, t("Pelek", "Rims"), () => onPart("rims")], [TireIcon, t("Ban", "Tires"), () => onPart("tires")], [SpringIcon, t("Suspensi", "Ride"), () => onPart("suspension")], [EngineIcon, t("Mesin", "Engine"), onEngine]] as const).map(([Icon, name, open]) =>
             <Button key={name} className="h-18! flex-col gap-0.5! px-0! text-sm!" onClick={open}><Icon className="size-8" />{name}</Button>)}
+          <Button className="col-span-4" onClick={onLivery}><LiveryIcon className="size-8" />Livery</Button>
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Button variant="secondary" disabled={learning || !own.place} onClick={onDeliver}><ParcelIcon className="size-6" />{t("Antar barang", "Deliveries")}</Button>
@@ -90,7 +91,7 @@ export function PaintWindow({ car, onClose }: Win & { car: string }) {
         <Button confirm disabled={same || short} loading={pending === "paint"} onClick={async () => { if (await act("paint", { car, hex, with: pay }, "paint")) { onClose(); toast({ tone: "reward", title: t("Cat baru sudah kering", "The new paint is dry") }); } }}>
           {same ? t("Pilih warna baru", "Pick a new color") : short ? (pay === "coins" ? t("Koin kurang", "Not enough coins") : t("Gems kurang", "Not enough gems")) : t("Cat mobil", "Paint car")}</Button>
       </>}>
-      <div className="grid items-center gap-4 md:grid-cols-2"><CarStage model={own.model} paint={hex} rim={own.rim} fit={own.fit} label={t(`Pratinjau ${name}`, `Preview of ${name}`)} className="rounded-md" carClass="max-w-70 md:max-w-none" /><ColorPicker value={hex} onChange={setHex} /></div>
+      <div className="grid items-center gap-4 md:grid-cols-2"><CarStage model={own.model} paint={hex} rim={own.rim} fit={own.fit} label={t(`Pratinjau ${name}`, `Preview of ${name}`)} className="rounded-md" carClass="max-w-70 md:max-w-none" /><div><ColorPicker value={hex} onChange={setHex} />{own.fit?.livery && <p className="mt-3 text-sm text-muted">{t("Mobil ini memakai livery, jadi catnya hanya terlihat di bagian yang tidak tertutup.", "This car wears a livery, so the paint only shows where the livery leaves it free.")}</p>}</div></div>
     </GameWindow>
   );
 }
@@ -148,7 +149,7 @@ export function SettingsWindow({ onClose }: Win) {
       <ScreenChoices />
       <section aria-labelledby="backup" className="mt-4 border-t border-line pt-4"><h3 id="backup" className="wide text-base">{t("Cadangan", "Backup")}</h3>
         <p className="mb-3 text-sm text-muted">{t("Simpan progresmu sebagai file, lalu pulihkan di browser atau perangkat lain.", "Save your progress as a file, then restore it in another browser or on another device.")}</p>
-        <div className="flex flex-wrap gap-2"><BackupButton /><RestoreButton variant="secondary" label={t("Pulihkan", "Restore")} replaces={state} onRestore={async (s) => { const ok = await restore(s); if (ok) onClose(); return ok; }} /></div></section>
+        <div className="flex flex-wrap gap-2"><BackupButton /><RestoreButton variant="secondary" label={t("Pulihkan", "Restore")} replaces={state} onRestore={async (s, p) => { const ok = await restore(s, p); if (ok) onClose(); return ok; }} /></div></section>
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         <Link href="/how-to-play" className="inline-flex h-11 items-center font-semibold text-accent underline">{t("Cara bermain", "How to play")}</Link>
         <Link href="/versions" className="ml-3 inline-flex h-11 items-center font-semibold text-accent underline">{t("Riwayat versi", "Version history")}</Link>

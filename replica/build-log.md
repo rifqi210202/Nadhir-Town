@@ -254,6 +254,15 @@ The owner liked the miniatures and asked for the same behind the races.
 - The daily box with things keeps its rules and is now a tab in the same window. In English it is called "Surprise box", because "Mystery Box" is the one with cars.
 - The recon notes named S20 for a slot machine that was left out then. This is that one.
 
+### Car liveries (1.29, screen S44)
+- A livery is one word in `fit.livery`, so it goes wherever the parts of a car already go: garage, race, 3D, photo, shows. It is the id of a ready-made one, or `my:<picture>:<way>:<size>:<right>:<down>:<mirrored>` for a picture of the player. `src/game/livery.ts` holds the list, the prices and the reader of that word.
+- How it follows the body: `node scripts/cars/render.mjs skins` writes one more picture per car, `<id>-skin.webp`. It is a map, not a photo: every pixel says which panel (right, left, top, nose, tail) and which point on it lies there. It is lossless and checked while it is made. `livery-paint.ts` draws the five panels on a sheet, looks every pixel up in the map and multiplies with the grey paint. The 3D car reads the same sheet in the shader, `panelAt` in `build.js`. Sizes of the cars are in `car-skins.json`.
+- In a mirrored picture (cars that face the other way in the garage) the lookup is mirrored too, so a race number reads the right way round.
+- Drawings are in `livery-art.ts`, in metres, all our own. Kawung and Mega Mendung are traditional patterns drawn from scratch. Body kits keep the plain paint.
+- Pictures of the player: PNG or JPG, checked by content, made smaller in the browser and kept in `garage-livery-<id>` next to the save (6 at most, 240 kB of text each). They go into the backup file, not into the file for a friend, which has to stay small for a chat. Uploading is free; the owner asked for it as a feature, not as something to buy.
+- Ready-made liveries are bought once for the whole garage, unlike parts, because a gem one costs as much as a week of gifts. They do not count for shows or the exhibition, and do not raise the price of a car.
+- Four champions of the story wear a livery.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

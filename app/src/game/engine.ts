@@ -11,6 +11,7 @@ import { AGAIN, insteadOf, modeOf, racerOf, storyRace, type ModeId, type Prize, 
 import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { questNow, weekly } from "./quest.ts";
+import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
 import { spinBox, spinCar, type SpinBoxId, type Spun } from "./spin.ts";
 import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
@@ -51,6 +52,8 @@ export type State = {
   avatar: cat.Look;
   /** Clothes that were paid for. The free ones are not listed. */
   wardrobe: string[];
+  /** Ready-made liveries that were bought, for every car, and the pictures of the player. The pictures themselves are in pictures.ts. */
+  liveries: string[]; prints: Print[];
   /** The day of the last free mystery box, and the last box opened. */
   box: { day: string; last: string };
   /** The Mystery Box with cars: the last spin that was paid, and the car that waits for an answer. */
@@ -89,7 +92,7 @@ export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -143,7 +146,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null };
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.liveries ??= []; s.prints ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -235,7 +238,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -357,6 +360,24 @@ export const actions = {
     const p = cat.part(i.part); need(p.slot === i.slot, "gone");
     if (!c.parts?.includes(p.id)) { need(s.level >= p.level, "level"); pay(s, { coins: -p.price }); c.parts = [...(c.parts ?? []), p.id]; happened(s, "part_bought", now); }
     c.fit = { ...c.fit, [p.slot]: p.id }; return {};
+  },
+  /** Puts a livery on, or takes it off. A ready-made one is paid once and then fits every car in the garage. */
+  fitLivery(s: State, i: { car: string; livery: string }, now: number): Outcome {
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone");
+    if (i.livery === cat.STANDARD_RIM) { if (c.fit) delete c.fit.livery; return {}; }
+    const own = readOwn(i.livery); if (own) need(s.prints.some((p) => p.id === own.picture), "gone");
+    else if (!s.liveries.includes(i.livery)) { const l = livery(i.livery); need(s.level >= l.level, "level"); pay(s, { ...(l.coins && { coins: -l.coins }), ...(l.credits && { credits: -l.credits }) }); s.liveries = [...s.liveries, l.id]; happened(s, "livery_on", now); }
+    c.fit = { ...c.fit, livery: i.livery }; return {};
+  },
+  /** A picture from the device. It is on the car at once, and costs nothing. */
+  addPrint(s: State, i: { car: string; print: Print; livery: string }, now: number): Outcome {
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); if (s.prints.some((p) => p.id === i.print.id)) return {};
+    need(isPrint(i.print) && readOwn(i.livery)?.picture === i.print.id, "gone"); need(s.prints.length < PRINTS, "prints");
+    s.prints = [...s.prints, { id: i.print.id, name: i.print.name }]; c.fit = { ...c.fit, livery: i.livery }; happened(s, "livery_on", now); return {};
+  },
+  /** Throws a picture away. Cars that wear it show their paint again. */
+  dropPrint(s: State, i: { id: string }): Outcome {
+    s.prints = s.prints.filter((p) => p.id !== i.id); for (const c of s.cars) if (c.fit?.livery && readOwn(c.fit.livery)?.picture === i.id) delete c.fit.livery; return {};
   },
   upgradeEngine(s: State, i: { car: string; to: number }, now: number): Outcome {
     const own = s.cars.find((x) => x.id === i.car); need(own, "gone"); const from = own.engine ?? 0;

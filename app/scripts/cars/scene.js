@@ -1,7 +1,7 @@
 // Photographs the cars for render.mjs. What a car looks like is in build.js.
 import * as THREE from "three";
 import { cars } from "./models.js";
-import { bodyKits, build, eye, ghost, kit, layer, lightKits, neonGround, podLamps, shadow, tint } from "./build.js";
+import { bodyKits, build, eye, ghost, kit, layer, lightKits, neonGround, podLamps, shadow, spanOf, tint } from "./build.js";
 
 const W = 640, H = 560, SS = 3;
 const views = { show: { turn: -0.72, tilt: 13, lens: 20 }, front: { turn: -Math.PI / 4, tilt: 30 }, rear: { turn: Math.PI / 4, tilt: 30 }, side: { turn: 0, tilt: 7 } };
@@ -104,5 +104,22 @@ window.renderParts = (slug, kinds = ["body", "lights", "tires"]) => {
   for (const [id, names] of Object.entries(sheets)) out[`${slug}-${id}`] = pack(names);
   if (slug === window.slugs[0] && kinds.includes("tires")) { car.rotation.y = 0; layer.value = 3; out.tires = row(tires.map((_, i) => { kit.value = i + 1; return closeUp(scene, c); })); renderer.setSize(W * SS, H * SS, false); }
   return out;
+};
+/**
+ * For liveries: which point of the body lies under every pixel, in the four views side by side, and the size of the car. Without smoothing, because
+ * the colors are numbers. Two pixels more all around, for the soft edge of the paint. Quality 1 keeps every number, a check makes sure of it.
+ */
+window.renderSkin = async (slug) => {
+  const c = cars[slug], car = build(c), scene = new THREE.Scene().add(car), o = canvas(W * 2, H * 2), x = o.getContext("2d", { willReadFrequently: true });
+  layer.value = 7; renderer.setSize(W, H, false);
+  Object.values(views).forEach((v, n) => {
+    const cam = camera(v); car.rotation.y = v.turn; split(car, true); renderer.render(scene, cam); split(car); const one = canvas(W, H), y = one.getContext("2d", { willReadFrequently: true }); y.drawImage(renderer.domElement, 0, 0); const d = y.getImageData(0, 0, W, H), q = new Uint32Array(d.data.buffer);
+    for (let k = 0; k < 2; k++) { const was = q.slice(); for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const at = j * W + i; if (!was[at]) q[at] = was[at - 1] || was[at + 1] || was[at - W] || was[at + W] || was[at - W - 1] || was[at - W + 1] || was[at + W - 1] || was[at + W + 1]; } }
+    x.putImageData(d, (n % 2) * W, n >> 1 ? H : 0);
+  });
+  renderer.setSize(W * SS, H * SS, false); layer.value = 0;
+  const url = o.toDataURL("image/webp", 1), back = new Image(); back.src = url; await back.decode(); const again = canvas(o.width, o.height).getContext("2d", { willReadFrequently: true }); again.drawImage(back, 0, 0);
+  const a = x.getImageData(0, 0, o.width, o.height).data, b = again.getImageData(0, 0, o.width, o.height).data; if (a.some((v, i) => v !== b[i])) throw new Error(`${slug}: the map changed while it was packed`);
+  return { url, span: spanOf(c).map((v) => Math.round(v * 1000) / 1000) };
 };
 window.slugs = Object.keys(cars);

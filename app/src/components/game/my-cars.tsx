@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Check, ChevronLeft, Lock } from "lucide-react";
+import { Check, ChevronLeft, ImageUp, Lock } from "lucide-react";
 import { Dialog, Tabs } from "radix-ui";
 import { useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,20 +11,22 @@ import { Price } from "@/components/ui/currency";
 import { Field } from "@/components/ui/field";
 import { formatAmount } from "@/components/ui/format";
 import { useWindowKeys } from "@/components/ui/game-window";
-import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, EngineIcon, GemIcon, GlassIcon, LampIcon, ListIcon, PaintIcon, PaletteIcon, PowerIcon, SpringIcon, TireIcon, WheelIcon, WorkshopIcon } from "@/components/ui/game-icons";
+import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, EngineIcon, GemIcon, GlassIcon, LampIcon, ListIcon, LiveryIcon, PaintIcon, PaletteIcon, PowerIcon, SpringIcon, TireIcon, WheelIcon, WorkshopIcon } from "@/components/ui/game-icons";
 import { LevelGauge } from "@/components/ui/level-gauge";
 import { carFacts, drives, seats } from "@/game/car-facts";
 import * as cat from "@/game/catalog";
 import { careDue, carPower, carStop, carWorth, salePrice, tank, tripOf, type OwnedCar, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
+import { liveries } from "@/game/livery";
 import { useStopText } from "./car-care";
+import { liveryName, wordFor } from "./livery";
 import { words, type Kind } from "./parts";
 import { classNames } from "./windows";
 
 type Shelf = "paint" | "engine" | Kind;
 /** What the player tries on. Nothing is paid until the button under it is pressed. */
-type Trial = { kind: Kind; id: string } | { kind: "paint"; hex: string } | { kind: "engine" } | null;
+type Trial = { kind: Kind | "livery"; id: string } | { kind: "paint"; hex: string } | { kind: "engine" } | null;
 const shelves: [Shelf, ComponentType<{ className?: string }>, Text][] = [["paint", PaintIcon, ["Cat", "Paint"]], ["rims", WheelIcon, words.rims], ["tires", TireIcon, words.tires], ["body", BodyIcon, words.body], ["engine", EngineIcon, ["Mesin", "Engine"]], ["suspension", SpringIcon, words.suspension], ["glass", GlassIcon, words.glass], ["lights", LampIcon, words.lights]];
 const slots: cat.Slot[] = ["body", "lights", "tires", "suspension", "glass"];
 const where = (s: State, c: OwnedCar): Text => (s.bet.open?.car === c.id ? ["Dipertaruhkan", "At stake"] : tripOf(s, c.id) ? ["Di jalan", "On the road"] : c.place ? ["Di garasi", "In the garage"] : ["Di gudang", "In storage"]);
@@ -36,24 +38,24 @@ const grid = "grid grid-cols-4 gap-x-2 gap-y-2 md:grid-cols-[repeat(auto-fill,96
 const inner = "grid h-11 w-full max-w-13 place-items-center rounded-t-md -outline-offset-3 hover:brightness-110 data-[state=active]:bg-surface";
 
 /** S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. */
-export function MyCars({ car, onClose, onOpen }: { car?: string; onClose: () => void; onOpen: (id: string) => void }) {
+export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onOpen: (id: string) => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = own.engine ?? 0;
-  const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | null>(null), [draft, setDraft] = useState<string | null>(null);
+  const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | "livery" | null>(null), [draft, setDraft] = useState<string | null>(null);
   const reset = () => { setTrial(null); setMixing(null); setDraft(null); };
   useWindowKeys(true, (o) => !o && onClose());
-  const none = cat.STANDARD_RIM, stock = t("Bawaan", "Standard"), wearing = (kind: Kind) => (kind === "rims" ? own.rim : own.fit?.[kind]) ?? none;
-  const wear = (kind: Kind, id: string) => (kind === "rims" ? { rim: id, fit: own.fit } : { rim: own.rim, fit: { ...own.fit, [kind]: id } });
+  const none = cat.STANDARD_RIM, stock = t("Bawaan", "Standard"), wearing = (kind: Kind | "livery") => (kind === "rims" ? own.rim : own.fit?.[kind]) ?? none;
+  const wear = (kind: Kind | "livery", id: string) => (kind === "rims" ? { rim: id, fit: own.fit } : { rim: own.rim, fit: { ...own.fit, [kind]: id } });
   const hex = trial?.kind === "paint" ? trial.hex : own.paint, tried = trial && trial.kind !== "paint" && trial.kind !== "engine" ? wear(trial.kind, trial.id) : { rim: own.rim, fit: own.fit };
   const power = trial?.kind === "engine" && stage < cat.engine.length ? cat.powerAt(m.id, stage + 1) : carPower(own), grade = cat.gradeOf(power), [brand, ...rest] = m.name.split(" "), short = rest.join(" ");
   const xp0 = cat.xpFor(state.level), span = state.level < cat.MAX_LEVEL ? cat.xpFor(state.level + 1) - xp0 : 0, free = state.tutorial === 2;
 
   /** The line under a tile: what it costs, or the button once it is picked. */
-  const below = (o: { on: boolean; mine: boolean; level: number; price: number; picked: boolean; tag: string; name: string; press: () => void }) => {
-    const lock = !o.mine && state.level < o.level, poor = !o.mine && state.coins < o.price;
+  const below = (o: { on: boolean; mine: boolean; level: number; price: number; gems?: boolean; picked: boolean; tag: string; name: string; press: () => void }) => {
+    const lock = !o.mine && state.level < o.level, poor = !o.mine && state[o.gems ? "credits" : "coins"] < o.price, Money = o.gems ? GemIcon : CoinIcon;
     return <div className="flex min-h-9 w-full items-center justify-center text-sm font-bold">{o.on ? <span className="flex items-center gap-1 text-success"><Check aria-hidden className="size-4" strokeWidth={3.5} />{t("Dipakai", "On")}</span>
       : lock ? <span className="flex items-center gap-1 text-muted"><Lock aria-hidden className="size-4" />Level {o.level}</span>
-      : o.picked ? (poor ? <span className="leading-4 text-danger">{t("Koin kurang", "Too few coins")}</span> : <Button size="sm" className="w-full px-0!" loading={pending === o.tag} onClick={o.press} aria-label={o.mine ? t(`Pasang ${o.name}`, `Fit ${o.name}`) : t(`Beli ${o.name}, ${formatAmount(o.price, lang)} koin`, `Buy ${o.name}, ${formatAmount(o.price, lang)} coins`)}>{o.mine ? t("Pasang", "Fit") : <><CoinIcon className="-mr-1 size-5" />{formatAmount(o.price, lang)}</>}</Button>)
-      : o.mine ? <span className="text-muted">{t("Punya", "Owned")}</span> : <Price amount={o.price} currency="coins" className="text-sm" />}</div>;
+      : o.picked ? (poor ? <span className="leading-4 text-danger">{o.gems ? t("Gems kurang", "Too few gems") : t("Koin kurang", "Too few coins")}</span> : <Button size="sm" className="w-full px-0!" loading={pending === o.tag} onClick={o.press} aria-label={o.mine ? t(`Pasang ${o.name}`, `Fit ${o.name}`) : t(`Beli ${o.name}, ${formatAmount(o.price, lang)} ${o.gems ? "gems" : "koin"}`, `Buy ${o.name}, ${formatAmount(o.price, lang)} ${o.gems ? "gems" : "coins"}`)}>{o.mine ? t("Pasang", "Fit") : <><Money className="-mr-1 size-5" />{formatAmount(o.price, lang)}</>}</Button>)
+      : o.mine ? <span className="text-muted">{t("Punya", "Owned")}</span> : <Price amount={o.price} currency={o.gems ? "credits" : "coins"} className="text-sm" />}</div>;
   };
   const Tile = ({ group, checked, onPick, dim, label, full, children }: { full?: string; group: string; checked: boolean; onPick: () => void; dim?: boolean; label: string; children: ReactNode }) => (
     <label className={clsx(tile, "gloss-plain relative cursor-pointer select-none hover:border-accent has-checked:border-accent has-checked:bg-none has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-accent")}>
@@ -75,20 +77,27 @@ export function MyCars({ car, onClose, onOpen }: { car?: string; onClose: () => 
   // The colors stay open after paying: the second tap of a double tap must not land on a tile that took their place.
   const same = hex === own.paint, buyPaint = async (pay: "coins" | "credits") => { if (await act("paint", { car: own.id, hex, with: pay }, `paint-${pay}`)) { setTrial(null); setDraft(null); } };
   const setHex = (h: string) => setTrial({ kind: "paint", hex: h });
+  const dressed = wearing("livery"), liveryShelf = () => { const chosen = trial?.kind === "livery" ? trial.id : dressed, all: { word: string; key: string; name: Text; level: number; coins?: number; credits?: number }[] = [{ word: none, key: none, name: ["Tanpa", "None"], level: 1 }, ...state.prints.map((p) => ({ word: wordFor(state.cars, p.id, own.id), key: p.id, name: [p.name, p.name] as const, level: 1 })), ...liveries.map((l) => ({ ...l, word: l.id, key: l.id }))];
+    return <fieldset className={clsx(grid, "min-w-0 flex-1")}><legend className="sr-only">Livery</legend>
+      <div className="min-w-0"><button type="button" onClick={() => onLivery(own.id)} className={clsx(tile, "gloss-plain hover:border-accent")}><ImageUp aria-hidden className="size-9 text-accent" /><span className="text-xs leading-3.5 font-bold text-accent">{t("Unggah gambar", "Upload")}</span></button><p className="flex min-h-9 items-center justify-center text-sm font-bold text-success">{t("Gratis", "Free")}</p></div>
+      {all.map((l) => { const tag = `livery-${l.word}`, mine = !l.coins && !l.credits || state.liveries.includes(l.key); return <div key={l.key} className="min-w-0">{Tile({ group: "livery", checked: chosen === l.word, onPick: () => setTrial({ kind: "livery", id: l.word }), dim: !mine && state.level < l.level, label: t(...l.name), children: <CarSprite small model={own.model} paint={own.paint} {...wear("livery", l.word)} className="w-full" /> })}
+        {below({ on: l.word === dressed, mine, level: l.level, price: l.credits ?? l.coins ?? 0, gems: !!l.credits, picked: chosen === l.word, tag, name: t(...l.name), press: async () => { if (await act("fitLivery", { car: own.id, livery: l.word }, tag)) setTrial(null); } })}</div>; })}</fieldset>; };
   const paintShelf = !mixing ? (
     <div className={grid}>{([["palette", PaletteIcon, ["Pilihan", "Palette"]], ["wheel", ColorWheelIcon, ["Bebas", "Any color"]]] as ["palette" | "wheel", ComponentType<{ className?: string }>, Text][]).map(([way, Icon, name]) => (
       <div key={way} className="min-w-0"><button type="button" onClick={() => setMixing(way)} className={clsx(tile, "gloss-plain hover:border-accent")}><Icon className="size-11 md:size-13" /><span className="text-xs leading-3.5 font-bold text-accent">{t(...name)}</span></button>
-        <div className="flex min-h-9 items-center justify-center text-sm font-bold">{free ? <span className="text-success">{t("Gratis", "Free")}</span> : <Price amount={cat.PAINT.coins} currency="coins" className="text-sm" />}</div></div>))}</div>
+        <div className="flex min-h-9 items-center justify-center text-sm font-bold">{free ? <span className="text-success">{t("Gratis", "Free")}</span> : <Price amount={cat.PAINT.coins} currency="coins" className="text-sm" />}</div></div>))}
+      <div className="min-w-0"><button type="button" onClick={() => setMixing("livery")} className={clsx(tile, "gloss-plain hover:border-accent")}><LiveryIcon className="size-11 md:size-13" /><span className="text-xs leading-3.5 font-bold text-accent">Livery</span></button>
+        <div className="flex min-h-9 items-center justify-center text-center text-xs leading-3.5 font-bold text-muted">{dressed !== none ? t(...liveryName(state, dressed)) : t(`${liveries.length} pilihan`, `${liveries.length} designs`)}</div></div></div>
   ) : (
     <div className="flex flex-wrap items-start gap-3">
       <button type="button" onClick={reset} aria-label={t("Kembali", "Back")} className="gloss-plain grid size-11 shrink-0 place-items-center rounded-md"><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>
-      {mixing === "palette" ? <fieldset className="min-w-0 flex-1"><legend className="sr-only">{t("Warna cat", "Paint")}</legend><div className="flex flex-wrap gap-2">{presets.map(([id, en, color]) => (
+      {mixing === "livery" ? liveryShelf() : mixing === "palette" ? <fieldset className="min-w-0 flex-1"><legend className="sr-only">{t("Warna cat", "Paint")}</legend><div className="flex flex-wrap gap-2">{presets.map(([id, en, color]) => (
         <label key={color} title={t(id, en)} className="relative grid size-11 cursor-pointer place-items-center rounded-md border border-line-input has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-accent" style={{ background: color }}>
           <input type="radio" name="paint" className="absolute inset-0 cursor-pointer opacity-0" aria-label={t(id, en)} checked={hex === color} onChange={() => setHex(color)} />{hex === color && <Check aria-hidden className={clsx("size-5", isLight(color) ? "text-hud" : "text-on-hud")} strokeWidth={3} />}</label>))}</div></fieldset>
         : <div className="flex min-w-0 flex-1 items-start gap-3"><label className="shrink-0"><span className="mb-1 block text-sm font-semibold">{t("Warna", "Color")}</span><input type="color" value={hex} onChange={(e) => { setDraft(null); setHex(e.target.value); }} className="h-11 w-16 cursor-pointer rounded-md border border-line-input bg-surface p-1" /></label>
           <Field label={t("Kode hex", "Hex code")} className="max-w-40 min-w-0 grow" spellCheck={false} autoComplete="off" value={draft ?? hex} error={draft !== null && !parseHex(draft) ? t("Contoh: #2b6a8c", "Like #2b6a8c") : undefined} onChange={(e) => { setDraft(e.target.value); const h = parseHex(e.target.value); if (h) setHex(h); }} /></div>}
-      <div className="flex w-full flex-wrap gap-2">{free ? <Button confirm disabled={same} loading={pending === "paint-coins"} onClick={() => buyPaint("coins")}>{t("Cat gratis", "Paint for free")}</Button>
-        : (["coins", "credits"] as const).map((c) => <Button key={c} variant={c === "coins" ? "primary" : "secondary"} disabled={same || state[c] < cat.PAINT[c]} loading={pending === `paint-${c}`} onClick={() => buyPaint(c)}>{t("Cat", "Paint")} {c === "coins" ? <CoinIcon className="size-5" /> : <GemIcon className="size-5" />}{formatAmount(cat.PAINT[c], lang)}<span className="sr-only"> {c === "coins" ? t("koin", "coins") : "gems"}</span></Button>)}</div>
+      {mixing !== "livery" && <div className="flex w-full flex-wrap gap-2">{free ? <Button confirm disabled={same} loading={pending === "paint-coins"} onClick={() => buyPaint("coins")}>{t("Cat gratis", "Paint for free")}</Button>
+        : (["coins", "credits"] as const).map((c) => <Button key={c} variant={c === "coins" ? "primary" : "secondary"} disabled={same || state[c] < cat.PAINT[c]} loading={pending === `paint-${c}`} onClick={() => buyPaint(c)}>{t("Cat", "Paint")} {c === "coins" ? <CoinIcon className="size-5" /> : <GemIcon className="size-5" />}{formatAmount(cat.PAINT[c], lang)}<span className="sr-only"> {c === "coins" ? t("koin", "coins") : "gems"}</span></Button>)}</div>}
     </div>);
 
   const models = new Set(state.cars.map((c) => c.model)).size, worth = state.cars.reduce((a, c) => a + carWorth(c), 0);
@@ -101,7 +110,7 @@ export function MyCars({ car, onClose, onOpen }: { car?: string; onClose: () => 
   const details = <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4"><dl className="contents">
     {cell(t("Jenis", "Kind"), `${t(...classNames[m.class])}, ${m.year}`)}{cell(t("Tempat", "Where"), t(...where(state, own)))}{cell(t("Tenaga", "Power"), carPower(own))}
     {cell(t("Mesin", "Engine"), stage ? t(`${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[0]}`, `${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[1]}`) : stock)}
-    {cell(t("Cat", "Paint"), <><span aria-hidden className="size-4 rounded-pill border border-line-input" style={{ background: own.paint }} />{own.paint.toLowerCase() === m.paint ? stock : t("Warna pilihanmu", "Your own color")}</>)}
+    {cell(dressed !== none ? "Livery" : t("Cat", "Paint"), dressed !== none ? t(...liveryName(state, dressed)) : <><span aria-hidden className="size-4 rounded-pill border border-line-input" style={{ background: own.paint }} />{own.paint.toLowerCase() === m.paint ? stock : t("Warna pilihanmu", "Your own color")}</>)}
     {cell(t("Pelek", "Rims"), wearing("rims") !== none ? t(...cat.rim(wearing("rims")).name) : stock)}{slots.map((s) => cell(t(...words[s]), wearing(s) !== none ? t(...cat.part(wearing(s)).name) : stock))}
     {cell(t("Bensin", "Fuel"), t(`${fuel.amount} dari ${fuel.cap}`, `${fuel.amount} of ${fuel.cap}`))}{cell(t("Servis", "Service"), stop === "pump" || stop === "workshop" ? say(stop) : due ? <span className="text-danger">{t("Perlu servis", "Needs service")}</span> : t("Kondisi bagus", "In good shape"))}
     {cell(t("Nilai mobil", "Worth"), <Price amount={carWorth(own)} currency="coins" className="text-sm" />)}{cell(t("Harga jual", "Sells for"), <Price amount={salePrice(carWorth(own))} currency="coins" className="text-sm" />)}</dl>

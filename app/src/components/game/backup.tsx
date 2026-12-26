@@ -12,8 +12,8 @@ import { useLang } from "@/game/i18n";
 import { readBackup, type Backup } from "@/game/save";
 import { readVisit } from "@/game/share";
 
-/** A backup is a few kilobytes. Anything much bigger is some other file. */
-const TOO_BIG = 2_000_000;
+/** A backup is a few kilobytes, plus the pictures of your own liveries. Anything much bigger is some other file. */
+const TOO_BIG = 3_500_000;
 
 /** Hands the save to the player as a file. */
 export function BackupButton() {
@@ -34,7 +34,7 @@ export function BackupButton() {
 }
 
 /** Picks a file, shows whose garage is in it, and only then puts it in place. `replaces` is the garage that would be lost. */
-export function RestoreButton({ label, replaces, onRestore, ...button }: { label: string; replaces?: State; onRestore: (s: State) => Promise<boolean> } & Pick<ButtonProps, "variant" | "className">) {
+export function RestoreButton({ label, replaces, onRestore, ...button }: { label: string; replaces?: State; onRestore: (s: State, pictures?: Record<string, string>) => Promise<boolean> } & Pick<ButtonProps, "variant" | "className">) {
   const { t, lang } = useLang(), input = useRef<HTMLInputElement>(null), [found, setFound] = useState<Backup | null>(null), [bad, setBad] = useState<"file" | "friend" | null>(null), [busy, setBusy] = useState(false);
   // On a phone the card opens below the edge of the screen.
   const card = useRef<HTMLDivElement>(null); useEffect(() => { if (found) { card.current!.scrollIntoView({ block: "nearest" }); card.current!.focus({ preventScroll: true }); } }, [found]);
@@ -44,7 +44,7 @@ export function RestoreButton({ label, replaces, onRestore, ...button }: { label
     setFound(got); setBad(got ? null : friend ? "friend" : "file");
   };
   // The short wait lets the second half of a double click land on this button, not on what appears behind it.
-  const use = async () => { setBusy(true); await new Promise((done) => setTimeout(done, 400)); if (!(await onRestore(found!.state))) setBusy(false); };
+  const use = async () => { setBusy(true); await new Promise((done) => setTimeout(done, 400)); if (!(await onRestore(found!.state, found!.pictures))) setBusy(false); };
   const about = (s: State) => t(`Level ${s.level}, ${formatAmount(s.coins, lang)} koin, ${s.cars.length} mobil`, `Level ${s.level}, ${formatAmount(s.coins, lang)} coins, ${s.cars.length} ${s.cars.length === 1 ? "car" : "cars"}`);
   return (
     <>

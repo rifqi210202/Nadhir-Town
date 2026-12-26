@@ -6,6 +6,7 @@ import type { CarLook } from "./car-layers";
 import { films, lifts, neons } from "./car-look";
 import { CarSprite } from "./car-sprite";
 import { TurnIcon } from "./game-icons";
+import { liverySheet } from "./livery-paint";
 
 type Viewer = Awaited<ReturnType<typeof import("../../../scripts/cars/live.js")["createViewer"]>>;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,19 +17,21 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
  */
 export function Car3D({ look, name }: { look: CarLook; name: string }) {
   const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), viewer = useRef<Viewer | null>(null), latest = useRef(look), from = useRef<{ x: number; y: number; at: number; v: number } | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>());
-  const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0), [dressed, setDressed] = useState("");
   const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: lifts[fit.suspension ?? ""] ?? 0, film: films[fit.glass ?? ""], neon: neons[fit.lights ?? ""] });
+  /** The livery comes a moment later. An answer for a car that is no longer shown is dropped. */
+  const dress = (v: Viewer, look: CarLook) => { const word = look.fit?.livery, still = () => viewer.current === v && latest.current.model === look.model && latest.current.fit?.livery === word; if (!word) { v.dress(null); return; } liverySheet(look.model, word, 2).then((c) => { if (still()) { v.dress(c); setDressed(word); } }, (e) => { console.warn(e); if (still()) v.dress(null); }); };
   useEffect(() => {
     let off = false; const el = canvas.current!, wheel = (e: WheelEvent) => { if (!viewer.current) return; e.preventDefault(); viewer.current.zoom(Math.exp(-e.deltaY / 600)); };
     import("../../../scripts/cars/live.js").then(({ createViewer }) => createViewer(el, setAngle)).then((v) => {
-      if (off) return v.dispose(); viewer.current = v; show(v, latest.current); setStatus("ready");
+      if (off) return v.dispose(); viewer.current = v; show(v, latest.current); dress(v, latest.current); setStatus("ready");
     }).catch((e) => { console.warn(e); if (!off) setStatus("none"); });
     el.addEventListener("wheel", wheel, { passive: false });
     return () => { off = true; el.removeEventListener("wheel", wheel); viewer.current?.dispose(); viewer.current = null; };
   }, []);
   // Compared by content, because the state is a new object after every action.
   const key = JSON.stringify(look);
-  useEffect(() => { latest.current = JSON.parse(key); if (viewer.current) show(viewer.current, latest.current); }, [key]);
+  useEffect(() => { latest.current = JSON.parse(key); if (viewer.current) { show(viewer.current, latest.current); dress(viewer.current, latest.current); } }, [key]);
   const spread = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   const down = (e: PointerEvent) => {
     if (!viewer.current) return; canvas.current!.setPointerCapture(e.pointerId); fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -48,7 +51,7 @@ export function Car3D({ look, name }: { look: CarLook; name: string }) {
   return (
     <div className="absolute inset-0 select-none">
       {status !== "ready" && <div className="absolute bottom-[6%] left-[2%] w-[56%]"><CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" /></div>}
-      <canvas ref={canvas} data-status={status} tabIndex={status === "ready" ? 0 : -1} role="slider" aria-label={t(`Putar ${name}`, `Turn the ${name}`)} aria-valuemin={0} aria-valuemax={359} aria-valuenow={angle} aria-valuetext={t(`${angle} derajat`, `${angle} degrees`)}
+      <canvas ref={canvas} data-status={status} data-livery={dressed && dressed === look.fit?.livery ? "ready" : undefined} tabIndex={status === "ready" ? 0 : -1} role="slider" aria-label={t(`Putar ${name}`, `Turn the ${name}`)} aria-valuemin={0} aria-valuemax={359} aria-valuenow={angle} aria-valuetext={t(`${angle} derajat`, `${angle} degrees`)}
         className={clsx("absolute inset-y-0 left-[-15%] h-full w-[88%] touch-none focus-visible:outline-0", status === "ready" ? "peer cursor-grab active:cursor-grabbing" : "invisible")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onKeyDown={(e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key], z = { "+": 1.2, "=": 1.2, "-": 1 / 1.2 }[e.key]; if (d) { e.preventDefault(); by(d); } else if (z) viewer.current?.zoom(z); else if (e.key === "Home") { e.preventDefault(); viewer.current?.face(0); } }} />
       <div aria-hidden className="pointer-events-none absolute inset-1 hidden rounded-lg border-3 border-accent peer-focus-visible:block" />

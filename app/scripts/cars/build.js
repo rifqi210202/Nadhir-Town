@@ -121,13 +121,30 @@ precision highp float; varying vec3 p, n, o; varying vec2 vInfo; varying float u
 uniform sampler2D ink, shade; uniform vec4 frame; uniform float drawn;  // hand-drawn panels; frame is x, y, width, height
 uniform int layer; uniform float ghost; uniform vec3 eye;
 uniform vec3 paint; uniform vec4 film; uniform float lampOn; uniform int rimKit, tireKit;  // only for layer 9
+uniform sampler2D skin; uniform float skinned, dressed; uniform vec4 span; uniform float wide;  // the livery. span is tail, nose, sill and roof; wide is half the width
+/** Which panel of a livery lies here, and where on it, seen upright: 0 right side, 1 left side, 2 top, 3 nose, 4 tail. The nose points right on the right side and on the top. */
+vec3 panelAt(){
+  vec3 k = normalize(o), a = abs(k); float x = clamp((p.x - span.x) / (span.y - span.x), 0., .999), h = clamp((span.w - p.y) / (span.w - span.z), 0., .999), z = clamp(p.z / wide * .5 + .5, 0., .999);
+  if (k.y > max(a.x, a.z)) return vec3(2., x, z);
+  if (a.x > a.z) return k.x > 0. ? vec3(3., .999 - z, h) : vec3(4., z, h);
+  return k.z > 0. ? vec3(0., x, h) : vec3(1., .999 - x, h);
+}
 float box(vec2 q, vec2 c, vec2 h, float r){ vec2 d = abs(q - c) - h + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 float aa(float d){ float f = fwidth(d) + 1e-5; return 1. - smoothstep(-f * .5, f * .5, d); }
 float light(vec3 N){ return .5 + .44 * max(dot(N, normalize(vec3(-.15, 1., .1))), 0.) + .3 * max(dot(N, normalize(vec3(.35, .25, .9))), 0.); }
 vec3 N(){ vec3 m = normalize(n); return gl_FrontFacing ? m : -m; }
 float gloss(vec3 N){ vec3 r = reflect(-eye, N); float sun = pow(max(dot(r, normalize(vec3(-.25, .85, .45))), 0.), 38.); float sky = smoothstep(.5, .62, r.y) * (1. - smoothstep(.72, .95, r.y)); return clamp(sun * .75 + sky * .2, 0., .85); }
 void emit(vec3 col, float solid, float shade, float shine){
-  if (layer == 9) { float a = max(solid, shine); gl_FragColor = vec4(mix(paint * min(shade, 1.), mix(vec3(1.), col, a > 0. ? solid / a : 0.), a), 1.); return; }
+  if (layer == 7) {                                       // the map of the body for liveries: ten bits for each place, three for the panel
+    if (dressed < .5 || ghost > .5 || !gl_FrontFacing) { gl_FragColor = vec4(0.); return; }
+    vec3 at = panelAt(); vec2 q = floor(at.yz * 1024.), hi = floor(q / 256.); gl_FragColor = vec4((q - hi * 256.) / 255., (at.x * 16. + hi.x * 4. + hi.y) / 255., 1.); return;
+  }
+  if (layer == 9) { float a = max(solid, shine); vec3 coat = paint;
+    if (skinned * dressed > .5) {                         // the same places as in src/components/ui/livery-paint.ts
+      vec3 at = panelAt(); vec2 c = at.x < 2.5 ? vec2(0., at.x * .3) : vec2(.61538462, (at.x - 3.) * .3), s = vec2(at.x < 2.5 ? .61538462 : .38461538, at.x > 1.5 && at.x < 2.5 ? .4 : .3);
+      vec2 e = vec2(.0008); vec4 k = texture2D(skin, clamp(c + at.yz * s, c + e, c + s - e)); coat = paint * (1. - k.a) + k.rgb;
+    }
+    gl_FragColor = vec4(mix(coat * min(shade, 1.), mix(vec3(1.), col, a > 0. ? solid / a : 0.), a), 1.); return; }
   if (layer >= 2 || ghost > .5) { gl_FragColor = vec4(0.); return; }
   if (layer == 0) gl_FragColor = vec4(vec3(min(shade, 1.)), 1.);
   else { float a = max(solid, shine); gl_FragColor = vec4(mix(vec3(1.), col, a > 0. ? solid / a : 0.), a); }
@@ -306,10 +323,10 @@ void main(){
 
 export const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 }, ghost = { value: 0 }, tint = { value: new THREE.Color(1, 1, 1) };
 /** What the player fitted, for layer 9. */
-export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, tireKit: { value: 0 } };
+export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, tireKit: { value: 0 }, skin: { value: null }, skinned: { value: 0 } };
 /** Dots per metre in the drawn panels. The game uses less, to be kind to the memory of a phone. */
 export const detail = { value: 1000 };
-export const mat = (fragmentShader, u, shared = {}) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, ghost, tint, ...live, lamps: { value: null }, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])), ...shared } });
+export const mat = (fragmentShader, u, shared = {}) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, ghost, tint, ...live, dressed: { value: 0 }, span: { value: new THREE.Vector4(0, 1, 0, 1) }, wide: { value: 1 }, lamps: { value: null }, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])), ...shared } });
 
 /** A canvas measured in car units with y up. */
 function sheet(x, y, w, h, fill) {
@@ -400,15 +417,18 @@ export function neonGround(c) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.position.set((a + b) / 2, 0.003, 0); mesh.renderOrder = 1; return mesh;
 }
 
+/** How big the panels of a livery are on this car, in metres: tail, nose, sill, roof, half the width, belt line, where the cabin begins and ends, and how far down the paint goes. */
+export const spanOf = (c) => [c.ends[0], c.ends[1], c.sill, Math.max(...c.cabin.roof.map((q) => q[1])) + c.crown, c.half + c.flare + 0.02, c.cabin.belt, c.cabin.roof[0][0], c.cabin.roof.at(-1)[0], c.twoTone ? c.sill + (curve(c.top)(0) - c.sill) * 0.5 : c.sill];
+
 export function build(c) {
-  const art = drawnPanels(c);
+  const art = drawnPanels(c), size = spanOf(c), dress = { dressed: 1, span: new THREE.Vector4(...size.slice(0, 4)), wide: size[4] };
   const g = new THREE.Group(), k = c.cabin, xs = k.roof.map((q) => q[0]);
   const P = [...k.pillars, 9, 9, 9, 9].slice(0, 4);
   const body = { ends: c.ends, wheels: c.wheels, doors: [k.pillars.at(-1) ?? k.glass[0] + 0.02, Math.min(k.glass[1] + 0.34, c.wheels[1] - c.wheelR - 0.12)], bed: c.bed ?? [1, -1], sill: c.sill, wheelR: c.wheelR, halfW: c.half, lamp: { round: 0, square: 1, wide: 2 }[c.lamp], grille: { none: 0, bars: 1, oval: 2, deep: 3, intake: 4 }[c.grille], tail: { round: 0, square: 1, bar: 2, quad: 3, triple: 4 }[c.tail], twoTone: c.twoTone, stripe: c.stripe, belt: k.belt, ...art.body };
-  g.add(new THREE.Mesh(bodyGeometry(c), mat(bodyFragment, body)));
-  const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin });
+  g.add(new THREE.Mesh(bodyGeometry(c), mat(bodyFragment, { ...body, ...dress })));
+  const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
   g.add(new THREE.Mesh(cabinGeometry(c), cab));
-  const plain = mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", {});
+  const plain = mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", dress);
   const inside = new THREE.Mesh(new THREE.BoxGeometry(c.ends[1] - c.ends[0] - 0.3, c.bed ? 0.28 : 0.5, (c.half - c.tire - 0.02) * 2), mat(common + "void main(){ emit(vec3(.05, .055, .06), 1., .1, 0.); }", {}));
   inside.position.y = c.sill + (c.bed ? 0.17 : 0.28); g.add(inside); const chassis = [inside];          // blocks the view through the wheel arches
   if (c.spoiler === 2) {                                   // one hoop across the whole tail, growing out of the flanks
@@ -432,6 +452,8 @@ export function build(c) {
   const R = c.wheelR, h = c.tire / 2, tire = new THREE.LatheGeometry([[0, -h + 0.03], [R * 0.8, -h + 0.03], [R * 0.85, -h], [R * 0.95, -h], [R, -h + 0.04], [R, h - 0.04], [R * 0.95, h], [R * 0.85, h], [R * 0.8, h - 0.03], [0, h - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 64);
   tire.rotateX(Math.PI / 2);
   for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - 0.065)); g.add(m); chassis.push(m); }
+  // Mirrors and wings tell the livery where they are on the car, not where they are on themselves.
+  for (const m of g.children) if (m.material === plain) { m.updateMatrix(); m.geometry = m.geometry.clone().applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); }
   g.userData.chassis = chassis; return g;
 }
 

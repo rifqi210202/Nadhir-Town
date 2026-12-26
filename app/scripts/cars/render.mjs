@@ -1,5 +1,6 @@
 // Renders every car in models.js to public/cars. Needs Playwright with Chromium.
 // Shop parts share sheets, and where each one lies on them is written to src/components/ui/car-sheets.json.
+// `base` and every full run also write the map of the body for liveries; `skins` makes only those maps.
 // Add `rims` for only the shop rims, or `parts` for only body kits, lights with glass, and tires. More words pick cars or kinds:
 // `node scripts/cars/render.mjs parts lights toyota-veloz-2022`. Several cars are drawn at once.
 import { readFile, writeFile } from "node:fs/promises";
@@ -26,10 +27,13 @@ return page;
 }
 const first = await open(), all = await first.evaluate(() => window.slugs), named = all.filter((s) => words.includes(s)), queue = [...(named.length ? named : all)]; let count = 0;
 const book = at("../../src/components/ui/car-sheets.json"), sheets = JSON.parse(await readFile(book, "utf8").catch(() => "{}"));
-const work = async (page) => { for (let slug; (slug = queue.shift()); )
-  for (const [name, made] of Object.entries(await page.evaluate(([s, m, k]) => (m === "parts" ? window.renderParts(s, k) : window.renderCar(s, m === "rims")), [slug, mode, kinds.length ? kinds : undefined]))) { const { url, ...place } = typeof made === "string" ? { url: made } : made; if (place.at) (sheets[slug] ??= {})[name.slice(slug.length + 1)] = place; await writeFile(at(`../../public/cars/${name}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; } };
+const skinBook = at("../../src/components/ui/car-skins.json"), skins = JSON.parse(await readFile(skinBook, "utf8").catch(() => "{}")), mapped = !mode || mode === "base" || mode === "skins";
+const work = async (page) => { for (let slug; (slug = queue.shift()); ) {
+  if (mapped) { const { url, span } = await page.evaluate((s) => window.renderSkin(s), slug); skins[slug] = span; await writeFile(at(`../../public/cars/${slug}-skin.webp`), Buffer.from(url.split(",")[1], "base64")); count++; if (mode === "skins") continue; }
+  for (const [name, made] of Object.entries(await page.evaluate(([s, m, k]) => (m === "parts" ? window.renderParts(s, k) : window.renderCar(s, m === "rims")), [slug, mode, kinds.length ? kinds : undefined]))) { const { url, ...place } = typeof made === "string" ? { url: made } : made; if (place.at) (sheets[slug] ??= {})[name.slice(slug.length + 1)] = place; await writeFile(at(`../../public/cars/${name}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; } } };
 await Promise.all([work(first), ...(await Promise.all([open(), open()])).map(work)]);
 await Promise.all(browsers.map((b) => b.close()));
 // In the order of models.js, one sheet on a line, so a change of one car is a change of its own lines.
-if (mode) await writeFile(book, `{\n${all.filter((s) => sheets[s]).map((s) => `"${s}": {\n${Object.keys(sheets[s]).sort().map((k) => `  "${k}": ${JSON.stringify(sheets[s][k])}`).join(",\n")}\n}`).join(",\n")}\n}\n`);
+if (mapped) await writeFile(skinBook, `{\n${all.filter((s) => skins[s]).map((s) => `"${s}": ${JSON.stringify(skins[s])}`).join(",\n")}\n}\n`);
+if (mode && mode !== "skins") await writeFile(book, `{\n${all.filter((s) => sheets[s]).map((s) => `"${s}": {\n${Object.keys(sheets[s]).sort().map((k) => `  "${k}": ${JSON.stringify(sheets[s][k])}`).join(",\n")}\n}`).join(",\n")}\n}\n`);
 console.log(`${count} images written`);

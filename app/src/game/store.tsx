@@ -17,7 +17,7 @@ const messages: Record<ErrorCode, Text> = {
   seats: ["Kursinya tidak cukup", "There are not enough seats"],
   crew: ["Karyawan ini masih sibuk", "This employee is still busy"],
   workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
-  not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"], price: ["Harga pasar baru saja berubah. Cek harga barunya.", "The market price just changed. Check the new one."], spin: ["Ambil dulu mobil dari Mystery Box", "Take the car from the Mystery Box first"],
+  not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"], price: ["Harga pasar baru saja berubah. Cek harga barunya.", "The market price just changed. Check the new one."], prints: ["Tempat livery buatanmu penuh. Hapus satu dulu.", "There is no room for more of your own liveries. Remove one first."], spin: ["Ambil dulu mobil dari Mystery Box", "Take the car from the Mystery Box first"],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
   name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], ended: ["Ini sudah berakhir", "This is over"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
   tutorial: ["Selesaikan panduan dulu", "Finish the tutorial first"],
@@ -32,7 +32,7 @@ type Store = {
   act: <K extends keyof Actions>(action: K, input: Input<K>, tag?: string) => Promise<Outcome | null>;
   reset: () => Promise<void>;
   /** Puts a backup in the place of this garage. False when the browser refused to store it. */
-  restore: (s: State) => Promise<boolean>;
+  restore: (s: State, pictures?: Record<string, string>) => Promise<boolean>;
 };
 const Ctx = createContext<Store | null>(null);
 export const useGame = () => { const s = useContext(Ctx); if (!s) throw new Error("No game"); return s; };
@@ -68,8 +68,8 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     } finally { busy.current = false; setPending(null); }
   }, [toast, t, lang]);
   const reset = useCallback(async () => { await api.reset(); setLoaded({ status: "none" }); setGain(null); }, []);
-  const restore = useCallback<Store["restore"]>(async (state) => {
-    try { await api.restore(state); } catch (e) { console.warn(e); toast({ tone: "error", title: t("Tidak tersimpan", "Not saved"), detail: t("Browser menolak menyimpan data. Garasimu tidak berubah.", "The browser refused to store data. Your garage did not change.") }); return false; }
+  const restore = useCallback<Store["restore"]>(async (state, pictures) => {
+    try { await api.restore(state, pictures); } catch (e) { console.warn(e); toast({ tone: "error", title: t("Tidak tersimpan", "Not saved"), detail: t("Browser menolak menyimpan data. Garasimu tidak berubah.", "The browser refused to store data. Your garage did not change.") }); return false; }
     setLoaded({ status: "ready", state }); setGain(null); toast({ tone: "reward", title: t("Garasi dipulihkan", "Garage restored"), detail: t(`Selamat datang kembali, ${state.name}.`, `Welcome back, ${state.name}.`) }); return true;
   }, [toast, t]);
   const create = useCallback(async (name: string) => setLoaded({ status: "ready", state: await api.create(name) }), []);

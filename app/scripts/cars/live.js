@@ -56,7 +56,7 @@ export function createViewer(canvas, onTurn) {
     show(look) {
       const c = cars[look.model];
       if (look.model !== model) {
-        if (stand) { table.remove(stand.all); drop(stand.all); } model = look.model;
+        if (stand) { table.remove(stand.all); drop(stand.all); } model = look.model; live.skinned.value = 0;
         const car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
         for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); table.add(all); stand = { all, up, kits, pods, glow };
       }
@@ -64,6 +64,11 @@ export function createViewer(canvas, onTurn) {
       const lamps = look.neon ? lightKits.led : lightKits[look.lights ?? ""]; live.lampOn.value = lamps ? 1 : 0; if (lamps) tint.value.setRGB(...lamps.tint, THREE.LinearSRGBColorSpace);
       for (const [id, g] of Object.entries(stand.kits)) g.visible = id === look.body; stand.pods.visible = !!lamps?.pods; stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
       stir();
+    },
+    /** Puts on the sheet of a livery, see livery-paint.ts, or takes it off. @param {HTMLCanvasElement | null} sheet */
+    dress(sheet) {
+      live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = sheet ? 1 : 0;
+      if (sheet) { const t = new THREE.CanvasTexture(sheet); t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4; live.skin.value = t; } stir();
     },
     /** Follows a finger or mouse: degrees to the side and up. */
     drag(x, y) { hold = true; goal = null; turn += x; tilt = Math.min(38, Math.max(3, tilt + y)); stir(); },
@@ -73,6 +78,6 @@ export function createViewer(canvas, onTurn) {
     turnBy(x, glide = false) { speed = 0; if (!glide) turn = (goal ?? turn) + x; goal = glide ? (goal ?? turn) + x : null; last = performance.now(); stir(); },
     face(x) { goal = null; turn = x; tilt = 9; speed = 0; stir(); },
     zoom(x) { zoom = Math.min(1.9, Math.max(1, zoom * x)); stir(); return zoom; },
-    dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); drop(table); renderer.dispose(); },
+    dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); drop(table); live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = 0; renderer.dispose(); },
   };
 }

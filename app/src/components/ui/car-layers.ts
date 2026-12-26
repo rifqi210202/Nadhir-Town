@@ -4,7 +4,7 @@ import places from "./car-sheets.json";
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */
 export type CarView = "show" | "front" | "rear" | "side";
 /** Parts from the shop, one per slot. Missing or "standard" means what the car came with. */
-export type CarFit = { body?: string; lights?: string; tires?: string; suspension?: string; glass?: string };
+export type CarFit = { body?: string; lights?: string; tires?: string; suspension?: string; glass?: string; /** Covers the paint, see livery-paint.ts. */ livery?: string };
 export type CarLook = { model: string; paint: string; /** A set from the shop. Leave it out for the rims the car came with. */ rim?: string; fit?: CarFit };
 
 /** Every picture of a car is this big. */
