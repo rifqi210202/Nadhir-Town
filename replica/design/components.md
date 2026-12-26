@@ -139,6 +139,7 @@ Everything is drawn for this project; no art, logo or layout was taken from the 
 - **Town map** `town-map.tsx`: a drawing with real buttons as pins (locked, open, selected, cleared). On phones only the selected pin shows its name. `GameWindow size="xl"` exists for it.
 - **Fuel panel** `fuel-panel.tsx`: shared by races and deliveries.
 - **Time of day** `TownView time`: day, dusk, night.
-- **Car base** two sheets per car, paint above and the rest below: `<car>-show.webp` (shop) and `<car>-turn.webp` (front, rear, side). Hand-drawn faces live in `scripts/cars/panels.js`. A new car needs three runs: `render.mjs base <car>`, `render.mjs rims <car>`, `render.mjs parts <car>`.
-- **Car parts** `CarSprite fit`: overlays in the order lights, tires, rims, body kit. Rendered by `node scripts/cars/render.mjs parts [body|lights|tires] [car]`.
-- **Part window** `PartWindow kind`: one window for rims, body, lights and tires. Body and lights have a button to see the back.
+- **Car base** two sheets per car: `<car>-show.webp` (shop) and `<car>-turn.webp` (front, rear, side). Three rows each: paint, the rest of the body, and what stays on the ground (wheels, floor, shadow). The body has holes where the wheels show. Hand-drawn faces live in `scripts/cars/panels.js`. A new car needs three runs: `render.mjs base <car>`, `render.mjs rims <car>`, `render.mjs parts <car>`.
+- **Car parts** `CarSprite fit`: from the ground up: glow, wheels, tires, rims, then the body with window film, lights and body kit. Rendered by `node scripts/cars/render.mjs parts [body|lights|tires|glass] [car]`.
+- **Suspension, window film, neon** need no picture per option. Heights and colors are in `src/components/ui/car-look.ts`; the ids match the parts in the catalog, and a test checks that.
+- **Part window** `PartWindow kind`: one window for rims, tires, suspension, body, lights and window film. All but rims and tires have a button to see the back.

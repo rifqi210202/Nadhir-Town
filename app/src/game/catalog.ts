@@ -83,7 +83,7 @@ export const rims: Rim[] = [
 ];
 
 /** Parts that change the look. They fit every car, each car wears one per slot, and like rims they are bought once per car. */
-export type Slot = "body" | "lights" | "tires";
+export type Slot = "body" | "lights" | "tires" | "suspension" | "glass";
 export type Fit = Partial<Record<Slot, string>>;
 export type Part = { id: string; slot: Slot; name: Text; price: number; level: number };
 export const parts: Part[] = [
@@ -105,6 +105,17 @@ export const parts: Part[] = [
   { id: "mud", slot: "tires", name: ["Ban Lumpur", "Mud Tires"], price: 1500, level: 4 },
   { id: "slick", slot: "tires", name: ["Slick Balap", "Race Slick"], price: 2500, level: 6 },
   { id: "lightring", slot: "tires", name: ["Cincin Cahaya", "Light Ring"], price: 4000, level: 8 },
+  { id: "low", slot: "suspension", name: ["Ceper", "Lowered"], price: 900, level: 2 },
+  { id: "high", slot: "suspension", name: ["Agak Tinggi", "Raised"], price: 900, level: 2 },
+  { id: "slam", slot: "suspension", name: ["Ceper Habis", "Slammed"], price: 2200, level: 4 },
+  { id: "offroad", slot: "suspension", name: ["Off-road", "Off-road"], price: 2800, level: 5 },
+  { id: "monster", slot: "suspension", name: ["Monster", "Monster"], price: 5500, level: 8 },
+  { id: "smoke", slot: "glass", name: ["Asap Tipis", "Light Smoke"], price: 400, level: 1 },
+  { id: "black", slot: "glass", name: ["Riben Gelap", "Dark Tint"], price: 700, level: 2 },
+  { id: "blue", slot: "glass", name: ["Biru Laut", "Ocean Blue"], price: 1200, level: 3 },
+  { id: "silver", slot: "glass", name: ["Cermin Perak", "Silver Mirror"], price: 2000, level: 4 },
+  { id: "gold", slot: "glass", name: ["Cermin Emas", "Gold Mirror"], price: 3200, level: 6 },
+  { id: "violet", slot: "glass", name: ["Ungu Malam", "Night Violet"], price: 4200, level: 8 },
 ];
 
 /** Engine stages, bought in order for one car. The price follows the price of the car. */
@@ -143,23 +154,23 @@ export const spots: Spot[] = [
   { id: "coffee", name: ["Warung Kopi", "Coffee Stall"], level: 1, credits: 1, time: "day", racers: [
     { id: "dodi", name: "Dodi", car: "mini-cooper-1965", paint: "#3f7d4e", skill: 0.5, prize: 150 },
     { id: "rina", name: "Rina", car: "vw-kombi-1965", paint: "#e8a317", skill: 0.57, engine: 1, prize: 250 },
-    { id: "joko", name: "Pak Joko", car: "toyota-kijang-1992", paint: "#f1f2f2", skill: 0.63, engine: 2, rim: "star", fit: { body: "rack" }, prize: 400 }] },
+    { id: "joko", name: "Pak Joko", car: "toyota-kijang-1992", paint: "#f1f2f2", skill: 0.63, engine: 2, rim: "star", fit: { suspension: "high", body: "rack" }, prize: 400 }] },
   { id: "market", name: ["Pasar Malam", "Night Market"], level: 3, credits: 1, time: "night", racers: [
     { id: "yuni", name: "Yuni", car: "vw-beetle-1967", paint: "#6b3f7a", skill: 0.66, engine: 3, prize: 300 },
     { id: "ucok", name: "Ucok", car: "mini-cooper-1965", paint: "#24292b", skill: 0.7, engine: 3, rim: "wire", fit: { tires: "redstripe" }, prize: 450 },
-    { id: "ningsih", name: "Ningsih", car: "suzuki-jimny-2018", paint: "#a63a2b", skill: 0.72, engine: 1, rim: "turbine", fit: { body: "lip", lights: "xenon" }, prize: 700 }] },
+    { id: "ningsih", name: "Ningsih", car: "suzuki-jimny-2018", paint: "#a63a2b", skill: 0.72, engine: 1, rim: "turbine", fit: { glass: "black", body: "lip", lights: "xenon" }, prize: 700 }] },
   { id: "cinema", name: ["Bioskop Lama", "Old Cinema"], level: 5, credits: 2, time: "dusk", racers: [
     { id: "leo", name: "Leo", car: "toyota-ae86", paint: "#f4f2ea", skill: 0.73, prize: 600 },
-    { id: "tari", name: "Tari", car: "honda-brio-2019", paint: "#d98880", skill: 0.76, engine: 5, rim: "mesh", fit: { body: "wide", lights: "neonpink" }, prize: 900 },
+    { id: "tari", name: "Tari", car: "honda-brio-2019", paint: "#d98880", skill: 0.76, engine: 5, rim: "mesh", fit: { suspension: "low", body: "wide", lights: "neonpink" }, prize: 900 },
     { id: "frans", name: "Frans", car: "bmw-m3-e30", paint: "#a63a2b", skill: 0.79, rim: "dish", fit: { body: "scoop", tires: "letters" }, prize: 1400 }] },
   { id: "harbor", name: ["Pelabuhan", "Harbor"], level: 7, credits: 2, time: "day", racers: [
-    { id: "rudi", name: "Rudi", car: "toyota-hilux-1988", paint: "#24292b", skill: 0.8, engine: 5, rim: "split", fit: { body: "rack", lights: "rally", tires: "mud" }, prize: 1100 },
-    { id: "sinta", name: "Sinta", car: "mazda-rx7-1993", paint: "#d98880", skill: 0.8, prize: 1600 },
-    { id: "togar", name: "Bang Togar", car: "dodge-charger-1969", paint: "#a63a2b", skill: 0.84, engine: 2, rim: "dish", fit: { body: "scoop", tires: "slick" }, prize: 2400 }] },
+    { id: "rudi", name: "Rudi", car: "toyota-hilux-1988", paint: "#24292b", skill: 0.8, engine: 5, rim: "split", fit: { suspension: "monster", body: "rack", lights: "rally", tires: "mud" }, prize: 1100 },
+    { id: "sinta", name: "Sinta", car: "mazda-rx7-1993", paint: "#d98880", skill: 0.8, fit: { glass: "violet" }, prize: 1600 },
+    { id: "togar", name: "Bang Togar", car: "dodge-charger-1969", paint: "#a63a2b", skill: 0.84, engine: 2, rim: "dish", fit: { suspension: "low", glass: "black", body: "scoop", tires: "slick" }, prize: 2400 }] },
   { id: "airport", name: ["Bandara", "Airport"], level: 10, credits: 3, time: "night", racers: [
-    { id: "dewi", name: "Dewi", car: "porsche-911-1973", paint: "#c0c4c8", skill: 0.82, engine: 1, prize: 2000 },
-    { id: "arya", name: "Arya", car: "toyota-supra-1994", paint: "#2b6a8c", skill: 0.86, engine: 1, rim: "star", fit: { body: "wide", lights: "led" }, prize: 3000 },
-    { id: "bima", name: "Kapten Bima", car: "lamborghini-countach-1985", paint: "#24292b", skill: 0.89, engine: 1, rim: "split", fit: { body: "gt", lights: "neonteal", tires: "lightring" }, prize: 5000 }] },
+    { id: "dewi", name: "Dewi", car: "porsche-911-1973", paint: "#c0c4c8", skill: 0.82, engine: 1, fit: { suspension: "low" }, prize: 2000 },
+    { id: "arya", name: "Arya", car: "toyota-supra-1994", paint: "#2b6a8c", skill: 0.86, engine: 1, rim: "star", fit: { glass: "blue", body: "wide", lights: "led" }, prize: 3000 },
+    { id: "bima", name: "Kapten Bima", car: "lamborghini-countach-1985", paint: "#24292b", skill: 0.89, engine: 1, rim: "split", fit: { suspension: "slam", glass: "gold", body: "gt", lights: "neonteal", tires: "lightring" }, prize: 5000 }] },
 ];
 export const STREET = { xp: 20, rematchCoins: 100, rematchXp: 8 };
 export const RACE = { coins: 300, xp: 12, perDay: 10 };

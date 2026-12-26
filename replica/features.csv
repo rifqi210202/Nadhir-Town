@@ -18,7 +18,7 @@ Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only
 XP and levels with rewards,economy,must,yes,yes,30 levels; a new level also fills the tank
 Fuel that refills over time,economy,should,yes,yes,ours: 1 per 9 min; cap 10 at level 1 plus 1 per level; a race costs 2; full on level up; 2 credits fill it
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
-Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,partial,"rims, tires, body kits and lights: six designs each with live preview on all cars, front and back; suspension and window tint still missing"
+Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,yes,"rims, tires, body kits, lights and window film: six designs each; suspension: five heights; live preview on all cars, front and back"
 Performance upgrades that change race results,customization,should,yes,yes,ours: five engine stages per car; +10% power each; checked by simulation
 Friendly race minigame (green light then three shifts),racing,must,yes,partial,works against 5 computer rivals; real neighbors need accounts
 Practice race with no rival,racing,must,yes,yes,with a pacer car

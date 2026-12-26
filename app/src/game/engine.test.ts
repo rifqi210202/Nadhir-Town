@@ -1,4 +1,5 @@
 import { readdirSync } from "node:fs";
+import { films, lifts } from "../components/ui/car-look.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
@@ -170,7 +171,7 @@ test("daily missions: three a day, counted for that day only, paid once, then a 
   assert.equal(dailyMissions(b.state, T + 86_400_000).list.every((x) => x.done === 0 && !x.claimed), true);
 });
 
-test("body, lights and tires are paid once per car, one per slot, and count in the sale price", () => {
+test("parts are paid once per car, one per slot, and count in the sale price", () => {
   const s0 = game({ coins: 5000 }), car = s0.cars[0].id, lip = cat.part("lip"), retro = cat.part("retro"), worth = carWorth(s0.cars[0]);
   let s = run(s0, "fitPart", { car, slot: "body", part: "lip" }, T).state; s = run(s, "fitPart", { car, slot: "lights", part: "retro" }, T).state;
   assert.deepEqual(s.cars[0].fit, { body: "lip", lights: "retro" }); assert.equal(s.coins, 5000 - lip.price - retro.price); assert.equal(s.counts.part_bought, 2);
@@ -180,7 +181,8 @@ test("body, lights and tires are paid once per car, one per slot, and count in t
   assert.equal(carWorth(s.cars[0]), worth + lip.price + retro.price);
   refuses("level", () => run(s, "fitPart", { car, slot: "body", part: "race" }, T)); refuses("coins", () => run({ ...s, coins: 0, level: 9 }, "fitPart", { car, slot: "body", part: "race" }, T));
   refuses("gone", () => run(s, "fitPart", { car, slot: "tires", part: "lip" }, T));
-  const ids = cat.parts.map((p) => p.id); assert.equal(new Set(ids).size, ids.length); for (const slot of ["body", "lights", "tires"]) assert.equal(cat.parts.filter((p) => p.slot === slot).length, 6);
+  const ids = cat.parts.map((p) => p.id); assert.equal(new Set(ids).size, ids.length); const of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id).sort(); for (const slot of ["body", "lights", "tires"]) assert.equal(of(slot).length, 6);
+  assert.deepEqual(of("suspension"), Object.keys(lifts).sort()); assert.deepEqual(of("glass"), Object.keys(films).sort());
   for (const r of [...cat.rivals, ...cat.spots.flatMap((x) => x.racers)]) for (const [slot, id] of Object.entries(r.fit ?? {})) assert.equal(cat.part(id).slot, slot);
 });
 test("every car can be bought at its own level and has all its pictures", () => {
@@ -191,6 +193,7 @@ test("every car can be bought at its own level and has all its pictures", () => 
     refuses("level", () => run(game({ level: m.level - 1, coins: 99999 }), "buyCar", { id: "n", model: m.id }, T));
     const s = run(game({ level: m.level, coins: m.price }), "buyCar", { id: "n", model: m.id }, T).state; assert.equal(s.coins, 0); assert.ok(s.cars.some((c) => c.model === m.id && c.paint === m.paint));
     for (const base of ["show", "turn"]) assert.ok(sheets.has(`${m.id}-${base}.webp`), `${m.id} ${base}`);
+    for (const sheet of ["glass", "glow"]) assert.ok(sheets.has(`${m.id}-${sheet}.webp`), `${m.id} ${sheet}`);
     for (const k of kinds) assert.ok(sheets.has(m.id + k), m.id + k);
   }
 });

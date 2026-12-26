@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { BodyIcon, EngineIcon, LampIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BodyIcon, EngineIcon, GlassIcon, LampIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -73,7 +73,7 @@ export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onD
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
-      <CarStage model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
+      <CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power}`, `${power} power`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
@@ -90,9 +90,9 @@ export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onD
             <Button variant="danger" className="grow" loading={pending === "sell"} onClick={async () => { if (await act("sellCar", { car }, "sell")) { onClose(); toast({ tone: "reward", title: t(`${m.name} terjual`, `${m.name} sold`), detail: t(`${formatAmount(back, lang)} koin masuk.`, `${formatAmount(back, lang)} coins added.`) }); } }}>{t("Jual mobil", "Sell car")}</Button></div>
         </div>
       ) : (
-        <><div className="mt-4 grid grid-cols-3 gap-2">
-          {([[PaintIcon, t("Cat", "Paint"), onPaint], [BodyIcon, t("Bodi", "Body"), () => onPart("body")], [LampIcon, t("Lampu", "Lights"), () => onPart("lights")], [WheelIcon, t("Pelek", "Rims"), () => onPart("rims")], [TireIcon, t("Ban", "Tires"), () => onPart("tires")], [EngineIcon, t("Mesin", "Engine"), onEngine]] as const).map(([Icon, name, open]) =>
-            <Button key={name} className="h-18! flex-col gap-0.5!" onClick={open}><Icon className="size-8" />{name}</Button>)}
+        <><div className="mt-4 grid grid-cols-4 gap-2">
+          {([[PaintIcon, t("Cat", "Paint"), onPaint], [BodyIcon, t("Bodi", "Body"), () => onPart("body")], [GlassIcon, t("Kaca", "Windows"), () => onPart("glass")], [LampIcon, t("Lampu", "Lights"), () => onPart("lights")], [WheelIcon, t("Pelek", "Rims"), () => onPart("rims")], [TireIcon, t("Ban", "Tires"), () => onPart("tires")], [SpringIcon, t("Suspensi", "Ride"), () => onPart("suspension")], [EngineIcon, t("Mesin", "Engine"), onEngine]] as const).map(([Icon, name, open]) =>
+            <Button key={name} className="h-18! flex-col gap-0.5! px-0! text-sm!" onClick={open}><Icon className="size-8" />{name}</Button>)}
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Button variant="secondary" disabled={learning || !own.place} onClick={onDeliver}><ParcelIcon className="size-6" />{t("Antar barang", "Deliveries")}</Button>

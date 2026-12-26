@@ -4,7 +4,7 @@ import * as cat from "./catalog.ts";
 import { judge, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
-/** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for body, lights and tires. */
+/** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for the slots in the catalog. */
 export type OwnedCar = { id: string; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number };
 export type OwnedItem = { id: string; item: string; place: Place | null };
 export type Run = { id: string; job: string; bay: string; startedAt: number; endsAt: number; expiresAt: number; coins: number; xp: number };
@@ -174,7 +174,7 @@ export const actions = {
     if (!c.rims?.includes(r.id)) { need(s.level >= r.level, "level"); pay(s, { coins: -r.price }); c.rims = [...(c.rims ?? []), r.id]; happened(s, "rim_bought", now); }
     c.rim = r.id; return {};
   },
-  /** The same for a body kit, lights or tires. */
+  /** The same for every other slot. */
   fitPart(s: State, i: { car: string; slot: cat.Slot; part: string }, now: number): Outcome {
     const c = s.cars.find((x) => x.id === i.car); need(c, "gone");
     if (i.part === cat.STANDARD_RIM) { if (c.fit) delete c.fit[i.slot]; return {}; }

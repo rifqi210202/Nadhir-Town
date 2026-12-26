@@ -113,7 +113,7 @@ void main(){ p = position; u = wrap; o = normal; vInfo = info; n = normalize(mat
 
 // layer 0 = paint in greys, to be tinted. layer 1 = everything else plus highlights.
 // layer 2 = only the rims in a shop design. Everything else is erased, so the body still hides what it should.
-// layer 3 = the same for tires, layer 4 for lamps. ghost erases one mesh the same way in any layer.
+// layer 3 = the same for tires, layer 4 for lamps, layer 6 for window glass. ghost erases one mesh the same way in any layer.
 const common = `// n is the normal in the world, for light. o is the normal on the car itself, for deciding what is side, nose or tail.
 precision highp float; varying vec3 p, n, o; varying vec2 vInfo; varying float u;
 uniform sampler2D ink, shade; uniform vec4 frame; uniform float drawn;  // hand-drawn panels; frame is x, y, width, height
@@ -231,6 +231,9 @@ void main(){
   col = mix(col, vec3(.97, .96, .92) * min(L + .02, 1.), roof);
   float solid = max(max(g, trim), roof);
   if (drawn > .5 && side > .5) { vec4 k = texture2D(ink, (p.xy - frame.xy) / frame.zw); col = k.rgb / max(k.a, 1e-3); solid = k.a; }
+  if (layer == 6) {                                         // window film: middle grey keeps the color of the film, brighter is a reflection
+    if (drawn > .5 && side > .5) { float l = dot(col, vec3(.3, .59, .11)); g = solid * smoothstep(.08, .095, l) * (1. - smoothstep(.4, .45, l)); }
+    float shine = smoothstep(-.1, .95, r.y); gl_FragColor = vec4(vec3(.4 + .12 * shine + (side > .5 ? .13 : .07) * streak), g); return; }
   emit(col, solid, L, gloss(m) * (1. - solid));
 }`;
 
@@ -364,10 +367,9 @@ function bodyKits(c) {
   };
 }
 
-/** What the lamps show in each design. pods adds four round lamps on the nose, neon lights the ground. */
+/** What the lamps show in each design. pods adds four round lamps on the nose. The neon sets wear the LED lamps plus the glow on the ground, which gets its color in the browser. */
 const lightKits = {
   retro: { tint: [1, 0.8, 0.12] }, led: { tint: [0.93, 0.98, 1] }, xenon: { tint: [0.35, 0.62, 1] }, rally: { tint: [1, 0.95, 0.8], pods: true },
-  neonteal: { tint: [0.93, 0.98, 1], neon: [0, 0.95, 0.88] }, neonpink: { tint: [1, 0.72, 0.98], neon: [1, 0.12, 0.78] },
 };
 function podLamps(c) {
   const g = new THREE.Group(), b = c.ends[1], y = curve(c.top)(b) + 0.03, body = mat(common + "void main(){ gl_FragColor = ghost > .5 ? vec4(0.) : vec4(vec3(.13, .135, .145) * (light(N()) + .4), 1.); }", {});
@@ -377,9 +379,9 @@ function podLamps(c) {
   return g;
 }
 function neonGround(c) {
-  const [a, b] = c.ends, m = new THREE.ShaderMaterial({ blending: THREE.NoBlending, depthWrite: false, uniforms: { h: { value: new THREE.Vector2((b - a) / 2 - 0.1, c.half - 0.05) }, color: { value: new THREE.Color() } },
+  const [a, b] = c.ends, m = new THREE.ShaderMaterial({ blending: THREE.NoBlending, depthWrite: false, uniforms: { h: { value: new THREE.Vector2((b - a) / 2 - 0.1, c.half - 0.05) }, },
     vertexShader: "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: "varying vec2 q; uniform vec2 h; uniform vec3 color; void main(){ vec2 d = abs(q) - h + .3; float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .3, f = 1. - clamp((s + .05) / .43, 0., 1.); gl_FragColor = vec4(mix(color, vec3(1.), .5 * f * f), f * (1.6 - .6 * f) * .92); }" });
+    fragmentShader: "varying vec2 q; uniform vec2 h; void main(){ vec2 d = abs(q) - h + .3; float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .3, f = 1. - clamp((s + .05) / .43, 0., 1.); gl_FragColor = vec4(vec3(1.), f * (1.6 - .6 * f) * .92); }" });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.position.set((a + b) / 2, 0.003, 0); mesh.renderOrder = 1; return mesh;
 }
 
@@ -393,7 +395,7 @@ function build(c) {
   g.add(new THREE.Mesh(cabinGeometry(c), cab));
   const plain = mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", {});
   const inside = new THREE.Mesh(new THREE.BoxGeometry(c.ends[1] - c.ends[0] - 0.3, c.bed ? 0.28 : 0.5, (c.half - c.tire - 0.02) * 2), mat(common + "void main(){ emit(vec3(.05, .055, .06), 1., .1, 0.); }", {}));
-  inside.position.y = c.sill + (c.bed ? 0.17 : 0.28); g.add(inside);          // blocks the view through the wheel arches
+  inside.position.y = c.sill + (c.bed ? 0.17 : 0.28); g.add(inside); const chassis = [inside];          // blocks the view through the wheel arches
   if (c.spoiler) { const deck = curve(c.top)(c.ends[0] + 0.2);
     const wing = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.045, c.half * 1.5), plain); wing.position.set(c.ends[0] + 0.17, deck + 0.22, 0); wing.rotation.z = -0.12; g.add(wing);
     for (const z of [-0.45, 0.45]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.04), plain); post.position.set(c.ends[0] + 0.2, deck + 0.1, z); g.add(post); }
@@ -410,8 +412,8 @@ function build(c) {
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.1), mat(common + "void main(){ emit(vec3(.1, .105, .11) * (light(N()) + .4), 1., .2, 0.); }", {})); foot.position.copy(mirror.position).add(new THREE.Vector3(0, -0.065, -s * 0.05)); g.add(foot); }
   const R = c.wheelR, h = c.tire / 2, tire = new THREE.LatheGeometry([[0, -h + 0.03], [R * 0.8, -h + 0.03], [R * 0.85, -h], [R * 0.95, -h], [R, -h + 0.04], [R, h - 0.04], [R * 0.95, h], [R * 0.85, h], [R * 0.8, h - 0.03], [0, h - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 64);
   tire.rotateX(Math.PI / 2);
-  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - 0.065)); g.add(m); }
-  return g;
+  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - 0.065)); g.add(m); chassis.push(m); }
+  g.userData.chassis = chassis; return g;
 }
 
 function shadow(c) {                                       // soft contact shadow, drawn first, only in layer 1
@@ -430,6 +432,13 @@ renderer.setSize(W * SS, H * SS, false); renderer.outputColorSpace = THREE.Linea
 const shoot = (scene, cam, x, left, top) => { renderer.render(scene, cam); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, left, top, W, H); };
 const turns = ["front", "rear", "side"];
 const canvas = (w, h) => { const o = document.createElement("canvas"); o.width = w; o.height = h; return o; };
+/** split(car, true) turns the wheels and the floor into holes, split(car, false) hides everything but them, split(car) puts the car back. */
+const hole = new THREE.ShaderMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending, vertexShader: "void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "void main(){ gl_FragColor = vec4(0.); }" });
+function split(car, body) {
+  const low = car.userData.chassis;
+  for (const m of car.children) if (!low.includes(m)) m.visible = body !== false;
+  for (const m of low) { m.userData.own ??= m.material; m.material = body ? hole : m.userData.own; }
+}
 /** The rim designs in the shop, in the order of `kit` in the shader. */
 const rims = ["star", "mesh", "turbine", "dish", "split", "wire"], tires = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];
 /** Every view shares one scale and one ground point. */
@@ -454,10 +463,11 @@ window.renderCar = (slug, only) => {
       rims.forEach((id, i) => { kit.value = i + 1; shoot(scene, cam, (sheets[id] ??= canvas(W * 2, H * 2)).getContext("2d"), (n % 2) * W, n > 1 ? H : 0); });
       continue;
     }
-    for (const i of [0, 1]) {
-      layer.value = i; sh.visible = i === 1; renderer.render(scene, cam);
-      // Two sheets, paint above and the rest below: "show" for the shop, "turn" with front, rear and side for the garage and races.
-      const col = turns.indexOf(name), sheet = col < 0 ? "show" : "turn", x = (sheets[sheet] ??= canvas(W * (col < 0 ? 1 : 3), H * 2)).getContext("2d");
+    // Three rows: the paint, the rest of the body, and what stays on the ground (wheels, floor, shadow). The body has holes where the
+    // wheels show, so the browser can move it up and down over them. Two sheets: "show" for the shop, "turn" with front, rear and side.
+    for (const i of [0, 1, 2]) {
+      layer.value = Math.min(i, 1); sh.visible = i === 2; split(car, i < 2); renderer.render(scene, cam); split(car);
+      const col = turns.indexOf(name), sheet = col < 0 ? "show" : "turn", x = (sheets[sheet] ??= canvas(W * (col < 0 ? 1 : 3), H * 3)).getContext("2d");
       x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, Math.max(col, 0) * W, i * H, W, H);
     }
   }
@@ -475,8 +485,8 @@ function snap(scene, cam, halo = 0) {
   const o = canvas(W, H), x = o.getContext("2d"); shoot(scene, cam, x, 0, 0); if (!halo) return o;
   const g = canvas(W, H), y = g.getContext("2d"); y.filter = `blur(${halo}px)`; y.drawImage(o, 0, 0); y.drawImage(o, 0, 0); y.filter = `blur(${halo / 3}px)`; y.globalAlpha = 0.7; y.drawImage(o, 0, 0); y.globalAlpha = 1; y.filter = "none"; y.drawImage(o, 0, 0); return g;
 }
-/** Everything in the shop besides rims. Lights and tires: one sheet of two by two, like the rims. Body kits: four wide, paint on the left half and the rest on the right. */
-window.renderParts = (slug, kinds = ["body", "lights", "tires"]) => {
+/** Everything in the shop besides rims. Lights, tires, the glow of the neon sets and window glass: one sheet of two by two, like the rims. Body kits: four wide, paint on the left half and the rest on the right. */
+window.renderParts = (slug, kinds = ["body", "lights", "tires", "glass"]) => {
   const c = cars[slug], car = build(c), kits = bodyKits(c), pods = podLamps(c), ground = neonGround(c), scene = new THREE.Scene().add(car, ground), out = {}, sheets = {}, hidden = [...Object.values(kits), pods];
   hidden.forEach((g) => { g.visible = false; car.add(g); }); ground.visible = false;
   const put = (name, wide, at, picture) => (sheets[name] ??= canvas(W * wide, H * 2)).getContext("2d").drawImage(picture, at[0] * W, at[1] * H);
@@ -485,7 +495,8 @@ window.renderParts = (slug, kinds = ["body", "lights", "tires"]) => {
     if (kinds.includes("body")) { ghost.value = 1; for (const [id, g] of Object.entries(kits)) { g.visible = true; for (const i of [0, 1]) { layer.value = i; put(`body-${id}`, 4, [at[0] + i * 2, at[1]], snap(scene, cam)); } g.visible = false; } ghost.value = 0; }
     if (kinds.includes("tires")) { layer.value = 3; tires.forEach((id, i) => { kit.value = i + 1; put(`tires-${id}`, 2, at, snap(scene, cam, id === "lightring" ? 9 : 0)); }); }
     if (kinds.includes("lights")) { layer.value = 4; for (const [id, l] of Object.entries(lightKits)) { tint.value.setRGB(...l.tint); pods.visible = !!l.pods; ghost.value = 1; put(`lights-${id}`, 2, at, snap(scene, cam, 16)); ghost.value = 0; if (l.pods) put(`lights-${id}`, 2, at, snap(scene, cam));
-      if (l.neon) { const lamp = sheets[`lights-${id}`].getContext("2d"); layer.value = 5; ground.visible = true; ground.material.uniforms.color.value.setRGB(...l.neon); lamp.globalCompositeOperation = "destination-over"; lamp.drawImage(snap(scene, cam), at[0] * W, at[1] * H); lamp.globalCompositeOperation = "source-over"; ground.visible = false; layer.value = 4; } } pods.visible = false; }
+    } pods.visible = false; car.visible = false; ground.visible = true; put("glow", 2, at, snap(scene, cam)); ground.visible = false; car.visible = true; }
+    if (kinds.includes("glass")) { layer.value = 6; put("glass", 2, at, snap(scene, cam)); }
   });
   for (const [id, o] of Object.entries(sheets)) out[`${slug}-${id}`] = o.toDataURL("image/webp", 0.88);
   if (slug === window.slugs[0] && kinds.includes("tires")) { car.rotation.y = 0; layer.value = 3; tires.forEach((id, i) => { kit.value = i + 1; out[`tires-${id}`] = closeUp(scene, c).toDataURL("image/webp", 0.9); }); renderer.setSize(W * SS, H * SS, false); }

@@ -15,7 +15,7 @@ import { useGame } from "@/game/store";
 type Props = { car: string; onClose: () => void };
 
 export type Kind = "rims" | cat.Slot;
-const words: Record<Kind, readonly [id: string, en: string]> = { rims: ["Pelek", "Rims"], body: ["Bodi", "Body"], lights: ["Lampu", "Lights"], tires: ["Ban", "Tires"] };
+const words: Record<Kind, readonly [id: string, en: string]> = { rims: ["Pelek", "Rims"], body: ["Bodi", "Body"], lights: ["Lampu", "Lights"], tires: ["Ban", "Tires"], suspension: ["Suspensi", "Suspension"], glass: ["Kaca", "Windows"] };
 
 /** S09, everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on. */
 export function PartWindow({ kind, car, onClose }: Props & { kind: Kind }) {
@@ -36,16 +36,16 @@ export function PartWindow({ kind, car, onClose }: Props & { kind: Kind }) {
       </>}>
       <div className="items-center gap-4 max-md:space-y-4 md:grid md:grid-cols-2">
         <div className="z-10 max-md:sticky max-md:-top-4 max-md:-mt-4 max-md:bg-surface max-md:pt-4 md:relative">
-          <CarStage model={own.model} paint={own.paint} {...wearing(pick)} view={behind ? "rear" : "show"} label={behind ? t(`Pratinjau ${name} dari belakang, ${word.toLowerCase()} ${chosen.name[0]}`, `Preview of ${name} from behind with ${chosen.name[1]}`) : t(`Pratinjau ${name}, ${word.toLowerCase()} ${chosen.name[0]}`, `Preview of ${name} with ${chosen.name[1]}`)} className="rounded-md" carClass="max-w-44 md:max-w-none" />
+          <CarStage tall model={own.model} paint={own.paint} {...wearing(pick)} view={behind ? "rear" : "show"} label={behind ? t(`Pratinjau ${name} dari belakang, ${word.toLowerCase()} ${chosen.name[0]}`, `Preview of ${name} from behind with ${chosen.name[1]}`) : t(`Pratinjau ${name}, ${word.toLowerCase()} ${chosen.name[0]}`, `Preview of ${name} with ${chosen.name[1]}`)} className="rounded-md" carClass="max-w-44 md:max-w-none" />
           {!wheel && <Button size="sm" variant="secondary" className="absolute right-2 bottom-2 max-md:w-11 max-md:px-0" aria-label={behind ? t("Lihat dari depan", "See the front") : t("Lihat dari belakang", "See the back")} onClick={() => setBehind(!behind)}><RotateCw aria-hidden className="size-4" /><span className="max-md:hidden">{behind ? t("Lihat depan", "Front") : t("Lihat belakang", "Back")}</span></Button>}
         </div>
         <fieldset className={clsx("grid gap-1.5 md:grid-cols-3 md:gap-2", wheel ? "grid-cols-4" : "grid-cols-3")}>
           <legend className="sr-only">{t(`Pilih ${word.toLowerCase()}`, `Pick ${word.toLowerCase()}`)}</legend>
           {options.map((o) => { const mineToo = has(o.id), lock = !mineToo && state.level < o.level; return (
-            <label key={o.id} className="relative flex cursor-pointer flex-col items-center gap-1 rounded-md border-2 border-line bg-surface px-1 py-2 text-center shadow-card hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+            <label key={o.id} className="relative flex cursor-pointer select-none flex-col items-center gap-1 rounded-md border-2 border-line bg-surface px-1 py-2 text-center shadow-card hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
               <input type="radio" name="part" className="sr-only max-md:scroll-mt-48" checked={pick === o.id} onChange={() => setPick(o.id)} />
               {wheel ? <RimPicture rim={(kind === "rims" ? o.id : own.rim) ?? none} tires={kind === "tires" ? o.id : own.fit?.tires} model={own.model} className={clsx("size-11 md:size-14", lock && "opacity-60")} />
-                : <span className={clsx("block w-full max-w-28 overflow-hidden rounded-sm", lock && "opacity-60")}><CarSprite model={own.model} paint={own.paint} {...wearing(o.id)} className={clsx(kind === "lights" ? "origin-[88%_72%] scale-160" : "-mt-[8%] -mb-[10%]")} /></span>}
+                : <span className={clsx("block w-full max-w-28 overflow-hidden rounded-sm", lock && "opacity-60")}><CarSprite model={own.model} paint={own.paint} {...wearing(o.id)} view={kind === "suspension" ? "side" : "show"} className={kind === "lights" ? "origin-[88%_72%] scale-160" : kind === "glass" ? "origin-[55%_30%] scale-140" : kind === "suspension" ? "-mb-[8%]" : "-mt-[8%] -mb-[10%]"} /></span>}
               <span className="text-sm leading-4 font-bold">{t(...o.name)}</span>
               <span className="mt-auto flex min-h-5 items-center gap-1 text-sm font-semibold text-muted">
                 {o.id === worn ? <><Check aria-hidden className="size-4 text-success" strokeWidth={3} />{t("Dipakai", "On")}</> : mineToo ? t("Punya", "Owned") : lock ? <><Lock aria-hidden className="size-4" />Level {o.level}</> : <Price amount={o.price} currency="coins" className="text-sm" />}
@@ -71,7 +71,7 @@ export function EngineWindow({ car, onClose }: Props) {
         <Button confirm disabled={locked || short} loading={pending === "engine"} onClick={buy}>{locked ? t(`Terbuka di level ${next.level}`, `Opens at level ${next.level}`) : short ? t("Koin kurang", "Not enough coins") : t(`Pasang ${next.name[0]}`, `Fit ${next.name[1]}`)}</Button>
       </> : <p className="mr-auto font-semibold text-success">{t("Mesin ini sudah paling kuat", "This engine is at its best")}</p>}>
       <div className="grid items-center gap-4 md:grid-cols-2">
-        <CarStage model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={name} className="rounded-md" carClass="max-w-70 md:max-w-none" />
+        <CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={name} className="rounded-md" carClass="max-w-70 md:max-w-none" />
         <div>
           <p role="status" className="flex items-baseline gap-2"><span className="text-muted">{t("Tenaga", "Power")}</span><span className="wide text-xl">{now}</span>{next && <span className="font-bold text-success">{t(`jadi ${after}`, `to ${after}`)}</span>}</p>
           <div aria-hidden className="relative mt-1 h-4 overflow-hidden rounded-pill border-2 border-line-input bg-surface-sunken">

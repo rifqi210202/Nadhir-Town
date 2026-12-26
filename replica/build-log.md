@@ -42,6 +42,9 @@ Bugs found on the way and fixed: a race closed halfway locked the car against se
 The colored light that used to sit under every car in the studio is gone, because neon is now a part you buy.
 2026-12-26: S08 ten more cars (17 in all): Toyota Kijang, VW Kombi, Honda Brio, Suzuki Jimny, BMW M3 E30, Mazda RX-7, Dodge Charger, Porsche 911, Toyota Supra, Lamborghini Countach. Each has its own hand-drawn face and tail (scripts/cars/panels.js) and takes every rim, tire, light and body kit. Ten street racers drive the new cars at about the same strength as before, checked by simulation. Maker badges are left out. Harder than expected: the private preview page holds at most 512 files, so the eight base pictures of a car are now two sheets (`show` and `turn`). 17 cars make 480 files; from the 19th car on, more sheets have to be merged.
 
+2026-12-26: S09 suspension (5 heights) and window film (6 colors) on all 17 cars. Both are looks only. The car is now drawn as a body with holes where the wheels show, so the browser moves the body over the wheels and a new height needs no new picture. Window film is one grey picture of the glass per car, colored in the browser; the glow under neon cars works the same way, which kept the preview page at 480 files. Nine racers wear the new parts.
+Known detail: a slammed car hides the top of its wheels behind the fender and does not tilt them.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.
