@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { BodyIcon, EngineIcon, GlassIcon, LampIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon } from "@/components/ui/game-icons";
+import { BodyIcon, EngineIcon, GlassIcon, LampIcon, MapIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,6 +18,7 @@ import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
+import { guest } from "@/game/people";
 import { chooseSound, useSoundChoice } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { BackupButton, RestoreButton } from "./backup";
@@ -28,7 +29,7 @@ const closer = (f: () => void) => (open: boolean) => { if (!open) f(); };
 export const classNames: Record<cat.CarClass, readonly [string, string]> = { street: ["Jalanan", "Street"], classic: ["Klasik", "Classic"], muscle: ["Muscle", "Muscle"], sport: ["Sport", "Sport"] };
 
 /** S07. */
-export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onDeliver }: Win & { car: string; onPaint: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void }) {
+export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onDeliver, onTour }: Win & { car: string; onPaint: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
@@ -38,7 +39,8 @@ export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onD
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power}`, `${power} power`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
-          <p className="flex items-center justify-center gap-2 font-bold"><ParcelIcon className="size-7" />{t(...cat.delivery(trip.delivery).name)}</p>
+          <p className="flex items-center justify-center gap-2 font-bold">{trip.ride ? <MapIcon className="size-7" /> : <ParcelIcon className="size-7" />}{t(...cat.delivery(trip.delivery).name)}</p>
+          {trip.ride && <ul aria-label={t("Penumpang", "Passengers")} className="my-2 flex flex-wrap justify-center gap-1">{trip.ride.map(guest).map((g) => <li key={g.id}><Avatar look={g.look} crop="face" label={g.name} className="size-10 rounded-pill border-2 border-surface bg-sky" /></li>)}</ul>}
           <p role="status" className="mt-1">{out ? t(`Kembali dalam ${formatTime((trip.endsAt - now) / 1000, lang)}`, `Back in ${formatTime((trip.endsAt - now) / 1000, lang)}`) : t("Mobil sudah kembali", "The car is back")}</p>
           {out ? <p className="mt-1 flex items-center justify-center gap-2 text-sm">{t("Bayaran", "Pay")} <Price amount={trip.coins} currency="coins" /> +{trip.xp} XP</p>
             : <Button className="mt-3 w-full" loading={pending === trip.id} onClick={() => act("collectDelivery", { trip: trip.id }, trip.id)}>{t("Ambil bayaran", "Collect pay")} <Price amount={trip.coins} currency="coins" className="text-on-cta" /></Button>}
@@ -57,9 +59,10 @@ export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onD
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Button variant="secondary" disabled={learning || !own.place} onClick={onDeliver}><ParcelIcon className="size-6" />{t("Antar barang", "Deliveries")}</Button>
-          <Button variant="secondary" onClick={onRace}><Flag aria-hidden className="size-5" />{t("Balapan", "Race")}</Button>
+          <Button variant="secondary" disabled={learning || !own.place} onClick={onTour}><MapIcon className="size-6" />{t("Jalan-jalan", "Long trip")}</Button>
+          <Button variant="secondary" className="col-span-2" onClick={onRace}><Flag aria-hidden className="size-5" />{t("Balapan", "Race")}</Button>
           <Button variant="ghost" className="col-span-2" disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>
-          {(learning || !own.place) && <p className="col-span-2 text-center text-sm text-muted">{learning ? t("Antar barang terbuka setelah panduan.", "Deliveries open after the tutorial.") : t("Taruh mobil ini di garasi dulu supaya bisa mengantar.", "Park this car in the garage before it can deliver.")}</p>}
+          {(learning || !own.place) && <p className="col-span-2 text-center text-sm text-muted">{learning ? t("Antar barang dan jalan-jalan terbuka setelah panduan.", "Deliveries and trips open after the tutorial.") : t("Taruh mobil ini di garasi dulu supaya bisa mengantar dan jalan-jalan.", "Park this car in the garage before it can go out.")}</p>}
         </div></>
       )}
     </GameWindow>

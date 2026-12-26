@@ -78,6 +78,10 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: employees (`src/game/people.ts`, `jobs-window.tsx`, S28). In the original you hire neighbors; without accounts they are six made-up characters, and the window says so. An employee is paid once, comes on top of the regular workers, does one job at a time and earns stars after 10, 40 and 100 jobs. Skills: faster (10 to 35%), more pay (10 to 35%), more XP, or pay that never spoils. There are no wages, so nobody can end up in debt.
 
+2026-12-26: long trips (`tour-window.tsx`, S29). A trip is a delivery with passengers: the same `trips` list, marker and collect step, with `ride` holding who is on board. Six of twelve made-up passengers wait each day, the same six for everybody, and each rides once a day. A car has as many seats as the real one, which finally makes the Kombi and the Kijang worth keeping. A passenger whose wish fits the car (old, low, red, stock engine and so on) pays 50% more.
+
+2026-12-26: a double tap that closes a window no longer presses what was behind it. `GameWindow` drops a click at the same spot within 0.32 s of the one before, but only when a window closed in between and the click is not inside another window. It replaces the separate wait in the land window.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

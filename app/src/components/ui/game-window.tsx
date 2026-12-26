@@ -21,6 +21,14 @@ type Props = {
   footer?: ReactNode;
 };
 
+// The second tap of a double tap lands on whatever was behind a window that just closed. That one is dropped: same spot, right after, and not in the next window.
+let tap = { x: 0, y: 0, at: -1e9 }, closedAt = -1e9;
+if (typeof window !== "undefined") window.addEventListener("click", (e) => {
+  const at = performance.now(), again = e.detail > 0 && at - tap.at < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24;
+  if (again && closedAt >= tap.at && !(e.target as Element).closest?.("[role=dialog]")) { e.stopPropagation(); e.preventDefault(); return; }
+  tap = { x: e.clientX, y: e.clientY, at };
+}, true);
+
 /** Every menu in the game. Centered on wide screens, a bottom sheet on phones. */
 export function GameWindow({ open, onOpenChange, title, size = "lg", status = "ready", onRetry, tabs, defaultTab, children, footer }: Props) {
   const { t: tr } = useLang();
@@ -35,6 +43,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
       </EmptyState>
     ) : null;
   // Escape belongs to this window even while a message is showing, which would otherwise take the key.
+  useEffect(() => () => { closedAt = performance.now(); }, []);
   const latest = useRef(onOpenChange);
   useEffect(() => { latest.current = onOpenChange; });
   useEffect(() => {

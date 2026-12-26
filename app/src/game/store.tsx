@@ -11,6 +11,7 @@ import { formatAmount } from "@/components/ui/format";
 
 const messages: Record<ErrorCode, Text> = {
   coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Gems-mu belum cukup", "Not enough gems"], level: ["Levelmu belum cukup", "Your level is too low"],
+  seats: ["Kursinya tidak cukup", "There are not enough seats"],
   crew: ["Karyawan ini masih sibuk", "This employee is still busy"],
   workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
   not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"],
@@ -20,7 +21,7 @@ const messages: Record<ErrorCode, Text> = {
   fuel: ["Bensinmu belum cukup", "Not enough fuel"], engine_max: ["Mesin ini sudah paling kuat", "This engine is at its best"],
 };
 /** What an action sounds like when it pays or costs nothing. */
-const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", snap: "snap", saveLayout: "work" };
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work" };
 type Gain = Reward & { key: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;

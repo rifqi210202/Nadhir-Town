@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.9", date: "2026-12-26", name: ["Jalan-jalan", "Long trips"], changes: [
+    ["Ajak penumpang ke Bandung, Jogja, atau Bali. Setiap hari ada enam orang yang menunggu.", "Take passengers to Bandung, Jogja or Bali. Six people are waiting every day."],
+    ["Penumpang memberi tip kalau mobilnya sesuai keinginan mereka. Jumlah kursi tergantung mobilnya.", "Passengers tip when the car is what they wished for. The number of seats depends on the car."]] },
   { id: "1.8", date: "2026-12-26", name: ["Karyawan", "Employees"], changes: [
     ["Enam karyawan bisa diajak bekerja. Ada yang cepat, ada yang menaikkan bayaran, dan ada yang membuat pekerjaan tidak pernah hangus.", "Six employees to hire. Some are fast, some bring in more pay, and one makes sure a job never spoils."],
     ["Makin sering mereka bekerja, makin banyak bintangnya.", "The more they work, the more stars they earn."]] },

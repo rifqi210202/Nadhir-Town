@@ -55,6 +55,19 @@ export const deliveries: Delivery[] = [
 /** Each engine stage takes 5% off the trip. */
 export const deliveryMs = (d: Delivery, stage = 0) => Math.round((d.ms * (1 - 0.05 * stage)) / 1000) * 1000;
 
+/** Long trips with passengers. `fare` is per person, and `cost` is for snacks and tolls. */
+export type Tour = Delivery & { cost: number; fare: number };
+export const tours: Tour[] = [
+  { id: "bandung", name: ["Jalan-jalan ke Bandung", "Trip to Bandung"], ms: 3 * HOUR, fuel: 3, coins: 0, cost: 60, fare: 170, xp: 90, level: 3 },
+  { id: "jogja", name: ["Jalan-jalan ke Jogja", "Trip to Jogja"], ms: 10 * HOUR, fuel: 5, coins: 0, cost: 150, fare: 400, xp: 220, level: 5 },
+  { id: "bali", name: ["Jalan-jalan ke Bali", "Trip to Bali"], ms: 24 * HOUR, fuel: 7, coins: 0, cost: 250, fare: 780, xp: 420, level: 8 },
+];
+/** What a passenger adds when the car is what they wished for. */
+export const TIP = 0.5;
+/** Seats next to and behind the driver. */
+const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992": 6, "toyota-veloz-2022": 6, "toyota-fortuner-2016": 6, "honda-brio-2019": 4, "bmw-m3-e30": 4, "dodge-charger-1969": 4, "toyota-hilux-1988": 2, "mazda-rx7-1993": 1, "toyota-supra-1994": 1, "ferrari-f40-1987": 1, "lamborghini-countach-1985": 1 };
+export const seatsIn = (model: string) => seats[model] ?? 3;
+
 export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure. The price is what it is worth. */ gift?: "box" | "trail" };
 export const items: Item[] = [
   { id: "bay", name: ["Lapak servis", "Work bay"], kind: "bay", w: 4, d: 3, price: 800, level: 1 },
@@ -297,7 +310,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -320,6 +333,8 @@ export const missions: Mission[] = [
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000 },
   { id: "first-delivery", title: ["Antar satu barang", "Make a delivery"], event: "delivery_done", target: 1, coins: 200 },
+  { id: "first-tour", title: ["Ajak penumpang jalan-jalan", "Take passengers on a trip"], event: "tour_done", target: 1, coins: 300 },
+  { id: "tour-guide", title: ["Selesaikan 10 perjalanan", "Finish 10 trips"], event: "tour_done", target: 10, coins: 3000, credits: 2 },
   { id: "street-name", title: ["Taklukkan satu tempat di peta", "Clear a place on the map"], event: "spot_cleared", target: 1, coins: 600, credits: 1 },
   { id: "busy-shop", title: ["Selesaikan 50 pekerjaan", "Finish 50 jobs"], event: "job_collected", target: 50, coins: 2500, credits: 1 },
   { id: "courier", title: ["Antar 15 barang", "Make 15 deliveries"], event: "delivery_done", target: 15, coins: 1500, credits: 1 },
@@ -392,7 +407,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), delivery = find(deliveries, "delivery"), spot = find(spots, "place");
+export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
 export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses)], "racer");
 export const isBoss = (id: string) => trails.some((m) => m.bosses.some((b) => b.id === id));

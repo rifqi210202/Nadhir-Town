@@ -2,7 +2,7 @@
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
 import { trailNow, type Stop } from "./trail.ts";
-import { crew, jobWith, worker } from "./people.ts";
+import { crew, fareOf, guest, guestsOn, jobWith, worker } from "./people.ts";
 import { judge, random, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
@@ -11,7 +11,7 @@ export type OwnedCar = { id: string; model: string; paint: string; place: Place 
 export type OwnedItem = { id: string; item: string; place: Place | null };
 export type Run = { id: string; job: string; bay: string; startedAt: number; endsAt: number; expiresAt: number; coins: number; xp: number; /** The employee on it. Missing means a regular worker. */ crew?: string };
 /** A car on an errand. It stays listed here until you collect, even after it is back. */
-export type Trip = { id: string; delivery: string; car: string; startedAt: number; endsAt: number; coins: number; xp: number };
+export type Trip = { id: string; delivery: string; car: string; startedAt: number; endsAt: number; coins: number; xp: number; /** Passengers, on a long trip. */ ride?: string[] };
 export type State = {
   version: 1; name: string; coins: number; credits: number; xp: number; level: number; lot: number;
   cars: OwnedCar[]; items: OwnedItem[]; runs: Run[]; lastCollected: string[];
@@ -39,13 +39,15 @@ export type State = {
   trail: { season: number; picks: number[] };
   /** Employees you hired, with the jobs each one has finished. */
   crew: Record<string, number>;
+  /** Passengers who already went on a trip today. */
+  rode: { day: string; ids: string[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
 export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew" | "seats";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -81,6 +83,7 @@ export function upgradeSave(s: State, now: number): State {
   s.chains ??= {}; s.styles = (s.styles ?? []).filter((id) => cat.roomStyles.some((x) => x.id === id));
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
+  s.rode ??= { day: "", ids: [] };
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
@@ -158,10 +161,12 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {},
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] },
   };
 }
 
+/** Who still wants a ride today. */
+export const waitingGuests = (s: Pick<State, "rode">, now: number) => { const day = dayOf(now); return guestsOn(day).filter((g) => s.rode.day !== day || !s.rode.ids.includes(g.id)); };
 export const boxFree = (s: Pick<State, "box">, now: number) => s.box.day !== dayOf(now);
 /** Which prize a seed gives. The chances in the catalog are the whole truth. */
 export function draw(seed: number): Drawn {
@@ -333,15 +338,23 @@ export const actions = {
   /** Sends one of your cars out. The engine it has right now sets the time. */
   startDelivery(s: State, i: { id: string; delivery: string; car: string }, now: number): Outcome {
     if (s.trips.some((x) => x.id === i.id)) return {};
-    const d = cat.delivery(i.delivery), c = freeCar(s, i.car);
+    const d = cat.delivery(i.delivery), c = freeCar(s, i.car); need(cat.deliveries.includes(d), "gone");
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(c.place, "layout"); need(s.level >= d.level, "level"); burn(s, d.fuel, now);
     s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: d.coins, xp: d.xp }); return {};
+  },
+  /** Takes passengers on a long trip. The fares are fixed by the car as it leaves. */
+  startTour(s: State, i: { id: string; tour: string; car: string; guests: string[] }, now: number): Outcome {
+    if (s.trips.some((x) => x.id === i.id)) return {};
+    const d = cat.tour(i.tour), c = freeCar(s, i.car), list = [...new Set(i.guests)].map(guest), here = waitingGuests(s, now);
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(c.place, "layout"); need(s.level >= d.level, "level"); need(list.length > 0 && list.length <= cat.seatsIn(c.model), "seats"); need(list.every((g) => here.includes(g)), "gone");
+    burn(s, d.fuel, now); pay(s, { coins: -d.cost }); const day = dayOf(now), ids = list.map((g) => g.id); s.rode = { day, ids: [...(s.rode.day === day ? s.rode.ids : []), ...ids] };
+    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: list.reduce((sum, g) => sum + fareOf(d, g, c), 0), xp: d.xp, ride: ids }); return {};
   },
   collectDelivery(s: State, i: { trip: string }, now: number): Outcome {
     if (s.lastCollected.includes(i.trip)) return {};
     const x = s.trips.find((y) => y.id === i.trip); need(x, "gone"); need(now >= x.endsAt, "not_ready");
     s.trips = s.trips.filter((y) => y !== x); s.lastCollected = [x.id, ...s.lastCollected].slice(0, 20);
-    const reward = earn(s, { coins: x.coins, xp: x.xp }); happened(s, "delivery_done", now); return { reward };
+    const reward = earn(s, { coins: x.coins, xp: x.xp }); happened(s, x.ride ? "tour_done" : "delivery_done", now); return { reward };
   },
   /** One of today's missions, or "all" once the three are claimed. */
   claimToday(s: State, i: { mission: string }, now: number): Outcome {

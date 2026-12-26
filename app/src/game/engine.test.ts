@@ -3,10 +3,10 @@ import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
+import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
-import { crew, gainOf, jobWith, STARS, worker } from "./people.ts";
+import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
 import { tunes } from "./synth.ts";
 import { seasonOf, trailNow, trailOf } from "./trail.ts";
 
@@ -252,7 +252,7 @@ test("a backup brings back the whole garage, whatever is going on in it", () => 
   let s = game({ coins: 900000, credits: 500, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
   play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("upgradeEngine", { car, to: 1 });
   for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
-  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
+  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("startTour", { id: "t2", tour: "bandung", car: "b-vw-kombi-1965", guests: [guestsOn(dayOf(T))[0].id] }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
   const back = readBackup(makeBackup(s, T), T + 5000);
   assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
   assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins, "a job goes on after restoring");
@@ -346,4 +346,18 @@ test("employees: hired once, one job at a time, on top of the regular workers, a
   for (const w of crew) { assert.ok(gainOf(w, STARS[2]) > gainOf(w, 0)); assert.equal(gainOf(w, STARS[0] - 1), gainOf(w, 0)); for (const x of cat.jobs) { const b = jobWith(x, w, 999); assert.ok(b.ms >= x.ms / 2 && b.ms <= x.ms && b.coins >= x.coins && b.xp >= x.xp && b.coins <= x.coins * 1.5); } }
   let c = game({ level: 6, coins: 9000 }); c = run(c, "hire", { worker: "rojali" }, T).state; c = run(c, "startJob", { id: "k", job: "rinse", bay: bay(c), crew: "rojali" }, T).state; assert.equal(run(c, "collect", { run: "k" }, T + 400 * 86_400_000).reward?.coins, rinse.coins, "with Rojali nothing spoils");
   const old = JSON.parse(JSON.stringify(s)); delete old.crew; assert.deepEqual(upgradeSave(old, T).crew, {}); assert.ok(old.runs.every((r: { crew?: string }) => !r.crew));
+});
+test("a long trip: as many passengers as seats, each once a day, and a tip for the right car", () => {
+  assert.equal(new Set(guests.map((g) => g.id)).size, guests.length); for (const g of guests) assert.ok(cat.validLook(g.look), g.id);
+  // Everybody can be made happy by some car, and nobody by every car
+  const full = cat.cars.flatMap((m) => [{ model: m.id, paint: m.paint }, { model: m.id, paint: "#a63a2b", rim: "star", engine: 3, fit: { body: "lip", lights: "led", glass: "smoke", suspension: "high" } }, { model: m.id, paint: m.paint, fit: { suspension: "low" } }]);
+  for (const g of guests) assert.ok(full.some(g.likes) && !full.every(g.likes), g.id);
+  for (let d = 0; d < 60; d++) assert.equal(new Set(guestsOn(dayOf(T + d * 86_400_000))).size, 6); assert.notDeepEqual(guestsOn("2026-01-10"), guestsOn("2026-01-11"));
+  const here = guestsOn(dayOf(T)).map((g) => g.id), away = guests.find((g) => !here.includes(g.id))!.id, base = game({ level: 8, xp: 2800, coins: 1000, fuel: { amount: 30, at: T } }), car = base.cars[0].id, go = (s: State, list: string[], id = "t", tour = "bandung") => run(s, "startTour", { id, tour, car, guests: list }, T);
+  refuses("seats", () => go(base, [])); refuses("gone", () => go(base, [away])); refuses("level", () => go({ ...base, level: 2 }, [here[0]])); refuses("gone", () => run(base, "startDelivery", { id: "x", delivery: "bali", car }, T));
+  const small = { ...base, cars: [{ ...base.cars[0], model: "mazda-rx7-1993" }] }; refuses("seats", () => go(small, here.slice(0, 2)));
+  let s = go(base, here.slice(0, 3)).state; const t = cat.tour("bandung"), pay = here.slice(0, 3).map((id) => fareOf(t, guests.find((g) => g.id === id)!, base.cars[0])).reduce((a, b) => a + b, 0);
+  assert.equal(s.coins, 1000 - t.cost); assert.equal(tank(s, T).amount, 30 - t.fuel); assert.equal(s.trips[0].coins, pay); assert.deepEqual(go(s, here.slice(0, 3)).state, s, "a repeated click sends nobody twice"); assert.equal(waitingGuests(s, T).length, 3); assert.equal(waitingGuests(s, T + 86_400_000).length, 6);
+  refuses("not_ready", () => run(s, "collectDelivery", { trip: "t" }, T + 1000)); const end = run(s, "collectDelivery", { trip: "t" }, T + 5 * 86_400_000); assert.equal(end.reward?.coins, pay); assert.equal(end.state.counts.tour_done, 1); assert.equal(end.state.counts.delivery_done, undefined);
+  s = end.state; refuses("gone", () => go(s, [here[0]], "t9")); assert.equal(go(s, [here[4]], "t9").state.trips.length, 1);
 });
