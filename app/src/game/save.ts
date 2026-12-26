@@ -1,0 +1,50 @@
+// Backups: the save as a file the player keeps. Plain functions, so the tests can run them.
+// A file can come from anywhere, so it is checked field by field before the game opens it.
+import * as cat from "./catalog.ts";
+import { TUTORIAL_DONE, upgradeSave, type Place, type State } from "./engine.ts";
+
+const MARK = "garasi-gembul";
+export type Backup = { state: State; /** When it was made, or null when the file does not say. */ made: number | null };
+
+export const makeBackup = (state: State, now: number) => JSON.stringify({ game: MARK, made: new Date(now).toISOString(), save: state });
+
+function need(ok: unknown): asserts ok { if (!ok) throw new Error("not a backup"); }
+const count = (x: unknown) => need(Number.isSafeInteger(x) && (x as number) >= 0);
+const time = (x: unknown) => need(Number.isFinite(x));
+const words = (x: unknown) => need(Array.isArray(x) && x.every((w) => typeof w === "string"));
+const record = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const counts = (x: unknown) => { need(record(x)); Object.values(x).forEach(count); };
+const place = (p: Place | null) => need(p === null || (Number.isInteger(p.x) && Number.isInteger(p.y) && [0, 90, 180, 270].includes(p.turn)));
+
+/** Throws on anything the game could not have written itself. The lookups in the catalog throw on unknown ids. */
+function check(s: State) {
+  need(/^[\p{L}\p{N}_]{3,20}$/u.test(s.name)); [s.coins, s.credits, s.xp, s.lot, s.tutorial].forEach(count);
+  need(Number.isInteger(s.level) && s.level >= 1 && s.level <= cat.MAX_LEVEL && s.lot < cat.lots.length && s.tutorial <= TUTORIAL_DONE);
+  need(s.cars.length > 0); const ids = [...s.cars, ...s.items].map((x) => x.id); words(ids); need(new Set(ids).size === ids.length);
+  for (const c of s.cars) {
+    cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); place(c.place);
+    if (c.rim !== undefined) cat.rim(c.rim);
+    (c.rims ?? []).forEach((r) => cat.rim(r)); (c.parts ?? []).forEach((p) => cat.part(p));
+    for (const [slot, p] of Object.entries(c.fit ?? {})) need(cat.part(p).slot === slot);
+    need(c.engine === undefined || (Number.isInteger(c.engine) && c.engine >= 0 && c.engine <= cat.engine.length));
+  }
+  for (const i of s.items) { cat.item(i.item); place(i.place); }
+  for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
+  for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); }
+  [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);
+  [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.streak); count(s.fuel.amount); time(s.fuel.at);
+  need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });
+}
+
+/** Reads the text of a file. Returns null when it is not a backup of this game or is damaged. */
+export function readBackup(text: string, now: number): Backup | null {
+  try {
+    const file = JSON.parse(text) as { game?: unknown; made?: unknown; save?: State };
+    need(file.game === MARK && record(file.save) && file.save.version === 1);
+    const state = upgradeSave(file.save, now); check(state);
+    // A race cannot be picked up halfway on another device.
+    state.race = null;
+    const made = typeof file.made === "string" ? Date.parse(file.made) : NaN;
+    return { state, made: Number.isFinite(made) ? made : null };
+  } catch { return null; }
+}

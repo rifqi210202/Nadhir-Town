@@ -5,6 +5,7 @@ import { test } from "node:test";
 import * as cat from "./catalog.ts";
 import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
+import { makeBackup, readBackup } from "./save.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
 const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, ...patch });
@@ -243,4 +244,28 @@ test("every car can be bought at its own level and has all its pictures", () => 
     for (const sheet of ["glass", "glow"]) assert.ok(sheets.has(`${m.id}-${sheet}.webp`), `${m.id} ${sheet}`);
     for (const k of kinds) assert.ok(sheets.has(m.id + k), m.id + k);
   }
+});
+test("a backup brings back the whole garage, whatever is going on in it", () => {
+  let s = game({ coins: 900000, credits: 50, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
+  play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("upgradeEngine", { car, to: 1 });
+  for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
+  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("claimDaily", {}); play("snap", {});
+  const back = readBackup(makeBackup(s, T), T + 5000);
+  assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
+  assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins, "a job goes on after restoring");
+});
+test("a backup drops a race left halfway and fills in what an older save lacks", () => {
+  const s0 = game(), s = run(s0, "openRace", { id: "x", car: s0.cars[0].id, rival: cat.rivals[0].id, practice: true, seed: 1 }, T).state, old = JSON.parse(makeBackup(s, T)); assert.ok(old.save.race);
+  for (const k of ["fuel", "trips", "street", "today", "avatar", "chains", "room", "styles", "wardrobe"]) delete old.save[k]; old.made = "?";
+  const back = readBackup(JSON.stringify(old), T); assert.ok(back); assert.equal(back.state.race, null); assert.equal(back.state.fuel.amount, 10); assert.equal(back.made, null);
+});
+test("a file that is not a sound backup is refused", () => {
+  const good = JSON.parse(makeBackup(game(), T)), bad = (change: (f: any) => void) => { const f = structuredClone(good); change(f); return readBackup(JSON.stringify(f), T); };
+  assert.ok(bad(() => {}), "the file itself is fine");
+  for (const text of ["", "halo", "null", "[]", "42", "{}", JSON.stringify(good.save), makeBackup(game(), T).slice(0, -9)]) assert.equal(readBackup(text, T), null, text.slice(0, 20));
+  const changes: ((f: any) => void)[] = [
+    (f) => { f.game = "lain"; }, (f) => { f.save = null; }, (f) => { f.save.version = 2; }, (f) => { f.save.name = "<b>"; }, (f) => { f.save.coins = -1; }, (f) => { f.save.coins = "99"; }, (f) => { f.save.level = 31; }, (f) => { f.save.lot = 9; },
+    (f) => { f.save.cars = []; }, (f) => { delete f.save.cars; }, (f) => { f.save.cars[0].model = "x"; }, (f) => { f.save.cars[0].paint = "url(x)"; }, (f) => { f.save.cars[0].place = { x: 1 }; }, (f) => { f.save.cars[0].fit = { glass: cat.parts.find((p) => p.slot === "body")!.id }; }, (f) => { f.save.cars[0].engine = 9; }, (f) => { f.save.cars.push(f.save.cars[0]); },
+    (f) => { f.save.items[0].item = "x"; }, (f) => { f.save.runs = [{}]; }, (f) => { f.save.counts = { race_won: "1" }; }, (f) => { f.save.chains = { start: null }; }, (f) => { f.save.fuel = { amount: null, at: 0 }; }, (f) => { f.save.today = {}; }, (f) => { f.save.claimed = [1]; }];
+  for (const c of changes) assert.equal(bad(c), null, String(c));
 });

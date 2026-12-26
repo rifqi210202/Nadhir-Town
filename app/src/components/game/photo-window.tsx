@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { GameWindow } from "@/components/ui/game-window";
+import { useSaver } from "@/components/ui/use-saver";
 import * as cat from "@/game/catalog";
 import { footprint, lotSize, sideways, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
@@ -32,20 +33,6 @@ function stack(s: State): (Car | { items: { id: string; item: string; x: number;
     const run = i.item === "bay" && s.runs.find((r) => r.bay === id); if (run) out.push(car(customer(run.id), x, y, w, d, sideways(i.place!) ? 90 : 0));
   }
   return out;
-}
-
-type Saver = { save: (f: { filename: string; data: Blob }) => Promise<unknown> };
-type Host = { use: (name: string) => Promise<Saver | null> };
-/** How this page may hand over a file. Inside Claude only through the viewer's own save dialog, elsewhere as a normal download. */
-function useSaver() {
-  const [saver, setSaver] = useState<Saver | null>(null);
-  useEffect(() => {
-    let on = true; const host = (window as { claude?: Host }).claude;
-    if (host?.use) host.use("downloads").then((x) => { if (on) setSaver(() => x); }, () => {});
-    else setSaver({ save: async ({ filename, data }) => { const a = document.createElement("a"), url = URL.createObjectURL(data); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); } });
-    return () => { on = false; };
-  }, []);
-  return saver;
 }
 
 /** S26. Take a picture of the garage, then save or share it. It is drawn here and sent nowhere. */

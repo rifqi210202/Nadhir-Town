@@ -19,6 +19,7 @@ import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, runStatus, TUTORIAL_DONE, salePrice, tripOf, workersBusy } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
+import { BackupButton, RestoreButton } from "./backup";
 import type { Kind } from "./parts";
 
 type Win = { onClose: () => void };
@@ -174,12 +175,15 @@ export function LanguageChoice() {
   );
 }
 export function SettingsWindow({ onClose }: Win) {
-  const { state, reset, act } = useGame(), { t } = useLang(), [asking, setAsking] = useState(false);
+  const { state, reset, restore, act } = useGame(), { t } = useLang(), [asking, setAsking] = useState(false);
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={t("Pengaturan", "Settings")}>
       <p className="flex items-center gap-3 font-semibold break-all"><Avatar look={state.avatar} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />{state.name}</p>
       <p className="mb-4 text-sm text-muted">{t("Progres tersimpan di browser ini saja. Menghapus data browser ikut menghapus garasimu.", "Progress is saved in this browser only. Clearing browser data also clears your garage.")}</p>
       <LanguageChoice />
+      <section aria-labelledby="backup" className="mt-4 border-t border-line pt-4"><h3 id="backup" className="wide text-base">{t("Cadangan", "Backup")}</h3>
+        <p className="mb-3 text-sm text-muted">{t("Simpan progresmu sebagai file, lalu pulihkan di browser atau perangkat lain.", "Save your progress as a file, then restore it in another browser or on another device.")}</p>
+        <div className="flex flex-wrap gap-2"><BackupButton /><RestoreButton variant="secondary" label={t("Pulihkan", "Restore")} replaces={state} onRestore={async (s) => { const ok = await restore(s); if (ok) onClose(); return ok; }} /></div></section>
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         <Link href="/how-to-play" className="inline-flex h-11 items-center font-semibold text-accent underline">{t("Cara bermain", "How to play")}</Link>
         {state.tutorial < TUTORIAL_DONE && <Button variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati panduan", "Skip the tutorial")}</Button>}

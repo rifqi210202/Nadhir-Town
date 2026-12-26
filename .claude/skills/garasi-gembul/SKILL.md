@@ -36,6 +36,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
 | `src/game/engine.ts` | Semua aturan, berupa fungsi murni `(state, input, now)` |
 | `src/game/api.ts` | Simpan dan baca progres di browser |
+| `src/game/save.ts` | File cadangan: membuat, membaca, dan memeriksa isinya |
 | `src/game/store.tsx` | Penghubung aturan ke tampilan, plus pesan kesalahan |
 | `src/components/game/` | Layar dan jendela game |
 | `src/components/ui/` | Komponen dasar. `car-layers.ts` adalah daftar lapisan gambar mobil |
@@ -49,7 +50,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 
 ## Aturan yang menjaga game tetap utuh
 
-- **Progres lama harus tetap terbuka.** Pemain menyimpan game di browser dengan kunci `garage-save-v1`. Jangan menghapus atau mengganti `id` yang sudah ada di katalog, karena simpanan yang memakainya akan dianggap rusak. Kalau menambah kolom di `State`, beri nilai awal di `newGame` dan juga di `upgradeSave`.
+- **Progres lama harus tetap terbuka.** Pemain menyimpan game di browser dengan kunci `garage-save-v1`. Jangan menghapus atau mengganti `id` yang sudah ada di katalog, karena simpanan yang memakainya akan dianggap rusak. Kalau menambah kolom di `State`, beri nilai awal di `newGame` dan juga di `upgradeSave`, lalu periksa isinya di `check` dalam `save.ts` supaya file cadangan lama tetap bisa dipulihkan.
 - **Uang dan hadiah hanya berubah di `engine.ts`.** Tampilan tidak menghitung sendiri. Dengan begitu aturan yang sama bisa dipindah ke server, dan klik ganda tidak membayar dua kali.
 - **Beri `tag` berbeda pada `act(action, input, tag)`** untuk tombol yang berbeda. Aksi dengan tag sama dalam 0,6 detik dianggap klik ganda dan diabaikan.
 - **Warna lewat token.** Komponen memakai kelas seperti `bg-surface` dan `text-muted`. Warna baru ditambahkan di `replica/design/tokens.json`, lalu `npm run tokens`. File gambar seperti `art.tsx`, `room-styles.tsx`, dan `photo.ts` boleh punya warna sendiri.

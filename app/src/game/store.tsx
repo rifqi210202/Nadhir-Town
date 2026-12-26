@@ -22,11 +22,13 @@ type Store = {
   /** Runs an action. Shows the reason and returns null when it is refused. `tag` marks the button that waits. */
   act: <K extends keyof Actions>(action: K, input: Input<K>, tag?: string) => Promise<Outcome | null>;
   reset: () => Promise<void>;
+  /** Puts a backup in the place of this garage. False when the browser refused to store it. */
+  restore: (s: State) => Promise<boolean>;
 };
 const Ctx = createContext<Store | null>(null);
 export const useGame = () => { const s = useContext(Ctx); if (!s) throw new Error("No game"); return s; };
 
-export function GameProvider({ children, fallback }: { children: ReactNode; fallback: (status: "loading" | "none" | "broken", api: { create: (name: string) => Promise<void>; reset: () => Promise<void> }) => ReactNode }) {
+export function GameProvider({ children, fallback }: { children: ReactNode; fallback: (status: "loading" | "none" | "broken", api: { create: (name: string) => Promise<void>; reset: () => Promise<void>; restore: Store["restore"] }) => ReactNode }) {
   const [loaded, setLoaded] = useState<Loaded | { status: "loading" }>({ status: "loading" });
   const [gain, setGain] = useState<Gain | null>(null), [pending, setPending] = useState<string | null>(null);
   const last = useRef({ tag: "", at: 0 }), busy = useRef(false), toast = useToast(), { lang, t } = useLang();
@@ -53,10 +55,14 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     } finally { busy.current = false; setPending(null); }
   }, [toast, t, lang]);
   const reset = useCallback(async () => { await api.reset(); setLoaded({ status: "none" }); setGain(null); }, []);
+  const restore = useCallback<Store["restore"]>(async (state) => {
+    try { await api.restore(state); } catch (e) { console.warn(e); toast({ tone: "error", title: t("Tidak tersimpan", "Not saved"), detail: t("Browser menolak menyimpan data. Garasimu tidak berubah.", "The browser refused to store data. Your garage did not change.") }); return false; }
+    setLoaded({ status: "ready", state }); setGain(null); toast({ tone: "reward", title: t("Garasi dipulihkan", "Garage restored"), detail: t(`Selamat datang kembali, ${state.name}.`, `Welcome back, ${state.name}.`) }); return true;
+  }, [toast, t]);
   const create = useCallback(async (name: string) => setLoaded({ status: "ready", state: await api.create(name) }), []);
 
-  if (loaded.status !== "ready") return fallback(loaded.status, { create, reset });
-  return <Ctx value={{ state: loaded.state, gain, pending, act, reset }}>{children}</Ctx>;
+  if (loaded.status !== "ready") return fallback(loaded.status, { create, reset, restore });
+  return <Ctx value={{ state: loaded.state, gain, pending, act, reset, restore }}>{children}</Ctx>;
 }
 
 /** The time, refreshed a few times a second. */

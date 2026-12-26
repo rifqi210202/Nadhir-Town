@@ -1,6 +1,7 @@
 feature,area,priority,original,clone,notes
 Sign up and log in with username and password,account,must,yes,skip,owner decision 2026-12-26: no login; the game only asks for a player name
 Server-side save of coins cars level and garage,account,must,yes,skip,owner decision 2026-12-26: saved in this browser only
+Back up and restore the save as a file,account,should,no,yes,"ours, in place of accounts: Settings, the start screen and the broken-save screen; every field of the file is checked first"
 Password recovery,account,must,yes,skip,no accounts so nothing to recover
 Guided tutorial (first job then paint then practice race then avatar then missions),onboarding,must,yes,yes,"six steps with pointer and skip, avatar step included"
 Isometric garage view with placed cars and objects,garage,must,yes,yes,"drag to look around, zoom, keyboard reachable"

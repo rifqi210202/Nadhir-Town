@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Buka http://localhost:3000. Tidak perlu login: progres tersimpan otomatis di browser masing-masing. Menghapus data browser ikut menghapus progresnya, dan progres tidak pindah ke perangkat lain.
+Buka http://localhost:3000. Tidak perlu login: progres tersimpan otomatis di browser masing-masing. Menghapus data browser ikut menghapus progresnya, dan progres tidak pindah sendiri ke perangkat lain. Di menu **Atur**, tombol **Cadangkan** menyimpan progres sebagai file dan **Pulihkan** membukanya lagi, juga di perangkat lain.
 
 Untuk mencoba dari HP di Wi-Fi yang sama, jalankan `npm run build` lalu `npm start`, dan buka alamat "Network" yang muncul di terminal. Mode `npm run dev` hanya bisa dibuka dari komputer itu sendiri.
 

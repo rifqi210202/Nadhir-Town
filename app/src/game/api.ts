@@ -4,6 +4,7 @@
 import * as cat from "./catalog";
 import { GameError, newGame, run, upgradeSave, type Actions, type Input, type Outcome, type State } from "./engine";
 import { uid } from "./i18n";
+import { makeBackup } from "./save";
 
 const KEY = "garage-save-v1";
 export type Loaded = { status: "none" } | { status: "broken" } | { status: "ready"; state: State };
@@ -19,6 +20,8 @@ function read(): Loaded {
   } catch { return { status: "broken" }; }
 }
 const write = (s: State) => localStorage.setItem(KEY, JSON.stringify(s));
+/** A save we could not read is kept under another name. */
+const keepBroken = () => { const text = localStorage.getItem(KEY); if (text && read().status === "broken") localStorage.setItem(`${KEY}-broken`, text); };
 
 export const api = {
   now: () => Date.now(),
@@ -29,8 +32,12 @@ export const api = {
     const now = read(); if (now.status !== "ready") throw new GameError("gone");
     const out = run(now.state, action, input, api.now()); write(out.state); return out;
   },
-  /** Starts over. A save we could not read is kept under another name. */
-  async reset() { const text = localStorage.getItem(KEY); if (text && read().status === "broken") localStorage.setItem(`${KEY}-broken`, text); localStorage.removeItem(KEY); },
+  /** The save as the text of a file, read fresh so it holds what another tab did too. */
+  async backup() { const now = read(); if (now.status !== "ready") throw new GameError("gone"); return { name: now.state.name, text: makeBackup(now.state, api.now()) }; },
+  /** Puts a checked backup in the place of the current save. */
+  async restore(s: State) { keepBroken(); write(s); },
+  /** Starts over. */
+  async reset() { keepBroken(); localStorage.removeItem(KEY); },
   /** Another tab changed the save. */
   onChange(f: () => void) { const h = (e: StorageEvent) => (e.key === KEY || e.key === null) && f(); addEventListener("storage", h); return () => removeEventListener("storage", h); },
 };

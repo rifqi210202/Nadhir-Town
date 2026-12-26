@@ -56,9 +56,13 @@ The photo is drawn on a canvas in the browser from the same list of layers the p
 
 2026-12-26: owner decision: no login, the save stays in the browser. This was already how the game worked, so only the start screen text and the documents changed. S01, S03 and the account part of S02 are dropped. Neighbors, visits, trips with passengers, messages and leaderboards wait, because they need a server.
 
+2026-12-26: backup and restore, in place of accounts. Settings saves the garage as a small .json file; Restore is in Settings, on the start screen and on the screen for a broken save. The file is checked field by field in `app/src/game/save.ts`, and the player sees whose garage it is before anything is replaced. A race left halfway is dropped. A player can edit the file, which only changes their own game.
+Found by the browser test and fixed: on a phone a double tap on the restore button went through to the menu behind the window.
+New columns in `State` must also be added to `check` in that file.
+
 ## Known limits
 
-- The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.
+- The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
 - Changing the device clock speeds up jobs. A server clock fixes both.
 - Prices, pay and level speed are a first guess. Nobody has played it for days yet.
 - Checked in Chromium at 1440 px and in phone emulation at 390 px. Not on a real phone, Safari or Firefox, and not with a screen reader.
