@@ -2,6 +2,7 @@
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
 import { trailNow, type Stop } from "./trail.ts";
+import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
 import { judgeCar, placeIn, showOn, total } from "./show.ts";
@@ -18,7 +19,7 @@ export type State = {
   version: 1; name: string; coins: number; credits: number; xp: number; level: number; lot: number;
   cars: OwnedCar[]; items: OwnedItem[]; runs: Run[]; lastCollected: string[];
   counts: Partial<Record<cat.EventName, number>>; claimed: string[]; tutorial: number;
-  daily: { day: string; streak: number }; race: { id: string; seed: number; car: string; rival: string; practice: boolean } | null;
+  daily: { day: string; streak: number }; race: { id: string; seed: number; car: string; rival: string; practice: boolean; /** The car is at stake. */ stake?: true } | null;
   wins: { day: string; by: Record<string, number> };
   /** What was in the tank at that time. The refill since then is worked out, never stored. */
   fuel: { amount: number; at: number };
@@ -46,14 +47,16 @@ export type State = {
   /** The last car show: the car as the judges saw it, and the level that decided who else came. */
   show: { day: string; level: number; place: number; car: Seen | null };
   /** This week's points and claimed goals, and the results that still wait to be collected. */
+  /** Races for cars: how each one went this week, and the one that is not settled. `again` means the one rerun is used up. */
+  bet: { week: number; done: Record<string, "won" | "lost">; open: { id: string; rival: string; car: string; seed: number; again: boolean } | null };
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn };
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar } };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew" | "seats";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -90,6 +93,7 @@ export function upgradeSave(s: State, now: number): State {
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
   s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null }; s.league ??= { week: 0, points: 0, claimed: [], prizes: [] };
+  s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
@@ -160,7 +164,7 @@ const happened = (s: State, event: cat.EventName, now: number, times = 1) => {
 };
 const burn = (s: State, units: number, now: number) => { const f = tank(s, now); need(f.amount >= units, "fuel"); s.fuel = { amount: f.amount - units, at: f.at }; };
 /** A car that is out, or back but not yet collected, can do nothing else. A race left halfway is given up. */
-const freeCar = (s: State, id: string) => { const c = s.cars.find((x) => x.id === id); need(c, "gone"); need(!tripOf(s, id), "busy"); if (s.race?.car === id) s.race = null; return c; };
+const freeCar = (s: State, id: string) => { const c = s.cars.find((x) => x.id === id); need(c, "gone"); need(!tripOf(s, id), "busy"); need(s.bet.open?.car !== id, "bet"); if (s.race?.car === id) s.race = null; return c; };
 
 export function newGame(name: string, id: () => string): State {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name");
@@ -168,7 +172,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null },
   };
 }
 
@@ -193,6 +197,16 @@ function walk(s: State, stop: Stop, pick: number, now: number): Outcome {
     if (s.items.some((x) => x.item === t.map.souvenir)) { prize.again = true; coins = (coins ?? 0) + cat.TRAIL.again; } else give(s, `trail-${t.season}`, t.map.souvenir);
   }
   return { ...(prize && { prize }), reward: earn(s, { coins, credits: stop.credits, xp: stop.kind === "boss" ? cat.TRAIL.bossXp : cat.TRAIL.xp }) };
+}
+
+/** Ends the open bet. The loser's car goes with everything on it. */
+function settle(s: State, won: boolean, now: number): Outcome {
+  const o = s.bet.open; need(o, "race"); s.bet.open = null; s.bet = betNow(s, now);
+  // Somebody from last week is not on this week's list, so there is nothing to tick off.
+  if (bettorsIn(s.bet.week).some((b) => b.id === o.rival)) s.bet.done[o.rival] = won ? "won" : "lost";
+  if (!won) { const car = s.cars.find((c) => c.id === o.car)!; s.cars = s.cars.filter((c) => c !== car); return { bet: { won, car } }; }
+  const car: OwnedCar = structuredClone({ id: `won-${o.id}`, place: freeSpot(s, cat.CAR_SIZE), ...carOf(cat.bettor(o.rival)) }); s.cars.push(car);
+  happened(s, "race_won", now); happened(s, "bet_won", now); return { bet: { won, car }, reward: earn(s, { xp: cat.BET.xp }) };
 }
 
 /** Each entry matches one route in architecture.md. `id` is made once per click, so a repeat changes nothing. */
@@ -234,7 +248,7 @@ export const actions = {
     s.cars.push({ id: i.id, model: m.id, paint: m.paint, place: freeSpot(s, cat.CAR_SIZE) }); happened(s, "car_bought", now); return {};
   },
   sellCar(s: State, i: { car: string }): Outcome {
-    need(s.cars.length > 1, "last_car"); const c = freeCar(s, i.car);
+    need(s.cars.length > (s.bet.open ? 2 : 1), "last_car"); const c = freeCar(s, i.car);
     s.cars = s.cars.filter((x) => x !== c); return { reward: earn(s, { coins: salePrice(carWorth(c)) }) };
   },
   paint(s: State, i: { car: string; hex: string; with: "coins" | "credits" }, now: number): Outcome {
@@ -294,6 +308,7 @@ export const actions = {
   },
   openRace(s: State, i: { id: string; car: string; rival: string; practice: boolean; seed: number }, now: number): Outcome {
     if (s.race?.id === i.id) return { race: s.race };
+    need(i.practice || !cat.isBettor(i.rival), "gone");
     freeCar(s, i.car); const street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival);
     need(i.practice || s.level >= (boss ? cat.TRAIL.level : street ? street.spot.level : cat.rival(i.rival).level), "level");
     need(!boss || trailNow(s, now).here?.[0].boss === i.rival, "ended");
@@ -301,6 +316,20 @@ export const actions = {
     if (!i.practice) burn(s, cat.FUEL.perRace, now);
     s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
   },
+  /** Puts a car up against one of the three owners of the week. `finishRace` settles it. */
+  openBet(s: State, i: { id: string; car: string; rival: string; seed: number }, now: number): Outcome {
+    if (s.race?.id === i.id) return { race: s.race };
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.BET.level, "level"); s.bet = betNow(s, now); need(!s.bet.open, "bet");
+    const who = bettorsIn(s.bet.week).find((b) => b.id === i.rival); need(who, "ended"); need(!s.bet.done[who.id], "claimed"); need(s.cars.length > 1, "last_car");
+    const c = freeCar(s, i.car); need(carWorth(c) >= carWorth({ id: "", place: null, ...carOf(who) }), "worth"); burn(s, cat.FUEL.perRace, now);
+    s.bet.open = { id: i.id, rival: who.id, car: c.id, seed: i.seed, again: false }; s.race = { id: i.id, seed: i.seed, car: c.id, rival: who.id, practice: false, stake: true }; return { race: s.race };
+  },
+  /** A race that was cut off may be run once more: the same car, rival and luck. */
+  resumeBet(s: State, i: { id: string }): Outcome {
+    const o = s.bet.open; need(o && o.id === i.id, "gone"); need(!o.again, "claimed"); o.again = true;
+    s.race = { id: o.id, seed: o.seed, car: o.car, rival: o.rival, practice: false, stake: true }; return { race: s.race };
+  },
+  forfeitBet(s: State, i: { id: string }, now: number): Outcome { need(s.bet.open?.id === i.id, "gone"); s.race = null; return settle(s, false, now); },
   finishRace(s: State, i: { id: string; inputs: RaceInputs }, now: number): Outcome {
     const r = s.race; need(r && r.id === i.id, "race");
     const { launch, shifts } = i.inputs, times = [launch, ...shifts];
@@ -308,6 +337,7 @@ export const actions = {
     const verdict = judge(r.seed, carPower(car), { power: cat.powerAt(who.car, who.engine), skill: who.skill }, i.inputs);
     need(times.every(Number.isFinite) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
     s.race = null; happened(s, "race_run", now); happened(s, "perfect_shift", now, verdict.perfect);
+    if (r.stake) return { verdict, ...settle(s, verdict.won, now) };
     if (r.practice || !verdict.won) return { verdict };
     if (street) {
       const { spot, stage, prize } = street, first = stage === (s.street[spot.id] ?? 0), last = first && stage === spot.racers.length - 1;

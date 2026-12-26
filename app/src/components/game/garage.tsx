@@ -95,7 +95,7 @@ export function Garage() {
         )}
         <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-6 justify-center border-t-4 border-surface pb-[env(safe-area-inset-bottom)] text-on-hud md:grid-cols-[repeat(6,112px)]">
           <MenuButton icon={<CarIcon className="size-9" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
-          <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} onClick={() => setOpen({ w: "race" })} />
+          <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} badge={state.bet.open && open?.w !== "race" ? 1 : 0} badgeText={t("taruhan belum selesai", "a bet is not settled")} onClick={() => setOpen({ w: "race" })} />
           <MenuButton icon={<ListIcon className="size-9" />} label={t("Misi", "Missions")} lit={step === 5} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
           <MenuButton icon={<Avatar look={state.avatar} crop="face" className="size-full rounded-pill" />} label="Avatar" lit={step === 4} onClick={() => setOpen({ w: "avatar" })} />
           <MenuButton icon={<HammerIcon className="size-9" />} label={t("Tata", "Edit")} onClick={() => setEditing(true)} />

@@ -7,6 +7,7 @@ import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, 
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
+import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
@@ -299,7 +300,7 @@ test("every season has a fair map, and the same one for everybody", () => {
     assert.ok(a.steps.reduce((sum, step) => sum + Math.max(...step.map((x) => x.fuel)), 0) < 90, "the dearest road fits in the fuel of one day");
   }
   assert.equal(seasonOf(cat.TRAIL.start - 5), 0); assert.equal(seasonOf(cat.TRAIL.start + cat.TRAIL.ms), 1); assert.equal(trailOf(3).endsAt, cat.TRAIL.start + 4 * cat.TRAIL.ms);
-  const ids = [...cat.rivals, ...cat.spots.flatMap((x) => x.racers), ...cat.trails.flatMap((x) => x.bosses)].map((x) => x.id); assert.equal(new Set(ids).size, ids.length);
+  const ids = [...cat.rivals, ...cat.spots.flatMap((x) => x.racers), ...cat.trails.flatMap((x) => x.bosses), ...cat.bettors].map((x) => x.id); assert.equal(new Set(ids).size, ids.length);
 });
 test("the map adventure: forks, bosses, the souvenir, and a new season", () => {
   let s = game({ level: 5, xp: cat.xpFor(5) }); const now = cat.TRAIL.start + 86_400_000, car = s.cars[0].id;
@@ -387,4 +388,26 @@ test("the weekly league: points for what you do, goals once a week, and a prize 
   const next = leagueNow(s, end + 5), place = leaguePlace(120, rivalsAt(w, end)); assert.deepEqual(next, { week: w + 1, points: 0, claimed: [], prizes: [{ week: w, points: 120, place }] }); assert.equal(leagueNow(s, T), s.league);
   const late = end + 30 * 86_400_000, paid = run(s, "claimLeague", { week: w }, late); assert.equal(paid.reward?.coins, prizeFor(place).coins); refuses("claimed", () => run(paid.state, "claimLeague", { week: w }, late)); assert.equal(paid.state.league.week, weekOf(late));
   assert.deepEqual(leagueNow(game(), late).prizes, [], "no prize for doing nothing"); assert.equal(leaguePlace(99999, rivalsAt(w, end)), 1); for (let p = 2; p <= 12; p++) assert.ok(prizeFor(p).coins <= prizeFor(p - 1).coins);
+});
+test("races for cars: fair stakes, one race each, and exactly one car changes hands", () => {
+  const w = weekOf(T), three = bettorsIn(w), foe = three[0], worth = (b: cat.Bettor) => carWorth({ id: "", place: null, ...carOf(b) }), fuel = { amount: 20, at: T };
+  for (const b of cat.bettors) { cat.carModel(b.car); for (const [slot, p] of Object.entries(b.fit ?? {})) assert.equal(cat.part(p).slot, slot); } for (const tier of [1, 2, 3]) assert.equal(cat.bettors.filter((b) => b.tier === tier).length, 4);
+  assert.ok(Math.max(...cat.bettors.filter((b) => b.tier === 1).map(worth)) <= cat.carModel(cat.STARTER_CAR).price, "the first car is enough for a cheap one"); assert.equal(new Set(Array.from({ length: 30 }, (_, k) => bettorsIn(w + k).map((b) => b.id)).flat()).size, 12, "everybody comes by");
+  const base = game({ level: 6, xp: 1500, fuel }); base.cars = [{ ...base.cars[0], id: "a" }, { ...base.cars[0], id: "b", model: "vw-beetle-1967", place: null }]; const power = carPower(base.cars[0]);
+  const bet = (s: State, car = "a", rival = foe.id, id = "x", now = T) => run(s, "openBet", { id, car, rival, seed: 7 }, now).state, slow = { ...perfectRun(7, power), launch: course(7).green + 900 }; slow.shifts = slow.shifts.map((t) => t + 3000);
+  refuses("level", () => bet({ ...base, level: 4 })); refuses("worth", () => bet(base, "b")); refuses("last_car", () => bet({ ...base, cars: [base.cars[0]] })); refuses("ended", () => bet(base, "a", cat.bettors.find((b) => !three.includes(b))!.id)); refuses("gone", () => run(base, "openRace", { id: "q", car: "a", rival: foe.id, practice: false, seed: 1 }, T));
+  assert.ok(run(base, "openRace", { id: "q", car: "a", rival: foe.id, practice: true, seed: 1 }, T).race, "practice is free");
+  const open = bet(base); assert.equal(tank(open, T).amount, 18); assert.deepEqual(bet(open), open, "a repeated click bets once"); for (const f of [() => bet(open, "a", foe.id, "y"), () => run(open, "sellCar", { car: "a" }, T)]) assert.throws(f, GameError);
+  refuses("last_car", () => run(open, "sellCar", { car: "b" }, T)); refuses("bet", () => run(open, "upgradeEngine", { car: "a", to: 1 }, T)); refuses("bet", () => run(open, "startDelivery", { id: "d", delivery: "pizza", car: "a" }, T));
+  const won = run(open, "finishRace", { id: "x", inputs: perfectRun(7, power) }, T); assert.equal(won.bet?.won, true); assert.equal(won.state.cars.length, 3); assert.equal(carWorth(won.state.cars[2]), worth(foe)); assert.equal(won.state.counts.bet_won, 1); assert.equal(won.state.bet.done[foe.id], "won"); assert.equal(conflicts(won.state).size, 0);
+  refuses("race", () => run(won.state, "finishRace", { id: "x", inputs: perfectRun(7, power) }, T)); refuses("claimed", () => bet(won.state, "a", foe.id, "z")); assert.deepEqual(betNow(won.state, weekEnd(w)).done, {});
+  const lost = run(open, "finishRace", { id: "x", inputs: slow }, T); assert.equal(lost.bet?.won, false); assert.deepEqual(lost.state.cars.map((c) => c.id), ["b"]); assert.equal(lost.state.coins, open.coins); assert.equal(lost.reward, undefined);
+  assert.equal(run(open, "finishRace", { id: "x", inputs: { launch: 1, shifts: [] } }, T).state.cars.length, 1, "a false start loses the car");
+  // Cut off: the bet survives a reload, a backup and other races. One rerun, then it is lost.
+  const back = readBackup(makeBackup(open, T), T)!.state; assert.equal(back.race, null); assert.deepEqual(back.bet, open.bet); const again = run(back, "resumeBet", { id: "x" }, T); assert.equal(again.race?.seed, 7); assert.equal(tank(again.state, T).amount, 18, "the rerun costs no fuel"); refuses("claimed", () => run(again.state, "resumeBet", { id: "x" }, T));
+  assert.equal(run(again.state, "finishRace", { id: "x", inputs: perfectRun(7, power) }, T).state.cars.length, 3); const gone = run(again.state, "forfeitBet", { id: "x" }, T); assert.deepEqual(gone.state.cars.map((c) => c.id), ["b"]); refuses("gone", () => run(gone.state, "forfeitBet", { id: "x" }, T));
+  const later = run(back, "forfeitBet", { id: "x" }, weekEnd(w) + 9 * 86_400_000).state; assert.equal(later.bet.open, null); assert.equal(later.cars.length, 1);
+  // A careful player can beat everybody, whatever the seed, with a car as strong as theirs
+  for (const b of cat.bettors) for (let seed = 1; seed < 60; seed++) { const p = cat.powerAt(b.car, b.engine); assert.ok(judge(seed, p, { power: p, skill: b.skill }, perfectRun(seed, p)).won, b.id); }
+  const old = JSON.parse(JSON.stringify(base)); delete old.bet; assert.deepEqual(upgradeSave(old, T).bet, { week: 0, done: {}, open: null });
 });

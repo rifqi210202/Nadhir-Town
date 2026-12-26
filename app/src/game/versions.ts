@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.12", date: "2026-12-26", name: ["Taruhan mobil", "Race for cars"], changes: [
+    ["Tiga penantang setiap minggu mempertaruhkan mobilnya. Menang, mobilnya jadi milikmu. Kalah, mobilmu hilang selamanya.", "Three owners put up their cars every week. Win, and the car is yours. Lose, and yours is gone for good."],
+    ["Latihannya gratis, dan mobil terakhirmu tidak bisa dipertaruhkan.", "Practice is free, and your last car cannot be put up."]] },
   { id: "1.11", date: "2026-12-26", name: ["Liga mingguan", "Weekly league"], changes: [
     ["Bersaing setiap minggu melawan 11 tokoh komputer. Hampir semua yang kamu lakukan memberi poin.", "Compete every week against 11 computer characters. Nearly everything you do earns points."],
     ["Empat target setiap minggu, dan hadiah koin serta gems untuk peringkat akhir.", "Four goals every week, and coins and gems for your final place."]] },

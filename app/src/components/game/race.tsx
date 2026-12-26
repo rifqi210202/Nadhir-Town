@@ -4,6 +4,7 @@ import { Check, Lock, Trophy } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { CarStage } from "@/components/ui/car-stage";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import { FuelPanel } from "@/components/ui/fuel-panel";
@@ -16,6 +17,7 @@ import { uid, useLang } from "@/game/i18n";
 import { callFor, course, gearMs, judge, rpmAt, seconds, type Call, type RaceInputs } from "@/game/race";
 import { engine, play, setMood } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
+import { BetTab } from "./bet-tab";
 import { TownMap } from "./town-map";
 import { Souvenir } from "./trail-window";
 import { TownView } from "./town-view";
@@ -25,7 +27,7 @@ const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per
 
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
-  const { t } = useLang(), car = state.cars.find((c) => c.id === race.car)!, power = carPower(car), who = cat.racer(race.rival), street = cat.streetOf(race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
+  const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), who = cat.racer(race.rival), street = cat.streetOf(race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
   const { green, shiftAt } = course(race.seed);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false });
   const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0 }), [call, setCall] = useState<Call>();
@@ -97,19 +99,31 @@ const LockedAt = ({ level }: { level: number }) => <p className="inline-flex shr
 /** S12, S13 and S14: the town map, the list of rivals, the race and its result. */
 export function RaceWindow({ car, boss, onBack, onClose }: { car?: string; /** Someone who blocks the road on the map adventure. */ boss?: string; onBack?: () => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000);
-  const free = state.cars.filter((c) => !tripOf(state, c.id)), [mine, setMine] = useState(car ?? free[0]?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
-  const [tab, setTab] = useState("map"), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
+  const free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(car ?? free[0]?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
+  const [tab, setTab] = useState(state.bet.open ? "bet" : "map"), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
   const own = free.find((c) => c.id === mine) ?? free[0], power = own ? carPower(own) : 0, dry = tank(state, now).amount < cat.FUEL.perRace, stuck = dry || !own;
-  const start = async (rival: string, practice: boolean) => { if (!own) return; setTab(cat.streetOf(rival) || practice ? "map" : "list"); const out = await act("openRace", { id: uid(), car: own.id, rival, practice, seed: newSeed() }, practice ? "practice" : rival); if (out?.race) { setResult(null); setRace(out.race); } };
-  const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.verdict?.won ? (out.prize ? "prize" : "win") : "lose"); } };
+  const begin = (out: Outcome | null) => { if (out?.race) { setResult(null); setRace(out.race); } };
+  const start = async (rival: string, practice: boolean, using = own?.id) => { if (!using) return; setTab(cat.isBettor(rival) ? "bet" : cat.streetOf(rival) || practice ? "map" : "list"); const out = await act("openRace", { id: uid(), car: using, rival, practice, seed: newSeed() }, practice ? "practice" : rival); begin(out); };
+  const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.verdict?.won ? (out.prize || out.bet ? "prize" : "win") : "lose"); } };
   const close = (open: boolean) => { if (!open) onClose(); };
 
   if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : t(`Lawan ${cat.racer(race.rival).name}`, `Against ${cat.racer(race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
+  if (result?.out.bet) {
+    const { won, car: x } = result.out.bet, v = result.out.verdict!, name = cat.carModel(x.model).name, who = cat.racer(result.race.rival).name;
+    return (
+      <GameWindow open onOpenChange={close} size="sm" title={t("Hasil taruhan", "Result of the bet")} footer={<Button onClick={() => { setTab("bet"); setResult(null); }}>{t("Selesai", "Done")}</Button>}>
+        <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><h3 role="status" className="wide flex items-center gap-2 text-xl">{won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{won ? t("Kamu menang!", "You won!") : v.falseStart ? t("Start terlalu cepat", "You jumped the start") : t("Kamu kalah", "You lost")}</h3></div>
+        <CarStage tall model={x.model} paint={x.paint} rim={x.rim} fit={x.fit} label={name} className={clsx("mt-3 rounded-md", !won && "opacity-60 grayscale")} carClass="max-w-72" />
+        <p className={clsx("mt-3 rounded-md p-3 font-semibold", won ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{won ? t(`${name} milik ${who} sekarang jadi milikmu.`, `The ${name} of ${who} is now yours.`) : t(`${who} membawa pulang ${name} milikmu.`, `${who} takes your ${name} home.`)}{won && !x.place && ` ${t("Garasi penuh, jadi mobilnya ada di gudang.", "The garage is full, so it is in storage.")}`}</p>
+        {!v.falseStart && <p className="mt-2 flex justify-between text-sm text-muted"><span>{t("Waktumu", "Your time")} {seconds(v.score).toFixed(2)} s</span><span>{who} {seconds(v.rivalScore).toFixed(2)} s</span></p>}
+      </GameWindow>
+    );
+  }
   if (result?.out.verdict) {
     const { race: r, out } = result, v = out.verdict!, time = (n: number) => seconds(n).toFixed(2);
     const title = v.falseStart ? t("Start terlalu cepat", "You jumped the start") : v.won ? t("Kamu menang", "You won") : t("Belum menang", "Not this time");
     return (
-      <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={boss && v.won ? <Button onClick={onBack}>{t("Lanjut jalan", "Drive on")}</Button> : <><Button variant="secondary" onClick={() => (boss ? onBack!() : setResult(null))}>{boss ? t("Kembali ke peta", "Back to the map") : t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (!r.practice && dry)} onClick={() => start(r.rival, r.practice)}>{!r.practice && dry ? t("Bensin habis", "Out of fuel") : t("Balapan lagi", "Race again")}</Button></>}>
+      <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={boss && v.won ? <Button onClick={onBack}>{t("Lanjut jalan", "Drive on")}</Button> : <><Button variant="secondary" onClick={() => (boss ? onBack!() : setResult(null))}>{boss ? t("Kembali ke peta", "Back to the map") : t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (!r.practice && dry)} onClick={() => start(r.rival, r.practice, cat.isBettor(r.rival) ? r.car : undefined)}>{!r.practice && dry ? t("Bensin habis", "Out of fuel") : t("Balapan lagi", "Race again")}</Button></>}>
         <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: v.won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><h3 role="status" className="wide flex items-center gap-2 text-xl">{v.won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{title}</h3></div>
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
@@ -176,5 +190,5 @@ export function RaceWindow({ car, boss, onBack, onClose }: { car?: string; /** S
       <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted">{t("Menang memberi", "A win pays")} <Price amount={cat.RACE.coins} currency="coins" />, {t(`paling banyak ${cat.RACE.perDay} kali sehari per lawan.`, `up to ${cat.RACE.perDay} times a day per rival.`)}</p>
     </div>
   );
-  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }]} />;
+  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /> }]} />;
 }

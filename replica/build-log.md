@@ -88,6 +88,8 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: left out on purpose. Pink slip races take a car away for good, which the owner should decide first. Neighbors, messages, gifts and support tickets need a server. Spanish does not fit the owner's rule of two languages.
 
+2026-12-26: races for cars (`src/game/bet.ts`, `bet-tab.tsx`, S32), the third tab of Races. The owner asked for them after the note above. Three owners a week, one race each, chosen by the week from twelve. The loser's car goes with its parts and engine. Guards: from level 5, never your last car, never a car that is out, yours has to be worth at least as much as theirs, a checkbox names the car you can lose, and practice against the same owner is free. The race is judged by the same `judge` as every other. The open bet is stored apart from `race`, so closing the window or the browser does not dodge a loss: one rerun with the same seed, after that it can only be handed over. The three cars of a week are worth about 38,000 coins together on average, so this is the best income in the game for a good driver. A backup made before the race can still bring a lost car back, which only a server could prevent.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

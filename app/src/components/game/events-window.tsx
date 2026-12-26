@@ -37,7 +37,7 @@ const judges: { name: string; asks: Text; look: cat.Look }[] = [
 /** S30. Before you enter: the wishes of the day and your points. After: the whole field. */
 function CarShow() {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), day = dayOf(now), done = state.show.day === day && !!state.show.car, show = showOn(day, done ? state.show.level : state.level);
-  const free = state.cars.filter((c) => !tripOf(state, c.id)), score = (c: State["cars"][number]) => total(judgeCar(c, show.theme, show.color.hex));
+  const free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), score = (c: State["cars"][number]) => total(judgeCar(c, show.theme, show.color.hex));
   // Opens on the car the judges would like best.
   const [pick, setPick] = useState(() => [...free].sort((a, b) => score(b) - score(a))[0]?.id ?? ""), own = free.find((c) => c.id === pick), seen = done ? state.show.car! : own, points = seen && judgeCar(seen, show.theme, show.color.hex);
   // The button sits below what it brings up, so go to the result.

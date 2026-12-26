@@ -186,6 +186,23 @@ export const rivals: Rival[] = [
   { id: "tigor", name: "Tigor", car: "toyota-ae86", paint: "#c0c4c8", skill: 0.76, level: 4 },
   { id: "wayan", name: "Wayan", car: "ford-mustang-1967", paint: "#24292b", skill: 0.84, level: 7 },
 ];
+/** Races for cars. A bettor puts up the car exactly as it stands here, parts and engine included. */
+export type Bettor = Omit<Rival, "level"> & { tier: 1 | 2 | 3 };
+export const BET = { level: 5, xp: 40 };
+export const bettors: Bettor[] = [
+  { id: "bet-joni", tier: 1, name: "Bang Joni", car: "vw-beetle-1967", paint: "#a63a2b", skill: 0.66, engine: 3, rim: "star" },
+  { id: "bet-udin", tier: 1, name: "Cing Udin", car: "toyota-kijang-1992", paint: "#2b6a8c", skill: 0.68, engine: 1, fit: { body: "scoop" } },
+  { id: "bet-lilis", tier: 1, name: "Neng Lilis", car: "mini-cooper-1965", paint: "#a9d8c0", skill: 0.7, rim: "dish", fit: { tires: "redstripe" } },
+  { id: "bet-bejo", tier: 1, name: "Mas Bejo", car: "honda-brio-2019", paint: "#c33a28", skill: 0.71, fit: { lights: "retro", glass: "smoke" } },
+  { id: "bet-santi", tier: 2, name: "Kak Santi", car: "suzuki-jimny-2018", paint: "#3f7d4e", skill: 0.74, fit: { suspension: "offroad", tires: "mud" } },
+  { id: "bet-ical", tier: 2, name: "Bang Ical", car: "toyota-ae86", paint: "#f4f2ea", skill: 0.76, engine: 1, rim: "turbine", fit: { suspension: "low" } },
+  { id: "bet-steven", tier: 2, name: "Ko Steven", car: "bmw-m3-e30", paint: "#24292b", skill: 0.79, rim: "mesh" },
+  { id: "bet-broto", tier: 2, name: "Pak Broto", car: "toyota-fortuner-2016", paint: "#24292b", skill: 0.78, fit: { glass: "black" } },
+  { id: "bet-vera", tier: 3, name: "Tante Vera", car: "ford-mustang-1967", paint: "#a63a2b", skill: 0.81, rim: "wire" },
+  { id: "bet-faisal", tier: 3, name: "Bang Faisal", car: "mazda-rx7-1993", paint: "#e8a317", skill: 0.83, fit: { body: "gt", suspension: "slam" } },
+  { id: "bet-clara", tier: 3, name: "Nona Clara", car: "porsche-911-1973", paint: "#f1f2f2", skill: 0.84, rim: "split" },
+  { id: "bet-gunawan", tier: 3, name: "Om Gunawan", car: "nissan-skyline-r34", paint: "#6b3f73", skill: 0.86, engine: 1, fit: { lights: "neonteal" } },
+];
 /** Street races. Three racers per place, in order. The first win pays the prize, a rematch pays a little. */
 export type StreetRacer = Omit<Rival, "level"> & { prize: number };
 export type Spot = { id: string; name: Text; level: number; credits: number; time: "day" | "dusk" | "night"; racers: [StreetRacer, StreetRacer, StreetRacer] };
@@ -312,7 +329,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -343,6 +360,8 @@ export const missions: Mission[] = [
   { id: "first-show", title: ["Ikut satu kontes mobil", "Enter a car show"], event: "show_joined", target: 1, coins: 300 },
   { id: "show-star", title: ["Juara satu di kontes mobil", "Win a car show"], event: "show_won", target: 1, coins: 1000, credits: 1 },
   { id: "show-king", title: ["Juara satu 10 kali di kontes mobil", "Win 10 car shows"], event: "show_won", target: 10, coins: 6000, credits: 3 },
+  { id: "first-bet", title: ["Menangkan mobil lawan", "Win a car from a rival"], event: "bet_won", target: 1, coins: 1000 },
+  { id: "bet-king", title: ["Menangkan 5 mobil lawan", "Win 5 cars from rivals"], event: "bet_won", target: 5, coins: 8000 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },
   { id: "full-build", title: ["Beli 8 part mobil", "Buy 8 car parts"], event: "part_bought", target: 8, coins: 2500 },
   { id: "full-closet", title: ["Kumpulkan 10 pakaian", "Collect 10 pieces of clothing"], event: "clothes_bought", target: 10, coins: 2500, credits: 1 },
@@ -414,7 +433,8 @@ const find = <X extends { id: string }>(list: X[], what: string) => (id: string)
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
 export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
-export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses)], "racer");
+export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...bettors], "racer"), bettor = find(bettors, "bettor");
+export const isBettor = (id: string) => bettors.some((b) => b.id === id);
 export const isBoss = (id: string) => trails.some((m) => m.bosses.some((b) => b.id === id));
 /** Where on the map a racer waits, or null for the rivals on the list. */
 export function streetOf(id: string) { for (const s of spots) { const stage = s.racers.findIndex((r) => r.id === id); if (stage >= 0) return { spot: s, stage, prize: s.racers[stage].prize }; } return null; }

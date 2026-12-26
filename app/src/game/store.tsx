@@ -11,6 +11,7 @@ import { formatAmount } from "@/components/ui/format";
 
 const messages: Record<ErrorCode, Text> = {
   coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Gems-mu belum cukup", "Not enough gems"], level: ["Levelmu belum cukup", "Your level is too low"],
+  bet: ["Mobil ini sedang dipertaruhkan", "This car is at stake"], worth: ["Mobilmu kurang berharga untuk taruhan ini", "Your car is not worth enough for this bet"],
   seats: ["Kursinya tidak cukup", "There are not enough seats"],
   crew: ["Karyawan ini masih sibuk", "This employee is still busy"],
   workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
@@ -51,7 +52,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     try {
       const { state, ...out } = await api.act(action, input);
       setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel") play("drive");
-      if (!out.prize && !out.verdict) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
+      if (!out.prize && !out.verdict && !out.race) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now() });
         for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin${levelReward(level).credits ? ` dan ${levelReward(level).credits} gems` : ""}. Tangki diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins${levelReward(level).credits ? ` and ${levelReward(level).credits} gems` : ""}. The tank is full again.`) });
