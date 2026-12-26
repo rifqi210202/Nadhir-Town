@@ -48,6 +48,7 @@ function check(s: State) {
   [s.quest.week, s.quest.level, s.quest.left.coins, s.quest.left.credits].forEach(count); need(s.quest.level >= 1); counts(s.quest.counts); words(s.quest.claimed);
   need(record(s.story) && record(s.story.done)); count(s.story.seed); for (const m of modes) { count(s.story.done[m.id]); need(s.story.done[m.id] <= (s.story.seed ? roadOf(s.story.seed, m.id).races.length : 0)); }
   need(record(s.dare)); [s.dare.seed, s.dare.n, s.dare.done].forEach(count); need(s.dare.seed > 0); time(s.dare.at); words([s.dare.day]);
+  need(record(s.expo) && Number.isInteger(s.expo.said) && s.expo.said >= -1); if (s.expo.entry) { const x = s.expo.entry; count(x.n); count(x.level); need(x.level >= 1); look(x.car); }
   counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });

@@ -19,7 +19,9 @@ import { needHelp } from "@/game/hood";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
+import { expoCall } from "@/game/expo";
 import { DareCard } from "./dare";
+import { ExpoCard } from "./expo";
 import { DeliveryWindow } from "./delivery";
 import { EngineWindow, PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
@@ -47,7 +49,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | { w: "care"; car?: string } | { w: "dare" } | null;
+type Open = { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | { w: "care"; car?: string } | { w: "dare" | "expo" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -56,7 +58,9 @@ export function Garage() {
   const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now), wanted = needHelp(state, dayOf(now)).length > 0;
 
   // A challenger waits for an answer. The message hides behind whatever else is open, and stays away once it is put off.
-  const dare = learning ? null : dareNow(state, now), [later, setLater] = useState(-1);
+  const dare = learning ? null : dareNow(state, now), call = learning ? null : expoCall(state, now), [later, setLater] = useState<string[]>([]), hide = (id: string) => setLater((all) => [...all, id]);
+  // The hall goes first, one message at a time.
+  const news = call && !later.includes(`${call.kind}${call.expo.n}`) ? "expo" : dare && !later.includes(`dare${dare.n}`) ? "dare" : null;
   // Offer the daily bonus once per visit, never on top of something else.
   const offered = useRef(false);
   useEffect(() => { if (bonus && !offered.current && !open && !editing && !visiting) { offered.current = true; setOpen({ w: "daily" }); } }, [bonus, open, editing, visiting]);
@@ -120,7 +124,8 @@ export function Garage() {
           <MenuButton icon={<GearIcon className="size-9" />} label={t("Atur", "Settings")} onClick={() => setOpen({ w: "settings" })} />
         </nav>
       </div>
-      {dare && !open && later !== dare.n && <DareCard dare={dare} onTake={() => setOpen({ w: "dare" })} onHide={() => setLater(dare.n)} />}
+      {!open && news === "expo" && <ExpoCard key={call!.kind} call={call!} onOpen={() => setOpen({ w: "expo" })} onHide={() => hide(`${call!.kind}${call!.expo.n}`)} />}
+      {!open && news === "dare" && <DareCard dare={dare!} onTake={() => setOpen({ w: "dare" })} onHide={() => hide(`dare${dare!.n}`)} />}
       {open?.w === "dare" && <RaceWindow dare onClose={close} />}
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
       {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} onCare={() => setOpen({ w: "care", car: open.car })} />}
@@ -141,7 +146,7 @@ export function Garage() {
       {open?.w === "land" && <LandWindow onClose={close} />}
       {open?.w === "trail" && <TrailWindow onClose={close} onBoss={(boss) => setOpen({ w: "boss", boss })} />}
       {open?.w === "boss" && <RaceWindow boss={open.boss} onBack={() => setOpen({ w: "trail" })} onClose={close} />}
-      {(open?.w === "events" || open?.w === "season") && <EventsWindow tab={open.w === "season" ? "season" : undefined} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
+      {(open?.w === "events" || open?.w === "season" || open?.w === "expo") && <EventsWindow tab={open.w === "events" ? undefined : open.w} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "care" && <CareWindow car={open.car} onClose={close} />}
       {open?.w === "box" && <BoxWindow onClose={close} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} />}

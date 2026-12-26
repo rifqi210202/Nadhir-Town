@@ -2,6 +2,7 @@
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
 import { DARE, dareNow, darePrize, dareRace, dareSeed } from "./dare.ts";
+import { EXPO, expoNow, expoOf, expoPlace, type ExpoEntry } from "./expo.ts";
 import { trailNow, type Stop as TrailStop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
@@ -58,6 +59,8 @@ export type State = {
   rode: { day: string; ids: string[] };
   /** The last car show: the car as the judges saw it, and the level that decided who else came. */
   show: { day: string; level: number; place: number; car: Seen | null };
+  /** The exhibition: the last invitation that was answered, and the car as it stands in the hall. */
+  expo: { said: number; entry: ExpoEntry | null };
   /** Neighbors: the chores done today, and on how many days you helped each of them. */
   hood: { day: string; done: Record<string, string[]>; friends: Record<string, number> };
   /** Garages friends sent as a file, and the id your own file carries so a newer one replaces the older. Empty until you send one. */
@@ -134,6 +137,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
+  s.expo ??= { said: -1, entry: null };
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -219,7 +223,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -530,6 +534,19 @@ export const actions = {
     const place = placeIn(total(judgeCar(car, show.theme, show.color.hex)), show.rivals.map((r) => total(r.points)));
     s.show = { day: i.day, level: s.level, place, car }; happened(s, "show_joined", now); if (place === 1) happened(s, "show_won", now);
     return { reward: earn(s, { coins: cat.SHOW.prizes[place - 1], xp: cat.SHOW.xp[place - 1] }) };
+  },
+  /** No thanks. The hall stays open for whoever changes their mind. */
+  refuseExpo(s: State, i: { n: number }): Outcome { s.expo.said = Math.max(s.expo.said, i.n); return {}; },
+  /** Puts a car in the hall, or a better version of it. The hall keeps it as it looks now, and the car itself stays free to use. */
+  enterExpo(s: State, i: { n: number; car: string }, now: number): Outcome {
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= EXPO.level, "level"); const e = expoNow(now), old = s.expo.entry; need(e?.n === i.n, "ended"); need(!old || old.n === i.n, "not_ready");
+    const c = freeCar(s, i.car, now), car: Seen = structuredClone({ model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(c.fit && { fit: c.fit }) });
+    s.expo = { said: Math.max(s.expo.said, i.n), entry: { n: i.n, level: old?.level ?? s.level, car } }; return {};
+  },
+  /** After the last day. The place follows from the cars as they stood then. */
+  claimExpo(s: State, i: { n: number }, now: number): Outcome {
+    const entry = s.expo.entry; need(entry?.n === i.n, "claimed"); const e = expoOf(i.n); need(now >= e.end, "not_ready"); const place = expoPlace(entry, e.days - 1);
+    s.expo = { said: Math.max(s.expo.said, i.n), entry: null }; return { reward: earn(s, { credits: EXPO.prizes[place - 1], xp: EXPO.xp[place - 1] }) };
   },
   claimGoal(s: State, i: { week: number; at: number }, now: number): Outcome {
     s.league = leagueNow(s, now); const g = GOALS.find((x) => x.at === i.at); need(g, "gone"); need(i.week === s.league.week, "ended"); need(!s.league.claimed.includes(g.at), "claimed"); need(s.league.points >= g.at, "not_ready");

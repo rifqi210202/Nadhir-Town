@@ -209,6 +209,19 @@ The owner liked the miniatures and asked for the same behind the races.
 - It is a message inside the game. There are no notifications from the phone or the browser while the game is closed, that would need a server.
 - In the browser tests `patch` and `resume` keep challengers away, unless a test sets `s.dare.at` itself.
 
+### The car exhibition (1.26, screen S41)
+
+- `src/game/expo.ts` holds the themes, the committee, the judges and the calendar. Every block of seven days since 1970 has one exhibition of two or three days, and `expoOf(n)` draws the days, the length and the host from `n`. Everybody sees the same one, and there is always at least a day off in between. Changing the order of the draws moves exhibitions that are already open.
+- It is not the daily car show (S30). That one takes a minute and pays coins, this one runs for days, pays gems and can be worked on.
+- The owner asked for a winner by design and changes, so the score is 50 for design (20 paint, 30 parts that suit the theme) and 50 for changes (30 for how many of the six places, 20 for the price of the parts). The same function judges the rivals. Speed, engine and the price of the car do not count.
+- The rivals are built for the level at which the player came in and gain one part a day. A car with a fitting part in all six places beats them at every level that was tested (3, 8 and 20).
+- `State.expo` stores the last answered invitation (`said`) and a copy of the car as it stands in the hall (`entry`). The real car stays free to race and work, and a change counts only after "Update the car". The prize waits as long as needed, but a new car goes in only after it is collected.
+- Declining costs nothing, and the hall can still be entered from Events. The message comes before a challenge, never both at once. `notice.tsx` is the message card of both.
+- Prizes are 8, 5, 3 and 1 gems, about one exhibition a week. A first guess.
+- The hall is one more picture from `npm run towns` (`hall`). The page writes on its board and puts the cars on its turntables, so moving the camera means measuring `tables` in `expo.tsx` again.
+- Days begin at midnight UTC, which is 7 in the morning in Jakarta.
+- In the browser tests `patch` and `resume` keep invitations away, unless a test sets `s.loud`.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

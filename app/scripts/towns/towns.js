@@ -157,11 +157,28 @@ const finish = () => { const dark = "#1b2430", check = (nx, ny, w, h, f) => many
   return group(check(4, 32, 0.4375, DEEP / 32, (x, z, c) => box(0.4375, 0.03, DEEP / 32, c, [x, 0.01, z], { r: 0.004, shade: false })), [-1, 1].map((k) => [tube(0.13, 0.13, 3.6, "#ffffff", [k * 1.3, 0, -0.75]), many(4, (i) => tube(0.145, 0.145, 0.42, "#e8402c", [k * 1.3, 0.2 + i * 0.84, -0.75])), box(0.6, 0.3, 0.6, dark, [k * 1.3, 0, -0.75], { r: 0.1 }), ball(0.22, glow("#ffd23f", 0.7), [k * 1.3, 3.78, -0.75])]),
     box(3, 1.36, 0.3, "#1f74d8", [0, 2.1, -0.75], { r: 0.13 }), check(8, 3, 0.33, 0.34, (x, y, c) => box(0.33, 0.34, 0.1, c, [x, 2.1 + y, -0.6], { r: 0.01, shade: false }))); };
 
+/** The exhibition hall: three turntables under spotlights, a board for the name of the show, and guests behind a rope. */
+const indoors = { sky: ["#2a2f6e", "#4a4fa0", "#5a62b8"], sun: "#fff3dc", power: 1.9, from: [-4, 14, 10], dome: ["#dfe6ff", "#8a7a9a", 1.2], haze: ["#5a62b8", 60, 160] };
+const hall = (r) => {
+  const steel = "#dfe7ee", dark = "#26333f", table = (x, z, R, h, rim) => group(tube(R + 0.28, R + 0.4, h * 0.45, dark, [x, 0, z], { sides: 64 }), tube(R + 0.1, R + 0.1, h * 0.5, glow(rim, 0.55), [x, h * 0.42, z], { sides: 64, shade: false }), tube(R, R + 0.06, h * 0.2, "#f7fafc", [x, h * 0.88, z], { sides: 64 }), put(new THREE.TorusGeometry(R * 0.8, 0.05, 8, 64).rotateX(PI / 2), glow(rim, 0.4), [x, h * 1.09, z], { shade: false }));
+  const tiles = () => { const o = document.createElement("canvas"); o.width = o.height = 512; const x = o.getContext("2d"); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = (i + j) % 2 ? "#c9d8ea" : "#e9f1f8"; x.fillRect(i * 64, j * 64, 64, 64); } const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 3); t.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 }); };
+  const beamOf = (z, y) => group([0, 0.55].map((k) => beam([-16, y + k, z], [16, y + k, z], 0.07, steel, { shade: false })), many(32, (i) => beam([-16 + i, y + (i % 2) * 0.55, z], [-15 + i, y + ((i + 1) % 2) * 0.55, z], 0.035, steel, { shade: false })));
+  const spot = (x, z, y, c) => { const cone = put(new THREE.CylinderGeometry(0.2, 2.1, y - 0.8, 32, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.085, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), [x, (y + 0.8) / 2, z], { shade: false }); cone.userData.late = true; return group(tube(0.24, 0.32, 0.55, dark, [x, y - 0.3, z], { shade: false }), ball(0.22, glow("#fff6d8", 2), [x, y - 0.32, z], { shade: false }), shine("#ffe9b0", 2.4, [x, y - 0.35, z + 0.4], 0.8), cone); };
+  const banner = (x, c, c2) => group(box(1.5, 4.4, 0.1, c, [x, 2.7, -7.7], { r: 0.04 }), box(1.5, 0.5, 0.12, c2, [x, 6, -7.69], { r: 0.04 }), put(new THREE.TorusGeometry(0.4, 0.1, 10, 32), "#ffffff", [x, 5, -7.6]), ball(0.14, "#ffffff", [x, 5, -7.6]), [3.6, 3.2].map((y) => box(0.9, 0.16, 0.12, c2, [x, y, -7.68], { r: 0.03 })), flat(outline([[-0.75, 0], [0.75, 0], [0, -0.6]]), 0.05, c, [x, 2.74, -7.75]));
+  return [put(new THREE.PlaneGeometry(44, 33).rotateX(-PI / 2), tiles(), [0, 0, 2], { shade: false }), box(44, 11, 0.4, "#3f56b0", [0, 0, -8.4], { r: 0.02 }), box(44, 1.1, 0.2, "#f4b53a", [0, 0, -8.15], { r: 0.03 }), box(44, 0.16, 0.24, "#ffffff", [0, 1.1, -8.14], { r: 0.03 }), many(12, (i) => box(0.36, 10, 0.3, "#5a70cc", [-22 + i * 4, 1, -8.15], { r: 0.05 })),
+    // The board stays empty, the page writes on it.
+    box(8.6, 2.5, 0.4, "#ffd23f", [0, 4.75, -7.8], { r: 0.2 }), box(8.1, 2.02, 0.46, "#16305c", [0, 4.99, -7.76], { r: 0.14 }), many(18, (i) => ball(0.11, glow("#fff3c0", 1.6), [-3.95 + i * 0.465, 7.12, -7.52], { shade: false })), many(18, (i) => ball(0.11, glow("#fff3c0", 1.6), [-3.95 + i * 0.465, 4.87, -7.52], { shade: false })),
+    sides([6.1, 8.4], (x, i) => banner(x, ["#e8402c", "#1f9fb0", "#e8402c", "#1f9fb0"][i], ["#ffd23f", "#ffffff", "#ffd23f", "#ffffff"][i])),
+    many(34, (i) => { const x = -12.4 + i * 0.75 + r() * 0.2; return Math.abs(x) < 0.5 ? null : place(fan(r), x, 0, -5.7 - (i % 3) * 0.6, { s: 1.35 + r() * 0.15 }); }), many(14, (i) => [tube(0.08, 0.1, 1.05, "#ffc823", [-13 + i * 2, 0, -4.7]), ball(0.13, "#ffc823", [-13 + i * 2, 1.12, -4.7]), i < 13 && put(new THREE.TorusGeometry(1.08, 0.055, 8, 24, PI * 0.72).rotateZ(PI * 1.14), "#c8202a", [-12 + i * 2, 1.36, -4.7])]),
+    box(15, 0.05, 3, "#c8202a", [0, 0, 5.6], { r: 0.02, shade: false }), box(3, 0.05, 9, "#c8202a", [0, 0, 8], { r: 0.02, shade: false }), table(-6, 1.4, 2.35, 0.75, "#4fd0ff"), table(6, 1.4, 2.35, 0.75, "#ff9a4a"), table(0, 0, 2.75, 1.25, "#ffd23f"),
+    sides([10.2], (x) => [tube(0.6, 0.45, 0.9, "#ffffff", [x, 0, -2.6]), place(bush(r, 1.7), x, 0.75, -2.6)]), sides([3.1], (x) => [tube(0.42, 0.32, 0.6, "#ffffff", [x, 0, -3.4]), place(bush(r, 1.15), x, 0.5, -3.4)]), beamOf(-2.5, 9.1), beamOf(-6.8, 9.3), [[-6, "#9fe4ff"], [0, "#fff0b0"], [6, "#ffc890"]].map(([x, c]) => spot(x, x ? 0.6 : -0.6, 8.4, c)), sides([3.2, 9], (x) => spot(x, -5.4, 9, "#ffffff"))];
+};
+
 const story = Object.keys(worlds).filter((id) => !worlds[id].only);
-window.towns = [...story, ...Object.keys(worlds).filter((id) => worlds[id].only), "finish"];
+window.towns = [...story, ...Object.keys(worlds).filter((id) => worlds[id].only), "finish", "hall"];
 
 /** The tall card and the wide page of a chapter, and for a race the long view behind it, the street and the finish. */
-const shots = { card: { w: 336, h: 464, fov: 39, from: [0, 6, 19.5], to: [0, 2.9, -3] }, wide: { w: 1200, h: 560, fov: 33, from: [0, 5, 20.5], to: [0, 3.9, -3] }, back: { w: 1600, h: 320, from: [0, 4.6, 32], up: 0.163, down: 0.2 }, road: { w: 1440, h: 612, long: LONG, top: 132 }, finish: { w: 210, h: 720, long: 3.5, top: 240 } };
+const shots = { hall: { w: 1200, h: 680, fov: 32, from: [0, 9.6, 21.5], to: [0, 3.3, -1.6] }, card: { w: 336, h: 464, fov: 39, from: [0, 6, 19.5], to: [0, 2.9, -3] }, wide: { w: 1200, h: 560, fov: 33, from: [0, 5, 20.5], to: [0, 3.9, -3] }, back: { w: 1600, h: 320, from: [0, 4.6, 32], up: 0.163, down: 0.2 }, road: { w: 1440, h: 612, long: LONG, top: 132 }, finish: { w: 210, h: 720, long: 3.5, top: 240 } };
 const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true }); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 
 function sky([top, mid, low], k = 1) { const o = document.createElement("canvas"); o.width = 4; o.height = 512; const x = o.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, top); g.addColorStop(0.42 * k, mid); g.addColorStop(0.68 * k, low); g.addColorStop(1, low); x.fillStyle = g; x.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -186,8 +203,9 @@ function photograph(world, l, name) {
   x.putImageData(img, 0, 0); return o.toDataURL("image/webp", 0.86);
 }
 window.renderTown = (id, only) => {
-  const out = {}, seed = () => dice(id.length * 97 + id.charCodeAt(0)), take = (name, build, l) => { if (!only || only.includes(name)) out[id === "finish" ? id : `${id}-${name}`] = photograph(group(build()), l, name); };
+  const out = {}, seed = () => dice(id.length * 97 + id.charCodeAt(0)), take = (name, build, l) => { if (!only || only.includes(name)) out[id === name ? id : `${id}-${name}`] = photograph(group(build()), l, name); };
   if (id === "finish") { take("finish", finish, day); return out; }
+  if (id === "hall") { take("hall", () => hall(seed()), indoors); return out; }
   const { light, make } = worlds[id]; if (story.includes(id)) for (const name of ["card", "wide"]) take(name, () => make(seed()), light);
   take("back", () => make(seed(), true), light); take("road", () => street(id, seed()), light); return out;
 };

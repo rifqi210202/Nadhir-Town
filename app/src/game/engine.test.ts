@@ -1,3 +1,4 @@
+import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThemes, judgeExpo, places } from "./expo.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
 import { readdirSync } from "node:fs";
 import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
@@ -603,4 +604,30 @@ test("every challenger is a fair match for every car, on every difficulty", () =
     for (const seed of [1, 2, 3, 4, 5, 6]) assert.ok(judge(seed, power, { power: theirs, skill: x.rival.skill }, perfectRun(seed, power)).won, "a perfect run always wins");
   }
   assert.equal(dareRace(s, "dare:0:nope:200"), null); assert.equal(dareRace(s, "dare:-1:easy:200"), null); assert.equal(dareRace(s, "sari"), null);
+});
+test("the exhibition: two or three days in every week, by the calendar", () => {
+  const many = Array.from({ length: 300 }, (_, n) => expoOf(n + 2900)), days = 86_400_000; assert.deepEqual([...new Set(many.map((e) => e.days))].sort(), [2, 3]); assert.ok(new Set(many.map((e) => (e.start / days) % 7)).size >= 4, "not always on the same day");
+  many.forEach((e, i) => { assert.equal(e.end - e.start, e.days * days); if (i) assert.ok(e.start > many[i - 1].end, "a day off in between"); assert.equal(expoNow(e.start)?.n, e.n); assert.equal(expoNow(e.start - 1), null); assert.equal(expoNow(e.end), null); assert.equal(expoDay(e, e.end + 9 * days), e.days - 1); });
+  for (const t of expoThemes) for (const p of places) { const all = t.likes[p].map((id) => (p === "rim" ? cat.rim(id) : cat.part(id))); assert.ok(all.some((x) => x.level <= EXPO.level), `${t.id} ${p}`); if (p !== "rim") assert.ok(all.every((x) => "slot" in x && x.slot === p)); }
+});
+test("the judges: the same rule for everyone, and good work wins on any level", () => {
+  for (const t of expoThemes) for (const level of [3, 8, 20]) for (const n of [2901, 2902, 2903, 2904]) {
+    const e = { ...expoOf(n), theme: t }, plain = judgeExpo({ model: "toyota-veloz-2022", paint: t.colors[0].hex }, t); assert.deepEqual(plain, { color: 20, style: 0, count: 0, quality: 0, total: 20 });
+    const best = (p: (typeof places)[number]) => t.likes[p].map((id) => (p === "rim" ? cat.rim(id) : cat.part(id))).filter((x) => x.level <= level).sort((a, b) => b.price - a.price)[0].id, fit = Object.fromEntries(places.filter((p) => p !== "rim").map((p) => [p, best(p)]));
+    const mine = judgeExpo({ model: "toyota-veloz-2022", paint: t.colors[0].hex, rim: best("rim"), fit }, t); assert.equal(mine.color + mine.style + mine.count, 80); assert.ok(mine.total <= 100);
+    const last = expoField(e, level, e.days - 1), first = expoField(e, level, 0); assert.equal(last.length, 7); assert.equal(new Set(last.map((x) => x.name)).size, 7); assert.ok(last.every((x) => x.marks.total <= mine.total), `${t.id} ${level}`); assert.ok(Math.max(...last.map((x) => x.marks.total)) > plain.total, "paint alone does not win");
+    first.forEach((x, i) => { assert.equal(x.name, last[i].name); assert.ok(x.marks.count <= last[i].marks.count, "they keep improving"); }); assert.deepEqual(expoField(e, level, 0), first);
+  }
+});
+test("the exhibition: invited, refused, entered, improved, and paid in gems after the last day", () => {
+  const e = expoOf(2950), now = e.start + 1000; let s = game({ level: 5, xp: 1000, coins: 50000 }); const car = s.cars[0].id, enter = (st: State, at = now, n = e.n) => run(st, "enterExpo", { n, car }, at);
+  assert.equal(expoCall(s, now)?.kind, "invite"); assert.equal(expoCall(s, e.start - 1), null); assert.equal(expoCall({ ...s, level: 2 }, now), null); refuses("level", () => enter({ ...s, level: 2 })); refuses("ended", () => enter(s, e.end)); refuses("ended", () => enter(s, now, e.n - 1)); refuses("tutorial", () => enter({ ...s, tutorial: 1 }));
+  const no = run(s, "refuseExpo", { n: e.n }, now).state; assert.equal(expoCall(no, now), null); assert.equal(no.credits, s.credits); assert.equal(expoCall(no, expoOf(e.n + 1).start)?.kind, "invite"); assert.ok(enter(no).state.expo.entry, "changing your mind is fine");
+  s = enter(s).state; assert.equal(s.expo.entry!.level, 5); assert.equal(expoCall(s, now), null); refuses("not_ready", () => run(s, "claimExpo", { n: e.n }, e.end - 1)); run(s, "openRace", { id: "r", car, rival: "sari", practice: false, seed: 7 }, now);
+  // Changes to the car only count once the car in the hall is replaced, and the rivals stay the ones from the first day.
+  const before = expoPlace(s.expo.entry!, e.days - 1); s = run(s, "paint", { car, hex: e.theme.colors[0].hex, with: "coins" }, now).state; assert.equal(s.expo.entry!.car.paint, cat.carModel(cat.STARTER_CAR).paint);
+  s.cars[0].rim = e.theme.likes.rim[0]; s.cars[0].fit = Object.fromEntries(places.filter((p) => p !== "rim").map((p) => [p, e.theme.likes[p].at(-1)!])); s = enter({ ...s, level: 9 }, e.end - 1).state; assert.equal(s.expo.entry!.level, 5); const place = expoPlace(s.expo.entry!, e.days - 1); assert.ok(place < before); assert.equal(place, 1);
+  assert.ok(readBackup(makeBackup(s, now), now)); assert.equal(expoCall(s, e.end + 1e10)?.kind, "result", "the prize waits"); refuses("not_ready", () => enter(s, expoOf(e.n + 1).start, e.n + 1));
+  const out = run(s, "claimExpo", { n: e.n }, e.end); assert.equal(out.reward!.credits, EXPO.prizes[0]); assert.equal(out.reward!.coins, undefined); assert.equal(out.state.expo.entry, null); refuses("claimed", () => run(out.state, "claimExpo", { n: e.n }, e.end)); assert.ok(EXPO.prizes.every((x, i) => x > 0 && (!i || x <= EXPO.prizes[i - 1]))); assert.equal(EXPO.prizes.length, 8);
+  const { expo: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).expo, { said: -1, entry: null });
 });

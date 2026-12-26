@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.26", date: "2026-12-26", name: ["Pameran mobil", "The car exhibition"], changes: [
+    ["Aula Pameran dibuka kira-kira seminggu sekali selama 2 atau 3 hari. Panitia mengundangmu lewat pesan di garasi, dan kamu boleh menerima atau menolak.", "The Exhibition Hall opens about once a week for 2 or 3 days. The committee invites you with a message in your garage, and you may accept or decline."],
+    ["Pajang mobil terbaikmu. Juri menilai desain dan modifikasinya, dan kamu boleh memperbaikinya sampai hari terakhir.", "Show your best car. The judges look at its design and changes, and you can improve it until the last day."],
+    ["Hadiahnya gems: 8 untuk juara 1, 5 untuk juara 2, dan 3 untuk juara 3.", "The prizes are gems: 8 for first place, 5 for second and 3 for third."]] },
   { id: "1.25", date: "2026-12-26", name: ["Ditantang pembalap lewat", "Challenged by passing racers"], changes: [
     ["Pembalap acak kini datang menantangmu lewat pesan di atas garasi. Terima, tolak, atau jawab nanti.", "Random racers now come to challenge you with a message above your garage. Accept, decline, or answer later."],
     ["Pilih Mudah, Sedang, atau Sulit. Makin sulit makin besar hadiahnya, dan ada penantang yang memberi gem.", "Pick Easy, Medium or Hard. The harder it is, the bigger the prize, and some challengers pay a gem."],

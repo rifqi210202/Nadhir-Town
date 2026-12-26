@@ -1,7 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Star, X } from "lucide-react";
-import { useEffect } from "react";
+import { Star } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
@@ -10,25 +9,16 @@ import * as cat from "@/game/catalog";
 import { DARE, dareId, dareModes, dareNow, darePrize, dareRace, type Challenger, type DareId } from "@/game/dare";
 import { carPower, dayOf, type OwnedCar } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
-import { play } from "@/game/sound";
 import { useGame } from "@/game/store";
+import { Notice } from "./notice";
 
-/** Every challenger rings once, not each time a window closes in front of them. */
-let rung = -1;
-/** S40. A challenger rings: a message that drops in at the top of the garage and waits for an answer. */
-export function DareCard({ dare, onTake, onHide }: { dare: NonNullable<ReturnType<typeof dareNow>>; onTake: () => void; /** Out of the way for now. The challenger keeps waiting. */ onHide: () => void }) {
+/** S40. A challenger rings. */
+export function DareCard({ dare, onTake, onHide }: { dare: NonNullable<ReturnType<typeof dareNow>>; onTake: () => void; /** The challenger keeps waiting. */ onHide: () => void }) {
   const { act, pending } = useGame(), { t } = useLang(), { who, n } = dare;
-  useEffect(() => { if (rung !== n) { rung = n; play("perfect"); } }, [n]);
   return (
-    <section role="alert" aria-label={t(`Tantangan dari ${who.name}`, `A challenge from ${who.name}`)} className="anim-rise fixed inset-x-3 top-[calc(0.75rem+var(--st))] z-30 mx-auto flex max-w-100 gap-3 rounded-lg border-4 border-accent bg-surface p-3 shadow-pop md:top-20 short:top-2 short:max-w-105 short:border-3 short:p-2">
-      <Avatar look={who.look} crop="face" className="size-16 shrink-0 self-start rounded-pill border-3 border-accent bg-sky short:size-14" />
-      <div className="min-w-0 grow">
-        <p className="wide pr-8 leading-5">{t(`${who.name} menantangmu!`, `${who.name} challenges you!`)}</p>
-        <p className="mt-0.5 pr-6 text-sm leading-4.5 short:leading-4">{t(`“${who.hello[0]}”`, `“${who.hello[1]}”`)}</p>
-        <div className="mt-2 flex gap-2 short:mt-1.5"><Button size="sm" className="grow" onClick={onTake}>{t("Terima", "Accept")}</Button><Button size="sm" variant="secondary" loading={pending === "refuse"} onClick={() => act("refuseDare", { n }, "refuse")}>{t("Tolak", "Decline")}</Button></div>
-      </div>
-      <button type="button" aria-label={t("Nanti saja", "Later")} onClick={onHide} className="absolute top-0.5 right-0.5 grid size-11 place-items-center rounded-md hover:bg-surface-sunken"><X aria-hidden className="size-5" /></button>
-    </section>
+    <Notice id={`dare${n}`} look={who.look} label={t(`Tantangan dari ${who.name}`, `A challenge from ${who.name}`)} title={t(`${who.name} menantangmu!`, `${who.name} challenges you!`)} line={t(`“${who.hello[0]}”`, `“${who.hello[1]}”`)} onHide={onHide}>
+      <Button size="sm" className="grow" onClick={onTake}>{t("Terima", "Accept")}</Button><Button size="sm" variant="secondary" loading={pending === "refuse"} onClick={() => act("refuseDare", { n }, "refuse")}>{t("Tolak", "Decline")}</Button>
+    </Notice>
   );
 }
 
