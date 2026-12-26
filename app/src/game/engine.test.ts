@@ -185,12 +185,12 @@ test("body, lights and tires are paid once per car, one per slot, and count in t
 });
 test("every car can be bought at its own level and has all its pictures", () => {
   assert.equal(new Set(cat.cars.map((m) => m.id)).size, cat.cars.length); assert.deepEqual(cat.cars.map((m) => m.price), cat.cars.map((m) => m.price).sort((a, b) => a - b));
-  const views = ["show", "front", "rear", "side"], sheets = new Set(readdirSync(new URL("../../public/cars/", import.meta.url)));
+  const sheets = new Set(readdirSync(new URL("../../public/cars/", import.meta.url)));
   const kinds = [...sheets].filter((n) => n.startsWith(`${cat.STARTER_CAR}-`)).map((n) => n.slice(cat.STARTER_CAR.length));
   for (const m of cat.cars) {
     refuses("level", () => run(game({ level: m.level - 1, coins: 99999 }), "buyCar", { id: "n", model: m.id }, T));
     const s = run(game({ level: m.level, coins: m.price }), "buyCar", { id: "n", model: m.id }, T).state; assert.equal(s.coins, 0); assert.ok(s.cars.some((c) => c.model === m.id && c.paint === m.paint));
-    for (const v of views) for (const layer of ["paint", "top"]) assert.ok(sheets.has(`${m.id}-${v}-${layer}.webp`), `${m.id} ${v} ${layer}`);
+    for (const base of ["show", "turn"]) assert.ok(sheets.has(`${m.id}-${base}.webp`), `${m.id} ${base}`);
     for (const k of kinds) assert.ok(sheets.has(m.id + k), m.id + k);
   }
 });

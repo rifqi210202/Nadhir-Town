@@ -428,6 +428,7 @@ const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preser
 renderer.setSize(W * SS, H * SS, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
 
 const shoot = (scene, cam, x, left, top) => { renderer.render(scene, cam); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, left, top, W, H); };
+const turns = ["front", "rear", "side"];
 const canvas = (w, h) => { const o = document.createElement("canvas"); o.width = w; o.height = h; return o; };
 /** The rim designs in the shop, in the order of `kit` in the shader. */
 const rims = ["star", "mesh", "turbine", "dish", "split", "wire"], tires = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];
@@ -453,14 +454,14 @@ window.renderCar = (slug, only) => {
       rims.forEach((id, i) => { kit.value = i + 1; shoot(scene, cam, (sheets[id] ??= canvas(W * 2, H * 2)).getContext("2d"), (n % 2) * W, n > 1 ? H : 0); });
       continue;
     }
-    for (const [i, id] of [[0, "paint"], [1, "top"]]) {
+    for (const i of [0, 1]) {
       layer.value = i; sh.visible = i === 1; renderer.render(scene, cam);
-      const o = document.createElement("canvas"); o.width = W; o.height = H;
-      const x = o.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, 0, 0, W, H);
-      out[`${slug}-${name}-${id}`] = o.toDataURL("image/webp", 0.9);
+      // Two sheets, paint above and the rest below: "show" for the shop, "turn" with front, rear and side for the garage and races.
+      const col = turns.indexOf(name), sheet = col < 0 ? "show" : "turn", x = (sheets[sheet] ??= canvas(W * (col < 0 ? 1 : 3), H * 2)).getContext("2d");
+      x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, Math.max(col, 0) * W, i * H, W, H);
     }
   }
-  for (const [id, o] of Object.entries(sheets)) out[`${slug}-rim-${id}`] = o.toDataURL("image/webp", 0.88);
+  for (const [id, o] of Object.entries(sheets)) out[only ? `${slug}-rim-${id}` : `${slug}-${id}`] = o.toDataURL("image/webp", only ? 0.88 : 0.9);
   if (only) {                                              // close-ups for the shop: the standard rim, then each design once
     car.rotation.y = 0; const S = 192, close = () => closeUp(scene, c);
     layer.value = 1; const base = close(); out[`${slug}-rim-standard`] = base.toDataURL("image/webp", 0.9);

@@ -10,19 +10,21 @@ const image = (name: string) => `url("${process.env.NEXT_PUBLIC_ASSETS ?? "/"}ca
 const added = (id?: string) => id && id !== "standard";
 /** Where each view sits on a sheet of two by two: column, row. */
 const corner: Record<CarView, [number, number]> = { show: [0, 0], front: [1, 0], rear: [0, 1], side: [1, 1] };
+/** The car itself has two sheets with paint above and the rest below: "show" alone, so the shop loads little, and these three side by side. */
+const turns: CarView[] = ["front", "rear", "side"];
 
 /**
  * A rendered car from public/cars: a grey paint layer tinted here, then glass, trim, wheels and shine on top.
  * Shop parts are overlays in the order lights, tires, rims, body kit. A kit sheet is four wide: its paint on the left, the rest on the right.
  */
 export function CarSprite({ model, paint, rim, fit = {}, view = "show", flip, label, className }: Props) {
-  const layer = (id: "paint" | "top") => image(`${model}-${view}-${id}`), [col, row] = corner[view];
+  const turned = view !== "show", base = image(`${model}-${turned ? "turn" : "show"}`), size = turned ? "300% 200%" : "100% 200%", x = turned ? turns.indexOf(view) * 50 : 0, [col, row] = corner[view];
   const sheet = (name: string) => <div className="absolute inset-0" style={{ backgroundImage: image(`${model}-${name}`), backgroundSize: "200% 200%", backgroundPosition: `${col * 100}% ${row * 100}%` }} />;
   const kit = image(`${model}-body-${fit.body}`), at = (x: number) => `${(x / 3) * 100}% ${row * 100}%`;
   return (
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)}>
-      <div className="absolute inset-0" style={{ backgroundColor: paint, backgroundImage: layer("paint"), backgroundSize: "100% 100%", backgroundBlendMode: "multiply", maskImage: layer("paint"), maskSize: "100% 100%" }} />
-      <div className="absolute inset-0" style={{ backgroundImage: layer("top"), backgroundSize: "100% 100%" }} />
+      <div className="absolute inset-0" style={{ backgroundColor: paint, backgroundImage: base, backgroundSize: size, backgroundPosition: `${x}% 0%`, backgroundBlendMode: "multiply", maskImage: base, maskSize: size, maskPosition: `${x}% 0%` }} />
+      <div className="absolute inset-0" style={{ backgroundImage: base, backgroundSize: size, backgroundPosition: `${x}% 100%` }} />
       {added(fit.lights) && sheet(`lights-${fit.lights}`)}
       {added(fit.tires) && sheet(`tires-${fit.tires}`)}
       {added(rim) && sheet(`rim-${rim}`)}

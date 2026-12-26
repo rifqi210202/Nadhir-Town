@@ -139,5 +139,6 @@ Everything is drawn for this project; no art, logo or layout was taken from the 
 - **Town map** `town-map.tsx`: a drawing with real buttons as pins (locked, open, selected, cleared). On phones only the selected pin shows its name. `GameWindow size="xl"` exists for it.
 - **Fuel panel** `fuel-panel.tsx`: shared by races and deliveries.
 - **Time of day** `TownView time`: day, dusk, night.
+- **Car base** two sheets per car, paint above and the rest below: `<car>-show.webp` (shop) and `<car>-turn.webp` (front, rear, side). Hand-drawn faces live in `scripts/cars/panels.js`. A new car needs three runs: `render.mjs base <car>`, `render.mjs rims <car>`, `render.mjs parts <car>`.
 - **Car parts** `CarSprite fit`: overlays in the order lights, tires, rims, body kit. Rendered by `node scripts/cars/render.mjs parts [body|lights|tires] [car]`.
 - **Part window** `PartWindow kind`: one window for rims, body, lights and tires. Body and lights have a button to see the back.

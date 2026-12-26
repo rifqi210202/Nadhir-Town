@@ -40,7 +40,7 @@ Bugs found on the way and fixed: a race closed halfway locked the car against se
 
 2026-12-26: S09 body kits, lights and tires, 6 of each, on all 7 cars. Parts are 3D models rendered as overlays, so the car itself hides what it should and the kit takes the paint color. They only change the look; power still comes from the engine. Not built: suspension and window tint.
 The colored light that used to sit under every car in the studio is gone, because neon is now a part you buy.
-2026-12-26: S08 ten more cars (17 in all): Toyota Kijang, VW Kombi, Honda Brio, Suzuki Jimny, BMW M3 E30, Mazda RX-7, Dodge Charger, Porsche 911, Toyota Supra, Lamborghini Countach. Each has its own hand-drawn face and tail (scripts/cars/panels.js) and takes every rim, tire, light and body kit. Ten street racers drive the new cars at about the same strength as before, checked by simulation. Maker badges are left out.
+2026-12-26: S08 ten more cars (17 in all): Toyota Kijang, VW Kombi, Honda Brio, Suzuki Jimny, BMW M3 E30, Mazda RX-7, Dodge Charger, Porsche 911, Toyota Supra, Lamborghini Countach. Each has its own hand-drawn face and tail (scripts/cars/panels.js) and takes every rim, tire, light and body kit. Ten street racers drive the new cars at about the same strength as before, checked by simulation. Maker badges are left out. Harder than expected: the private preview page holds at most 512 files, so the eight base pictures of a car are now two sheets (`show` and `turn`). 17 cars make 480 files; from the 19th car on, more sheets have to be merged.
 
 ## Known limits
 
