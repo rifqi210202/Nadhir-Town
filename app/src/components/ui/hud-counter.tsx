@@ -13,11 +13,15 @@ type Props = {
   /** The amount just earned. Give the component a new key to replay the pop. */
   gain?: number;
   low?: boolean;
+  /** Says something else than full or low. */
+  note?: string;
+  /** What a screen reader says it counts. */
+  name?: string;
   /** Makes the counter a button that opens more about it. */
   onPress?: () => void;
 };
 
-export function HudCounter({ kind, value, max, gain, low, onPress }: Props) {
+export function HudCounter({ kind, value, max, gain, low, note, name, onPress }: Props) {
   const { Icon, label, hud } = kinds[kind];
   const { lang, t } = useLang();
   const Shell = onPress ? "button" : "div";
@@ -27,9 +31,9 @@ export function HudCounter({ kind, value, max, gain, low, onPress }: Props) {
       <Icon className={clsx("size-8 shrink-0", gain && "anim-pop")} />
       <div>
         <p className="lettering text-base leading-5 font-bold whitespace-nowrap">
-          <span className="sr-only">{t(label[0], label[1])}: </span>{formatAmount(value, lang)}
+          <span className="sr-only">{name ?? t(label[0], label[1])}: </span>{formatAmount(value, lang)}
           {max !== undefined && <span className="font-normal text-on-hud-muted"><span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</span>}
-          {(low || full) && <span className={clsx("ml-1 text-xs", low ? "text-light-early" : "text-on-hud-muted")}>{low ? t("Tipis", "Low") : t("Penuh", "Full")}</span>}
+          {(low || full || note) && <span className={clsx("ml-1 text-xs", low ? "text-light-early" : "text-on-hud-muted")}>{note ?? (low ? t("Tipis", "Low") : t("Penuh", "Full"))}</span>}
         </p>
         {max !== undefined && (
           <div aria-hidden className="h-2 min-w-18 border border-hud overflow-hidden rounded-pill bg-light-off">

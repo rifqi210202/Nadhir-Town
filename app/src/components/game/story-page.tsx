@@ -65,10 +65,10 @@ export function StoryGains({ race, got }: { race: StoryRace; got: NonNullable<Ou
 const Stars = ({ n }: { n: number }) => <span aria-hidden className="flex justify-center">{modes.map((m, i) => <Star key={m.id} className={clsx("size-4 sm:size-5", i < n ? "fill-coins text-coins-ink" : "text-line-input")} strokeWidth={2.5} />)}</span>;
 
 /** Always in reach under the story: who comes next and what you drive. */
-export function StoryNext({ own, spot, stuck, dry, onRace }: { own?: OwnedCar; spot: StorySpot | null; stuck: boolean; dry: boolean; onRace: (r: StoryRace) => void }) {
+export function StoryNext({ own, spot, stuck, why, onRace }: { own?: OwnedCar; spot: StorySpot | null; stuck: boolean; /** What keeps the car at home. */ why: string | null; onRace: (r: StoryRace) => void }) {
   const { state, pending } = useGame(), { t } = useLang(), { next } = storyNow(state, spot); if (!next) return null;
-  return <><p className="min-w-0 grow basis-0 leading-5"><b className="block">{t(`Berikutnya: ${next.rival.name}`, `Up next: ${next.rival.name}`)}</b><span className="text-sm text-muted">{own ? t(`Kamu pakai ${cat.carModel(own.model).name}, tenaga ${carPower(own)}`, `You drive the ${cat.carModel(own.model).name}, ${carPower(own)} power`) : t("Semua mobil sedang mengantar", "Every car is out on a delivery")}</span></p>
-    <Button className="shrink-0" disabled={stuck} loading={pending === next.id} onClick={() => onRace(next)}>{dry ? t("Bensin habis", "Out of fuel") : t("Mulai balapan", "Start the race")}</Button></>;
+  return <><p className="min-w-0 grow basis-0 leading-5"><b className="block">{t(`Berikutnya: ${next.rival.name}`, `Up next: ${next.rival.name}`)}</b><span className="text-sm text-muted">{own ? t(`Kamu pakai ${cat.carModel(own.model).name}, tenaga ${carPower(own)}`, `You drive the ${cat.carModel(own.model).name}, ${carPower(own)} power`) : t("Semua mobil sedang keluar", "Every car is out")}</span></p>
+    <Button className="shrink-0" disabled={stuck} loading={pending === next.id} onClick={() => onRace(next)}>{why ?? t("Mulai balapan", "Start the race")}</Button></>;
 }
 
 /** S37. The three difficulties, the ten chapters and the races of the one that is open. */

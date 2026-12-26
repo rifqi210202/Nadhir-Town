@@ -21,7 +21,7 @@ const messages: Record<ErrorCode, Text> = {
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
   name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], ended: ["Ini sudah berakhir", "This is over"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
   tutorial: ["Selesaikan panduan dulu", "Finish the tutorial first"],
-  fuel: ["Bensinmu belum cukup", "Not enough fuel"], engine_max: ["Mesin ini sudah paling kuat", "This engine is at its best"],
+  fuel: ["Bensin mobil ini belum cukup", "This car does not have enough fuel"], shop: ["Mobil ini masih di pom bensin atau bengkel", "This car is still at the pump or in the workshop"], care: ["Mobil ini perlu servis dulu", "This car needs service first"], engine_max: ["Mesin ini sudah paling kuat", "This engine is at its best"],
 };
 /** What an action sounds like when it pays or costs nothing. */
 const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level" };
@@ -57,7 +57,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
       if (!out.prize && !out.verdict && !out.race) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now() });
-        for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin${levelReward(level).credits ? ` dan ${levelReward(level).credits} gems` : ""}. Tangki diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins${levelReward(level).credits ? ` and ${levelReward(level).credits} gems` : ""}. The tank is full again.`) });
+        for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin${levelReward(level).credits ? ` dan ${levelReward(level).credits} gems` : ""}. Tangki semua mobil diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins${levelReward(level).credits ? ` and ${levelReward(level).credits} gems` : ""}. The tank is full again.`) });
       }
       return out;
     } catch (e) {

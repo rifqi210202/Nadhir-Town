@@ -5,17 +5,18 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
-import { CoinIcon, MapIcon, ParcelIcon } from "@/components/ui/game-icons";
+import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
-import { footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
+import { carStop, footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
 import { markAt, type Chore, type ChoreId } from "@/game/hood";
 import { useLang } from "@/game/i18n";
 import { worker } from "@/game/people";
 import { formatAmount } from "@/components/ui/format";
 import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
 import { seasonOn } from "@/game/season";
+import { useStopText } from "./car-care";
 import { Fireworks } from "./festive";
 import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 
@@ -43,7 +44,7 @@ type Props = { visit?: VisitProps; state: State; now: number; onBay: (id: string
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
 export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, tools, edit, point, visit }: Props) {
-  const { lang, t } = useLang(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
+  const { lang, t } = useLang(), say = useStopText(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
@@ -115,6 +116,8 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
     return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : { status, job };
   };
   const season = seasonOn(now)?.season.id;
+  // Cars that can not go out: at the pump, in the workshop, or waiting for either.
+  const own = (id: string) => state.cars.find((c) => c.id === id), stops = new Map(edit || visit ? [] : state.cars.map((c) => [c.id, carStop(state, c, now)] as const)), ill = (id: string) => { const x = stops.get(id); return x === "care" || x === "fuel" ? x : null; };
   const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
   const firstCar = state.cars.find((c) => c.place)?.id;
 
@@ -150,7 +153,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
                 {((x.car && !x.away) || guest) && <div className={clsx("pointer-events-none absolute transition duration-500", dull(x.id))} style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow className="bg-cta" /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
                 {run && run.crew && !edit && runStatus(run, now) === "working" && (() => { const at = iso(x.x + 0.5, x.y + x.d - 0.2); return <div aria-hidden className="pointer-events-none absolute w-14" style={{ left: at.x - 28, top: at.y - 78 }}><Avatar look={worker(run.crew!).look} className="anim-work block w-full" /></div>; })()}
                 {clickable && (
-                  <button type="button" aria-label={edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
+                  <button type="button" aria-label={ill(x.id) ? `${x.name}, ${say(ill(x.id)!, own(x.id)).toLowerCase()}` : edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
                     className={clsx("absolute outline-none", edit && "cursor-grab touch-none active:cursor-grabbing")} style={{ left, top: topY, width: W, height: H, clipPath: `polygon(${clip})` }}
                     onFocus={(e) => e.currentTarget.matches(":focus-visible") && !grab.current && reveal(mid)} onClick={(e) => { e.stopPropagation(); if (edit) edit.onSelect(x.id); else onCar(x.id); }} {...drag(x)} />
                 )}
@@ -184,6 +187,14 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
                 <BayMarker bay={x.name} icon={trip.ride ? MapIcon : ParcelIcon} state={out ? { status: "working", job, secondsLeft: (trip.endsAt - now) / 1000, duration: (trip.endsAt - trip.startedAt) / 1000 } : { status: "ready", job }} onPress={() => onTrip?.(x.id)} />
               </div>
             );
+          })}
+          {!edit && !visit && things.map((x) => {
+            const stop = x.car && stops.get(x.id), c = iso(x.x + x.w / 2, x.y + x.d / 2), shop = own(x.id)?.shop; if (!stop || stop === "trip" || stop === "bet") return null; const Icon = stop === "fuel" || stop === "pump" ? FuelIcon : WrenchIcon;
+            return (
+              <div key={`care-${x.id}`} className={clsx("absolute w-max", ill(x.id) && "pointer-events-none")} style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
+                {ill(x.id) ? <span aria-hidden className="grid size-10 place-items-center rounded-pill border-3 border-danger bg-surface shadow-pop"><Icon className="size-6" /></span>
+                  : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? t("isi bensin", "filling up") : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
+              </div>);
           })}
           {!edit && !visit && bays.map((b, i) => {
             const f = footprint(cat.item(b.item), b.place!), c = iso(b.place!.x + f.w / 2, b.place!.y + f.d / 2), st = bayState(b.id);

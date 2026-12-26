@@ -187,6 +187,18 @@ The owner liked the miniatures and asked for the same behind the races.
 - `--st --sr --sb --sl` are the safe edges beside notches and round corners. Use them for anything that touches the edge of the screen.
 - The icon `public/icon.png` is one of our own cars before our own Jakarta picture.
 
+### Fuel and service for every car (1.24)
+
+- The one tank for the whole garage is gone. `fuel` on a car is what is in its tank, and a missing value means full. Nothing refills by itself. The pump costs coins and time, and the car is away meanwhile, which is the point: the owner wants players to go and use another car.
+- Tank sizes: the owner asked for a different one per car. `tank` in `cat.cars` runs from 8 (Fiat 500) to 27 (Countach), each number used once, by the size of the car and not in real litres. It no longer grows with the level. A new car needs an unused number of at least 8.
+- Old saves: what was in the shared tank moves to the jerrycan (`can`), and every car starts full and just serviced. All fuel prizes go into the jerrycan, except the pump on the map, which fills the car that got there.
+- `carStop` in `engine.ts` is the one place that says why a car cannot go. The screens and the rules both use it. Practice needs no fuel and no service, only a car that is not at the pump or workshop.
+- Service is paid at the start and `shop.endsAt` says when the car is back. Nothing has to be collected.
+- Hard means a rival with at least 1.1 times the power, close means a finish within 0.2 seconds (44 points). Losing counts too. Practice and a false start do not. The three months are real days on the calendar.
+- The fuel counter at the top now counts cars that are ready, and opens the window S39 (`car-care.tsx`).
+- "Finish now" appears where "Fill up" was pressed. It stays off for the first second, or a double click would spend gems.
+- A race win pays 300 coins and uses 40 coins of fuel, whichever car it is. Service adds roughly 53 coins per hard race. Both are first guesses.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

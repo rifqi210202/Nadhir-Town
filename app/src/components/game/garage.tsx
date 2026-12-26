@@ -13,7 +13,7 @@ import { HudCounter } from "@/components/ui/hud-counter";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { boxFree, carWorth, conflicts, dayOf, freeSpot, runStatus, salePrice, tank, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { boxFree, carWorth, conflicts, dayOf, freeSpot, runStatus, salePrice, carStop, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
 import { needHelp } from "@/game/hood";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
@@ -27,6 +27,7 @@ import { seasonOf } from "@/game/trail";
 import { BoxWindow } from "./box-window";
 import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
+import { CareWindow } from "./car-care";
 import { JobsWindow } from "./jobs-window";
 import { LandOffer, LandWindow } from "./land-window";
 import { MyCars } from "./my-cars";
@@ -44,7 +45,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | null;
+type Open = { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | { w: "care"; car?: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -76,7 +77,7 @@ export function Garage() {
     t("Buka Avatar dan pilih gayamu.", "Open Avatar and pick your look."),
     t("Buka Misi dan ambil hadiahmu.", "Open Missions and claim your reward."),
   ];
-  const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1), fuel = tank(state, now);
+  const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1), fit = state.cars.filter((c) => !carStop(state, c, now)).length, ill = state.cars.some((c) => { const x = carStop(state, c, now); return x === "fuel" || x === "care"; });
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
@@ -90,7 +91,7 @@ export function Garage() {
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
-        <HudCounter kind="fuel" value={fuel.amount} max={fuel.cap} low={fuel.amount < cat.FUEL.perRace} />
+        <HudCounter kind="fuel" name={t("Mobil siap jalan", "Cars ready to go")} value={fit} max={state.cars.length} note={ill ? t("Cek!", "Check!") : t("Siap", "Ready")} low={ill} onPress={learning ? undefined : () => setOpen({ w: "care" })} />
         {!learning && <SeasonPill onPress={() => setOpen({ w: "season" })} />}
         {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
@@ -116,10 +117,10 @@ export function Garage() {
         </nav>
       </div>
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
-      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} />}
+      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} onCare={() => setOpen({ w: "care", car: open.car })} />}
       {open?.w === "mine" && <MyCars car={open.car} onClose={close} onOpen={(car) => setOpen({ w: "car", car })} />}
-      {open?.w === "delivery" && <DeliveryWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} />}
-      {open?.w === "tour" && <TourWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} />}
+      {open?.w === "delivery" && <DeliveryWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} onCar={(car) => setOpen({ w: "delivery", car })} />}
+      {open?.w === "tour" && <TourWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} onCar={(car) => setOpen({ w: "tour", car })} />}
       {open?.w === "part" && <PartWindow key={open.kind} kind={open.kind} car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={close} />}
@@ -135,6 +136,7 @@ export function Garage() {
       {open?.w === "trail" && <TrailWindow onClose={close} onBoss={(boss) => setOpen({ w: "boss", boss })} />}
       {open?.w === "boss" && <RaceWindow boss={open.boss} onBack={() => setOpen({ w: "trail" })} onClose={close} />}
       {(open?.w === "events" || open?.w === "season") && <EventsWindow tab={open.w === "season" ? "season" : undefined} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
+      {open?.w === "care" && <CareWindow car={open.car} onClose={close} />}
       {open?.w === "box" && <BoxWindow onClose={close} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} />}
     </main>

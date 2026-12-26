@@ -7,18 +7,19 @@ import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
-import { FuelPanel } from "@/components/ui/fuel-panel";
+import { WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { calls as callNames, RaceControls, type RacePhase } from "@/components/ui/race-controls";
 import { newSeed } from "@/game/api";
 import * as cat from "@/game/catalog";
-import { carPower, dayOf, tank, tripOf, type Outcome, type State } from "@/game/engine";
+import { carPower, carStop, dayOf, inShop, tripOf, type Outcome, type State } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { callFor, course, gearMs, judge, rpmAt, seconds, type Call, type RaceInputs } from "@/game/race";
 import { engine, play, setMood } from "@/game/sound";
 import { chapters, racerOf, storyNow, storyRace, type StorySpot } from "@/game/story";
 import { useGame, useNow } from "@/game/store";
 import { BetTab } from "./bet-tab";
+import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { StoryGains, StoryNext, StoryPage } from "./story-page";
 import { TownMap } from "./town-map";
 import { Souvenir } from "./trail-window";
@@ -101,9 +102,9 @@ const LockedAt = ({ level }: { level: number }) => <p className="inline-flex shr
 /** S12, S13 and S14: the town map, the list of rivals, the race and its result. */
 export function RaceWindow({ car, boss, story, onBack, onClose }: { car?: string; /** Opens the story instead of the town. */ story?: boolean; /** Someone who blocks the road on the map adventure. */ boss?: string; onBack?: () => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000);
-  const free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(car ?? free[0]?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
+  const free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), say = useStopText(), [mine, setMine] = useState(() => car ?? (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
   const [tab, setTab] = useState(state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
-  const own = free.find((c) => c.id === mine) ?? free[0], power = own ? carPower(own) : 0, dry = tank(state, now).amount < cat.FUEL.perRace, stuck = dry || !own;
+  const own = free.find((c) => c.id === mine) ?? free[0], power = own ? carPower(own) : 0, stop = own ? carStop(state, own, now) : null, stuck = !own || !!stop, why = stop && say(stop, own);
   const begin = (out: Outcome | null) => { if (out?.race) { setResult(null); setRace(out.race); } };
   const start = async (rival: string, practice: boolean, using = own?.id) => { if (!using) return; if (!story) setTab(cat.isBettor(rival) ? "bet" : cat.streetOf(rival) || practice ? "map" : "list"); const out = await act("openRace", { id: uid(), car: using, rival, practice, seed: newSeed() }, practice ? "practice" : rival); begin(out); };
   const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.verdict?.won ? (out.prize || out.bet || (out.story && !out.story.again) ? "prize" : "win") : "lose"); } };
@@ -125,7 +126,7 @@ export function RaceWindow({ car, boss, story, onBack, onClose }: { car?: string
     const { race: r, out } = result, v = out.verdict!, time = (n: number) => seconds(n).toFixed(2);
     const title = v.falseStart ? t("Start terlalu cepat", "You jumped the start") : v.won ? t("Kamu menang", "You won") : t("Belum menang", "Not this time");
     return (
-      <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={out.story && !out.story.again ? <Button onClick={() => { setChapter(null); setResult(null); }}>{t("Lanjut cerita", "On with the story")}</Button> : boss && v.won ? <Button onClick={onBack}>{t("Lanjut jalan", "Drive on")}</Button> : <><Button variant="secondary" onClick={() => (boss ? onBack!() : setResult(null))}>{story ? t("Kembali ke cerita", "Back to the story") : boss ? t("Kembali ke peta", "Back to the map") : t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (!r.practice && dry)} onClick={() => start(r.rival, r.practice, cat.isBettor(r.rival) ? r.car : undefined)}>{!r.practice && dry ? t("Bensin habis", "Out of fuel") : t("Balapan lagi", "Race again")}</Button></>}>
+      <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={out.story && !out.story.again ? <Button onClick={() => { setChapter(null); setResult(null); }}>{t("Lanjut cerita", "On with the story")}</Button> : boss && v.won ? <Button onClick={onBack}>{t("Lanjut jalan", "Drive on")}</Button> : <><Button variant="secondary" onClick={() => (boss ? onBack!() : setResult(null))}>{story ? t("Kembali ke cerita", "Back to the story") : boss ? t("Kembali ke peta", "Back to the map") : t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (r.practice ? !!inShop(own, now) : !!stop)} onClick={() => start(r.rival, r.practice, cat.isBettor(r.rival) ? r.car : undefined)}>{!r.practice && why ? why : t("Balapan lagi", "Race again")}</Button></>}>
         <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: v.won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><h3 role="status" className="wide flex items-center gap-2 text-xl">{v.won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{title}</h3></div>
         {/* On the road to the cup the prize comes first, the numbers after it. */}
         {out.story && <StoryGains race={storyRace(state, r.rival)!} got={out.story} />}
@@ -137,6 +138,8 @@ export function RaceWindow({ car, boss, story, onBack, onClose }: { car?: string
         {out.reward && !out.story && <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins ?? 0} currency="coins" />{out.reward.credits && <Price amount={out.reward.credits} currency="credits" />} <span className="text-sm">+{out.reward.xp} XP</span></p>}
         {out.prize && <Souvenir prize={out.prize} />}
         {out.reward?.credits && !boss && !story && <p className="mt-3 rounded-md bg-accent-soft p-3 text-sm font-bold">{t(`${cat.streetOf(r.rival)!.spot.name[0]} sudah kamu taklukkan.`, `You have cleared the ${cat.streetOf(r.rival)!.spot.name[1]}.`)}</p>}
+        {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{out.strain.tight ? t("Balapan ketat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A close race! It wore on the oil, plugs, brakes and air filter of your car.") : t("Lawan yang berat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A tough rival! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
+        {!r.practice && own && stop && <div className="mt-3"><CarCare car={own} onUse={setMine} /></div>}
         {out.capped && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t(`Kamu sudah menang ${cat.RACE.perDay} kali dari lawan ini hari ini. Hadiahnya ada lagi besok.`, `You have beaten this rival ${cat.RACE.perDay} times today. Rewards return tomorrow.`)}</p>}
         {r.practice && <p className="mt-3 text-sm text-muted">{t("Latihan tidak memberi hadiah.", "Practice pays nothing.")}</p>}
       </GameWindow>
@@ -146,19 +149,18 @@ export function RaceWindow({ car, boss, story, onBack, onClose }: { car?: string
   const strong = (who: { car: string; engine?: number }) => cat.powerAt(who.car, who.engine) > power * 1.3 && <p className="text-sm text-warning">{t("Jauh lebih kuat dari mobilmu", "Much stronger than your car")}</p>;
   const top = (
     <>
-      <div className="lg:grid lg:grid-cols-2 lg:items-end lg:gap-4"><div className="mb-3 flex items-end gap-2">
-        <label className="min-w-0 grow"><span className="mb-1 block text-sm font-semibold">{t("Mobilmu", "Your car")}</span>
-          <select value={own?.id} onChange={(e) => setMine(e.target.value)} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-3">{!own && <option>{t("Semua mobil sedang mengantar", "Every car is out on a delivery")}</option>}{state.cars.map((c, i) => { const m = cat.carModel(c.model), p = carPower(c), away = !free.includes(c); return <option key={c.id} value={c.id} disabled={away}>{i + 1}. {m.name}, {away ? t("sedang mengantar", "on a delivery") : t(`tenaga ${p}`, `${p} power`)}</option>; })}</select></label>
-        <Button variant="secondary" disabled={!own} loading={pending === "practice"} onClick={() => start("sari", true)}>{t("Latihan", "Practice")}</Button>
+      <div className="items-start gap-4 lg:grid lg:grid-cols-2"><div className="mb-3 flex items-end gap-2">
+        <CarSelect value={own?.id} onChange={setMine} />
+        <Button variant="secondary" disabled={!own || !!inShop(own, now)} loading={pending === "practice"} onClick={() => start("sari", true)}>{t("Latihan", "Practice")}</Button>
       </div>
-      <FuelPanel now={now} /></div>
+      {own && <CarCare car={own} onUse={setMine} />}</div>
     </>
   );
-  if (story) return <GameWindow open onOpenChange={close} size="xl" title={t("Mode cerita", "Story mode")} footer={state.story.seed && storyNow(state, chapter).next ? <StoryNext own={own} spot={chapter} stuck={stuck} dry={dry} onRace={(r) => { setChapter({ mode: r.mode, chapter: r.chapter }); start(r.id, false); }} /> : undefined}><StoryPage own={own} spot={chapter} onSpot={setChapter} stuck={stuck} onRace={(id) => start(id, false)}>{top}</StoryPage></GameWindow>;
+  if (story) return <GameWindow open onOpenChange={close} size="xl" title={t("Mode cerita", "Story mode")} footer={state.story.seed && storyNow(state, chapter).next ? <StoryNext own={own} spot={chapter} stuck={stuck} why={why} onRace={(r) => { setChapter({ mode: r.mode, chapter: r.chapter }); start(r.id, false); }} /> : undefined}><StoryPage own={own} spot={chapter} onSpot={setChapter} stuck={stuck} onRace={(id) => start(id, false)}>{top}</StoryPage></GameWindow>;
   if (boss) {
     const who = cat.racer(boss);
     return (
-      <GameWindow open onOpenChange={(o) => !o && onBack!()} title={t(`${who.name} menghadang`, `${who.name} blocks the road`)} footer={<><Button variant="secondary" onClick={onBack}>{t("Kembali ke peta", "Back to the map")}</Button><Button disabled={stuck} loading={pending === boss} onClick={() => start(boss, false)}>{dry ? t("Bensin habis", "Out of fuel") : t("Balapan", "Race")}</Button></>}>
+      <GameWindow open onOpenChange={(o) => !o && onBack!()} title={t(`${who.name} menghadang`, `${who.name} blocks the road`)} footer={<><Button variant="secondary" onClick={onBack}>{t("Kembali ke peta", "Back to the map")}</Button><Button disabled={stuck} loading={pending === boss} onClick={() => start(boss, false)}>{why ?? t("Balapan", "Race")}</Button></>}>
         <p>{t("Menangkan satu balapan untuk membuka jalan. Kalau kalah, kamu boleh mencoba lagi.", "Win one race to open the road. If you lose you can try again.")}</p>
         <ul className="my-2"><RacerRow who={who} note={strong(who)}>{null}</RacerRow></ul>
         {top}

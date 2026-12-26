@@ -30,12 +30,14 @@ function check(s: State) {
     look(c); place(c.place);
     (c.rims ?? []).forEach((r) => cat.rim(r)); (c.parts ?? []).forEach((p) => cat.part(p));
     need(c.engine === undefined || (Number.isInteger(c.engine) && c.engine >= 0 && c.engine <= cat.engine.length));
+    if (c.fuel !== undefined) count(c.fuel); need(record(c.care)); for (const k of cat.care) { const x = c.care[k.id]; need(x); time(x.at); count(x.races); } need(Object.keys(c.care).length === cat.care.length);
+    if (c.shop !== undefined) { need(c.shop.what === "fuel" || c.shop.what === "care"); [c.shop.startedAt, c.shop.endsAt].forEach(time); }
   }
   for (const i of s.items) { cat.item(i.item); place(i.place); }
   for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
   for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); }
   [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);
-  [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.days); count(s.fuel.amount); time(s.fuel.at);
+  [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.days); count(s.can);
   words([s.show.day]); [s.show.level, s.show.place].forEach(count); if (s.show.car) look(s.show.car);
   [s.league.week, s.league.points, ...s.league.claimed].forEach(count); s.league.prizes.forEach((p) => [p.week, p.points, p.place].forEach(count));
   count(s.bet.week); need(record(s.bet.done)); for (const [id, how] of Object.entries(s.bet.done)) { cat.bettor(id); need(how === "won" || how === "lost"); }

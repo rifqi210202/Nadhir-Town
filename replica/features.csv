@@ -17,7 +17,7 @@ Car tasks: road trip with neighbor passengers,jobs,should,yes,partial,"theirs: 2
 Car shop with classes and level locks,cars,must,yes,yes,4 classes and level locks; 20 cars
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
 XP and levels with rewards,economy,must,yes,yes,30 levels; a new level also fills the tank
-Fuel that refills over time,economy,should,yes,yes,ours: 1 per 9 min; cap 10 at level 1 plus 1 per level; a race costs 2; full on level up; 2 credits fill it
+Fuel per car,economy,should,yes,yes,"owner request: every car has a tank of its own and does not refill by itself; 20 models with 20 different tank sizes from 8 to 27; a race costs 2; 20 coins and 2 min per unit at the pump; 2 gems skip the wait; prizes fill a jerrycan; full on level up"
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
 Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,yes,"rims, tires, body kits, lights and window film: six designs each; suspension: five heights; live preview on all cars, front and back"
 Performance upgrades that change race results,customization,should,yes,yes,ours: five engine stages per car; +10% power each; checked by simulation
@@ -50,3 +50,4 @@ Version history page,site,could,yes,yes,"newest first, in both languages"
 Gems as a rare second currency,economy,must,yes,yes,"owner request; `credits` in the code; shop with four gem-only items and a one-way swap to coins; never sold for money"
 Story mode,racing,could,no,yes,"owner request; ten chapters, 3 to 7 races each drawn per player, three difficulties, own story and drawings"
 Play upright or sideways in full screen,site,must,unknown,yes,"owner request; own layout for a phone on its side, full screen and turn buttons, home screen icon; iPhone Safari only through the home screen"
+Car service,economy,should,unknown,yes,"owner request; oil, spark plugs, brake pads and air filter; due after 90 days or 4, 8, 12 and 16 hard or close races; the car stays home until it is done"

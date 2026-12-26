@@ -45,7 +45,7 @@ export function GemsWindow({ onClose }: { onClose: () => void }) {
           <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md border-2 border-line p-3"><Price amount={1} currency="credits" /><ArrowRight aria-hidden className="size-4 text-muted" /><Price amount={cat.GEMS.coins} currency="coins" />
             <Button size="sm" variant="secondary" className="ml-auto" disabled={have < 1} loading={pending === "swap"} aria-label={t(`Tukar 1 gems dengan ${coins} koin`, `Swap 1 gem for ${coins} coins`)} onClick={() => act("swapGems", { have }, "swap")}>{t("Tukar", "Swap")}</Button></div>
           <p className="mt-2 text-sm text-muted">{t("Koin tidak bisa ditukar menjadi gems.", "Coins cannot be turned into gems.")}</p>
-          <p className="mt-2 text-sm text-muted">{t(`Gems juga dipakai untuk kotak kejutan tambahan (${cat.BOX.credits}), mengisi bensin (${cat.FUEL.refillCredits}), menyelesaikan servis seketika (${cat.RUSH_CREDITS}), dan mengecat (${cat.PAINT.credits}).`, `Gems also pay for extra mystery boxes (${cat.BOX.credits}), a full tank (${cat.FUEL.refillCredits}), finishing a job at once (${cat.RUSH_CREDITS}) and paint (${cat.PAINT.credits}).`)}</p></section>
+          <p className="mt-2 text-sm text-muted">{t(`Gems juga dipakai untuk kotak kejutan tambahan (${cat.BOX.credits}), menyelesaikan pekerjaan, isi bensin, atau servis mobil seketika (${cat.RUSH_CREDITS}), dan mengecat (${cat.PAINT.credits}).`, `Gems also pay for extra mystery boxes (${cat.BOX.credits}), finishing a job, a fill-up or a car service at once (${cat.RUSH_CREDITS}) and paint (${cat.PAINT.credits}).`)}</p></section>
       </div>
     </GameWindow>
   );

@@ -15,9 +15,10 @@ import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, Engin
 import { LevelGauge } from "@/components/ui/level-gauge";
 import { carFacts, drives, seats } from "@/game/car-facts";
 import * as cat from "@/game/catalog";
-import { carPower, carWorth, salePrice, tripOf, type OwnedCar, type State } from "@/game/engine";
+import { careDue, carPower, carStop, carWorth, salePrice, tank, tripOf, type OwnedCar, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
-import { useGame } from "@/game/store";
+import { useGame, useNow } from "@/game/store";
+import { useStopText } from "./car-care";
 import { words, type Kind } from "./parts";
 import { classNames } from "./windows";
 
@@ -36,7 +37,7 @@ const inner = "grid h-11 w-full max-w-13 place-items-center rounded-t-md -outlin
 
 /** S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. */
 export function MyCars({ car, onClose, onOpen }: { car?: string; onClose: () => void; onOpen: (id: string) => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = own.engine ?? 0;
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = own.engine ?? 0;
   const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | null>(null), [draft, setDraft] = useState<string | null>(null);
   const reset = () => { setTrial(null); setMixing(null); setDraft(null); };
   useWindowKeys(true, (o) => !o && onClose());
@@ -96,11 +97,13 @@ export function MyCars({ car, onClose, onOpen }: { car?: string; onClose: () => 
       <div key={c.id} className="min-w-0">{Tile({ group: "mine", full: x.name, checked: c.id === own.id, onPick: () => { reset(); setPick(c.id); }, label: x.name.split(" ").slice(1).join(" ").replace("-", "\u2011"), children: <CarSprite model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} className="w-full" /> })}
         <p className="flex min-h-7 items-center justify-center text-center text-xs text-muted">{t(...where(state, c))}</p></div>); })}</fieldset></>;
   const cell = (name: string, value: ReactNode) => <div key={name} className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="flex items-center gap-1.5 text-sm leading-4.5 font-bold">{value}</dd></div>;
+  const fuel = tank(own), stop = carStop(state, own, now), due = careDue(own, now).length > 0;
   const details = <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4"><dl className="contents">
     {cell(t("Jenis", "Kind"), `${t(...classNames[m.class])}, ${m.year}`)}{cell(t("Tempat", "Where"), t(...where(state, own)))}{cell(t("Tenaga", "Power"), carPower(own))}
     {cell(t("Mesin", "Engine"), stage ? t(`${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[0]}`, `${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[1]}`) : stock)}
     {cell(t("Cat", "Paint"), <><span aria-hidden className="size-4 rounded-pill border border-line-input" style={{ background: own.paint }} />{own.paint.toLowerCase() === m.paint ? stock : t("Warna pilihanmu", "Your own color")}</>)}
     {cell(t("Pelek", "Rims"), wearing("rims") !== none ? t(...cat.rim(wearing("rims")).name) : stock)}{slots.map((s) => cell(t(...words[s]), wearing(s) !== none ? t(...cat.part(wearing(s)).name) : stock))}
+    {cell(t("Bensin", "Fuel"), t(`${fuel.amount} dari ${fuel.cap}`, `${fuel.amount} of ${fuel.cap}`))}{cell(t("Servis", "Service"), stop === "pump" || stop === "workshop" ? say(stop) : due ? <span className="text-danger">{t("Perlu servis", "Needs service")}</span> : t("Kondisi bagus", "In good shape"))}
     {cell(t("Nilai mobil", "Worth"), <Price amount={carWorth(own)} currency="coins" className="text-sm" />)}{cell(t("Harga jual", "Sells for"), <Price amount={salePrice(carWorth(own))} currency="coins" className="text-sm" />)}</dl>
     <Button size="sm" className="h-full! min-h-9 px-1! md:col-span-3" onClick={() => onOpen(own.id)}>{t("Antar, balapan, jual", "Deliver, race, sell")}</Button></div>;
   const real = <><h3 className="wide text-lg text-accent">{t("Mobil aslinya", "The real car")}</h3><p className="leading-5">{t(...facts.story)}</p>

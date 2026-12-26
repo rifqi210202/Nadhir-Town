@@ -51,7 +51,7 @@ export function BoxWindow({ onClose }: { onClose: () => void }) {
           {won && prize ? <div className="anim-pop relative flex flex-col items-center"><Rays />
             {item && !won.again ? <div className="relative w-40 overflow-hidden rounded-md border-4 border-surface shadow-pop"><ItemPicture item={item.id} /></div> : <div className="relative grid size-28 place-items-center rounded-pill border-4 border-surface bg-linear-to-b from-cta-top to-cta shadow-pop">{picture(won.again ? cat.prizes[0] : prize, "size-18")}</div>}
           </div> : <Box className={clsx("size-40", shaking ? "anim-shake" : "anim-pop")} />}
-          <p ref={said} role="status" className="lettering wide absolute inset-x-2 bottom-2 text-center text-lg text-on-hud">{shaking ? t("Kira-kira apa isinya?", "What could it be?") : !won ? "" : item ? (won.again ? t(`${item.name[0]} lagi, jadi ${n(cat.BOX.again)} koin`, `${item.name[1]} again, so ${n(cat.BOX.again)} coins`) : t(`${item.name[0]}!`, `${item.name[1]}!`)) : `${nameOf(prize!)}!`}</p>
+          <p ref={said} role="status" className="lettering wide absolute inset-x-2 bottom-2 text-center text-lg text-on-hud">{shaking ? t("Kira-kira apa isinya?", "What could it be?") : !won ? "" : item ? (won.again ? t(`${item.name[0]} lagi, jadi ${n(cat.BOX.again)} koin`, `${item.name[1]} again, so ${n(cat.BOX.again)} coins`) : t(`${item.name[0]}!`, `${item.name[1]}!`)) : prize!.fuel ? t(`${prize!.fuel} bensin masuk jeriken!`, `${prize!.fuel} fuel for the jerrycan!`) : `${nameOf(prize!)}!`}</p>
         </div>
         <section aria-labelledby="odds">
           <h3 id="odds" className="wide text-base">{t("Isi dan peluangnya", "Prizes and chances")}</h3>

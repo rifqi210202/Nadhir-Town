@@ -7,22 +7,22 @@ import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
-import { FuelPanel } from "@/components/ui/fuel-panel";
 import { FuelIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import * as cat from "@/game/catalog";
-import { tank, waitingGuests } from "@/game/engine";
+import { carStop, waitingGuests } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { fareOf } from "@/game/people";
 import { useGame, useNow } from "@/game/store";
+import { CarCare, useStopText } from "./car-care";
 
 /** S29. Where to go, and who comes along. */
-export function TourWindow({ car, onClose, onGone }: { car: string; onClose: () => void; onGone: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), own = state.cars.find((c) => c.id === car);
+export function TourWindow({ car, onClose, onGone, onCar }: { car: string; onCar: (id: string) => void; onClose: () => void; onGone: () => void }) {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), own = state.cars.find((c) => c.id === car);
   const [to, setTo] = useState(cat.tours[0].id), [chosen, setChosen] = useState<string[]>([]);
   if (!own) return null;
   const tour = cat.tour(to), seats = cat.seatsIn(own.model), list = waitingGuests(state, now), going = list.filter((g) => chosen.includes(g.id)), pay = going.reduce((sum, g) => sum + fareOf(tour, g, own), 0), name = cat.carModel(own.model).name, stage = own.engine ?? 0;
-  const why = state.level < tour.level ? t(`Butuh level ${tour.level}`, `Needs level ${tour.level}`) : !going.length ? t("Pilih penumpang", "Pick passengers") : tank(state, now).amount < tour.fuel ? t("Bensin kurang", "Not enough fuel") : state.coins < tour.cost ? t("Koin kurang", "Not enough coins") : null;
+  const stop = carStop(state, own, now, tour.fuel), why = state.level < tour.level ? t(`Butuh level ${tour.level}`, `Needs level ${tour.level}`) : !going.length ? t("Pilih penumpang", "Pick passengers") : stop ? say(stop, own) : state.coins < tour.cost ? t("Koin kurang", "Not enough coins") : null;
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
   const card = "relative flex cursor-pointer rounded-md border-2 border-line select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-disabled:cursor-default has-disabled:border-line has-disabled:opacity-60 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
   return (
@@ -31,7 +31,7 @@ export function TourWindow({ car, onClose, onGone }: { car: string; onClose: () 
       <Button disabled={!!why} loading={pending === "tour"} onClick={async () => { if (await act("startTour", { id: uid(), tour: tour.id, car, guests: going.map((g) => g.id) }, "tour")) onGone(); }}>{why ?? t("Berangkat", "Go")}</Button></>}>
       <div className="mb-3 flex items-center gap-3"><CarStage model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={name} className="w-28 shrink-0 rounded-md sm:w-36" />
         <div><p className="font-bold">{name}</p><p role="status" className="flex items-center gap-1.5 text-sm"><Armchair aria-hidden className="size-5 text-accent" />{t(`${going.length} dari ${seats} kursi terisi`, `${going.length} of ${seats} seats taken`)}</p></div></div>
-      <FuelPanel now={now} />
+      <CarCare car={own} units={tour.fuel} onUse={onCar} placed />
       <fieldset className="mt-3"><legend className="wide mb-1.5 text-lg">{t("Ke mana?", "Where to?")}</legend>
         <div className="grid gap-2 md:grid-cols-3">{cat.tours.map((x) => { const locked = state.level < x.level; return (
           <label key={x.id} className={clsx(card, "flex-col p-3")}><input type="radio" name="tour" className="sr-only" checked={to === x.id} disabled={locked} onChange={() => setTo(x.id)} />

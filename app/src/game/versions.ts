@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.24", date: "2026-12-26", name: ["Bensin dan servis tiap mobil", "Fuel and service for every car"], changes: [
+    ["Setiap mobil punya tangki sendiri dengan takaran yang berbeda-beda. Mobil yang bensinnya habis tidak bisa dipakai sampai diisi, jadi pakai mobilmu yang lain dulu.", "Every car has a tank of its own, and each model holds a different amount. A car that is out of fuel cannot be used until you fill it, so take another one meanwhile."],
+    ["Oli, busi, kampas rem, dan saringan udara perlu servis setelah 3 bulan, atau setelah beberapa balapan yang berat atau ketat.", "The oil, spark plugs, brake pads and air filter need service after 3 months, or after a few hard or close races."],
+    ["Klik angka mobil siap di atas layar untuk melihat bensin dan kondisi semua mobil. Bensin dari hadiah kini masuk ke jeriken.", "Press the number of cars that are ready, at the top, to see the fuel and condition of every car. Fuel from prizes now goes into a jerrycan."]] },
   { id: "1.23", date: "2026-12-26", name: ["Tegak atau miring", "Upright or sideways"], changes: [
     ["Game bisa dimainkan dengan HP tegak atau miring. Semua layar menata diri ulang, juga di tengah balapan.", "Play with your phone upright or on its side. Every screen arranges itself again, even in the middle of a race."],
     ["Tombol Layar penuh dan Putar layar ada di garasi dan di Pengaturan.", "The buttons Full screen and Turn the screen are in the garage and in Settings."],

@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatTime } from "@/components/ui/format";
-import { FuelPanel } from "@/components/ui/fuel-panel";
 import { FuelIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import * as cat from "@/game/catalog";
-import { tank, tripOf, type Drawn } from "@/game/engine";
+import { carStop, tripOf, type Drawn, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
+import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { trailNow, type Stop } from "@/game/trail";
 import { ItemPicture } from "./art";
 import { StopIcon, TrailPicture } from "./trail-map";
@@ -29,12 +29,12 @@ export function Souvenir({ prize }: { prize: Drawn }) {
 /** S21. A new map every two weeks. The prizes are always shown before you choose a road. */
 export function TrailWindow({ onClose, onBoss }: { onClose: () => void; onBoss: (id: string) => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), trail = trailNow(state, now), { map, steps, at, here, picks, season } = trail, active = Math.min(2, Math.floor(at / 10));
-  const [look, setLook] = useState<number | null>(null), part = look ?? active, fuel = tank(state, now).amount, closed = state.level < cat.TRAIL.level;
-  const car = state.cars.find((c) => c.place && !tripOf(state, c.id)) ?? state.cars[0], mine = state.items.some((i) => i.item === map.souvenir), souvenir = cat.item(map.souvenir);
+  const [look, setLook] = useState<number | null>(null), part = look ?? active, say = useStopText(), closed = state.level < cat.TRAIL.level;
+  const need = here?.[0].fuel ?? 0, out = (c: OwnedCar) => !!tripOf(state, c.id) || state.bet.open?.car === c.id, [driver, setDriver] = useState(() => (nextCar(state.cars, (c) => !!c.place && !carStop(state, c, now, need)) ?? nextCar(state.cars, (c) => !carStop(state, c, now, need)) ?? state.cars.find((c) => !out(c)) ?? state.cars[0]).id), car = state.cars.find((c) => c.id === driver) ?? state.cars[0], mine = state.items.some((i) => i.item === map.souvenir), souvenir = cat.item(map.souvenir);
   const name = (s: Stop) => (s.kind === "boss" ? cat.racer(s.boss!).name : s.kind === "fuel" ? t("Pom bensin", "Fuel stop") : s.kind === "chest" ? (s.credits ? t("Peti gems", "Gem chest") : t("Peti harta", "Treasure chest")) : t("Rehat di warung", "Roadside stop"));
   const gains = (s: Stop) => [s.coins && t(`${s.coins} koin`, `${s.coins} coins`), s.credits && t(`${s.credits} gems`, `${s.credits} ${s.credits === 1 ? "gem" : "gems"}`), s.tank && t(`${s.tank} bensin`, `${s.tank} fuel`)].filter(Boolean).join(", ");
   const tell = (s: Stop) => `${name(s)}, ${gains(s)}, ${t(`biaya ${s.fuel} bensin`, `costs ${s.fuel} fuel`)}`;
-  const go = async (pick: number) => { const s = here?.[pick]; if (!s || closed) return; setLook(null); if (s.kind === "boss") onBoss(s.boss!); else if (fuel >= s.fuel) await act("travel", { season, step: at, pick }, "trail"); };
+  const go = async (pick: number) => { const s = here?.[pick]; if (!s || closed) return; setLook(null); if (s.kind === "boss") onBoss(s.boss!); else if (!carStop(state, car, now, s.fuel)) await act("travel", { season, step: at, pick, car: car.id }, "trail"); };
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={t(`Petualangan: ${map.name[0]}`, `Adventure: ${map.name[1]}`)}>
       <div className="items-start gap-4 max-lg:space-y-3 lg:grid lg:grid-cols-[17fr_10fr]">
@@ -48,11 +48,11 @@ export function TrailWindow({ onClose, onBoss }: { onClose: () => void; onBoss: 
           {closed ? <EmptyState icon={Flag} title={t(`Terbuka di level ${cat.TRAIL.level}`, `Opens at level ${cat.TRAIL.level}`)}>{t("Selesaikan beberapa pekerjaan dulu, lalu kembali ke sini.", "Finish a few jobs first, then come back.")}</EmptyState>
             : !here ? <EmptyState icon={Check} title={t("Petualangan tamat", "Adventure finished")}>{t("Peta baru datang setelah waktunya habis.", "A new map comes when the time is up.")}</EmptyState>
             : <><h3 id="next" className="wide text-lg">{here.length > 1 ? t("Persimpangan: pilih jalanmu", "A fork: pick your road") : here[0].kind === "boss" ? t("Jalan dihadang!", "The road is blocked!") : t("Titik berikutnya", "Next stop")}</h3>
-              <ul>{here.map((s, i) => { const short = fuel < s.fuel && s.kind !== "boss"; return (
+              <ul>{here.map((s, i) => { const stop = s.kind === "boss" ? null : carStop(state, car, now, s.fuel), short = stop && (stop === "fuel" ? t("Bensin kurang", "Not enough fuel") : say(stop, car)); return (
                 <li key={`${at}-${i}`} className="flex items-center gap-3 border-b border-line py-2 last:border-0"><StopIcon stop={s} className="size-10 shrink-0" />
                   <div className="min-w-0 grow"><p className="font-semibold">{name(s)}</p><p className="flex flex-wrap items-center gap-x-2 text-sm">{s.coins && <Price amount={s.coins} currency="coins" className="text-sm" />}{s.credits && <Price amount={s.credits} currency="credits" className="text-sm" />}{s.tank && <span className="inline-flex items-center gap-1 font-bold"><FuelIcon className="size-5" />+{s.tank}<span className="sr-only"> {t("bensin", "fuel")}</span></span>}</p>
                     <p className="text-sm text-muted">{s.fuel ? t(`Biaya ${s.fuel} bensin`, `Costs ${s.fuel} fuel`) : t("Tanpa biaya", "Free")}</p></div>
-                  <Button size="sm" disabled={short} loading={pending === "trail"} aria-label={`${short ? t("Bensin kurang", "Not enough fuel") : s.kind === "boss" ? t("Tantang", "Race") : t("Jalan", "Drive")}: ${tell(s)}`} onClick={() => go(i)}>{short ? t("Bensin kurang", "Low fuel") : s.kind === "boss" ? t("Tantang", "Race") : t("Jalan", "Drive")}</Button></li>); })}</ul><div className="mt-2"><FuelPanel now={now} /></div></>}
+                  <Button size="sm" disabled={!!short} loading={pending === "trail"} aria-label={`${short ? short : s.kind === "boss" ? t("Tantang", "Race") : t("Jalan", "Drive")}: ${tell(s)}`} onClick={() => go(i)}>{short ? short : s.kind === "boss" ? t("Tantang", "Race") : t("Jalan", "Drive")}</Button></li>); })}</ul><div className="mt-3 mb-2 flex"><CarSelect value={car.id} onChange={setDriver} units={need} /></div><CarCare car={car} units={Math.max(1, need)} onUse={setDriver} /></>}
           <div className="mt-3 flex items-center gap-3 rounded-md bg-accent-soft p-2"><div className="w-24 shrink-0 overflow-hidden rounded-md border-2 border-line"><ItemPicture item={souvenir.id} /></div>
             <p className="text-sm"><span className="block font-bold">{t(`Hadiah akhir: ${souvenir.name[0]}`, `Final prize: ${souvenir.name[1]}`)}</span>{mine ? t(`Sudah kamu punya, jadi berikutnya diganti ${cat.TRAIL.again} koin.`, `You have it already, so next time it is ${cat.TRAIL.again} coins.`) : t("Tidak dijual di toko.", "Not sold in the shop.")}</p></div>
         </section>
