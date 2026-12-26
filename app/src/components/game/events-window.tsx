@@ -11,16 +11,21 @@ import { GameWindow } from "@/components/ui/game-window";
 import * as cat from "@/game/catalog";
 import { dayOf, tripOf, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
+import { leagueReady } from "@/game/league";
 import { changes, judgeCar, showOn, total } from "@/game/show";
 import { useGame, useNow } from "@/game/store";
+import { League } from "./league";
 
 const DAY = 86_400_000;
-export const eventsWait = (s: State, now: number) => s.level >= cat.SHOW.level && s.show.day !== dayOf(now);
+export const eventsWait = (s: State, now: number) => (s.level >= cat.SHOW.level && s.show.day !== dayOf(now)) || leagueReady(s, now) > 0;
 
 /** Everything that comes back by the calendar. */
 export function EventsWindow({ onClose }: { onClose: () => void }) {
-  const { t } = useLang();
-  return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Kontes mobil", "Car show")}><CarShow /></GameWindow>;
+  const { state } = useGame(), { t } = useLang(), now = useNow(1000), n = leagueReady(state, now), [first] = useState(() => (n && state.show.day === dayOf(now) ? "league" : "show"));
+  return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Acara", "Events")} defaultTab={first} tabs={[
+    { value: "show", label: t("Kontes mobil", "Car show"), content: <CarShow /> },
+    { value: "league", label: `${t("Liga mingguan", "Weekly league")}${n ? ` (${n})` : ""}`, content: <League /> },
+  ]} />;
 }
 
 const judges: { name: string; asks: Text; look: cat.Look }[] = [

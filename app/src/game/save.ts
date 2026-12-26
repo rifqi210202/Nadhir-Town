@@ -34,6 +34,7 @@ function check(s: State) {
   [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);
   [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.streak); count(s.fuel.amount); time(s.fuel.at);
   words([s.show.day]); [s.show.level, s.show.place].forEach(count); if (s.show.car) look(s.show.car);
+  [s.league.week, s.league.points, ...s.league.claimed].forEach(count); s.league.prizes.forEach((p) => [p.week, p.points, p.place].forEach(count));
   counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });

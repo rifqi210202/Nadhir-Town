@@ -84,6 +84,10 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: the daily car show (`src/game/show.ts`, `events-window.tsx`, S30), behind a new trophy button. Theme, color and the five rivals follow from the date and the level, so nothing has to be stored except your own entry. Three judges give 0 to 10 for theme, color and changes, by the same function for every car, and your points are visible before you enter. The rivals stay hidden until then. In 200 simulated days a perfect car always won, and a plain one often reached the podium at level 3. The round buttons on the right now start a second column when the screen is too short.
 
+2026-12-26: the weekly league (`src/game/league.ts`, `league.tsx`, S31), the second tab of Events. Points are added in `happened`, the one place every deed passes through. The eleven rivals are known racers whose points follow from the week and the clock: they only go up, mostly in the evenings, and end between about 40 and 730. The window says they are computer characters. A result waits until it is collected, at most four of them. Third place or better pays gems, and so does the highest goal, so an active player can earn up to 4 gems a week here.
+
+2026-12-26: left out on purpose. Pink slip races take a car away for good, which the owner should decide first. Neighbors, messages, gifts and support tickets need a server. Spanish does not fit the owner's rule of two languages.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -6,6 +6,7 @@ import * as cat from "./catalog.ts";
 import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
+import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
@@ -375,4 +376,15 @@ test("the car show: one car a day, the same judges for everybody, and fair rival
   assert.equal(seen.size, themes.length); assert.ok(best / days > 15 && best / days < 26, `the best rival of a beginner gets ${best / days}`); assert.ok(plain > days / 4, "a simple car can reach the podium"); assert.equal(changes({ model: "toyota-ae86", paint: "#000000", rim: "star", fit: { body: "lip" } }), 2);
   // Every theme can be met by a car somebody at level 3 can own
   const early = cat.cars.filter((m) => m.level <= 4).flatMap((m) => [{}, { suspension: "low" }, { suspension: "high" }, { lights: "led" }].map((fit) => ({ model: m.id, paint: showColors[0].hex, fit }))); for (const x of themes) assert.ok(early.some(x.fits), x.id);
+});
+test("the weekly league: points for what you do, goals once a week, and a prize that waits", () => {
+  const w = weekOf(T), end = weekEnd(w); assert.equal(new Date(end).getUTCDay(), 1); assert.equal(new Date(end).getUTCHours(), 0); assert.equal(weekOf(end), w + 1); assert.equal(weekOf(end - 1), w);
+  for (const week of [w, w + 1, w + 7]) { let before = rivalsAt(week, weekEnd(week - 1)); assert.ok(before.every((x) => x.points === 0)); assert.equal(new Set(before.map((x) => x.racer.id)).size, 11);
+    for (let h = 1; h <= 168; h++) { const at = rivalsAt(week, weekEnd(week - 1) + h * 3_600_000); for (const x of at) assert.ok(x.points >= before.find((y) => y.racer.id === x.racer.id)!.points, "nobody loses points"); before = at; }
+    assert.ok(before[0].points > 500 && before[0].points < 800 && before[10].points > 30 && before[10].points < 60); }
+  let s = game({ coins: 500 }); s = run(s, "startJob", { id: "r", job: "rinse", bay: bay(s) }, T).state; s = run(s, "collect", { run: "r" }, T + rinse.ms).state; assert.deepEqual([s.league.week, s.league.points], [w, 2]); assert.equal(leagueReady(s, T), 0);
+  refuses("not_ready", () => run(s, "claimGoal", { week: w, at: 30 }, T)); s = { ...s, league: { ...s.league, points: 120 } }; assert.equal(leagueReady(s, T), 2); const c = s.coins; s = run(s, "claimGoal", { week: w, at: 30 }, T).state; assert.equal(s.coins, c + GOALS[0].coins); refuses("claimed", () => run(s, "claimGoal", { week: w, at: 30 }, T)); refuses("ended", () => run(s, "claimGoal", { week: w, at: 100 }, end));
+  const next = leagueNow(s, end + 5), place = leaguePlace(120, rivalsAt(w, end)); assert.deepEqual(next, { week: w + 1, points: 0, claimed: [], prizes: [{ week: w, points: 120, place }] }); assert.equal(leagueNow(s, T), s.league);
+  const late = end + 30 * 86_400_000, paid = run(s, "claimLeague", { week: w }, late); assert.equal(paid.reward?.coins, prizeFor(place).coins); refuses("claimed", () => run(paid.state, "claimLeague", { week: w }, late)); assert.equal(paid.state.league.week, weekOf(late));
+  assert.deepEqual(leagueNow(game(), late).prizes, [], "no prize for doing nothing"); assert.equal(leaguePlace(99999, rivalsAt(w, end)), 1); for (let p = 2; p <= 12; p++) assert.ok(prizeFor(p).coins <= prizeFor(p - 1).coins);
 });

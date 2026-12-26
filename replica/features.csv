@@ -32,7 +32,7 @@ Daily login bonus with streak,missions,should,yes,yes,day changes at 00:00 UTC
 Neighbor search and requests and invite link,social,should,yes,no,
 Visit a neighbor's garage,social,should,yes,no,
 Messages and gifts between neighbors,social,could,yes,no,needs moderation and block/report
-Weekly leaderboards with goal rewards,social,could,yes,no,score; wins; perfect shifts; job money; refreshes every 10 min
+Weekly leaderboards with goal rewards,social,could,yes,partial,"theirs: score, wins, perfect shifts, job money, refreshed every 10 min; ours: one board against eleven computer rivals, four goals and a prize for the final place; real players need a server"
 Avatar clothing,avatar,could,yes,yes,"32 pieces of clothing, 5 faces, 8 hair styles, facial hair, colors; shown in the garage, the menu, settings and race results"
 Mystery box,events,could,yes,yes,"one free a day, then 3 earned credits; chances shown; three items found nowhere else; no real money"
 Limited-time map adventure,events,could,yes,yes,"own themes: coast, volcano and rice country; 30 steps with forks and 3 bosses, a new map every 14 days worked out from the clock"
