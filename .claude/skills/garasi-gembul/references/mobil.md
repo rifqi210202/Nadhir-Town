@@ -1,0 +1,73 @@
+# Menambah atau memperbaiki mobil
+
+Satu mobil disentuh di tiga file, lalu digambar menjadi 21 gambar. Kerjakan berurutan, dan lihat hasilnya sebelum menggambar part-nya.
+
+## 1. Kenali mobil aslinya
+
+Tulis dulu tiga sampai lima ciri yang membuat orang langsung mengenalinya, misalnya bentuk lampu, gril, garis bodi, dan lampu belakang. Kalau pemilik memberi foto, foto itu acuannya. Ciri inilah yang digambar. Detail lain boleh disederhanakan.
+
+## 2. Data di `src/game/catalog.ts`, daftar `cars`
+
+```ts
+{ id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", price: 2400, level: 3, power: 215, paint: "#8fc9d9" },
+```
+
+- `id` memakai huruf kecil dan tanda hubung, dan tidak boleh diganti setelah dirilis.
+- `class`: `street`, `classic`, `muscle`, atau `sport`.
+- Urutan daftar harus dari harga termurah. Ada uji yang memeriksanya.
+- Samakan `price`, `level`, dan `power` dengan tetangganya di daftar, supaya mobil mahal selalu lebih kuat.
+
+## 3. Bentuk di `scripts/cars/models.js`, objek `real`
+
+Isi ukuran mobil **asli** dalam meter. Fungsi `chubby()` yang membuatnya gembul, jadi jangan dipendekkan sendiri.
+
+- `length` panjang, `wheels` posisi roda belakang dan depan dari tengah, `half` setengah lebar.
+- `top` garis atas bodi dari belakang (x negatif) ke depan, `cabin.roof` garis atap, `cabin.belt` tinggi garis kaca bawah.
+- `glass` ujung belakang dan depan kaca samping, `pillars` posisi tiang di antaranya.
+- `corner` dan `round` seberapa membulat, `flare` lebar fender, `sill` tinggi bagian bawah.
+- `tall` dan `squash` untuk mengatur tinggi dan pendeknya hasil akhir kalau bentuknya belum pas.
+- `spoiler: 1` sayap biasa, `spoiler: 2` sayap melingkar seperti F40, `rails: 1` rel atap, `bed` bak terbuka.
+- `rim` memilih pelek bawaan (0 sampai 4), `panels` nama gambar mukanya di langkah 4.
+
+Paling cepat: salin mobil yang bentuknya mirip. SUV dari Fortuner, hatchback dari Brio, sedan sport dari E30, mobil rendah dari Supra atau F40.
+
+## 4. Muka dan ekor di `scripts/cars/panels.js`, objek `art`
+
+Setiap mobil punya satu fungsi yang menggambar di pita keliling bodi: `u = 0` di tengah moncong, berputar lewat sisi, sampai tengah buritan. Kiri dan kanan dicerminkan otomatis, jadi cukup gambar satu sisi.
+
+- `T` tinggi moncong, `D` tinggi buritan, `front` dan `back` posisi roda.
+- `flanks` pintu, gagang, dan lengkung roda. `crease` lekukan bodi. `side` untuk menggambar memakai posisi x mobil.
+- `headDisc`, `headBox`, `headShape` lampu depan. `brakeBox`, `brakeDisc` lampu belakang. Pakai fungsi ini supaya lampunya ikut menyala untuk xenon, LED, dan yang lain.
+- `tail(() => { ... })` semua yang di belakang. `plate(y)` pelat nomor. `bars` garis-garis gril.
+
+Tanpa logo dan tanpa tulisan. Baca satu fungsi yang sudah ada sebelum menulis yang baru, misalnya `fiat` untuk lampu bulat atau `fortuner` untuk lampu tajam.
+
+## 5. Gambar dan lihat
+
+Perlu Playwright dengan Chromium. Dari folder `app`:
+
+```bash
+npm run cars -- base toyota-avanza-2012
+node ../.claude/skills/garasi-gembul/scripts/look.mjs avanza.png toyota-avanza-2012
+```
+
+Kata pertama setelah `--` adalah jenis gambar: `base`, `rims`, atau `parts`. Jangan langsung menulis nama mobil di situ, karena namanya akan dianggap jenis dan semua mobil ikut digambar ulang.
+
+`look.mjs` membuat satu gambar berisi empat sudut tiap mobil. Tambahkan warna dengan `id=#rrggbb`, atau beberapa mobil sekaligus untuk membandingkan. Simpan hasilnya di luar repo atau hapus setelah dilihat.
+
+Buka gambarnya dan periksa: ciri dari langkah 1 terlihat, lampu tidak terpotong lengkung roda, gril tidak miring, dan ukurannya wajar di sebelah mobil lain. Ulangi langkah 3 sampai 5 sampai pas. Biasanya perlu dua atau tiga putaran.
+
+## 6. Gambar pelek, ban, dan part
+
+```bash
+npm run cars -- rims toyota-avanza-2012
+npm run cars -- parts toyota-avanza-2012
+```
+
+Untuk satu mobil, ketiga jenis gambar butuh sekitar satu menit. Setelah itu harus ada 21 file `public/cars/<id>-*.webp`. `npm test` memeriksa kelengkapannya.
+
+Kalau menambah desain pelek atau ban baru, urutannya di `src/components/ui/car-look.ts` harus sama dengan di `scripts/cars/scene.js`, dan semua mobil digambar ulang.
+
+## 7. Sesuaikan uji
+
+`e2e/play.mjs` menghitung jumlah mobil di toko. Naikkan angkanya, lalu jalankan semua pemeriksaan di `SKILL.md`.

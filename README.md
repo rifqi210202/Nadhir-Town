@@ -44,6 +44,7 @@ Sesudah itu situs ikut diperbarui setiap ada perubahan di `main`. Situsnya terbu
 - `app/src/components`: tampilan
 - `app/scripts/cars`: model 3D yang menghasilkan gambar mobil
 - `app/public/cars`: gambar mobil yang sudah jadi
+- `.claude/skills/garasi-gembul`: panduan untuk Claude Code, terbaca otomatis saat repo ini dibuka
 - `replica`: riset, rancangan, daftar fitur, dan catatan pengerjaan
 
 ## Merek mobil

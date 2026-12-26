@@ -1,0 +1,75 @@
+---
+name: garasi-gembul
+description: Panduan kerja untuk game Garasi Gembul (repo Nadhir-Town), game garasi dan mobil gembul di browser. Pakai skill ini setiap kali mengerjakan game ini, termasuk menambah atau memperbaiki mobil, pelek, part, barang garasi, lantai, dinding, misi, balapan, harga, level, avatar, foto, tampilan, teks, atau terjemahan, juga saat menjalankan, menguji, dan memperbarui situsnya. Pakai juga untuk permintaan singkat seperti "tambah mobil", "mobilnya kurang mirip", "lanjutkan gamenya", "ada bug di balapan", "jalankan gamenya", "add a car" atau "continue the game", walaupun nama game tidak disebut.
+---
+
+# Garasi Gembul
+
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar barang, jalankan misi. Dibuat dengan Next.js, React, dan TypeScript. Belum ada server, jadi progres pemain tersimpan di browsernya.
+
+Pemiliknya berbahasa Indonesia dan bukan programmer. Balas dalam bahasa Indonesia sederhana, tunjukkan hasil dengan gambar, dan katakan terus terang apa yang belum diuji.
+
+## Mulai dari sini
+
+1. Baca `replica/features.csv` (kolom `clone`: `yes`, `partial`, atau `no`) untuk tahu apa yang sudah ada.
+2. Baca bagian bawah `replica/build-log.md` untuk alasan di balik keputusan lama dan batasan yang sudah diketahui.
+3. Siapkan game: `cd app && npm install && npm run dev`, lalu buka http://localhost:3000.
+
+Untuk fitur besar, baca juga `replica/architecture.md` (rancangan server dan database) dan `replica/design/components.md` (komponen tampilan).
+
+## Keputusan pemilik
+
+Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
+
+- **Mobil gembul, tapi tetap dikenali.** Pendek, lebar, kabin kecil, pelek besar. Pemilik pernah menolak mobil yang "tidak ada mirip-miripnya", jadi bandingkan muka dan ekornya dengan mobil asli sebelum bilang selesai.
+- **Mobil sungguhan dengan merek sungguhan**, tapi tanpa logo dan tanpa tulisan merek di bodinya. Nama dan desain milik pabrikan, jadi ingatkan soal izin kalau game mau dirilis ke publik.
+- **Cerah, mengilap, ramai**, seperti game Facebook tahun 2010. Tampilan datar dan minimalis sudah pernah ditolak.
+- **Semuanya buatan sendiri.** Game ini terinspirasi Car Town, tapi jangan menyalin gambar, logo, teks, atau kodenya. Situs aslinya menolak akses otomatis, dan penolakan itu dihormati.
+- **Dua bahasa.** Setiap teks yang dilihat pemain punya versi Indonesia dan Inggris.
+- **Tanpa uang sungguhan.** Hadiah acak harus menampilkan peluangnya.
+
+## Peta kode (di folder `app`)
+
+| Lokasi | Isi |
+|---|---|
+| `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
+| `src/game/engine.ts` | Semua aturan, berupa fungsi murni `(state, input, now)` |
+| `src/game/api.ts` | Simpan dan baca progres. File ini yang nanti diganti server |
+| `src/game/store.tsx` | Penghubung aturan ke tampilan, plus pesan kesalahan |
+| `src/components/game/` | Layar dan jendela game |
+| `src/components/ui/` | Komponen dasar. `car-layers.ts` adalah daftar lapisan gambar mobil |
+| `scripts/cars/` | Model 3D yang menghasilkan gambar di `public/cars` |
+| `e2e/play.mjs` | Uji yang memainkan game di ukuran desktop dan HP |
+
+## Pilih panduannya
+
+- **Menambah atau memperbaiki mobil:** baca `references/mobil.md`. Prosesnya paling panjang dan paling sering dikoreksi pemilik.
+- **Menambah barang, lantai, dinding, misi, part, aturan, atau jendela baru:** baca `references/konten.md`.
+
+## Aturan yang menjaga game tetap utuh
+
+- **Progres lama harus tetap terbuka.** Pemain menyimpan game di browser dengan kunci `garage-save-v1`. Jangan menghapus atau mengganti `id` yang sudah ada di katalog, karena simpanan yang memakainya akan dianggap rusak. Kalau menambah kolom di `State`, beri nilai awal di `newGame` dan juga di `upgradeSave`.
+- **Uang dan hadiah hanya berubah di `engine.ts`.** Tampilan tidak menghitung sendiri. Dengan begitu aturan yang sama bisa dipindah ke server, dan klik ganda tidak membayar dua kali.
+- **Beri `tag` berbeda pada `act(action, input, tag)`** untuk tombol yang berbeda. Aksi dengan tag sama dalam 0,6 detik dianggap klik ganda dan diabaikan.
+- **Warna lewat token.** Komponen memakai kelas seperti `bg-surface` dan `text-muted`. Warna baru ditambahkan di `replica/design/tokens.json`, lalu `npm run tokens`. File gambar seperti `art.tsx`, `room-styles.tsx`, dan `photo.ts` boleh punya warna sendiri.
+
+## Sebelum bilang selesai
+
+Dari folder `app`, dengan game sedang berjalan untuk `e2e`:
+
+```bash
+npm test            # aturan game
+npm run typecheck
+npm run build
+npm run e2e -- http://localhost:3000   # sekitar 1 sampai 2 menit, perlu Playwright
+```
+
+Lalu:
+
+1. Lihat sendiri hasilnya lewat tangkapan layar di lebar 1440 dan 390 piksel. Uji otomatis tidak tahu apakah gambarnya jelek.
+2. Kalau mengubah warna, jalankan `npm run contrast`.
+3. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 2 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 21.
+4. Perbarui baris terkait di `replica/features.csv` dan tambahkan catatan singkat di `replica/build-log.md`, sebelum bagian "Known limits".
+5. Commit dan push ke `main`, karena pemilik bekerja langsung di sana dan sesi cloud bisa terhapus. Kalau sesi ini tidak boleh push ke `main`, push ke branch lain dan sebutkan nama branch-nya.
+
+Setelah GitHub Pages dinyalakan pemilik, setiap push ke `main` juga memperbarui situs publik lewat `.github/workflows/situs.yml`. Jadi jangan push kode yang ujinya gagal.
