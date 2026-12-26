@@ -1,7 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { Check, Lock, MapPin, Star, Trophy } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CarSprite, RimPicture } from "@/components/ui/car-sprite";
@@ -13,11 +13,13 @@ import * as cat from "@/game/catalog";
 import { carPower, type Outcome, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame } from "@/game/store";
-import { AGAIN, chapters, darma, insteadOf, LAST, modes, storyAt, storyNow, type Chapter, type Line, type Prize, type StoryRace, type StorySpot } from "@/game/story";
+import { AGAIN, chapters, darma, insteadOf, LAST, modes, storyAt, storyNow, type Chapter, type Line, type Prize, type PlaceId, type StoryRace, type StorySpot } from "@/game/story";
 import { ItemPicture } from "./art";
-import { TownView } from "./town-view";
 
 const krom = chapters[LAST].champ, slotIcon = { body: BodyIcon, lights: LampIcon, glass: GlassIcon, suspension: SpringIcon, tires: null };
+
+/** The little world of a town, photographed by scripts/towns. The tall one is for the cards, the wide one for the page. */
+const Town = ({ place, wide, className }: { place: PlaceId; wide?: boolean; className?: string }) => <span aria-hidden className={clsx("absolute inset-0 bg-cover", className)} style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}story/${place}-${wide ? "wide" : "card"}.webp)` }} />;
 
 /** One small picture and a word for everything in a prize. */
 function PrizeList({ prize: p, car, dim }: { prize: Prize; /** Whoever wears the rims and parts. */ car?: OwnedCar; dim?: boolean }) {
@@ -74,13 +76,16 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
   const { state, act, pending } = useGame(), { t } = useLang(), begun = state.story.seed > 0;
   if (!begun) return (
     <div className="mx-auto max-w-150 space-y-3">
-      <div className="relative h-44 overflow-hidden rounded-lg border-3 border-line sm:h-60"><TownView road={84} place="circuit" time="dusk" /><p className="wide absolute inset-x-0 bottom-2 mx-auto w-fit rounded-md bg-hud px-4 py-1 text-2xl text-on-hud">{t("Piala Khatulistiwa", "The Equator Cup")}</p></div>
+      <div className="relative h-44 overflow-hidden rounded-lg border-3 border-line sm:h-60"><Town place="circuit" wide className="bg-center" /><p className="wide absolute inset-x-0 bottom-2 mx-auto w-fit rounded-md bg-hud px-4 py-1 text-2xl text-on-hud">{t("Piala Khatulistiwa", "The Equator Cup")}</p></div>
       <Talk lines={chapters[0].open} champ={chapters[0].champ} />
       <p>{t("Sepuluh bab, sepuluh kota, sepuluh juara. Jumlah balapan di setiap bab diacak khusus untukmu, dan setiap kemenangan memberi hadiah yang berbeda.", "Ten chapters, ten towns, ten champions. How many races each chapter has is drawn just for you, and every win pays something different.")}</p>
       <div className="text-center"><Button loading={pending === "story"} onClick={() => act("beginStory", { seed: newSeed() || 1 }, "story")}>{t("Mulai cerita", "Begin the story")}</Button></div>
     </div>
   );
   const { id, road, done, now, chapter: open, low, next } = storyNow(state, spot), { mode } = road, c = chapters[open], races = road.chapters[open], won = races.filter((r) => r.index < done).length;
+  const strip = useRef<HTMLOListElement>(null);
+  // On a phone the cards are a strip. The one that is open slides into view.
+  useEffect(() => { const s = strip.current, card = s?.children[open] as HTMLElement | undefined; if (s && card) s.scrollTo({ left: card.offsetLeft - (s.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); }, [open, id]);
   const shut = open > now, cleared = won === races.length, power = own ? carPower(own) : 0;
   const lines: Line[] = cleared ? c.end : next?.champion ? [{ by: "champ", say: c.dare }] : c.open;
   return (
@@ -92,19 +97,20 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
           <span className="sm:justify-self-start"><Stars n={i + 1} /></span>
           <span className="text-sm leading-4 text-muted sm:self-start">{locked ? <span className="inline-flex items-center gap-1"><Lock aria-hidden className="size-4" />Level {m.level}</span> : t(`${at.done} dari ${at.road.races.length} balapan`, `${at.done} of ${at.road.races.length} races`)}</span>
         </button>); })}</div>
-      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-accent-soft px-3 py-2 text-sm"><Trophy aria-hidden className="size-5 shrink-0 text-coins-ink" /><b>{t("Hadiah utama", "Grand prize")}</b><PrizeList prize={road.races.at(-1)!.prize} /></div>
-      <ol aria-label={t("Bab", "Chapters")} className="mb-3 grid grid-cols-5 gap-1.5 md:grid-cols-10">{chapters.map((x, i) => { const locked = low || i > now, full = road.chapters[i].every((r) => r.index < done); return (
-        <li key={x.place}><button type="button" aria-pressed={i === open} aria-label={`${t(`Bab ${i + 1}`, `Chapter ${i + 1}`)}, ${t(...x.town)}, ${full ? t("tamat", "complete") : locked ? t("terkunci", "locked") : t("sedang jalan", "in progress")}`} onClick={() => onSpot({ mode: id, chapter: i })}
-          className={clsx("relative block w-full overflow-hidden rounded-md border-3", i === open ? "border-cta" : "border-line hover:border-accent")}>
-          <span className={clsx("relative block h-10 md:h-14", locked && "opacity-60 grayscale")}><TownView road={82} place={x.place} time={x.time} /></span>
-          <span aria-hidden className="absolute top-0.5 left-0.5 rounded-pill bg-hud px-1.5 text-xs leading-5 font-bold text-on-hud">{i + 1}</span><span className="block truncate bg-surface text-[11px] leading-5 font-bold tracking-tight sm:text-xs">{t(...x.town)}</span>
-          {(full || locked) && <span aria-hidden className={clsx("absolute top-0.5 right-0.5 grid size-5 place-items-center rounded-pill text-on-hud", full ? "bg-success" : "bg-hud")}>{full ? <Check className="size-4" strokeWidth={4} /> : <Lock className="size-3" strokeWidth={3} />}</span>}
+      <ol ref={strip} aria-label={t("Bab", "Chapters")} className="chapter-strip mb-2">{chapters.map((x, i) => { const locked = low || i > now, full = road.chapters[i].every((r) => r.index < done); return (
+        <li key={x.place}><button type="button" aria-pressed={i === open} aria-label={`${t(`Bab ${i + 1}`, `Chapter ${i + 1}`)}, ${t(...x.town)}, ${full ? t("tamat", "complete") : locked ? t("terkunci", "locked") : t("sedang jalan", "in progress")}`} onClick={() => onSpot({ mode: id, chapter: i })} data-locked={locked || undefined} className="chapter-card">
+          <span className="chapter-picture"><Town place={x.place} className="bg-center" /></span>
+          <CarSprite model={road.chapters[i].at(-1)!.rival.car} paint={x.champ.paint} rim={x.champ.rim} fit={x.champ.fit} className="chapter-car" />
+          <span aria-hidden className="wide lettering absolute top-1 left-2 text-2xl leading-7 text-on-hud">{i + 1}</span>
+          <span className="chapter-name">{t(...x.town)}</span>
+          {(full || locked) && <span aria-hidden className={clsx("absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-pill border-2 border-surface text-on-hud", full ? "bg-success" : "bg-hud")}>{full ? <Check className="size-4" strokeWidth={4} /> : <Lock className="size-3" strokeWidth={3} />}</span>}
         </button></li>); })}</ol>
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-accent-soft px-3 py-2 text-sm"><Trophy aria-hidden className="size-5 shrink-0 text-coins-ink" /><b>{t("Hadiah utama", "Grand prize")}</b><PrizeList prize={road.races.at(-1)!.prize} /></div>
       <div className="items-start gap-4 max-lg:space-y-3 lg:grid lg:grid-cols-2">
         <section aria-labelledby="chapter" className="space-y-3">
-          <div className="relative h-36 overflow-hidden rounded-lg border-3 border-line sm:h-52"><TownView road={86} place={c.place} time={c.time} />
+          <div className="relative h-36 overflow-hidden rounded-lg border-3 border-line sm:h-52"><Town place={c.place} wide className="bg-[center_30%]" />
             <div className="absolute top-2 left-2 rounded-md bg-hud/85 px-3 py-1 text-on-hud"><p className="flex items-center gap-1 text-sm"><MapPin aria-hidden className="size-4" />{t(`Bab ${open + 1}`, `Chapter ${open + 1}`)}, {t(...c.town)}</p><h3 id="chapter" className="wide text-lg leading-6">{t(...c.title)}</h3></div>
-            <CarSprite model={races.at(-1)!.rival.car} paint={c.champ.paint} rim={c.champ.rim} fit={c.champ.fit} view="side" className="absolute! right-3 -bottom-3 w-32! sm:w-44!" /></div>
+            <CarSprite model={races.at(-1)!.rival.car} paint={c.champ.paint} rim={c.champ.rim} fit={c.champ.fit} className="absolute! right-1 -bottom-4 w-32! drop-shadow-lg sm:right-4 sm:-bottom-5 sm:w-44!" /></div>
           {low ? <p className="rounded-md bg-warning-soft p-3 font-semibold text-warning">{t(`Cerita ${mode.name[0]} terbuka di level ${mode.level}. Lihat-lihat dulu boleh.`, `The ${mode.name[1]} story opens at level ${mode.level}. You can look around already.`)}</p>
             : shut ? <p className="rounded-md bg-surface-sunken p-3 text-muted">{t(`Tamatkan bab ${now + 1} dulu untuk membuka jalan ke sini.`, `Finish chapter ${now + 1} first to open the road here.`)}</p> : <Talk lines={lines} champ={c.champ} />}
         </section>

@@ -158,6 +158,15 @@ The owner asked for a story of ten chapters, a random number of races in each, a
 - The towns are drawn in `story-places.tsx` and also stand behind the race itself. No new image files.
 - The English name of Mang Ujang's missions is now Chains, because Stories next to Story mode was confusing.
 
+## Pictures of the towns (v1.21, screen S37)
+
+The owner asked for chapter thumbnails that are as attractive as possible, still cartoon but with some depth.
+
+- `npm run towns` (`scripts/towns`) builds ten small worlds in three.js out of rounded toy shapes and photographs each twice, tall for the chapter card and wide for the chapter itself: 20 files in `public/story`, about 0.8 MB. Each picture is the sum of 40 with the light and the camera moved a hair, which gives soft shadows, shade in corners and smooth edges without any extra library.
+- The champion's car is not in the picture. The page puts the real car sprite in front, because its model depends on the player and the difficulty.
+- The cards are little stages with a thick edge. Locked chapters are dimmed, not grey, so the road ahead still looks inviting. On phones the cards are a strip that slides to the open chapter.
+- The flat drawings in `story-places.tsx` stay as the street behind the race, which is a very low and wide band.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

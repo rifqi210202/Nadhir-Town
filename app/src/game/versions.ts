@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.21", date: "2026-12-26", name: ["Sepuluh kota mini", "Ten little towns"], changes: [
+    ["Gambar setiap bab cerita kini berupa miniatur 3D bergaya kartun, dengan mobil juaranya di depan.", "Every story chapter now has a cartoon 3D miniature for a picture, with the champion's car in front."],
+    ["Di HP, kartu bab bisa digeser ke samping.", "On a phone the chapter cards slide sideways."]] },
   { id: "1.20", date: "2026-12-26", name: ["Mode cerita", "Story mode"], changes: [
     ["Rebut Piala Khatulistiwa: 10 bab di 10 kota, masing-masing dengan juara dan ceritanya sendiri.", "Win the Equator Cup: 10 chapters in 10 towns, each with its own champion and story."],
     ["Jumlah balapan di setiap bab diacak khusus untukmu, dan setiap kemenangan memberi hadiah yang berbeda.", "How many races a chapter has is drawn just for you, and every win pays something different."],

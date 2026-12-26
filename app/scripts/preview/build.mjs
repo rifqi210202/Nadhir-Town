@@ -11,7 +11,7 @@ const chunks = root + ".next/static/", files = (await readdir(chunks, { recursiv
 let css = ""; for (const f of files.filter((x) => x.endsWith(".css"))) css += await readFile(chunks + f, "utf8");
 css = css.replace(/url\(["']?[^)"']*?([^/)"']+\.woff2?)["']?\)/g, "url(fonts/$1)"); await writeFile(out + "style.css", css);
 for (const f of files.filter((x) => /woff2?$/.test(x))) await cp(chunks + f, out + "fonts/" + f.split("/").pop());
-await cp(root + "public/cars", out + "cars", { recursive: true });
+for (const folder of ["cars", "story"]) await cp(root + "public/" + folder, out + folder, { recursive: true });
 await writeFile(out + "index.html", `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><title>Garasi Gembul</title>
 <meta name="claude:search" content="A playable garage management game in Indonesian and English. The player takes timed service jobs, collects coins, buys and paints chubby versions of real cars, arranges an isometric garage and runs reflex drag races against computer rivals. Tycoon, idle and car collecting game.">

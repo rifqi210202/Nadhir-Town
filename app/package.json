@@ -12,6 +12,7 @@
     "preview": "next build && node scripts/preview/build.mjs",
     "e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON e2e/play.mjs",
     "cars": "node scripts/cars/render.mjs",
+    "towns": "node scripts/towns/render.mjs",
     "contrast": "python3 scripts/contrast.py ../replica/design/tokens.json"
   },
   "dependencies": {
