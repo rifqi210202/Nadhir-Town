@@ -26,7 +26,7 @@ const Box = ({ open, className }: { open?: boolean; className?: string }) => (
   </svg>
 );
 /** Sun rays behind a prize. */
-const Rays = () => <svg aria-hidden viewBox="-50 -50 100 100" className="absolute inset-0 m-auto h-[130%] w-[130%] -translate-y-[12%]">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0 -6-60h12Z" transform={`rotate(${i * 30})`} fill="#fff" opacity={0.35} />)}</svg>;
+export const Rays = ({ className = "inset-0 m-auto h-[130%] w-[130%] -translate-y-[12%]" }: { className?: string }) => <svg aria-hidden viewBox="-50 -50 100 100" className={clsx("absolute", className)}>{Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0 -6-60h12Z" transform={`rotate(${i * 30})`} fill="#fff" opacity={0.35} />)}</svg>;
 
 /** S20, a tab of the Mystery Box window. The prize is drawn by the rules; this only opens the lid. Every chance is on the page before you pay. */
 export function SurpriseBox() {

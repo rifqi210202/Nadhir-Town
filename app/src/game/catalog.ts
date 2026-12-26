@@ -3,28 +3,33 @@ type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN;
 
 export type CarClass = "street" | "classic" | "muscle" | "sport";
-export type CarModel = { id: string; name: string; year: number; class: CarClass; price: number; level: number; power: number; /** How much fuel fits. Every model has its own size, from small city cars to big sports cars, and all can make the longest drive. */ tank: number; /** Top speed in km/h, close to what the real car did. Only for the speedometer: `power` decides a race. */ top: number; paint: string };
+/** How special a car is. Only for show: it changes no price and no race. */
+export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
+export const rarities: { id: Rarity; name: Text }[] = [
+  { id: "common", name: ["Common", "Common"] }, { id: "uncommon", name: ["Uncommon", "Uncommon"] }, { id: "rare", name: ["Rare", "Rare"] }, { id: "epic", name: ["Epic", "Epic"] }, { id: "legendary", name: ["Legendary", "Legendary"] },
+];
+export type CarModel = { id: string; name: string; year: number; class: CarClass; rarity: Rarity; price: number; level: number; power: number; /** How much fuel fits. Every model has its own size, from small city cars to big sports cars, and all can make the longest drive. */ tank: number; /** Top speed in km/h, close to what the real car did. Only for the speedometer: `power` decides a race. */ top: number; paint: string };
 export const cars: CarModel[] = [
-  { id: "vw-beetle-1967", name: "Volkswagen Beetle", year: 1967, class: "classic", price: 900, level: 1, power: 150, top: 130, tank: 11, paint: "#a9d8c0" },
-  { id: "mini-cooper-1965", name: "Mini Cooper", year: 1965, class: "classic", price: 1200, level: 1, power: 180, top: 145, tank: 9, paint: "#a63a2b" },
-  { id: "toyota-kijang-1992", name: "Toyota Kijang", year: 1992, class: "street", price: 1500, level: 1, power: 190, top: 140, tank: 15, paint: "#2f5d43" },
-  { id: "vw-kombi-1965", name: "Volkswagen Kombi", year: 1965, class: "classic", price: 1900, level: 2, power: 165, top: 105, tank: 13, paint: "#2b8c8a" },
-  { id: "honda-brio-2019", name: "Honda Brio", year: 2019, class: "street", price: 2200, level: 2, power: 205, top: 165, tank: 10, paint: "#e8a317" },
-  { id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", price: 2400, level: 3, power: 215, top: 95, tank: 8, paint: "#8fc9d9" },
-  { id: "toyota-hilux-1988", name: "Toyota Hilux", year: 1988, class: "street", price: 2600, level: 2, power: 210, top: 150, tank: 17, paint: "#e8a317" },
-  { id: "toyota-veloz-2022", name: "Toyota Veloz", year: 2022, class: "street", price: 3200, level: 2, power: 230, top: 175, tank: 14, paint: "#f1f2f2" },
-  { id: "suzuki-jimny-2018", name: "Suzuki Jimny", year: 2018, class: "street", price: 4000, level: 3, power: 245, top: 155, tank: 12, paint: "#cfd63a" },
-  { id: "toyota-ae86", name: "Toyota Corolla AE86", year: 1985, class: "sport", price: 5200, level: 4, power: 290, top: 195, tank: 16, paint: "#f4f2ea" },
-  { id: "bmw-m3-e30", name: "BMW M3 E30", year: 1988, class: "sport", price: 8500, level: 5, power: 345, top: 235, tank: 18, paint: "#c33a28" },
-  { id: "toyota-fortuner-2016", name: "Toyota Fortuner", year: 2016, class: "street", price: 11000, level: 6, power: 380, top: 180, tank: 24, paint: "#f1f2f2" },
-  { id: "ford-mustang-1967", name: "Ford Mustang", year: 1967, class: "muscle", price: 14000, level: 7, power: 410, top: 190, tank: 19, paint: "#2f5d43" },
-  { id: "mazda-rx7-1993", name: "Mazda RX-7", year: 1993, class: "sport", price: 17500, level: 8, power: 450, top: 250, tank: 23, paint: "#c8202a" },
-  { id: "dodge-charger-1969", name: "Dodge Charger", year: 1969, class: "muscle", price: 19000, level: 8, power: 465, top: 215, tank: 22, paint: "#d9601a" },
-  { id: "porsche-911-1973", name: "Porsche 911", year: 1973, class: "classic", price: 22000, level: 9, power: 485, top: 230, tank: 25, paint: "#3f9a35" },
-  { id: "nissan-skyline-r34", name: "Nissan Skyline GT-R R34", year: 1999, class: "sport", price: 26000, level: 10, power: 520, top: 265, tank: 20, paint: "#2456a8" },
-  { id: "toyota-supra-1994", name: "Toyota Supra", year: 1994, class: "sport", price: 32000, level: 11, power: 545, top: 280, tank: 21, paint: "#e8742a" },
-  { id: "ferrari-f40-1987", name: "Ferrari F40", year: 1987, class: "sport", price: 40000, level: 13, power: 575, top: 320, tank: 26, paint: "#d3202a" },
-  { id: "lamborghini-countach-1985", name: "Lamborghini Countach", year: 1985, class: "sport", price: 48000, level: 14, power: 600, top: 295, tank: 27, paint: "#c8202a" },
+  { id: "vw-beetle-1967", name: "Volkswagen Beetle", year: 1967, class: "classic", rarity: "common", price: 900, level: 1, power: 150, top: 130, tank: 11, paint: "#a9d8c0" },
+  { id: "mini-cooper-1965", name: "Mini Cooper", year: 1965, class: "classic", rarity: "common", price: 1200, level: 1, power: 180, top: 145, tank: 9, paint: "#a63a2b" },
+  { id: "toyota-kijang-1992", name: "Toyota Kijang", year: 1992, class: "street", rarity: "common", price: 1500, level: 1, power: 190, top: 140, tank: 15, paint: "#2f5d43" },
+  { id: "vw-kombi-1965", name: "Volkswagen Kombi", year: 1965, class: "classic", rarity: "common", price: 1900, level: 2, power: 165, top: 105, tank: 13, paint: "#2b8c8a" },
+  { id: "honda-brio-2019", name: "Honda Brio", year: 2019, class: "street", rarity: "common", price: 2200, level: 2, power: 205, top: 165, tank: 10, paint: "#e8a317" },
+  { id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", rarity: "common", price: 2400, level: 3, power: 215, top: 95, tank: 8, paint: "#8fc9d9" },
+  { id: "toyota-hilux-1988", name: "Toyota Hilux", year: 1988, class: "street", rarity: "common", price: 2600, level: 2, power: 210, top: 150, tank: 17, paint: "#e8a317" },
+  { id: "toyota-veloz-2022", name: "Toyota Veloz", year: 2022, class: "street", rarity: "uncommon", price: 3200, level: 2, power: 230, top: 175, tank: 14, paint: "#f1f2f2" },
+  { id: "suzuki-jimny-2018", name: "Suzuki Jimny", year: 2018, class: "street", rarity: "uncommon", price: 4000, level: 3, power: 245, top: 155, tank: 12, paint: "#cfd63a" },
+  { id: "toyota-ae86", name: "Toyota Corolla AE86", year: 1985, class: "sport", rarity: "uncommon", price: 5200, level: 4, power: 290, top: 195, tank: 16, paint: "#f4f2ea" },
+  { id: "bmw-m3-e30", name: "BMW M3 E30", year: 1988, class: "sport", rarity: "uncommon", price: 8500, level: 5, power: 345, top: 235, tank: 18, paint: "#c33a28" },
+  { id: "toyota-fortuner-2016", name: "Toyota Fortuner", year: 2016, class: "street", rarity: "rare", price: 11000, level: 6, power: 380, top: 180, tank: 24, paint: "#f1f2f2" },
+  { id: "ford-mustang-1967", name: "Ford Mustang", year: 1967, class: "muscle", rarity: "rare", price: 14000, level: 7, power: 410, top: 190, tank: 19, paint: "#2f5d43" },
+  { id: "mazda-rx7-1993", name: "Mazda RX-7", year: 1993, class: "sport", rarity: "rare", price: 17500, level: 8, power: 450, top: 250, tank: 23, paint: "#c8202a" },
+  { id: "dodge-charger-1969", name: "Dodge Charger", year: 1969, class: "muscle", rarity: "rare", price: 19000, level: 8, power: 465, top: 215, tank: 22, paint: "#d9601a" },
+  { id: "porsche-911-1973", name: "Porsche 911", year: 1973, class: "classic", rarity: "epic", price: 22000, level: 9, power: 485, top: 230, tank: 25, paint: "#3f9a35" },
+  { id: "nissan-skyline-r34", name: "Nissan Skyline GT-R R34", year: 1999, class: "sport", rarity: "epic", price: 26000, level: 10, power: 520, top: 265, tank: 20, paint: "#2456a8" },
+  { id: "toyota-supra-1994", name: "Toyota Supra", year: 1994, class: "sport", rarity: "epic", price: 32000, level: 11, power: 545, top: 280, tank: 21, paint: "#e8742a" },
+  { id: "ferrari-f40-1987", name: "Ferrari F40", year: 1987, class: "sport", rarity: "legendary", price: 40000, level: 13, power: 575, top: 320, tank: 26, paint: "#d3202a" },
+  { id: "lamborghini-countach-1985", name: "Lamborghini Countach", year: 1985, class: "sport", rarity: "legendary", price: 48000, level: 14, power: 600, top: 295, tank: 27, paint: "#c8202a" },
 ];
 export const STARTER_CAR = "toyota-veloz-2022";
 export const CAR_SIZE = { w: 3, d: 2 };
@@ -109,6 +114,14 @@ export const GEMS = { /** A level that is a multiple of this pays gems. */ every
 export const range = (n: number[]) => { const a = Math.min(...n), b = Math.max(...n); return a === b ? `+${a}` : `+${a}-${b}`; };
 /** The mystery box. One a day is free, more cost credits, and credits are never sold. `chance` is in percent and shown to the player as it is. */
 export const BOX = { credits: 3, fuel: 10, /** Instead of an item you already have. */ again: 1500 };
+/** The golden chest: every two hours, for free. The coins and the XP are always in it, and one bonus on top. */
+export const CHEST = { ms: 2 * HOUR, coins: 150, perLevel: 25, xp: 20 };
+/** `times` is that many times the coins of the chest. Chances are in percent and shown to the player. Gems stay hard to get: about one in ten chests. */
+export type ChestBonus = { id: string; chance: number; times?: number; fuel?: number; credits?: number };
+export const chestBonuses: ChestBonus[] = [
+  { id: "coins", chance: 45, times: 1 }, { id: "fuel", chance: 30, fuel: 6 }, { id: "sack", chance: 17, times: 3 }, { id: "gem", chance: 7, credits: 1 }, { id: "gems", chance: 1, credits: 3 },
+];
+export const chestCoins = (level: number) => CHEST.coins + CHEST.perLevel * level;
 export type Prize = { id: string; chance: number; coins?: number; credits?: number; fuel?: number; item?: true };
 export const prizes: Prize[] = [
   { id: "c150", chance: 35, coins: 150 }, { id: "c400", chance: 25, coins: 400 }, { id: "c1000", chance: 12, coins: 1000 }, { id: "c5000", chance: 2, coins: 5000 },
@@ -217,7 +230,7 @@ export const rivals: Rival[] = [
 ];
 /** Races for cars. A bettor puts up the car exactly as it stands here, parts and engine included. */
 export type Bettor = Omit<Rival, "level"> & { tier: 1 | 2 | 3 };
-export const BET = { level: 5, xp: 40 };
+export const BET = { level: 5, xp: 100 };
 export const bettors: Bettor[] = [
   { id: "bet-joni", tier: 1, name: "Bang Joni", car: "vw-beetle-1967", paint: "#a63a2b", skill: 0.66, engine: 3, rim: "star" },
   { id: "bet-udin", tier: 1, name: "Cing Udin", car: "toyota-kijang-1992", paint: "#2b6a8c", skill: 0.68, engine: 1, fit: { body: "scoop" } },
@@ -258,7 +271,7 @@ export const spots: Spot[] = [
     { id: "bima", name: "Kapten Bima", car: "lamborghini-countach-1985", paint: "#24292b", skill: 0.89, engine: 1, rim: "split", fit: { suspension: "slam", glass: "gold", body: "gt", lights: "neonteal", tires: "lightring" }, prize: 5000 }] },
 ];
 /** The map adventure. A new map every two weeks, three parts each, with a boss at the end of every part. */
-export const TRAIL = { start: Date.UTC(2026, 11, 21), ms: 14 * 24 * HOUR, level: 2, xp: 6, bossXp: 30, /** From the last boss only. */ gems: 3, /** Instead of a souvenir you already have. */ again: 3000 };
+export const TRAIL = { start: Date.UTC(2026, 11, 21), ms: 14 * 24 * HOUR, level: 2, xp: 6, bossXp: 80, /** From the last boss only. */ gems: 3, /** Instead of a souvenir you already have. */ again: 3000 };
 export type TrailMap = { id: "coast" | "peak" | "fields"; name: Text; souvenir: string; parts: [Text, Text, Text]; bosses: [StreetRacer, StreetRacer, StreetRacer] };
 export const trails: TrailMap[] = [
   { id: "coast", name: ["Pesisir Selatan", "South Coast"], souvenir: "surf", parts: [["Pantai Karang", "Coral Beach"], ["Kampung Nelayan", "Fishing Village"], ["Tanjung Mercusuar", "Lighthouse Point"]], bosses: [
@@ -274,8 +287,12 @@ export const trails: TrailMap[] = [
     { id: "slamet", name: "Mas Slamet", car: "honda-brio-2019", paint: "#e8a317", skill: 0.63, engine: 1, fit: { body: "lip" }, prize: 1200 },
     { id: "larung", name: "Juragan Padi", car: "suzuki-jimny-2018", paint: "#f1f2f2", skill: 0.75, engine: 2, rim: "split", fit: { body: "rack", lights: "rally" }, prize: 2500 }] },
 ];
-export const STREET = { xp: 20, rematchCoins: 100, rematchXp: 8 };
-export const RACE = { coins: 300, xp: 12, perDay: 10 };
+export const STREET = { xp: 60, rematchCoins: 100, rematchXp: 40 };
+export const RACE = { coins: 300, xp: 40, perDay: 10 };
+/** Practice costs no fuel, so only the first few of a day pay XP. */
+export const PRACTICE = { xp: 8, perDay: 10 };
+/** Losing teaches something too: a quarter of what the win would have paid. */
+export const lossXp = (win: number) => Math.max(1, Math.round(win / 4));
 
 /** What the player looks like. Skin, face, hair and beard are free and never locked. */
 export const skins = [["Kuning langsat", "Fair", "#f8d3ae"], ["Sawo muda", "Light tan", "#eebb8a"], ["Sawo matang", "Tan", "#d9995f"], ["Cokelat", "Brown", "#b5763f"], ["Cokelat tua", "Deep brown", "#8a5430"], ["Gelap", "Dark", "#5f3a24"]] as const;

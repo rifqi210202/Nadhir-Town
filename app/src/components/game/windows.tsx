@@ -15,6 +15,7 @@ import { formatAmount, formatTime } from "@/components/ui/format";
 import { GameWindow } from "@/components/ui/game-window";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
+import { RarityBadge } from "@/components/ui/rarity-badge";
 import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
@@ -38,6 +39,7 @@ export function CarWindow({ car, onClose, onPaint, onLivery, onPart, onEngine, o
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
       <CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
+      <div className="mb-1 flex justify-center"><RarityBadge rarity={m.rarity} /></div>
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power}`, `${power} power`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
@@ -106,7 +108,7 @@ export function CarShop({ onClose, onCar, onMarket }: Win & { onMarket: () => vo
   const card = (m: cat.CarModel) => {
     const own = state.cars.filter((c) => c.model === m.id).length;
     const st: ShopState = state.level < m.level ? { status: "locked", level: m.level } : pending === m.id ? { status: "buying" } : state.coins < m.price ? { status: "short", missing: m.price - state.coins } : { status: "available" };
-    return <ShopCard key={m.id} name={m.name} detail={`${m.year} · ${t(`Tenaga ${m.power}`, `${m.power} power`)} · ${t(`Tangki ${m.tank}`, `Tank ${m.tank}`)}${own ? ` · ${t(`Punya ${own}`, `${own} owned`)}` : ""}`} image={<CarStage model={m.id} paint={m.paint} />} price={m.price} currency="coins" state={st} onBuy={() => buy(m)} />;
+    return <ShopCard key={m.id} badge={<RarityBadge rarity={m.rarity} />} name={m.name} detail={`${m.year} · ${t(`Tenaga ${m.power}`, `${m.power} power`)} · ${t(`Tangki ${m.tank}`, `Tank ${m.tank}`)}${own ? ` · ${t(`Punya ${own}`, `${own} owned`)}` : ""}`} image={<CarStage model={m.id} paint={m.paint} />} price={m.price} currency="coins" state={st} onBuy={() => buy(m)} />;
   };
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   const shop = (list: cat.CarModel[]) => <div className={grid}>{list.map(card)}</div>;
@@ -116,7 +118,7 @@ export function CarShop({ onClose, onCar, onMarket }: Win & { onMarket: () => vo
       ...(["street", "classic", "muscle", "sport"] as const).map((c) => ({ value: c, label: t(...classNames[c]), content: shop(cat.cars.filter((m) => m.class === c)) })),
       { value: "mine", label: t(`Mobilku (${state.cars.length})`, `My cars (${state.cars.length})`), content: (
         <ul className={grid}>{state.cars.map((c) => { const m = cat.carModel(c.model); return (
-          <li key={c.id}><button type="button" onClick={() => onCar(c.id)} className="w-full overflow-hidden rounded-md border-2 border-line bg-surface pb-2 text-left shadow-card hover:border-accent"><CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} /><span className="block px-3 pt-2 leading-5 font-bold">{m.name}</span><span className="px-3 text-sm text-muted">{c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")}</span></button></li>); })}</ul>) },
+          <li key={c.id}><button type="button" onClick={() => onCar(c.id)} className="w-full overflow-hidden rounded-md border-2 border-line bg-surface pb-2 text-left shadow-card hover:border-accent"><span className="relative block"><CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} /><RarityBadge rarity={m.rarity} className="absolute top-1.5 left-1.5" /></span><span className="block px-3 pt-2 leading-5 font-bold">{m.name}</span><span className="px-3 text-sm text-muted">{c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")}</span></button></li>); })}</ul>) },
     ]} />
   );
 }

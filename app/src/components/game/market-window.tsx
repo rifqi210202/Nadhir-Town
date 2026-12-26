@@ -8,6 +8,7 @@ import { Price, type Currency } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
+import { RarityBadge } from "@/components/ui/rarity-badge";
 import * as cat from "@/game/catalog";
 import { carPower, carWorth, inShop, marketPays, salePrice, tripOf, type OwnedCar } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
@@ -83,6 +84,7 @@ export function MarketWindow({ car, onClose }: { /** Opens on this car of yours.
         <div className="grid items-start gap-4 md:grid-cols-2 short:grid-cols-2">
           <div><CarStage model={model} paint={own?.paint ?? m.paint} rim={own?.rim} fit={own?.fit} label={m.name} className="rounded-md" carClass="max-w-46 md:max-w-none short:max-w-56" />
             <p className="mt-2 text-center text-sm text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${own ? carPower(own) : m.power}`, `${own ? carPower(own) : m.power} power`)}</p>
+            <div className="mt-1 flex justify-center"><RarityBadge rarity={m.rarity} /></div>
             <div className="mt-1 flex items-center justify-center gap-3"><Heat d={d} /><Change now={d} before={before(model)} /></div></div>
           <div className="space-y-3">
             <PriceChart key={model} points={week.map((p) => ({ tick: p.tick, value: value(p.d) }))} currency={currency} name={own ? t("Dibayar pasar untuk mobilnya", "The market pays for the car") : t("Harga di pasar", "Market price")} base={{ value: value(1), label: t("Harga biasa", "Usual price") }} />
@@ -103,14 +105,14 @@ export function MarketWindow({ car, onClose }: { /** Opens on this car of yours.
     {([[TrendingUp, news.up, news.good, "text-success"], [TrendingDown, news.down, news.bad, "text-danger"]] as const).map(([Icon, k, line, tone]) => <p key={k} className="flex items-center gap-2 rounded-md bg-accent-soft p-2 text-sm leading-4.5"><Icon aria-hidden className={clsx("size-7 shrink-0", tone)} strokeWidth={2.5} /><span><b>{t(...classNames[k])}:</b> {t(...line)}</span></p>)}
     <p className="text-sm text-muted md:col-span-2 short:col-span-2">{t(`Harga bergerak lagi dalam ${formatTime(((tick + 1) * MARKET.tick - now) / 1000, lang)}. Panah membandingkan dengan kemarin.`, `Prices move again in ${formatTime(((tick + 1) * MARKET.tick - now) / 1000, lang)}. The arrow compares with yesterday.`)}</p></section>;
   const grid = "grid grid-cols-2 gap-3 md:grid-cols-4 short:grid-cols-4";
-  const card = (key: string, name: string, picture: ReactNode, detail: string, d: number, was: number, pay: Pay, foot: ReactNode) => (
-    <article key={key} className="flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">{picture}
-      <div className="flex grow flex-col gap-1.5 p-2.5"><div className="grow"><h3 className="leading-5 font-bold">{name}</h3><p className="text-sm text-muted">{detail}</p></div>
+  const card = (key: string, m: cat.CarModel, picture: ReactNode, detail: string, d: number, was: number, pay: Pay, foot: ReactNode) => (
+    <article key={key} className="flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card"><div className="relative">{picture}<RarityBadge rarity={m.rarity} className="absolute top-1.5 left-1.5" /></div>
+      <div className="flex grow flex-col gap-1.5 p-2.5"><div className="grow"><h3 className="leading-5 font-bold">{m.name}</h3><p className="text-sm text-muted">{detail}</p></div>
         <Heat d={d} /><p className="flex flex-wrap items-center justify-between gap-x-2"><Money pay={pay} /><Change now={d} before={was} /></p>{foot}</div></article>);
   const stall = (list: cat.CarModel[], gems: boolean) => <>{board}{gems && <p className="mb-3 text-sm">{t("Mobil incaran kolektor. Dibeli dengan gems, dan kalau dijual lagi di sini juga dibayar gems.", "Sought after by collectors. They cost gems, and the market pays gems when you sell them here again.")}</p>}
-    <div className={grid}>{list.map((m) => { const d = want(m.id), locked = state.level < m.level; return card(m.id, m.name, <CarStage model={m.id} paint={m.paint} />, `${m.year} · ${t(...classNames[m.class])}`, d, before(m.id), gems ? { credits: asks(m.id, d), coins: 0 } : { credits: 0, coins: asks(m.id, d) },
+    <div className={grid}>{list.map((m) => { const d = want(m.id), locked = state.level < m.level; return card(m.id, m, <CarStage model={m.id} paint={m.paint} />, `${m.year} · ${t(...classNames[m.class])}`, d, before(m.id), gems ? { credits: asks(m.id, d), coins: 0 } : { credits: 0, coins: asks(m.id, d) },
       <Button size="sm" variant={locked ? "secondary" : undefined} className="w-full" aria-label={locked ? t(`Lihat ${m.name}, terbuka di level ${m.level}`, `See ${m.name}, opens at level ${m.level}`) : `${t("Beli", "Buy")} ${m.name}`} onClick={() => setView({ model: m.id })}>{locked ? <><Lock aria-hidden className="size-4" />Level {m.level}</> : t("Beli", "Buy")}</Button>); })}</div></>;
-  const mine = <>{board}<div className={grid}>{state.cars.map((c) => { const m = cat.carModel(c.model), no = stuck(c); return card(c.id, m.name, <CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} />, no ?? (c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")), want(c.model), before(c.model), marketPays(state, c, now),
+  const mine = <>{board}<div className={grid}>{state.cars.map((c) => { const m = cat.carModel(c.model), no = stuck(c); return card(c.id, m, <CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} />, no ?? (c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")), want(c.model), before(c.model), marketPays(state, c, now),
     <Button size="sm" variant={no ? "secondary" : undefined} className="w-full" aria-label={no ? t(`Lihat ${m.name}`, `See ${m.name}`) : `${t("Jual", "Sell")} ${m.name}`} onClick={() => setView({ car: c.id })}>{no ? t("Lihat", "See") : t("Jual", "Sell")}</Button>); })}</div></>;
   return <GameWindow key="stalls" open onOpenChange={(o) => !o && onClose()} title={t("Pasar mobil", "Car market")} tabs={[
     { value: "coins", label: t("Pakai koin", "For coins"), content: stall(cat.cars.filter((m) => !collectors.includes(m.id)), false) },

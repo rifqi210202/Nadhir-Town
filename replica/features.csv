@@ -59,3 +59,6 @@ Challenges from random racers,racing,could,unknown,yes,"owner request; message a
 "Speedometer in every race, with a top speed per car",racing,should,unknown,yes,"S13, owner request; 95 to 320 km/h stock, up to 400 with a race engine; for show only, power decides the race"
 "Own music: MP3 files from the device in place of the game tunes",feel,could,unknown,yes,"S45, owner request; up to 20 songs, kept in IndexedDB in this browser, not in the backup"
 "Race sound: announcer, crowd, and the engine and exhaust of both cars",feel,should,unknown,yes,"S13, owner request; music pauses during a race; every car has an engine sound of its own; three audio files made by scripts/sounds/make.py"
+"Golden chest every two hours",economy,should,unknown,yes,"S46, owner request; always coins and XP, plus one bonus with the chances shown; about one gem in ten chests"
+"XP from every race, win or lose",racing,should,unknown,yes,"S14, owner request; a loss pays a quarter of the win; practice pays a little for the first ten runs of a day"
+"Car categories: common, uncommon, rare, epic, legendary",cars,should,unknown,yes,"owner request; the 20 existing cars, by price; for show only"

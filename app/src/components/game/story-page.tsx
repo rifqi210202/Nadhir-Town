@@ -50,7 +50,7 @@ export function StoryGains({ race, got }: { race: StoryRace; got: NonNullable<Ou
   return (
     <div className="mt-3 space-y-3">
       {model && <CarStage tall model={model.id} paint={model.paint} label={model.name} className="rounded-md" carClass="max-w-72" />}
-      <div className="rounded-md bg-success-soft p-3"><p className="mb-1 font-bold">{got.again ? t("Hadiah tanding ulang", "Reward for a rematch") : t("Hadiahmu", "Your reward")} <span className="text-sm font-normal">+{p.xp} XP</span></p>
+      <div className="rounded-md bg-success-soft p-3"><p className="mb-1 font-bold">{got.again ? t("Hadiah tanding ulang", "Reward for a rematch") : t("Hadiahmu", "Your reward")}</p>
         {/* What was already yours is told in words, so the list shows what the race really gave. */}
         <PrizeList prize={got.instead ? { ...p, cloth: undefined, rim: undefined, part: undefined, coins: p.coins + got.instead } : p} />
         {got.instead && <p className="mt-1 text-sm">{t(`Barangnya sudah kamu punya, jadi diganti ${got.instead} koin.`, `You had that one already, so you get ${got.instead} coins for it.`)}</p>}

@@ -29,6 +29,7 @@ import { RaceWindow } from "./race";
 import { chooseSound, useSoundChoice } from "@/game/sound";
 import { ScreenTools } from "./screen-tools";
 import { seasonOf } from "@/game/trail";
+import { ChestButton, ChestWindow } from "./chest-window";
 import { MysteryWindow } from "./mystery-window";
 import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
@@ -52,7 +53,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" | "music" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" } | null;
+type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" | "music" | "chest" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -108,7 +109,7 @@ export function Garage() {
         {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
       {/* The empty corner, so the garage stays in view. While learning they stand with the tools, where the guide does not cover them. */}
-      {!learning && <div className="absolute bottom-[calc(6.75rem+var(--sb))] left-3 z-10 flex flex-col gap-2 md:left-4 short:bottom-[calc(4.1rem+var(--sb))] short:left-[calc(max(0.5rem,var(--sl))+3.5rem)] short:flex-row"><ScreenTools /></div>}
+      {!learning && <div className="absolute bottom-[calc(6.75rem+var(--sb))] left-3 z-10 flex flex-col gap-2 md:left-4 short:bottom-[calc(4.1rem+var(--sb))] short:left-[calc(max(0.5rem,var(--sl))+3.5rem)] short:flex-row"><ChestButton onPress={() => setOpen({ w: "chest" })} /><ScreenTools /></div>}
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 ">
         {learning && (
           <section aria-label={t("Panduan", "Tutorial")} className="mx-3 mb-3 flex max-w-130 items-center gap-3 rounded-lg border-4 border-accent bg-surface py-2 pr-2 pl-3 shadow-pop short:mb-4 short:py-0.5 short:text-sm">
@@ -154,6 +155,7 @@ export function Garage() {
       {open?.w === "boss" && <RaceWindow boss={open.boss} onBack={() => setOpen({ w: "trail" })} onClose={close} />}
       {(open?.w === "events" || open?.w === "season" || open?.w === "expo") && <EventsWindow tab={open.w === "events" ? undefined : open.w} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "care" && <CareWindow car={open.car} onClose={close} />}
+      {open?.w === "chest" && <ChestWindow onClose={close} />}
       {open?.w === "box" && <MysteryWindow onClose={close} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} onMusic={() => setOpen({ w: "music" })} />}
       {open?.w === "music" && <MusicWindow onClose={() => setOpen({ w: "settings" })} />}

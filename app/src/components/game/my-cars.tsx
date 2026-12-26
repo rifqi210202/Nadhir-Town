@@ -14,6 +14,7 @@ import { useWindowKeys } from "@/components/ui/game-window";
 import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, EngineIcon, GemIcon, GlassIcon, LampIcon, ListIcon, LiveryIcon, PaintIcon, PaletteIcon, PowerIcon, SpringIcon, TireIcon, WheelIcon, WorkshopIcon } from "@/components/ui/game-icons";
 import { LevelGauge } from "@/components/ui/level-gauge";
 import { carFacts, drives, seats } from "@/game/car-facts";
+import { RarityBadge } from "@/components/ui/rarity-badge";
 import * as cat from "@/game/catalog";
 import { careDue, carPower, carStop, carWorth, salePrice, tank, tripOf, type OwnedCar, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
@@ -102,13 +103,14 @@ export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClo
 
   const models = new Set(state.cars.map((c) => c.model)).size, worth = state.cars.reduce((a, c) => a + carWorth(c), 0);
   const collection = <><p className="mb-2 flex flex-wrap items-center justify-between gap-x-4 text-sm"><span><b>{t(`${state.cars.length} mobil`, `${state.cars.length} ${state.cars.length > 1 ? "cars" : "car"}`)}</b> · {t(`${models} dari ${cat.cars.length} model`, `${models} of ${cat.cars.length} models`)}</span><span className="flex items-center gap-1.5">{t("Nilai koleksi", "Collection worth")} <Price amount={worth} currency="coins" className="text-sm" /></span></p>
+    <ul aria-label={t("Koleksi per kategori", "Collection by category")} className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">{cat.rarities.map((r) => { const all = cat.cars.filter((x) => x.rarity === r.id); return <li key={r.id} className="flex items-center gap-1"><RarityBadge rarity={r.id} /><b className="tabular-nums">{all.filter((x) => state.cars.some((c) => c.model === x.id)).length}/{all.length}</b></li>; })}</ul>
     <fieldset className={grid}><legend className="sr-only">{t("Pilih mobil", "Pick a car")}</legend>{state.cars.map((c) => { const x = cat.carModel(c.model); return (
       <div key={c.id} className="min-w-0">{Tile({ group: "mine", full: x.name, checked: c.id === own.id, onPick: () => { reset(); setPick(c.id); }, label: x.name.split(" ").slice(1).join(" ").replace("-", "\u2011"), children: <CarSprite model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} className="w-full" /> })}
         <p className="flex min-h-7 items-center justify-center text-center text-xs text-muted">{t(...where(state, c))}</p></div>); })}</fieldset></>;
   const cell = (name: string, value: ReactNode) => <div key={name} className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="flex items-center gap-1.5 text-sm leading-4.5 font-bold">{value}</dd></div>;
   const fuel = tank(own), stop = carStop(state, own, now), due = careDue(own, now).length > 0;
   const details = <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4"><dl className="contents">
-    {cell(t("Jenis", "Kind"), `${t(...classNames[m.class])}, ${m.year}`)}{cell(t("Tempat", "Where"), t(...where(state, own)))}{cell(t("Tenaga", "Power"), carPower(own))}
+    {cell(t("Kategori", "Category"), <RarityBadge rarity={m.rarity} />)}{cell(t("Jenis", "Kind"), `${t(...classNames[m.class])}, ${m.year}`)}{cell(t("Tempat", "Where"), t(...where(state, own)))}{cell(t("Tenaga", "Power"), carPower(own))}
     {cell(t("Mesin", "Engine"), stage ? t(`${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[0]}`, `${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[1]}`) : stock)}
     {cell(dressed !== none ? "Livery" : t("Cat", "Paint"), dressed !== none ? t(...liveryName(state, dressed)) : <><span aria-hidden className="size-4 rounded-pill border border-line-input" style={{ background: own.paint }} />{own.paint.toLowerCase() === m.paint ? stock : t("Warna pilihanmu", "Your own color")}</>)}
     {cell(t("Pelek", "Rims"), wearing("rims") !== none ? t(...cat.rim(wearing("rims")).name) : stock)}{slots.map((s) => cell(t(...words[s]), wearing(s) !== none ? t(...cat.part(wearing(s)).name) : stock))}
@@ -141,6 +143,7 @@ export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClo
             </div>
             <div className="pointer-events-none absolute top-[23%] left-[59%] right-1 short:left-[56%]">
               <h2 className="outlined wide leading-none"><span className="block text-[max(17px,calc(3.700*var(--u)))]"><span aria-hidden>&rsquo;{String(m.year).slice(2)}</span><span className="sr-only">{m.year}</span> {brand} </span><span className="mt-1 block text-balance" style={fitting(short)}>{short}</span></h2>
+              <RarityBadge rarity={m.rarity} className="mt-1.5" />
               <p className="mt-2 pl-[1.500cqw] text-xs leading-none font-bold text-ink" aria-hidden>{t("Kelas:", "Class:")}</p>
               <div className="mt-1 flex items-center gap-[2cqw]"><p className="gloss-red grid size-[max(38px,calc(7.800*var(--u)))] place-items-center rounded-md"><span className="sr-only">{t("Kelas", "Class")} </span><span className="wide text-[max(24px,calc(4.600*var(--u)))] leading-none text-on-danger italic">{grade}</span></p>
                 <p role="status" className="flex items-center gap-1"><PowerIcon className="size-[max(32px,calc(5.800*var(--u)))]" /><span className="sr-only">{t("Tenaga", "Power")} </span><span className="wide text-[max(24px,calc(4.300*var(--u)))] leading-none text-accent">{power}</span></p></div>

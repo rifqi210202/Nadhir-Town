@@ -11,9 +11,9 @@ export type DareId = "easy" | "medium" | "hard";
 /** `power` is the share of the player's own power the rival brings. */
 export type DareMode = { id: DareId; name: Text; note: Text; power: number; skill: number; coins: number; xp: number };
 export const dareModes: DareMode[] = [
-  { id: "easy", name: ["Mudah", "Easy"], note: ["Mobilnya lebih lemah", "A weaker car"], power: 0.85, skill: 0.48, coins: 250, xp: 10 },
-  { id: "medium", name: ["Sedang", "Medium"], note: ["Mobilnya seimbang", "An even match"], power: 1, skill: 0.67, coins: 450, xp: 18 },
-  { id: "hard", name: ["Sulit", "Hard"], note: ["Mobilnya lebih kuat dan jago", "A stronger car, driven well"], power: 1.15, skill: 0.82, coins: 800, xp: 30 },
+  { id: "easy", name: ["Mudah", "Easy"], note: ["Mobilnya lebih lemah", "A weaker car"], power: 0.85, skill: 0.48, coins: 250, xp: 40 },
+  { id: "medium", name: ["Sedang", "Medium"], note: ["Mobilnya seimbang", "An even match"], power: 1, skill: 0.67, coins: 450, xp: 60 },
+  { id: "hard", name: ["Sulit", "Hard"], note: ["Mobilnya lebih kuat dan jago", "A stronger car, driven well"], power: 1.15, skill: 0.82, coins: 800, xp: 90 },
 ];
 /** Prizes grow by `perLevel` with every level. One in `gemEvery` challengers adds a gem on hard. After `perDay` races nobody comes until tomorrow. */
 export const DARE = { first: 2 * MIN, next: 10 * MIN, refused: 5 * MIN, perDay: 8, perLevel: 0.08, gemEvery: 3 };

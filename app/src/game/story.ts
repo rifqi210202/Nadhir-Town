@@ -10,15 +10,15 @@ type Text = readonly [string, string];
 export type ModeId = "easy" | "medium" | "hard";
 export type Mode = { id: ModeId; name: Text; level: number; /** Prizes are this many times as big. */ pay: number; gems: number; lastGems: number; fuel: number; xp: number; /** Power and skill of the first rival, and what every chapter adds. */ power: [number, number]; skill: [number, number]; /** What clothes, rims and parts are worth here. */ worth: [number, number]; /** Halfway, and at the very end. */ cars: [string, string]; cup: string };
 export const modes: Mode[] = [
-  { id: "easy", name: ["Mudah", "Easy"], level: 1, pay: 1, gems: 1, lastGems: 3, fuel: 4, xp: 12, power: [165, 24], skill: [0.4, 0.03], worth: [300, 1500], cars: ["fiat-500-1957", "suzuki-jimny-2018"], cup: "cup-bronze" },
-  { id: "medium", name: ["Sedang", "Medium"], level: 4, pay: 2, gems: 2, lastGems: 6, fuel: 6, xp: 20, power: [220, 34], skill: [0.58, 0.024], worth: [900, 3500], cars: ["toyota-ae86", "ford-mustang-1967"], cup: "cup-silver" },
-  { id: "hard", name: ["Sulit", "Hard"], level: 8, pay: 3.5, gems: 3, lastGems: 12, fuel: 8, xp: 30, power: [330, 36], skill: [0.71, 0.017], worth: [2200, 12000], cars: ["nissan-skyline-r34", "ferrari-f40-1987"], cup: "cup-gold" },
+  { id: "easy", name: ["Mudah", "Easy"], level: 1, pay: 1, gems: 1, lastGems: 3, fuel: 4, xp: 40, power: [165, 24], skill: [0.4, 0.03], worth: [300, 1500], cars: ["fiat-500-1957", "suzuki-jimny-2018"], cup: "cup-bronze" },
+  { id: "medium", name: ["Sedang", "Medium"], level: 4, pay: 2, gems: 2, lastGems: 6, fuel: 6, xp: 60, power: [220, 34], skill: [0.58, 0.024], worth: [900, 3500], cars: ["toyota-ae86", "ford-mustang-1967"], cup: "cup-silver" },
+  { id: "hard", name: ["Sulit", "Hard"], level: 8, pay: 3.5, gems: 3, lastGems: 12, fuel: 8, xp: 90, power: [330, 36], skill: [0.71, 0.017], worth: [2200, 12000], cars: ["nissan-skyline-r34", "ferrari-f40-1987"], cup: "cup-gold" },
 ];
 export const modeOf = (id: ModeId) => modes.find((m) => m.id === id)!;
 /** Races in a chapter, the champion included. */
 export const RACES = { min: 3, max: 7 };
 /** For beating somebody again. */
-export const AGAIN = { coins: 100, xp: 4 };
+export const AGAIN = { coins: 100, xp: 40 };
 
 const look = (l: Partial<cat.Look>): cat.Look => ({ ...cat.DEFAULT_LOOK, ...l });
 export type Person = { name: string; look: cat.Look };

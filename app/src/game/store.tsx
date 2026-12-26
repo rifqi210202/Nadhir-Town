@@ -54,7 +54,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     try {
       const { state, ...out } = await api.act(action, input);
       setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel") play("drive");
-      if (!out.prize && !out.verdict && !out.race) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
+      if (!out.prize && !out.chest && !out.verdict && !out.race) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now() });
         for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin${levelReward(level).credits ? ` dan ${levelReward(level).credits} gems` : ""}. Tangki semua mobil diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins${levelReward(level).credits ? ` and ${levelReward(level).credits} gems` : ""}. The tank is full again.`) });

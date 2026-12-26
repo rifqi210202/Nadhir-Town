@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.34", date: "2026-12-26", name: ["Peti emas, XP balapan, dan kategori mobil", "Golden chest, race XP and car categories"], changes: [
+    ["Peti emas di pojok kiri garasi bisa dibuka gratis setiap 2 jam. Isinya selalu koin dan XP, ditambah satu bonus. Peluang setiap bonus tertulis di jendelanya.", "The golden chest in the left corner of the garage opens for free every 2 hours. It always holds coins and XP, plus one bonus. The chance of every bonus is on the page."],
+    ["Semua balapan sekarang memberi XP, menang ataupun kalah. Menang memberi sekitar empat kali lipat. Hasil balapan menunjukkan berapa lagi sampai level berikutnya.", "Every race now pays XP, win or lose. A win pays about four times as much, and the result shows how far the next level is."],
+    ["Setiap mobil punya kategori: Common, Uncommon, Rare, Epic, atau Legendary. Tandanya ada di toko, pasar, Mystery Box, dan koleksimu.", "Every car has a category: Common, Uncommon, Rare, Epic or Legendary. You see it in the shop, the market, the Mystery Box and your collection."]] },
   { id: "1.33", date: "2026-12-26", name: ["Suara balapan", "The sound of a race"], changes: [
     ["Di semua balapan ada penyiar yang menghitung \"one, two, three, go!\". Kata go tepat bersamaan dengan lampu hijau.", "Every race has an announcer who counts \"one, two, three, go!\", with go right on the green light."],
     ["Penonton bergemuruh sebelum start, bersorak saat mobil melaju, dan bersorak lagi di garis finis.", "The crowd hums before the start, cheers when the cars leave, and cheers again at the finish."],

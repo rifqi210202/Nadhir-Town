@@ -9,6 +9,7 @@ import { Price } from "@/components/ui/currency";
 import { GameWindow, useWindowKeys } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
 import { newSeed } from "@/game/api";
+import { RarityBadge } from "@/components/ui/rarity-badge";
 import * as cat from "@/game/catalog";
 import { boxFree } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
@@ -89,7 +90,7 @@ export function MysteryWindow({ onClose }: { onClose: () => void }) {
       <fieldset className="grid grid-cols-3 gap-2 short:col-start-2 short:row-start-1"><legend className="sr-only">{t("Pilih kotak", "Pick a box")}</legend>{spinBoxes.map(tile)}</fieldset><div className="md:col-start-1 md:row-start-2 short:row-span-2 short:row-start-1">{machine}</div>
       <section aria-labelledby="spin-odds" className="md:col-start-2 md:row-span-2 md:row-start-1 short:row-span-1 short:row-start-2"><h3 id="spin-odds" className="wide text-base">{t("Mobil di dalamnya dan peluangnya", "Cars inside and their chances")}</h3>
         <ul className="mt-1 grid grid-cols-3 gap-1.5 short:grid-cols-4">{cars.map(([id, chance]) => { const m = cat.carModel(id), mine = state.cars.some((c) => c.model === id); return (
-          <li key={id} className={clsx("rounded-md border-2 p-1 text-center text-xs leading-3.5", mine ? "border-success bg-success-soft" : "border-line bg-surface")}><CarSprite model={id} paint={m.paint} className="w-full" /><span className="font-bold">{m.name.split(" ").slice(1).join(" ")}</span><span className="block text-sm font-bold text-accent tabular-nums">{chance}%</span>{mine && <span className="sr-only">{t("sudah punya", "owned")}</span>}</li>); })}</ul>
+          <li key={id} className={clsx("rounded-md border-2 p-1 text-center text-xs leading-3.5", mine ? "border-success bg-success-soft" : "border-line bg-surface")}><CarSprite model={id} paint={m.paint} className="w-full" /><span className="font-bold">{m.name.split(" ").slice(1).join(" ")}</span><span className="block text-sm font-bold text-accent tabular-nums">{chance}%</span><RarityBadge rarity={m.rarity} className="px-1! leading-4! [&_svg]:hidden" />{mine && <span className="sr-only">{t("sudah punya", "owned")}</span>}</li>); })}</ul>
         <p className="mt-2 text-sm text-muted">{t(`Mobil ditentukan saat kamu menekan Mulai, jadi waktu menekan Stop tidak mengubah hasilnya. Sudah dapat mobil? Ambil, atau putar lagi dengan ${b.again} gems. Mobil berbingkai hijau sudah kamu punya.`, `The car is drawn when you press Start, so the moment you press Stop changes nothing. Got a car? Take it, or spin again for ${b.again} ${b.again === 1 ? "gem" : "gems"}. You already own the cars with a green frame.`)}</p></section>
     </div>);
   return <GameWindow open onOpenChange={(o) => !o && onClose()} title="Mystery Box" tabs={[{ value: "cars", label: t("Mobil", "Cars"), content: spinner }, { value: "things", label: `${t("Kotak kejutan", "Surprise box")}${free ? " (1)" : ""}`, content: <SurpriseBox /> }]} />;
@@ -108,6 +109,7 @@ function Won({ spun, busy, onClose, onClaim, onAgain }: { spun: { box: SpinBoxId
           <Dialog.Title className="wide lettering relative mb-2 pr-9 text-right text-lg whitespace-nowrap text-on-hud md:pr-12 md:text-3xl short:mb-1 short:text-xl">Mystery Box {t(...b.name)}</Dialog.Title>
           <div data-testid="stage" data-paint={paint} className="relative h-60 rounded-md border-2 border-surface/60 md:h-76 short:h-46" style={{ background: `linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .28) 42%, transparent 43%), linear-gradient(color-mix(in srgb, ${paint}, black 45%), ${paint} 42%, color-mix(in srgb, ${paint}, white 38%) 62%, color-mix(in srgb, ${paint}, black 30%))` }}>
             <p className="wide absolute inset-x-2 top-2.5 flex items-center justify-end gap-2 md:top-4 md:right-5 short:top-1.5"><Star className="anim-pop size-10 shrink-0 md:size-14 short:size-8" /><span className="outlined text-lg leading-5 md:text-2xl">{m.year} {m.name}</span></p>
+            <RarityBadge rarity={m.rarity} className="absolute top-2 left-2 md:top-3 md:left-3 md:text-sm!" />
             <div id="won-text" className="absolute top-[3.750rem] right-2 bottom-5 left-[34%] flex flex-col justify-center gap-1 rounded-md border-2 border-accent bg-surface py-1.5 pr-2 pl-[25%] text-sm leading-4.5 md:top-24 md:right-5 md:bottom-12 md:pl-[30%] md:text-lg md:leading-6 short:top-12 short:bottom-7 short:text-sm short:leading-4.5">
               <p className="font-semibold text-accent">{t("Ambil, atau putar lagi untuk yang lebih bagus!", "Take it, or spin again for something better!")}</p>
               <p className="flex flex-wrap items-center gap-x-1.5 text-muted md:text-base">{t("Nilai", "Worth")} <Price amount={m.price} currency="coins" /></p>

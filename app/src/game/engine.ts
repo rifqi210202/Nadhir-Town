@@ -56,6 +56,8 @@ export type State = {
   liveries: string[]; prints: Print[];
   /** The day of the last free mystery box, and the last box opened. */
   box: { day: string; last: string };
+  /** When the golden chest was last opened, and by which click. Zero means never. */
+  chest: { at: number; last: string };
   /** The Mystery Box with cars: the last spin that was paid, and the car that waits for an answer. */
   spin: { last: string; open: Spun | null };
   /** The map adventure: which season, and the road taken at every step so far. */
@@ -86,7 +88,7 @@ export type State = {
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
   /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean };
   /** What a story race paid. `again` means it was won before, `instead` are the coins for something you had already. */ story?: { again?: true; prize: Prize; instead?: number; stored?: boolean; chapter?: boolean } };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
@@ -146,7 +148,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.liveries ??= []; s.prints ??= [];
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -238,13 +240,16 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
 /** Who still wants a ride today. */
 export const waitingGuests = (s: Pick<State, "rode">, now: number) => { const day = dayOf(now); return guestsOn(day).filter((g) => s.rode.day !== day || !s.rode.ids.includes(g.id)); };
 export const boxFree = (s: Pick<State, "box">, now: number) => s.box.day !== dayOf(now);
+/** Milliseconds until the golden chest opens again, 0 when it is ready. A clock that was turned back must not lock it for days. */
+export function chestWait(s: Pick<State, "chest">, now: number) { const past = now - s.chest.at; return past < 0 ? 0 : Math.max(0, cat.CHEST.ms - past); }
+export function drawBonus(seed: number) { let at = random(seed)() * 100; return cat.chestBonuses.find((x) => (at -= x.chance) < 0) ?? cat.chestBonuses[0]; }
 /** Which prize a seed gives. The chances in the catalog are the whole truth. */
 export function draw(seed: number): Drawn {
   const r = random(seed), list = cat.items.filter((i) => i.gift === "box"); let at = r() * 100;
@@ -281,7 +286,7 @@ function settle(s: State, won: boolean, now: number): Outcome {
   const o = s.bet.open; need(o, "race"); s.bet.open = null; s.bet = betNow(s, now);
   // Somebody from last week is not on this week's list, so there is nothing to tick off.
   if (bettorsIn(s.bet.week).some((b) => b.id === o.rival)) s.bet.done[o.rival] = won ? "won" : "lost";
-  if (!won) { const car = s.cars.find((c) => c.id === o.car)!; s.cars = s.cars.filter((c) => c !== car); return { bet: { won, car } }; }
+  if (!won) { const car = s.cars.find((c) => c.id === o.car)!; s.cars = s.cars.filter((c) => c !== car); return { bet: { won, car }, reward: earn(s, { xp: cat.lossXp(cat.BET.xp) }) }; }
   const car: OwnedCar = structuredClone({ id: `won-${o.id}`, place: freeSpot(s, cat.CAR_SIZE), ...carOf(cat.bettor(o.rival)) }); s.cars.push(car);
   happened(s, "race_won", now); happened(s, "bet_won", now); return { bet: { won, car }, reward: earn(s, { xp: cat.BET.xp }) };
 }
@@ -500,7 +505,15 @@ export const actions = {
     const strain = { hard: theirs >= own * cat.WEAR.stronger, tight: Math.abs(verdict.score - verdict.rivalScore) <= cat.WEAR.close }, worn = !r.practice && !verdict.falseStart && (strain.hard || strain.tight);
     if (worn) wear(car, now); const how = { verdict, ...(worn && { strain }) };
     if (r.stake) return { ...how, ...settle(s, verdict.won, now) };
-    if (r.practice || !verdict.won) return { ...how };
+    const day = dayOf(now); if (s.wins.day !== day) s.wins = { day, by: {} };
+    if (r.practice) {
+      const done = (s.wins.by.practice = (s.wins.by.practice ?? 0) + 1); if (done > cat.PRACTICE.perDay) return { ...how };
+      return { ...how, reward: earn(s, { xp: verdict.won ? cat.PRACTICE.xp : cat.lossXp(cat.PRACTICE.xp) }) };
+    }
+    if (!verdict.won) {
+      const win = story ? (story.index === s.story.done[story.mode] ? story.prize.xp : AGAIN.xp) : dare ? dare.mode.xp : street ? (street.stage === (s.street[street.spot.id] ?? 0) ? cat.STREET.xp : cat.STREET.rematchXp) : cat.isBoss(who.id) ? cat.TRAIL.bossXp : cat.RACE.xp;
+      return { ...how, reward: earn(s, { xp: cat.lossXp(win) }) };
+    }
     if (story) { happened(s, "race_won", now); return { ...how, ...page(s, story, car, now) }; }
     if (dare) { happened(s, "race_won", now); return { ...how, reward: earn(s, darePrize(dare, s.level)) }; }
     if (street) {
@@ -513,9 +526,8 @@ export const actions = {
       // The map can change while the race is on. The win still pays like any other.
       return stop?.boss === who.id ? { ...how, ...walk(s, stop, 0, now) } : { ...how, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
     }
-    const day = dayOf(now); if (s.wins.day !== day) s.wins = { day, by: {} };
     const won = (s.wins.by[who.id] = (s.wins.by[who.id] ?? 0) + 1); happened(s, "race_won", now);
-    return won > cat.RACE.perDay ? { ...how, capped: true } : { ...how, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
+    return won > cat.RACE.perDay ? { ...how, capped: true, reward: earn(s, { xp: cat.RACE.xp }) } : { ...how, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
   },
   claimMission(s: State, i: { mission: string }): Outcome {
     const m = cat.missions.find((x) => x.id === i.mission); need(m, "gone"); need(!s.claimed.includes(m.id), "claimed");
@@ -622,6 +634,12 @@ export const actions = {
     pay(s, { credits: -1 }); return { reward: earn(s, { coins: cat.GEMS.coins }) };
   },
   /** `free` is what the player saw on the button, so nobody pays by surprise around midnight. */
+  openChest(s: State, i: { id: string; seed: number }, now: number): Outcome {
+    if (s.chest.last === i.id) return {};
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(chestWait(s, now) === 0, "not_ready"); s.chest = { at: now, last: i.id };
+    const b = drawBonus(i.seed), coins = cat.chestCoins(s.level); s.can += b.fuel ?? 0;
+    return { chest: { bonus: b.id }, reward: earn(s, { coins: coins * (1 + (b.times ?? 0)), credits: b.credits, xp: cat.CHEST.xp }) };
+  },
   openBox(s: State, i: { id: string; seed: number; free: boolean }, now: number): Outcome {
     if (s.box.last === i.id) return {};
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); const free = boxFree(s, now); need(free || !i.free, "claimed");

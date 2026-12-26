@@ -128,6 +128,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         <CarStage tall model={x.model} paint={x.paint} rim={x.rim} fit={x.fit} label={name} className={clsx("mt-3 rounded-md", !won && "opacity-60 grayscale")} carClass="max-w-72" />
         <p className={clsx("mt-3 rounded-md p-3 font-semibold", won ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{won ? t(`${name} milik ${who} sekarang jadi milikmu.`, `The ${name} of ${who} is now yours.`) : t(`${who} membawa pulang ${name} milikmu.`, `${who} takes your ${name} home.`)}{won && !x.place && ` ${t("Garasi penuh, jadi mobilnya ada di gudang.", "The garage is full, so it is in storage.")}`}</p>
         {!v.falseStart && <p className="mt-2 flex justify-between text-sm text-muted"><span>{t("Waktumu", "Your time")} {seconds(v.score).toFixed(2)} s</span><span>{who} {seconds(v.rivalScore).toFixed(2)} s</span></p>}
+        <XpGain out={result.out} />
       </GameWindow>
     );
   }
@@ -138,20 +139,21 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
       <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={from ? <Button onClick={onClose}>{t("Selesai", "Done")}</Button> : out.story && !out.story.again ? <Button onClick={() => { setChapter(null); setResult(null); }}>{t("Lanjut cerita", "On with the story")}</Button> : boss && v.won ? <Button onClick={onBack}>{t("Lanjut jalan", "Drive on")}</Button> : <><Button variant="secondary" onClick={() => (boss ? onBack!() : setResult(null))}>{story ? t("Kembali ke cerita", "Back to the story") : boss ? t("Kembali ke peta", "Back to the map") : t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (r.practice ? !!inShop(own, now) : !!stop)} onClick={() => start(r.rival, r.practice, cat.isBettor(r.rival) ? r.car : undefined)}>{!r.practice && why ? why : t("Balapan lagi", "Race again")}</Button></>}>
         <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: v.won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><h3 role="status" className="wide flex items-center gap-2 text-xl">{v.won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{title}</h3></div>
         {from && <div className="mt-3"><Says who={from.person} line={v.won ? from.person.lost : from.person.won} /></div>}
-        {/* On the road to the cup the prize comes first, the numbers after it. */}
+        {/* What it paid comes first, the numbers after it. */}
         {out.story && <StoryGains race={storyRace(state, r.rival)!} got={out.story} />}
+        {out.reward?.coins && !out.story && <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins} currency="coins" />{out.reward.credits && <Price amount={out.reward.credits} currency="credits" />}</p>}
+        <XpGain out={out} />
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
             {[[t("Waktumu", "Your time"), `${time(v.score)} s`], [r.practice ? t("Pemandu", "Pacer") : racerOf(state, r.rival).name, `${time(v.rivalScore)} s`], [t("Reaksi", "Reaction"), `${(v.reaction / 1000).toFixed(2)} s`],
               ...v.calls.map((c, i) => [t(`Oper ke gigi ${i + 2}`, `Shift to gear ${i + 2}`), t(callNames[c][0], callNames[c][1])])].map(([k, x]) => <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-muted">{k}</dt><dd className="font-semibold">{x}</dd></div>)}
           </dl>)}
-        {out.reward && !out.story && <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins ?? 0} currency="coins" />{out.reward.credits && <Price amount={out.reward.credits} currency="credits" />} <span className="text-sm">+{out.reward.xp} XP</span></p>}
         {out.prize && <Souvenir prize={out.prize} />}
         {out.reward?.credits && cat.streetOf(r.rival) && <p className="mt-3 rounded-md bg-accent-soft p-3 text-sm font-bold">{t(`${cat.streetOf(r.rival)!.spot.name[0]} sudah kamu taklukkan.`, `You have cleared the ${cat.streetOf(r.rival)!.spot.name[1]}.`)}</p>}
         {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{out.strain.tight ? t("Balapan ketat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A close race! It wore on the oil, plugs, brakes and air filter of your car.") : t("Lawan yang berat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A tough rival! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
         {!r.practice && own && stop && <div className="mt-3"><CarCare car={own} onUse={setMine} /></div>}
-        {out.capped && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t(`Kamu sudah menang ${cat.RACE.perDay} kali dari lawan ini hari ini. Hadiahnya ada lagi besok.`, `You have beaten this rival ${cat.RACE.perDay} times today. Rewards return tomorrow.`)}</p>}
-        {r.practice && <p className="mt-3 text-sm text-muted">{t("Latihan tidak memberi hadiah.", "Practice pays nothing.")}</p>}
+        {out.capped && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t(`Kamu sudah menang ${cat.RACE.perDay} kali dari lawan ini hari ini. Koinnya ada lagi besok, XP tetap kamu dapat.`, `You have beaten this rival ${cat.RACE.perDay} times today. The coins return tomorrow, the XP stays.`)}</p>}
+        {r.practice && <p className="mt-3 text-sm text-muted">{t(`Latihan hanya memberi sedikit XP, untuk ${cat.PRACTICE.perDay} latihan pertama setiap hari.`, `Practice gives a little XP, for the first ${cat.PRACTICE.perDay} runs of a day.`)}</p>}
       </GameWindow>
     );
   }
@@ -186,7 +188,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
       </GameWindow>
     );
   }
-  const cost = <p className="mt-3 text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} bensin. Latihan tidak memakai bensin.`, `A race uses ${cat.FUEL.perRace} fuel. Practice uses none.`)}</p>;
+  const cost = <p className="mt-3 text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} bensin. Latihan tidak memakai bensin. Menang atau kalah, kamu selalu dapat XP.`, `A race uses ${cat.FUEL.perRace} fuel. Practice uses none. Win or lose, you always earn XP.`)}</p>;
   const spot = cat.spot(spotId), won = state.street[spot.id] ?? 0, closed = state.level < spot.level;
   const map = (
     <div>
@@ -217,4 +219,18 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
     </div>
   );
   return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /> }]} />;
+}
+
+/** What the race did for your level. Every race pays XP, a win about four times as much. */
+function XpGain({ out }: { out: Outcome }) {
+  const { state } = useGame(), { t } = useLang(), xp = out.reward?.xp, won = out.verdict!.won; if (!xp) return null;
+  const top = state.level >= cat.MAX_LEVEL, from = cat.xpFor(state.level), need = cat.xpFor(state.level + 1) - from, have = Math.max(0, state.xp - from), up = out.reward!.levels.length > 0;
+  return (
+    <section aria-label="XP" className="mt-3 rounded-md bg-accent-soft p-3">
+      <div className="flex items-center gap-3"><p className={clsx("wide anim-pop rounded-pill px-3 leading-8 whitespace-nowrap", won ? "gloss-cta text-lg text-on-cta" : "bg-hud text-base text-on-hud")}>+{xp} XP</p>
+        <p className="text-sm leading-4.5 font-semibold">{up ? t(`Kamu naik ke level ${state.level}!`, `You reached level ${state.level}!`) : won ? t("Pengalaman besar untuk kemenanganmu.", "A big step up for the win.") : t("Kalah pun tetap belajar. Menang memberi sekitar empat kali lipat.", "You learn from losing too. A win gives about four times as much.")}</p></div>
+      {!top && <><div aria-hidden className="mt-2 h-3.5 overflow-hidden rounded-pill border-2 border-hud bg-hud"><div className="h-full rounded-pill bg-xp" style={{ width: `${(100 * have) / need}%` }} /></div>
+        <p className="mt-1 flex justify-between text-sm"><span className="font-bold">Level {state.level}</span><span>{t(`${need - have} XP lagi ke level ${state.level + 1}`, `${need - have} XP to level ${state.level + 1}`)}</span></p></>}
+    </section>
+  );
 }

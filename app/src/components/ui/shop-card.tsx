@@ -13,13 +13,13 @@ export type ShopState =
   | { status: "owned" }
   | { status: "buying" };
 
-type Props = { name: string; detail: string; image: ReactNode; price: number; currency: Currency; state: ShopState; onBuy?: () => void };
+type Props = { /** Lies on the corner of the picture. */ badge?: ReactNode; name: string; detail: string; image: ReactNode; price: number; currency: Currency; state: ShopState; onBuy?: () => void };
 
-export function ShopCard({ name, detail, image, price, currency, state, onBuy }: Props) {
+export function ShopCard({ badge, name, detail, image, price, currency, state, onBuy }: Props) {
   const { lang, t } = useLang();
   return (
     <article className="select-none flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
-      {image}
+      <div className="relative">{image}{badge && <div className="absolute top-1.5 left-1.5 flex">{badge}</div>}</div>
       <div className="flex grow flex-col gap-3 p-3">
         <div className="grow">
           <h3 className="leading-5 font-bold">{name}</h3>

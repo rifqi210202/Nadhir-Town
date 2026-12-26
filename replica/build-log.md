@@ -295,6 +295,16 @@ The owner liked the miniatures and asked for the same behind the races.
 - `motors.ts` builds each engine from the way the real one fires: cylinders, order, highest revs, exhaust size, turbo. It follows the rev bar. The other car has the gears the race already gave it. Tuned engines are louder and bang at a shift. A new car needs a line there; a unit test asks for it.
 - Checked by recording what leaves the game in two races: a speech recognizer heard "One, two, three, go!" over the engines and the crowd in both. Nobody has listened to it on real speakers yet.
 
+### Golden chest, race XP and car categories (1.34, screen S46)
+- Asked for by the owner: a golden chest every two hours, XP after every race whether won or lost with much more for a win, and a category for every car we have.
+- The chest is `openChest` in `engine.ts` with its numbers in `CHEST` and `chestBonuses`. Coins (150 plus 25 per level) and 20 XP are always inside, plus one drawn bonus. The chances are on the page. Gems stay hard to collect: a unit test keeps the average at or below one gem in ten chests.
+- `state.chest.at` is the moment of the last opening. A device clock that was turned back unlocks the chest instead of locking it for days. Turning the clock forward cheats, like it does everywhere else without a server.
+- The chest stands in the left corner with its countdown, not with the round tools on the right, because that column is full on a phone.
+- XP per win went from 12 to 40 in a daily race, and about as much more in the others (street 60, boss 80, bet 100, story and challenges 40, 60 and 90). `lossXp` pays a quarter of that. Wins above ten a day against one rival still pay no coins, but do pay XP. Fuel limits how often you can race.
+- Practice costs no fuel, so it pays 8 or 2 XP and only for the first ten runs of a day (`wins.by.practice`).
+- `rarity` in the catalog goes by price: 7 common, 4 uncommon, 4 rare, 3 epic, 2 legendary. A test checks that a dearer car is never in a lower category. It changes no price, no chance and no race. The badge uses colors the game already had.
+- Not balanced by real players yet: how fast the levels go now is a guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
