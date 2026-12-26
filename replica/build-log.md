@@ -63,6 +63,8 @@ New columns in `State` must also be added to `check` in that file.
 2026-12-26: S20 mystery box ("Kotak kejutan"), the gift button on the right. One free a day, then 3 credits, and credits are only earned. The chances are in `prizes` in the catalog, shown as they are, and a test draws 200,000 boxes to check them. A duplicate item pays 1,500 coins. Won fuel may go over the size of the tank.
 The browser test now has two files that run side by side: `e2e/play.mjs` for the long game and `e2e/more.mjs` for features that can start from a garage of their own.
 
+2026-12-26: S21 map adventure ("Petualangan"), the map button on the right, from level 2. Three maps take turns, each for 14 days ( and  in the catalog). The season follows from the clock and the road from the season number (), so no server is needed and everybody has the same map. Prizes are shown before a road is chosen. Bosses reuse the race. The land is drawn in , so no picture files were added.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

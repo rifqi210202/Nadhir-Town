@@ -1,6 +1,7 @@
 // All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage.
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
+import { trailNow, type Stop } from "./trail.ts";
 import { judge, random, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
@@ -33,13 +34,15 @@ export type State = {
   wardrobe: string[];
   /** The day of the last free mystery box, and the last box opened. */
   box: { day: string; last: string };
+  /** The map adventure: which season, and the road taken at every step so far. */
+  trail: { season: number; picks: number[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
 export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -73,7 +76,7 @@ export function upgradeSave(s: State, now: number): State {
   if (!s.avatar || !cat.validLook(s.avatar)) s.avatar = { ...cat.DEFAULT_LOOK };
   s.chains ??= {}; s.styles = (s.styles ?? []).filter((id) => cat.roomStyles.some((x) => x.id === id));
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
-  s.box ??= { day: "", last: "" };
+  s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
 }
@@ -150,7 +153,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 5, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] },
   };
 }
 
@@ -160,6 +163,19 @@ export function draw(seed: number): Drawn {
   const r = random(seed), list = cat.items.filter((i) => i.gift === "box"); let at = r() * 100;
   const p = cat.prizes.find((x) => (at -= x.chance) < 0) ?? cat.prizes[0];
   return p.item ? { id: p.id, item: list[Math.floor(r() * list.length)].id } : { id: p.id };
+}
+
+const give = (s: State, id: string, item: string) => { s.items.push({ id, item, place: freeSpot(s, cat.item(item)) }); };
+/** Takes one step on the map and pays for it. The last one also gives the souvenir. */
+function walk(s: State, stop: Stop, pick: number, now: number): Outcome {
+  const t = trailNow(s, now), last = t.at === t.steps.length - 1; s.trail = { season: t.season, picks: [...t.picks, pick] }; happened(s, "trail_step", now);
+  if (stop.tank) { const f = tank(s, now); s.fuel = { amount: f.amount + stop.tank, at: f.at }; }
+  let coins = stop.coins, prize: Drawn | undefined;
+  if (last) {
+    happened(s, "trail_done", now); prize = { id: "trail", item: t.map.souvenir };
+    if (s.items.some((x) => x.item === t.map.souvenir)) { prize.again = true; coins = (coins ?? 0) + cat.TRAIL.again; } else give(s, `trail-${t.season}`, t.map.souvenir);
+  }
+  return { ...(prize && { prize }), reward: earn(s, { coins, credits: stop.credits, xp: stop.kind === "boss" ? cat.TRAIL.bossXp : cat.TRAIL.xp }) };
 }
 
 /** Each entry matches one route in architecture.md. `id` is made once per click, so a repeat changes nothing. */
@@ -254,8 +270,9 @@ export const actions = {
   },
   openRace(s: State, i: { id: string; car: string; rival: string; practice: boolean; seed: number }, now: number): Outcome {
     if (s.race?.id === i.id) return { race: s.race };
-    freeCar(s, i.car); const street = cat.streetOf(i.rival);
-    need(i.practice || s.level >= (street ? street.spot.level : cat.rival(i.rival).level), "level");
+    freeCar(s, i.car); const street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival);
+    need(i.practice || s.level >= (boss ? cat.TRAIL.level : street ? street.spot.level : cat.rival(i.rival).level), "level");
+    need(!boss || trailNow(s, now).here?.[0].boss === i.rival, "ended");
     need(!street || street.stage <= (s.street[street.spot.id] ?? 0), "not_ready");
     if (!i.practice) burn(s, cat.FUEL.perRace, now);
     s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
@@ -272,6 +289,11 @@ export const actions = {
       const { spot, stage, prize } = street, first = stage === (s.street[spot.id] ?? 0), last = first && stage === spot.racers.length - 1;
       happened(s, "race_won", now); happened(s, "street_won", now); if (first) s.street[spot.id] = stage + 1; if (last) happened(s, "spot_cleared", now);
       return { verdict, reward: earn(s, first ? { coins: prize, xp: cat.STREET.xp, ...(last && { credits: spot.credits }) } : { coins: cat.STREET.rematchCoins, xp: cat.STREET.rematchXp }) };
+    }
+    if (cat.isBoss(who.id)) {
+      happened(s, "race_won", now); const stop = trailNow(s, now).here?.[0];
+      // The map can change while the race is on. The win still pays like any other.
+      return stop?.boss === who.id ? { verdict, ...walk(s, stop, 0, now) } : { verdict, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
     }
     const day = dayOf(now); if (s.wins.day !== day) s.wins = { day, by: {} };
     const won = (s.wins.by[who.id] = (s.wins.by[who.id] ?? 0) + 1); happened(s, "race_won", now);
@@ -340,11 +362,18 @@ export const actions = {
     const prize = draw(i.seed), p = cat.prizes.find((x) => x.id === prize.id)!;
     if (prize.item) {
       if (s.items.some((x) => x.item === prize.item)) return { prize: { ...prize, again: true }, reward: earn(s, { coins: cat.BOX.again }) };
-      s.items.push({ id: i.id, item: prize.item, place: freeSpot(s, cat.item(prize.item)) }); return { prize };
+      give(s, i.id, prize.item); return { prize };
     }
     // Won fuel may go over the size of the tank, or a full tank would make it worth nothing.
     if (p.fuel) { const f = tank(s, now); s.fuel = { amount: f.amount + p.fuel, at: f.at }; return { prize }; }
     return { prize, reward: earn(s, { coins: p.coins, credits: p.credits }) };
+  },
+  /** One step on the map adventure. The season and the step say which click this is, so it never counts twice. */
+  travel(s: State, i: { season: number; step: number; pick: number }, now: number): Outcome {
+    const t = trailNow(s, now); need(i.season === t.season, "ended"); if (i.step < t.at) return {};
+    const stop = i.step === t.at ? t.here?.[i.pick] : undefined; need(stop && stop.kind !== "boss", "gone");
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.TRAIL.level, "level"); burn(s, stop.fuel, now);
+    return walk(s, stop, i.pick, now);
   },
   skipTutorial(s: State, _: object): Outcome { s.tutorial = TUTORIAL_DONE; return {}; },
 };

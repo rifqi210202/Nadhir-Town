@@ -55,7 +55,7 @@ export const deliveries: Delivery[] = [
 /** Each engine stage takes 5% off the trip. */
 export const deliveryMs = (d: Delivery, stage = 0) => Math.round((d.ms * (1 - 0.05 * stage)) / 1000) * 1000;
 
-export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Not for sale: it comes out of the mystery box. The price is what it is worth. */ gift?: "box" };
+export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure. The price is what it is worth. */ gift?: "box" | "trail" };
 export const items: Item[] = [
   { id: "bay", name: ["Lapak servis", "Work bay"], kind: "bay", w: 4, d: 3, price: 800, level: 1 },
   { id: "cone", name: ["Kerucut jalan", "Traffic cone"], kind: "decor", w: 1, d: 1, price: 40, level: 1 },
@@ -69,6 +69,9 @@ export const items: Item[] = [
   { id: "gumball", name: ["Mesin permen", "Gumball machine"], kind: "decor", w: 1, d: 1, price: 2400, level: 1, gift: "box" },
   { id: "arcade", name: ["Mesin dingdong", "Arcade machine"], kind: "decor", w: 1, d: 1, price: 3000, level: 1, gift: "box" },
   { id: "trophy", name: ["Piala emas", "Golden trophy"], kind: "decor", w: 1, d: 1, price: 4000, level: 1, gift: "box" },
+  { id: "surf", name: ["Papan selancar", "Surfboards"], kind: "decor", w: 1, d: 1, price: 2500, level: 1, gift: "trail" },
+  { id: "tent", name: ["Tenda kemah", "Camping tent"], kind: "decor", w: 2, d: 2, price: 3000, level: 1, gift: "trail" },
+  { id: "cart", name: ["Gerobak bakso", "Meatball cart"], kind: "decor", w: 2, d: 1, price: 3500, level: 1, gift: "trail" },
 ];
 /** The mystery box. One a day is free, more cost credits, and credits are never sold. `chance` is in percent and shown to the player as it is. */
 export const BOX = { credits: 3, fuel: 10, /** Instead of an item you already have. */ again: 1500 };
@@ -185,6 +188,23 @@ export const spots: Spot[] = [
     { id: "arya", name: "Arya", car: "toyota-supra-1994", paint: "#2b6a8c", skill: 0.86, engine: 1, rim: "star", fit: { glass: "blue", body: "wide", lights: "led" }, prize: 3000 },
     { id: "bima", name: "Kapten Bima", car: "lamborghini-countach-1985", paint: "#24292b", skill: 0.89, engine: 1, rim: "split", fit: { suspension: "slam", glass: "gold", body: "gt", lights: "neonteal", tires: "lightring" }, prize: 5000 }] },
 ];
+/** The map adventure. A new map every two weeks, three parts each, with a boss at the end of every part. */
+export const TRAIL = { start: Date.UTC(2026, 11, 21), ms: 14 * 24 * HOUR, level: 2, xp: 6, bossXp: 30, /** Instead of a souvenir you already have. */ again: 3000 };
+export type TrailMap = { id: "coast" | "peak" | "fields"; name: Text; souvenir: string; parts: [Text, Text, Text]; bosses: [StreetRacer, StreetRacer, StreetRacer] };
+export const trails: TrailMap[] = [
+  { id: "coast", name: ["Pesisir Selatan", "South Coast"], souvenir: "surf", parts: [["Pantai Karang", "Coral Beach"], ["Kampung Nelayan", "Fishing Village"], ["Tanjung Mercusuar", "Lighthouse Point"]], bosses: [
+    { id: "laras", name: "Laras", car: "vw-kombi-1965", paint: "#2b6a8c", skill: 0.52, rim: "star", fit: { body: "rack" }, prize: 600 },
+    { id: "gilang", name: "Gilang", car: "suzuki-jimny-2018", paint: "#e8a317", skill: 0.62, fit: { suspension: "high", tires: "mud" }, prize: 1200 },
+    { id: "samudra", name: "Pak Samudra", car: "toyota-ae86", paint: "#2b6a8c", skill: 0.74, engine: 1, rim: "mesh", fit: { lights: "rally" }, prize: 2500 }] },
+  { id: "peak", name: ["Jalur Gunung Api", "Volcano Road"], souvenir: "tent", parts: [["Hutan Pinus", "Pine Forest"], ["Kebun Teh", "Tea Hills"], ["Bibir Kawah", "Crater Rim"]], bosses: [
+    { id: "asep", name: "Kang Asep", car: "toyota-kijang-1992", paint: "#3f7d4e", skill: 0.53, fit: { suspension: "high" }, prize: 600 },
+    { id: "ratih", name: "Ratih", car: "toyota-hilux-1988", paint: "#a63a2b", skill: 0.62, engine: 1, rim: "split", fit: { tires: "mud", lights: "rally" }, prize: 1200 },
+    { id: "merapi", name: "Mbah Kawah", car: "toyota-veloz-2022", paint: "#24292b", skill: 0.74, engine: 3, rim: "dish", fit: { suspension: "low" }, prize: 2500 }] },
+  { id: "fields", name: ["Negeri Sawah", "Rice Country"], souvenir: "cart", parts: [["Pematang Hijau", "Green Terraces"], ["Desa Joglo", "Joglo Village"], ["Bukit Lumbung", "Granary Hill"]], bosses: [
+    { id: "tumini", name: "Bu Tumini", car: "vw-beetle-1967", paint: "#3f7d4e", skill: 0.54, rim: "wire", prize: 600 },
+    { id: "slamet", name: "Mas Slamet", car: "honda-brio-2019", paint: "#e8a317", skill: 0.63, engine: 1, fit: { body: "lip" }, prize: 1200 },
+    { id: "larung", name: "Juragan Padi", car: "suzuki-jimny-2018", paint: "#f1f2f2", skill: 0.75, engine: 2, rim: "split", fit: { body: "rack", lights: "rally" }, prize: 2500 }] },
+];
 export const STREET = { xp: 20, rematchCoins: 100, rematchXp: 8 };
 export const RACE = { coins: 300, xp: 12, perDay: 10 };
 
@@ -269,7 +289,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -284,6 +304,8 @@ export const missions: Mission[] = [
   { id: "fresh-clothes", title: ["Beli pakaian untuk avatarmu", "Buy clothes for your avatar"], event: "clothes_bought", target: 1, coins: 200 },
   { id: "say-cheese", title: ["Ambil satu foto garasi", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 200 },
   { id: "lucky", title: ["Buka 5 kotak kejutan", "Open 5 mystery boxes"], event: "box_opened", target: 5, coins: 500, credits: 1 },
+  { id: "wanderer", title: ["Lewati 15 titik di petualangan", "Pass 15 stops on an adventure"], event: "trail_step", target: 15, coins: 400 },
+  { id: "explorer", title: ["Tamatkan satu petualangan", "Finish an adventure"], event: "trail_done", target: 1, coins: 1000, credits: 2 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
   { id: "first-delivery", title: ["Antar satu barang", "Make a delivery"], event: "delivery_done", target: 1, coins: 200 },
@@ -361,6 +383,7 @@ const find = <X extends { id: string }>(list: X[], what: string) => (id: string)
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
 export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), delivery = find(deliveries, "delivery"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
-export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers)], "racer");
+export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses)], "racer");
+export const isBoss = (id: string) => trails.some((m) => m.bosses.some((b) => b.id === id));
 /** Where on the map a racer waits, or null for the rivals on the list. */
 export function streetOf(id: string) { for (const s of spots) { const stage = s.racers.findIndex((r) => r.id === id); if (stage >= 0) return { spot: s, stage, prize: s.racers[stage].prize }; } return null; }

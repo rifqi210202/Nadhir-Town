@@ -12,7 +12,7 @@ const messages: Record<ErrorCode, Text> = {
   workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
   not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
-  name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
+  name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], ended: ["Peta ini sudah berganti", "This map has changed"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
   tutorial: ["Selesaikan panduan dulu", "Finish the tutorial first"],
   fuel: ["Bensinmu belum cukup", "Not enough fuel"], engine_max: ["Mesin ini sudah paling kuat", "This engine is at its best"],
 };

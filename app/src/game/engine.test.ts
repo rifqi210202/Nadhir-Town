@@ -6,6 +6,7 @@ import * as cat from "./catalog.ts";
 import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
+import { seasonOf, trailNow, trailOf } from "./trail.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
 const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, ...patch });
@@ -286,4 +287,33 @@ test("the mystery box keeps to the chances it shows", () => {
   const N = 200_000, seen: Record<string, number> = {}; for (let k = 0; k < N; k++) { const d = draw((k * 2654435761) >>> 0); seen[d.id] = (seen[d.id] ?? 0) + 1; if (d.item) seen[d.item] = (seen[d.item] ?? 0) + 1; }
   for (const p of cat.prizes) assert.ok(Math.abs((seen[p.id] / N) * 100 - p.chance) < 0.5, `${p.id}: ${(seen[p.id] / N) * 100}`);
   for (const g of cat.items.filter((x) => x.gift === "box")) assert.ok(Math.abs((seen[g.id] / N) * 100 - 2) < 0.3, g.id);
+});
+test("every season has a fair map, and the same one for everybody", () => {
+  for (let n = 0; n < 60; n++) {
+    const a = trailOf(n); assert.equal(a.steps.length, 30); assert.equal(a.map, cat.trails[n % 3]);
+    a.steps.forEach((step, i) => { assert.ok(step.length === 1 || step.length === 2); assert.equal(step.some((x) => x.kind === "boss"), i % 10 === 9); if (i % 10 === 9) assert.equal(step.length, 1); for (const x of step) assert.ok(x.coins || x.credits || x.tank); });
+    assert.ok(a.steps.reduce((sum, step) => sum + Math.max(...step.map((x) => x.fuel)), 0) < 90, "the dearest road fits in the fuel of one day");
+  }
+  assert.equal(seasonOf(cat.TRAIL.start - 5), 0); assert.equal(seasonOf(cat.TRAIL.start + cat.TRAIL.ms), 1); assert.equal(trailOf(3).endsAt, cat.TRAIL.start + 4 * cat.TRAIL.ms);
+  const ids = [...cat.rivals, ...cat.spots.flatMap((x) => x.racers), ...cat.trails.flatMap((x) => x.bosses)].map((x) => x.id); assert.equal(new Set(ids).size, ids.length);
+});
+test("the map adventure: forks, bosses, the souvenir, and a new season", () => {
+  let s = game({ level: 5, xp: cat.xpFor(5) }); const now = cat.TRAIL.start + 86_400_000, car = s.cars[0].id;
+  refuses("level", () => run(game({ level: 1 }), "travel", { season: 0, step: 0, pick: 0 }, now)); refuses("ended", () => run(s, "travel", { season: 1, step: 0, pick: 0 }, now)); refuses("gone", () => run(s, "travel", { season: 0, step: 1, pick: 0 }, now)); refuses("gone", () => run(s, "travel", { season: 0, step: 0, pick: 1 }, now));
+  refuses("fuel", () => run({ ...s, fuel: { amount: 0, at: now } }, "travel", { season: 0, step: 0, pick: 0 }, now));
+  refuses("ended", () => run(s, "openRace", { id: "z", car, rival: "laras", practice: false, seed: 1 }, now));
+  const finish = (won: boolean, at = now) => { const t = trailNow(s, now), stop = t.here![0]; s = run(s, "openRace", { id: `r${t.at}${won}`, car, rival: stop.boss!, practice: false, seed: 5 }, now).state; const before = s, out = run(s, "finishRace", { id: s.race!.id, inputs: won ? perfectRun(5, carPower(s.cars[0])) : { launch: 1, shifts: [] } }, at); s = out.state; return { before, out, stop }; };
+  while (trailNow(s, now).here) {
+    const t = trailNow(s, now), stop = t.here!.at(-1)!; s.fuel = { amount: 14, at: now };
+    if (stop.kind === "boss") {
+      refuses("gone", () => run(s, "travel", { season: 0, step: t.at, pick: 0 }, now));
+      finish(false); assert.equal(trailNow(s, now).at, t.at, "losing keeps you where you are"); const { before, out } = finish(true); assert.equal(trailNow(s, now).at, t.at + 1); assert.ok(out.reward!.credits); assert.ok(s.coins >= before.coins + stop.coins!);
+    } else { const i = { season: 0, step: t.at, pick: t.here!.length - 1 }, before = s; s = run(s, "travel", i, now).state; assert.ok(s.coins >= before.coins + (stop.coins ?? 0)); if (before.level === s.level) assert.equal(tank(s, now).amount, 14 - stop.fuel + (stop.tank ?? 0)); assert.deepEqual(run(s, "travel", i, now).state, s); }
+  }
+  assert.equal(s.trail.picks.length, 30); assert.equal(s.counts.trail_done, 1); assert.equal(s.items.filter((x) => x.item === "surf").length, 1); assert.equal(conflicts(s).size, 0); assert.ok(readBackup(makeBackup(s, now), now));
+  refuses("gone", () => run(s, "travel", { season: 0, step: 30, pick: 0 }, now)); assert.equal(trailNow(s, now + cat.TRAIL.ms).at, 0);
+  // The souvenir comes once. After that it is coins. A map that changes during the race still pays the win.
+  const three = cat.TRAIL.start + 3 * cat.TRAIL.ms + 5, last = { ...s, race: null, trail: { season: 3, picks: Array(29).fill(0) as number[] } };
+  let r = run(last, "openRace", { id: "q", car, rival: "samudra", practice: false, seed: 5 }, three).state; const inputs = perfectRun(5, carPower(r.cars[0])), again = run(r, "finishRace", { id: "q", inputs }, three); assert.equal(again.prize?.again, true); assert.equal(again.reward?.coins, 2500 + cat.TRAIL.again); assert.equal(again.state.items.length, s.items.length);
+  const late = run(r, "finishRace", { id: "q", inputs }, three + cat.TRAIL.ms); assert.equal(late.reward?.coins, cat.RACE.coins); assert.equal(trailNow(late.state, three + cat.TRAIL.ms).at, 0);
 });

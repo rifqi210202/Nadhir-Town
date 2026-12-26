@@ -1,0 +1,63 @@
+"use client";
+import clsx from "clsx";
+import { Check, Clock, Flag } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Price } from "@/components/ui/currency";
+import { EmptyState } from "@/components/ui/empty-state";
+import { formatTime } from "@/components/ui/format";
+import { FuelPanel } from "@/components/ui/fuel-panel";
+import { FuelIcon } from "@/components/ui/game-icons";
+import { GameWindow } from "@/components/ui/game-window";
+import * as cat from "@/game/catalog";
+import { tank, tripOf, type Drawn } from "@/game/engine";
+import { useLang } from "@/game/i18n";
+import { useGame, useNow } from "@/game/store";
+import { trailNow, type Stop } from "@/game/trail";
+import { ItemPicture } from "./art";
+import { StopIcon, TrailPicture } from "./trail-map";
+
+/** Shown after the last boss. */
+export function Souvenir({ prize }: { prize: Drawn }) {
+  const { t } = useLang(), it = cat.item(prize.item!);
+  return (
+    <div className="mt-3 flex items-center gap-3 rounded-md bg-accent-soft p-3"><div className="w-24 shrink-0 overflow-hidden rounded-md border-2 border-line"><ItemPicture item={it.id} /></div>
+      <p className="text-sm font-bold">{prize.again ? t(`Petualangan tamat! ${it.name[0]} sudah kamu punya, jadi kamu mendapat ${cat.TRAIL.again} koin tambahan.`, `Adventure finished! You already have the ${it.name[1]}, so you get ${cat.TRAIL.again} extra coins.`) : t(`Petualangan tamat! ${it.name[0]} sekarang milikmu.`, `Adventure finished! The ${it.name[1]} ${it.name[1].endsWith("s") ? "are" : "is"} yours.`)}</p></div>
+  );
+}
+
+/** S21. A new map every two weeks. The prizes are always shown before you choose a road. */
+export function TrailWindow({ onClose, onBoss }: { onClose: () => void; onBoss: (id: string) => void }) {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), trail = trailNow(state, now), { map, steps, at, here, picks, season } = trail, active = Math.min(2, Math.floor(at / 10));
+  const [look, setLook] = useState<number | null>(null), part = look ?? active, fuel = tank(state, now).amount, closed = state.level < cat.TRAIL.level;
+  const car = state.cars.find((c) => c.place && !tripOf(state, c.id)) ?? state.cars[0], mine = state.items.some((i) => i.item === map.souvenir), souvenir = cat.item(map.souvenir);
+  const name = (s: Stop) => (s.kind === "boss" ? cat.racer(s.boss!).name : s.kind === "fuel" ? t("Pom bensin", "Fuel stop") : s.kind === "chest" ? (s.credits ? t("Peti permata", "Gem chest") : t("Peti harta", "Treasure chest")) : t("Rehat di warung", "Roadside stop"));
+  const gains = (s: Stop) => [s.coins && t(`${s.coins} koin`, `${s.coins} coins`), s.credits && t(`${s.credits} kredit`, `${s.credits} ${s.credits === 1 ? "credit" : "credits"}`), s.tank && t(`${s.tank} bensin`, `${s.tank} fuel`)].filter(Boolean).join(", ");
+  const tell = (s: Stop) => `${name(s)}, ${gains(s)}, ${t(`biaya ${s.fuel} bensin`, `costs ${s.fuel} fuel`)}`;
+  const go = async (pick: number) => { const s = here?.[pick]; if (!s || closed) return; setLook(null); if (s.kind === "boss") onBoss(s.boss!); else if (fuel >= s.fuel) await act("travel", { season, step: at, pick }, "trail"); };
+  return (
+    <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={t(`Petualangan: ${map.name[0]}`, `Adventure: ${map.name[1]}`)}>
+      <div className="items-start gap-4 max-lg:space-y-3 lg:grid lg:grid-cols-[17fr_10fr]">
+        <div>
+          <div role="group" aria-label={t("Bagian peta", "Parts of the map")} className="mb-2 grid grid-cols-3 gap-2">{map.parts.map((p, i) => <button key={p[1]} type="button" aria-pressed={part === i} onClick={() => setLook(i)} className={clsx("flex min-h-11 items-center justify-center gap-1 rounded-md border-2 px-1 text-sm leading-4 font-bold", part === i ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:border-accent")}>{at >= (i + 1) * 10 && <Check aria-hidden className="size-4 shrink-0" strokeWidth={4} />}{t(...p)}</button>)}</div>
+          <TrailPicture key={`${season}-${part}`} map={map} part={part} steps={steps} picks={picks} at={closed ? -1 : at} car={car} label={tell} onPick={go} />
+        </div>
+        <section aria-labelledby="next">
+          <p className="mb-2 flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{t(`Peta berganti dalam ${days(trail.endsAt - now, lang)}`, `The map changes in ${days(trail.endsAt - now, lang)}`)}</span></p>
+          <div className="mb-3 flex items-center gap-2"><Flag aria-hidden className="size-5 text-accent" /><div role="progressbar" aria-label={t("Perjalanan", "Journey")} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={at} className="h-3 grow overflow-hidden rounded-pill border border-line-input bg-surface-sunken"><div className="h-full bg-tile-valid" style={{ width: `${(at / steps.length) * 100}%` }} /></div><span className="text-sm">{at} {t("dari", "of")} {steps.length}</span></div>
+          {closed ? <EmptyState icon={Flag} title={t(`Terbuka di level ${cat.TRAIL.level}`, `Opens at level ${cat.TRAIL.level}`)}>{t("Selesaikan beberapa pekerjaan dulu, lalu kembali ke sini.", "Finish a few jobs first, then come back.")}</EmptyState>
+            : !here ? <EmptyState icon={Check} title={t("Petualangan tamat", "Adventure finished")}>{t("Peta baru datang setelah waktunya habis.", "A new map comes when the time is up.")}</EmptyState>
+            : <><h3 id="next" className="wide text-lg">{here.length > 1 ? t("Persimpangan: pilih jalanmu", "A fork: pick your road") : here[0].kind === "boss" ? t("Jalan dihadang!", "The road is blocked!") : t("Titik berikutnya", "Next stop")}</h3>
+              <ul>{here.map((s, i) => { const short = fuel < s.fuel && s.kind !== "boss"; return (
+                <li key={`${at}-${i}`} className="flex items-center gap-3 border-b border-line py-2 last:border-0"><StopIcon stop={s} className="size-10 shrink-0" />
+                  <div className="min-w-0 grow"><p className="font-semibold">{name(s)}</p><p className="flex flex-wrap items-center gap-x-2 text-sm">{s.coins && <Price amount={s.coins} currency="coins" className="text-sm" />}{s.credits && <Price amount={s.credits} currency="credits" className="text-sm" />}{s.tank && <span className="inline-flex items-center gap-1 font-bold"><FuelIcon className="size-5" />+{s.tank}<span className="sr-only"> {t("bensin", "fuel")}</span></span>}</p>
+                    <p className="text-sm text-muted">{s.fuel ? t(`Biaya ${s.fuel} bensin`, `Costs ${s.fuel} fuel`) : t("Tanpa biaya", "Free")}</p></div>
+                  <Button size="sm" disabled={short} loading={pending === "trail"} aria-label={`${short ? t("Bensin kurang", "Not enough fuel") : s.kind === "boss" ? t("Tantang", "Race") : t("Jalan", "Drive")}: ${tell(s)}`} onClick={() => go(i)}>{short ? t("Bensin kurang", "Low fuel") : s.kind === "boss" ? t("Tantang", "Race") : t("Jalan", "Drive")}</Button></li>); })}</ul><div className="mt-2"><FuelPanel now={now} /></div></>}
+          <div className="mt-3 flex items-center gap-3 rounded-md bg-accent-soft p-2"><div className="w-24 shrink-0 overflow-hidden rounded-md border-2 border-line"><ItemPicture item={souvenir.id} /></div>
+            <p className="text-sm"><span className="block font-bold">{t(`Hadiah akhir: ${souvenir.name[0]}`, `Final prize: ${souvenir.name[1]}`)}</span>{mine ? t(`Sudah kamu punya, jadi berikutnya diganti ${cat.TRAIL.again} koin.`, `You have it already, so next time it is ${cat.TRAIL.again} coins.`) : t("Tidak dijual di toko.", "Not sold in the shop.")}</p></div>
+        </section>
+      </div>
+    </GameWindow>
+  );
+}
+const days = (ms: number, lang: "id" | "en") => { const d = Math.floor(ms / 86_400_000); return d ? (lang === "id" ? `${d} hari` : `${d} ${d === 1 ? "day" : "days"}`) : formatTime(ms / 1000, lang); };

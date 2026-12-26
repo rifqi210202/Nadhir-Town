@@ -16,6 +16,7 @@ import { uid, useLang } from "@/game/i18n";
 import { callFor, course, gearMs, judge, rpmAt, seconds, type Call, type RaceInputs } from "@/game/race";
 import { useGame, useNow } from "@/game/store";
 import { TownMap } from "./town-map";
+import { Souvenir } from "./trail-window";
 import { TownView } from "./town-view";
 
 type Open = NonNullable<State["race"]>;
@@ -90,7 +91,7 @@ function RacerRow({ who, faded, note, children }: { who: Omit<cat.Rival, "level"
 const LockedAt = ({ level }: { level: number }) => <p className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold whitespace-nowrap text-muted"><Lock aria-hidden className="size-4" />Level {level}</p>;
 
 /** S12, S13 and S14: the town map, the list of rivals, the race and its result. */
-export function RaceWindow({ car, onClose }: { car?: string; onClose: () => void }) {
+export function RaceWindow({ car, boss, onBack, onClose }: { car?: string; /** Someone who blocks the road on the map adventure. */ boss?: string; onBack?: () => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000);
   const free = state.cars.filter((c) => !tripOf(state, c.id)), [mine, setMine] = useState(car ?? free[0]?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
   const [tab, setTab] = useState("map"), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
@@ -104,7 +105,7 @@ export function RaceWindow({ car, onClose }: { car?: string; onClose: () => void
     const { race: r, out } = result, v = out.verdict!, time = (n: number) => seconds(n).toFixed(2);
     const title = v.falseStart ? t("Start terlalu cepat", "You jumped the start") : v.won ? t("Kamu menang", "You won") : t("Belum menang", "Not this time");
     return (
-      <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={<><Button variant="secondary" onClick={() => setResult(null)}>{t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (!r.practice && dry)} onClick={() => start(r.rival, r.practice)}>{!r.practice && dry ? t("Bensin habis", "Out of fuel") : t("Balapan lagi", "Race again")}</Button></>}>
+      <GameWindow open onOpenChange={close} size="sm" title={t("Hasil", "Result")} footer={boss && v.won ? <Button onClick={onBack}>{t("Lanjut jalan", "Drive on")}</Button> : <><Button variant="secondary" onClick={() => (boss ? onBack!() : setResult(null))}>{boss ? t("Kembali ke peta", "Back to the map") : t("Ganti lawan", "Other rivals")}</Button><Button loading={!!pending} disabled={!own || (!r.practice && dry)} onClick={() => start(r.rival, r.practice)}>{!r.practice && dry ? t("Bensin habis", "Out of fuel") : t("Balapan lagi", "Race again")}</Button></>}>
         <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: v.won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><h3 role="status" className="wide flex items-center gap-2 text-xl">{v.won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{title}</h3></div>
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
@@ -112,7 +113,8 @@ export function RaceWindow({ car, onClose }: { car?: string; onClose: () => void
               ...v.calls.map((c, i) => [t(`Oper ke gigi ${i + 2}`, `Shift to gear ${i + 2}`), t(callNames[c][0], callNames[c][1])])].map(([k, x]) => <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-muted">{k}</dt><dd className="font-semibold">{x}</dd></div>)}
           </dl>)}
         {out.reward && <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins ?? 0} currency="coins" />{out.reward.credits && <Price amount={out.reward.credits} currency="credits" />} <span className="text-sm">+{out.reward.xp} XP</span></p>}
-        {out.reward?.credits && <p className="mt-3 rounded-md bg-accent-soft p-3 text-sm font-bold">{t(`${cat.streetOf(r.rival)!.spot.name[0]} sudah kamu taklukkan.`, `You have cleared the ${cat.streetOf(r.rival)!.spot.name[1]}.`)}</p>}
+        {out.prize && <Souvenir prize={out.prize} />}
+        {out.reward?.credits && !boss && <p className="mt-3 rounded-md bg-accent-soft p-3 text-sm font-bold">{t(`${cat.streetOf(r.rival)!.spot.name[0]} sudah kamu taklukkan.`, `You have cleared the ${cat.streetOf(r.rival)!.spot.name[1]}.`)}</p>}
         {out.capped && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t(`Kamu sudah menang ${cat.RACE.perDay} kali dari lawan ini hari ini. Hadiahnya ada lagi besok.`, `You have beaten this rival ${cat.RACE.perDay} times today. Rewards return tomorrow.`)}</p>}
         {r.practice && <p className="mt-3 text-sm text-muted">{t("Latihan tidak memberi hadiah.", "Practice pays nothing.")}</p>}
       </GameWindow>
@@ -130,6 +132,17 @@ export function RaceWindow({ car, onClose }: { car?: string; onClose: () => void
       <FuelPanel now={now} /></div>
     </>
   );
+  if (boss) {
+    const who = cat.racer(boss);
+    return (
+      <GameWindow open onOpenChange={(o) => !o && onBack!()} title={t(`${who.name} menghadang`, `${who.name} blocks the road`)} footer={<><Button variant="secondary" onClick={onBack}>{t("Kembali ke peta", "Back to the map")}</Button><Button disabled={stuck} loading={pending === boss} onClick={() => start(boss, false)}>{dry ? t("Bensin habis", "Out of fuel") : t("Balapan", "Race")}</Button></>}>
+        <p>{t("Menangkan satu balapan untuk membuka jalan. Kalau kalah, kamu boleh mencoba lagi.", "Win one race to open the road. If you lose you can try again.")}</p>
+        <ul className="my-2"><RacerRow who={who} note={strong(who)}>{null}</RacerRow></ul>
+        {top}
+        <p className="text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} bensin. Latihan tidak memakai bensin.`, `A race uses ${cat.FUEL.perRace} fuel. Practice uses none.`)}</p>
+      </GameWindow>
+    );
+  }
   const cost = <p className="mt-3 text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} bensin. Latihan tidak memakai bensin.`, `A race uses ${cat.FUEL.perRace} fuel. Practice uses none.`)}</p>;
   const spot = cat.spot(spotId), won = state.street[spot.id] ?? 0, closed = state.level < spot.level;
   const map = (
