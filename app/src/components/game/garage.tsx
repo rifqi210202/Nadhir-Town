@@ -4,7 +4,7 @@ import { PaintRoller, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Wareho
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
-import { CarIcon, FlagIcon, GearIcon, GiftIcon, MapIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon } from "@/components/ui/game-icons";
+import { Car3dIcon, CarIcon, FlagIcon, GearIcon, GiftIcon, MapIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon } from "@/components/ui/game-icons";
 import { formatAmount } from "@/components/ui/format";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -28,6 +28,7 @@ import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
 import { JobsWindow } from "./jobs-window";
 import { LandOffer, LandWindow } from "./land-window";
+import { MyCars } from "./my-cars";
 import { SeasonPill } from "./season-tab";
 import { RoundTool, Scene } from "./scene";
 import { TourWindow } from "./tour-window";
@@ -42,7 +43,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | null;
+type Open = { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -100,8 +101,9 @@ export function Garage() {
             <Button size="sm" variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati", "Skip")}</Button>
           </section>
         )}
-        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-6 justify-center border-t-4 border-surface pb-[env(safe-area-inset-bottom)] text-on-hud md:grid-cols-[repeat(6,112px)]">
+        <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-7 justify-center border-t-4 border-surface pb-[env(safe-area-inset-bottom)] text-on-hud md:grid-cols-[repeat(7,112px)]">
           <MenuButton icon={<CarIcon className="size-9" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
+          <MenuButton icon={<Car3dIcon className="size-9" />} label={t("Koleksi", "My cars")} onClick={() => setOpen({ w: "mine" })} />
           <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} badge={state.bet.open && open?.w !== "race" ? 1 : 0} badgeText={t("taruhan belum selesai", "a bet is not settled")} onClick={() => setOpen({ w: "race" })} />
           <MenuButton icon={<ListIcon className="size-9" />} label={t("Misi", "Missions")} lit={step === 5} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
           <MenuButton icon={<Avatar look={state.avatar} crop="face" className="size-full rounded-pill" />} label="Avatar" lit={step === 4} onClick={() => setOpen({ w: "avatar" })} />
@@ -110,7 +112,8 @@ export function Garage() {
         </nav>
       </div>
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
-      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
+      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} />}
+      {open?.w === "mine" && <MyCars car={open.car} onClose={close} onOpen={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "delivery" && <DeliveryWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} />}
       {open?.w === "tour" && <TourWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} />}
       {open?.w === "part" && <PartWindow key={open.kind} kind={open.kind} car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
@@ -135,8 +138,8 @@ export function Garage() {
 
 function MenuButton({ icon, label, lit, badge, badgeText, onClick }: { icon: ReactNode; label: string; lit?: boolean; badge?: number; badgeText?: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="group relative flex h-19 flex-col items-center justify-end pb-1.5 text-sm font-bold -outline-offset-4">
-      <span className={clsx("absolute -top-4 grid size-13 sm:size-15 place-items-center rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
+    <button type="button" onClick={onClick} className="group relative flex h-19 flex-col items-center justify-end pb-1.5 text-xs font-bold -outline-offset-4 sm:text-sm">
+      <span className={clsx("absolute -top-4 grid size-12 sm:size-15 place-items-center rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
       <span className="lettering">{label}</span>
       {!!badge && <span className="absolute -top-5 left-1/2 ml-4 grid h-6 min-w-6 place-items-center rounded-pill border-2 border-surface bg-danger px-1 text-sm text-on-danger"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
     </button>

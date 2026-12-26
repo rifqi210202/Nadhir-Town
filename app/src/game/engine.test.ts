@@ -11,6 +11,7 @@ import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, garageOf, HEARTS, helpedAt, markAt, needHelp, neighbors } from "./hood.ts";
 import { makeVisit, palGarage, readVisit, type Pal } from "./share.ts";
 import { dayGift, giftCar, giftCars, monthGift } from "./login.ts";
+import { carFacts } from "./car-facts.ts";
 import { questNow, questsOn, questsWait, weekly, weeklyPool } from "./quest.ts";
 import { collect, EID, SEASON, seasonNow, seasonOn, seasons, seasonsAhead, seasonWaits, TOKENS } from "./season.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
@@ -495,4 +496,7 @@ test("daily gifts: every day differs from the one before, a car ends the week an
   const six = game({ daily: { day: "", days: 6 } }); assert.equal(run(six, "claimDaily", {}, T).cars?.[0].model, giftCar(six.cars, "week", 7).id); assert.ok(Math.min(...giftCars.month.map((id) => cat.carModel(id).price)) > Math.max(...giftCars.week.map((id) => cat.carModel(id).price)));
   const all = giftCars.week.map((model) => ({ model })); assert.ok(giftCars.week.includes(giftCar(all, "week", 7).id), "with every model owned it still gives one");
   const old = JSON.parse(JSON.stringify(six)); old.daily = { day: "2026-01-09", streak: 4 }; assert.deepEqual(upgradeSave(old, T).daily, { day: "2026-01-09", days: 4 });
+});
+test("the collection knows the real car behind every model", () => {
+  assert.deepEqual(Object.keys(carFacts).sort(), cat.cars.map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
 });

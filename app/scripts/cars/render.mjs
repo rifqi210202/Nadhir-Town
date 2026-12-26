@@ -5,7 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const at = (p) => new URL(p, import.meta.url);
-const files = { "/scene.js": at("./scene.js"), "/models.js": at("./models.js"), "/veloz.js": at("./veloz.js"), "/panels.js": at("./panels.js") };
+const files = { "/scene.js": at("./scene.js"), "/build.js": at("./build.js"), "/models.js": at("./models.js"), "/veloz.js": at("./veloz.js"), "/panels.js": at("./panels.js") };
 const browsers = [];   // pages of one browser share one drawing process, so each worker gets its own
 const [mode, ...words] = process.argv.slice(2), kinds = ["body", "lights", "tires", "glass"].filter((k) => words.includes(k));
 async function open() {

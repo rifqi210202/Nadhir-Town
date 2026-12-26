@@ -5,9 +5,9 @@ import { writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { more } from "./more.mjs";
 import { people } from "./people.mjs";
-import { chromium, devices, open, score } from "./open.mjs";
+import { chromium, devices, GL, open, score } from "./open.mjs";
 const [url = "http://localhost:3000", shots] = process.argv.slice(2);
-const browser = await chromium.launch();
+const browser = await chromium.launch(GL);
 /** KEEP=1 writes the garages that the later parts start from. Needed only when an earlier part changes on purpose. */
 const keep = (name, garage) => process.env.KEEP && writeFileSync(new URL(`./${name}.json`, import.meta.url), JSON.stringify(garage));
 

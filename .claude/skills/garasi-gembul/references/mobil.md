@@ -1,6 +1,6 @@
 # Menambah atau memperbaiki mobil
 
-Satu mobil disentuh di tiga file, lalu digambar menjadi 21 gambar. Kerjakan berurutan, dan lihat hasilnya sebelum menggambar part-nya.
+Satu mobil disentuh di empat file, lalu digambar menjadi 21 gambar. Kerjakan berurutan, dan lihat hasilnya sebelum menggambar part-nya.
 
 ## 1. Kenali mobil aslinya
 
@@ -66,8 +66,12 @@ npm run cars -- parts toyota-avanza-2012
 
 Untuk satu mobil, ketiga jenis gambar butuh sekitar satu menit. Setelah itu harus ada 21 file `public/cars/<id>-*.webp`. `npm test` memeriksa kelengkapannya.
 
-Kalau menambah desain pelek atau ban baru, urutannya di `src/components/ui/car-look.ts` harus sama dengan di `scripts/cars/scene.js`, dan semua mobil digambar ulang.
+Kalau menambah desain pelek atau ban baru, urutannya di `src/components/ui/car-look.ts` harus sama dengan di `scripts/cars/build.js`, dan semua mobil digambar ulang.
 
-## 7. Sesuaikan uji
+## 7. Cerita mobil dan tampilan 3D
+
+Isi satu entri di `src/game/car-facts.ts`: asal merek, mesin, letak mesin, penggerak, dan satu cerita pendek dalam dua bahasa. Tulis hanya fakta yang yakin benar. `npm test` gagal kalau entrinya belum ada. Lalu beli mobilnya di game, buka **Koleksi**, dan putar sekali penuh, karena bagian belakang dan samping kirinya hanya terlihat di sana.
+
+## 8. Sesuaikan uji
 
 `e2e/play.mjs` menghitung jumlah mobil di toko. Naikkan angkanya, lalu jalankan semua pemeriksaan di `SKILL.md`.

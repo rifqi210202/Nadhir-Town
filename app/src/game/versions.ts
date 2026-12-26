@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.18", date: "2026-12-26", name: ["My Own Cars", "My Own Cars"], changes: [
+    ["Koleksi mobilmu kini bisa dilihat dalam 3D dan diputar 360 derajat, lengkap dengan part yang terpasang.", "See your cars in 3D and turn them all the way round, with every part you fitted."],
+    ["Setiap mobil punya data lengkap dan cerita singkat tentang mobil aslinya.", "Every car has its full details and a short story about the real one."]] },
   { id: "1.17", date: "2026-12-26", name: ["Misi mingguan", "Weekly missions"], changes: [
     ["Lima misi mingguan baru setiap Senin, dengan hadiah sampai 3 gems kalau semuanya selesai.", "Five new weekly missions every Monday, with 3 gems for finishing them all."],
     ["Misi harian bertambah dari tiga menjadi lima, dengan hadiah tambahan di misi ketiga dan kelima.", "Daily missions grow from three to five, with extras at the third and the fifth."]] },

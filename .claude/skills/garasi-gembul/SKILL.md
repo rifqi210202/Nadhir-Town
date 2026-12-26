@@ -43,7 +43,8 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/game/store.tsx` | Penghubung aturan ke tampilan, plus pesan kesalahan |
 | `src/components/game/` | Layar dan jendela game |
 | `src/components/ui/` | Komponen dasar. `car-layers.ts` adalah daftar lapisan gambar mobil |
-| `scripts/cars/` | Model 3D yang menghasilkan gambar di `public/cars` |
+| `src/game/car-facts.ts` | Cerita dan data mobil asli untuk jendela My Own Cars |
+| `scripts/cars/` | Model 3D. `build.js` membuat mobilnya, `scene.js` memotretnya untuk `public/cars`, `live.js` memutarnya di jendela My Own Cars |
 | `e2e/play.mjs` | Uji yang memainkan game di ukuran desktop dan HP. Fitur yang berdiri sendiri diuji di `e2e/more.mjs` |
 
 ## Pilih panduannya

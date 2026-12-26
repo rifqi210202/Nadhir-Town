@@ -122,6 +122,17 @@ Owner request: daily and weekly quests with rewards.
 - The level at the start of the week decides which missions come up and what they pay, so nothing changes in the middle of a week.
 - Rewards that were finished but not collected are added up when the week changes and wait in `quest.left`.
 
+## My Own Cars (v1.18, screen S36)
+
+Owner request: see the own collection, turn every car all the way round in 3D, and read about each car.
+
+- The 3D car is the same model the pictures are made from, not a second one. `scripts/cars/scene.js` was split: `build.js` makes the car, `scene.js` photographs it, `live.js` turns it on a stand. After the split 112 pictures were drawn again and none changed.
+- Paint, film, neon, rims, tires, lift and add-ons are drawn live, so every combination the player made is shown.
+- `three` is now a normal dependency. It loads only when the window opens. In the one-page version it is a file of its own, `car-3d.js`.
+- Without WebGL the window shows the ordinary picture. With reduced motion the car stands still until the player turns it.
+- Facts about the real cars are in `src/game/car-facts.ts`. A unit test asks for an entry for every car in the catalog.
+- The worth shown is the price of the car, rims, add-ons and engine stages, without paint (`carWorth`); the sale price is half of it, as in the workshop.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

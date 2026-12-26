@@ -2,6 +2,8 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 export const { chromium, devices } = createRequire(import.meta.url)("playwright");
+/** Draws 3D without a graphics card. */
+export const GL = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] };
 export const score = { failed: 0 };
 // The game follows the calendar, so the test always plays on the same quiet Saturday, at the real time of day. `on` moves a page to another date.
 const DAY = 86_400_000, shift = (day) => Date.parse(day) + (Date.now() % DAY) - Date.now(), QUIET = "2027-02-06";

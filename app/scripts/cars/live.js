@@ -1,0 +1,80 @@
+// The car you can turn in the game: the same model as the pictures, drawn by the graphics card of the player.
+// This file and three.js are only loaded when somebody opens the collection.
+import * as THREE from "three";
+import { bodyKits, build, common, detail, eye, ghost, layer, lightKits, live, mat, podLamps, shadow, tint } from "./build.js";
+import { cars } from "./models.js";
+
+const rimIds = ["star", "mesh", "turbine", "dish", "split", "wire"], tireIds = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];   // the order of the shader
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);   // no color management, just like the pictures
+
+/** A round stage that turns with the car. */
+function podium() {
+  const m = mat(common + `void main(){ vec3 m = N(); float L = light(m), r = length(p.xz), a = atan(p.z, p.x), up = step(.5, o.y); vec3 blue = vec3(.08, .39, .75);
+    vec3 top = mix(vec3(.93, .95, .97), vec3(.8, .84, .88), smoothstep(.2, 1.5, r)) * (L * .35 + .68); top = mix(top, vec3(1.), aa(abs(r - 1.36) - .012)); top = mix(top, blue, aa(1.5 - r));
+    float d = abs(fract(a / 6.28318 * 36.) - .5) * 6.28318 / 36. * r; top = mix(top, vec3(1., .82, .25), aa(length(vec2(d, r - 1.43)) - .02));
+    vec3 side = mix(blue * (.55 + .5 * L), vec3(1., .82, .25), aa(abs(p.y + .03) - .012)); gl_FragColor = vec4(mix(side, top, up), 1.); }`, {});
+  const g = new THREE.CylinderGeometry(1.54, 1.58, 0.13, 96); g.translate(0, -0.067, 0); return new THREE.Mesh(g, m);
+}
+function neon(c) {
+  const [a, b] = c.ends, m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: new THREE.Vector2((b - a) / 2 - 0.1, c.half - 0.05) }, color: { value: new THREE.Vector3() } },
+    vertexShader: "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "varying vec2 q; uniform vec2 h; uniform vec3 color; void main(){ vec2 d = abs(q) - h + .3; float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .3, f = 1. - clamp((s + .05) / .43, 0., 1.); gl_FragColor = vec4(color, f * (1.6 - .6 * f) * .92); }" });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set((a + b) / 2, 0.006, 0); return mesh;
+}
+/** Gives the memory of a car back. The lettering on the tires is shared by all cars and stays. */
+function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps"]) u?.[k]?.value?.dispose(); o.material?.dispose(); }); }
+
+/**
+ * Throws when the browser has no WebGL.
+ * @param {HTMLCanvasElement} canvas
+ * @param {(degrees: number) => void} [onTurn]
+ */
+export function createViewer(canvas, onTurn) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
+  const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); table.add(podium());
+  let model = "", stand = null, turn = 0, tilt = 13, zoom = 1, speed = 0, auto = false, dirty = true, frame = 0, last = 0, hold = false, gone = false;
+  detail.value = 700; layer.value = 9; ghost.value = 0;
+
+  const draw = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
+    const ratio = Math.min(2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
+    const t = THREE.MathUtils.degToRad(tilt), high = Math.max(3.75 / (w / h), 2.75 + 1.1 * Math.sin(t)) / zoom, away = high / 2 / Math.tan(THREE.MathUtils.degToRad(10)), y = 0.66;
+    eye.set(0, Math.sin(t), Math.cos(t)); cam.aspect = w / h; cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, y, 0)); cam.lookAt(0, y, 0); cam.updateProjectionMatrix();
+    table.rotation.y = THREE.MathUtils.degToRad(turn) - 0.72; renderer.render(scene, cam); return true;
+  };
+  const step = (now) => {
+    frame = 0; if (gone) return; const dt = Math.min(50, now - last) / 1000; last = now;
+    if (!hold) { if (auto) speed += (24 - speed) * Math.min(1, dt * 3); else speed *= Math.exp(-dt * 4); if (Math.abs(speed) > 0.5) { turn += speed * dt; dirty = true; } else speed = 0; }
+    if (dirty && draw()) { dirty = false; onTurn?.(((Math.round(turn) % 360) + 360) % 360); }
+    if (auto || speed || dirty) wake();
+  };
+  const wake = () => { if (!frame && !gone) frame = requestAnimationFrame(step); };
+  const stir = () => { dirty = true; wake(); };
+  const watch = new ResizeObserver(stir); watch.observe(canvas);
+  const lost = (e) => { e.preventDefault(); }, back = () => stir(); canvas.addEventListener("webglcontextlost", lost); canvas.addEventListener("webglcontextrestored", back);
+
+  return {
+    /** @param {{ model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
+    show(look) {
+      const c = cars[look.model];
+      if (look.model !== model) {
+        if (stand) { table.remove(stand.all); drop(stand.all); } model = look.model;
+        const car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
+        for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); table.add(all); stand = { all, up, kits, pods, glow };
+      }
+      live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; live.tireKit.value = tireIds.indexOf(look.tires ?? "") + 1; live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
+      const lamps = look.neon ? lightKits.led : lightKits[look.lights ?? ""]; live.lampOn.value = lamps ? 1 : 0; if (lamps) tint.value.setRGB(...lamps.tint, THREE.LinearSRGBColorSpace);
+      for (const [id, g] of Object.entries(stand.kits)) g.visible = id === look.body; stand.pods.visible = !!lamps?.pods; stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
+      stir();
+    },
+    /** Follows a finger or mouse: degrees to the side and up. */
+    drag(x, y) { hold = true; turn += x; tilt = Math.min(38, Math.max(3, tilt + y)); stir(); },
+    /** Lets go, with the speed it had in degrees a second. */
+    release(v = 0) { hold = false; speed = Math.max(-400, Math.min(400, v)); last = performance.now(); wake(); },
+    turnBy(x) { turn += x; stir(); },
+    face(x) { turn = x; tilt = 13; speed = 0; stir(); },
+    zoom(x) { zoom = Math.min(1.9, Math.max(1, zoom * x)); stir(); return zoom; },
+    spin(on) { auto = on; last = performance.now(); wake(); },
+    dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); drop(table); renderer.dispose(); },
+  };
+}
