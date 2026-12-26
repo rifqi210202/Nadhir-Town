@@ -36,12 +36,12 @@ export type Own = { picture: string; way: Way; size: number; right: number; down
 export const LIMITS = { size: [40, 300], move: [-60, 60] } as const;
 /** How many pictures fit in the garage, and how long each may be as text. Together they stay far below what a browser keeps for one site. */
 export const PRINTS = 6, PICTURE = 240_000;
-export type Print = { id: string; name: string };
+export type Print = { id: string; name: string; /** Drawn on a pattern, so it lies the same way on every car. */ net?: true };
 
 const ID = /^[\w-]{8,64}$/;
 export const isPictureId = (id: unknown): id is string => typeof id === "string" && ID.test(id);
 export const isPicture = (x: unknown): x is string => typeof x === "string" && x.length <= PICTURE && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
-export const isPrint = (p: Print) => isPictureId(p.id) && typeof p.name === "string" && p.name.length >= 1 && p.name.length <= 24;
+export const isPrint = (p: Print) => isPictureId(p.id) && typeof p.name === "string" && p.name.length >= 1 && p.name.length <= 24 && (p.net === undefined || p.net === true);
 /** The name of a file as a short label. */
 export const labelOf = (file: string) => file.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[_\s]+/g, " ").replace(/[^\p{L}\p{N} .()-]/gu, "").trim().slice(0, 24).trim() || "Livery";
 

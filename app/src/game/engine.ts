@@ -373,7 +373,7 @@ export const actions = {
   addPrint(s: State, i: { car: string; print: Print; livery: string }, now: number): Outcome {
     const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); if (s.prints.some((p) => p.id === i.print.id)) return {};
     need(isPrint(i.print) && readOwn(i.livery)?.picture === i.print.id, "gone"); need(s.prints.length < PRINTS, "prints");
-    s.prints = [...s.prints, { id: i.print.id, name: i.print.name }]; c.fit = { ...c.fit, livery: i.livery }; happened(s, "livery_on", now); return {};
+    s.prints = [...s.prints, { id: i.print.id, name: i.print.name, ...(readOwn(i.livery)!.way === "net" && { net: true as const }) }]; c.fit = { ...c.fit, livery: i.livery }; happened(s, "livery_on", now); return {};
   },
   /** Throws a picture away. Cars that wear it show their paint again. */
   dropPrint(s: State, i: { id: string }): Outcome {
