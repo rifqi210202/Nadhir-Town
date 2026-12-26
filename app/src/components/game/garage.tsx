@@ -4,7 +4,7 @@ import { PaintRoller, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Wareho
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
-import { Car3dIcon, CarIcon, FlagIcon, GearIcon, GiftIcon, MapIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon } from "@/components/ui/game-icons";
+import { Car3dIcon, CarIcon, FlagIcon, GearIcon, GiftIcon, MapIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon, StoryIcon } from "@/components/ui/game-icons";
 import { formatAmount } from "@/components/ui/format";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -43,7 +43,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | null;
+type Open = { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" | "events" | "season" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -81,6 +81,7 @@ export function Garage() {
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
       <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={!learning && <><RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
+        <RoundTool label={state.story.seed ? t("Mode cerita", "Story mode") : t("Mode cerita, belum dimulai", "Story mode, not started yet")} dot={!state.story.seed} onPress={() => setOpen({ w: "story" })}><StoryIcon className="size-8" /></RoundTool>
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
         <RoundTool label={wanted ? t("Tetangga, ada yang butuh bantuan", "Neighbors, somebody needs a hand") : t("Tetangga", "Neighbors")} dot={wanted} onPress={() => setVisiting(true)}><NeighborIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
@@ -119,6 +120,7 @@ export function Garage() {
       {open?.w === "part" && <PartWindow key={open.kind} kind={open.kind} car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={close} />}
+      {open?.w === "story" && <RaceWindow story onClose={close} />}
       {open?.w === "race" && <RaceWindow car={open.car} onClose={close} />}
       {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "missions" && <MissionsWindow onClose={close} />}

@@ -4,6 +4,7 @@ import * as cat from "./catalog.ts";
 import { trailNow, type Stop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
+import { AGAIN, insteadOf, modeOf, racerOf, storyRace, type ModeId, type Prize, type StoryRace } from "./story.ts";
 import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { questNow, weekly } from "./quest.ts";
@@ -61,11 +62,14 @@ export type State = {
   season: { key: string; tokens: number; gift: string; day: string; today: number; counts: Partial<Record<cat.EventName, number>>; claimed: string[]; old: number };
   /** Races for cars: how each one went this week, and the one that is not settled. `again` means the one rerun is used up. */
   bet: { week: number; done: Record<string, "won" | "lost">; open: { id: string; rival: string; car: string; seed: number; again: boolean } | null };
+  /** Story mode: the number the races are drawn from, 0 until it begins, and how many races are won on each difficulty. */
+  story: { seed: number; done: Record<ModeId, number> };
   /** This week's points and claimed goals, and the results that still wait to be collected. */
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[] };
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
+  /** What a story race paid. `again` means it was won before, `instead` are the coins for something you had already. */ story?: { again?: true; prize: Prize; instead?: number; stored?: boolean; chapter?: boolean } };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
@@ -110,7 +114,7 @@ export function upgradeSave(s: State, now: number): State {
   // Until version 1.15 only days in a row were counted.
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
-  s.pals ??= []; s.card ??= "";
+  s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
@@ -192,7 +196,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -207,6 +211,17 @@ export function draw(seed: number): Drawn {
 }
 
 const give = (s: State, id: string, item: string) => { s.items.push({ id, item, place: freeSpot(s, cat.item(item)) }); };
+/** Pays for a story race. The big prize comes once, the first time it is won. */
+function page(s: State, x: StoryRace, car: OwnedCar, now: number): Outcome {
+  if (x.index !== s.story.done[x.mode]) return { reward: earn(s, AGAIN), story: { again: true, prize: AGAIN } };
+  s.story.done[x.mode]++; happened(s, "story_won", now); if (x.champion) happened(s, "story_chapter", now);
+  const p = x.prize, instead = insteadOf(p, s, car), id = `story-${x.mode}-${x.chapter}`; let stored = false;
+  if (p.fuel) { const f = tank(s, now); s.fuel = { amount: f.amount + p.fuel, at: f.at }; }
+  if (!instead) { if (p.cloth) s.wardrobe.push(p.cloth); if (p.rim) (car.rims ??= []).push(p.rim); if (p.part) (car.parts ??= []).push(p.part); }
+  if (p.car) { const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id, model: p.car, paint: cat.carModel(p.car).paint, place }); stored ||= !place; }
+  if (p.item) { give(s, `${id}-cup`, p.item); stored ||= !s.items.at(-1)!.place; }
+  return { reward: earn(s, { coins: p.coins + instead, credits: p.credits, xp: p.xp }), story: { prize: p, ...(instead && { instead }), ...(stored && { stored }), ...(x.champion && { chapter: true }) } };
+}
 /** Takes one step on the map and pays for it. The last one also gives the souvenir. */
 function walk(s: State, stop: Stop, pick: number, now: number): Outcome {
   const t = trailNow(s, now), last = t.at === t.steps.length - 1; s.trail = { season: t.season, picks: [...t.picks, pick] }; happened(s, "trail_step", now);
@@ -329,13 +344,16 @@ export const actions = {
   openRace(s: State, i: { id: string; car: string; rival: string; practice: boolean; seed: number }, now: number): Outcome {
     if (s.race?.id === i.id) return { race: s.race };
     need(i.practice || !cat.isBettor(i.rival), "gone");
-    freeCar(s, i.car); const street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival);
-    need(i.practice || s.level >= (boss ? cat.TRAIL.level : street ? street.spot.level : cat.rival(i.rival).level), "level");
+    freeCar(s, i.car); const street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival), story = storyRace(s, i.rival);
+    if (story) { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= modeOf(story.mode).level, "level"); need(story.index <= s.story.done[story.mode], "not_ready"); }
+    else need(i.practice || s.level >= (boss ? cat.TRAIL.level : street ? street.spot.level : cat.rival(i.rival).level), "level");
     need(!boss || trailNow(s, now).here?.[0].boss === i.rival, "ended");
     need(!street || street.stage <= (s.street[street.spot.id] ?? 0), "not_ready");
     if (!i.practice) burn(s, cat.FUEL.perRace, now);
     s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
   },
+  /** Opens the book. From here on the races of this player are fixed. */
+  beginStory(s: State, i: { seed: number }): Outcome { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(Number.isSafeInteger(i.seed) && i.seed > 0, "gone"); s.story.seed ||= i.seed; return {}; },
   seasonGift(s: State, _: object, now: number): Outcome {
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(seasonOn(now), "ended"); s.season = seasonNow(s, now); const day = dayOf(now); need(s.season.gift !== day, "claimed"); s.season.gift = day; s.season.tokens += SEASON.gift; return {};
   },
@@ -384,12 +402,13 @@ export const actions = {
   finishRace(s: State, i: { id: string; inputs: RaceInputs }, now: number): Outcome {
     const r = s.race; need(r && r.id === i.id, "race");
     const { launch, shifts } = i.inputs, times = [launch, ...shifts];
-    const car = s.cars.find((c) => c.id === r.car)!, who = cat.racer(r.rival), street = cat.streetOf(r.rival);
+    const car = s.cars.find((c) => c.id === r.car)!, who = racerOf(s, r.rival), street = cat.streetOf(r.rival), story = storyRace(s, r.rival);
     const verdict = judge(r.seed, carPower(car), { power: cat.powerAt(who.car, who.engine), skill: who.skill }, i.inputs);
     need(times.every(Number.isFinite) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
     s.race = null; happened(s, "race_run", now); happened(s, "perfect_shift", now, verdict.perfect);
     if (r.stake) return { verdict, ...settle(s, verdict.won, now) };
     if (r.practice || !verdict.won) return { verdict };
+    if (story) { happened(s, "race_won", now); return { verdict, ...page(s, story, car, now) }; }
     if (street) {
       const { spot, stage, prize } = street, first = stage === (s.street[spot.id] ?? 0), last = first && stage === spot.racers.length - 1;
       happened(s, "race_won", now); happened(s, "street_won", now); if (first) s.street[spot.id] = stage + 1; if (last) happened(s, "spot_cleared", now);

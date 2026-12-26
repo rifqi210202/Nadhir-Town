@@ -3,6 +3,7 @@
 import * as cat from "./catalog.ts";
 import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
+import { modes, roadOf } from "./story.ts";
 import { guest, type Seen } from "./people.ts";
 import { TUTORIAL_DONE, upgradeSave, type Place, type State } from "./engine.ts";
 
@@ -43,6 +44,7 @@ function check(s: State) {
   need(typeof s.card === "string" && s.pals.length <= cat.PALS); s.pals = s.pals.map(cleanPal); need(new Set(s.pals.map((p) => p.id)).size === s.pals.length);
   words([s.season.key, s.season.gift, s.season.day, ...s.season.claimed]); [s.season.tokens, s.season.today, s.season.old].forEach(count); counts(s.season.counts);
   [s.quest.week, s.quest.level, s.quest.left.coins, s.quest.left.credits].forEach(count); need(s.quest.level >= 1); counts(s.quest.counts); words(s.quest.claimed);
+  need(record(s.story) && record(s.story.done)); count(s.story.seed); for (const m of modes) { count(s.story.done[m.id]); need(s.story.done[m.id] <= (s.story.seed ? roadOf(s.story.seed, m.id).races.length : 0)); }
   counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });

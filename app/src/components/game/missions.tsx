@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatTime } from "@/components/ui/format";
-import { CameraIcon, CarIcon, EngineIcon, FlagIcon, GiftIcon, ListIcon, MapIcon, NeighborIcon, ParcelIcon, TrophyIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { CameraIcon, CarIcon, EngineIcon, FlagIcon, GiftIcon, ListIcon, MapIcon, NeighborIcon, ParcelIcon, TrophyIcon, WrenchIcon, StoryIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { Mechanic } from "@/components/ui/mechanic";
 import { ProgressRow } from "@/components/ui/progress-row";
@@ -32,7 +32,7 @@ export function MissionsWindow({ onClose }: { onClose: () => void }) {
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Misi", "Missions")} defaultTab={first} tabs={[
       { value: "today", label: label(t("Harian", "Daily"), n.today), content: <Daily /> },
       { value: "week", label: label(t("Mingguan", "Weekly"), n.week), content: <Weekly /> },
-      { value: "chains", label: label(t("Berantai", "Stories"), n.chains), content: <Chains /> },
+      { value: "chains", label: label(t("Berantai", "Chains"), n.chains), content: <Chains /> },
       { value: "always", label: label(t("Tetap", "Long-term"), n.always), content: <Always /> },
     ]} />
   );
@@ -40,7 +40,7 @@ export function MissionsWindow({ onClose }: { onClose: () => void }) {
 
 type Pay = { coins: number; credits?: number };
 const Prize = ({ pay }: { pay: Pay }) => <span className="flex flex-wrap gap-x-2">{pay.coins > 0 && <Price amount={pay.coins} currency="coins" />}{!!pay.credits && <Price amount={pay.credits} currency="credits" />}</span>;
-const icons: Partial<Record<cat.EventName, typeof GiftIcon>> = { job_collected: WrenchIcon, job_started: WrenchIcon, delivery_done: ParcelIcon, race_won: FlagIcon, race_run: FlagIcon, street_won: MapIcon, perfect_shift: EngineIcon, neighbor_helped: NeighborIcon, photo_taken: CameraIcon, box_opened: GiftIcon, tour_done: CarIcon, show_joined: TrophyIcon, daily_done: ListIcon };
+const icons: Partial<Record<cat.EventName, typeof GiftIcon>> = { job_collected: WrenchIcon, job_started: WrenchIcon, delivery_done: ParcelIcon, story_won: StoryIcon, story_chapter: StoryIcon, race_won: FlagIcon, race_run: FlagIcon, street_won: MapIcon, perfect_shift: EngineIcon, neighbor_helped: NeighborIcon, photo_taken: CameraIcon, box_opened: GiftIcon, tour_done: CarIcon, show_joined: TrophyIcon, daily_done: ListIcon };
 /** Five missions with a deadline, and the two extras for finishing three and five. */
 function Board({ title, left, list, full, goals, tag, onClaim }: { title: string; left: string; full: number; list: { m: cat.Mission; n: number; done: boolean; claimed: boolean; pay: Pay }[]; goals: { id: string; at: number; pay: Pay; done: boolean; claimed: boolean }[]; /** Before the id, to know which button waits. */ tag: string; onClaim: (id: string) => void }) {
   const { pending } = useGame(), { t } = useLang();

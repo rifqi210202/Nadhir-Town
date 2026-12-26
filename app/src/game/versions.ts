@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.20", date: "2026-12-26", name: ["Mode cerita", "Story mode"], changes: [
+    ["Rebut Piala Khatulistiwa: 10 bab di 10 kota, masing-masing dengan juara dan ceritanya sendiri.", "Win the Equator Cup: 10 chapters in 10 towns, each with its own champion and story."],
+    ["Jumlah balapan di setiap bab diacak khusus untukmu, dan setiap kemenangan memberi hadiah yang berbeda.", "How many races a chapter has is drawn just for you, and every win pays something different."],
+    ["Tiga tingkat: Mudah, Sedang, dan Sulit. Makin sulit, makin besar hadiahnya, sampai Ferrari F40.", "Three difficulties: Easy, Medium and Hard. The harder it is, the bigger the rewards, up to a Ferrari F40."]] },
   { id: "1.19", date: "2026-12-26", name: ["Ruang pamer baru", "A new showroom"], changes: [
     ["My Own Cars kini berupa ruang pamer satu layar, dengan nama, kelas, dan tenaga di samping mobil.", "My Own Cars is now a showroom, with the name, class and power beside the car."],
     ["Cat, pelek, ban, bodi, mesin, suspensi, kaca, dan lampu bisa dicoba dalam 3D dan dibeli di tempat yang sama.", "Try paint, rims, tires, body, engine, suspension, windows and lights in 3D, and buy them in the same place."],

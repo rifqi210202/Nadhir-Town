@@ -145,6 +145,19 @@ The owner sent a screenshot of the car screen of the game that inspired this one
 - The class letter is only a summary of the power (`gradeOf`): D, C from 250, B from 400, A from 550, S from 700.
 - The turning stage, the buttons for zoom and the turning by itself are gone. Zoom is two fingers, the mouse wheel or + and -.
 
+## Story mode (v1.20, screen S37)
+
+The owner asked for a story of ten chapters, a random number of races in each, a different reward for every race, and three difficulties where the harder one pays better.
+
+- `src/game/story.ts` holds the words (ten Indonesian towns, ten made-up champions, one book of stamps, one missing cup) and draws the races. The draw comes from one number per player, `State.story.seed`, taken when the story begins. Changing the order of the draws would change the road of players who are halfway, so new things go at the end.
+- A chapter has 3 to 7 races and the last one is the champion. Before the champion there are at most six races, and six kinds of prizes (coins, gems, fuel, rims, part, clothes) dealt without repeats, so no kind comes twice in a chapter. Something already owned pays half its price in coins, and the list says so before the race.
+- Cars: the champions of chapters 5 and 10. Easy gives a Fiat 500 and a Suzuki Jimny, medium an AE86 and a Mustang, hard a Skyline R34 and a Ferrari F40. The cup of each difficulty is an item that is not sold.
+- The difficulties are separate roads and open at levels 1, 4 and 8. None of them asks for the one before it. A first win pays in full, a rematch pays 100 coins, so the big prizes cannot be farmed.
+- Checked by simulation with an equal car: a beginner (0.42 s reaction, sloppy shifts) wins nearly every race of easy chapter 1 and about four in ten of easy chapter 10; an average player wins about half of medium chapter 10; a very good one still loses some of hard chapter 10. These are guesses about players, not measurements.
+- A story race is an ordinary race with the rival `story:<difficulty>:<number>`. `racerOf` finds anybody you can race; `cat.racer` does not know the people of the story.
+- The towns are drawn in `story-places.tsx` and also stand behind the race itself. No new image files.
+- The English name of Mang Ujang's missions is now Chains, because Stories next to Story mode was confusing.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

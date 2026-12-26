@@ -37,6 +37,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
 | `src/game/engine.ts` | Semua aturan, berupa fungsi murni `(state, input, now)` |
 | `src/game/trail.ts` | Petualangan peta: peta dan hadiah dihitung dari jam, tanpa server |
+| `src/game/story.ts` | Mode cerita: bab, tokoh, lawan, dan hadiah. Urutan undiannya jangan diubah, karena perjalanan pemain ikut berubah |
 | `src/game/synth.ts`, `sound.ts` | Efek suara dan musik, dibuat dari nada tanpa file audio |
 | `src/game/api.ts` | Simpan dan baca progres di browser |
 | `src/game/save.ts` | File cadangan: membuat, membaca, dan memeriksa isinya |
