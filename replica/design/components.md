@@ -9,7 +9,7 @@ Code: `app/src/components/ui/`. Gallery: `npm run dev` in `app/`, then `/design`
 - **Two materials.** Dark `hud` for anything floating over the garage or race, and for window title bars. White `surface` for reading and choosing.
 - **Roles only.** Tailwind's own colors, text sizes, radii and shadows are switched off, so `bg-surface text-muted` works and `bg-red-500` does not exist. Four roles have shorter class names: text is `ink`, text-muted is `muted`, border is `line`, border-input is `line-input`.
 - **Color is never the only signal.** Coins and credits differ by icon, every job state has its own icon and word, and race lights also change the button's text.
-- **Font:** Archivo (open licence, self-hosted). Headings use its wider width through the `wide` class. Numbers are tabular so counters don't jump.
+- **Font:** Baloo 2 for text, Lilita One for signs and titles through the `wide` class (both open licence, self-hosted).
 - **Spacing:** 4px base, using 4, 8, 12, 16, 24, 32, 48, 64.
 - **Focus:** 2px ring, 2px gap. Accent on light surfaces, white inside `on-hud`.
 - **Motion:** 120 to 200 ms, only for something arriving or being earned. Off when the player asks for reduced motion.
