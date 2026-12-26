@@ -3,7 +3,7 @@ import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
+import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
 
@@ -248,8 +248,8 @@ test("every car can be bought at its own level and has all its pictures", () => 
 test("a backup brings back the whole garage, whatever is going on in it", () => {
   let s = game({ coins: 900000, credits: 50, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
   play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("upgradeEngine", { car, to: 1 });
-  for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
-  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("claimDaily", {}); play("snap", {});
+  for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
+  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true });
   const back = readBackup(makeBackup(s, T), T + 5000);
   assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
   assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins, "a job goes on after restoring");
@@ -268,4 +268,22 @@ test("a file that is not a sound backup is refused", () => {
     (f) => { f.save.cars = []; }, (f) => { delete f.save.cars; }, (f) => { f.save.cars[0].model = "x"; }, (f) => { f.save.cars[0].paint = "url(x)"; }, (f) => { f.save.cars[0].place = { x: 1 }; }, (f) => { f.save.cars[0].fit = { glass: cat.parts.find((p) => p.slot === "body")!.id }; }, (f) => { f.save.cars[0].engine = 9; }, (f) => { f.save.cars.push(f.save.cars[0]); },
     (f) => { f.save.items[0].item = "x"; }, (f) => { f.save.runs = [{}]; }, (f) => { f.save.counts = { race_won: "1" }; }, (f) => { f.save.chains = { start: null }; }, (f) => { f.save.fuel = { amount: null, at: 0 }; }, (f) => { f.save.today = {}; }, (f) => { f.save.claimed = [1]; }];
   for (const c of changes) assert.equal(bad(c), null, String(c));
+});
+test("the mystery box: one free a day, then credits, and a repeated click opens nothing", () => {
+  const s0 = game({ credits: 4 }), seedOf = (id: string) => { for (let k = 0; ; k++) if (draw(k).id === id) return k; }, coins = seedOf("c400");
+  const one = run(s0, "openBox", { id: "b1", seed: coins, free: true }, T); assert.equal(one.state.coins, s0.coins + 400); assert.equal(one.state.credits, 4); assert.deepEqual(run(one.state, "openBox", { id: "b1", seed: coins, free: true }, T).state, one.state);
+  refuses("claimed", () => run(one.state, "openBox", { id: "b2", seed: coins, free: true }, T));
+  const two = run(one.state, "openBox", { id: "b2", seed: coins, free: false }, T).state; assert.equal(two.credits, 4 - cat.BOX.credits); refuses("credits", () => run(two, "openBox", { id: "b3", seed: coins, free: false }, T));
+  assert.equal(run(two, "openBox", { id: "b3", seed: coins, free: false }, T + 86_400_000).state.credits, two.credits, "a new day is free even when the button said otherwise");
+  const fuel = run(s0, "openBox", { id: "f", seed: seedOf("fuel"), free: true }, T).state; assert.equal(tank(fuel, T).amount, tank(s0, T).amount + cat.BOX.fuel, "fuel goes on top of a full tank");
+  const item = seedOf("item"), won = run(s0, "openBox", { id: "i1", seed: item, free: true }, T), again = run(won.state, "openBox", { id: "i2", seed: item, free: false }, T);
+  assert.equal(won.state.items.length, s0.items.length + 1); assert.ok(won.state.items.at(-1)!.place); assert.equal(conflicts(won.state).size, 0); assert.equal(again.prize?.again, true); assert.equal(again.state.items.length, won.state.items.length); assert.equal(again.state.coins, s0.coins + cat.BOX.again);
+  for (const g of cat.items.filter((x) => x.gift)) refuses("gone", () => run(game({ coins: 99999, level: 30 }), "buyItem", { id: "x", item: g.id }, T));
+  refuses("tutorial", () => run(game({ tutorial: 0 }), "openBox", { id: "t", seed: 1, free: true }, T));
+});
+test("the mystery box keeps to the chances it shows", () => {
+  assert.equal(cat.prizes.reduce((a, p) => a + p.chance, 0), 100);
+  const N = 200_000, seen: Record<string, number> = {}; for (let k = 0; k < N; k++) { const d = draw((k * 2654435761) >>> 0); seen[d.id] = (seen[d.id] ?? 0) + 1; if (d.item) seen[d.item] = (seen[d.item] ?? 0) + 1; }
+  for (const p of cat.prizes) assert.ok(Math.abs((seen[p.id] / N) * 100 - p.chance) < 0.5, `${p.id}: ${(seen[p.id] / N) * 100}`);
+  for (const g of cat.items.filter((x) => x.gift === "box")) assert.ok(Math.abs((seen[g.id] / N) * 100 - 2) < 0.3, g.id);
 });

@@ -13,14 +13,15 @@ import { HudCounter } from "@/components/ui/hud-counter";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { carWorth, conflicts, freeSpot, runStatus, salePrice, tank, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { boxFree, carWorth, conflicts, freeSpot, runStatus, salePrice, tank, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
 import { DeliveryWindow } from "./delivery";
 import { EngineWindow, PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
-import { Scene } from "./scene";
+import { BoxWindow } from "./box-window";
+import { RoundTool, Scene } from "./scene";
 import { Avatar } from "@/components/ui/avatar";
 import { Mechanic } from "@/components/ui/mechanic";
 import { claimable, MissionsWindow } from "./missions";
@@ -29,7 +30,7 @@ import { RoomWindow } from "./room-window";
 import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, DailyWindow, dailyReady, JobsWindow, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -64,7 +65,7 @@ export function Garage() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
-      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
+      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} tools={!learning && <RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
@@ -102,6 +103,7 @@ export function Garage() {
       {open?.w === "daily" && <DailyWindow onClose={close} />}
       {open?.w === "avatar" && <AvatarWindow onClose={close} />}
       {open?.w === "photo" && <PhotoWindow onClose={close} />}
+      {open?.w === "box" && <BoxWindow onClose={close} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} />}
     </main>
   );
@@ -184,7 +186,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       </div>
       {room && <RoomWindow onClose={() => setRoom(false)} />}
       {adding && <GameWindow open onOpenChange={(o) => !o && setAdding(null)} title={t("Tambah ke garasi", "Add to garage")} defaultTab={adding} tabs={[
-        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
+        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
         { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="overflow-hidden rounded-md border-2 border-line pb-3 text-center shadow-card">{x.image}<p className="my-2 font-bold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
           : <EmptyState icon={PackageOpen} title={t("Gudang kosong", "Storage is empty")}>{t("Barang dan mobil yang tidak dipajang ada di sini.", "Items and cars that are not on show end up here.")}</EmptyState> },
         { value: "lot", label: t("Perluas", "Expand"), content: next ? (

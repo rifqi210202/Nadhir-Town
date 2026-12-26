@@ -34,7 +34,7 @@ Visit a neighbor's garage,social,should,yes,no,
 Messages and gifts between neighbors,social,could,yes,no,needs moderation and block/report
 Weekly leaderboards with goal rewards,social,could,yes,no,score; wins; perfect shifts; job money; refreshes every 10 min
 Avatar clothing,avatar,could,yes,yes,"32 pieces of clothing, 5 faces, 8 hair styles, facial hair, colors; shown in the garage, the menu, settings and race results"
-Mystery box,events,could,yes,no,show odds; random paid rewards are regulated in some countries
+Mystery box,events,could,yes,yes,"one free a day, then 3 earned credits; chances shown; three items found nowhere else; no real money"
 Limited-time map adventure,events,could,yes,no,theirs: Route 66 with 200+ nodes over 14 days; build a different theme
 Garage photo,garage,could,yes,yes,"3 shapes, 3 moods, save and share; counts for a mission"
 Support tickets with screenshot,support,could,yes,no,

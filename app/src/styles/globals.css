@@ -28,6 +28,8 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { 40% { transform: scale(1.12); } }
 @keyframes bob { 50% { transform: translateY(-8px); } }
+@keyframes shake { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(-9deg) scale(1.04); } 40%, 80% { transform: rotate(9deg) scale(1.08); } }
+@utility anim-shake { animation: shake .45s ease-in-out 2; }
 @utility anim-bob { animation: bob 1s ease-in-out infinite; }
 @utility anim-rise { animation: rise var(--m-base) var(--m-ease); }
 @utility anim-fade { animation: fade var(--m-base) var(--m-ease); }

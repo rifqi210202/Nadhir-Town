@@ -55,7 +55,7 @@ export const deliveries: Delivery[] = [
 /** Each engine stage takes 5% off the trip. */
 export const deliveryMs = (d: Delivery, stage = 0) => Math.round((d.ms * (1 - 0.05 * stage)) / 1000) * 1000;
 
-export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number };
+export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Not for sale: it comes out of the mystery box. The price is what it is worth. */ gift?: "box" };
 export const items: Item[] = [
   { id: "bay", name: ["Lapak servis", "Work bay"], kind: "bay", w: 4, d: 3, price: 800, level: 1 },
   { id: "cone", name: ["Kerucut jalan", "Traffic cone"], kind: "decor", w: 1, d: 1, price: 40, level: 1 },
@@ -66,6 +66,16 @@ export const items: Item[] = [
   { id: "sofa", name: ["Sofa tunggu", "Waiting sofa"], kind: "decor", w: 2, d: 1, price: 450, level: 3 },
   { id: "drinks", name: ["Kulkas minuman", "Drinks fridge"], kind: "decor", w: 1, d: 1, price: 700, level: 4 },
   { id: "pump", name: ["Pompa bensin lawas", "Vintage fuel pump"], kind: "decor", w: 1, d: 1, price: 1500, level: 6 },
+  { id: "gumball", name: ["Mesin permen", "Gumball machine"], kind: "decor", w: 1, d: 1, price: 2400, level: 1, gift: "box" },
+  { id: "arcade", name: ["Mesin dingdong", "Arcade machine"], kind: "decor", w: 1, d: 1, price: 3000, level: 1, gift: "box" },
+  { id: "trophy", name: ["Piala emas", "Golden trophy"], kind: "decor", w: 1, d: 1, price: 4000, level: 1, gift: "box" },
+];
+/** The mystery box. One a day is free, more cost credits, and credits are never sold. `chance` is in percent and shown to the player as it is. */
+export const BOX = { credits: 3, fuel: 10, /** Instead of an item you already have. */ again: 1500 };
+export type Prize = { id: string; chance: number; coins?: number; credits?: number; fuel?: number; item?: true };
+export const prizes: Prize[] = [
+  { id: "c150", chance: 30, coins: 150 }, { id: "c400", chance: 24, coins: 400 }, { id: "c1000", chance: 12, coins: 1000 }, { id: "c5000", chance: 2, coins: 5000 },
+  { id: "fuel", chance: 14, fuel: BOX.fuel }, { id: "k1", chance: 9, credits: 1 }, { id: "k5", chance: 3, credits: 5 }, { id: "item", chance: 6, item: true },
 ];
 /** Lot sizes in tiles. The first one is free. */
 export const lots = [
@@ -259,7 +269,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -273,6 +283,7 @@ export const missions: Mission[] = [
   { id: "fresh-part", title: ["Beli satu part mobil", "Buy a car part"], event: "part_bought", target: 1, coins: 300 },
   { id: "fresh-clothes", title: ["Beli pakaian untuk avatarmu", "Buy clothes for your avatar"], event: "clothes_bought", target: 1, coins: 200 },
   { id: "say-cheese", title: ["Ambil satu foto garasi", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 200 },
+  { id: "lucky", title: ["Buka 5 kotak kejutan", "Open 5 mystery boxes"], event: "box_opened", target: 5, coins: 500, credits: 1 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
   { id: "first-delivery", title: ["Antar satu barang", "Make a delivery"], event: "delivery_done", target: 1, coins: 200 },

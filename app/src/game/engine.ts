@@ -1,7 +1,7 @@
 // All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage.
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
-import { judge, type RaceInputs, type Verdict } from "./race.ts";
+import { judge, random, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
 /** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for the slots in the catalog. */
@@ -31,9 +31,13 @@ export type State = {
   avatar: cat.Look;
   /** Clothes that were paid for. The free ones are not listed. */
   wardrobe: string[];
+  /** The day of the last free mystery box, and the last box opened. */
+  box: { day: string; last: string };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean };
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn };
+/** What came out of a mystery box. `again` means you had the item, so it paid coins. */
+export type Drawn = { id: string; item?: string; again?: boolean };
 
 export type ErrorCode = "coins" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial";
 export class GameError extends Error {
@@ -69,6 +73,7 @@ export function upgradeSave(s: State, now: number): State {
   if (!s.avatar || !cat.validLook(s.avatar)) s.avatar = { ...cat.DEFAULT_LOOK };
   s.chains ??= {}; s.styles = (s.styles ?? []).filter((id) => cat.roomStyles.some((x) => x.id === id));
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
+  s.box ??= { day: "", last: "" };
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
 }
@@ -145,8 +150,16 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 5, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [],
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" },
   };
+}
+
+export const boxFree = (s: Pick<State, "box">, now: number) => s.box.day !== dayOf(now);
+/** Which prize a seed gives. The chances in the catalog are the whole truth. */
+export function draw(seed: number): Drawn {
+  const r = random(seed), list = cat.items.filter((i) => i.gift === "box"); let at = r() * 100;
+  const p = cat.prizes.find((x) => (at -= x.chance) < 0) ?? cat.prizes[0];
+  return p.item ? { id: p.id, item: list[Math.floor(r() * list.length)].id } : { id: p.id };
 }
 
 /** Each entry matches one route in architecture.md. `id` is made once per click, so a repeat changes nothing. */
@@ -220,7 +233,7 @@ export const actions = {
   },
   buyItem(s: State, i: { id: string; item: string }, now: number): Outcome {
     if (s.items.some((x) => x.id === i.id)) return {};
-    const m = cat.item(i.item); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
+    const m = cat.item(i.item); need(!m.gift, "gone"); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
     s.items.push({ id: i.id, item: m.id, place: freeSpot(s, m) }); happened(s, "item_bought", now); return {};
   },
   sellItem(s: State, i: { item: string }): Outcome {
@@ -318,6 +331,21 @@ export const actions = {
   },
   /** The picture itself never leaves the browser. This only counts that one was taken. */
   snap(s: State, _: object, now: number): Outcome { happened(s, "photo_taken", now); return {}; },
+  /** `free` is what the player saw on the button, so nobody pays by surprise around midnight. */
+  openBox(s: State, i: { id: string; seed: number; free: boolean }, now: number): Outcome {
+    if (s.box.last === i.id) return {};
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); const free = boxFree(s, now); need(free || !i.free, "claimed");
+    if (free) s.box.day = dayOf(now); else pay(s, { credits: -cat.BOX.credits });
+    s.box.last = i.id; happened(s, "box_opened", now);
+    const prize = draw(i.seed), p = cat.prizes.find((x) => x.id === prize.id)!;
+    if (prize.item) {
+      if (s.items.some((x) => x.item === prize.item)) return { prize: { ...prize, again: true }, reward: earn(s, { coins: cat.BOX.again }) };
+      s.items.push({ id: i.id, item: prize.item, place: freeSpot(s, cat.item(prize.item)) }); return { prize };
+    }
+    // Won fuel may go over the size of the tank, or a full tank would make it worth nothing.
+    if (p.fuel) { const f = tank(s, now); s.fuel = { amount: f.amount + p.fuel, at: f.at }; return { prize }; }
+    return { prize, reward: earn(s, { coins: p.coins, credits: p.credits }) };
+  },
   skipTutorial(s: State, _: object): Outcome { s.tutorial = TUTORIAL_DONE; return {}; },
 };
 export type Actions = typeof actions;

@@ -20,6 +20,9 @@ const parts: Record<string, Part[]> = {
   sofa: [box(0.1, 0.1, 0.08, 1.8, 0.8, 0.28, teal), box(0.1, 0.1, 0.36, 1.8, 0.24, 0.5, "#4a97e8"), box(0.1, 0.34, 0.36, 0.2, 0.56, 0.24, "#4a97e8"), box(1.7, 0.34, 0.36, 0.2, 0.56, 0.24, "#4a97e8"), box(0.32, 0.36, 0.36, 0.67, 0.5, 0.1, cream), box(1.01, 0.36, 0.36, 0.67, 0.5, 0.1, cream)],
   drinks: [box(0.12, 0.15, 0, 0.76, 0.62, 1.7, red), box(0.2, 0.77, 0.3, 0.6, 0.04, 1.05, "#cfe6ea"), box(0.18, 0.77, 1.42, 0.64, 0.04, 0.2, cream), ...[0.45, 0.8, 1.12].map((z) => box(0.22, 0.81, z, 0.56, 0.01, 0.1, orange))],
   pump: [box(0.15, 0.2, 0, 0.7, 0.6, 0.12, dark), box(0.22, 0.26, 0.12, 0.56, 0.48, 1.2, orange), box(0.27, 0.74, 0.75, 0.46, 0.03, 0.42, cream), can(0.5, 0.5, 1.32, 0.12, 0.12, steel), can(0.5, 0.5, 1.44, 0.24, 0.32, cream)],
+  gumball: [can(0.5, 0.5, 0, 0.24, 0.1, dark), can(0.5, 0.5, 0.1, 0.09, 0.5, steel), can(0.5, 0.5, 0.6, 0.22, 0.3, red, 1.1), can(0.5, 0.5, 0.9, 0.24, 0.12, "#ff7ab8", 1.18), can(0.5, 0.5, 1.02, 0.283, 0.14, "#ffd23f"), can(0.5, 0.5, 1.16, 0.283, 0.14, "#7ccfff", 0.95), can(0.5, 0.5, 1.3, 0.27, 0.14, "#dff3fd", 0.75), can(0.5, 0.5, 1.44, 0.2, 0.08, red, 0.9), can(0.5, 0.5, 1.52, 0.07, 0.07, steel)],
+  arcade: [box(0.14, 0.12, 0, 0.72, 0.72, 0.72, "#6d3fdc"), box(0.2, 0.84, 0.12, 0.6, 0.02, 0.45, "#ffd23f"), box(0.12, 0.12, 0.72, 0.76, 0.78, 0.1, dark), can(0.34, 0.72, 0.82, 0.035, 0.12, steel), can(0.34, 0.72, 0.94, 0.06, 0.07, red), can(0.56, 0.74, 0.82, 0.05, 0.03, "#5ee24c"), can(0.7, 0.74, 0.82, 0.05, 0.03, "#ffd23f"), box(0.14, 0.12, 0.82, 0.72, 0.4, 0.72, "#6d3fdc"), box(0.2, 0.52, 0.9, 0.6, 0.02, 0.5, "#0c1b2b"), box(0.27, 0.54, 1.0, 0.18, 0.01, 0.12, "#5ee24c"), box(0.52, 0.54, 1.18, 0.2, 0.01, 0.12, "#ff7ab8"), box(0.12, 0.1, 1.54, 0.76, 0.56, 0.24, "#ff8a1f"), box(0.2, 0.66, 1.6, 0.6, 0.01, 0.12, cream)],
+  trophy: [box(0.18, 0.18, 0, 0.64, 0.64, 0.16, dark), box(0.26, 0.26, 0.16, 0.48, 0.48, 0.3, "#7a4a28"), box(0.34, 0.74, 0.22, 0.32, 0.01, 0.16, "#ffd23f"), can(0.5, 0.5, 0.46, 0.17, 0.07, "#e0a100"), can(0.5, 0.5, 0.53, 0.06, 0.2, "#ffc823"), box(0.14, 0.46, 0.86, 0.72, 0.08, 0.07, "#e0a100"), box(0.14, 0.46, 0.93, 0.07, 0.08, 0.18, "#e0a100"), box(0.79, 0.46, 0.93, 0.07, 0.08, 0.18, "#e0a100"), can(0.5, 0.5, 0.73, 0.12, 0.42, "#ffc823", 2), can(0.5, 0.5, 1.15, 0.25, 0.04, "#ffe27a")],
 };
 
 function turned(p: Part, turn: number, W: number, D: number): Part {
@@ -55,7 +58,7 @@ export const ItemArt = memo(function ItemArt({ item, turn }: { item: string; tur
 
 /** The same art, framed for a shop card. */
 export function ItemPicture({ item }: { item: string }) {
-  const { w, d, kind } = itemOf(item), wide = kind === "bay" ? 270 : 130, high = (wide * 5) / 8, at = iso(w / 2, d / 2, kind === "bay" ? 0.3 : 0.65);
+  const { w, d, kind } = itemOf(item), tall = Math.max(...(parts[item] ?? []).map((p) => (p.z ?? 0) + p.h)), high = kind === "bay" ? 169 : Math.max(81, tall * 39 + 42), wide = (high * 8) / 5, at = iso(w / 2, d / 2, kind === "bay" ? 0.3 : Math.max(0.65, tall / 2));
   return (
     <svg aria-hidden viewBox={`${at.x - wide / 2} ${at.y - high / 2} ${wide} ${high}`} className="stage block w-full">
       {kind === "bay" ? <BayPad w={w} d={d} /> : <polygon points={points([0, 0], [w, 0], [w, d], [0, d])} className="fill-line" />}<ItemArt item={item} turn={0} />

@@ -25,11 +25,16 @@ export function customer(run: string) {
   return { model: cat.cars[h % cat.cars.length].id, paint: presets[(h >>> 5) % presets.length][2] };
 }
 
+export function RoundTool({ label, onPress, dot, children }: { label: string; onPress: () => void; /** Something waits behind it. Say so in the label too. */ dot?: boolean; children: ReactNode }) {
+  return <button type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onPress(); }}
+    className="gloss-blue on-hud relative grid size-12 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110">{children}{dot && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</button>;
+}
+
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
-type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, edit, point }: Props) {
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, tools, edit, point }: Props) {
   const t = useT(), n = lotSize(state), frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
@@ -162,8 +167,8 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, edi
           <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
         ))}
       </div>
-      {onPhoto && <button type="button" aria-label={t("Foto garasi", "Garage photo")} title={t("Foto garasi", "Garage photo")} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onPhoto(); }}
-        className="absolute top-56 right-3 z-10 gloss-blue on-hud grid size-12 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110 md:top-58 md:right-4"><Camera aria-hidden className="size-6" strokeWidth={2.5} /></button>}
+      <div className="absolute top-56 right-3 z-10 flex flex-col gap-3 md:top-58 md:right-4">
+        {onPhoto && <RoundTool label={t("Foto garasi", "Garage photo")} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );
 }

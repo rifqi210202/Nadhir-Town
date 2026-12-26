@@ -2,32 +2,13 @@
 // Start the app first, then: node e2e/play.mjs http://localhost:4111 [folder for screenshots]
 // For the one-page preview set GUIDE=#how-to-play.
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-const { chromium, devices } = createRequire(import.meta.url)("playwright");
+import { more } from "./more.mjs";
+import { chromium, devices, open, score } from "./open.mjs";
 const [url = "http://localhost:3000", shots] = process.argv.slice(2);
-const browser = await chromium.launch(); let failed = 0;
+const browser = await chromium.launch();
 
 async function play(kind, options) {
-  const ctx = await browser.newContext({ ...options, locale: "id-ID" }), page = await ctx.newPage(), errors = [];
-  page.setDefaultTimeout(6000);
-  page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  const check = (ok, name) => { console.log(`${ok ? "ok  " : "FAIL"} ${kind}: ${name}`); if (!ok) failed++; };
-  const shot = async (id) => { if (!shots) return; await page.waitForTimeout(280); await page.screenshot({ path: `${shots}/${id}${kind === "phone" ? "-phone" : ""}.png` }); };
-  const save = () => page.evaluate(() => JSON.parse(localStorage.getItem("garage-save-v1")));
-  const patch = async (f, arg) => { await page.evaluate(([src, a]) => { const s = JSON.parse(localStorage.getItem("garage-save-v1")); new Function("s", "a", `(${src})(s,a)`)(s, a); localStorage.setItem("garage-save-v1", JSON.stringify(s)); }, [f.toString(), arg]); await page.reload(); await page.getByRole("navigation").waitFor(); };
-  const menu = (name) => page.getByRole("navigation").getByRole("button", { name }).click();
-  const button = (name, exact = false) => page.getByRole("button", { name, exact });
-  const tab = (name) => page.getByRole("tab", { name }).click();
-  const close = () => page.keyboard.press("Escape");
-  const fits = async (name) => { const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); check(over <= 0, `${name} has no sideways scroll`); };
-  /** Presses the pedal like a careful player: on green, then on each line. */
-  const drive = (early) => page.evaluate((early) => new Promise((done) => {
-    const pedal = [...document.querySelectorAll("[role=dialog] button")].find((b) => b.className.includes("h-16")), press = () => pedal.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    if (early) { press(); return done(); }
-    const [bar, line] = pedal.previousElementSibling.children; let shifts = 0, armed = false;
-    const tick = () => { if (!pedal.isConnected) return done(); const go = pedal.textContent; if (go === "Gas!") press(); else if (go === "Oper gigi") { const r = parseFloat(bar.style.width), at = parseFloat(line.style.left); if (r < 40) armed = true; if (armed && r >= at - 1) { press(); armed = false; if (++shifts === 3) return done(); } } requestAnimationFrame(tick); };
-    tick();
-  }), early);
+  const { ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio } = await open(browser, shots, kind, options);
 
   await page.goto(url); await shot("S01"); await fits("landing"); await page.getByRole("link", { name: "Buka garasi" }).click();
   await page.getByLabel("Nama pemain").fill("a"); await button("Buka garasi").click(); check(await page.getByText("tanpa spasi").isVisible(), "a bad name is explained"); await shot("S02");
@@ -41,7 +22,6 @@ async function play(kind, options) {
   check((await save()).cars[0].paint === "#2b6a8c" && (await save()).coins === s.coins, "the first coat of paint is free and stays"); await shot("S04-painted");
   await menu("Balapan"); await shot("S12"); await button("Latihan").click(); await page.getByText("Tunggu hijau").waitFor(); const run = drive(); await page.waitForTimeout(5200); await shot("S13"); await run; await page.getByText("Reaksi").waitFor({ timeout: 12000 }); await shot("S14-practice"); await close();
   // S19 the avatar: free choices first, as part of the tutorial
-  const radio = (name) => page.getByRole("dialog").getByRole("radio", { name }).check({ force: true });
   await page.getByText("Buka Avatar dan pilih").waitFor(); const purse0 = (await save()).coins; await menu("Avatar"); await shot("S19"); await fits("avatar window"); await radio("Cokelat tua"); await radio("Tertawa"); await tab("Rambut"); await radio("Keriting"); await shot("S19-rambut"); await button("Pakai gaya ini").click(); await page.getByText("ambil hadiahmu").waitFor();
   s = await save(); check(s.avatar.skin === "#8a5430" && s.avatar.face === "grin" && s.avatar.hair === "curly" && s.coins === purse0, "a new face and hair are free and stay"); await shot("S04-avatar");
   await menu(/Misi/); await shot("S15"); await button("Ambil hadiah Terima bayaran pertama").click(); await page.waitForTimeout(200); await close();
@@ -131,6 +111,8 @@ async function play(kind, options) {
   await page.goto(url + (process.env.GUIDE ?? "/how-to-play")); await shot("S24"); await fits("guide");
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }
-const runs = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
-for (const r of await Promise.allSettled(runs.map((x) => play(...x)))) if (r.status === "rejected") { failed++; console.log("FAIL", String(r.reason).slice(0, 900)); }
-await browser.close(); console.log(failed ? `${failed} failed` : "all passed"); process.exit(failed ? 1 : 0);
+// The long game and the shorter visits to single features run side by side, each on both sizes.
+const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
+const runs = sizes.flatMap(([kind, options]) => [play(kind, options), open(browser, shots, kind, options).then((h) => more(url, h))]);
+for (const r of await Promise.allSettled(runs)) if (r.status === "rejected") { score.failed++; console.log("FAIL", String(r.reason).slice(0, 900)); }
+await browser.close(); console.log(score.failed ? `${score.failed} failed` : "all passed"); process.exit(score.failed ? 1 : 0);

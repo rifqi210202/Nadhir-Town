@@ -41,7 +41,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/components/game/` | Layar dan jendela game |
 | `src/components/ui/` | Komponen dasar. `car-layers.ts` adalah daftar lapisan gambar mobil |
 | `scripts/cars/` | Model 3D yang menghasilkan gambar di `public/cars` |
-| `e2e/play.mjs` | Uji yang memainkan game di ukuran desktop dan HP |
+| `e2e/play.mjs` | Uji yang memainkan game di ukuran desktop dan HP. Fitur yang berdiri sendiri diuji di `e2e/more.mjs` |
 
 ## Pilih panduannya
 

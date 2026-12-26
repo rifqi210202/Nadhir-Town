@@ -32,7 +32,7 @@ Semua nama ditulis dua bahasa: `["Kerucut jalan", "Traffic cone"]`. Di komponen,
 1. Pakai `GameWindow`, `Button`, `ShopCard`, dan komponen lain di `src/components/ui/`. Jendela dibuka dari `src/components/game/garage.tsx`.
 2. Siapkan semua keadaan: kosong, penuh, koin kurang, level kurang, dan nama yang panjang.
 3. Harus bisa dipakai dengan jari di lebar 390 piksel dan dengan papan ketik. Kotak bergambar tanpa teks butuh `aria-label`.
-4. Tambahkan langkahnya di `e2e/play.mjs`, dan jelaskan fiturnya di panduan pemain di `src/components/game/landing.tsx`.
+4. Tambahkan langkahnya di `e2e/more.mjs` (atau `e2e/play.mjs` kalau bagian dari alur utama), dan jelaskan fiturnya di panduan pemain di `src/components/game/landing.tsx`.
 
 ## Akun dan simpan online
 
