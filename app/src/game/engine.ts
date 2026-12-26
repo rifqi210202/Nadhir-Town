@@ -316,6 +316,8 @@ export const actions = {
     const { skin, hairColor, face, hair, beard, top, bottom, shoes, hat, glasses } = i.look; s.avatar = { skin, hairColor, face, hair, beard, top, bottom, shoes, hat, glasses };
     advance(s, "avatar_saved"); return {};
   },
+  /** The picture itself never leaves the browser. This only counts that one was taken. */
+  snap(s: State, _: object, now: number): Outcome { happened(s, "photo_taken", now); return {}; },
   skipTutorial(s: State, _: object): Outcome { s.tutorial = TUTORIAL_DONE; return {}; },
 };
 export type Actions = typeof actions;

@@ -138,6 +138,40 @@ const art = {
     box(-0.2, 0.17, 0.24, 0.27, 0.02, BLACK); box(0.34, 0.17, 0.62, 0.27, 0.02, BLACK); disc(0.5, 0.22, 0.035, "#e9eef0"); plate(0.29);
     tail(() => { shape([[0, D - 0.1], [0.66, D - 0.1], [0.72, D - 0.2], [0.62, D - 0.36], [0, D - 0.36]], "#15181a"); bars(0.24, D - 0.34, D - 0.12, 4, "#3b4247"); brakeBox(0.3, D - 0.285, 0.52, D - 0.175, 0.012); box(0.52, D - 0.285, 0.64, D - 0.175, 0.012, AMBER); box(-0.2, 0.15, 0.5, 0.32, 0.03, DARK); for (const x of [0.13, 0.26]) { disc(x, 0.22, 0.05, "#b4bbc0"); disc(x, 0.22, 0.035, BLACK); } plate(D - 0.285); });
   },
+  /** The little one: wide-set round eyes with a small lamp under each, a chrome moustache and no grille at all. */
+  fiat(k) {
+    const { box, line, disc, headDisc, brakeBox, tail, crease, flanks, plate, T, D, front, back, side, chrome, shape } = k;
+    crease([[front + 0.36, 0.68], [back - 0.3, 0.7]], 2); flanks({ doors: [front - 0.4, back + 0.44], top: 0.96, handles: [back + 0.53], handleY: 0.78 });
+    line(side([[front - 0.44, 0.27], [back + 0.44, 0.27]]), "#dfe4e6", 0.016);
+    disc(0.45, T - 0.17, 0.135, "#59656d"); headDisc(0.45, T - 0.17, 0.11); disc(0.47, T - 0.36, 0.04, chrome(T - 0.4, T - 0.32)); disc(0.47, T - 0.36, 0.031, AMBER);
+    shape([[0, T - 0.155], [0.06, T - 0.155], [0.25, T - 0.19], [0.25, T - 0.205], [0.06, T - 0.2], [0, T - 0.21]], chrome(T - 0.21, T - 0.155)); disc(0, T - 0.18, 0.04, chrome(T - 0.22, T - 0.14)); line([[0, T - 0.02], [0.27, T - 0.03], [0.31, T + 0.12]], GAP, 0.006);
+    box(-0.2, 0.235, 0.7, 0.315, 0.035, chrome(0.235, 0.315)); box(0.25, 0.22, 0.29, 0.37, 0.018, chrome(0.22, 0.37)); plate(0.33);
+    tail(() => { line([[0, D + 0.02], [0.34, D], [0.4, D - 0.1], [0.4, 0.36], [0, 0.36]], GAP, 0.007); for (const y of [D - 0.05, D - 0.085, D - 0.12, D - 0.155]) box(-0.2, y - 0.009, 0.25, y + 0.009, 0.008, "#22272a"); brakeBox(0.5, D - 0.27, 0.575, D - 0.1, 0.03); box(0.5, D - 0.16, 0.575, D - 0.1, 0.025, AMBER); box(-0.2, 0.235, 0.7, 0.31, 0.035, chrome(0.235, 0.31)); box(0.25, 0.22, 0.29, 0.36, 0.018, chrome(0.22, 0.36)); plate(0.41); });
+  },
+  /** Big and sharp: thin eyes on a chrome line that dives into the bumper, a barred mouth, dark cladding all round. */
+  fortuner(k) {
+    const { box, shape, line, disc, headShape, tail, crease, flanks, plate, bars, front, back, side, lit, chrome, fade } = k, T = k.T - 0.07, D = k.D - 0.06;
+    k.band(0.1, 0.3, "#24282b"); crease([[1.25, 0.86], [0, 0.88], [-1.3, 0.92]], 2); crease([[front - 0.5, 0.46], [back + 0.5, 0.5]]);
+    flanks({ doors: [front - 0.46, -0.1, back + 0.4], top: 1.06, handles: [0.03, back + 0.5], handleY: 0.9, low: 0.26, cladding: 0.04 }); line(side([[front - 0.46, 0.31], [back + 0.46, 0.31]]), "#c3c9cd", 0.014);
+    shape([[0, T - 0.03], [0.34, T - 0.02], [0.42, T - 0.12], [0.33, T - 0.3], [0, T - 0.31]], chrome(T - 0.31, T - 0.02)); shape([[0, T - 0.055], [0.32, T - 0.047], [0.385, T - 0.125], [0.31, T - 0.275], [0, T - 0.285]], "#121517"); bars(0.33, T - 0.27, T - 0.06, 3, "#8b9499", 0.017); 
+    const eye = [[0.37, T - 0.04], [0.5, T - 0.005], [0.72, T + 0.03], [0.93, T + 0.05], [0.9, T - 0.02], [0.72, T - 0.085], [0.45, T - 0.115]]; shape(eye.map(([x, y]) => [x + (x - 0.65) * 0.05, y + (y - T + 0.03) * 0.16]), "#15181a"); headShape(eye, [[0.52, T - 0.06, 0.034], [0.64, T - 0.03, 0.03]]);
+    for (const [x, y, r] of [[0.52, T - 0.06, 0.036], [0.64, T - 0.032, 0.03]]) { disc(x, y, r, "#59656d"); disc(x, y, r * 0.7, "#ffffff"); } shape([[0.76, T - 0.055], [0.9, T - 0.01], [0.92, T + 0.04], [0.8, T + 0.025]], AMBER);
+    line([[0.92, T - 0.03], [0.72, T - 0.105], [0.47, T - 0.14], [0.4, T - 0.19], [0.36, T - 0.33]], "#e6ebed", 0.022);
+    shape([[0.45, T - 0.28], [0.74, T - 0.22], [0.78, 0.36], [0.5, 0.38]], "#15181a"); disc(0.6, 0.5, 0.045, "#8b9499"); disc(0.6, 0.5, 0.034, "#eef3f5"); shape([[0, 0.46], [0.36, 0.46], [0.43, 0.34], [0, 0.34]], "#121517"); bars(0.38, 0.34, 0.46, 2, "#3b4247"); shape([[0, 0.31], [0.42, 0.31], [0.35, 0.2], [0, 0.2]], fade(0.2, 0.31, "#8d959b", "#e6ebed")); plate(0.52);
+    tail(() => { const red = [[0.33, D - 0.2], [0.35, D - 0.12], [0.6, D - 0.09], [0.9, D - 0.02], [0.92, D - 0.1], [0.7, D - 0.2]]; shape(red.map(([x, y]) => [x + (x - 0.6) * 0.04, y + (y - D + 0.12) * 0.16]), "#3a0d0d"); shape(red, fade(D - 0.2, D - 0.02, "#a31714", "#e02a22", "#ff5a48")); lit((c) => shape(red, "#00ff00", c)); shape([[0.4, D - 0.185], [0.42, D - 0.155], [0.68, D - 0.15], [0.66, D - 0.185]], "#f3e9e4");
+      box(-0.2, D - 0.175, 0.34, D - 0.115, 0.01, chrome(D - 0.175, D - 0.115)); box(-0.2, 0.2, 0.9, 0.42, 0.05, "#24282b"); shape([[0, 0.31], [0.4, 0.31], [0.34, 0.2], [0, 0.2]], "#b4bbc0"); box(0.56, 0.45, 0.68, 0.5, 0.012, "#d3231d"); plate(D - 0.32); line([[0.45, D - 0.22], [0.47, 0.45], [0, 0.45]], GAP, 0.007); });
+  },
+  /** The poster car: flat nose with clear lamps low down, one black line round the waist, ducts in the flank, mesh behind. */
+  f40(k) {
+    const { box, shape, line, disc, brakeDisc, tail, flanks, crease, plate, T, D, front, back, side, lit, glass, bars } = k, waist = 0.52;
+    crease([[front - 0.4, 0.68], [back + 0.4, 0.76]], 2); flanks({ doors: [front - 0.45, back + 0.6], top: 0.94, handles: [], handleY: 0.7, arch: 0.05 }); box(-0.3, waist, k.L + 0.3, waist + 0.016, 0, "#15181a");
+    const duct = (x, y, l, h) => { shape(side([[x + l, y], [x + l * 0.55, y + h * 0.36], [x, y + h / 2], [x, y - h / 2], [x + l * 0.55, y - h * 0.36]]), "#15181a"); line(side([[x, y + h / 2], [x, y - h / 2]]), "#4a5358", 0.01); }; duct(back + 0.48, 0.67, 0.3, 0.13); duct(back + 0.48, 0.38, 0.26, 0.12);
+    line([[0.26, T + 0.05], [0.28, T - 0.03], [0.58, T - 0.02], [0.6, T + 0.07]], GAP, 0.007);
+    box(0.31, T - 0.17, 0.73, T - 0.065, 0.02, "#15181a"); box(0.325, T - 0.158, 0.57, T - 0.077, 0.014, glass(T - 0.16, T - 0.075)); box(0.58, T - 0.158, 0.72, T - 0.077, 0.014, AMBER); disc(0.39, T - 0.118, 0.032, "#6d7981"); disc(0.39, T - 0.118, 0.023, "#fff"); disc(0.49, T - 0.118, 0.032, "#6d7981"); disc(0.49, T - 0.118, 0.023, "#fff");
+    lit((c) => { box(0.325, T - 0.158, 0.57, T - 0.077, 0.014, "#ff0000", c); for (const x of [0.39, 0.49]) disc(x, T - 0.118, 0.032, "#0000ff", c); });
+    box(-0.2, 0.2, 0.3, 0.36, 0.03, BLACK); bars(0.29, 0.2, 0.36, 2, "#30363a"); box(0.35, 0.2, 0.66, 0.36, 0.03, BLACK); box(-0.2, 0.13, 0.8, 0.165, 0.01, "#15181a");
+    tail(() => { box(-0.2, D - 0.36, 0.72, D - 0.1, 0.03, "#15181a"); for (let y = D - 0.34; y < D - 0.11; y += 0.028) line([[0, y], [0.7, y]], "#30363a", 0.006); for (const x of [0.4, 0.57]) { disc(x, D - 0.23, 0.078, "#c8302a"); brakeDisc(x, D - 0.23, 0.066); } box(-0.2, 0.15, 0.56, 0.33, 0.03, DARK); disc(0, 0.24, 0.052, "#b4bbc0"); disc(0, 0.24, 0.036, BLACK); disc(0.11, 0.24, 0.045, "#b4bbc0"); disc(0.11, 0.24, 0.031, BLACK); plate(D - 0.275); });
+  },
 };
 /** Every car gets { draw } for the body; the bus also has its own windows. */
 export const panels = Object.fromEntries(Object.entries(art).map(([id, draw]) => [id, { draw: (o) => draw(kit(o)) }]));

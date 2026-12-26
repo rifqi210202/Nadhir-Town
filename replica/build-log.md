@@ -51,6 +51,9 @@ Bug found by the browser test and fixed: a second look saved within 0.6 s was sw
 2026-12-26: S15 stories (mission chains) and S10 floors and walls. Only the open step of a story counts, from the moment it opens, except for things a player can run out of (expanding, places on the map, clothes, floors and walls): those count from the start of the game, and a test checks that no story can get stuck. Missions now has three tabs and opens on the one with something to collect.
 Floors and walls are own SVG drawings in `src/components/game/room-styles.tsx`, so no image files were added. They apply at once and are not part of the layout draft in Edit.
 
+2026-12-26: three cars (Fiat 500, Toyota Fortuner, Ferrari F40), 20 in total, and S26 garage photo. Rim and tire pictures now hold two designs per sheet and only the band where wheels are, which cut 204 files down to 102 for the 17 older cars (the private page allows 512 files).
+The photo is drawn on a canvas in the browser from the same list of layers the page uses (`car-layers.ts`), so the two cannot drift apart. Inside Claude it is saved through the page's `downloads` permission, elsewhere as a normal download; if neither works, the player is told to press and hold the picture. Tested in Chromium only, so check Safari on an iPhone.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.

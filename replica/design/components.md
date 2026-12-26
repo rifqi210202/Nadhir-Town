@@ -147,3 +147,5 @@ Everything is drawn for this project; no art, logo or layout was taken from the 
 - **Avatar window** `AvatarWindow`: tabs, radio tiles, a preview that stays in view, one button that buys everything new and saves the look.
 - **Room styles** `floors`, `walls`, `RoomPicture`, `RoomWindow`: drawn flat in tile units and tilted by the caller; each wall gets a lit and a shaded version. A new style needs a line in `roomStyles` and a drawing under the same id.
 - **Story card** in `missions.tsx`: numbered steps, a note from Mang Ujang, one progress row, the final reward. Done, locked and finished states.
+- **Car layers** `carLayers(look, view)` in `car-layers.ts`: the one list of pictures a car is made of. `CarSprite` shows it on the page, `photo.ts` draws it on a canvas. New parts go here.
+- **Photo window** `PhotoWindow`: live preview, radio tiles for shape and mood, then a shutter button, then Save and Share. States: preparing, ready, taken, saved, no save available, pictures missing.

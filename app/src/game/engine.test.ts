@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { films, lifts } from "../components/ui/car-look.ts";
+import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
@@ -129,6 +129,13 @@ test("floors and walls are paid once and swap for free", () => {
   s = run(s, "decorate", { room: cat.DEFAULT_ROOM }, T).state; s = run(s, "decorate", { room }, T).state; assert.equal(s.coins, 5000 - price);
   refuses("level", () => run(s, "decorate", { room: { ...room, floor: "epoxy" } }, T)); refuses("coins", () => run({ ...s, coins: 0 }, "decorate", { room: { ...room, floor: "concrete" } }, T)); refuses("gone", () => run(s, "decorate", { room: { floor: "brick", wall: "brick" } as unknown as cat.RoomLook }, T));
   const { chains: _, room: __, styles: ___, ...old } = game(), up = upgradeSave(structuredClone(old) as State, T); assert.deepEqual([up.chains, up.room, up.styles], [{}, cat.DEFAULT_ROOM, []]);
+});
+test("every car has all its pictures, and the wheel sheets follow the catalog", () => {
+  assert.deepEqual([...rimSheets].sort(), cat.rims.map((r) => r.id).filter((x) => x !== "standard").sort()); assert.deepEqual([...tireSheets].sort(), cat.parts.filter((p) => p.slot === "tires").map((p) => p.id).sort());
+  const files = new Set(readdirSync(new URL("../../public/cars/", import.meta.url))), of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id), lights = of("lights").filter((x) => !(x in neons));
+  const names = ["show", "turn", "glass", "glow", "rim-standard", "rims-1", "rims-2", "rims-3", "tires-1", "tires-2", "tires-3", "lights-led", ...of("body").map((x) => `body-${x}`), ...lights.map((x) => `lights-${x}`)];
+  for (const c of cat.cars) for (const x of names) assert.ok(files.has(`${c.id}-${x}.webp`), `${c.id}-${x}`);
+  assert.equal(run(game(), "snap", {}, T).state.counts.photo_taken, 1);
 });
 test("a look is bought as a whole, and clothes are paid once", () => {
   const s0 = game({ coins: 2000, level: 3 }), base = s0.avatar, price = cat.cloth("batik").price + cat.cloth("cap").price;

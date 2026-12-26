@@ -396,7 +396,11 @@ function build(c) {
   const plain = mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", {});
   const inside = new THREE.Mesh(new THREE.BoxGeometry(c.ends[1] - c.ends[0] - 0.3, c.bed ? 0.28 : 0.5, (c.half - c.tire - 0.02) * 2), mat(common + "void main(){ emit(vec3(.05, .055, .06), 1., .1, 0.); }", {}));
   inside.position.y = c.sill + (c.bed ? 0.17 : 0.28); g.add(inside); const chassis = [inside];          // blocks the view through the wheel arches
-  if (c.spoiler) { const deck = curve(c.top)(c.ends[0] + 0.2);
+  if (c.spoiler === 2) {                                   // one hoop across the whole tail, growing out of the flanks
+    const x = c.ends[0] + 0.15, foot = curve(c.top)(x) - 0.1, w = c.half * 0.93, up = 0.3;
+    g.add(place(cut([[-0.16, 0.03], [-0.13, 0.05], [0.09, 0.016], [0.14, -0.012], [0.12, -0.024], [-0.04, -0.018]], w * 2, 0.012), plain, x, foot + up, -w));
+    for (const s of [-1, 1]) g.add(place(cut([[-0.15, up + 0.03], [0.11, up - 0.005], [0.36, 0.03], [0.36, -0.02], [-0.13, -0.02]], 0.05, 0.016), plain, x, foot, s * (w - 0.03) - 0.025));
+  } else if (c.spoiler) { const deck = curve(c.top)(c.ends[0] + 0.2);
     const wing = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.045, c.half * 1.5), plain); wing.position.set(c.ends[0] + 0.17, deck + 0.22, 0); wing.rotation.z = -0.12; g.add(wing);
     for (const z of [-0.45, 0.45]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.04), plain); post.position.set(c.ends[0] + 0.2, deck + 0.1, z); g.add(post); }
     for (const z of [-1, 1]) { const plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.02), plain); plate.position.set(c.ends[0] + 0.17, deck + 0.22, z * c.half * 0.75); g.add(plate); }
@@ -439,6 +443,8 @@ function split(car, body) {
   for (const m of car.children) if (!low.includes(m)) m.visible = body !== false;
   for (const m of low) { m.userData.own ??= m.material; m.material = body ? hole : m.userData.own; }
 }
+/** Wheels only fill the middle band of a picture, so two designs share one sheet: 2 wide, 4 high, each cell half as high as a full picture. */
+const BAND = { y: 250, h: 280 }, band = (i, n, picture, sheets, kind) => { const name = `${kind}-${Math.floor(i / 2) + 1}`, x = (sheets[name] ??= canvas(W * 2, BAND.h * 4)).getContext("2d"); x.drawImage(picture, 0, BAND.y, W, BAND.h, (n % 2) * W, ((i % 2) * 2 + (n > 1 ? 1 : 0)) * BAND.h, W, BAND.h); };
 /** The rim designs in the shop, in the order of `kit` in the shader. */
 const rims = ["star", "mesh", "turbine", "dish", "split", "wire"], tires = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];
 /** Every view shares one scale and one ground point. */
@@ -453,14 +459,14 @@ function closeUp(scene, c) {
   renderer.setSize(S * SS, S * SS, false); renderer.render(scene, near); x.beginPath(); x.arc(S / 2, S / 2, (S * c.wheelR) / 0.74, 0, 7); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, 0, 0, S, S); return o;
 }
 /** Returns { "slug-view-layer": dataURL }. Every image shares one scale and one ground point.
- *  With `only` set it returns the rims instead: one sheet per design (show, front / rear, side) and a close-up of the car's own rim. */
+ *  With `only` set it returns the rims instead: one sheet per two designs (show, front / rear, side, then the next one) and a close-up of the car's own rim. */
 window.renderCar = (slug, only) => {
   const c = cars[slug], car = build(c), sh = shadow(c), scene = new THREE.Scene().add(car, sh), out = {}, sheets = {};
   for (const [name, v] of Object.entries(views)) {
     const cam = camera(v); car.rotation.y = v.turn; sh.rotation.set(-Math.PI / 2, 0, v.turn);
     if (only) {
       const n = Object.keys(views).indexOf(name); layer.value = 2; sh.visible = false;
-      rims.forEach((id, i) => { kit.value = i + 1; shoot(scene, cam, (sheets[id] ??= canvas(W * 2, H * 2)).getContext("2d"), (n % 2) * W, n > 1 ? H : 0); });
+      rims.forEach((_, i) => { kit.value = i + 1; band(i, n, snap(scene, cam), sheets, "rims"); });
       continue;
     }
     // Three rows: the paint, the rest of the body, and what stays on the ground (wheels, floor, shadow). The body has holes where the
@@ -471,7 +477,7 @@ window.renderCar = (slug, only) => {
       x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, Math.max(col, 0) * W, i * H, W, H);
     }
   }
-  for (const [id, o] of Object.entries(sheets)) out[only ? `${slug}-rim-${id}` : `${slug}-${id}`] = o.toDataURL("image/webp", only ? 0.88 : 0.9);
+  for (const [id, o] of Object.entries(sheets)) out[`${slug}-${id}`] = o.toDataURL("image/webp", only ? 0.88 : 0.9);
   if (only) {                                              // close-ups for the shop: the standard rim, then each design once
     car.rotation.y = 0; const S = 192, close = () => closeUp(scene, c);
     layer.value = 1; const base = close(); out[`${slug}-rim-standard`] = base.toDataURL("image/webp", 0.9);
@@ -485,7 +491,7 @@ function snap(scene, cam, halo = 0) {
   const o = canvas(W, H), x = o.getContext("2d"); shoot(scene, cam, x, 0, 0); if (!halo) return o;
   const g = canvas(W, H), y = g.getContext("2d"); y.filter = `blur(${halo}px)`; y.drawImage(o, 0, 0); y.drawImage(o, 0, 0); y.filter = `blur(${halo / 3}px)`; y.globalAlpha = 0.7; y.drawImage(o, 0, 0); y.globalAlpha = 1; y.filter = "none"; y.drawImage(o, 0, 0); return g;
 }
-/** Everything in the shop besides rims. Lights, tires, the glow of the neon sets and window glass: one sheet of two by two, like the rims. Body kits: four wide, paint on the left half and the rest on the right. */
+/** Everything in the shop besides rims. Lights, the glow of the neon sets and window glass: one sheet of two by two. Tires share sheets like the rims. Body kits: four wide, paint on the left half and the rest on the right. */
 window.renderParts = (slug, kinds = ["body", "lights", "tires", "glass"]) => {
   const c = cars[slug], car = build(c), kits = bodyKits(c), pods = podLamps(c), ground = neonGround(c), scene = new THREE.Scene().add(car, ground), out = {}, sheets = {}, hidden = [...Object.values(kits), pods];
   hidden.forEach((g) => { g.visible = false; car.add(g); }); ground.visible = false;
@@ -493,7 +499,7 @@ window.renderParts = (slug, kinds = ["body", "lights", "tires", "glass"]) => {
   Object.values(views).forEach((v, n) => {
     const cam = camera(v), at = [n % 2, n > 1 ? 1 : 0]; car.rotation.y = v.turn; ground.rotation.set(-Math.PI / 2, 0, v.turn);
     if (kinds.includes("body")) { ghost.value = 1; for (const [id, g] of Object.entries(kits)) { g.visible = true; for (const i of [0, 1]) { layer.value = i; put(`body-${id}`, 4, [at[0] + i * 2, at[1]], snap(scene, cam)); } g.visible = false; } ghost.value = 0; }
-    if (kinds.includes("tires")) { layer.value = 3; tires.forEach((id, i) => { kit.value = i + 1; put(`tires-${id}`, 2, at, snap(scene, cam, id === "lightring" ? 9 : 0)); }); }
+    if (kinds.includes("tires")) { layer.value = 3; tires.forEach((id, i) => { kit.value = i + 1; band(i, n, snap(scene, cam, id === "lightring" ? 9 : 0), sheets, "tires"); }); }
     if (kinds.includes("lights")) { layer.value = 4; for (const [id, l] of Object.entries(lightKits)) { tint.value.setRGB(...l.tint); pods.visible = !!l.pods; ghost.value = 1; put(`lights-${id}`, 2, at, snap(scene, cam, 16)); ghost.value = 0; if (l.pods) put(`lights-${id}`, 2, at, snap(scene, cam));
     } pods.visible = false; car.visible = false; ground.visible = true; put("glow", 2, at, snap(scene, cam)); ground.visible = false; car.visible = true; }
     if (kinds.includes("glass")) { layer.value = 6; put("glass", 2, at, snap(scene, cam)); }

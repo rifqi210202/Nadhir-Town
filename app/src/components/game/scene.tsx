@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { ArrowDown, Maximize, Minus, Plus } from "lucide-react";
+import { ArrowDown, Camera, Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
@@ -15,21 +15,21 @@ import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
 import { BayPad, ItemArt, Room, WALL_PX } from "./art";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
-const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
+export const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
 const GroundCar = ({ model, paint, rim, fit, turn }: { model: string; paint: string; rim?: string; fit?: cat.Fit; turn: Place["turn"] }) => (
   <div className="absolute" style={{ width: SPRITE.w, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} {...facing[turn]} /></div>
 );
 /** The customer whose car is in the bay. Always the same one for the same job. */
-function customer(run: string) {
+export function customer(run: string) {
   let h = 7; for (const c of run) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return { model: cat.cars[h % cat.cars.length].id, paint: presets[(h >>> 5) % presets.length][2] };
 }
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
-type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, edit, point }: Props) {
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, edit, point }: Props) {
   const t = useT(), n = lotSize(state), frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
@@ -162,6 +162,8 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, edit, point 
           <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
         ))}
       </div>
+      {onPhoto && <button type="button" aria-label={t("Foto garasi", "Garage photo")} title={t("Foto garasi", "Garage photo")} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onPhoto(); }}
+        className="absolute top-56 right-3 z-10 gloss-blue on-hud grid size-12 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110 md:top-58 md:right-4"><Camera aria-hidden className="size-6" strokeWidth={2.5} /></button>}
     </div>
   );
 }

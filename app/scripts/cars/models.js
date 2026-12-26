@@ -53,6 +53,15 @@ const real = {
   "lamborghini-countach-1985": { length: 4.14, tall: 1.05, wheels: [-1.15, 1.22], half: 0.92, corner: 0.06, round: 0.44, flare: 0.05, rim: 2, spoiler: 1, panels: "countach",
     top: [[-2.07, 0.88], [-1.6, 0.95], [-0.6, 0.95], [0.4, 0.88], [1.2, 0.8], [1.6, 0.71], [2.07, 0.57]],
     cabin: { belt: 0.79, tumble: 0.74, roof: [[-1.65, 0.96], [-0.75, 1.13], [-0.35, 1.18], [0.02, 1.16], [1.25, 0.82]], glass: [-0.85, 0.12], pillars: [-0.35] } },
+  "fiat-500-1957": { length: 2.97, squash: 0.64, tall: 1.1, wheels: [-0.92, 0.92], half: 0.74, corner: 0.22, round: 0.6, flare: 0.05, rim: 0, panels: "fiat",
+    top: [[-1.485, 0.72], [-1.3, 0.82], [-0.9, 0.9], [0.5, 0.9], [1.0, 0.86], [1.3, 0.8], [1.485, 0.72]],
+    cabin: { belt: 0.88, tumble: 0.82, roof: [[-1.32, 0.84], [-1.12, 1.08], [-0.75, 1.27], [-0.2, 1.34], [0.2, 1.31], [0.42, 1.21], [0.82, 0.89]], glass: [-0.95, 0.32], pillars: [-0.3] } },
+  "toyota-fortuner-2016": { length: 4.8, squash: 0.59, tall: 0.92, wheels: [-1.4, 1.4], half: 0.87, corner: 0.1, round: 0.44, flare: 0.05, sill: 0.24, rim: 2, rails: 1, panels: "fortuner",
+    top: [[-2.4, 1.16], [-1.0, 1.18], [0.8, 1.15], [1.6, 1.13], [2.1, 1.1], [2.4, 1.03]],
+    cabin: { belt: 1.12, tumble: 0.86, roof: [[-2.33, 1.18], [-2.16, 1.52], [-1.95, 1.71], [-1.4, 1.77], [0.0, 1.78], [0.35, 1.7], [1.3, 1.16]], glass: [-2.0, 0.3], pillars: [-0.2, -1.12] } },
+  "ferrari-f40-1987": { length: 4.36, tall: 1.05, wheels: [-1.18, 1.25], half: 0.92, corner: 0.09, round: 0.5, flare: 0.05, rim: 2, spoiler: 2, panels: "f40",
+    top: [[-2.18, 0.9], [-1.6, 0.94], [-0.8, 0.93], [0.3, 0.86], [1.1, 0.79], [1.7, 0.7], [2.18, 0.58]],
+    cabin: { belt: 0.81, tumble: 0.76, roof: [[-1.75, 0.95], [-0.85, 1.12], [-0.4, 1.17], [0.05, 1.15], [0.3, 1.08], [1.15, 0.81]], glass: [-0.7, 0.18], pillars: [-0.28] } },
 };
 
 // Short, but not tall: low wide body, small cabin, big rims, very little overhang.

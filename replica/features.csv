@@ -13,7 +13,7 @@ Worker cap that grows with level,jobs,must,yes,yes,2 at level 1 to 8 at level 25
 Hire neighbors as workers,jobs,should,yes,no,
 Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; cost 1 to 4 fuel instead of coins; car is away; never spoils; engine stages cut the time
 Car tasks: road trip with neighbor passengers,jobs,should,yes,no,24 h costs 250 coins; pays per passenger
-Car shop with classes and level locks,cars,must,yes,partial,works with 4 classes and level locks; 17 cars where about 20 are planned
+Car shop with classes and level locks,cars,must,yes,yes,4 classes and level locks; 20 cars
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
 XP and levels with rewards,economy,must,yes,yes,30 levels; a new level also fills the tank
 Fuel that refills over time,economy,should,yes,yes,ours: 1 per 9 min; cap 10 at level 1 plus 1 per level; a race costs 2; full on level up; 2 credits fill it
@@ -35,7 +35,7 @@ Weekly leaderboards with goal rewards,social,could,yes,no,score; wins; perfect s
 Avatar clothing,avatar,could,yes,yes,"32 pieces of clothing, 5 faces, 8 hair styles, facial hair, colors; shown in the garage, the menu, settings and race results"
 Mystery box,events,could,yes,no,show odds; random paid rewards are regulated in some countries
 Limited-time map adventure,events,could,yes,no,theirs: Route 66 with 200+ nodes over 14 days; build a different theme
-Garage photo,garage,could,yes,no,appears as a mission step
+Garage photo,garage,could,yes,yes,"3 shapes, 3 moods, save and share; counts for a mission"
 Support tickets with screenshot,support,could,yes,no,
 English and Spanish interface,platform,could,yes,partial,Indonesian and English; no Spanish
 Phone support that is actually tested,platform,should,no,partial,layout and touch checked in emulation at 390 px; no real phone yet

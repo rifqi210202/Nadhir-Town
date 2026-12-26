@@ -10,17 +10,20 @@ export const cars: CarModel[] = [
   { id: "toyota-kijang-1992", name: "Toyota Kijang", year: 1992, class: "street", price: 1500, level: 1, power: 190, paint: "#2f5d43" },
   { id: "vw-kombi-1965", name: "Volkswagen Kombi", year: 1965, class: "classic", price: 1900, level: 2, power: 165, paint: "#2b8c8a" },
   { id: "honda-brio-2019", name: "Honda Brio", year: 2019, class: "street", price: 2200, level: 2, power: 205, paint: "#e8a317" },
+  { id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", price: 2400, level: 3, power: 215, paint: "#8fc9d9" },
   { id: "toyota-hilux-1988", name: "Toyota Hilux", year: 1988, class: "street", price: 2600, level: 2, power: 210, paint: "#e8a317" },
   { id: "toyota-veloz-2022", name: "Toyota Veloz", year: 2022, class: "street", price: 3200, level: 2, power: 230, paint: "#f1f2f2" },
   { id: "suzuki-jimny-2018", name: "Suzuki Jimny", year: 2018, class: "street", price: 4000, level: 3, power: 245, paint: "#cfd63a" },
   { id: "toyota-ae86", name: "Toyota Corolla AE86", year: 1985, class: "sport", price: 5200, level: 4, power: 290, paint: "#f4f2ea" },
   { id: "bmw-m3-e30", name: "BMW M3 E30", year: 1988, class: "sport", price: 8500, level: 5, power: 345, paint: "#c33a28" },
+  { id: "toyota-fortuner-2016", name: "Toyota Fortuner", year: 2016, class: "street", price: 11000, level: 6, power: 380, paint: "#f1f2f2" },
   { id: "ford-mustang-1967", name: "Ford Mustang", year: 1967, class: "muscle", price: 14000, level: 7, power: 410, paint: "#2f5d43" },
   { id: "mazda-rx7-1993", name: "Mazda RX-7", year: 1993, class: "sport", price: 17500, level: 8, power: 450, paint: "#c8202a" },
   { id: "dodge-charger-1969", name: "Dodge Charger", year: 1969, class: "muscle", price: 19000, level: 8, power: 465, paint: "#d9601a" },
   { id: "porsche-911-1973", name: "Porsche 911", year: 1973, class: "classic", price: 22000, level: 9, power: 485, paint: "#3f9a35" },
   { id: "nissan-skyline-r34", name: "Nissan Skyline GT-R R34", year: 1999, class: "sport", price: 26000, level: 10, power: 520, paint: "#2456a8" },
   { id: "toyota-supra-1994", name: "Toyota Supra", year: 1994, class: "sport", price: 32000, level: 11, power: 545, paint: "#e8742a" },
+  { id: "ferrari-f40-1987", name: "Ferrari F40", year: 1987, class: "sport", price: 40000, level: 13, power: 575, paint: "#d3202a" },
   { id: "lamborghini-countach-1985", name: "Lamborghini Countach", year: 1985, class: "sport", price: 48000, level: 14, power: 600, paint: "#c8202a" },
 ];
 export const STARTER_CAR = "toyota-veloz-2022";
@@ -256,7 +259,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -269,6 +272,7 @@ export const missions: Mission[] = [
   { id: "fresh-rims", title: ["Pasang pelek baru", "Fit new rims"], event: "rim_bought", target: 1, coins: 300 },
   { id: "fresh-part", title: ["Beli satu part mobil", "Buy a car part"], event: "part_bought", target: 1, coins: 300 },
   { id: "fresh-clothes", title: ["Beli pakaian untuk avatarmu", "Buy clothes for your avatar"], event: "clothes_bought", target: 1, coins: 200 },
+  { id: "say-cheese", title: ["Ambil satu foto garasi", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 200 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
   { id: "first-delivery", title: ["Antar satu barang", "Make a delivery"], event: "delivery_done", target: 1, coins: 200 },

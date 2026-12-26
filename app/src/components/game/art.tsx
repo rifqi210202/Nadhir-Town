@@ -90,7 +90,7 @@ export function Shop({ x, y, w, d, h, c, roof }: { x: number; y: number; w: numb
 function Lamp({ x, y }: { x: number; y: number }) { const p = iso(x, y); return <g transform={`translate(${p.x} ${p.y})`}><ellipse rx={9} ry={4} fill="#12283c" opacity={0.25} /><path d="M0 0V-96q0-10 12-10h8" fill="none" stroke="#35506b" strokeWidth={4} /><path d="M15-109h16l-3 8H18Z" fill="#35506b" /><ellipse cx={23} cy={-100} rx={7} ry={3} fill="#fff2b0" /></g>; }
 
 /** The street corner the garage stands on. */
-const Town = memo(function Town({ n }: { n: number }) {
+export const Town = memo(function Town({ n }: { n: number }) {
   const R = 40, a = n + 2.6, b = a + 4.2, mid = (a + b) / 2;
   const mown = []; for (let x = -R; x < R + n; x += 4) for (let y = -R; y < R + n; y += 4) if (((x + y) / 4) % 2 === 0) mown.push(cell(x, y, 4));
   const dashes = []; for (let u = -R; u < R + n; u += 2) if (u < a - 1 || u > b) dashes.push(quad(u, mid - 0.07, 1.1, 0.14), quad(mid - 0.07, u, 0.14, 1.1));
