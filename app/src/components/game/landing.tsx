@@ -4,6 +4,7 @@ import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
 import * as cat from "@/game/catalog";
 import { useLang } from "@/game/i18n";
+import { versions } from "@/game/versions";
 import { TownView } from "./town-view";
 import { LanguageChoice } from "./windows";
 
@@ -29,7 +30,7 @@ export function Landing() {
         <h2 className="wide text-xl text-accent">{t("Mobil yang bisa kamu koleksi", "Cars you can collect")}</h2>
         <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{cat.cars.map((m) => <li key={m.id} className="overflow-hidden rounded-md border-2 border-line bg-surface shadow-card"><CarStage model={m.id} paint={m.paint} /><p className="px-3 pt-2 leading-5 font-bold">{m.name}</p><p className="px-3 pb-2 text-sm text-muted">{m.year}</p></li>)}</ul>
       </section>
-      <footer className="border-t-4 border-line bg-surface"><div className="mx-auto max-w-[var(--l-page)] space-y-4 px-4 py-6 md:px-6"><LanguageChoice /><p className="text-sm text-muted">{t("Nama mobil adalah merek milik pembuatnya. Game ini tidak berafiliasi dengan mereka.", "Car names are trademarks of their makers. This game is not affiliated with them.")}</p></div></footer>
+      <footer className="border-t-4 border-line bg-surface"><div className="mx-auto max-w-[var(--l-page)] space-y-4 px-4 py-6 md:px-6"><LanguageChoice /><p><Link href="/versions" className="inline-flex h-11 items-center font-bold text-accent underline">{t("Riwayat versi", "Version history")}</Link></p><p className="text-sm text-muted">{t("Nama mobil adalah merek milik pembuatnya. Game ini tidak berafiliasi dengan mereka.", "Car names are trademarks of their makers. This game is not affiliated with them.")}</p></div></footer>
     </main>
   );
 }
@@ -57,6 +58,18 @@ export function Guide() {
   return (
     <main className="mx-auto max-w-170 p-4 sm:py-8"><div className="rounded-lg border-4 border-accent bg-surface p-5 shadow-pop"><h1 className="wide text-xl text-accent">{t("Cara bermain", "How to play")}</h1>
       {parts.map(([h, p]) => <section key={h} className="mt-6"><h2 className="wide text-lg">{h}</h2><p className="mt-1">{p}</p></section>)}
+      <Link href="/play" className={`${linkButton} mt-8`}>{t("Buka garasi", "Open the garage")}</Link></div></main>
+  );
+}
+/** S24, the other half: what is new, newest first. */
+export function Versions() {
+  const { lang, t } = useLang(), day = new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return (
+    <main className="mx-auto max-w-170 p-4 sm:py-8"><div className="rounded-lg border-4 border-accent bg-surface p-5 shadow-pop"><h1 className="wide text-xl text-accent">{t("Riwayat versi", "Version history")}</h1>
+      <ol className="mt-5 space-y-4">{versions.map((v, i) => (
+        <li key={v.id} className={`rounded-md border-2 p-4 shadow-card ${i ? "border-line" : "border-accent bg-accent-soft"}`}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="rounded-pill bg-accent px-3 py-0.5 text-sm font-bold text-on-accent">{v.id}</span><h2 className="wide text-lg">{t(...v.name)}</h2><p className="ml-auto text-sm text-muted"><time dateTime={v.date}>{day.format(new Date(v.date))}</time></p></div>
+          <ul className="mt-2 list-disc space-y-1 pl-5">{v.changes.map((c) => <li key={c[1]}>{t(...c)}</li>)}</ul></li>))}</ol>
       <Link href="/play" className={`${linkButton} mt-8`}>{t("Buka garasi", "Open the garage")}</Link></div></main>
   );
 }

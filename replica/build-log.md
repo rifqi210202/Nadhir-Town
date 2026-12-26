@@ -27,7 +27,7 @@ One-page version for any static host: `npm run preview`, files land in `app/prev
 | S16 to S18, S20, S21 | | not built | neighbors, visits, trips, mystery box, map event | the social ones need a server first |
 | S22 | 2026-12-25 | done | | |
 | S23 | | not built | needs accounts | |
-| S24 | 2026-12-25 | partial | guide yes, version history no | |
+| S24 | 2026-12-26 | done | | |
 | S25 | | not built | needs a server | |
 
 2026-12-26: every built screen restyled in a bright, glossy style after owner feedback. Rules and flows did not change. Still not compared with the original, whose screens we could not see.
@@ -69,6 +69,8 @@ The browser test now has two files that run side by side: `e2e/play.mjs` for the
 The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play.mjs`) that run side by side with `e2e/more.mjs`. The later parts start from `e2e/bought.json` and `e2e/edited.json`. When an earlier part changes on purpose, run the test with `KEEP=1` to write those two files again.
 
 2026-12-26: sound. `app/src/game/synth.ts` holds every effect and two own tunes (garage and race) as tones and noise, so there are no audio files and no licences. `sound.ts` starts it after the first click, pauses it in a hidden tab, and keeps the choice under `garage-sound`, outside the save. The volume was measured by drawing the sounds to a buffer. Nobody has listened to it through real speakers yet.
+
+2026-12-26: S24 version history at `/versions`, linked from the first page and Settings. The list is `app/src/game/versions.ts`; add a line with every feature. The numbers are ours, given after the fact to the features built on 25 and 26 December.
 
 ## Known limits
 

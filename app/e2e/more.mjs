@@ -40,5 +40,8 @@ export async function more({ url, ctx, page, errors, check, shot, save, patch, m
   await menu("Atur"); await dialog.getByLabel("Musik").uncheck(); await settle(400); const n1 = await notes(); await settle(2700); check((await notes()) === n1, "the music can be turned off"); await shot("S23-suara"); await dialog.getByLabel("Efek suara").focus(); await close(); check((await notes()) === n1, "keys alone make no sound"); await menu("Atur"); check((await notes()) > n1, "a click still ticks"); await close();
   await button("Matikan suara").click(); await settle(300); check(!(await running()), "the speaker button turns everything off"); await page.reload(); await button("Nyalakan suara").waitFor(); check((await page.evaluate(() => window.heard.made)) === 0, "and it stays off after a reload"); await button("Nyalakan suara").click(); await page.waitForFunction(() => window.heard.all.some((c) => c.state === "running")); await shot("S04-suara");
 
+  // S24 what is new
+  await menu("Atur"); await dialog.getByRole("link", { name: "Riwayat versi" }).click(); await page.getByRole("heading", { name: "Riwayat versi" }).waitFor(); check((await page.getByRole("listitem").filter({ has: page.getByRole("heading") }).count()) >= 6, "the version history opens from Settings"); await fits("version history"); await shot("S24-versi");
+
   check(errors.length === 0, `no console errors in the features ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }

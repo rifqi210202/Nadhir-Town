@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Guide, Landing } from "@/components/game/landing";
+import { Guide, Landing, Versions } from "@/components/game/landing";
 import { Play } from "@/components/game/play";
 import { LangProvider } from "@/game/i18n";
 
@@ -12,6 +12,6 @@ try { localStorage.setItem("garage-probe", "1"); localStorage.removeItem("garage
 function App() {
   const [at, set] = useState(location.hash);
   useEffect(() => { const f = () => { set(location.hash); scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
-  return at === "#play" ? <Play /> : at === "#how-to-play" ? <Guide /> : <Landing />;
+  return at === "#play" ? <Play /> : at === "#how-to-play" ? <Guide /> : at === "#versions" ? <Versions /> : <Landing />;
 }
 createRoot(document.getElementById("root")!).render(<LangProvider><App /></LangProvider>);

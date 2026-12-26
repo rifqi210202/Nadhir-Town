@@ -1,0 +1,30 @@
+import type { Text } from "./i18n";
+
+/** What changed for the player, newest first. Add a line here with every feature. */
+export type Version = { id: string; date: string; name: Text; changes: Text[] };
+export const versions: Version[] = [
+  { id: "1.5", date: "2026-12-26", name: ["Petualangan dan kejutan", "Adventures and surprises"], changes: [
+    ["Petualangan: tiga peta bergantian setiap 14 hari, dengan persimpangan, bos, dan barang kenang-kenangan.", "Adventures: three maps take turns every 14 days, with forks, bosses and a souvenir."],
+    ["Kotak kejutan: satu gratis setiap hari, dan semua peluangnya tertulis.", "Mystery box: one free every day, with every chance written down."],
+    ["Garasi bisa diperluas sampai 32 x 32 petak.", "The garage now grows to 32 x 32 tiles."],
+    ["Musik dan efek suara, dengan tombol untuk mematikannya.", "Music and sound effects, with a button to turn them off."]] },
+  { id: "1.4", date: "2026-12-26", name: ["Cadangan", "Backups"], changes: [
+    ["Garasi bisa dicadangkan ke file dan dipulihkan di browser lain.", "Back up your garage to a file and restore it in another browser."],
+    ["Tetap tanpa akun: progres hanya tersimpan di browsermu.", "Still no account: progress stays in your browser."]] },
+  { id: "1.3", date: "2026-12-26", name: ["Gayamu sendiri", "Your own style"], changes: [
+    ["Avatar dengan wajah, rambut, dan pakaian.", "An avatar with a face, hair and clothes."],
+    ["Misi berantai dari Mang Ujang.", "Stories told by Mang Ujang."],
+    ["Pilihan lantai dan dinding garasi.", "Floors and walls for the garage."],
+    ["Foto garasi yang bisa disimpan dan dibagikan.", "Garage photos to save and share."]] },
+  { id: "1.2", date: "2026-12-26", name: ["Modifikasi lengkap", "Full tuning"], changes: [
+    ["Body kit, lampu, ban, suspensi, dan kaca film.", "Body kits, lights, tires, suspension and window film."],
+    ["Koleksi mobil bertambah menjadi 20.", "The collection grows to 20 cars."]] },
+  { id: "1.1", date: "2026-12-26", name: ["Keliling kota", "Around town"], changes: [
+    ["Peta kota dengan lima tempat balapan.", "A town map with five places to race."],
+    ["Antar barang, misi harian, dan bensin.", "Deliveries, daily missions and fuel."],
+    ["Pelek dan upgrade mesin.", "Rims and engine upgrades."],
+    ["Tampilan baru yang cerah dan mengilap.", "A new bright and glossy look."]] },
+  { id: "1.0", date: "2026-12-25", name: ["Garasi pertama", "The first garage"], changes: [
+    ["Servis mobil pelanggan, beli dan cat mobil, tata garasi, dan balapan.", "Serve customers, buy and paint cars, arrange the garage and race."],
+    ["Misi, bonus harian, serta bahasa Indonesia dan Inggris.", "Missions, a daily bonus, and Indonesian and English."]] },
+];

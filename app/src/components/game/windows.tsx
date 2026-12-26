@@ -198,6 +198,7 @@ export function SettingsWindow({ onClose }: Win) {
         <div className="flex flex-wrap gap-2"><BackupButton /><RestoreButton variant="secondary" label={t("Pulihkan", "Restore")} replaces={state} onRestore={async (s) => { const ok = await restore(s); if (ok) onClose(); return ok; }} /></div></section>
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         <Link href="/how-to-play" className="inline-flex h-11 items-center font-semibold text-accent underline">{t("Cara bermain", "How to play")}</Link>
+        <Link href="/versions" className="ml-3 inline-flex h-11 items-center font-semibold text-accent underline">{t("Riwayat versi", "Version history")}</Link>
         {state.tutorial < TUTORIAL_DONE && <Button variant="ghost" onClick={() => act("skipTutorial", {})}>{t("Lewati panduan", "Skip the tutorial")}</Button>}
       </div>
       {asking ? <div className="mt-4 rounded-md bg-danger-soft p-3"><p className="font-semibold">{t("Hapus garasi ini?", "Delete this garage?")}</p><p className="text-sm">{t("Semua mobil, koin, dan level hilang. Ini tidak bisa dibatalkan.", "All cars, coins and levels are lost. This cannot be undone.")}</p>
