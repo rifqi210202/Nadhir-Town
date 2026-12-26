@@ -17,7 +17,7 @@ npm run dev
 
 Buka http://localhost:3000. Progres pemain tersimpan di browser masing-masing, belum ada akun atau server.
 
-Untuk mencoba dari HP di Wi-Fi yang sama, buka alamat "Network" yang muncul di terminal.
+Untuk mencoba dari HP di Wi-Fi yang sama, jalankan `npm run build` lalu `npm start`, dan buka alamat "Network" yang muncul di terminal. Mode `npm run dev` hanya bisa dibuka dari komputer itu sendiri.
 
 ## Menjadikannya situs online (GitHub Pages)
 

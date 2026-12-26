@@ -5,6 +5,7 @@ const config: NextConfig = {
   devIndicators: false,
   // Keeps `next dev` from writing AGENTS.md into the project.
   agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default config;
