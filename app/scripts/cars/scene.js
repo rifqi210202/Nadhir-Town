@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { cars } from "./models.js";
 import * as veloz from "./veloz.js";
+import { panels as drawn } from "./panels.js";
 
 /** Cars with hand-drawn panels instead of the generic nose, side and tail. */
-const panels = { veloz };
+const panels = { veloz, ...drawn };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -302,8 +303,10 @@ function sheet(x, y, w, h, fill) {
 function drawnPanels(c) {
   if (!c.panels) return { body: {}, cabin: {} };
   const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, 0.9);
-  art.drawBody(ink.g, shade.g, { ...o, wheels: c.wheels, wheelR: c.wheelR }); art.drawCabin(cab.g, c.scaleX); art.drawLamps(lamps.g, o);
-  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame }, cabin: { drawn: 1, ink: cab.texture(), frame: cab.frame } };
+  const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top);
+  if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
+  art.drawCabin?.(cab.g, c.scaleX, { belt: c.cabin.belt, roof: Math.max(...c.cabin.roof.map((q) => q[1])) });
+  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame }, cabin: art.drawCabin ? { drawn: 1, ink: cab.texture(), frame: cab.frame } : {} };
 }
 
 /** A rounded box: softer than a cube, squarer than an egg. */
@@ -338,7 +341,7 @@ function bodyKits(c) {
     g.add(place(cut([...arch(r1, -0.38, Math.PI + 0.38), ...arch(r0, -0.38, Math.PI + 0.38).reverse()], 0.24, 0.04), painted(0.97), x, c.wheelR, s > 0 ? z - 0.19 : -z - 0.05));
     for (const t of [0.35, 0.95, 1.57, 2.19, 2.79]) g.add(place(new THREE.SphereGeometry(0.017, 14, 10), black, x + (r0 + r1) / 2 * Math.cos(t), c.wheelR + (r0 + r1) / 2 * Math.sin(t), s * (z + 0.05))); } };
   /** Hatchbacks carry the wing on the roof, the others on the tail. */
-  const wing = (g) => { const top = k.roof.find((q) => q[1] > peak - 0.14)[0], hatch = top - a < 0.62 && !c.bed, x = hatch ? top - 0.06 : a + 0.17, foot = hatch ? roof(top + 0.08) : deck(x + 0.05), w = c.half * (hatch ? 1.5 : 1.84), y = foot + (c.spoiler ? 0.46 : hatch ? 0.2 : 0.38), blade = [[-0.15, 0.035], [-0.12, 0.05], [0.05, 0.022], [0.12, -0.012], [0.11, -0.03], [-0.02, -0.022]];
+  const wing = (g) => { const top = k.roof.find((q) => q[1] > peak - 0.14)[0], hatch = top - a < 0.62 && !c.bed && !c.spoiler, x = hatch ? top - 0.06 : a + 0.17, foot = hatch ? roof(top + 0.08) : deck(x + 0.05), w = c.half * (hatch ? 1.5 : 1.84), y = foot + (c.spoiler ? 0.46 : hatch ? 0.2 : 0.38), blade = [[-0.15, 0.035], [-0.12, 0.05], [0.05, 0.022], [0.12, -0.012], [0.11, -0.03], [-0.02, -0.022]];
     g.add(place(cut(blade, w, 0.008), painted(1.04), x, y, -w / 2));
     for (const s of [-1, 1]) { g.add(place(softBox(0.32, 0.17, 0.03, 0.012), black, x, y, s * w / 2)); g.add(place(cut([[-0.05, y - foot], [0.05, y - foot - 0.03], [0.11, -0.06], [-0.01, -0.06]], 0.035, 0.008), black, x, foot, s * 0.36 - 0.017)); } };
   const make = (...f) => { const g = new THREE.Group(); f.forEach((h) => h(g)); return g; };

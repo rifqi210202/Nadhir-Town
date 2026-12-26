@@ -7,11 +7,21 @@ export type CarModel = { id: string; name: string; year: number; class: CarClass
 export const cars: CarModel[] = [
   { id: "vw-beetle-1967", name: "Volkswagen Beetle", year: 1967, class: "classic", price: 900, level: 1, power: 150, paint: "#a9d8c0" },
   { id: "mini-cooper-1965", name: "Mini Cooper", year: 1965, class: "classic", price: 1200, level: 1, power: 180, paint: "#a63a2b" },
+  { id: "toyota-kijang-1992", name: "Toyota Kijang", year: 1992, class: "street", price: 1500, level: 1, power: 190, paint: "#2f5d43" },
+  { id: "vw-kombi-1965", name: "Volkswagen Kombi", year: 1965, class: "classic", price: 1900, level: 2, power: 165, paint: "#2b8c8a" },
+  { id: "honda-brio-2019", name: "Honda Brio", year: 2019, class: "street", price: 2200, level: 2, power: 205, paint: "#e8a317" },
   { id: "toyota-hilux-1988", name: "Toyota Hilux", year: 1988, class: "street", price: 2600, level: 2, power: 210, paint: "#e8a317" },
   { id: "toyota-veloz-2022", name: "Toyota Veloz", year: 2022, class: "street", price: 3200, level: 2, power: 230, paint: "#f1f2f2" },
+  { id: "suzuki-jimny-2018", name: "Suzuki Jimny", year: 2018, class: "street", price: 4000, level: 3, power: 245, paint: "#cfd63a" },
   { id: "toyota-ae86", name: "Toyota Corolla AE86", year: 1985, class: "sport", price: 5200, level: 4, power: 290, paint: "#f4f2ea" },
+  { id: "bmw-m3-e30", name: "BMW M3 E30", year: 1988, class: "sport", price: 8500, level: 5, power: 345, paint: "#c33a28" },
   { id: "ford-mustang-1967", name: "Ford Mustang", year: 1967, class: "muscle", price: 14000, level: 7, power: 410, paint: "#2f5d43" },
+  { id: "mazda-rx7-1993", name: "Mazda RX-7", year: 1993, class: "sport", price: 17500, level: 8, power: 450, paint: "#c8202a" },
+  { id: "dodge-charger-1969", name: "Dodge Charger", year: 1969, class: "muscle", price: 19000, level: 8, power: 465, paint: "#d9601a" },
+  { id: "porsche-911-1973", name: "Porsche 911", year: 1973, class: "classic", price: 22000, level: 9, power: 485, paint: "#3f9a35" },
   { id: "nissan-skyline-r34", name: "Nissan Skyline GT-R R34", year: 1999, class: "sport", price: 26000, level: 10, power: 520, paint: "#2456a8" },
+  { id: "toyota-supra-1994", name: "Toyota Supra", year: 1994, class: "sport", price: 32000, level: 11, power: 545, paint: "#e8742a" },
+  { id: "lamborghini-countach-1985", name: "Lamborghini Countach", year: 1985, class: "sport", price: 48000, level: 14, power: 600, paint: "#c8202a" },
 ];
 export const STARTER_CAR = "toyota-veloz-2022";
 export const CAR_SIZE = { w: 3, d: 2 };
@@ -132,24 +142,24 @@ export type Spot = { id: string; name: Text; level: number; credits: number; tim
 export const spots: Spot[] = [
   { id: "coffee", name: ["Warung Kopi", "Coffee Stall"], level: 1, credits: 1, time: "day", racers: [
     { id: "dodi", name: "Dodi", car: "mini-cooper-1965", paint: "#3f7d4e", skill: 0.5, prize: 150 },
-    { id: "rina", name: "Rina", car: "vw-beetle-1967", paint: "#e8a317", skill: 0.57, engine: 2, prize: 250 },
-    { id: "joko", name: "Pak Joko", car: "toyota-hilux-1988", paint: "#f1f2f2", skill: 0.63, engine: 1, rim: "star", fit: { body: "rack" }, prize: 400 }] },
+    { id: "rina", name: "Rina", car: "vw-kombi-1965", paint: "#e8a317", skill: 0.57, engine: 1, prize: 250 },
+    { id: "joko", name: "Pak Joko", car: "toyota-kijang-1992", paint: "#f1f2f2", skill: 0.63, engine: 2, rim: "star", fit: { body: "rack" }, prize: 400 }] },
   { id: "market", name: ["Pasar Malam", "Night Market"], level: 3, credits: 1, time: "night", racers: [
     { id: "yuni", name: "Yuni", car: "vw-beetle-1967", paint: "#6b3f7a", skill: 0.66, engine: 3, prize: 300 },
     { id: "ucok", name: "Ucok", car: "mini-cooper-1965", paint: "#24292b", skill: 0.7, engine: 3, rim: "wire", fit: { tires: "redstripe" }, prize: 450 },
-    { id: "ningsih", name: "Ningsih", car: "toyota-veloz-2022", paint: "#a63a2b", skill: 0.72, engine: 2, rim: "turbine", fit: { body: "lip", lights: "xenon" }, prize: 700 }] },
+    { id: "ningsih", name: "Ningsih", car: "suzuki-jimny-2018", paint: "#a63a2b", skill: 0.72, engine: 1, rim: "turbine", fit: { body: "lip", lights: "xenon" }, prize: 700 }] },
   { id: "cinema", name: ["Bioskop Lama", "Old Cinema"], level: 5, credits: 2, time: "dusk", racers: [
     { id: "leo", name: "Leo", car: "toyota-ae86", paint: "#f4f2ea", skill: 0.73, prize: 600 },
-    { id: "tari", name: "Tari", car: "toyota-veloz-2022", paint: "#d98880", skill: 0.76, engine: 4, rim: "mesh", fit: { body: "wide", lights: "neonpink" }, prize: 900 },
-    { id: "frans", name: "Frans", car: "toyota-ae86", paint: "#a63a2b", skill: 0.79, engine: 2, rim: "dish", fit: { body: "scoop", tires: "letters" }, prize: 1400 }] },
+    { id: "tari", name: "Tari", car: "honda-brio-2019", paint: "#d98880", skill: 0.76, engine: 5, rim: "mesh", fit: { body: "wide", lights: "neonpink" }, prize: 900 },
+    { id: "frans", name: "Frans", car: "bmw-m3-e30", paint: "#a63a2b", skill: 0.79, rim: "dish", fit: { body: "scoop", tires: "letters" }, prize: 1400 }] },
   { id: "harbor", name: ["Pelabuhan", "Harbor"], level: 7, credits: 2, time: "day", racers: [
     { id: "rudi", name: "Rudi", car: "toyota-hilux-1988", paint: "#24292b", skill: 0.8, engine: 5, rim: "split", fit: { body: "rack", lights: "rally", tires: "mud" }, prize: 1100 },
-    { id: "sinta", name: "Sinta", car: "ford-mustang-1967", paint: "#d98880", skill: 0.8, engine: 1, prize: 1600 },
-    { id: "togar", name: "Bang Togar", car: "ford-mustang-1967", paint: "#a63a2b", skill: 0.84, engine: 3, rim: "dish", fit: { body: "scoop", tires: "slick" }, prize: 2400 }] },
+    { id: "sinta", name: "Sinta", car: "mazda-rx7-1993", paint: "#d98880", skill: 0.8, prize: 1600 },
+    { id: "togar", name: "Bang Togar", car: "dodge-charger-1969", paint: "#a63a2b", skill: 0.84, engine: 2, rim: "dish", fit: { body: "scoop", tires: "slick" }, prize: 2400 }] },
   { id: "airport", name: ["Bandara", "Airport"], level: 10, credits: 3, time: "night", racers: [
-    { id: "dewi", name: "Dewi", car: "nissan-skyline-r34", paint: "#c0c4c8", skill: 0.82, prize: 2000 },
-    { id: "arya", name: "Arya", car: "ford-mustang-1967", paint: "#2b6a8c", skill: 0.86, engine: 5, rim: "star", fit: { body: "wide", lights: "led" }, prize: 3000 },
-    { id: "bima", name: "Kapten Bima", car: "nissan-skyline-r34", paint: "#24292b", skill: 0.89, engine: 3, rim: "split", fit: { body: "gt", lights: "neonteal", tires: "lightring" }, prize: 5000 }] },
+    { id: "dewi", name: "Dewi", car: "porsche-911-1973", paint: "#c0c4c8", skill: 0.82, engine: 1, prize: 2000 },
+    { id: "arya", name: "Arya", car: "toyota-supra-1994", paint: "#2b6a8c", skill: 0.86, engine: 1, rim: "star", fit: { body: "wide", lights: "led" }, prize: 3000 },
+    { id: "bima", name: "Kapten Bima", car: "lamborghini-countach-1985", paint: "#24292b", skill: 0.89, engine: 1, rim: "split", fit: { body: "gt", lights: "neonteal", tires: "lightring" }, prize: 5000 }] },
 ];
 export const STREET = { xp: 20, rematchCoins: 100, rematchXp: 8 };
 export const RACE = { coins: 300, xp: 12, perDay: 10 };

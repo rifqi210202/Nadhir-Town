@@ -8,7 +8,7 @@ import { TownView } from "./town-view";
 import { LanguageChoice } from "./windows";
 
 export const linkButton = "gloss-cta inline-flex h-15 items-center rounded-md px-8 text-lg font-bold text-on-cta hover:brightness-108 active:translate-y-0.5";
-const row = ["nissan-skyline-r34", "mini-cooper-1965", "toyota-veloz-2022", "ford-mustang-1967", "toyota-hilux-1988"];
+const row = ["porsche-911-1973", "vw-kombi-1965", "toyota-veloz-2022", "suzuki-jimny-2018", "nissan-skyline-r34"];
 /** S01. */
 export function Landing() {
   const { t } = useLang();

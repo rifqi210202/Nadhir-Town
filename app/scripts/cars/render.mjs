@@ -5,10 +5,11 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const at = (p) => new URL(p, import.meta.url);
-const files = { "/scene.js": at("./scene.js"), "/models.js": at("./models.js"), "/veloz.js": at("./veloz.js") };
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const files = { "/scene.js": at("./scene.js"), "/models.js": at("./models.js"), "/veloz.js": at("./veloz.js"), "/panels.js": at("./panels.js") };
+const browsers = [];   // pages of one browser share one drawing process, so each worker gets its own
 const [mode, ...words] = process.argv.slice(2), kinds = ["body", "lights", "tires"].filter((k) => words.includes(k));
 async function open() {
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); browsers.push(browser);
 const page = await browser.newPage();
 page.on("console", (m) => m.type() === "error" && console.log(m.text().slice(0, 600)));
 page.on("pageerror", (e) => console.log(String(e)));
@@ -26,5 +27,5 @@ const first = await open(), all = await first.evaluate(() => window.slugs), name
 const work = async (page) => { for (let slug; (slug = queue.shift()); )
   for (const [name, url] of Object.entries(await page.evaluate(([s, m, k]) => (m === "parts" ? window.renderParts(s, k) : window.renderCar(s, m === "rims")), [slug, mode, kinds.length ? kinds : undefined]))) { await writeFile(at(`../../public/cars/${name}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; } };
 await Promise.all([work(first), ...(await Promise.all([open(), open()])).map(work)]);
-await browser.close();
+await Promise.all(browsers.map((b) => b.close()));
 console.log(`${count} images written`);

@@ -13,7 +13,7 @@ Worker cap that grows with level,jobs,must,yes,yes,2 at level 1 to 8 at level 25
 Hire neighbors as workers,jobs,should,yes,no,
 Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; cost 1 to 4 fuel instead of coins; car is away; never spoils; engine stages cut the time
 Car tasks: road trip with neighbor passengers,jobs,should,yes,no,24 h costs 250 coins; pays per passenger
-Car shop with classes and level locks,cars,must,yes,partial,works with 4 classes and level locks; 7 cars where about 20 are planned
+Car shop with classes and level locks,cars,must,yes,partial,works with 4 classes and level locks; 17 cars where about 20 are planned
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
 XP and levels with rewards,economy,must,yes,yes,30 levels; a new level also fills the tank
 Fuel that refills over time,economy,should,yes,yes,ours: 1 per 9 min; cap 10 at level 1 plus 1 per level; a race costs 2; full on level up; 2 credits fill it
@@ -41,6 +41,6 @@ English and Spanish interface,platform,could,yes,partial,Indonesian and English;
 Phone support that is actually tested,platform,should,no,partial,layout and touch checked in emulation at 390 px; no real phone yet
 Car shows judged by votes,social,could,no,no,2010 original only; not seen in the browser edition
 Pink slip races,racing,could,no,no,2010 original only; not seen in the browser edition
-Real car makes and models,cars,must,yes,yes,7 modelled; licences from the makers needed before public release
+Real car makes and models,cars,must,yes,yes,17 modelled; licences from the makers needed before public release
 Car Town name logo art sounds and characters,brand,skip,yes,skip,owned by others; make original assets
 Their player accounts and community,social,skip,yes,skip,the network cannot be copied
