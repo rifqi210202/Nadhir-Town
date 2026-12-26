@@ -199,6 +199,16 @@ The owner liked the miniatures and asked for the same behind the races.
 - "Finish now" appears where "Fill up" was pressed. It stays off for the first second, or a double click would spend gems.
 - A race win pays 300 coins and uses 40 coins of fuel, whichever car it is. Service adds roughly 53 coins per hard race. Both are first guesses.
 
+### Challenges from random racers (1.25, screen S40)
+
+- `src/game/dare.ts` holds the twelve people, the difficulties and the timing. `State.dare` only stores which challenger is next and from when. Who it is follows from the number of the garage, so nobody comes twice in a row.
+- The rival is matched to the power of the car the player picks: 0.85, 1 or 1.15 times. The id of the race (`dare:n:mode:power`) says everything about it, and the engine refuses one that does not match the car.
+- Starting the race uses up the challenge, so leaving halfway counts as a loss. A challenge never runs out by itself. The next one comes 10 minutes after a race and 5 minutes after a refusal, at most 8 races a day.
+- The message shows only in the garage, never over a window or during the tutorial. "Later" hides it until the page is opened again, and the Races button keeps a badge.
+- The pedal ignores the first half second of every race. It appears where the start button was, and a double click jumped the start.
+- It is a message inside the game. There are no notifications from the phone or the browser while the game is closed, that would need a server.
+- In the browser tests `patch` and `resume` keep challengers away, unless a test sets `s.dare.at` itself.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

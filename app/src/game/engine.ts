@@ -1,6 +1,7 @@
 // All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage.
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
+import { DARE, dareNow, darePrize, dareRace, dareSeed } from "./dare.ts";
 import { trailNow, type Stop as TrailStop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
@@ -67,6 +68,8 @@ export type State = {
   bet: { week: number; done: Record<string, "won" | "lost">; open: { id: string; rival: string; car: string; seed: number; again: boolean } | null };
   /** Story mode: the number the races are drawn from, 0 until it begins, and how many races are won on each difficulty. */
   story: { seed: number; done: Record<ModeId, number> };
+  /** Challenges: the number they are drawn from, which one is next and from when (0 is not planned yet), and how many were raced on a day. */
+  dare: { seed: number; n: number; at: number; day: string; done: number };
   /** This week's points and claimed goals, and the results that still wait to be collected. */
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
@@ -131,6 +134,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
+  s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
@@ -210,12 +214,12 @@ const drive = (s: State, c: OwnedCar, units: number, now: number) => { need(!car
 const wear = (c: OwnedCar, now: number) => { c.care ??= {}; for (const k of cat.care) { const x = (c.care[k.id] ??= { at: now, races: 0 }); x.races++; } };
 
 export function newGame(name: string, id: () => string): State {
-  need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name");
+  need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name"); const first = id();
   return {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
-    cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
+    cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -379,14 +383,19 @@ export const actions = {
   openRace(s: State, i: { id: string; car: string; rival: string; practice: boolean; seed: number }, now: number): Outcome {
     if (s.race?.id === i.id) return { race: s.race };
     need(i.practice || !cat.isBettor(i.rival), "gone");
-    const c = freeCar(s, i.car, now), street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival), story = storyRace(s, i.rival);
-    if (story) { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= modeOf(story.mode).level, "level"); need(story.index <= s.story.done[story.mode], "not_ready"); }
+    const c = freeCar(s, i.car, now), street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival), story = storyRace(s, i.rival), dare = dareRace(s, i.rival);
+    // Matched to this very car, and only for the challenger who is waiting now.
+    if (dare) { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(!i.practice && dareNow(s, now)?.n === dare.n, "ended"); need(dare.power === carPower(c), "gone"); }
+    else if (story) { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= modeOf(story.mode).level, "level"); need(story.index <= s.story.done[story.mode], "not_ready"); }
     else need(i.practice || s.level >= (boss ? cat.TRAIL.level : street ? street.spot.level : cat.rival(i.rival).level), "level");
     need(!boss || trailNow(s, now).here?.[0].boss === i.rival, "ended");
     need(!street || street.stage <= (s.street[street.spot.id] ?? 0), "not_ready");
     if (!i.practice) drive(s, c, cat.FUEL.perRace, now);
+    if (dare) { const day = dayOf(now), done = (s.dare.day === day ? s.dare.done : 0) + 1; s.dare = { ...s.dare, n: dare.n + 1, day, done, at: done >= DARE.perDay ? (Math.floor(now / 86_400_000) + 1) * 86_400_000 : now + DARE.next }; }
     s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
   },
+  /** No thanks. Somebody else comes by later, and it costs nothing. */
+  refuseDare(s: State, i: { n: number }, now: number): Outcome { if (dareNow(s, now)?.n !== i.n) return {}; s.dare = { ...s.dare, n: i.n + 1, at: now + DARE.refused }; return {}; },
   /** Opens the book. From here on the races of this player are fixed. */
   beginStory(s: State, i: { seed: number }): Outcome { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(Number.isSafeInteger(i.seed) && i.seed > 0, "gone"); s.story.seed ||= i.seed; return {}; },
   seasonGift(s: State, _: object, now: number): Outcome {
@@ -437,7 +446,7 @@ export const actions = {
   finishRace(s: State, i: { id: string; inputs: RaceInputs }, now: number): Outcome {
     const r = s.race; need(r && r.id === i.id, "race");
     const { launch, shifts } = i.inputs, times = [launch, ...shifts];
-    const car = s.cars.find((c) => c.id === r.car)!, who = racerOf(s, r.rival), street = cat.streetOf(r.rival), story = storyRace(s, r.rival);
+    const car = s.cars.find((c) => c.id === r.car)!, who = racerOf(s, r.rival), street = cat.streetOf(r.rival), story = storyRace(s, r.rival), dare = dareRace(s, r.rival);
     const own = carPower(car), theirs = cat.powerAt(who.car, who.engine), verdict = judge(r.seed, own, { power: theirs, skill: who.skill }, i.inputs);
     need(times.every(Number.isFinite) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
     s.race = null; happened(s, "race_run", now); happened(s, "perfect_shift", now, verdict.perfect);
@@ -446,6 +455,7 @@ export const actions = {
     if (r.stake) return { ...how, ...settle(s, verdict.won, now) };
     if (r.practice || !verdict.won) return { ...how };
     if (story) { happened(s, "race_won", now); return { ...how, ...page(s, story, car, now) }; }
+    if (dare) { happened(s, "race_won", now); return { ...how, reward: earn(s, darePrize(dare, s.level)) }; }
     if (street) {
       const { spot, stage, prize } = street, first = stage === (s.street[spot.id] ?? 0), last = first && stage === spot.racers.length - 1;
       happened(s, "race_won", now); happened(s, "street_won", now); if (first) s.street[spot.id] = stage + 1; if (last) happened(s, "spot_cleared", now);
@@ -581,5 +591,7 @@ export type Input<K extends keyof Actions> = Parameters<Actions[K]>[1];
 export function run<K extends keyof Actions>(state: State, action: K, input: Input<K>, now: number): { state: State } & Outcome {
   const next = structuredClone(state);
   const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
+  // The first challenger sets out once the tutorial is over.
+  if (!next.dare.at && next.tutorial >= TUTORIAL_DONE) next.dare.at = now + DARE.first;
   return { state: next, ...out };
 }

@@ -1,3 +1,4 @@
+import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
 import { readdirSync } from "node:fs";
 import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
 import assert from "node:assert/strict";
@@ -10,7 +11,7 @@ import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, garageOf, HEARTS, helpedAt, markAt, needHelp, neighbors } from "./hood.ts";
 import { makeVisit, palGarage, readVisit, type Pal } from "./share.ts";
-import { AGAIN, chapters, HALF, insteadOf, LAST, modes, RACES, roadOf, storyAt, storyNow } from "./story.ts";
+import { AGAIN, chapters, HALF, insteadOf, LAST, modes, racerOf, RACES, roadOf, storyAt, storyNow } from "./story.ts";
 import { dayGift, giftCar, giftCars, monthGift } from "./login.ts";
 import { carFacts } from "./car-facts.ts";
 import { questNow, questsOn, questsWait, weekly, weeklyPool } from "./quest.ts";
@@ -494,7 +495,7 @@ test("a garage as a file: only what a visitor sees, checked on the way in, one p
   for (const f of twist) { const x = JSON.parse(text); f(x.garage); assert.equal(readVisit(JSON.stringify(x)), null, String(f)); }
   const more = JSON.parse(text); more.garage.evil = "x"; more.garage.cars[0].onload = "x"; more.garage.avatar.more = 1; assert.deepEqual(readVisit(JSON.stringify(more)), pal, "unknown fields are left behind");
   const base = game(); assert.equal(base.card, ""); const shared = run(base, "shareGarage", { card: ID }, T).state; assert.equal(shared.card, ID); assert.equal(run(shared, "shareGarage", { card: "another-one" }, T).state.card, ID, "your file keeps its id"); assert.equal(shared.counts.garage_shared, 1);
-  let me = run(base, "keepPal", { pal }, T).state; assert.equal(me.pals.length, 1); me = run(me, "keepPal", { pal: { ...pal, level: 10, made: T + 5 } }, T).state; assert.deepEqual([me.pals.length, me.pals[0].level], [1, 10]); assert.deepEqual({ ...me, pals: [] }, base, "a visit changes nothing else");
+  let me = run(base, "keepPal", { pal }, T).state; assert.equal(me.pals.length, 1); me = run(me, "keepPal", { pal: { ...pal, level: 10, made: T + 5 } }, T).state; assert.deepEqual([me.pals.length, me.pals[0].level], [1, 10]); assert.deepEqual({ ...me, pals: [], dare: base.dare }, base, "a visit changes nothing else");
   for (let k = 1; k < cat.PALS; k++) me = run(me, "keepPal", { pal: { ...pal, id: `friend-${k}-abc` } }, T).state; refuses("pals", () => run(me, "keepPal", { pal: { ...pal, id: "one-too-many" } }, T)); run(me, "keepPal", { pal }, T); assert.deepEqual(readBackup(makeBackup(me, T), T)?.state.pals, me.pals);
   const less = run(me, "dropPal", { id: ID }, T).state; assert.equal(less.pals.length, cat.PALS - 1); refuses("gone", () => run(less, "dropPal", { id: ID }, T)); const old = JSON.parse(JSON.stringify(base)); delete old.pals; delete old.card; assert.deepEqual([upgradeSave(old, T).pals, upgradeSave(old, T).card], [[], ""]);
   // The biggest garage, full to the last tile, still fits in a file
@@ -575,4 +576,31 @@ test("story: races open in order, each pays once, and the last one gives the cup
   assert.equal(new Set(s.wardrobe).size, s.wardrobe.length); assert.deepEqual([s.counts.story_chapter, s.cars.length, s.items.filter((i) => i.item.startsWith("cup-")).length], [30, 7, 3]); assert.ok(modes.every((m) => storyAt(s, m.id).finished)); assert.equal(storyNow(s, null).next, null); assert.deepEqual([...conflicts(s)], []);
   assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.story, s.story); const bad = structuredClone(s); bad.story.done.easy++; assert.equal(readBackup(makeBackup(bad, T), T), null);
   const { story: _, ...old } = game(); assert.deepEqual(upgradeSave(structuredClone(old) as State, T).story, { seed: 0, done: { easy: 0, medium: 0, hard: 0 } });
+});
+test("challenges: they come after the tutorial, can be refused, and pay by difficulty", () => {
+  const next = (s: State, at: number) => dareNow(s, at)?.who.name;
+  let s = game({ coins: 5000 }); assert.equal(dareNow(s, T), null); assert.equal(run(game({ tutorial: 1 }), "refuseDare", { n: 0 }, T).state.dare.at, 0, "nobody comes during the tutorial");
+  s = run(s, "refuseDare", { n: 0 }, T).state; assert.equal(s.dare.at, T + DARE.first); assert.equal(dareNow(s, T + DARE.first - 1), null); const now = T + DARE.first; assert.equal(dareNow(s, now)?.n, 0); assert.equal(dareNow(s, now + 1e10)?.n, 0, "a challenger waits for an answer");
+  const no = run(s, "refuseDare", { n: 0 }, now).state; assert.equal(no.dare.n, 1); assert.equal(no.coins, s.coins); assert.equal(no.dare.done, 0); assert.equal(dareNow(no, now + DARE.refused - 1), null); assert.notEqual(next(no, now + DARE.refused), next(s, now)); assert.deepEqual(run(no, "refuseDare", { n: 0 }, now + DARE.refused).state, no, "a repeated click refuses one");
+  const car = s.cars[0].id, power = carPower(s.cars[0]), open = (st: State, rival: string, at = now, id = "r", practice = false) => run(st, "openRace", { id, car, rival, practice, seed: 7 }, at);
+  refuses("ended", () => open(s, dareId(1, "easy", power))); refuses("ended", () => open(s, dareId(0, "easy", power), T)); refuses("ended", () => open(s, dareId(0, "easy", power), now, "r", true)); refuses("gone", () => open(s, dareId(0, "easy", power - 50)));
+  let last = 0; for (const m of dareModes) {
+    const rival = dareId(0, m.id, power), at = open(s, rival).state; assert.equal(at.dare.n, 1); assert.equal(at.dare.at, now + DARE.next); assert.equal(gas(at), gas(s) - cat.FUEL.perRace); assert.deepEqual(open(at, rival).state, at, "a repeated click races once"); refuses("ended", () => open(at, rival, now, "again"));
+    const prize = darePrize(dareRace(s, rival)!, 1), won = run(at, "finishRace", { id: "r", inputs: perfectRun(7, power) }, now); assert.ok(won.verdict!.won, m.id); assert.equal(won.reward!.coins, prize.coins); assert.ok(prize.coins > last); last = prize.coins; assert.equal(won.state.coins, at.coins + prize.coins);
+    const lost = run(at, "finishRace", { id: "r", inputs: { launch: 1, shifts: [] } }, now); assert.equal(lost.reward, undefined); assert.equal(lost.state.coins, at.coins); assert.ok(readBackup(makeBackup(won.state, now), now));
+  }
+  // Eight a day, then nobody until tomorrow.
+  let day = s, at = now; for (let i = 0; i < DARE.perDay; i++) { const d = dareNow(day, at)!; assert.ok(d); day = ready(run(open(ready(day), dareId(d.n, "easy", power), at, `d${i}`).state, "finishRace", { id: `d${i}`, inputs: { launch: 1, shifts: [] } }, at).state); at += DARE.next; }
+  assert.equal(dayOf(now), dayOf(at)); assert.equal(dareNow(day, at + DARE.next), null); assert.ok(dareNow(day, day.dare.at)); assert.notEqual(dayOf(day.dare.at), dayOf(now));
+  const { dare: _, ...rest } = game(), old = upgradeSave(structuredClone(rest) as State, T); assert.ok(old.dare.seed > 0); assert.equal(old.dare.at, 0);
+});
+test("every challenger is a fair match for every car, on every difficulty", () => {
+  const s = game(), powers = cat.cars.flatMap((c) => [c.power, cat.powerAt(c.id, cat.engine.length)]), most = Math.max(...powers), least = Math.min(...powers);
+  for (const c of challengers) { assert.ok(cat.validLook(c.look), c.name); [c.hello, c.won, c.lost].forEach((x) => assert.ok(x[0] && x[1])); } assert.equal(new Set(challengers.map((c) => c.name)).size, challengers.length);
+  assert.equal(new Set(Array.from({ length: challengers.length }, (_, n) => challenger(3, n).name)).size, challengers.length, "everybody comes by before anyone returns");
+  for (const power of new Set(powers)) for (const m of dareModes) for (const n of [0, 1, 2, 5]) {
+    const x = dareRace(s, dareId(n, m.id, power))!, theirs = cat.powerAt(x.rival.car, x.rival.engine), want = Math.max(least, Math.min(most, power * m.power)); assert.ok(Math.abs(theirs - want) <= Math.max(14, want * 0.06), `${power} ${m.id}: ${theirs} for ${want}`); assert.equal(x.gem, m.id === "hard" && n % DARE.gemEvery === DARE.gemEvery - 1); assert.deepEqual(racerOf(s, x.rival.id), x.rival);
+    for (const seed of [1, 2, 3, 4, 5, 6]) assert.ok(judge(seed, power, { power: theirs, skill: x.rival.skill }, perfectRun(seed, power)).won, "a perfect run always wins");
+  }
+  assert.equal(dareRace(s, "dare:0:nope:200"), null); assert.equal(dareRace(s, "dare:-1:easy:200"), null); assert.equal(dareRace(s, "sari"), null);
 });

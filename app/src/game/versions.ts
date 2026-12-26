@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.25", date: "2026-12-26", name: ["Ditantang pembalap lewat", "Challenged by passing racers"], changes: [
+    ["Pembalap acak kini datang menantangmu lewat pesan di atas garasi. Terima, tolak, atau jawab nanti.", "Random racers now come to challenge you with a message above your garage. Accept, decline, or answer later."],
+    ["Pilih Mudah, Sedang, atau Sulit. Makin sulit makin besar hadiahnya, dan ada penantang yang memberi gem.", "Pick Easy, Medium or Hard. The harder it is, the bigger the prize, and some challengers pay a gem."],
+    ["Klik ganda pada tombol mulai tidak lagi dihitung sebagai start terlalu cepat.", "A double click on the start button no longer counts as a jumped start."]] },
   { id: "1.24", date: "2026-12-26", name: ["Bensin dan servis tiap mobil", "Fuel and service for every car"], changes: [
     ["Setiap mobil punya tangki sendiri dengan takaran yang berbeda-beda. Mobil yang bensinnya habis tidak bisa dipakai sampai diisi, jadi pakai mobilmu yang lain dulu.", "Every car has a tank of its own, and each model holds a different amount. A car that is out of fuel cannot be used until you fill it, so take another one meanwhile."],
     ["Oli, busi, kampas rem, dan saringan udara perlu servis setelah 3 bulan, atau setelah beberapa balapan yang berat atau ketat.", "The oil, spark plugs, brake pads and air filter need service after 3 months, or after a few hard or close races."],

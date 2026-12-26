@@ -3,6 +3,7 @@
 // Changing how the draws are made would change the road of everybody who is on their way, so add, don't reorder.
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
+import { dareRace } from "./dare.ts";
 import { random } from "./race.ts";
 type Text = readonly [string, string];
 
@@ -115,8 +116,8 @@ export function storyRace(s: Has, id: string): StoryRace | null {
   const [mark, mode, at] = id.split(":"); if (mark !== "story" || !s.story.seed || !modes.some((m) => m.id === mode)) return null;
   return roadOf(s.story.seed, mode as ModeId).races[Number(at)] ?? null;
 }
-/** Anyone you can race, the people of the story included. */
-export const racerOf = (s: Has, id: string) => storyRace(s, id)?.rival ?? cat.racer(id);
+/** Anyone you can race, the people of the story and the challengers included. */
+export const racerOf = (s: Pick<State, "story" | "dare">, id: string) => storyRace(s, id)?.rival ?? dareRace(s, id)?.rival ?? cat.racer(id);
 /** Where the player is on one difficulty. `here` is null once it is finished. */
 export function storyAt(s: Has, id: ModeId) {
   const road = roadOf(s.story.seed, id), done = Math.min(s.story.done[id], road.races.length), here = road.races[done] ?? null;
