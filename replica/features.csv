@@ -4,7 +4,7 @@ Server-side save of coins cars level and garage,account,must,yes,partial,saved i
 Password recovery,account,must,yes,no,theirs is a support-issued one-time code; self-serve email reset is better
 Guided tutorial (first job then paint then practice race then avatar then missions),onboarding,must,yes,yes,"six steps with pointer and skip, avatar step included"
 Isometric garage view with placed cars and objects,garage,must,yes,yes,"drag to look around, zoom, keyboard reachable"
-Edit Garage shop and placement,garage,must,yes,partial,"bays, storage, decor, expansion, rotate, sell; floor and wall styles missing"
+Edit Garage shop and placement,garage,must,yes,yes,"bays, storage, decor, expansion, rotate, sell, 10 floors and 9 walls"
 Lot expansions,garage,must,yes,partial,ours 10x10 up to 16x16; theirs reach 40x40 and extra floors
 Work bay jobs: pick start wait collect,jobs,must,yes,yes,six jobs from 1 min to 8 h
 Uncollected jobs spoil,jobs,must,yes,yes,"ours: after the job length again, never under 10 min"
@@ -25,7 +25,7 @@ Practice race with no rival,racing,must,yes,yes,with a pacer car
 Daily cap on friendly race rewards,racing,must,yes,yes,10 a day per rival
 Street races at town locations,racing,should,yes,yes,ours: five own places with three racers each on a drawn map; first win pays the prize; weekly board needs accounts
 Server checks prices timers rewards and race scores,integrity,must,yes,no,"rules are ready to move: one rules file checks everything and replays races; it runs in the browser until the server exists, so a player could cheat"
-Missions as step chains,missions,must,yes,partial,20 single-goal missions; no multi-step chains
+Missions as step chains,missions,must,yes,yes,"5 stories of 4 or 5 steps, four of them end with a floor or wall that is not for sale; plus 20 single goals"
 Daily mission,missions,should,yes,yes,ours: three a day from a pool of six plus a bonus credit; day changes at 00:00 UTC
 Daily login bonus with streak,missions,should,yes,yes,day changes at 00:00 UTC
 Neighbor search and requests and invite link,social,should,yes,no,

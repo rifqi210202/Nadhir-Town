@@ -1,7 +1,7 @@
 "use client";
 import { Avatar } from "@/components/ui/avatar";
 import clsx from "clsx";
-import { CalendarCheck, Clock, Flag, Lock, Tag, Users } from "lucide-react";
+import { Clock, Flag, Lock, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,11 +13,10 @@ import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { GameWindow } from "@/components/ui/game-window";
-import { ProgressRow } from "@/components/ui/progress-row";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { carPower, carWorth, dayOf, runStatus, dailyMissions, TUTORIAL_DONE, salePrice, tripOf, workersBusy } from "@/game/engine";
+import { carPower, carWorth, dayOf, runStatus, TUTORIAL_DONE, salePrice, tripOf, workersBusy } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import type { Kind } from "./parts";
@@ -149,34 +148,6 @@ export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void 
         <ul className={grid}>{state.cars.map((c) => { const m = cat.carModel(c.model); return (
           <li key={c.id}><button type="button" onClick={() => onCar(c.id)} className="w-full overflow-hidden rounded-md border-2 border-line bg-surface pb-2 text-left shadow-card hover:border-accent"><CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} /><span className="block px-3 pt-2 leading-5 font-bold">{m.name}</span><span className="px-3 text-sm text-muted">{c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")}</span></button></li>); })}</ul>) },
     ]} />
-  );
-}
-
-export const claimable = (s: ReturnType<typeof useGame>["state"], now: number) => {
-  const d = dailyMissions(s, now);
-  return cat.missions.filter((m) => !s.claimed.includes(m.id) && (s.counts[m.event] ?? 0) >= m.target).length + d.list.filter((x) => !x.claimed && x.done >= x.m.target).length + (d.all.ready && !d.all.claimed ? 1 : 0);
-};
-/** S15. */
-export function MissionsWindow({ onClose }: Win) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), today = dailyMissions(state, now), three = today.list.filter((x) => x.claimed).length;
-  const list = cat.missions.map((m) => ({ m, done: state.counts[m.event] ?? 0, claimed: state.claimed.includes(m.id) })), rank = (x: (typeof list)[number]) => (x.claimed ? 2 : x.done >= x.m.target ? 0 : 1);
-  const left = list.filter((x) => !x.claimed);
-  return (
-    <GameWindow open onOpenChange={closer(onClose)} title={t("Misi", "Missions")}>
-      <section aria-labelledby="today" className="mb-5 rounded-md border-2 border-accent bg-accent-soft px-3 pt-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3"><h3 id="today" className="wide text-lg text-accent">{t("Misi hari ini", "Today's missions")}</h3><p className="text-sm">{t(`Berganti dalam ${formatTime(Math.ceil((today.endsAt - now) / 60000) * 60, lang)}`, `New ones in ${formatTime(Math.ceil((today.endsAt - now) / 60000) * 60, lang)}`)}</p></div>
-        <ul>{today.list.map(({ m, done, claimed, coins }) => (
-          <ProgressRow key={m.id} title={t(...m.title)} progress={done} target={m.target} status={claimed ? "claimed" : done >= m.target ? "claimable" : "active"} claiming={pending === m.id} onClaim={() => act("claimToday", { mission: m.id }, m.id)} reward={<Price amount={coins} currency="coins" />} />))}
-          <ProgressRow title={t("Bonus tiga misi", "All three bonus")} progress={three} target={3} status={today.all.claimed ? "claimed" : today.all.ready ? "claimable" : "active"} claiming={pending === "all"} onClaim={() => act("claimToday", { mission: "all" }, "all")} reward={<Price amount={cat.DAILY_ALL.credits} currency="credits" />} />
-        </ul>
-      </section>
-      <h3 className="wide text-lg">{t("Misi tetap", "Long-term missions")}</h3>
-      {!left.length && <EmptyState icon={CalendarCheck} title={t("Semua misi beres", "Every mission is done")}>{t("Misi baru menyusul. Sementara itu, kejar mobil berikutnya.", "New ones will follow. Until then, go for your next car.")}</EmptyState>}
-      <ul>{list.sort((a, b) => rank(a) - rank(b)).map(({ m, done, claimed }) => (
-        <ProgressRow key={m.id} title={t(...m.title)} progress={done} target={m.target} status={claimed ? "claimed" : done >= m.target ? "claimable" : "active"} claiming={pending === m.id} onClaim={() => act("claimMission", { mission: m.id }, m.id)}
-          reward={<span className="flex gap-2"><Price amount={m.coins} currency="coins" />{m.credits && <Price amount={m.credits} currency="credits" />}</span>} />
-      ))}</ul>
-    </GameWindow>
   );
 }
 

@@ -48,6 +48,9 @@ Known detail: a slammed car hides the top of its wheels behind the fender and do
 2026-12-26: S19 avatar, and with it the missing step of the tutorial (S05). The player is an own SVG paper doll with a chubby build like the cars; every piece is a layer in `src/components/ui/avatar.tsx`, so no image files were added. Face and hair are free, clothes are bought once. Saves made before the avatar keep their place in the tutorial.
 Bug found by the browser test and fixed: a second look saved within 0.6 s was swallowed by the double-click guard. Rivals and neighbors have no avatar yet.
 
+2026-12-26: S15 stories (mission chains) and S10 floors and walls. Only the open step of a story counts, from the moment it opens, except for things a player can run out of (expanding, places on the map, clothes, floors and walls): those count from the start of the game, and a test checks that no story can get stuck. Missions now has three tabs and opens on the one with something to collect.
+Floors and walls are own SVG drawings in `src/components/game/room-styles.tsx`, so no image files were added. They apply at once and are not part of the layout draft in Edit.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.

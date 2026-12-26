@@ -23,6 +23,11 @@ export type State = {
   street: Record<string, number>;
   /** What happened today, for the daily missions. */
   today: { day: string; counts: Partial<Record<cat.EventName, number>>; claimed: string[] };
+  /** Where each story is. from is the count when this step opened. A missing entry is the first step, counted from zero. */
+  chains: Record<string, { step: number; from: number }>;
+  room: cat.RoomLook;
+  /** Floors and walls that were bought or won. */
+  styles: string[];
   avatar: cat.Look;
   /** Clothes that were paid for. The free ones are not listed. */
   wardrobe: string[];
@@ -62,8 +67,19 @@ export function upgradeSave(s: State, now: number): State {
   // The avatar step came later, between the practice race and the missions. Whoever was done stays done.
   if (!s.avatar && s.tutorial > tutorialSteps.indexOf("avatar_saved")) s.tutorial = TUTORIAL_DONE;
   if (!s.avatar || !cat.validLook(s.avatar)) s.avatar = { ...cat.DEFAULT_LOOK };
+  s.chains ??= {}; s.styles = (s.styles ?? []).filter((id) => cat.roomStyles.some((x) => x.id === id));
+  const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
+}
+/** Is this floor or wall yours? The plain ones always are. */
+export const ownsStyle = (s: Pick<State, "styles">, x: { id: string; price: number; chain?: string }) => (x.price === 0 && !x.chain) || s.styles.includes(x.id);
+export const newStyles = (s: Pick<State, "styles">, room: cat.RoomLook) => [cat.roomStyle(room.floor), cat.roomStyle(room.wall)].filter((x) => !ownsStyle(s, x));
+/** How far a story is. step is null once it is finished. */
+export function chainState(s: Pick<State, "chains" | "counts" | "level">, c: cat.Chain) {
+  const { step: at, from } = s.chains[c.id] ?? { step: 0, from: 0 }, step = c.steps[at] ?? null, open = s.level >= c.level;
+  const done = step ? Math.max(0, Math.min(step.target, (s.counts[step.event] ?? 0) - (step.ever ? 0 : from))) : 0;
+  return { at, step, open, done, ready: open && !!step && done >= step.target };
 }
 /** What this look still costs: the clothes in it that were never bought. */
 export const notOwned = (s: Pick<State, "wardrobe">, look: cat.Look) => cat.clothSlots.flatMap((slot) => cat.clothes.filter((c) => c.id === look[slot] && c.price > 0 && !s.wardrobe.includes(c.id)));
@@ -129,7 +145,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 5, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [],
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [],
   };
 }
 
@@ -252,6 +268,20 @@ export const actions = {
     const m = cat.missions.find((x) => x.id === i.mission); need(m, "gone"); need(!s.claimed.includes(m.id), "claimed");
     need((s.counts[m.event] ?? 0) >= m.target, "not_ready"); s.claimed.push(m.id); advance(s, "claim");
     return { reward: earn(s, { coins: m.coins, credits: m.credits }) };
+  },
+  /** Pays for one step of a story and opens the next. The last step also pays the bonus. */
+  claimChain(s: State, i: { chain: string; step: number }): Outcome {
+    const c = cat.chain(i.chain), x = chainState(s, c); need(x.at === i.step && x.step, "claimed"); need(x.open, "level"); need(x.ready, "not_ready");
+    const next = c.steps[x.at + 1]; s.chains[c.id] = { step: x.at + 1, from: next ? s.counts[next.event] ?? 0 : 0 }; advance(s, "claim");
+    if (!next && c.style && !s.styles.includes(c.style)) s.styles.push(c.style);
+    return { reward: earn(s, { coins: x.step.coins, credits: next ? undefined : c.credits }) };
+  },
+  /** Puts down a floor and a wall, and first buys whatever is new. */
+  decorate(s: State, i: { room: cat.RoomLook }, now: number): Outcome {
+    const { floor, wall } = i.room; need(cat.isRoomStyle("floor", floor) && cat.isRoomStyle("wall", wall), "gone");
+    const fresh = newStyles(s, i.room); need(!fresh.some((x) => x.chain), "not_ready"); need(fresh.every((x) => s.level >= x.level), "level");
+    pay(s, { coins: -fresh.reduce((sum, x) => sum + x.price, 0) }); s.styles.push(...fresh.map((x) => x.id)); happened(s, "style_bought", now, fresh.length);
+    s.room = { floor, wall }; return {};
   },
   /** Sends one of your cars out. The engine it has right now sets the time. */
   startDelivery(s: State, i: { id: string; delivery: string; car: string }, now: number): Outcome {

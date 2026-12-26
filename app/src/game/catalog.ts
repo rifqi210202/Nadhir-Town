@@ -227,7 +227,36 @@ export const DEFAULT_LOOK: Look = { skin: "#d9995f", hairColor: "#2a2422", face:
 /** Is every part of this look something the game knows? Used on saves and on input. */
 export const validLook = (l: Look) => [[skins.map((x) => x[2]), l?.skin], [hairColors.map((x) => x[2]), l?.hairColor], [faces.map((x) => x.id), l?.face], [hairs.map((x) => x.id), l?.hair], [beards.map((x) => x.id), l?.beard], ...clothSlots.map((s) => [clothes.filter((c) => c.slot === s).map((c) => c.id), l?.[s]])].every(([list, x]) => (list as string[]).includes(x as string));
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought";
+/** Floors and walls. Bought once, swapped for free. Those with a chain are not for sale: finishing that chain hands them over. */
+export type RoomKind = "floor" | "wall";
+type RoomStyle = { id: string; kind: RoomKind; name: Text; price: number; level: number; chain?: string };
+export const roomStyles = [
+  { id: "checker", kind: "floor", name: ["Catur Biru", "Blue Checker"], price: 0, level: 1 },
+  { id: "redchecker", kind: "floor", name: ["Catur Merah", "Red Checker"], price: 400, level: 1 },
+  { id: "concrete", kind: "floor", name: ["Beton Poles", "Polished Concrete"], price: 500, level: 1 },
+  { id: "planks", kind: "floor", name: ["Papan Kayu", "Wood Planks"], price: 900, level: 2 },
+  { id: "terracotta", kind: "floor", name: ["Terakota", "Terracotta"], price: 1200, level: 3 },
+  { id: "grass", kind: "floor", name: ["Rumput Sintetis", "Artificial Turf"], price: 1500, level: 4 },
+  { id: "tegel", kind: "floor", name: ["Tegel Kunci", "Heritage Tiles"], price: 2500, level: 5 },
+  { id: "epoxy", kind: "floor", name: ["Epoksi Bengkel", "Workshop Epoxy"], price: 3500, level: 7 },
+  { id: "showroom", kind: "floor", name: ["Marmer Showroom", "Showroom Marble"], price: 0, level: 1, chain: "dream" },
+  { id: "finish", kind: "floor", name: ["Garis Finis", "Finish Line"], price: 0, level: 1, chain: "street" },
+  { id: "brick", kind: "wall", name: ["Bata Merah", "Red Brick"], price: 0, level: 1 },
+  { id: "whitebrick", kind: "wall", name: ["Bata Putih", "White Brick"], price: 400, level: 1 },
+  { id: "mint", kind: "wall", name: ["Cat Mint", "Mint Paint"], price: 500, level: 1 },
+  { id: "boards", kind: "wall", name: ["Papan Pinus", "Pine Boards"], price: 900, level: 2 },
+  { id: "zinc", kind: "wall", name: ["Seng Biru", "Blue Metal"], price: 1300, level: 3 },
+  { id: "kawung", kind: "wall", name: ["Batik Kawung", "Kawung Batik"], price: 2000, level: 4 },
+  { id: "stripes", kind: "wall", name: ["Garis Balap", "Racing Stripes"], price: 2800, level: 6 },
+  { id: "tools", kind: "wall", name: ["Papan Perkakas", "Tool Board"], price: 0, level: 1, chain: "start" },
+  { id: "neon", kind: "wall", name: ["Neon Malam", "Midnight Neon"], price: 0, level: 1, chain: "legend" },
+] as const satisfies readonly RoomStyle[];
+export type RoomStyleId<K extends RoomKind = RoomKind> = Extract<(typeof roomStyles)[number], { kind: K }>["id"];
+export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
+export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
+export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
+
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -238,7 +267,7 @@ export const missions: Mission[] = [
   { id: "winner", title: ["Menang 3 balapan", "Win 3 races"], event: "race_won", target: 3, coins: 600, credits: 1 },
   { id: "second-car", title: ["Beli satu mobil", "Buy a car"], event: "car_bought", target: 1, coins: 500 },
   { id: "fresh-rims", title: ["Pasang pelek baru", "Fit new rims"], event: "rim_bought", target: 1, coins: 300 },
-  { id: "fresh-part", title: ["Pasang part bodi, lampu, atau ban", "Fit a body, light or tire part"], event: "part_bought", target: 1, coins: 300 },
+  { id: "fresh-part", title: ["Beli satu part mobil", "Buy a car part"], event: "part_bought", target: 1, coins: 300 },
   { id: "fresh-clothes", title: ["Beli pakaian untuk avatarmu", "Buy clothes for your avatar"], event: "clothes_bought", target: 1, coins: 200 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800, credits: 1 },
   { id: "more-room", title: ["Perluas garasi", "Expand the garage"], event: "garage_expanded", target: 1, coins: 1000, credits: 1 },
@@ -250,6 +279,48 @@ export const missions: Mission[] = [
   { id: "full-build", title: ["Beli 8 part mobil", "Buy 8 car parts"], event: "part_bought", target: 8, coins: 2500, credits: 1 },
   { id: "full-closet", title: ["Kumpulkan 10 pakaian", "Collect 10 pieces of clothing"], event: "clothes_bought", target: 10, coins: 2500, credits: 1 },
   { id: "collector", title: ["Beli 4 mobil", "Buy 4 cars"], event: "car_bought", target: 4, coins: 5000, credits: 3 },
+];
+
+/**
+ * Stories in steps, told by Mang Ujang. Only the current step counts, from the moment it opens.
+ * ever: things you can run out of, like expanding the lot. Those count from the start of the game, so nobody gets stuck.
+ */
+export type ChainStep = { title: Text; note: Text; event: EventName; target: number; coins: number; ever?: true };
+export type Chain = { id: string; name: Text; level: number; steps: ChainStep[]; credits: number; /** The floor or wall that comes with the last step. */ style?: RoomStyleId };
+export const chains: Chain[] = [
+  { id: "start", name: ["Garasi Baru", "The New Garage"], level: 1, credits: 2, style: "tools", steps: [
+    { title: ["Selesaikan 3 pekerjaan", "Finish 3 jobs"], note: ["Pelanggan datang kalau lapaknya ramai. Ayo mulai dari yang kecil.", "Customers come to a busy bay. Let's start small."], event: "job_collected", target: 3, coins: 150 },
+    { title: ["Beli lantai atau dinding baru", "Buy a new floor or wall"], note: ["Garasi ini perlu wajah baru. Buka Tata, lalu Ruangan.", "This place needs a fresh face. Open Edit, then Room."], event: "style_bought", target: 1, coins: 300, ever: true },
+    { title: ["Beli 2 barang garasi", "Buy 2 garage items"], note: ["Masih kosong begini. Isi sedikit, biar betah.", "Still so empty. Put something in it."], event: "item_bought", target: 2, coins: 250 },
+    { title: ["Antar 2 barang", "Make 2 deliveries"], note: ["Tetangga mulai kenal kita. Sekalian antar pesanan mereka.", "The neighbors know us now. Bring them their orders."], event: "delivery_done", target: 2, coins: 300 },
+  ] },
+  { id: "dream", name: ["Mobil Impian", "The Dream Car"], level: 2, credits: 2, style: "showroom", steps: [
+    { title: ["Cat satu mobil", "Paint a car"], note: ["Mobil impian selalu dimulai dari warnanya.", "Every dream car starts with its color."], event: "car_painted", target: 1, coins: 250 },
+    { title: ["Beli satu set pelek", "Buy a set of rims"], note: ["Pelek itu sepatunya mobil. Jangan asal.", "Rims are the shoes of a car. Choose well."], event: "rim_bought", target: 1, coins: 350 },
+    { title: ["Beli 2 part mobil", "Buy 2 car parts"], note: ["Bodi, lampu, kaca, ban, suspensi. Pilih dua yang kamu suka.", "Body, lights, windows, tires, suspension. Pick any two."], event: "part_bought", target: 2, coins: 500 },
+    { title: ["Upgrade mesin sekali", "Upgrade an engine once"], note: ["Ganteng saja tidak cukup. Buka kapnya.", "Looks are not enough. Open the hood."], event: "engine_upgraded", target: 1, coins: 500 },
+    { title: ["Menang 3 balapan", "Win 3 races"], note: ["Sekarang tunjukkan ke orang-orang.", "Now show it to everyone."], event: "race_won", target: 3, coins: 700 },
+  ] },
+  { id: "courier", name: ["Kurir Andalan", "The Trusted Courier"], level: 3, credits: 3, steps: [
+    { title: ["Antar 3 barang", "Make 3 deliveries"], note: ["Toko sebelah butuh kurir. Kita punya mobil, kan?", "The shop next door needs a courier. We have a car, right?"], event: "delivery_done", target: 3, coins: 400 },
+    { title: ["Selesaikan 5 pekerjaan", "Finish 5 jobs"], note: ["Jangan sampai lapaknya terlantar gara-gara sering keluar.", "Don't let the bay go cold while you are out."], event: "job_collected", target: 5, coins: 450 },
+    { title: ["Beli satu mobil lagi", "Buy one more car"], note: ["Satu mobil untuk antar, satu untuk balap. Adil.", "One car for work, one for races. Fair enough."], event: "car_bought", target: 1, coins: 900 },
+    { title: ["Antar 8 barang", "Make 8 deliveries"], note: ["Semua orang di kota sudah hafal suara mesinmu.", "The whole town knows the sound of your engine."], event: "delivery_done", target: 8, coins: 1200 },
+  ] },
+  { id: "street", name: ["Raja Jalanan", "King of the Street"], level: 4, credits: 3, style: "finish", steps: [
+    { title: ["Ikut 3 balapan atau latihan", "Run 3 races or practice laps"], note: ["Pemanasan dulu. Hafalkan garis putihnya.", "Warm up first. Get to know that white line."], event: "race_run", target: 3, coins: 300 },
+    { title: ["Oper gigi sempurna 8 kali", "Make 8 perfect shifts"], note: ["Yang menang bukan yang paling kuat, tapi yang paling pas.", "It's not power that wins, it's timing."], event: "perfect_shift", target: 8, coins: 600 },
+    { title: ["Upgrade mesin 2 kali", "Upgrade engines twice"], note: ["Lawan berikutnya tidak main-main.", "The next ones mean business."], event: "engine_upgraded", target: 2, coins: 900 },
+    { title: ["Menang 5 kali di peta kota", "Win 5 times on the town map"], note: ["Keliling kota, cari lawan. Namamu mulai disebut-sebut.", "Go around town. People are starting to talk."], event: "street_won", target: 5, coins: 1200 },
+    { title: ["Taklukkan 2 tempat di peta", "Clear 2 places on the map"], note: ["Dua tempat lagi, dan jalanan ini milikmu.", "Two places, and these streets are yours."], event: "spot_cleared", target: 2, coins: 1800, ever: true },
+  ] },
+  { id: "legend", name: ["Bengkel Legendaris", "The Legendary Workshop"], level: 8, credits: 5, style: "neon", steps: [
+    { title: ["Selesaikan 15 pekerjaan", "Finish 15 jobs"], note: ["Bengkel besar dibangun dari pekerjaan kecil.", "Big workshops are built on small jobs."], event: "job_collected", target: 15, coins: 1500 },
+    { title: ["Perluas garasi 2 kali", "Expand the garage twice"], note: ["Sudah sempit. Bongkar temboknya.", "It's cramped in here. Knock down that wall."], event: "garage_expanded", target: 2, coins: 2500, ever: true },
+    { title: ["Beli 5 barang garasi", "Buy 5 garage items"], note: ["Ruang seluas ini jangan dibiarkan kosong.", "Don't leave all this space empty."], event: "item_bought", target: 5, coins: 1200 },
+    { title: ["Kumpulkan 5 pakaian", "Collect 5 pieces of clothing"], note: ["Bos bengkel terkenal harus berpenampilan.", "The boss of a famous shop has to look the part."], event: "clothes_bought", target: 5, coins: 1500, ever: true },
+    { title: ["Beli 2 mobil", "Buy 2 cars"], note: ["Terakhir: isi garasimu sampai orang berhenti di depan.", "Last one: fill the garage until people stop and stare."], event: "car_bought", target: 2, coins: 5000 },
+  ] },
 ];
 
 /** Three of these come up each day. Everyone gets the same three. */
@@ -272,6 +343,7 @@ export function missionsOn(day: string): Mission[] {
 }
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
+export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
 export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), delivery = find(deliveries, "delivery"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
 export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers)], "racer");

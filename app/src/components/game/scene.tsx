@@ -104,7 +104,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, edit, point 
       {box.w > 0 && (
         <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}>
           <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
-            <Room n={n} grid={!!edit} name={state.name} />
+            <Room n={n} grid={!!edit} name={state.name} floor={state.room.floor} wall={state.room.wall} />
             {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
             {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (
               <polygon key={x.id} points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} className={edit.bad.has(x.id) ? "fill-tile-invalid" : "fill-tile-valid"} fillOpacity={0.55} />

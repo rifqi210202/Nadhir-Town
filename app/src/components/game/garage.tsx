@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { ArrowDownRight, PackageOpen, Plus, RotateCw, Tag, Warehouse } from "lucide-react";
+import { PaintRoller, ArrowDownRight, PackageOpen, Plus, RotateCw, Tag, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
@@ -22,8 +22,11 @@ import { EngineWindow, PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
 import { Scene } from "./scene";
 import { Avatar } from "@/components/ui/avatar";
+import { Mechanic } from "@/components/ui/mechanic";
+import { claimable, MissionsWindow } from "./missions";
+import { RoomWindow } from "./room-window";
 import { AvatarWindow } from "./avatar-window";
-import { CarShop, CarWindow, claimable, DailyWindow, dailyReady, JobsWindow, MissionsWindow, PaintWindow, SettingsWindow } from "./windows";
+import { CarShop, CarWindow, DailyWindow, dailyReady, JobsWindow, PaintWindow, SettingsWindow } from "./windows";
 
 type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" } | null;
 
@@ -129,15 +132,10 @@ function LevelBar({ level, value, max, popped }: { level: number; value: number;
   );
 }
 
-/** Mang Ujang, who explains things during the tutorial. */
-function Mechanic({ className }: { className?: string }) {
-  return <svg aria-hidden viewBox="0 0 96 96" className={className} strokeLinejoin="round" strokeLinecap="round" stroke="#3a1c00" strokeWidth="3"><path d="M12 94c0-18 14-26 36-26s36 8 36 26Z" fill="#1f6fc4" /><path d="M36 68h24l-4 26H40Z" fill="#fff3d6" /><circle cx="19" cy="46" r="7" fill="#d9925c" /><circle cx="77" cy="46" r="7" fill="#d9925c" /><path d="M20 36c0-4 56-4 56 0v12c0 18-12 28-28 28S20 66 20 48Z" fill="#e8a56e" /><path d="M18 36C16 12 34 6 48 6s32 6 30 30Z" fill="#e8402c" /><path d="M14 36c10-8 58-8 68 0-10 6-58 6-68 0Z" fill="#b92a18" /><circle cx="48" cy="19" r="8" fill="#ffd23f" /><circle cx="37" cy="48" r="3" fill="#3a1c00" /><circle cx="59" cy="48" r="3" fill="#3a1c00" /><path d="M32 61c4-7 12-6 16-2 4-4 12-5 16 2-6 3-12 3-16 0-4 3-10 3-16 0Z" fill="#3a1c00" /><path d="M42 68q6 4 12 0" fill="none" /></svg>;
-}
-
 /** S10. Moves are a draft until Save. Buying and selling happen at once. */
 function EditGarage({ onDone }: { onDone: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast();
-  const [moved, setMoved] = useState<Record<string, Place | null>>({}), [selected, setSelected] = useState<string | null>(null), [adding, setAdding] = useState<null | string>(null), [selling, setSelling] = useState(false);
+  const [moved, setMoved] = useState<Record<string, Place | null>>({}), [selected, setSelected] = useState<string | null>(null), [adding, setAdding] = useState<null | string>(null), [selling, setSelling] = useState(false), [room, setRoom] = useState(false);
   const withDraft = (s: State): State => ({ ...s, cars: s.cars.map((c) => (c.id in moved ? { ...c, place: moved[c.id] } : c)), items: s.items.map((i) => (i.id in moved ? { ...i, place: moved[i.id] } : i)) });
   const draft = withDraft(state), bad = conflicts(draft), changed = Object.keys(moved).length > 0;
   const car = draft.cars.find((c) => c.id === selected), it = draft.items.find((i) => i.id === selected), thing = car ?? it, name = car ? cat.carModel(car.model).name : it ? t(...cat.item(it.item).name) : "", busy = state.runs.some((r) => r.bay === selected) || state.trips.some((x) => x.car === selected);
@@ -159,6 +157,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       <Scene state={draft} now={now} onBay={() => {}} onCar={() => {}} edit={{ selected, bad, onSelect: select, onMove: move, onTurn: turn }} />
       <header className="on-hud gloss-blue absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b-4 border-surface px-3 text-on-hud">
         <h1 className="wide lettering grow truncate text-lg">{t("Tata garasi", "Edit garage")}</h1>
+        <Button size="sm" variant="secondary" onClick={() => setRoom(true)}><PaintRoller aria-hidden className="size-4 max-sm:hidden" />{t("Ruangan", "Room")}</Button>
         <HudCounter kind="coins" value={state.coins} />
       </header>
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)]">
@@ -181,6 +180,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
           <Button confirm disabled={bad.size > 0} loading={pending === "save"} onClick={save}>{t("Simpan", "Save")}</Button>
         </div>
       </div>
+      {room && <RoomWindow onClose={() => setRoom(false)} />}
       {adding && <GameWindow open onOpenChange={(o) => !o && setAdding(null)} title={t("Tambah ke garasi", "Add to garage")} defaultTab={adding} tabs={[
         { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
         { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="overflow-hidden rounded-md border-2 border-line pb-3 text-center shadow-card">{x.image}<p className="my-2 font-bold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>

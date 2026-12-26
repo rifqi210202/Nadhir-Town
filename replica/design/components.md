@@ -145,3 +145,5 @@ Everything is drawn for this project; no art, logo or layout was taken from the 
 - **Part window** `PartWindow kind`: one window for rims, tires, suspension, body, lights and window film. All but rims and tires have a button to see the back.
 - **Avatar** `Avatar look crop`: the player as layered SVG, 200 by 300. Crops: full, face, and one per kind of clothing for the shop tiles. A new piece needs a line in `clothes` (catalog) and a drawing under the same id; the type check fails until both exist.
 - **Avatar window** `AvatarWindow`: tabs, radio tiles, a preview that stays in view, one button that buys everything new and saves the look.
+- **Room styles** `floors`, `walls`, `RoomPicture`, `RoomWindow`: drawn flat in tile units and tilted by the caller; each wall gets a lit and a shaded version. A new style needs a line in `roomStyles` and a drawing under the same id.
+- **Story card** in `missions.tsx`: numbered steps, a note from Mang Ujang, one progress row, the final reward. Done, locked and finished states.

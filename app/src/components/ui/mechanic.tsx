@@ -1,0 +1,4 @@
+/** Mang Ujang, who explains the tutorial and tells the stories. */
+export function Mechanic({ className }: { className?: string }) {
+  return <svg aria-hidden viewBox="0 0 96 96" className={className} strokeLinejoin="round" strokeLinecap="round" stroke="#3a1c00" strokeWidth="3"><path d="M12 94c0-18 14-26 36-26s36 8 36 26Z" fill="#1f6fc4" /><path d="M36 68h24l-4 26H40Z" fill="#fff3d6" /><circle cx="19" cy="46" r="7" fill="#d9925c" /><circle cx="77" cy="46" r="7" fill="#d9925c" /><path d="M20 36c0-4 56-4 56 0v12c0 18-12 28-28 28S20 66 20 48Z" fill="#e8a56e" /><path d="M18 36C16 12 34 6 48 6s32 6 30 30Z" fill="#e8402c" /><path d="M14 36c10-8 58-8 68 0-10 6-58 6-68 0Z" fill="#b92a18" /><circle cx="48" cy="19" r="8" fill="#ffd23f" /><circle cx="37" cy="48" r="3" fill="#3a1c00" /><circle cx="59" cy="48" r="3" fill="#3a1c00" /><path d="M32 61c4-7 12-6 16-2 4-4 12-5 16 2-6 3-12 3-16 0-4 3-10 3-16 0Z" fill="#3a1c00" /><path d="M42 68q6 4 12 0" fill="none" /></svg>;
+}

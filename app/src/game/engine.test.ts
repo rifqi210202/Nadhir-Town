@@ -3,7 +3,7 @@ import { films, lifts } from "../components/ui/car-look.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { carWorth, carPower, conflicts, dailyMissions, dayOf, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
+import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
@@ -105,6 +105,30 @@ test("the tutorial can be finished from a new game with no spare money", () => {
   s = run(s, "paint", { car, hex: "#123456", with: "coins" }, T).state; s = run(s, "openRace", { id: "q", car, rival: "sari", practice: true, seed: 3 }, T).state;
   s = run(s, "finishRace", { id: "q", inputs: { launch: 0, shifts: [] } }, T).state; s = run(s, "dress", { look: s.avatar }, T).state; s = run(s, "claimMission", { mission: "first-pay" }, T).state;
   assert.equal(s.tutorial, TUTORIAL_DONE);
+});
+test("a story opens one step at a time and ends with its bonus", () => {
+  const c = cat.chain("start"); let s = game({ coins: 1000, counts: { job_collected: 2, item_bought: 9 } }); refuses("not_ready", () => run(s, "claimChain", { chain: "start", step: 0 }, T));
+  s = { ...s, counts: { ...s.counts, job_collected: 3 } }; s = run(s, "claimChain", { chain: "start", step: 0 }, T).state; assert.equal(s.coins, 1000 + c.steps[0].coins);
+  refuses("claimed", () => run(s, "claimChain", { chain: "start", step: 0 }, T)); refuses("claimed", () => run(s, "claimChain", { chain: "start", step: 2 }, T)); refuses("not_ready", () => run(s, "claimChain", { chain: "start", step: 1 }, T));
+  s = run(s, "decorate", { room: { floor: "redchecker", wall: "brick" } }, T).state; s = run(s, "claimChain", { chain: "start", step: 1 }, T).state;
+  assert.equal(chainState(s, c).done, 0, "things bought before the step opened do not count"); s = { ...s, counts: { ...s.counts, item_bought: 11 } }; s = run(s, "claimChain", { chain: "start", step: 2 }, T).state;
+  refuses("not_ready", () => run(s, "decorate", { room: { floor: "checker", wall: "tools" } }, T));
+  s = { ...s, counts: { ...s.counts, delivery_done: 2 } }; const end = run(s, "claimChain", { chain: "start", step: 3 }, T); assert.equal(end.reward?.credits, c.credits); s = end.state;
+  assert.deepEqual(s.styles, ["redchecker", "tools"]); assert.equal(chainState(s, c).step, null); refuses("claimed", () => run(s, "claimChain", { chain: "start", step: 4 }, T));
+  assert.equal(run(s, "decorate", { room: { floor: "checker", wall: "tools" } }, T).state.room.wall, "tools"); refuses("level", () => run(game({ counts: { car_painted: 5 } }), "claimChain", { chain: "dream", step: 0 }, T));
+});
+test("no story can get stuck, and every reward exists", () => {
+  // Things a player can run out of have to count from the start of the game.
+  const most: Partial<Record<cat.EventName, number>> = { garage_expanded: cat.lots.length - 1, spot_cleared: cat.spots.length, clothes_bought: cat.clothes.filter((c) => c.price).length, style_bought: cat.roomStyles.filter((x) => x.price).length };
+  for (const c of cat.chains) for (const x of c.steps) { const cap = most[x.event]; assert.equal(!!x.ever, cap !== undefined, `${c.id}: ${x.title[1]}`); if (cap !== undefined) assert.ok(x.target <= cap); }
+  assert.deepEqual(cat.roomStyles.flatMap((x) => ("chain" in x ? [`${x.chain}:${x.id}`] : [])).sort(), cat.chains.flatMap((c) => (c.style ? [`${c.id}:${c.style}`] : [])).sort());
+});
+test("floors and walls are paid once and swap for free", () => {
+  const s0 = game({ coins: 5000, level: 4 }), room = { floor: "planks", wall: "kawung" } as const, price = cat.roomStyle("planks").price + cat.roomStyle("kawung").price;
+  let s = run(s0, "decorate", { room }, T).state; assert.equal(s.coins, 5000 - price); assert.equal(s.counts.style_bought, 2); assert.equal(run(s, "decorate", { room }, T).state.coins, s.coins, "a repeated click is free");
+  s = run(s, "decorate", { room: cat.DEFAULT_ROOM }, T).state; s = run(s, "decorate", { room }, T).state; assert.equal(s.coins, 5000 - price);
+  refuses("level", () => run(s, "decorate", { room: { ...room, floor: "epoxy" } }, T)); refuses("coins", () => run({ ...s, coins: 0 }, "decorate", { room: { ...room, floor: "concrete" } }, T)); refuses("gone", () => run(s, "decorate", { room: { floor: "brick", wall: "brick" } as unknown as cat.RoomLook }, T));
+  const { chains: _, room: __, styles: ___, ...old } = game(), up = upgradeSave(structuredClone(old) as State, T); assert.deepEqual([up.chains, up.room, up.styles], [{}, cat.DEFAULT_ROOM, []]);
 });
 test("a look is bought as a whole, and clothes are paid once", () => {
   const s0 = game({ coins: 2000, level: 3 }), base = s0.avatar, price = cat.cloth("batik").price + cat.cloth("cap").price;

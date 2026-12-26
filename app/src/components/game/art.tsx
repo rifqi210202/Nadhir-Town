@@ -1,4 +1,6 @@
 // Garage furniture, built from boxes and round parts so it can turn. All of it is ours.
+import type * as cat from "@/game/catalog";
+import { floors, WALL, walls } from "./room-styles";
 import { memo, type ReactNode } from "react";
 import { item as itemOf } from "@/game/catalog";
 import { depthSort, iso, points, TILE, type Solid } from "@/game/iso";
@@ -66,7 +68,6 @@ export const BayPad = memo(function BayPad({ w, d }: { w: number; d: number }) {
   return <g><polygon points={rect(0.06)} style={{ fill: "#3b4855" }} /><polygon points={rect(0.2)} fill="none" style={{ stroke: "#ffd23f", strokeWidth: 5, strokeDasharray: "16 8" }} /><polygon points={rect(0.42)} style={{ fill: "#5d6c7a" }} /></g>;
 });
 
-const WALL = 3.1;
 export const WALL_PX = 132;
 const quad = (x: number, y: number, w: number, d: number) => points([x, y], [x + w, y], [x + w, y + d], [x, y + d]);
 export const Area = ({ x, y, w, d, c }: { x: number; y: number; w: number; d: number; c: string }) => <polygon points={quad(x, y, w, d)} style={{ fill: c }} />;
@@ -112,44 +113,42 @@ const Town = memo(function Town({ n }: { n: number }) {
   );
 });
 
-const bricks = (n: number) => { let d = ""; for (let r = 0, z = 1.16; z < WALL - 0.1; r++, z += 0.27) for (let u = r % 2 ? -0.33 : 0; u < n; u += 0.66) { const from = Math.max(0, u), to = Math.min(n, u + 0.61); if (to > from) d += rect(from, z, to - from, 0.225); } return d; };
-const checks = (n: number) => { let d = ""; for (let i = 0; i < n * 5; i++) d += rect(i * 0.2, i % 2 ? 0.9 : 1.02, 0.2, 0.12); return d; };
 /** Writing on a wall, in pixels, leaning with it. */
 const Lettering = ({ u, z, size, children, fill }: { u: number; z: number; size: number; children: string; fill: string }) => <text transform={`translate(${u} ${z}) scale(${1 / TILE} ${-1 / 39})`} textAnchor="middle" fontSize={size} fill={fill} style={{ fontFamily: '"Lilita One", sans-serif' }}>{children}</text>;
 const Window = ({ u, dark }: { u: number; dark?: boolean }) => <g><path d={rect(u, 1.4, 1.7, 1.25)} fill="#fff" /><path d={rect(u + 0.1, 1.5, 0.7, 1.05) + rect(u + 0.9, 1.5, 0.7, 1.05)} fill={dark ? "#7cc3e6" : "#a5dcf5"} /><path d={`M${u + 0.2} 1.6l.25 .8h.2l-.25-.8ZM${u + 1} 1.6l.25 .8h.2l-.25-.8Z`} fill="#fff" opacity={0.7} /></g>;
 
-function Wall({ n, dark, children }: { n: number; dark?: boolean; children: ReactNode }) {
-  return <g transform={dark ? `matrix(${TILE} ${TILE / 2} 0 -39 0 0)` : `matrix(${TILE} ${-TILE / 2} 0 -39 ${-TILE * n} ${(TILE / 2) * n})`}>
-    <path d={rect(0, 0, n, WALL)} fill={dark ? "#a8452f" : "#d2705a"} /><path d={bricks(n)} fill={dark ? "#c65a40" : "#ec8a6c"} />
-    <path d={rect(0, 0, n, 0.9)} fill={dark ? "#dbe6ef" : "#f7fbfe"} /><path d={rect(0, 0, n, 0.16)} fill={dark ? "#0c3c74" : "#1557a3"} />
-    <path d={rect(0, 0.9, n, 0.24)} fill="#fff" /><path d={checks(n)} fill="#12283c" />
-    {children}
-  </g>;
-}
-
-/** The street, the floor and the two back walls of a lot with n by n tiles. */
-export const Room = memo(function Room({ n, grid, name }: { n: number; grid: boolean; name: string }) {
-  const dark = []; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) if ((x + y) % 2) dark.push(cell(x, y));
-  const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
-  const door = n / 2 - 2, sign = Math.min(8, Math.max(5, name.length * 0.42 + 2)), mid = n / 2 + 1.2;
+/** The floor and the two back walls, standing on their own. Small ones have no roller door. */
+export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
+  const door = n / 2 - 2, sign = Math.min(8, Math.max(5, (name ?? "").length * 0.42 + 2)), mid = n / 2 + 1.2, floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
   return (
     <g>
-      <Town n={n} />
       <polygon points={points([0, n], [n, n], [n, n, -0.2], [0, n, -0.2])} fill="#7d8b98" /><polygon points={points([n, 0], [n, n], [n, n, -0.2], [n, 0, -0.2])} fill="#64727f" />
-      <polygon points={quad(0, 0, n, n)} fill="#f6fafd" /><path d={dark.join("")} fill="#c4d4e2" />
-      {grid && <path d={lines} fill="none" stroke="#1557a3" strokeWidth={1.2} opacity={0.45} />}
+      <g transform={floorAt}>{floors[floor](n)}</g>
+      {children}
       <polygon points={points([0, 0], [0.9, 0], [0.9, 0.9], [0.9, n], [0, n])} fill="#12283c" opacity={0.08} />
-      <Wall n={n}>
-        <path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
-        {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : [])].map((u) => <Window key={u} u={u} />)}
-      </Wall>
-      <Wall n={n} dark>
-        <path d={rect(mid - sign / 2 - 0.12, 1.42, sign + 0.24, 1.32)} fill="#ffd23f" /><path d={rect(mid - sign / 2, 1.5, sign, 1.16)} fill="#0c3c74" />
-        <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">GARASI</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering>
+      <g transform={`matrix(${TILE} ${-TILE / 2} 0 -39 ${-TILE * n} ${(TILE / 2) * n})`}>
+        {walls[wall](n, false)}
+        {n >= 10 && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
+          {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : [])].map((u) => <Window key={u} u={u} />)}</>}
+      </g>
+      <g transform={`matrix(${TILE} ${TILE / 2} 0 -39 0 0)`}>
+        {walls[wall](n, true)}
+        {name && <><path d={rect(mid - sign / 2 - 0.12, 1.42, sign + 0.24, 1.32)} fill="#ffd23f" /><path d={rect(mid - sign / 2, 1.5, sign, 1.16)} fill="#0c3c74" />
+          <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">GARASI</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering></>}
         {n >= 12 && <Window u={n - 2.2} dark />}
-      </Wall>
+      </g>
       <polygon points={points([0, 0, WALL], [n, 0, WALL], [n, -0.3, WALL], [-0.3, -0.3, WALL], [-0.3, n, WALL], [0, n, WALL])} fill="#fff" />
       <polygon points={points([0, n, 0], [-0.3, n, 0], [-0.3, n, WALL], [0, n, WALL])} fill="#dbe6ef" /><polygon points={points([n, 0, 0], [n, -0.3, 0], [n, -0.3, WALL], [n, 0, WALL])} fill="#b9c9d6" />
     </g>
   );
+});
+/** A corner of the garage in one floor and one wall, for the shop. */
+export function RoomPicture({ floor, wall, n = 4, className }: { floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; n?: number; className?: string }) {
+  const w = (n + 0.4) * 2 * TILE, up = WALL * 39 + 14;
+  return <svg aria-hidden viewBox={`${-w / 2} ${-up} ${w} ${up + n * TILE + 14}`} className={className}><Shell n={n} floor={floor} wall={wall} /></svg>;
+}
+/** The street with the garage on it. */
+export const Room = memo(function Room({ n, grid, name, floor, wall }: { n: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
+  const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
+  return <g><Town n={n} /><Shell n={n} floor={floor} wall={wall} name={name}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell></g>;
 });
