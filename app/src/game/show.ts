@@ -28,7 +28,7 @@ export function judgeCar(c: Seen, theme: Theme, color: string): [number, number,
 }
 export const total = (p: number[]) => p.reduce((a, b) => a + b, 0);
 
-const names = ["Mpok Atun", "Jaka", "Koh Hendra", "Sinta", "Bli Made", "Teh Rosa", "Daeng Rudi", "Mila", "Cak Nur", "Yosef"];
+const names = ["Mpok Atun", "Jaka", "Koh Hendra", "Sekar", "Bli Made", "Teh Rosa", "Daeng Baso", "Mila", "Cak Nur", "Yosef"];
 export type Entrant = { name: string; car: Seen; points: [number, number, number] };
 /** Five cars built by the computer. They get better as the player does, and the last one is always the best prepared. */
 export function showOn(day: string, level: number): { theme: Theme; color: (typeof showColors)[number]; rivals: Entrant[] } {

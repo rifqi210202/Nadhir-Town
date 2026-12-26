@@ -31,7 +31,7 @@ export function EventsWindow({ onClose }: { onClose: () => void }) {
 const judges: { name: string; asks: Text; look: cat.Look }[] = [
   { name: "Bu Endang", asks: ["Tema", "Theme"], look: { ...cat.DEFAULT_LOOK, skin: "#eebb8a", hat: "hijab", face: "smile", glasses: "round", top: "batik", bottom: "black" } },
   { name: "Koh Aliong", asks: ["Warna", "Color"], look: { ...cat.DEFAULT_LOOK, skin: "#f8d3ae", hairColor: "#aab4bd", face: "calm", beard: "goatee", glasses: "square", top: "flannel" } },
-  { name: "Bang Togar", asks: ["Modifikasi", "Changes"], look: { ...cat.DEFAULT_LOOK, skin: "#8a5430", hair: "curly", beard: "full", face: "grin", top: "leather" } },
+  { name: "Bang Rusli", asks: ["Modifikasi", "Changes"], look: { ...cat.DEFAULT_LOOK, skin: "#8a5430", hair: "curly", beard: "full", face: "grin", top: "leather" } },
 ];
 
 /** S30. Before you enter: the wishes of the day and your points. After: the whole field. */
