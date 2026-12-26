@@ -27,8 +27,9 @@ export const liveries: Livery[] = [
 ];
 export const livery = (id: string) => { const l = liveries.find((x) => x.id === id); if (!l) throw new Error(`unknown livery ${id}`); return l; };
 
-/** How a picture of the player lies on the car: over everything, on both sides, as a sticker on the doors and the hood, or drawn on our template. */
-export const ways = ["wrap", "sides", "sticker", "template"] as const;
+/** How a picture of the player lies on the car: over everything, on both sides, as a sticker on the doors and the hood, or drawn on our pattern of a body cut open. "template" is how
+ * the first version kept a drawing on its boxes, for one car. New pictures never say it. */
+export const ways = ["wrap", "sides", "sticker", "net", "template"] as const;
 export type Way = (typeof ways)[number];
 /** size is in percent. right and down are in percent of the car, and move the picture. mirrored turns it around on the left side. */
 export type Own = { picture: string; way: Way; size: number; right: number; down: number; mirrored: boolean };

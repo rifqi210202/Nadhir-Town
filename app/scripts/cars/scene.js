@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { cars } from "./models.js";
 import { bodyKits, build, eye, ghost, kit, layer, lightKits, neonGround, podLamps, shadow, spanOf, tint } from "./build.js";
 
+import "./nets.js";
+
 const W = 640, H = 560, SS = 3;
 const views = { show: { turn: -0.72, tilt: 13, lens: 20 }, front: { turn: -Math.PI / 4, tilt: 30 }, rear: { turn: Math.PI / 4, tilt: 30 }, side: { turn: 0, tilt: 7 } };
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });

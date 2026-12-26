@@ -158,12 +158,15 @@ test("floors and walls are paid once and swap for free", () => {
 test("every car has all its pictures, and the wheel sheets follow the catalog", () => {
   assert.deepEqual([...rimSheets].sort(), cat.rims.map((r) => r.id).filter((x) => x !== "standard").sort()); assert.deepEqual([...tireSheets].sort(), cat.parts.filter((p) => p.slot === "tires").map((p) => p.id).sort());
   const files = new Set(readdirSync(new URL("../../public/cars/", import.meta.url))), places = JSON.parse(readFileSync(new URL("../components/ui/car-sheets.json", import.meta.url), "utf8")) as Record<string, Record<string, { size: number[]; at: Record<string, number[][]> }>>, of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id);
-  const parts = ["standard", ...rimSheets, ...tireSheets, ...of("body").flatMap((x) => [x, `${x}-paint`]), ...of("lights").filter((x) => !(x in neons)), "glow", "glass"].sort(); for (const x of ["rims", "tires"]) assert.ok(files.delete(`${x}.webp`), x);
+  const parts = ["standard", ...rimSheets, ...tireSheets, ...of("body").flatMap((x) => [x, `${x}-paint`]), ...of("lights").filter((x) => !(x in neons)), "glow", "glass"].sort(); for (const x of ["rims", "tires", "net"]) assert.ok(files.delete(`${x}.webp`), x);
   for (const c of cat.cars) {
-    const sheets = places[c.id]; for (const x of ["show", "turn", "skin", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
+    const sheets = places[c.id]; for (const x of ["show", "turn", "skin", "net", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
   }
   assert.deepEqual([...files], [], "no pictures that nobody uses");
+  // Every car has its marks for the pattern, in order, as many as the pattern for all cars has.
+  type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.cars.map((c) => c.id).sort());
+  for (const [id, m] of Object.entries(nets.cars)) for (const [side, lines] of Object.entries(nets.any)) lines.forEach((line, i) => { const own = m[side][i]; assert.equal(own.length, line.length, `${id} ${side}`); [0, ...own, 1].forEach((v, k, all) => assert.ok(!k || v > all[k - 1], `${id} ${side} in order`)); });
   assert.equal(run(game(), "snap", {}, T).state.counts.photo_taken, 1);
 });
 test("a look is bought as a whole, and clothes are paid once", () => {

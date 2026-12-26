@@ -263,6 +263,15 @@ The owner liked the miniatures and asked for the same behind the races.
 - Ready-made liveries are bought once for the whole garage, unlike parts, because a gem one costs as much as a week of gifts. They do not count for shows or the exhibition, and do not raise the price of a car.
 - Four champions of the story wear a livery.
 
+### One livery pattern for all cars (1.30, screen S44)
+- Asked for by the owner, with a pattern from another game as the example: the body cut open and laid flat, and one that works for all cars although they differ in shape. The layout of such patterns is common; the shapes are cut from our own models.
+- `scripts/cars/nets.js` looks at each car straight from the side, above, the front and behind, pulls that onto the measures of one middle-sized car, and cuts along the paint. So on every pattern the wheels, the line under the windows, the end of the roof and the hood lie in the same place (`car-nets.json` has the marks per car). A drawing made on any pattern can be read without knowing which one it was.
+- `livery-net.ts` reads an upload: whatever hangs together with the rim of the page is air, the pieces go upright on a sheet, and the paint runs on over the edges because the next car needs a little more in another place. `bend` then pulls the marks of the sheet onto the marks of the car. That happens on upload, so a car picture costs no more than before.
+- A page with only a few stickers on see-through paper stays see-through, and the paint of the car shows between them.
+- The green areas on the pattern for all cars show where the paint is visible on at least three out of four cars.
+- The boxes of version 1.29 are no longer handed out, but a drawing on them still works and now fits other cars too. Cars that already wear one keep the word `template`.
+- Known: on the Countach the air intake covers part of a door number, and the AE86 has a black lower half.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

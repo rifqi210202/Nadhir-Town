@@ -7,7 +7,7 @@ import { CarStage } from "@/components/ui/car-stage";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import { GameWindow } from "@/components/ui/game-window";
-import { template } from "@/components/ui/livery-paint";
+import { pattern } from "@/components/ui/livery-net";
 import { useToast } from "@/components/ui/toast";
 import { useSaver } from "@/components/ui/use-saver";
 import * as cat from "@/game/catalog";
@@ -31,40 +31,39 @@ export function wordFor(cars: OwnedCar[], picture: string, car: string) {
 }
 const wayNames: [Way, Text, Text][] = [
   ["wrap", ["Seluruh mobil", "Whole car"], ["Gambar menutupi seluruh bodi", "The picture covers the whole body"]], ["sides", ["Kedua sisi", "Both sides"], ["Hanya di sisi kanan dan kiri", "Only on the right and left side"]],
-  ["sticker", ["Stiker", "Sticker"], ["Di pintu dan kap mesin", "On the doors and the hood"]], ["template", ["Template", "Template"], ["Untuk gambar yang dibuat di atas template", "For a picture made on our template"]],
+  ["sticker", ["Stiker", "Sticker"], ["Di pintu dan kap mesin", "On the doors and the hood"]], ["net", ["Pola bodi", "Body pattern"], ["Untuk gambar yang dibuat di atas pola", "For a picture made on our pattern"]],
 ];
 const card = "relative flex cursor-pointer select-none flex-col items-center gap-1 rounded-md border-2 border-line bg-surface px-1 py-2 text-center shadow-card hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
 
 /** S44. Ready-made liveries on one tab, pictures from the device on the other. Trying on is free. */
 export function LiveryWindow({ car, own: start, onClose }: { car: string; /** Opens on the player's own pictures. */ own?: boolean; onClose: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), toast = useToast(), saver = useSaver(), input = useRef<HTMLInputElement>(null), top = useRef<HTMLDivElement>(null);
-  const c = state.cars.find((x) => x.id === car), worn = c?.fit?.livery ?? none, [pick, setPick] = useState(worn), [behind, setBehind] = useState(false), [tab, setTab] = useState(start || readOwn(worn) ? "own" : "ready"), [busy, setBusy] = useState<"read" | "template" | null>(null), [bad, setBad] = useState<Text | null>(null), [asking, setAsking] = useState<string | null>(null);
+  const c = state.cars.find((x) => x.id === car), worn = c?.fit?.livery ?? none, [pick, setPick] = useState(worn), [behind, setBehind] = useState(false), [tab, setTab] = useState(start || readOwn(worn) ? "own" : "ready"), [busy, setBusy] = useState<"read" | "one" | "all" | null>(null), [bad, setBad] = useState<Text | null>(null), [asking, setAsking] = useState<string | null>(null);
   // A slider says a lot in a second. The car waits until it is quiet for a moment.
   const [shown, setShown] = useState(pick); useEffect(() => { const w = setTimeout(() => setShown(pick), 90); return () => clearTimeout(w); }, [pick]);
   if (!c) return null;
-  const name = cat.carModel(c.model).name, mine = readOwn(pick), ready = liveries.find((l) => l.id === pick), bought = !ready || state.liveries.includes(ready.id), money = ready?.credits ? "credits" : "coins", price = ready?.credits ?? ready?.coins ?? 0, locked = !bought && state.level < ready!.level, short = !bought && state[money] < price;
+  const name = cat.carModel(c.model).name, mine = readOwn(pick), flat = mine?.way === "net" || mine?.way === "template", ready = liveries.find((l) => l.id === pick), bought = !ready || state.liveries.includes(ready.id), money = ready?.credits ? "credits" : "coins", price = ready?.credits ?? ready?.coins ?? 0, locked = !bought && state.level < ready!.level, short = !bought && state[money] < price;
   const fit = async (word = pick) => { if (await act("fitLivery", { car, livery: word }, `livery-${word}`)) setPick(word); };
   const set = (x: Partial<Own>) => setPick(ownWord({ ...mine!, ...x })), full = state.prints.length >= PRINTS;
   const upload = async (file?: File) => {
     if (!file) return; setBad(null); setBusy("read"); const id = uid();
     try {
-      const got = await readPicture(file); try { pictures.put(id, got.data); } catch { throw new Error("room"); }
-      const word = ownWord(fresh(id, got.template ? "template" : got.clear ? "sides" : "wrap"));
+      const got = await readPicture(file, c.model); try { pictures.put(id, got.data); } catch { throw new Error("room"); }
+      const word = ownWord(fresh(id, got.net ? "net" : got.clear ? "sides" : "wrap"));
       if (!(await act("addPrint", { car, print: { id, name: labelOf(file.name) }, livery: word }, "print"))) { pictures.keep(state.prints.map((p) => p.id)); return; }
-      setPick(word); setShown(word); setBehind(false); top.current?.scrollIntoView({ block: "start" }); toast({ tone: "reward", title: t(`Livery menempel di ${name}`, `The livery is on your ${name}`), detail: t("Atur letaknya kalau belum pas.", "Move it around if it is not right yet.") });
+      setPick(word); setShown(word); setBehind(false); top.current?.scrollIntoView({ block: "start" }); toast({ tone: "reward", title: t(`Livery menempel di ${name}`, `The livery is on your ${name}`), detail: got.net ? t("Livery ini pas juga di mobil lain.", "It fits your other cars too.") : t("Atur letaknya kalau belum pas.", "Move it around if it is not right yet.") });
     } catch (e) {
       const why = (e as Error).message; if (!["kind", "big", "room"].includes(why)) console.warn(e);
       setBad(why === "big" ? ["Gambarnya terlalu besar. Pakai yang di bawah 25 MB.", "The picture is too large. Use one below 25 MB."] : why === "room" ? ["Ruang penyimpanan browser penuh. Hapus satu livery buatanmu, lalu coba lagi.", "The storage of the browser is full. Remove one of your liveries and try again."] : ["File ini bukan gambar PNG atau JPG, atau isinya rusak.", "This file is not a PNG or JPG picture, or it is damaged."]);
     } finally { setBusy(null); }
   };
   const drop = async (id: string) => { if (!(await act("dropPrint", { id }, "drop-print"))) return; pictures.keep(state.prints.map((p) => p.id).filter((x) => x !== id)); setAsking(null); if (mine?.picture === id) { const w = readOwn(worn)?.picture === id ? none : worn; setPick(w); setShown(w); } };
-  const save = async () => {
-    setBusy("template");
+  const save = async (all: boolean) => {
+    setBusy(all ? "all" : "one");
     try {
-      const data = await template(c.model, { side: t("Sisi kanan", "Right side"), other: t("Sisi kiri", "Left side"), top: t("Atas", "Top"), nose: t("Depan", "Front"), tail: t("Belakang", "Back"), hood: t("Kap", "Hood"), roof: t("Kaca dan atap", "Glass and roof"), boot: t("Belakang", "Rear"),
-        help: [t("Cara pakai", "How to use it"), t("1. Buka di aplikasi menggambar.", "1. Open it in a drawing app."), t("2. Gambar di atas setiap kotak.", "2. Draw over every box."), t("3. Jangan ubah ukurannya.", "3. Keep the size as it is."), t("4. Simpan jadi PNG atau JPG.", "4. Save it as PNG or JPG."), t("5. Unggah lagi di game.", "5. Upload it in the game.")] });
-      await saver!.save({ filename: `template-livery-${c.model}.png`, data });
-    } catch (e) { if ((e as { code?: string })?.code !== "declined") { console.warn(e); toast({ tone: "error", title: t("Template belum tersimpan", "The template was not saved"), detail: t("Coba lagi, atau buka game di browser lain.", "Try again, or open the game in another browser.") }); } } finally { setBusy(null); }
+      const data = await pattern(all ? null : c.model, { right: t("SISI KANAN", "RIGHT SIDE"), left: t("SISI KIRI", "LEFT SIDE"), top: t("TENGAH: KAP DAN ATAP", "MIDDLE: HOOD AND ROOF"), nose: t("DEPAN", "FRONT"), tail: t("BELAKANG", "BACK"), safe: t("HIJAU: AMAN UNTUK TULISAN", "GREEN: SAFE FOR TEXT") });
+      await saver!.save({ filename: `${t("pola-livery", "livery-pattern")}-${all ? t("semua-mobil", "all-cars") : c.model}.png`, data });
+    } catch (e) { if ((e as { code?: string })?.code !== "declined") { console.warn(e); toast({ tone: "error", title: t("Pola belum tersimpan", "The pattern was not saved"), detail: t("Coba lagi, atau buka game di browser lain.", "Try again, or open the game in another browser.") }); } } finally { setBusy(null); }
   };
 
   const preview = <div ref={top} className="z-10 max-md:sticky max-md:-top-4 max-md:-mt-4 max-md:bg-surface max-md:pt-4 max-md:pb-2 short:static! short:mt-0! short:pt-0! md:relative">
@@ -85,14 +84,15 @@ export function LiveryWindow({ car, own: start, onClose }: { car: string; /** Op
   const studio = <div className={layout}>
     <div className="max-md:space-y-3 md:sticky md:-top-4 md:-mt-4 md:space-y-3 md:pt-4 max-md:contents short:sticky short:-top-3 short:block short:space-y-2">{preview}
       <div className="grid grid-cols-2 gap-2"><input ref={input} type="file" hidden accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-label={t("Gambar livery", "Livery picture")} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
-        <Button className="px-2! max-[24rem]:[&_svg]:hidden" disabled={full} loading={busy === "read" || pending === "print"} onClick={() => input.current!.click()}><ImageUp aria-hidden className="size-5" />{t("Unggah gambar", "Upload a picture")}</Button>
-        <Button className="px-2! max-[24rem]:[&_svg]:hidden" variant="secondary" disabled={!saver} loading={busy === "template"} onClick={save}><Download aria-hidden className="size-5" />{t("Unduh template", "Get the template")}</Button></div>
+        <Button className="col-span-2" disabled={full} loading={busy === "read" || pending === "print"} onClick={() => input.current!.click()}><ImageUp aria-hidden className="size-5" />{t("Unggah gambar", "Upload a picture")}</Button>
+        <Button className="px-2! max-[24rem]:[&_svg]:hidden" variant="secondary" disabled={!saver} loading={busy === "one"} onClick={() => save(false)}><Download aria-hidden className="size-5" />{t("Pola mobil ini", "This car")}</Button>
+        <Button className="px-2! max-[24rem]:[&_svg]:hidden" variant="secondary" disabled={!saver} loading={busy === "all"} onClick={() => save(true)}><Download aria-hidden className="size-5" />{t("Pola universal", "All cars")}</Button></div>
       {bad && <p role="alert" className="flex items-start gap-1.5 text-sm text-danger"><CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />{t(...bad)}</p>}
-      <p className="text-sm text-muted">{full ? t(`Tempatnya penuh, paling banyak ${PRINTS} gambar. Hapus satu dulu untuk mengunggah lagi.`, `There is room for ${PRINTS} pictures. Remove one to upload another.`) : t("Pilih gambar PNG atau JPG dari perangkatmu, dan livery langsung menempel di mobil ini. Gratis. Gambarnya hanya disimpan di browser ini.", "Pick a PNG or JPG from your device and it goes straight onto this car. It is free. The picture stays in this browser only.")}</p></div>
+      <p className="text-sm text-muted">{full ? t(`Tempatnya penuh, paling banyak ${PRINTS} gambar. Hapus satu dulu untuk mengunggah lagi.`, `There is room for ${PRINTS} pictures. Remove one to upload another.`) : t("Pilih gambar PNG atau JPG dari perangkatmu, dan livery langsung menempel di mobil ini. Gratis. Gambar di atas pola pas di semua mobil. Gambarnya hanya disimpan di browser ini.", "Pick a PNG or JPG from your device and it goes straight onto this car. It is free. A drawing on a pattern fits all cars. The picture stays in this browser only.")}</p></div>
     <div className="space-y-4 max-md:pt-1">
       {mine && <section aria-labelledby="place"><h3 id="place" className="wide text-lg text-accent">{t("Atur letaknya", "Place it")}</h3>
-        <fieldset className="mt-1 grid grid-cols-2 gap-1.5"><legend className="sr-only">{t("Cara menempel", "How it lies on the car")}</legend>{wayNames.map(([way, label, note]) => <label key={way} className="cursor-pointer rounded-md border-2 border-line px-2.5 py-1.5 select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-accent relative"><input type="radio" name="way" className="sr-only max-md:scroll-mt-64" checked={mine.way === way} onChange={() => set({ way, size: 100, right: 0, down: 0 })} /><span className="block font-bold">{t(...label)}</span><span className="block text-sm leading-4 text-muted">{t(...note)}</span></label>)}</fieldset>
-        {mine.way !== "template" && <div className="mt-2">{slider("size", t("Ukuran", "Size"), LIMITS.size)}{slider("right", t("Geser ke samping", "Move sideways"), LIMITS.move)}{slider("down", t("Geser ke atas atau bawah", "Move up or down"), LIMITS.move)}
+        <fieldset className="mt-1 grid grid-cols-2 gap-1.5"><legend className="sr-only">{t("Cara menempel", "How it lies on the car")}</legend>{wayNames.map(([way, label, note]) => <label key={way} className="cursor-pointer rounded-md border-2 border-line px-2.5 py-1.5 select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-accent relative"><input type="radio" name="way" className="sr-only max-md:scroll-mt-64" checked={mine.way === way || (way === "net" && flat)} onChange={() => set({ way, size: 100, right: 0, down: 0 })} /><span className="block font-bold">{t(...label)}</span><span className="block text-sm leading-4 text-muted">{t(...note)}</span></label>)}</fieldset>
+        {!flat && <div className="mt-2">{slider("size", t("Ukuran", "Size"), LIMITS.size)}{slider("right", t("Geser ke samping", "Move sideways"), LIMITS.move)}{slider("down", t("Geser ke atas atau bawah", "Move up or down"), LIMITS.move)}
           <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><input type="checkbox" className="size-5 accent-accent max-md:scroll-mt-64" checked={mine.mirrored} onChange={(e) => set({ mirrored: e.target.checked })} />{t("Balik gambar di sisi kiri", "Mirror the picture on the left side")}</label></div>}</section>}
       <section aria-labelledby="prints"><h3 id="prints" className="wide text-lg text-accent">{t(`Livery buatanku (${state.prints.length} dari ${PRINTS})`, `My liveries (${state.prints.length} of ${PRINTS})`)}</h3>
         {state.prints.length ? <ul className="mt-1 grid grid-cols-3 gap-1.5 md:gap-2">{state.prints.map((p) => { const word = mine?.picture === p.id ? pick : wordFor(state.cars, p.id, car), here = readOwn(worn)?.picture === p.id; return (

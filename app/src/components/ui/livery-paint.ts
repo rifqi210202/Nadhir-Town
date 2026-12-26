@@ -3,16 +3,14 @@ import { pictures } from "@/game/pictures";
 import { carSheet, H, W, type CarView } from "./car-layers";
 import spans from "./car-skins.json";
 import { art, panels, type Panel, type Size } from "./livery-art";
+import { bend, marksOf, nets, places, SHEET } from "./livery-net";
 
 /**
  * Puts a livery on a car, in the browser. First the five panels are drawn on one sheet. Then the map of the body from scripts/cars says for every
  * pixel of the picture of the car which point of the sheet lies there. The car in 3D uses the same sheet, see panelAt in scripts/cars/build.js.
  */
-/** The sheet, which is also the template a player can draw on: left, top, width, height. */
-export const SHEET = [1040, 1000] as const;
-export const places: Record<Panel, readonly [number, number, number, number]> = { right: [0, 0, 640, 300], left: [0, 300, 640, 300], top: [0, 600, 640, 400], nose: [640, 0, 400, 300], tail: [640, 300, 400, 300] };
-export type Meters = Size & { /** The height of a panel on the side. */ high: number; roof: number };
-export function sizeOf(model: string): Meters { const [a, b, sill, roof, w, belt, from, to, low] = (spans as Record<string, number[]>)[model]; return { a, b, w, belt: roof - belt, sill: roof - low, from, to, high: roof - sill, roof }; }
+export type Meters = Size & { /** The height of a panel on the side. */ high: number; roof: number; model: string };
+export function sizeOf(model: string): Meters { const [a, b, sill, roof, w, belt, from, to, low] = (spans as Record<string, number[]>)[model]; return { a, b, w, belt: roof - belt, sill: roof - low, from, to, high: roof - sill, roof, model }; }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return { c, g: c.getContext("2d", { willReadFrequently: true })! }; };
 
@@ -28,6 +26,7 @@ function lay(g: CanvasRenderingContext2D, img: HTMLImageElement, o: Own, [x, y, 
   const k = (inside ? Math.min : Math.max)(w / img.width, h / img.height) * (o.size / 100); g.save(); g.translate(x + w / 2 + (o.right / 100) * w, y + h / 2 + (o.down / 100) * h); g.rotate(turn); g.drawImage(img, (-img.width * k) / 2, (-img.height * k) / 2, img.width * k, img.height * k); g.restore();
 }
 function drawOwn(g: CanvasRenderingContext2D, k: number, s: Meters, o: Own, img: HTMLImageElement) {
+  if (o.way === "net") return bend(g, k, img, nets.any, marksOf(s.model));
   if (o.way === "template") { g.drawImage(img, 0, 0, SHEET[0] * k, SHEET[1] * k); return; }
   each(g, k, s, (p, wide, high) => {
     const flank = p === "left" || p === "right"; if (!flank && o.way === "sides") return;
@@ -111,21 +110,4 @@ export function coat(c: Coat): Promise<HTMLCanvasElement | null> {
   if (p) { coats.delete(key); coats.set(key, p); return p; }
   p = line.then(() => new Promise((next) => setTimeout(next))).then(() => mix(c)); line = p.catch(() => {}); p.then((x) => !x && coats.delete(key), () => coats.delete(key)); coats.set(key, p);
   if (coats.size > 28) coats.delete(coats.keys().next().value!); return p;
-}
-
-/** The sheet as a picture to draw on: the panels with this car faint behind them, and what belongs where. */
-export async function template(model: string, words: { side: string; other: string; top: string; nose: string; tail: string; hood: string; roof: string; boot: string; help: string[] }): Promise<Blob> {
-  const k = 2, s = sizeOf(model), { c, g } = canvas(SHEET[0] * k, SHEET[1] * k), car = await file(`${model}-turn`); await document.fonts.load('40px "Lilita One"').catch(() => {}); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; const whole = canvas(W, H); for (const row of [2, 0, 1]) whole.g.drawImage(car, 2 * W, row * H, W, H, 0, 0, W, H);
-  // Where metres lie in the picture from the side, see camera() in scripts/cars/scene.js: 3.3 metres wide, seen from 7 degrees above.
-  const m = W / 3.3, left = W / 2 + s.a * m, up = H / 2 + m * ((0.68 - s.roof) * 0.9925 + s.w * 0.1219), wide = (s.b - s.a) * m, high = s.high * m * 0.9925;
-  each(g, k, s, (p, w, h) => {
-    if (p === "right" || p === "left") { g.save(); if (p === "left") { g.translate(w, 0); g.scale(-1, 1); } g.globalAlpha = 0.3; g.drawImage(whole.c, left, up, wide, high, 0, 0, w, h); g.restore(); }
-    if (p === "top") { g.strokeStyle = "#9fb4c6"; g.lineWidth = 0.008; g.setLineDash([0.04, 0.03]); for (const x of [s.from - s.a, s.to - s.a]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }
-  });
-  g.setTransform(k, 0, 0, k, 0, 0); g.strokeStyle = "#1557a3"; g.lineWidth = 1.5; for (const [x, y, w, h] of Object.values(places)) g.strokeRect(x, y, w, h);
-  g.fillStyle = "#1557a3"; const say = (text: string, x: number, y: number, size = 17, most?: number) => { g.font = `${size}px "Lilita One", sans-serif`; g.fillText(text, x, y, most); };
-  for (const p of panels) say(p === "right" ? words.side : p === "left" ? words.other : words[p], places[p][0] + 10, places[p][1] + 24, 17, 380);
-  const [x, y, w] = places.top, at = (v: number) => x + ((v - s.a) / (s.b - s.a)) * w; g.textAlign = "center"; g.globalAlpha = 0.55; for (const [text, from, to] of [[words.boot, s.a, s.from], [words.roof, s.from, s.to], [words.hood, s.to, s.b]] as const) if (at(to) - at(from) > 50) say(text, (at(from) + at(to)) / 2, y + 205, 15, at(to) - at(from) - 8); g.globalAlpha = 1; g.textAlign = "left";
-  words.help.forEach((text, i) => { g.font = `${i ? 15 : 20}px "Lilita One", sans-serif`; g.fillText(text, 660, 650 + i * 28 + (i ? 8 : 0), 364); });
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("empty template"))), "image/png"));
 }

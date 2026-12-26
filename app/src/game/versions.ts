@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.30", date: "2026-12-26", name: ["Pola livery universal", "Livery patterns for all cars"], changes: [
+    ["Pola untuk menggambar livery sekarang berbentuk bodi mobil yang dibuka: atap di tengah, kedua sisi di kiri dan kanan, depan dan belakang di ujung.", "The pattern for drawing a livery is now the body of a car cut open: the roof in the middle, a side on the left and right, the front and back at the ends."],
+    ["Satu gambar pas di semua mobil. Yang kamu gambar di pintu tetap di pintu, dan yang di kap tetap di kap.", "One drawing fits all cars. What you draw on a door stays on the door, and what you draw on the hood stays on the hood."],
+    ["Unduh pola mobil yang sedang dibuka, atau pola universal dengan area hijau yang aman untuk tulisan.", "Get the pattern of the car you are looking at, or the one for all cars with green areas that are safe for text."]] },
   { id: "1.29", date: "2026-12-26", name: ["Livery mobil", "Car liveries"], changes: [
     ["18 livery siap pakai, dari garis balap sampai Mega Mendung dan sisik naga. Yang sederhana dibeli dengan koin, yang langka dengan gems, dan sekali beli bisa dipasang di semua mobilmu.", "18 ready-made liveries, from racing stripes to Mega Mendung and dragon scales. Simple ones cost coins, rare ones gems, and once bought they fit all your cars."],
     ["Unggah gambar PNG atau JPG buatanmu, dan gambarnya langsung menempel di mobil. Ukuran dan letaknya bisa diatur.", "Upload your own PNG or JPG picture and it goes straight onto the car. You can change its size and place."],
