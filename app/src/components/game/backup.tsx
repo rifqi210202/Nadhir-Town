@@ -10,6 +10,7 @@ import { api } from "@/game/api";
 import type { State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { readBackup, type Backup } from "@/game/save";
+import { readVisit } from "@/game/share";
 
 /** A backup is a few kilobytes. Anything much bigger is some other file. */
 const TOO_BIG = 2_000_000;
@@ -34,13 +35,13 @@ export function BackupButton() {
 
 /** Picks a file, shows whose garage is in it, and only then puts it in place. `replaces` is the garage that would be lost. */
 export function RestoreButton({ label, replaces, onRestore, ...button }: { label: string; replaces?: State; onRestore: (s: State) => Promise<boolean> } & Pick<ButtonProps, "variant" | "className">) {
-  const { t, lang } = useLang(), input = useRef<HTMLInputElement>(null), [found, setFound] = useState<Backup | null>(null), [bad, setBad] = useState(false), [busy, setBusy] = useState(false);
+  const { t, lang } = useLang(), input = useRef<HTMLInputElement>(null), [found, setFound] = useState<Backup | null>(null), [bad, setBad] = useState<"file" | "friend" | null>(null), [busy, setBusy] = useState(false);
   // On a phone the card opens below the edge of the screen.
   const card = useRef<HTMLDivElement>(null); useEffect(() => { if (found) { card.current!.scrollIntoView({ block: "nearest" }); card.current!.focus({ preventScroll: true }); } }, [found]);
   const pick = async (file?: File) => {
     if (!file) return;
-    let got: Backup | null = null; try { if (file.size <= TOO_BIG) got = readBackup(await file.text(), api.now()); } catch {}
-    setFound(got); setBad(!got);
+    let got: Backup | null = null, friend = false; try { if (file.size <= TOO_BIG) { const text = await file.text(); got = readBackup(text, api.now()); friend = !got && typeof readVisit(text) === "object" && readVisit(text) !== null; } } catch {}
+    setFound(got); setBad(got ? null : friend ? "friend" : "file");
   };
   // The short wait lets the second half of a double click land on this button, not on what appears behind it.
   const use = async () => { setBusy(true); await new Promise((done) => setTimeout(done, 400)); if (!(await onRestore(found!.state))) setBusy(false); };
@@ -49,7 +50,7 @@ export function RestoreButton({ label, replaces, onRestore, ...button }: { label
     <>
       <input ref={input} type="file" hidden accept=".json,.txt,application/json,text/plain" aria-label={t("File cadangan", "Backup file")} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
       {!found && <Button {...button} onClick={() => input.current!.click()}><FolderOpen aria-hidden className="size-5" />{label}</Button>}
-      {bad && <p role="alert" className="flex basis-full items-start gap-1.5 text-left text-sm text-danger"><CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />{t("File ini bukan cadangan Garasi Gembul, atau isinya rusak.", "This file is not a Garasi Gembul backup, or it is damaged.")}</p>}
+      {bad && <p role="alert" className="flex basis-full items-start gap-1.5 text-left text-sm text-danger"><CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />{bad === "friend" ? t("Ini garasi teman, bukan cadangan. Buka lewat tombol rumah di garasimu, lalu Teman.", "This is a friend's garage, not a backup. Open it with the house button in your garage, then Friends.") : t("File ini bukan cadangan Garasi Gembul, atau isinya rusak.", "This file is not a Garasi Gembul backup, or it is damaged.")}</p>}
       {found && <div ref={card} tabIndex={-1} role="group" aria-label={t("Isi cadangan", "What is in the backup")} className="basis-full scroll-my-4 rounded-md border-2 border-accent bg-accent-soft p-3 text-left outline-none">
         <div className="flex items-center gap-3"><Avatar look={found.state.avatar} crop="face" className="size-12 shrink-0 rounded-pill bg-sky" />
           <div className="min-w-0"><p className="font-bold break-all">{found.state.name}</p><p className="text-sm">{about(found.state)}</p>

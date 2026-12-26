@@ -4,6 +4,7 @@ import * as cat from "./catalog.ts";
 import { trailNow, type Stop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
+import { cleanPal, type Pal } from "./share.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
 import { judgeCar, placeIn, showOn, total } from "./show.ts";
@@ -49,6 +50,8 @@ export type State = {
   show: { day: string; level: number; place: number; car: Seen | null };
   /** Neighbors: the chores done today, and on how many days you helped each of them. */
   hood: { day: string; done: Record<string, string[]>; friends: Record<string, number> };
+  /** Garages friends sent as a file, and the id your own file carries so a newer one replaces the older. Empty until you send one. */
+  pals: Pal[]; card: string;
   /** Races for cars: how each one went this week, and the one that is not settled. `again` means the one rerun is used up. */
   bet: { week: number; done: Record<string, "won" | "lost">; open: { id: string; rival: string; car: string; seed: number; again: boolean } | null };
   /** This week's points and claimed goals, and the results that still wait to be collected. */
@@ -59,7 +62,7 @@ export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -96,6 +99,7 @@ export function upgradeSave(s: State, now: number): State {
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
   s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null }; s.league ??= { week: 0, points: 0, claimed: [], prizes: [] };
+  s.pals ??= []; s.card ??= "";
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
@@ -176,7 +180,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "",
   };
 }
 
@@ -320,6 +324,14 @@ export const actions = {
     if (!i.practice) burn(s, cat.FUEL.perRace, now);
     s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
   },
+  /** Remembers the id on your file. The file itself is made on the screen and sent by you. */
+  shareGarage(s: State, i: { card: string }, now: number): Outcome { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); s.card ||= i.card; happened(s, "garage_shared", now); return {}; },
+  /** Keeps the garage of a friend. A newer file of the same friend takes the place of the old one. */
+  keepPal(s: State, i: { pal: Pal }): Outcome {
+    const pal = cleanPal(i.pal), at = s.pals.findIndex((p) => p.id === pal.id); need(at >= 0 || s.pals.length < cat.PALS, "pals");
+    if (at >= 0) s.pals[at] = pal; else s.pals.push(pal); return {};
+  },
+  dropPal(s: State, i: { id: string }): Outcome { need(s.pals.some((p) => p.id === i.id), "gone"); s.pals = s.pals.filter((p) => p.id !== i.id); return {}; },
   /** One chore in a neighbor's garage. The last one of the day counts as a day of help, and some of those bring a gift. */
   help(s: State, i: { neighbor: string; chore: string }, now: number): Outcome {
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); const n = neighbors.find((x) => x.id === i.neighbor); need(n, "gone"); need(s.level >= n.level, "level");

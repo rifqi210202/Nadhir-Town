@@ -9,6 +9,7 @@ import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, garageOf, HEARTS, helpedAt, markAt, needHelp, neighbors } from "./hood.ts";
+import { makeVisit, palGarage, readVisit, type Pal } from "./share.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
@@ -426,4 +427,19 @@ test("neighbors: tidy garages, three chores a day each, and hearts for days of h
   // Thirty days bring five hearts and one gem, whatever days are skipped
   let s = full.state; const hearts = [1]; for (let k = 1; k < 30; k++) { const o = all({ ...s, level: 1, xp: 0 }, k * 2); if (o.heart) hearts.push(o.heart); s = o.state; } assert.deepEqual(hearts, [1, 2, 3, 4, 5]); assert.equal(s.hood.friends[n.id], 30); assert.equal(s.credits, base.credits + 1); assert.equal(all(s, 99).heart, undefined);
   assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.hood, s.hood); const old = JSON.parse(JSON.stringify(base)); delete old.hood; assert.deepEqual(upgradeSave(old, T).hood, { day: "", done: {}, friends: {} }); const odd = JSON.parse(makeBackup(s, T)); odd.save.hood.friends.nobody = 1; assert.equal(readBackup(JSON.stringify(odd), T), null);
+});
+test("a garage as a file: only what a visitor sees, checked on the way in, one per friend", () => {
+  const ID = "abcd-1234-efgh", s = game({ coins: 777123, credits: 45, card: ID, level: 9, xp: 4000 }); s.cars[0] = { ...s.cars[0], rim: "mesh", rims: ["mesh", "wire"], fit: { body: "gt" }, parts: ["gt", "lip"], engine: 2 }; s.cars.push({ ...s.cars[0], id: "hidden", model: "ferrari-f40-1987", place: null });
+  const text = makeVisit(s, T), pal = readVisit(text) as Pal; assert.ok(pal && typeof pal === "object"); assert.ok(!/777123|credits|ferrari|"lip"|"wire"|counts|xp/.test(text), "no coins, no storage, no progress"); assert.deepEqual([pal.name, pal.level, pal.made, pal.cars.length, pal.items.length], [s.name, 9, T, 1, 3]);
+  const g = palGarage(pal); assert.equal(conflicts(g).size, 0); assert.deepEqual(g.cars[0].place, s.cars[0].place); assert.equal(carPower(g.cars[0]), carPower(s.cars[0])); assert.equal(g.cars[0].rim, "mesh");
+  assert.equal(readVisit(makeBackup(s, T)), "backup"); assert.equal(readBackup(text, T), null, "a visit never replaces a garage"); for (const t of ["", "null", "[]", "{}", "halo", '{"game":"garasi-gembul"}', '{"game":"garasi-gembul","garage":null}', text.slice(0, -9)]) assert.equal(readVisit(t), null);
+  type Odd = Record<string, any>; const twist: ((g: Odd) => void)[] = [(g) => { g.name = "<b>x</b>"; }, (g) => { g.id = "x"; }, (g) => { g.level = 9999; }, (g) => { g.lot = 99; }, (g) => { g.made = null; }, (g) => { g.avatar.hat = "x"; }, (g) => { g.avatar = null; }, (g) => { g.room = { floor: "x", wall: "brick" }; }, (g) => { g.cars[0].model = "x"; }, (g) => { g.cars[0].paint = "url(x)"; }, (g) => { g.cars[0].rim = "x"; }, (g) => { g.cars[0].fit = { body: "mud" }; }, (g) => { g.cars[0].engine = 99; }, (g) => { g.cars[0].at = [50, 50, 0]; }, (g) => { g.cars[0].at = [0, 0, 45]; }, (g) => { g.items[1].at = g.items[0].at; }, (g) => { g.items = Array(5000).fill(g.items[0]); }, (g) => { g.items[0].item = "x"; }, (g) => { g.cars = {}; }];
+  for (const f of twist) { const x = JSON.parse(text); f(x.garage); assert.equal(readVisit(JSON.stringify(x)), null, String(f)); }
+  const more = JSON.parse(text); more.garage.evil = "x"; more.garage.cars[0].onload = "x"; more.garage.avatar.more = 1; assert.deepEqual(readVisit(JSON.stringify(more)), pal, "unknown fields are left behind");
+  const base = game(); assert.equal(base.card, ""); const shared = run(base, "shareGarage", { card: ID }, T).state; assert.equal(shared.card, ID); assert.equal(run(shared, "shareGarage", { card: "another-one" }, T).state.card, ID, "your file keeps its id"); assert.equal(shared.counts.garage_shared, 1);
+  let me = run(base, "keepPal", { pal }, T).state; assert.equal(me.pals.length, 1); me = run(me, "keepPal", { pal: { ...pal, level: 10, made: T + 5 } }, T).state; assert.deepEqual([me.pals.length, me.pals[0].level], [1, 10]); assert.deepEqual({ ...me, pals: [] }, base, "a visit changes nothing else");
+  for (let k = 1; k < cat.PALS; k++) me = run(me, "keepPal", { pal: { ...pal, id: `friend-${k}-abc` } }, T).state; refuses("pals", () => run(me, "keepPal", { pal: { ...pal, id: "one-too-many" } }, T)); run(me, "keepPal", { pal }, T); assert.deepEqual(readBackup(makeBackup(me, T), T)?.state.pals, me.pals);
+  const less = run(me, "dropPal", { id: ID }, T).state; assert.equal(less.pals.length, cat.PALS - 1); refuses("gone", () => run(less, "dropPal", { id: ID }, T)); const old = JSON.parse(JSON.stringify(base)); delete old.pals; delete old.card; assert.deepEqual([upgradeSave(old, T).pals, upgradeSave(old, T).card], [[], ""]);
+  // The biggest garage, full to the last tile, still fits in a file
+  const full = game({ card: ID, lot: cat.lots.length - 1, cars: [], items: Array.from({ length: 1024 }, (_, k) => ({ id: `i${k}`, item: "cone", place: { x: k % 32, y: Math.floor(k / 32), turn: 0 as const } })) }); assert.equal((readVisit(makeVisit(full, T)) as Pal).items.length, 1024);
 });

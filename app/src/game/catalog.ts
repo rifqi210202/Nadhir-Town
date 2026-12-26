@@ -102,6 +102,8 @@ export const prizes: Prize[] = [
   { id: "c150", chance: 35, coins: 150 }, { id: "c400", chance: 25, coins: 400 }, { id: "c1000", chance: 12, coins: 1000 }, { id: "c5000", chance: 2, coins: 5000 },
   { id: "fuel", chance: 14, fuel: BOX.fuel }, { id: "k1", chance: 5, credits: 1 }, { id: "k5", chance: 1, credits: 5 }, { id: "item", chance: 6, item: true },
 ];
+/** How many garages of friends fit in the album. */
+export const PALS = 12;
 /** Lot sizes in tiles. The first one is free. */
 export const lots = [
   { size: 10, price: 0, level: 1 }, { size: 12, price: 2000, level: 3 }, { size: 14, price: 7500, level: 5 }, { size: 16, price: 20000, level: 8 },
@@ -329,7 +331,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -362,6 +364,7 @@ export const missions: Mission[] = [
   { id: "show-king", title: ["Juara satu 10 kali di kontes mobil", "Win 10 car shows"], event: "show_won", target: 10, coins: 6000, credits: 3 },
   { id: "first-help", title: ["Bantu seorang tetangga sampai beres", "Finish the chores of a neighbor"], event: "neighbor_helped", target: 1, coins: 300 },
   { id: "good-neighbor", title: ["Bantu tetangga 30 kali", "Help neighbors 30 times"], event: "neighbor_helped", target: 30, coins: 4000 },
+  { id: "first-share", title: ["Buat file garasimu untuk teman", "Make a file of your garage for a friend"], event: "garage_shared", target: 1, coins: 300 },
   { id: "first-bet", title: ["Menangkan mobil lawan", "Win a car from a rival"], event: "bet_won", target: 1, coins: 1000 },
   { id: "bet-king", title: ["Menangkan 5 mobil lawan", "Win 5 cars from rivals"], event: "bet_won", target: 5, coins: 8000 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },

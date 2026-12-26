@@ -12,6 +12,7 @@ import { formatAmount } from "@/components/ui/format";
 const messages: Record<ErrorCode, Text> = {
   coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Gems-mu belum cukup", "Not enough gems"], level: ["Levelmu belum cukup", "Your level is too low"],
   bet: ["Mobil ini sedang dipertaruhkan", "This car is at stake"], worth: ["Mobilmu kurang berharga untuk taruhan ini", "Your car is not worth enough for this bet"],
+  pals: ["Tempat untuk teman sudah penuh", "There is no room for more friends"],
   seats: ["Kursinya tidak cukup", "There are not enough seats"],
   crew: ["Karyawan ini masih sibuk", "This employee is still busy"],
   workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
