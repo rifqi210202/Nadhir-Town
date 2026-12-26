@@ -72,6 +72,8 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: S24 version history at `/versions`, linked from the first page and Settings. The list is `app/src/game/versions.ts`; add a line with every feature. The numbers are ours, given after the fact to the features built on 25 and 26 December.
 
+2026-12-26: owner request: the garage is one plot and grows by buying the land next to it. This was always the rule (10 x 10 first), but the button was hidden in Edit. The next plot is now drawn around the garage with a rope and a FOR SALE sign, which opens `land-window.tsx`. Sizes, prices and levels did not change, and old saves keep the land they have.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

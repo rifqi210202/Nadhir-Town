@@ -3,6 +3,8 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.6", date: "2026-12-26", name: ["Lahan dijual", "Land for sale"], changes: [
+    ["Garasi mulai dari sepetak lahan. Lahan di sebelahnya terlihat di samping garasi dan dibeli lewat papan DIJUAL.", "The garage starts on one plot. The land next door is visible and is bought at the FOR SALE sign."]] },
   { id: "1.5", date: "2026-12-26", name: ["Petualangan dan kejutan", "Adventures and surprises"], changes: [
     ["Petualangan: tiga peta bergantian setiap 14 hari, dengan persimpangan, bos, dan barang kenang-kenangan.", "Adventures: three maps take turns every 14 days, with forks, bosses and a souvenir."],
     ["Kotak kejutan: satu gratis setiap hari, dan semua peluangnya tertulis.", "Mystery box: one free every day, with every chance written down."],

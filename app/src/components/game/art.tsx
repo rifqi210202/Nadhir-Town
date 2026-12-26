@@ -96,7 +96,7 @@ export function Shop({ x, y, w, d, h, c, roof }: { x: number; y: number; w: numb
 function Lamp({ x, y }: { x: number; y: number }) { const p = iso(x, y); return <g transform={`translate(${p.x} ${p.y})`}><ellipse rx={9} ry={4} fill="#12283c" opacity={0.25} /><path d="M0 0V-96q0-10 12-10h8" fill="none" stroke="#35506b" strokeWidth={4} /><path d="M15-109h16l-3 8H18Z" fill="#35506b" /><ellipse cx={23} cy={-100} rx={7} ry={3} fill="#fff2b0" /></g>; }
 
 /** The street corner the garage stands on. */
-export const Town = memo(function Town({ n }: { n: number }) {
+export const Town = memo(function Town({ n, gate = n }: { n: number; /** How big the garage itself is, when there is still land to buy around it. */ gate?: number }) {
   const R = Math.max(40, n + 26), a = n + 2.6, b = a + 4.2, mid = (a + b) / 2;
   const mown = []; for (let x = -R; x < R + n; x += 4) for (let y = -R; y < R + n; y += 4) if (((x + y) / 4) % 2 === 0) mown.push(cell(x, y, 4));
   const dashes = []; for (let u = -R; u < R + n; u += 2) if (u < a - 1 || u > b) dashes.push(quad(u, mid - 0.07, 1.1, 0.14), quad(mid - 0.07, u, 0.14, 1.1));
@@ -112,7 +112,7 @@ export const Town = memo(function Town({ n }: { n: number }) {
       <Area x={-R} y={a} w={R * 2 + n} d={b - a} c="#59636e" /><Area x={a} y={-R} w={b - a} d={R * 2 + n} c="#59636e" />
       <Area x={-R} y={a} w={R + a} d={0.12} c="#8f9aa5" /><Area x={a} y={-R} w={0.12} d={R + a} c="#8f9aa5" />
       {dashes.map((p) => <polygon key={p} points={p} fill="#ffd23f" />)}{zebra.map((p) => <polygon key={p} points={p} fill="#f4f7fa" />)}
-      <Area x={n / 2 - 2} y={n} w={4} d={a - n} c="#aab5bf" /><Area x={n} y={n / 2 - 2} w={a - n} d={4} c="#aab5bf" />
+      <Area x={gate / 2 - 2} y={n} w={4} d={a - n} c="#aab5bf" /><Area x={n} y={gate / 2 - 2} w={a - n} d={4} c="#aab5bf" />
       <Shop x={-9} y={-9} w={5} d={5} h={4.2} c="#ffb45e" roof="#c9482f" /><Shop x={-10} y={-1.5} w={4.5} d={5} h={3} c="#79c7e8" roof="#1557a3" /><Shop x={-1.5} y={-10} w={5} d={4.5} h={3.4} c="#ff9d8a" roof="#8f2f56" />
       <Shop x={-10} y={5.5} w={4.5} d={4.5} h={4.2} c="#f6e0a8" roof="#3c8a34" /><Shop x={5.5} y={-10} w={4.5} d={4.5} h={4.6} c="#b9a3f0" roof="#4a3796" /><Shop x={12} y={-10} w={5} d={4.5} h={2.8} c="#ffe08a" roof="#c9482f" /><Shop x={-10} y={12} w={4.5} d={5} h={2.8} c="#9fe0c0" roof="#1557a3" />
       {far.map((u, i) => <g key={u}><Shop x={-10} y={u} w={4.5} d={5} h={3 + (i % 3) * 0.8} c={["#ffb45e", "#b9a3f0", "#79c7e8"][i % 3]} roof={["#8f2f56", "#c9482f", "#3c8a34"][i % 3]} /><Shop x={u} y={-10} w={5} d={4.5} h={4.2 - (i % 3) * 0.6} c={["#9fe0c0", "#ff9d8a", "#f6e0a8"][i % 3]} roof={["#1557a3", "#4a3796", "#c9482f"][i % 3]} /></g>)}
@@ -121,6 +121,26 @@ export const Town = memo(function Town({ n }: { n: number }) {
     </g>
   );
 });
+
+/** The empty plot around the garage, from `n` to `next`: bare ground, a rope around it, and the way in. */
+const Land = memo(function Land({ n, next }: { n: number; next: number }) {
+  const d = next - n, e = next - 0.25, spots = Array.from({ length: next * 2 }, (_, i) => { const along = (i * 1.7 + 0.6) % (next - 1), deep = n + 0.35 + ((i * 0.83) % 1) * (d - 0.9); return i % 2 ? [along, deep] : [deep, along]; }).filter(([x, y]) => Math.abs((x > y ? y : x) - n / 2) > 2.4);
+  const post = (x: number, y: number) => <Shape key={`${x}${y}`} p={box(x - 0.07, y - 0.07, 0, 0.14, 0.14, 0.62, "#c98b4e")} />, rope = (z: number) => { const q = [[e, 0.25], [e, n / 2 - 2.1], [e, n / 2 + 2.1], [e, e], [n / 2 + 2.1, e], [n / 2 - 2.1, e], [0.25, e]].map(([x, y]) => iso(x, y, z)); return `M${q[0].x} ${q[0].y}L${q[1].x} ${q[1].y}M${q[2].x} ${q[2].y}L${q[3].x} ${q[3].y}L${q[4].x} ${q[4].y}M${q[5].x} ${q[5].y}L${q[6].x} ${q[6].y}`; };
+  return (
+    <g>
+      <Area x={n} y={0} w={d} d={next} c="#c9a063" /><Area x={0} y={n} w={n} d={d} c="#c9a063" /><path d={Array.from({ length: next }, (_, i) => (i % 2 ? "" : cell(n, i, 1) + cell(i, n, 1))).join("")} fill="#d6b074" />
+      <Area x={n / 2 - 2} y={n} w={4} d={d} c="#aab5bf" /><Area x={n} y={n / 2 - 2} w={d} d={4} c="#aab5bf" />
+      {spots.map(([x, y], i) => { const p = iso(x, y); return i % 5 === 4 ? <ellipse key={i} cx={p.x} cy={p.y} rx={7} ry={4} fill="#a98450" /> : <path key={i} d={`M${p.x - 6} ${p.y}q1-8-2-12m8 12v-15m6 15q-1-8 2-12`} stroke={i % 3 ? "#5fae3b" : "#7cc653"} strokeWidth={3} strokeLinecap="round" fill="none" />; })}
+      <path d={rope(0.52)} stroke="#fff" strokeWidth={3} fill="none" /><path d={rope(0.52)} stroke="#e8402c" strokeWidth={3} strokeDasharray="9 9" fill="none" />
+      {[[e, 0.25], [e, n / 2 - 2.1], [0.25, e], [n / 2 - 2.1, e], [e, n / 2 + 2.1], [n / 2 + 2.1, e], [e, e]].map(([x, y]) => post(x, y))}
+    </g>
+  );
+});
+/** The garage and the plot for sale around it, for the window that sells it. */
+export function LandPicture({ n, next, floor, wall, className }: { n: number; next: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; className?: string }) {
+  const w = (next + 0.6) * 2 * TILE, up = WALL * 39 + 14;
+  return <svg aria-hidden viewBox={`${-w / 2} ${-up} ${w} ${up + next * TILE + 14}`} className={className}><Land n={n} next={next} /><Shell n={n} floor={floor} wall={wall} /></svg>;
+}
 
 /** Writing on a wall, in pixels, leaning with it. */
 const Lettering = ({ u, z, size, children, fill }: { u: number; z: number; size: number; children: string; fill: string }) => <text transform={`translate(${u} ${z}) scale(${1 / TILE} ${-1 / 39})`} textAnchor="middle" fontSize={size} fill={fill} style={{ fontFamily: '"Lilita One", sans-serif' }}>{children}</text>;
@@ -157,7 +177,7 @@ export function RoomPicture({ floor, wall, n = 4, className }: { floor: cat.Room
   return <svg aria-hidden viewBox={`${-w / 2} ${-up} ${w} ${up + n * TILE + 14}`} className={className}><Shell n={n} floor={floor} wall={wall} /></svg>;
 }
 /** The street with the garage on it. */
-export const Room = memo(function Room({ n, grid, name, floor, wall }: { n: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
+export const Room = memo(function Room({ n, next, grid, name, floor, wall }: { n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
   const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
-  return <g><Town n={n} /><Shell n={n} floor={floor} wall={wall} name={name}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell></g>;
+  return <g><Town n={next ?? n} gate={n} />{next && <Land n={n} next={next} />}<Shell n={n} floor={floor} wall={wall} name={name}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell></g>;
 });

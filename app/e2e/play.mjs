@@ -92,7 +92,7 @@ async function tune({ ctx, page, errors, check, shot, save, patch, menu, button,
   check(await button("Simpan", true).isDisabled() && (await page.getByText("Barang yang merah").isVisible()), "overlapping things cannot be saved"); await shot("S10-conflict");
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up(); check((await car.getAttribute("aria-label")) === label, "dragging back returns the car to its tile");
   await button("Simpan", true).click(); await page.getByText("Tata letak tersimpan").first().waitFor(); s = await save(); check((await cone()).place.y === start.y + 2, "the keyboard moves an item and Save keeps it");
-  await menu("Tata"); await button("Tambah").click(); await page.getByRole("tab", { name: "Perluas" }).click(); await shot("S10-expand"); await button("Perluas garasi").click(); await page.getByText("lebih luas").first().waitFor(); await button("Simpan", true).click(); check((await save()).lot === 1, "the garage expands");
+  await menu("Tata"); await button("Tambah").click(); await page.getByRole("tab", { name: "Lahan" }).click(); await shot("S10-expand"); await button("Beli lahan ini").click(); await page.getByText("Lahan ini milikmu").first().waitFor(); await button("Simpan", true).click(); check((await save()).lot === 1, "the garage expands");
   keep("edited", await save());
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }

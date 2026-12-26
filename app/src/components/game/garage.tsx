@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { PaintRoller, ArrowDownRight, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Warehouse } from "lucide-react";
+import { PaintRoller, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
@@ -23,6 +23,7 @@ import { RaceWindow } from "./race";
 import { chooseSound, useSoundChoice } from "@/game/sound";
 import { seasonOf } from "@/game/trail";
 import { BoxWindow } from "./box-window";
+import { LandOffer, LandWindow } from "./land-window";
 import { RoundTool, Scene } from "./scene";
 import { TrailWindow } from "./trail-window";
 import { Avatar } from "@/components/ui/avatar";
@@ -33,7 +34,7 @@ import { RoomWindow } from "./room-window";
 import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, DailyWindow, dailyReady, JobsWindow, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -68,7 +69,7 @@ export function Garage() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
-      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} tools={!learning && <><RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
+      <Scene state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={!learning && <><RoundTool label={boxFree(state, now) ? t("Kotak kejutan, satu gratis", "Mystery box, one is free") : t("Kotak kejutan", "Mystery box")} dot={boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
@@ -108,6 +109,7 @@ export function Garage() {
       {open?.w === "daily" && <DailyWindow onClose={close} />}
       {open?.w === "avatar" && <AvatarWindow onClose={close} />}
       {open?.w === "photo" && <PhotoWindow onClose={close} />}
+      {open?.w === "land" && <LandWindow onClose={close} />}
       {open?.w === "trail" && <TrailWindow onClose={close} onBoss={(boss) => setOpen({ w: "boss", boss })} />}
       {open?.w === "boss" && <RaceWindow boss={open.boss} onBack={() => setOpen({ w: "trail" })} onClose={close} />}
       {open?.w === "box" && <BoxWindow onClose={close} />}
@@ -153,14 +155,14 @@ function EditGarage({ onDone }: { onDone: () => void }) {
   const select = (id: string | null) => { setSelected(id); setSelling(false); };
   const move = (id: string, p: Place | null) => setMoved((m) => ({ ...m, [id]: p }));
   const turn = (id: string) => { const x = [...draft.cars, ...draft.items].find((y) => y.id === id); if (x?.place) move(id, { ...x.place, turn: ((x.place.turn + 90) % 360) as Place["turn"] }); };
-  const putBack = (id: string, size: { w: number; d: number }) => { const p = freeSpot(draft, size); if (!p) return toast({ tone: "error", title: t("Garasi penuh", "The garage is full"), detail: t("Pindahkan sesuatu atau perluas garasi.", "Move something or expand the garage.") }); move(id, p); select(id); setAdding(null); };
+  const putBack = (id: string, size: { w: number; d: number }) => { const p = freeSpot(draft, size); if (!p) return toast({ tone: "error", title: t("Garasi penuh", "The garage is full"), detail: t("Pindahkan sesuatu atau beli lahan di sebelahnya.", "Move something or buy the land next door.") }); move(id, p); select(id); setAdding(null); };
   const save = async () => { if (!changed || (await act("saveLayout", { places: moved }, "save"))) { if (changed) toast({ tone: "reward", title: t("Tata letak tersimpan", "Layout saved") }); onDone(); } };
   const buy = async (m: cat.Item) => {
     const id = uid(); if (!(await act("buyItem", { id, item: m.id }, m.id))) return;
     const spot = freeSpot(draft, m); move(id, spot); select(spot ? id : null); setAdding(null);
     toast(spot ? { tone: "reward", title: t(`${t(...m.name)} dibeli`, `${m.name[1]} bought`), detail: t("Geser ke tempat yang kamu mau, lalu simpan.", "Drag it where you want it, then save.") } : { tone: "error", title: t("Dibeli, tapi garasi penuh", "Bought, but the garage is full"), detail: t("Barangnya ada di gudang.", "You will find it in storage.") });
   };
-  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
+  const stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
   const stateOf = (price: number, level: number, id: string): ShopState => (state.level < level ? { status: "locked", level } : pending === id ? { status: "buying" } : state.coins < price ? { status: "short", missing: price - state.coins } : { status: "available" });
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   return (
@@ -196,11 +198,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
         { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
         { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="overflow-hidden rounded-md border-2 border-line pb-3 text-center shadow-card">{x.image}<p className="my-2 font-bold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
           : <EmptyState icon={PackageOpen} title={t("Gudang kosong", "Storage is empty")}>{t("Barang dan mobil yang tidak dipajang ada di sini.", "Items and cars that are not on show end up here.")}</EmptyState> },
-        { value: "lot", label: t("Perluas", "Expand"), content: next ? (
-          <div className="space-y-3"><p className="flex items-center gap-2 text-lg"><ArrowDownRight aria-hidden className="size-6 text-accent" />{cat.lots[state.lot].size} x {cat.lots[state.lot].size} {t("menjadi", "to")} {next.size} x {next.size}</p>
-            <p className="text-muted">{t("Barangmu tetap di tempatnya.", "Everything stays where it is.")}</p>
-            <div className="flex flex-wrap items-center gap-3"><Price amount={next.price} currency="coins" /><Button disabled={state.level < next.level || state.coins < next.price} loading={pending === "expand"} onClick={async () => { if (await act("expand", { to: state.lot + 1 }, "expand")) { setAdding(null); toast({ tone: "reward", title: t("Garasimu lebih luas", "Your garage is bigger") }); } }}>{state.level < next.level ? t(`Butuh level ${next.level}`, `Needs level ${next.level}`) : state.coins < next.price ? t("Koin kurang", "Not enough coins") : t("Perluas garasi", "Expand garage")}</Button></div></div>
-        ) : <EmptyState icon={Warehouse} title={t("Sudah paling luas", "As big as it gets")}>{t("Tidak ada perluasan lagi untuk saat ini.", "There are no more expansions for now.")}</EmptyState> },
+        { value: "lot", label: t("Lahan", "Land"), content: <LandOffer onBought={() => setAdding(null)} /> },
       ]} />}
     </main>
   );

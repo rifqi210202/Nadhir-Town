@@ -1,16 +1,17 @@
 "use client";
 import clsx from "clsx";
-import { ArrowDown, Camera, Maximize, Minus, Plus } from "lucide-react";
+import { ArrowDown, Camera, Lock, Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
-import { ParcelIcon } from "@/components/ui/game-icons";
+import { CoinIcon, ParcelIcon } from "@/components/ui/game-icons";
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
 import { footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
-import { useT } from "@/game/i18n";
+import { useLang } from "@/game/i18n";
+import { formatAmount } from "@/components/ui/format";
 import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
 import { BayPad, ItemArt, Room, WALL_PX } from "./art";
 
@@ -31,16 +32,16 @@ export function RoundTool({ label, onPress, dot, children }: { label: string; on
 }
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
-type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, tools, edit, point }: Props) {
-  const t = useT(), n = lotSize(state), frame = useRef<HTMLDivElement>(null);
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, tools, edit, point }: Props) {
+  const { lang, t } = useLang(), n = lotSize(state), plot = cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
-  const pad = { top: 60, bottom: 100 }, high = n * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (n * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
-  const limit = (p: { x: number; y: number }, k = s) => { const mx = (n * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
+  const pad = { top: 60, bottom: 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
+  const limit = (p: { x: number; y: number }, k = s) => { const mx = (view * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
   const scaleBy = (f: number) => { const next = Math.max(1, Math.min(closest, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
   const origin = { x: box.w / 2 + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
 
@@ -113,7 +114,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, too
       {box.w > 0 && (
         <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}>
           <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
-            <Room n={n} grid={!!edit} name={state.name} floor={state.room.floor} wall={state.room.wall} />
+            <Room n={n} next={plot?.size} grid={!!edit} name={state.name} floor={state.room.floor} wall={state.room.wall} />
             {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
             {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (
               <polygon key={x.id} points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} className={edit.bad.has(x.id) ? "fill-tile-invalid" : "fill-tile-valid"} fillOpacity={0.55} />
@@ -146,6 +147,15 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, too
           {onAvatar && (() => { const at = iso(n / 2 - 1, n + 1.1); return (
             <button type="button" aria-label={t(`${state.name}, ubah avatar`, `${state.name}, change avatar`)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal({ x: at.x, y: at.y - 40 })} onClick={(e) => { e.stopPropagation(); onAvatar(); }}
               className="absolute w-16 rounded-md transition-transform duration-150 hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-accent" style={{ left: at.x - 32, top: at.y - 90, zIndex: 900 }}><Avatar look={state.avatar} className="block w-full" /></button>); })()}
+          {/* The plot next door. The button is the sign on it. */}
+          {!edit && plot && onLand && (() => { const at = iso((n + plot.size) / 2, (n + plot.size) / 2), low = state.level < plot.level; return (
+            <div className="absolute w-max" style={{ left: at.x, top: at.y, zIndex: 950, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
+              <button type="button" onClick={(e) => { e.stopPropagation(); onLand(); }} aria-label={low ? t(`Lahan dijual, terbuka di level ${plot.level}`, `Land for sale, opens at level ${plot.level}`) : t(`Lahan dijual, ${formatAmount(plot.price, "id")} koin`, `Land for sale, ${formatAmount(plot.price, "en")} coins`)} className="group/sign flex flex-col items-center rounded-md outline-offset-4">
+                <span aria-hidden className="rounded-md border-3 border-[#7a4a28] bg-[#fff3d6] px-3 pt-0.5 pb-1 text-center leading-5 text-ink shadow-pop transition group-hover/sign:-translate-y-0.5 group-hover/sign:brightness-105">
+                  <span className="wide block text-base text-danger">{t("DIJUAL", "FOR SALE")}</span>
+                  <span className="flex items-center justify-center gap-1 text-sm font-bold">{low ? <><Lock className="size-4" strokeWidth={3} />Level {plot.level}</> : <><CoinIcon className="size-5" />{formatAmount(plot.price, lang)}</>}</span></span>
+                <span aria-hidden className="h-4 w-2.5 bg-[#7a4a28]" /></button>
+            </div>); })()}
           {!edit && state.trips.map((trip) => {
             const x = things.find((y) => y.id === trip.car); if (!x) return null;
             const c = iso(x.x + x.w / 2, x.y + x.d / 2), out = now < trip.endsAt, job = t(...cat.delivery(trip.delivery).name);
