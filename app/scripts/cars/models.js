@@ -62,6 +62,37 @@ const real = {
   "ferrari-f40-1987": { length: 4.36, tall: 1.05, wheels: [-1.18, 1.25], half: 0.92, corner: 0.09, round: 0.5, flare: 0.05, rim: 2, spoiler: 2, panels: "f40",
     top: [[-2.18, 0.9], [-1.6, 0.94], [-0.8, 0.93], [0.3, 0.86], [1.1, 0.79], [1.7, 0.7], [2.18, 0.58]],
     cabin: { belt: 0.81, tumble: 0.76, roof: [[-1.75, 0.95], [-0.85, 1.12], [-0.4, 1.17], [0.05, 1.15], [0.3, 1.08], [1.15, 0.81]], glass: [-0.7, 0.18], pillars: [-0.28] } },
+  // The cars of the gacha event.
+  "ford-focus-2000": { length: 4.15, squash: 0.58, tall: 1.04, wheels: [-1.28, 1.32], half: 0.84, corner: 0.1, round: 0.5, flare: 0.04, rim: 2, panels: "focus", lip: "roof",
+    top: [[-2.07, 0.98], [-1.6, 1.01], [-0.4, 0.98], [0.8, 0.94], [1.5, 0.88], [2.07, 0.78]],
+    cabin: { belt: 0.94, tumble: 0.82, roof: [[-2.0, 1.0], [-1.72, 1.27], [-1.4, 1.38], [-0.4, 1.45], [0.05, 1.42], [0.3, 1.33], [1.3, 0.94]], glass: [-1.62, 0.2], pillars: [-0.42] } },
+  "nissan-240sx-1995": { length: 4.5, tall: 1.03, wheels: [-1.25, 1.3], half: 0.84, corner: 0.15, round: 0.56, flare: 0.05, rim: 2, panels: "s14", lip: "deck",
+    top: [[-2.25, 0.93], [-1.75, 0.97], [-1.0, 0.93], [0.5, 0.88], [1.3, 0.85], [1.85, 0.79], [2.25, 0.7]],
+    cabin: { belt: 0.88, tumble: 0.79, roof: [[-1.6, 0.96], [-0.95, 1.22], [-0.5, 1.29], [0.05, 1.28], [0.3, 1.2], [1.1, 0.88]], glass: [-0.92, 0.18], pillars: [-0.42] } },
+  "bmw-540i-2001": { length: 4.78, tall: 1.02, wheels: [-1.38, 1.45], half: 0.86, corner: 0.12, round: 0.46, flare: 0.03, rim: 4, panels: "e39",
+    top: [[-2.39, 0.98], [-1.9, 1.02], [-1.1, 0.98], [0.6, 0.93], [1.6, 0.89], [2.39, 0.8]],
+    cabin: { belt: 0.93, tumble: 0.81, roof: [[-1.75, 1.0], [-1.15, 1.32], [-0.7, 1.41], [0.1, 1.42], [0.38, 1.34], [1.15, 0.93]], glass: [-1.08, 0.28], pillars: [-0.36] } },
+  "buick-grand-national-1987": { length: 5.0, tall: 1.02, wheels: [-1.38, 1.5], half: 0.86, corner: 0.06, round: 0.3, flare: 0.02, rim: 2, panels: "gn", lip: "deck", hood: "bulge",
+    top: [[-2.5, 0.95], [-2.0, 0.98], [-1.0, 0.95], [0.6, 0.94], [1.6, 0.92], [2.5, 0.87]],
+    cabin: { belt: 0.94, tumble: 0.82, roof: [[-1.5, 0.98], [-1.12, 1.29], [-0.75, 1.37], [0.05, 1.37], [0.32, 1.29], [0.95, 0.94]], glass: [-0.98, 0.22], pillars: [-0.45] } },
+  "subaru-wrx-sti-2009": { length: 4.42, squash: 0.58, tall: 1.02, wheels: [-1.28, 1.34], half: 0.87, corner: 0.11, round: 0.5, flare: 0.07, rim: 4, panels: "sti", lip: "roof", hood: "scoop",
+    top: [[-2.2, 1.0], [-1.6, 1.04], [-0.4, 1.0], [0.8, 0.97], [1.5, 0.92], [2.2, 0.82]],
+    cabin: { belt: 0.97, tumble: 0.82, roof: [[-2.1, 1.02], [-1.78, 1.33], [-1.45, 1.43], [-0.45, 1.48], [0.05, 1.45], [0.32, 1.36], [1.3, 0.97]], glass: [-1.68, 0.22], pillars: [-0.36] } },
+  "plymouth-road-runner-1970": { length: 5.18, wheels: [-1.45, 1.55], half: 0.87, corner: 0.12, round: 0.42, flare: 0.05, rim: 2, panels: "runner", hood: "scoop",
+    top: [[-2.59, 0.9], [-2.0, 0.96], [-1.0, 0.95], [0.4, 0.92], [1.6, 0.92], [2.59, 0.86]],
+    cabin: { belt: 0.92, tumble: 0.78, roof: [[-1.6, 0.96], [-1.0, 1.24], [-0.6, 1.33], [0.02, 1.33], [0.28, 1.25], [0.9, 0.93]], glass: [-0.86, 0.16], pillars: [] } },
+  "ford-gran-torino-1972": { length: 5.2, wheels: [-1.42, 1.58], half: 0.88, corner: 0.15, round: 0.52, flare: 0.06, rim: 2, panels: "torino", hood: "scoop",
+    top: [[-2.6, 0.86], [-2.05, 0.97], [-1.3, 1.0], [-0.1, 0.91], [1.6, 0.93], [2.6, 0.84]],
+    cabin: { belt: 0.91, tumble: 0.77, roof: [[-2.15, 0.96], [-1.1, 1.24], [-0.5, 1.32], [0.02, 1.31], [0.28, 1.23], [0.98, 0.92]], glass: [-0.98, 0.16], pillars: [] } },
+  "chevrolet-chevelle-1970": { length: 4.82, wheels: [-1.36, 1.46], half: 0.87, corner: 0.13, round: 0.42, flare: 0.05, rim: 2, stripe: 1, panels: "chevelle",
+    top: [[-2.41, 0.89], [-1.9, 0.97], [-1.1, 0.98], [0.2, 0.92], [1.6, 0.93], [2.41, 0.86]],
+    cabin: { belt: 0.92, tumble: 0.78, roof: [[-1.75, 0.97], [-1.0, 1.24], [-0.5, 1.33], [0.02, 1.33], [0.28, 1.25], [0.92, 0.93]], glass: [-0.86, 0.16], pillars: [] } },
+  "honda-nsx-2003": { length: 4.42, tall: 1.05, wheels: [-1.22, 1.3], half: 0.89, corner: 0.12, round: 0.52, flare: 0.05, rim: 2, panels: "nsx", lip: "tail",
+    top: [[-2.21, 0.92], [-1.7, 0.95], [-0.8, 0.91], [0.4, 0.84], [1.1, 0.8], [1.7, 0.71], [2.21, 0.6]],
+    cabin: { belt: 0.83, tumble: 0.76, roof: [[-1.7, 0.95], [-0.85, 1.12], [-0.4, 1.18], [0.12, 1.17], [0.4, 1.09], [1.3, 0.81]], glass: [-0.68, 0.28], pillars: [-0.3] } },
+  "dodge-charger-1970": { length: 5.1, wheels: [-1.45, 1.55], half: 0.87, corner: 0.13, round: 0.46, flare: 0.06, rim: 2, panels: "charger70", hood: "blower",
+    top: [[-2.55, 0.92], [-2.0, 0.98], [-1.1, 0.99], [0.1, 0.92], [1.6, 0.93], [2.55, 0.86]],
+    cabin: { belt: 0.92, tumble: 0.78, roof: [[-2.1, 0.99], [-1.0, 1.24], [-0.45, 1.32], [0.05, 1.32], [0.3, 1.24], [0.95, 0.93]], glass: [-1.08, 0.18], pillars: [] } },
 };
 
 // Short, but not tall: low wide body, small cabin, big rims, very little overhang.
@@ -69,7 +100,7 @@ const TALL = 1.03, WHEEL = 0.35;
 function chubby(c) {
   const sx = c.squash ?? (0.9 + 0.325 * c.length) / c.length, tall = c.tall ?? TALL, scale = (pts) => pts.map(([x, y]) => [x * sx, y * tall]), end = (c.length * sx) / 2, k = c.cabin;
   return {
-    sill: 0.13, spoiler: 0, stripe: 0, twoTone: 0, whiteRoof: 0, rails: 0, round: 0.6, ...c, crown: 0.05, tire: 0.34, wheelR: WHEEL, scaleX: sx,
+    sill: 0.13, spoiler: 0, lip: null, hood: null, stripe: 0, twoTone: 0, whiteRoof: 0, rails: 0, round: 0.6, ...c, crown: 0.05, tire: 0.34, wheelR: WHEEL, scaleX: sx,
     ends: [-end, end], top: scale(c.top), bed: c.bed?.map((x) => x * sx) ?? null,
     wheels: [Math.max(c.wheels[0] * sx, -end + 0.45), Math.min(c.wheels[1] * sx, end - 0.48)],
     cabin: { ...k, belt: k.belt * tall, half: c.half * 0.94, roof: scale(k.roof), glass: k.glass.map((x) => x * sx), pillars: k.pillars.map((x) => x * sx) },

@@ -54,6 +54,7 @@ function check(s: State) {
   need(record(s.expo) && Number.isInteger(s.expo.said) && s.expo.said >= -1); if (s.expo.entry) { const x = s.expo.entry; count(x.n); count(x.level); need(x.level >= 1); look(x.car); }
   need(record(s.market)); for (const [id, p] of Object.entries(s.market)) { cat.carModel(id); need(record(p) && Number.isInteger(p.by) && Math.abs(p.by) <= 40); count(p.tick); }
   words(s.liveries); s.liveries.forEach(livery); need(Array.isArray(s.prints) && s.prints.length <= PRINTS && s.prints.every(isPrint) && new Set(s.prints.map((p) => p.id)).size === s.prints.length);
+  need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls);
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   need(record(s.chest)); words([s.chest.last]); time(s.chest.at); words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));

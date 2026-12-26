@@ -193,7 +193,7 @@ Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan dan tunjukkan hasil
 1. **Pondasi.** Proyek, layar pembuka, nama pemain, simpanan, garasi dengan satu mobil yang bisa digeser dan diperbesar, bilah atas dan menu bawah.
 2. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, Tata garasi, misi, bonus harian, tutorial.
 3. **Balapan.** Semua jenis balapan, speedometer, suara mesin, hitungan "one, two, three, go", XP.
-4. **Fitur lain.** Mode cerita, petualangan, acara, pasar mobil, Mystery Box, peti emas, tetangga, avatar, foto garasi.
+4. **Fitur lain.** Mode cerita, petualangan, acara, pasar mobil, Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi.
 5. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari galeri, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman.
 6. **Rasa Android.** Getar halus saat menekan tombol dan oper gigi, serta notifikasi saat peti emas siap atau pekerjaan selesai. Minta izin dulu, sediakan tombol mati di Atur, dan jadwalkan di HP tanpa server.
 

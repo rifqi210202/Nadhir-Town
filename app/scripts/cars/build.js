@@ -165,6 +165,7 @@ void main(){
     vec4 k = texture2D(ink, at) * on; c = k.rgb * (L * .45 + .6) / max(k.a, 1e-3); s = k.a;
     L *= mix(1., texture2D(shade, at).r * 2., on);
     vec4 e = texture2D(lamps, at); lit = e.r * on; brake = e.g * on; hot = e.b;
+    if (stripe > .5) paintOver(c, s, vec3(.09, .095, .105) * (L + .5), max(aa(abs(az - .235) - .125), aa(abs(az - .39) - .008)) * smoothstep(.6, .8, b.y));
   } else {
   // panel gaps, handles, sill
   float seam = min(abs(p.x - doors.x), abs(p.x - doors.y));
@@ -439,6 +440,18 @@ export function build(c) {
     const wing = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.045, c.half * 1.5), plain); wing.position.set(c.ends[0] + 0.17, deck + 0.22, 0); wing.rotation.z = -0.12; g.add(wing);
     for (const z of [-0.45, 0.45]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.04), plain); post.position.set(c.ends[0] + 0.2, deck + 0.1, z); g.add(post); }
     for (const z of [-1, 1]) { const plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.02), plain); plate.position.set(c.ends[0] + 0.17, deck + 0.22, z * c.half * 0.75); g.add(plate); }
+  }
+  // A small edge at the back of the roof, on the lid, or grown out of the tail as one hoop.
+  if (c.lip === "roof") { const from = k.roof.findIndex((q) => q[1] > Math.max(...k.roof.map((r) => r[1])) - 0.12), [x, y] = k.roof[from]; g.add(place(cut([[-0.15, -0.045], [-0.14, -0.03], [0.12, 0.022], [0.14, 0], [-0.02, -0.055]], k.half * 1.4, 0.01), plain, x - 0.02, y + 0.005, -k.half * 0.7)); }
+  if (c.lip === "deck") { const x = c.ends[0] + 0.12, w = c.half * 0.8; g.add(place(cut([[-0.08, 0.018], [-0.06, 0.036], [0.12, -0.01], [0.12, -0.05], [-0.05, -0.05]], w * 2, 0.012), plain, x, curve(c.top)(x) + c.crown * 0.6, -w)); }
+  if (c.lip === "tail") { const x = c.ends[0] + 0.13, foot = curve(c.top)(x), w = c.half * 0.88; g.add(place(cut([[-0.13, 0.02], [-0.11, 0.04], [0.08, 0.02], [0.11, -0.006], [-0.02, -0.014]], w * 2, 0.012), plain, x, foot + 0.095, -w)); for (const s of [-1, 1]) g.add(place(cut([[-0.12, 0.11], [0.08, 0.095], [0.24, -0.02], [-0.1, -0.05]], 0.05, 0.016), plain, x, foot, s * (w - 0.03) - 0.025)); }
+  if (c.hood) {
+    const from = k.roof.at(-1)[0], b = c.ends[1], len = clamp((b - from) * 0.5, 0.2, 0.34), x = from + (b - from) * 0.42, y = curve(c.top)(x) + c.crown, solid = (r, v, bl, shine) => mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${r}, ${v}, ${bl}) * (light(m) + .3) + gloss(m) * ${shine}, 1.), 1., .2, 0.); }`, {});
+    if (c.hood === "bulge") g.add(place(cut([[-len * 0.9, -0.05], [len * 0.95, -0.06], [len * 0.7, 0.03], [-len * 0.5, 0.055], [-len * 0.9, 0.02]], 0.46, 0.025), plain, x, y, -0.23));
+    if (c.hood === "scoop") { g.add(place(cut([[-len / 2, -0.06], [len / 2 - 0.03, -0.06], [len / 2 - 0.02, 0.06], [len / 2 - 0.1, 0.082], [-len / 2, 0.01]], 0.42, 0.022), plain, x, y, -0.21)); g.add(place(softBox(0.03, 0.055, 0.33, 0.012), solid("0.03", "0.03", "0.035", "0."), x + len / 2 - 0.012, y + 0.018)); }
+    if (c.hood === "blower") { const steel = solid("0.62", "0.65", "0.69", ".7"), dark = solid("0.12", "0.125", "0.135", ".4");   // the case, its ribs, and the box of air intakes on top
+      g.add(place(softBox(0.36, 0.05, 0.5, 0.015), dark, x, y)); g.add(place(softBox(0.3, 0.15, 0.36, 0.03), steel, x - 0.01, y + 0.08)); for (const q of [-0.09, -0.03, 0.03, 0.09]) g.add(place(softBox(0.022, 0.17, 0.375, 0.008), steel, x + q, y + 0.082));
+      g.add(place(cut([[-0.15, 0], [0.12, 0], [0.18, 0.13], [0.1, 0.15], [-0.15, 0.08]], 0.4, 0.018), steel, x, y + 0.16, -0.2)); for (const z of [-0.12, 0, 0.12]) g.add(place(softBox(0.03, 0.075, 0.095, 0.012), solid("0.75", "0.12", "0.09", ".3"), x + 0.155, y + 0.232, z)); }
   }
   if (c.rails) {
     const dark = mat(common + "void main(){ emit(vec3(.2, .21, .22) * (light(N()) + .4), 1., .2, 0.); }", {}), roof = curve(k.roof), from = k.glass[0] + 0.12, to = k.glass[1] - 0.02;

@@ -13,6 +13,12 @@ export const motors: Record<string, Motor> = {
   "dodge-charger-1969": { cylinders: 8, red: 5200, pipe: 90, rough: 0.35, kind: "v8" }, "porsche-911-1973": { cylinders: 6, red: 7200, pipe: 240, rough: 0.3, kind: "boxer" },
   "nissan-skyline-r34": { cylinders: 6, red: 8000, pipe: 160, rough: 0.15, turbo: true }, "toyota-supra-1994": { cylinders: 6, red: 7200, pipe: 140, rough: 0.15, turbo: true },
   "ferrari-f40-1987": { cylinders: 8, red: 7800, pipe: 200, rough: 0.12, turbo: true }, "lamborghini-countach-1985": { cylinders: 12, red: 7500, pipe: 180, rough: 0.12 },
+  // The cars of the gacha.
+  "ford-focus-2000": { cylinders: 4, red: 6750, pipe: 200, rough: 0.16 }, "nissan-240sx-1995": { cylinders: 4, red: 6900, pipe: 185, rough: 0.28, turbo: true },
+  "bmw-540i-2001": { cylinders: 8, red: 6200, pipe: 130, rough: 0.14, kind: "v8" }, "buick-grand-national-1987": { cylinders: 6, red: 5000, pipe: 105, rough: 0.32, turbo: true },
+  "subaru-wrx-sti-2009": { cylinders: 4, red: 6700, pipe: 165, rough: 0.6, kind: "boxer", turbo: true }, "plymouth-road-runner-1970": { cylinders: 8, red: 5500, pipe: 95, rough: 0.36, kind: "v8" },
+  "ford-gran-torino-1972": { cylinders: 8, red: 5400, pipe: 100, rough: 0.33, kind: "v8" }, "chevrolet-chevelle-1970": { cylinders: 8, red: 5800, pipe: 85, rough: 0.38, kind: "v8" },
+  "honda-nsx-2003": { cylinders: 6, red: 8300, pipe: 260, rough: 0.12 }, "dodge-charger-1970": { cylinders: 8, red: 6000, pipe: 80, rough: 0.42, kind: "v8", turbo: true },
 };
 /** An American V8 fires left and right in this uneven order, which is where its rumble comes from. */
 const SIDES = [1, 0.35, 0.35, 1, 0.35, 1, 1, 0.35];

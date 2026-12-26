@@ -31,6 +31,21 @@ export const cars: CarModel[] = [
   { id: "ferrari-f40-1987", name: "Ferrari F40", year: 1987, class: "sport", rarity: "legendary", price: 40000, level: 13, power: 575, top: 320, tank: 26, paint: "#d3202a" },
   { id: "lamborghini-countach-1985", name: "Lamborghini Countach", year: 1985, class: "sport", rarity: "legendary", price: 48000, level: 14, power: 600, top: 295, tank: 27, paint: "#c8202a" },
 ];
+/** Cars that no shop sells: they only come out of the gacha (gacha.ts). They are kept apart, so the shop, the market and the roads of the story stay as they were. */
+export const eventCars: CarModel[] = [
+  { id: "ford-focus-2000", name: "Ford Focus", year: 2000, class: "street", rarity: "common", price: 2500, level: 2, power: 220, top: 185, tank: 28, paint: "#3f8fdc" },
+  { id: "nissan-240sx-1995", name: "Nissan 240SX", year: 1995, class: "sport", rarity: "common", price: 3000, level: 3, power: 240, top: 205, tank: 30, paint: "#1f9a94" },
+  { id: "bmw-540i-2001", name: "BMW 540i", year: 2001, class: "street", rarity: "uncommon", price: 6500, level: 4, power: 315, top: 245, tank: 33, paint: "#e3b51c" },
+  { id: "buick-grand-national-1987", name: "Buick Grand National", year: 1987, class: "muscle", rarity: "uncommon", price: 9000, level: 5, power: 355, top: 200, tank: 31, paint: "#24272c" },
+  { id: "subaru-wrx-sti-2009", name: "Subaru WRX STI", year: 2009, class: "sport", rarity: "rare", price: 12500, level: 6, power: 395, top: 255, tank: 29, paint: "#1f4fb0" },
+  { id: "plymouth-road-runner-1970", name: "Plymouth Road Runner", year: 1970, class: "muscle", rarity: "rare", price: 15500, level: 7, power: 430, top: 210, tank: 34, paint: "#9aa1a8" },
+  { id: "ford-gran-torino-1972", name: "Ford Gran Torino Sport", year: 1972, class: "muscle", rarity: "epic", price: 22500, level: 9, power: 490, top: 198, tank: 37, paint: "#2c7a45" },
+  { id: "chevrolet-chevelle-1970", name: "Chevrolet Chevelle SS", year: 1970, class: "muscle", rarity: "epic", price: 29000, level: 10, power: 535, top: 220, tank: 36, paint: "#c3272b" },
+  { id: "honda-nsx-2003", name: "Honda NSX", year: 2003, class: "sport", rarity: "legendary", price: 42000, level: 13, power: 585, top: 275, tank: 32, paint: "#f07c1c" },
+  { id: "dodge-charger-1970", name: "Dodge Charger R/T", year: 1970, class: "muscle", rarity: "legendary", price: 47000, level: 14, power: 595, top: 225, tank: 35, paint: "#1b1d21" },
+];
+/** Every car there is. */
+export const allCars: CarModel[] = [...cars, ...eventCars];
 export const STARTER_CAR = "toyota-veloz-2022";
 export const CAR_SIZE = { w: 3, d: 2 };
 
@@ -499,7 +514,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find(cars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
+export const carModel = find(allCars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
 export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...bettors], "racer"), bettor = find(bettors, "bettor");
 export const isBettor = (id: string) => bettors.some((b) => b.id === id);

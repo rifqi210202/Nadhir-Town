@@ -78,3 +78,9 @@ Isi satu entri di `src/game/car-facts.ts`: asal merek, mesin, letak mesin, pengg
 ## 8. Sesuaikan uji
 
 `e2e/play.mjs` menghitung jumlah mobil di toko. Naikkan angkanya, lalu jalankan semua pemeriksaan di `SKILL.md`.
+
+## Mobil khusus acara gacha
+
+Mobil yang hanya keluar dari gacha masuk ke `eventCars` di `catalog.ts`, bukan `cars`, supaya toko, pasar, dan jalur cerita tidak berubah. Peluangnya ditulis di `src/game/gacha.ts`: totalnya harus 100%, mobil yang lebih mahal harus lebih kecil peluangnya, dan harga tarikan harus sedikit di atas nilai jual rata-ratanya. Uji di `engine.test.ts` menghitung semuanya.
+
+Bentuk tambahan di `models.js`: `lip` (`roof`, `deck`, `tail`) untuk spoiler kecil, dan `hood` (`bulge`, `scoop`, `blower`) untuk kap. Gambar lampu jangan melewati tepi atas hidung atau ekor, karena akan melebar jadi garis di seluruh bodi.

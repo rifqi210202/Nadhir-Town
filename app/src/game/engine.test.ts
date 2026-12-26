@@ -3,6 +3,7 @@ import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThe
 import { motors, overtones, turns } from "./motors.ts";
 import { clock, songAfter, songName } from "./songs.ts";
 import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
+import { gacha, gachaGroups, pullCar } from "./gacha.ts";
 import { spinBox, spinBoxes, spinCar } from "./spin.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
 import { readdirSync, readFileSync } from "node:fs";
@@ -163,13 +164,13 @@ test("every car has all its pictures, and the wheel sheets follow the catalog", 
   assert.deepEqual([...rimSheets].sort(), cat.rims.map((r) => r.id).filter((x) => x !== "standard").sort()); assert.deepEqual([...tireSheets].sort(), cat.parts.filter((p) => p.slot === "tires").map((p) => p.id).sort());
   const files = new Set(readdirSync(new URL("../../public/cars/", import.meta.url))), places = JSON.parse(readFileSync(new URL("../components/ui/car-sheets.json", import.meta.url), "utf8")) as Record<string, Record<string, { size: number[]; at: Record<string, number[][]> }>>, of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id);
   const parts = ["standard", ...rimSheets, ...tireSheets, ...of("body").flatMap((x) => [x, `${x}-paint`]), ...of("lights").filter((x) => !(x in neons)), "glow", "glass"].sort(); for (const x of ["rims", "tires", "net"]) assert.ok(files.delete(`${x}.webp`), x);
-  for (const c of cat.cars) {
+  for (const c of cat.allCars) {
     const sheets = places[c.id]; for (const x of ["show", "turn", "skin", "net", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
   }
   assert.deepEqual([...files], [], "no pictures that nobody uses");
   // Every car has its marks for the pattern, in order, as many as the pattern for all cars has.
-  type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.cars.map((c) => c.id).sort());
+  type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.allCars.map((c) => c.id).sort());
   for (const [id, m] of Object.entries(nets.cars)) for (const [side, lines] of Object.entries(nets.any)) lines.forEach((line, i) => { const own = m[side][i]; assert.equal(own.length, line.length, `${id} ${side}`); [0, ...own, 1].forEach((v, k, all) => assert.ok(!k || v > all[k - 1], `${id} ${side} in order`)); });
   assert.equal(run(game(), "snap", {}, T).state.counts.photo_taken, 1);
 });
@@ -221,7 +222,7 @@ test("fuel: every car has its own tank, and an empty one stays home until it is 
   s.xp = 95; const up = run({ ...s, race: null, runs: [{ id: "r", job: "rinse", bay: bay(s), startedAt: T, endsAt: T, expiresAt: T + 1, coins: 1, xp: 8 }] }, "collect", { run: "r" }, T).state; assert.equal(up.level, 2); assert.equal(gas(up), cap, "a new level fills every tank"); assert.equal(gas(up, 1), cap);
 });
 test("every car model has a tank of its own size, and even the smallest makes the longest drive", () => {
-  const sizes = cat.cars.map((c) => c.tank); assert.equal(new Set(sizes).size, cat.cars.length); assert.ok(sizes.every((n) => Number.isInteger(n)));
+  const sizes = cat.allCars.map((c) => c.tank); assert.equal(new Set(sizes).size, cat.allCars.length); assert.ok(sizes.every((n) => Number.isInteger(n)));
   const longest = Math.max(...cat.deliveries.map((d) => d.fuel), ...cat.tours.map((d) => d.fuel), ...[0, 1, 2, 3].flatMap((n) => trailOf(n).steps.flat().map((x) => x.fuel))); assert.ok(Math.min(...sizes) >= longest);
   const fiat = { model: "fiat-500-1957" }, big = { model: "lamborghini-countach-1985" }; assert.ok(tank(fiat).cap < tank(big).cap); assert.equal(tank({ ...fiat, fuel: 1 }).missing, tank(fiat).cap - 1);
 });
@@ -547,12 +548,12 @@ test("daily gifts: every day differs from the one before, a car ends the week an
   const old = JSON.parse(JSON.stringify(six)); old.daily = { day: "2026-01-09", streak: 4 }; assert.deepEqual(upgradeSave(old, T).daily, { day: "2026-01-09", days: 4 });
 });
 test("the collection knows the real car behind every model", () => {
-  assert.deepEqual(Object.keys(carFacts).sort(), cat.cars.map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
+  assert.deepEqual(Object.keys(carFacts).sort(), cat.allCars.map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
 });
 
 test("the class of a car follows its power", () => {
   assert.deepEqual([0, 249, 250, 399, 400, 549, 550, 699, 700].map(cat.gradeOf), ["D", "D", "C", "C", "B", "B", "A", "A", "S"]);
-  const order = cat.grades.map(([g]) => g); for (const c of cat.cars) assert.ok(order.indexOf(cat.gradeOf(cat.powerAt(c.id, cat.engine.length))) <= order.indexOf(cat.gradeOf(c.power)));
+  const order = cat.grades.map(([g]) => g); for (const c of cat.allCars) assert.ok(order.indexOf(cat.gradeOf(cat.powerAt(c.id, cat.engine.length))) <= order.indexOf(cat.gradeOf(c.power)));
 });
 test("story: twenty chapters with a number of races of their own, and never the same kind of prize twice in one", () => {
   const counts = new Set<number>(), kind = (p: object) => (["cloth", "rim", "part", "fuel", "credits"] as const).find((k) => k in p) ?? "coins";
@@ -696,6 +697,24 @@ test("the car box: pay, spin again, claim, and nothing twice", () => {
   const c = run(b, "claimSpin", { id: "s1" }, T).state, car = c.cars.at(-1)!; assert.equal(car.model, b.spin.open!.model); assert.equal(car.gems, undefined); assert.equal(c.spin.open, null); assert.equal(c.cars.length, s.cars.length + 1); assert.equal(conflicts(c).size, 0); assert.deepEqual(run(c, "claimSpin", { id: "s1" }, T).state, c); refuses("gone", () => run(c, "claimSpin", { id: "nope" }, T)); assert.deepEqual(spin(c, "bronze"), c, "the old click still does nothing");
   const { spin: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).spin, { last: "", open: null });
 });
+test("the gacha: chances add up, are kept, get smaller with every category, and nobody gets rich", () => {
+  const cars = Object.entries(gacha.cars), sum = (list: number[]) => Math.round(list.reduce((a, b) => a + b, 0) * 10) / 10; assert.equal(sum(cars.map(([, c]) => c)), 100); assert.equal(sum(gachaGroups.map((g) => g.chance)), 100);
+  assert.deepEqual(gachaGroups.map((g) => g.rarity), cat.rarities.map((r) => r.id)); assert.ok(gachaGroups.every((g, i) => g.cars.length > 0 && (!i || g.chance < gachaGroups[i - 1].chance)), "a rarer category has a smaller chance");
+  const byPrice = [...cars].sort((a, b) => cat.carModel(a[0]).price - cat.carModel(b[0]).price); byPrice.forEach(([id, c], i) => assert.ok(!i || c < byPrice[i - 1][1], `${id}: a better car has a smaller chance`));
+  assert.deepEqual(cat.eventCars.filter((c) => !(c.id in gacha.cars)).map((c) => c.id), [], "every event car can be won"); assert.ok(cat.eventCars.every((c) => !cat.cars.includes(c)), "and no shop sells it");
+  const N = 200_000, seen: Record<string, number> = {}; for (let k = 0; k < N; k++) { const id = pullCar((k * 2654435761) >>> 0); seen[id] = (seen[id] ?? 0) + 1; } for (const [id, chance] of cars) assert.ok(Math.abs((seen[id] / N) * 100 - chance) < 0.4, `${id}: ${(seen[id] / N) * 100}`);
+  const v = cars.reduce((a, [id, c]) => a + (c / 100) * offers({ model: id }, 0, MARKET.high).coins, 0); for (const price of [gacha.price.coins, gacha.price.credits * cat.GEMS.coins]) assert.ok(v < price && v > price * 0.9, `${v} for ${price}`);
+});
+test("the gacha: coins or gems, the same car either way, paid once and yours at once", () => {
+  const s = game({ level: 3, coins: 20000, credits: 40 }), pull = (st: State, pay: "coins" | "credits", id = "g1", seed = 5) => run(st, "gacha", { id, pay, seed }, T), a = pull(s, "coins"), b = pull(s, "credits");
+  assert.equal(a.state.coins, 20000 - gacha.price.coins); assert.equal(a.state.credits, 40); assert.equal(b.state.credits, 40 - gacha.price.credits); assert.equal(b.state.coins, 20000); for (let seed = 1; seed < 300; seed++) assert.equal(pull(s, "coins", "x", seed).gacha!.model, pull(s, "credits", "x", seed).gacha!.model);
+  const car = a.state.cars.at(-1)!; assert.equal(car.id, "g1"); assert.equal(car.model, pullCar(5)); assert.equal(car.model, a.gacha!.model); assert.equal(car.paint, cat.carModel(car.model).paint); assert.equal(b.state.cars.at(-1)!.gems, undefined, "gems never come back out"); assert.equal(conflicts(a.state).size, 0); assert.equal(a.gacha!.had, 0);
+  assert.deepEqual(pull(a.state, "coins").state, a.state, "a repeated click pays once"); const two = pull(a.state, "coins", "g2"); assert.equal(two.gacha!.had, 1, "the same car can come out again"); assert.equal(two.state.cars.filter((c) => c.model === car.model).length, 2); assert.equal(two.state.gacha.pulls, 2);
+  refuses("coins", () => pull({ ...s, coins: 10 }, "coins")); refuses("credits", () => pull({ ...s, credits: 1 }, "credits")); refuses("tutorial", () => pull({ ...s, tutorial: 1 }, "coins")); refuses("gone", () => run(s, "gacha", { id: "g1", pay: "fuel" as "coins", seed: 1 }, T));
+  // A car from here can do what every car can: it is saved, drives, is dressed up, and is sold.
+  for (const m of cat.eventCars) { const own = { ...a.state, coins: 99999, level: 20, xp: cat.xpFor(20), cars: [a.state.cars[0], { id: "e", model: m.id, paint: m.paint, place: null }] } as State; assert.ok(readBackup(makeBackup(own, T), T), m.id); assert.equal(run(own, "fitRim", { car: "e", rim: "star" }, T).state.cars[1].rim, "star"); assert.ok(run(own, "sellCar", { car: "e" }, T).reward!.coins! > 0); assert.ok(mood(m.id, tickOf(T)) > 0.5); assert.ok(run(own, "openRace", { id: "r", rival: cat.rivals[0].id, car: "e", practice: false, seed: 3 }, T).state.race, m.id); }
+  assert.ok(new Set(cat.eventCars.map((m) => mood(m.id, tickOf(T)).toFixed(6))).size > 8, "each has a market of its own"); const { gacha: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).gacha, { last: "", pulls: 0 }); assert.equal(readBackup(makeBackup({ ...s, gacha: { last: "", pulls: -1 } }, T), T), null);
+});
 test("liveries: paid once for the whole garage, coins for simple ones and gems for rare ones", () => {
   assert.equal(new Set(liveries.map((l) => l.id)).size, liveries.length); for (const l of liveries) assert.ok(!l.coins !== !l.credits && l.level >= 1 && l.level <= 10, l.id);
   const base = game({ level: 5, coins: 20000, credits: 60 }), s = { ...base, cars: [...base.cars, { ...structuredClone(base.cars[0]), id: "second", place: null }] } as State, car = s.cars[0].id, on = (st: State, livery: string, c = car) => run(st, "fitLivery", { car: c, livery }, T).state;
@@ -720,8 +739,8 @@ test("liveries: a picture of the player goes on the car, into the backup, and no
 });
 
 test("the speedometer follows the car through its gears", () => {
-  assert.equal(new Set(cat.cars.map((c) => c.top)).size, cat.cars.length, "every car has a top speed of its own"); assert.ok(cat.cars.every((c) => c.top >= 80 && c.top <= 340)); assert.equal(cat.topAt("ferrari-f40-1987", 5), 400);
-  for (const c of cat.cars) {
+  assert.equal(new Set(cat.allCars.map((c) => c.top)).size, cat.allCars.length, "every car has a top speed of its own"); assert.ok(cat.allCars.every((c) => c.top >= 80 && c.top <= 340)); assert.equal(cat.topAt("ferrari-f40-1987", 5), 400);
+  for (const c of cat.allCars) {
     const power = cat.powerAt(c.id), full = [1, 2, 3].map((g) => 0.8 * gearMs(power, g)), shifts = full.map((_, i) => 1000 + full.slice(0, i + 1).reduce((a, b) => a + b)), at = (now: number, s = shifts) => speedAt(power, c.top, { launch: 1000, shifts: s.filter((x) => x <= now) }, now);
     assert.equal(at(500), 0); assert.equal(at(1000), 0, "it starts from a standstill"); let before = 0;
     for (let now = 1000; now < shifts[2] + 1500; now += 16) { const v = at(now); assert.ok(v >= before && v - before < c.top * 0.02, `${c.id} never jumps or drops`); before = v; }
@@ -740,7 +759,7 @@ test("the announcer counts before every green light, and every car has an engine
   const pauses = new Set<number>();
   for (let seed = 1; seed < 3000; seed++) { const { green } = course(seed), [one, two, three] = countAt(green), pause = green - three; assert.ok(one >= 99.9 && two - one >= 440 && Math.abs(three - two - (two - one)) < 0.01 && pause >= 479 && pause <= 1001, `${green}: ${one} ${two} ${three}`); pauses.add(Math.round(pause / 50)); }
   assert.ok(pauses.size >= 9, "the pause before go keeps changing");
-  assert.deepEqual(Object.keys(motors).sort(), cat.cars.map((c) => c.id).sort()); assert.equal(new Set(Object.values(motors).map((m) => JSON.stringify(m))).size, cat.cars.length, "no two sound the same");
+  assert.deepEqual(Object.keys(motors).sort(), cat.allCars.map((c) => c.id).sort()); assert.equal(new Set(Object.values(motors).map((m) => JSON.stringify(m))).size, cat.allCars.length, "no two sound the same");
   for (const m of Object.values(motors)) { const { real, imag } = overtones(m), of = (n: number) => Math.hypot(real[n], imag[n]); assert.ok([...real, ...imag].every(Number.isFinite) && of(m.cylinders) > of(m.cylinders + 1), "the firing note leads"); assert.ok(turns(m, 0.15) < 1000 && Math.round(turns(m, 1)) === m.red); }
   const lumpy = (id: string) => { const { real, imag } = overtones(motors[id]); return Math.hypot(real[4], imag[4]) + Math.hypot(real[2], imag[2]); }; assert.ok(lumpy("dodge-charger-1969") > 2 * lumpy("ferrari-f40-1987"), "the American V8 rumbles");
   for (const f of ["count", "cheer", "crowd"]) assert.ok(readFileSync(new URL(`../../public/sound/${f}.mp3`, import.meta.url)).length > 10_000);
@@ -768,7 +787,7 @@ test("the golden chest: free every two hours, once per click, with the chances s
   const { chest: _, ...old } = game(); assert.deepEqual(upgradeSave(structuredClone(old) as State, T).chest, { at: 0, last: "" }); assert.ok(readBackup(makeBackup(one.state, T), T)); assert.equal(readBackup(makeBackup({ ...one.state, chest: { at: "x", last: "" } } as unknown as State, T), T), null);
 });
 test("every car has a category, and a dearer car is never in a lower one", () => {
-  const rank = (c: cat.CarModel) => cat.rarities.findIndex((r) => r.id === c.rarity), byPrice = [...cat.cars].sort((a, b) => a.price - b.price); assert.deepEqual(cat.rarities.map((r) => r.id), ["common", "uncommon", "rare", "epic", "legendary"]);
+  const rank = (c: cat.CarModel) => cat.rarities.findIndex((r) => r.id === c.rarity), byPrice = [...cat.allCars].sort((a, b) => a.price - b.price); assert.deepEqual(cat.rarities.map((r) => r.id), ["common", "uncommon", "rare", "epic", "legendary"]);
   byPrice.forEach((c, i) => { assert.ok(rank(c) >= 0, c.id); if (i) assert.ok(rank(c) >= rank(byPrice[i - 1]), c.id); }); const n = cat.rarities.map((r) => cat.cars.filter((c) => c.rarity === r.id).length); assert.ok(n.every((x, i) => x > 0 && (!i || x <= n[i - 1])), `${n}`);
 });
 test("five seasons of three days follow each other, and each one raises the pay for its own work", () => {

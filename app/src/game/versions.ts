@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.37", date: "2026-12-26", name: ["Gacha Fast & Furious", "Fast & Furious gacha"], changes: [
+    ["Acara gacha bertema film Fast & Furious (2009) di tombol bola ungu. Bayar dengan koin atau gems, isi dan peluangnya sama.", "A gacha event about the film Fast & Furious (2009) behind the purple ball. Pay with coins or gems, the cars and chances are the same."],
+    ["Banyak bayangan mobil melaju di jalan malam, lalu satu mobil maju ke depan dan jadi milikmu.", "A pack of shadows races down a night road, then one car drives forward and is yours."],
+    ["Sepuluh mobil baru yang tidak dijual di toko: Focus, 240SX, 540i, Grand National, WRX STI, Road Runner, Gran Torino, Chevelle, NSX, dan Charger R/T 1970.", "Ten new cars that no shop sells: Focus, 240SX, 540i, Grand National, WRX STI, Road Runner, Gran Torino, Chevelle, NSX and the 1970 Charger R/T."],
+    ["Peluangnya tertulis per kategori, dari Common 55% sampai Legendary 1%. Mobil yang sama bisa keluar lagi.", "The chances are written by category, from Common 55% to Legendary 1%. The same car can come out again."]] },
   { id: "1.36", date: "2026-12-26", name: ["Sepuluh bab cerita baru", "Ten new story chapters"], changes: [
     ["Mode cerita sekarang 20 bab. Setelah Piala Khatulistiwa ada Jalur Nusantara: Singkawang, Banjarmasin, Toraja, Ternate, Jayawijaya, Labuan Bajo, Ende, Belitung, Bukittinggi, dan Sabang.", "The story now has 20 chapters. After the Equator Cup comes the Archipelago Trail: Singkawang, Banjarmasin, Toraja, Ternate, Jayawijaya, Labuan Bajo, Ende, Belitung, Bukittinggi and Sabang."],
     ["Sepuluh juara baru, sepuluh kota 3D baru yang juga menjadi latar balapannya, dan kelanjutan kisah Pak Darma dan Juragan Krom.", "Ten new champions, ten new 3D towns that are also the scenery of their races, and what happened next to Pak Darma and Juragan Krom."],

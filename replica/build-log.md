@@ -333,6 +333,20 @@ The owner asked for ten more chapters in the story. Chapters 11 to 20 are a seco
 - The ten towns are in `scripts/towns/nusantara.js`, with the same four pictures each (40 files, 1.7 MB). They hint at real places and copy none.
 - New mission: finish 60 chapters. The mission for 30 stays as it was.
 
+## The gacha (v1.37, screen S52)
+
+The owner asked for a gacha event with the cars of the film "Fast & Furious" of 2009. Coins or gems, whichever the player picks, for the same prizes; a show with many silhouettes in which the won car drives forward; categories with smaller chances for rarer cars; and twins are allowed. (The request says 2009 once and 2019 once. The first is the year of the film.)
+
+- Which cars: searched for, not guessed. Ten are new, the Skyline R34 was here already. The film's lists name the BMW as a 540i of 2001 and the coupe as a 240SX of 1995, so that is what they are. Paint colors are ours where the lists say nothing.
+- The owner wants the event and its banner to be called "Fast & Furious", so they are (it started as "Race Night 2009"). The lettering of the banner is ours, in the gold and blue of the game. The logo, posters, characters, scenes and music of the film are not used, and the window says it is not an official product. **Before a public release:** names and shapes belong to the car makers, and the title of the film to its studio.
+- The new cars are in `eventCars`, apart from `cars`. The shop, the buying side of the market, story roads, challengers, shows and customers use only `cars`, so none of them changed (the print of the story roads is the same). `carModel` and `allCars` know both. Event cars can be sold, driven, tuned and shown like any other.
+- `gacha.ts` holds one table for both currencies. A pull costs 6500 coins or 13 gems, and one gem is worth 500 coins, so neither is the clever choice. A pull pays back at most 98% on the best day of the market; a test counts that. A car never counts as bought with gems.
+- The car is given in the same step that takes the money. The show is only a show: skip it, close it or reload, and the car is there. The page hides the new car from the list of chances until the show is over.
+- The stage is CSS on the usual car pictures: black with a rim of light for the shadows, and the same picture lit up for the winner. The engine of the won car can be heard over the crowd.
+- New for the car models: `lip` (small edge on roof, lid or tail), `hood` (bulge, scoop or blower) and black stripes on hand-drawn cars. Ink above the edge of the nose or tail is smeared across the whole car, so lamps must stay below it.
+- Ten cars are 120 files. The preview is now 466 files of at most 512, so there is room for three more cars before pictures have to be packed together.
+- There is no end date and no next event yet. A new event is a new table in `gacha.ts`.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
