@@ -14,7 +14,7 @@ function read(): Loaded {
   try {
     const s = JSON.parse(text) as State;
     if (s.version !== 1 || !Number.isFinite(s.coins) || !cat.lots[s.lot]) return { status: "broken" };
-    s.cars.forEach((c) => cat.carModel(c.model)); s.items.forEach((i) => cat.item(i.item)); s.runs.forEach((r) => cat.job(r.job)); s.cars.forEach((c) => (c.rims ?? []).forEach((r) => cat.rim(r))); s.trips?.forEach((x) => cat.delivery(x.delivery));
+    s.cars.forEach((c) => cat.carModel(c.model)); s.items.forEach((i) => cat.item(i.item)); s.runs.forEach((r) => cat.job(r.job)); s.cars.forEach((c) => (c.rims ?? []).forEach((r) => cat.rim(r))); s.cars.forEach((c) => [...(c.parts ?? []), ...Object.values(c.fit ?? {})].forEach((p) => cat.part(p))); s.trips?.forEach((x) => cat.delivery(x.delivery));
     return s.cars.length ? { status: "ready", state: upgradeSave(s, Date.now()) } : { status: "broken" };
   } catch { return { status: "broken" }; }
 }

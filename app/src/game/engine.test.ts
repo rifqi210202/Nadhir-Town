@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { carPower, conflicts, dailyMissions, dayOf, GameError, newGame, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
+import { carWorth, carPower, conflicts, dailyMissions, dayOf, GameError, newGame, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
@@ -167,4 +167,18 @@ test("daily missions: three a day, counted for that day only, paid once, then a 
   const b = run(s, "claimToday", { mission: "all" }, T); assert.equal(b.reward?.credits, 1); refuses("claimed", () => run(b.state, "claimToday", { mission: "all" }, T));
   refuses("not_ready", () => run(b.state, "claimToday", { mission: cat.missionsOn(dayOf(T + 86_400_000))[0].id }, T + 86_400_000));
   assert.equal(dailyMissions(b.state, T + 86_400_000).list.every((x) => x.done === 0 && !x.claimed), true);
+});
+
+test("body, lights and tires are paid once per car, one per slot, and count in the sale price", () => {
+  const s0 = game({ coins: 5000 }), car = s0.cars[0].id, lip = cat.part("lip"), retro = cat.part("retro"), worth = carWorth(s0.cars[0]);
+  let s = run(s0, "fitPart", { car, slot: "body", part: "lip" }, T).state; s = run(s, "fitPart", { car, slot: "lights", part: "retro" }, T).state;
+  assert.deepEqual(s.cars[0].fit, { body: "lip", lights: "retro" }); assert.equal(s.coins, 5000 - lip.price - retro.price); assert.equal(s.counts.part_bought, 2);
+  assert.equal(run(s, "fitPart", { car, slot: "body", part: "lip" }, T).state.coins, s.coins, "a repeated click is free");
+  s = run(s, "fitPart", { car, slot: "body", part: "standard" }, T).state; assert.deepEqual(s.cars[0].fit, { lights: "retro" }); assert.equal(s.cars[0].parts!.length, 2);
+  s = run(s, "fitPart", { car, slot: "body", part: "lip" }, T).state; assert.equal(s.coins, 5000 - lip.price - retro.price, "swapping back is free");
+  assert.equal(carWorth(s.cars[0]), worth + lip.price + retro.price);
+  refuses("level", () => run(s, "fitPart", { car, slot: "body", part: "race" }, T)); refuses("coins", () => run({ ...s, coins: 0, level: 9 }, "fitPart", { car, slot: "body", part: "race" }, T));
+  refuses("gone", () => run(s, "fitPart", { car, slot: "tires", part: "lip" }, T));
+  const ids = cat.parts.map((p) => p.id); assert.equal(new Set(ids).size, ids.length); for (const slot of ["body", "lights", "tires"]) assert.equal(cat.parts.filter((p) => p.slot === slot).length, 6);
+  for (const r of [...cat.rivals, ...cat.spots.flatMap((x) => x.racers)]) for (const [slot, id] of Object.entries(r.fit ?? {})) assert.equal(cat.part(id).slot, slot);
 });

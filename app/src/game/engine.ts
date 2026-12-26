@@ -4,8 +4,8 @@ import * as cat from "./catalog.ts";
 import { judge, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
-/** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. */
-export type OwnedCar = { id: string; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; engine?: number };
+/** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for body, lights and tires. */
+export type OwnedCar = { id: string; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number };
 export type OwnedItem = { id: string; item: string; place: Place | null };
 export type Run = { id: string; job: string; bay: string; startedAt: number; endsAt: number; expiresAt: number; coins: number; xp: number };
 /** A car on an errand. It stays listed here until you collect, even after it is back. */
@@ -45,7 +45,7 @@ export const workersBusy = (s: State, now: number) => s.runs.filter((r) => runSt
 export const salePrice = (price: number) => Math.floor(price / 2);
 export const carPower = (c: Pick<OwnedCar, "model" | "engine">) => cat.powerAt(c.model, c.engine);
 /** Everything paid for a car except its paint. */
-export const carWorth = (c: OwnedCar) => cat.carModel(c.model).price + (c.rims ?? []).reduce((sum, r) => sum + cat.rim(r).price, 0) + Array.from({ length: c.engine ?? 0 }, (_, i) => cat.enginePrice(c.model, i + 1)).reduce((a, b) => a + b, 0);
+export const carWorth = (c: OwnedCar) => cat.carModel(c.model).price + (c.rims ?? []).reduce((sum, r) => sum + cat.rim(r).price, 0) + (c.parts ?? []).reduce((sum, p) => sum + cat.part(p).price, 0) + Array.from({ length: c.engine ?? 0 }, (_, i) => cat.enginePrice(c.model, i + 1)).reduce((a, b) => a + b, 0);
 /** The tank right now, and when the next unit arrives. */
 export function tank(s: Pick<State, "fuel" | "level">, now: number) {
   const cap = cat.fuelCap(s.level), { amount, at } = s.fuel;
@@ -173,6 +173,14 @@ export const actions = {
     const r = cat.rim(i.rim);
     if (!c.rims?.includes(r.id)) { need(s.level >= r.level, "level"); pay(s, { coins: -r.price }); c.rims = [...(c.rims ?? []), r.id]; happened(s, "rim_bought", now); }
     c.rim = r.id; return {};
+  },
+  /** The same for a body kit, lights or tires. */
+  fitPart(s: State, i: { car: string; slot: cat.Slot; part: string }, now: number): Outcome {
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone");
+    if (i.part === cat.STANDARD_RIM) { if (c.fit) delete c.fit[i.slot]; return {}; }
+    const p = cat.part(i.part); need(p.slot === i.slot, "gone");
+    if (!c.parts?.includes(p.id)) { need(s.level >= p.level, "level"); pay(s, { coins: -p.price }); c.parts = [...(c.parts ?? []), p.id]; happened(s, "part_bought", now); }
+    c.fit = { ...c.fit, [p.slot]: p.id }; return {};
   },
   upgradeEngine(s: State, i: { car: string; to: number }, now: number): Outcome {
     const own = s.cars.find((x) => x.id === i.car); need(own, "gone"); const from = own.engine ?? 0;

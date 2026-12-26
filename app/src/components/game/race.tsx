@@ -56,10 +56,10 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
     const gear = r.shifts.length; setCall(callFor(rpmAt(power, gear + 1, now - last), shiftAt[gear])); r.shifts.push(now);
     if (r.shifts.length === 3) finish();
   };
-  const lane = (label: string, at: number, model: string, paint: string, rim?: string) => (
+  const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit) => (
     <div className="relative flow-root pb-5">
       <p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{label}</p>
-      <div className="w-32 sm:w-44" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} rim={rim} view="side" className="-mt-[14%] -mb-[7%]" /></div>
+      <div className="w-32 sm:w-44" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div>
     </div>
   );
   return (
@@ -68,7 +68,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
         <TownView road={34} shift={view.me} time={street?.spot.time} />
         <div aria-hidden className="absolute inset-x-0 top-[66%] h-1 bg-[repeating-linear-gradient(90deg,var(--c-coins)_0_32px,transparent_32px_56px)]" />
         <div aria-hidden className="absolute top-[34%] right-6 bottom-0 w-6 bg-[conic-gradient(var(--c-on-hud)_25%,var(--c-text)_0_50%,var(--c-on-hud)_0_75%,var(--c-text)_0)] bg-size-[12px_12px]" />
-        {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim)}
+        {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit)}
       </div>
       <RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
       <p className="text-center text-sm text-muted">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p>
@@ -80,7 +80,7 @@ function RacerRow({ who, faded, note, children }: { who: Omit<cat.Rival, "level"
   const { t } = useLang(), power = cat.powerAt(who.car, who.engine);
   return (
     <li className="flex items-center gap-3 border-b border-line py-2 last:border-0">
-      <CarSprite model={who.car} paint={who.paint} rim={who.rim} view="side" className={clsx("w-20! shrink-0", faded && "opacity-50")} />
+      <CarSprite model={who.car} paint={who.paint} rim={who.rim} fit={who.fit} view="side" className={clsx("w-20! shrink-0", faded && "opacity-50")} />
       <div className="min-w-0 grow"><p className="font-semibold">{who.name}</p><p className="text-sm text-muted">{cat.carModel(who.car).name}, {t(`tenaga ${power}`, `${power} power`)}</p>{note}</div>
       {children}
     </li>

@@ -18,14 +18,14 @@ Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only
 XP and levels with rewards,economy,must,yes,yes,30 levels; a new level also fills the tank
 Fuel that refills over time,economy,should,yes,yes,ours: 1 per 9 min; cap 10 at level 1 plus 1 per level; a race costs 2; full on level up; 2 credits fill it
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
-Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,partial,six rim sets with live preview on all cars; no tires body suspension tint or lights yet
+Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,partial,"rims, tires, body kits and lights: six designs each with live preview on all cars, front and back; suspension and window tint still missing"
 Performance upgrades that change race results,customization,should,yes,yes,ours: five engine stages per car; +10% power each; checked by simulation
 Friendly race minigame (green light then three shifts),racing,must,yes,partial,works against 5 computer rivals; real neighbors need accounts
 Practice race with no rival,racing,must,yes,yes,with a pacer car
 Daily cap on friendly race rewards,racing,must,yes,yes,10 a day per rival
 Street races at town locations,racing,should,yes,yes,ours: five own places with three racers each on a drawn map; first win pays the prize; weekly board needs accounts
 Server checks prices timers rewards and race scores,integrity,must,yes,no,"rules are ready to move: one rules file checks everything and replays races; it runs in the browser until the server exists, so a player could cheat"
-Missions as step chains,missions,must,yes,partial,16 single-goal missions; no multi-step chains
+Missions as step chains,missions,must,yes,partial,18 single-goal missions; no multi-step chains
 Daily mission,missions,should,yes,yes,ours: three a day from a pool of six plus a bonus credit; day changes at 00:00 UTC
 Daily login bonus with streak,missions,should,yes,yes,day changes at 00:00 UTC
 Neighbor search and requests and invite link,social,should,yes,no,

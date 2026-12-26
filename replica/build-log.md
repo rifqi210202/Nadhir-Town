@@ -38,6 +38,9 @@ Simulated wins of an average player in the starter car, stock against fully tune
 2026-12-26: S12 town map, S25 deliveries, daily missions in S15. Racer strength was set by simulation (3000 races per case): an average player wins 100% to 99% at the first place and 58% to 5% at the last, depending on racer and car.
 Bugs found on the way and fixed: a race closed halfway locked the car against selling and upgrades; on phones the window title could scroll out of view. The missions are three a day where the original is reported to have one. The weekly board for street races still needs accounts.
 
+2026-12-26: S09 body kits, lights and tires, 6 of each, on all 7 cars. Parts are 3D models rendered as overlays, so the car itself hides what it should and the kit takes the paint color. They only change the look; power still comes from the engine. Not built: suspension and window tint.
+The colored light that used to sit under every car in the studio is gone, because neon is now a part you buy.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.

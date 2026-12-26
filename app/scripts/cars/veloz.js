@@ -60,6 +60,16 @@ export function drawBody(ink, shade, { at, length, wheels, wheelR }) {
   line(ink, end([[0.56, 1.1], [0.56, 0.4]]), gap, 0.006);
 }
 
+/** Where light comes out: red channel for the front, green for the back, blue for the hottest spots. */
+export function drawLamps(g, { length: L }) {
+  g.globalCompositeOperation = "lighter"; const red = "#ff0000", hot = "#ff00ff";
+  poly(g, [[0.44, 0.914], [0.6, 0.936], [0.84, 0.951], [0.84, 0.938], [0.6, 0.922], [0.47, 0.905]], red);
+  for (const x of [0.555, 0.635, 0.715]) poly(g, [[x, 0.848], [x + 0.055, 0.848], [x + 0.075, 0.9], [x + 0.02, 0.897]], hot);
+  poly(g, [[0.84, 0.95], [0.875, 0.948], [0.945, 0.922], [0.93, 0.856], [0.86, 0.842], [0.8, 0.842], [0.8, 0.858], [0.86, 0.862], [0.885, 0.915]], red);
+  g.beginPath(); g.arc(0.712, 0.645, 0.034, 0, 7); g.fillStyle = hot; g.fill();
+  poly(g, [[0, 0.944], [0.43, 0.944], [0.52, 1.003], [0.79, 1.018], [0.85, 0.985], [0.83, 0.965], [0.55, 0.955], [0.44, 0.93], [0, 0.93]].map(([u, y]) => [L - u, y]), "#00ff00");
+}
+
 /** Side of the cabin: one black frame around three windows, the last one running to a point. s scales real x. */
 export function drawCabin(ink, s) {
   const P = (pts) => pts.map(([x, y]) => [x * s, y]);

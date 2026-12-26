@@ -1,12 +1,12 @@
 "use client";
 import clsx from "clsx";
-import { CalendarCheck, CarFront, Clock, Flag, Lock, PaintBucket, Tag, Users } from "lucide-react";
+import { CalendarCheck, CarFront, Clock, Flag, Lock, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { EngineIcon, ParcelIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BodyIcon, EngineIcon, LampIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -19,6 +19,7 @@ import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, runStatus, dailyMissions, TUTORIAL_DONE, salePrice, tripOf, workersBusy } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
+import type { Kind } from "./parts";
 
 type Win = { onClose: () => void };
 const closer = (f: () => void) => (open: boolean) => { if (!open) f(); };
@@ -66,13 +67,13 @@ export function JobsWindow({ bay, onClose }: Win & { bay: string }) {
 }
 
 /** S07. */
-export function CarWindow({ car, onClose, onPaint, onRims, onEngine, onRace, onDeliver }: Win & { car: string; onPaint: () => void; onRims: () => void; onEngine: () => void; onRace: () => void; onDeliver: () => void }) {
+export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onDeliver }: Win & { car: string; onPaint: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
-      <CarStage model={own.model} paint={own.paint} rim={own.rim} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
+      <CarStage model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power}`, `${power} power`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
@@ -84,20 +85,21 @@ export function CarWindow({ car, onClose, onPaint, onRims, onEngine, onRace, onD
       ) : selling ? (
         <div className="mt-4 rounded-md bg-danger-soft p-3">
           <p className="flex flex-wrap items-center gap-x-1 font-semibold">{t("Jual mobil ini seharga", "Sell this car for")} <Price amount={back} currency="coins" />?</p>
-          <p className="text-sm">{t("Cat, pelek, dan mesinnya ikut terjual. Ini tidak bisa dibatalkan.", "Its paint, rims and engine go with it. This cannot be undone.")}</p>
+          <p className="text-sm">{t("Cat, part, dan mesinnya ikut terjual. Ini tidak bisa dibatalkan.", "Its paint, parts and engine go with it. This cannot be undone.")}</p>
           <div className="mt-3 flex gap-2"><Button variant="secondary" className="grow" onClick={() => setSelling(false)}>{t("Batal", "Cancel")}</Button>
             <Button variant="danger" className="grow" loading={pending === "sell"} onClick={async () => { if (await act("sellCar", { car }, "sell")) { onClose(); toast({ tone: "reward", title: t(`${m.name} terjual`, `${m.name} sold`), detail: t(`${formatAmount(back, lang)} koin masuk.`, `${formatAmount(back, lang)} coins added.`) }); } }}>{t("Jual mobil", "Sell car")}</Button></div>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button onClick={onPaint}><PaintBucket aria-hidden className="size-5" />{t("Cat", "Paint")}</Button>
-          <Button onClick={onRims}><WheelIcon className="size-6" />{t("Pelek", "Rims")}</Button>
-          <Button onClick={onEngine}><EngineIcon className="size-6" />{t("Mesin", "Engine")}</Button>
-          <Button disabled={learning || !own.place} onClick={onDeliver}><ParcelIcon className="size-6" />{t("Antar barang", "Deliveries")}</Button>
-          <Button variant="secondary" onClick={onRace}><Flag aria-hidden className="size-5" />{t("Balapan", "Race")}</Button>
-          <Button variant="ghost" className={clsx(last && "col-span-2")} disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>
-          {(learning || !own.place) && <p className="col-span-2 text-center text-sm text-muted">{learning ? t("Antar barang terbuka setelah panduan.", "Deliveries open after the tutorial.") : t("Taruh mobil ini di garasi dulu supaya bisa mengantar.", "Park this car in the garage before it can deliver.")}</p>}
+        <><div className="mt-4 grid grid-cols-3 gap-2">
+          {([[PaintIcon, t("Cat", "Paint"), onPaint], [BodyIcon, t("Bodi", "Body"), () => onPart("body")], [LampIcon, t("Lampu", "Lights"), () => onPart("lights")], [WheelIcon, t("Pelek", "Rims"), () => onPart("rims")], [TireIcon, t("Ban", "Tires"), () => onPart("tires")], [EngineIcon, t("Mesin", "Engine"), onEngine]] as const).map(([Icon, name, open]) =>
+            <Button key={name} className="h-18! flex-col gap-0.5!" onClick={open}><Icon className="size-8" />{name}</Button>)}
         </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <Button variant="secondary" disabled={learning || !own.place} onClick={onDeliver}><ParcelIcon className="size-6" />{t("Antar barang", "Deliveries")}</Button>
+          <Button variant="secondary" onClick={onRace}><Flag aria-hidden className="size-5" />{t("Balapan", "Race")}</Button>
+          <Button variant="ghost" className="col-span-2" disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>
+          {(learning || !own.place) && <p className="col-span-2 text-center text-sm text-muted">{learning ? t("Antar barang terbuka setelah panduan.", "Deliveries open after the tutorial.") : t("Taruh mobil ini di garasi dulu supaya bisa mengantar.", "Park this car in the garage before it can deliver.")}</p>}
+        </div></>
       )}
     </GameWindow>
   );
@@ -119,7 +121,7 @@ export function PaintWindow({ car, onClose }: Win & { car: string }) {
         <Button confirm disabled={same || short} loading={pending === "paint"} onClick={async () => { if (await act("paint", { car, hex, with: pay }, "paint")) { onClose(); toast({ tone: "reward", title: t("Cat baru sudah kering", "The new paint is dry") }); } }}>
           {same ? t("Pilih warna baru", "Pick a new color") : short ? (pay === "coins" ? t("Koin kurang", "Not enough coins") : t("Kredit kurang", "Not enough credits")) : t("Cat mobil", "Paint car")}</Button>
       </>}>
-      <div className="grid items-center gap-4 md:grid-cols-2"><CarStage model={own.model} paint={hex} rim={own.rim} label={t(`Pratinjau ${name}`, `Preview of ${name}`)} className="rounded-md" carClass="max-w-70 md:max-w-none" /><ColorPicker value={hex} onChange={setHex} /></div>
+      <div className="grid items-center gap-4 md:grid-cols-2"><CarStage model={own.model} paint={hex} rim={own.rim} fit={own.fit} label={t(`Pratinjau ${name}`, `Preview of ${name}`)} className="rounded-md" carClass="max-w-70 md:max-w-none" /><ColorPicker value={hex} onChange={setHex} /></div>
     </GameWindow>
   );
 }
@@ -144,7 +146,7 @@ export function CarShop({ onClose, onCar }: Win & { onCar: (id: string) => void 
       ...(["street", "classic", "muscle", "sport"] as const).map((c) => ({ value: c, label: t(...classNames[c]), content: shop(cat.cars.filter((m) => m.class === c)) })),
       { value: "mine", label: t(`Mobilku (${state.cars.length})`, `My cars (${state.cars.length})`), content: (
         <ul className={grid}>{state.cars.map((c) => { const m = cat.carModel(c.model); return (
-          <li key={c.id}><button type="button" onClick={() => onCar(c.id)} className="w-full overflow-hidden rounded-md border-2 border-line bg-surface pb-2 text-left shadow-card hover:border-accent"><CarStage model={c.model} paint={c.paint} rim={c.rim} /><span className="block px-3 pt-2 leading-5 font-bold">{m.name}</span><span className="px-3 text-sm text-muted">{c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")}</span></button></li>); })}</ul>) },
+          <li key={c.id}><button type="button" onClick={() => onCar(c.id)} className="w-full overflow-hidden rounded-md border-2 border-line bg-surface pb-2 text-left shadow-card hover:border-accent"><CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} /><span className="block px-3 pt-2 leading-5 font-bold">{m.name}</span><span className="px-3 text-sm text-muted">{c.place ? t("Di garasi", "In the garage") : t("Di gudang", "In storage")}</span></button></li>); })}</ul>) },
     ]} />
   );
 }

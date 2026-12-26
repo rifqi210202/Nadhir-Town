@@ -18,12 +18,12 @@ import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
 import { DeliveryWindow } from "./delivery";
-import { EngineWindow, RimWindow } from "./parts";
+import { EngineWindow, PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
 import { Scene } from "./scene";
 import { CarShop, CarWindow, claimable, DailyWindow, dailyReady, JobsWindow, MissionsWindow, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "rims" | "engine" | "delivery"; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "shop" | "missions" | "daily" | "settings" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -83,9 +83,9 @@ export function Garage() {
         </nav>
       </div>
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
-      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onRims={() => setOpen({ w: "rims", car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
+      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} />}
       {open?.w === "delivery" && <DeliveryWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} />}
-      {open?.w === "rims" && <RimWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
+      {open?.w === "part" && <PartWindow key={open.kind} kind={open.kind} car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={close} />}
       {open?.w === "race" && <RaceWindow car={open.car} onClose={close} />}
@@ -146,7 +146,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
     const spot = freeSpot(draft, m); move(id, spot); select(spot ? id : null); setAdding(null);
     toast(spot ? { tone: "reward", title: t(`${t(...m.name)} dibeli`, `${m.name[1]} bought`), detail: t("Geser ke tempat yang kamu mau, lalu simpan.", "Drag it where you want it, then save.") } : { tone: "error", title: t("Dibeli, tapi garasi penuh", "Bought, but the garage is full"), detail: t("Barangnya ada di gudang.", "You will find it in storage.") });
   };
-  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarStage model={c.model} paint={c.paint} rim={c.rim} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
+  const next = cat.lots[state.lot + 1], stored = [...draft.cars.filter((c) => !c.place).map((c) => ({ id: c.id, name: cat.carModel(c.model).name, size: cat.CAR_SIZE, image: <CarStage model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} /> })), ...draft.items.filter((i) => !i.place).map((i) => ({ id: i.id, name: t(...cat.item(i.item).name), size: cat.item(i.item), image: <ItemPicture item={i.item} /> }))];
   const stateOf = (price: number, level: number, id: string): ShopState => (state.level < level ? { status: "locked", level } : pending === id ? { status: "buying" } : state.coins < price ? { status: "short", missing: price - state.coins } : { status: "available" });
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   return (

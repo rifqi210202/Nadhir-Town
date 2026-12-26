@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { CarSprite } from "@/components/ui/car-sprite";
-import { CarStage, Glow } from "@/components/ui/car-stage";
+import { CarStage } from "@/components/ui/car-stage";
 import * as cat from "@/game/catalog";
 import { useLang } from "@/game/i18n";
 import { TownView } from "./town-view";
@@ -22,7 +22,7 @@ export function Landing() {
             <p>{t("Terima servis, tinggalkan sebentar, lalu ambil bayarannya. Pakai koinmu untuk mobil, cat, dan garasi yang lebih luas.", "Take a job, leave for a while, then collect the pay. Spend it on cars, paint and a bigger garage.")}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2"><Link href="/play" className={linkButton}>{t("Buka garasi", "Open the garage")}</Link><Link href="/how-to-play" className="inline-flex h-11 items-center font-bold text-accent underline">{t("Cara bermain", "How to play")}</Link></div>
           </div>
-          <div aria-hidden className="mt-2 flex justify-center">{row.map((id, i) => <div key={id} className={`relative w-[46%] shrink-0 sm:w-[34%] md:w-[27%] ${i ? "-ml-[9%] sm:-ml-[7%]" : ""} ${i === 2 ? "z-10 scale-115" : "mt-3"}`}><Glow /><CarSprite model={id} paint={cat.carModel(id).paint} className="relative" /></div>)}</div>
+          <div aria-hidden className="mt-2 flex justify-center">{row.map((id, i) => <div key={id} className={`relative w-[46%] shrink-0 sm:w-[34%] md:w-[27%] ${i ? "-ml-[9%] sm:-ml-[7%]" : ""} ${i === 2 ? "z-10 scale-115" : "mt-3"}`}><CarSprite model={id} paint={cat.carModel(id).paint} className="relative" /></div>)}</div>
         </div>
       </section>
       <section className="mx-auto max-w-[var(--l-page)] px-4 py-8 md:px-6">
@@ -38,7 +38,7 @@ export function Guide() {
   const { t } = useLang();
   const parts: [string, string][] = [
     [t("Servis", "Jobs"), t(`Klik lapak servis dan pilih pekerjaan. Waktu tetap berjalan saat game ditutup. Ambil bayaran sebelum hangus: batasnya sama dengan lama pekerjaan, paling cepat 10 menit. Kamu mulai dengan ${cat.workersAt(1)} pekerja dan mendapat satu lagi setiap 4 level.`, `Click a work bay and pick a job. Time keeps running while the game is closed. Collect before the pay is lost: you have as long as the job took, and never less than 10 minutes. You start with ${cat.workersAt(1)} workers and get one more every 4 levels.`)],
-    [t("Mobil dan cat", "Cars and paint"), t(`Beli mobil di menu Mobil. Mengecat butuh ${cat.PAINT.coins} koin atau ${cat.PAINT.credits} kredit, dan pratinjaunya gratis. Pelek cukup dibeli sekali per mobil, lalu bebas diganti. Mesin punya ${cat.engine.length} tahap upgrade yang menambah tenaga. Mobil terjual setengah dari harga beli ditambah pelek dan mesinnya.`, `Buy cars from the Cars menu. Paint costs ${cat.PAINT.coins} coins or ${cat.PAINT.credits} credits, and the preview is free. Rims are bought once per car and swap for free after that. The engine has ${cat.engine.length} stages that add power. Cars sell for half of what you paid for them, rims and engine included.`)],
+    [t("Mobil dan cat", "Cars and paint"), t(`Beli mobil di menu Mobil. Mengecat butuh ${cat.PAINT.coins} koin atau ${cat.PAINT.credits} kredit, dan pratinjaunya gratis. Pelek, ban, lampu, dan bodi cukup dibeli sekali per mobil, lalu bebas diganti. Semuanya hanya mengubah tampilan. Mesin punya ${cat.engine.length} tahap upgrade yang menambah tenaga. Mobil terjual setengah dari harga beli ditambah part dan mesinnya.`, `Buy cars from the Cars menu. Paint costs ${cat.PAINT.coins} coins or ${cat.PAINT.credits} credits, and the preview is free. Rims, tires, lights and body kits are bought once per car and swap for free after that. They only change the look. The engine has ${cat.engine.length} stages that add power. Cars sell for half of what you paid for them, parts and engine included.`)],
     [t("Antar barang", "Deliveries"), t(`Klik mobil yang ada di garasi, lalu pilih Antar barang. Mobilnya pergi dan tidak bisa dipakai sampai kembali, tetapi bayarannya tidak pernah hangus. Tiap tahap mesin memotong waktunya 5%.`, `Click a car in the garage and choose Deliveries. The car is away and busy until it is back, but the pay never spoils. Each engine stage takes 5% off the time.`)],
     [t("Peta kota", "Town map"), t(`Di peta ada ${cat.spots.length} tempat, masing-masing dengan 3 lawan yang makin kuat. Kemenangan pertama memberi hadiah penuh, dan mengalahkan ketiganya memberi bonus kredit.`, `The map has ${cat.spots.length} places with 3 racers each, every one stronger than the last. A first win pays the full prize, and beating all three adds bonus credits.`)],
     [t("Misi hari ini", "Today's missions"), t("Setiap hari ada tiga misi baru. Selesaikan ketiganya untuk satu kredit. Misi berganti pukul 07.00 WIB (00.00 UTC).", "Three new missions come up every day. Finish all three for one credit. They change at 00:00 UTC.")],

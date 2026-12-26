@@ -1,14 +1,14 @@
 import clsx from "clsx";
-import { CarSprite } from "./car-sprite";
+import { CarSprite, type CarFit, type CarView } from "./car-sprite";
 
-/** A car in the silver studio, with colored light spilling out from under it. */
-export function CarStage({ model, paint, rim, label, className, carClass }: { model: string; paint: string; rim?: string; label?: string; className?: string; carClass?: string }) {
+/** A car in the silver studio, on a pool of white light. Colored light under a car is a part from the shop. */
+export function CarStage({ model, paint, rim, fit, view, label, className, carClass }: { model: string; paint: string; rim?: string; fit?: CarFit; view?: CarView; label?: string; className?: string; carClass?: string }) {
   return (
     <div className={clsx("stage relative overflow-hidden", className)}>
       <div className={clsx("relative mx-auto", carClass)}>
-        <Glow /><CarSprite model={model} paint={paint} rim={rim} label={label} className="relative" />
+        <Glow className="bg-surface" /><CarSprite model={model} paint={paint} rim={rim} fit={fit} view={view} label={label} className="relative" />
       </div>
     </div>
   );
 }
-export const Glow = () => <div aria-hidden className="absolute top-[63%] right-[9%] left-[9%] h-[22%] -skew-x-12 rotate-[9deg] rounded-pill bg-glow blur-md" />;
+export const Glow = ({ className }: { className: string }) => <div aria-hidden className={clsx("absolute top-[63%] right-[9%] left-[9%] h-[22%] -skew-x-12 rotate-[9deg] rounded-pill blur-md", className)} />;

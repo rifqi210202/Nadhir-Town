@@ -112,22 +112,24 @@ void main(){ p = position; u = wrap; o = normal; vInfo = info; n = normalize(mat
 
 // layer 0 = paint in greys, to be tinted. layer 1 = everything else plus highlights.
 // layer 2 = only the rims in a shop design. Everything else is erased, so the body still hides what it should.
+// layer 3 = the same for tires, layer 4 for lamps. ghost erases one mesh the same way in any layer.
 const common = `// n is the normal in the world, for light. o is the normal on the car itself, for deciding what is side, nose or tail.
 precision highp float; varying vec3 p, n, o; varying vec2 vInfo; varying float u;
 uniform sampler2D ink, shade; uniform vec4 frame; uniform float drawn;  // hand-drawn panels; frame is x, y, width, height
-uniform int layer; uniform vec3 eye;
+uniform int layer; uniform float ghost; uniform vec3 eye;
 float box(vec2 q, vec2 c, vec2 h, float r){ vec2 d = abs(q - c) - h + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 float aa(float d){ float f = fwidth(d) + 1e-5; return 1. - smoothstep(-f * .5, f * .5, d); }
 float light(vec3 N){ return .5 + .44 * max(dot(N, normalize(vec3(-.15, 1., .1))), 0.) + .3 * max(dot(N, normalize(vec3(.35, .25, .9))), 0.); }
 vec3 N(){ vec3 m = normalize(n); return gl_FrontFacing ? m : -m; }
 float gloss(vec3 N){ vec3 r = reflect(-eye, N); float sun = pow(max(dot(r, normalize(vec3(-.25, .85, .45))), 0.), 38.); float sky = smoothstep(.5, .62, r.y) * (1. - smoothstep(.72, .95, r.y)); return clamp(sun * .75 + sky * .2, 0., .85); }
 void emit(vec3 col, float solid, float shade, float shine){
-  if (layer == 2) { gl_FragColor = vec4(0.); return; }
+  if (layer >= 2 || ghost > .5) { gl_FragColor = vec4(0.); return; }
   if (layer == 0) gl_FragColor = vec4(vec3(min(shade, 1.)), 1.);
   else { float a = max(solid, shine); gl_FragColor = vec4(mix(vec3(1.), col, a > 0. ? solid / a : 0.), a); }
 }`;
 
 const bodyFragment = common + `
+uniform sampler2D lamps; uniform vec3 tint;
 uniform vec2 ends, wheels, doors, bed; uniform float sill, wheelR, halfW, lamp, stripe, belt, grille, tail, twoTone;
 void paintOver(inout vec3 c, inout float s, vec3 k, float a){ c = mix(c, k, a); s = max(s, a); }
 void main(){
@@ -135,11 +137,12 @@ void main(){
   if (!gl_FrontFacing) { emit(vec3(.05, .055, .06), 1., .1, 0.); return; }
   float side = smoothstep(.55, .75, abs(b.z)), az = abs(p.z), y = p.y, T = vInfo.x;
   float front = step(ends.y - .2, p.x), rear = step(p.x, ends.x + .2);
-  float dark = 0.;
+  float dark = 0., lit = 0., brake = 0., hot = 0.;
   if (drawn > .5) {
     vec2 at = (vec2(u, y) - frame.xy) / frame.zw; float on = 1. - smoothstep(.72, .9, b.y);
     vec4 k = texture2D(ink, at) * on; c = k.rgb * (L * .45 + .6) / max(k.a, 1e-3); s = k.a;
     L *= mix(1., texture2D(shade, at).r * 2., on);
+    vec4 e = texture2D(lamps, at); lit = e.r * on; brake = e.g * on; hot = e.b;
   } else {
   // panel gaps, handles, sill
   float seam = min(abs(p.x - doors.x), abs(p.x - doors.y));
@@ -176,6 +179,7 @@ void main(){
     float d = lamp < .5 ? length(f - lc) - .125 : box(f, lc, lamp < 1.5 ? vec2(.125, .09) : vec2(.18, .075), .04);
     paintOver(c, s, lamp < 1.5 ? chrome : vec3(.16, .17, .19), aa(d - .026));
     paintOver(c, s, mix(vec3(.6, .67, .73), vec3(.97, .98, .97), smoothstep(-.1, .05, y - ly)), aa(d));
+    lit = aa(d); hot = smoothstep(.1, .02, length(f - lc));
     paintOver(c, s, vec3(1.), aa(length((f - lc - vec2(-.035, .035)) * vec2(1., 1.2)) - .026));
     if (lamp > 1.5 && lamp < 2.5) { paintOver(c, s, vec3(.34, .37, .4), aa(d)); for (int i = 0; i < 2; i++) { float e = length(f - lc - vec2(i == 0 ? -.075 : .055, 0.)); paintOver(c, s, vec3(.8, .84, .88), aa(e - .056) * aa(d)); paintOver(c, s, vec3(1., .99, .94), aa(e - .034) * aa(d)); } }
     if (grille < 3.5) paintOver(c, s, twoTone > .5 ? vec3(.17, .175, .18) * (L + .3) : chrome, aa(box(f, vec2(0., sill + .15), vec2(1., .06), .03)));
@@ -191,12 +195,13 @@ void main(){
     else if (tail < 3.5) d = min(length(f - vec2(halfW * .76, ly)) - .095, length(f - vec2(halfW * .45, ly)) - .08);
     else d = max(box(f, vec2(halfW * .66, ly), vec2(.165, .1), .02), .018 - abs(fract((az - halfW * .66 + .165) / .11) - .0) * .11);
     paintOver(c, s, tail > 1.5 && tail < 2.5 ? vec3(.1) : chrome * (tail > 2.5 && tail < 3.5 ? .2 : 1.), aa(d - .02));
-    paintOver(c, s, mix(vec3(.74, .06, .06), vec3(1., .4, .32), smoothstep(-.04, .07, y - ly)), aa(d));
+    paintOver(c, s, mix(vec3(.74, .06, .06), vec3(1., .4, .32), smoothstep(-.04, .07, y - ly)), aa(d)); brake = aa(d);
     if (tail > 2.5 && tail < 3.5) paintOver(c, s, vec3(1., .72, .62), aa(min(length(f - vec2(halfW * .76, ly)) - .035, length(f - vec2(halfW * .45, ly)) - .03)));
     if (grille < 3.5) paintOver(c, s, twoTone > .5 ? vec3(.17, .175, .18) * (L + .3) : chrome, aa(box(f, vec2(0., sill + .15), vec2(1., .06), .03)));
     paintOver(c, s, vec3(.96, .96, .92), aa(box(f, vec2(0., sill + .32), vec2(.17, .055), .014)));
   }
   }
+  if (layer == 4) { gl_FragColor = vec4(mix(mix(tint, vec3(1.), hot * .75), vec3(1., .2, .16), step(lit, brake)), max(lit, brake)); return; }
   float shadeLow = mix(.66, 1., smoothstep(sill, sill + .5, y) * (1. - drawn * .35) + drawn * .35) * (1. + .1 * side * smoothstep(.12, .0, abs(y - T + .2)));
   for (int i = 0; i < 2; i++) shadeLow *= 1. - .3 * side * smoothstep(.14, 0., length(vec2(p.x - (i == 0 ? wheels.x : wheels.y), y - wheelR)) - wheelR - .04);
   emit(c, s, L * shadeLow, gloss(m) * (1. - s * .6));
@@ -229,7 +234,7 @@ void main(){
 }`;
 
 const wheelFragment = common + `
-uniform float R, style; uniform int kit;
+uniform float R, style, outer; uniform int kit; uniform sampler2D letters;
 float spokes(float a, float n){ return abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n; }     // angle to the nearest spoke
 /** The shop designs. r is 0 in the middle and 1 at the edge, L is the light. */
 vec3 design(float r, float a, float L){
@@ -253,8 +258,23 @@ vec3 design(float r, float a, float L){
   }
   return min(c, 1.);
 }
+/** The tire designs. w is 0 in the middle of the wheel and 1 at the ground, across is the way over the tread. */
+vec4 tireDesign(float w, float a, float L, float face, float across){
+  vec3 rubber = vec3(.105, .11, .115) * (L + .5), white = vec3(.96, .95, .91) * (L + .32), c = rubber; float on = face * aa(.84 - w);
+  if (kit == 1) c = mix(c, white, aa(abs(w - .9) - .046));                                   // whitewall
+  else if (kit == 2) c = mix(c, vec3(.93, .14, .1) * (L + .4), aa(abs(w - .9) - .034));      // red stripe
+  else if (kit == 3) { float k = texture2D(letters, vec2(fract((p.z > 0. ? -a : a) / 6.28318), (w - .85) / .115)).r; c = mix(c, white, k * step(.85, w) * step(w, .965)); }
+  else if (kit == 4) {                                                                         // mud tires: big blocks over the shoulder
+    float t = fract(a / 6.28318 * 18.), block = aa(abs(t - .5) - .31); c = mix(vec3(.035), vec3(.3, .275, .24) * (L + .45), face > .5 ? block * aa(.925 - w) : 0.);
+    if (face > .5) c = mix(c, rubber * 1.25, aa(w - .915));
+    else { float row = abs(across) > .52 ? 0. : .5, s = fract(a / 6.28318 * 18. + row); c = mix(vec3(.03), vec3(.3, .275, .24) * (L + .45), aa(abs(s - .5) - .31) * aa(.05 - abs(abs(across) - .52))); }
+    on = max(on, 1. - face);
+  } else if (kit == 5) { c = mix(c, vec3(1., .79, .05) * (L + .35), aa(abs(w - .883) - .03)); c = mix(c, vec3(1., .79, .05) * (L + .35), aa(abs(w - .95) - .012)); }   // racing slick
+  else c = mix(c, vec3(.45, 1., .96), aa(abs(w - .9) - .04));                                  // ring of light
+  return vec4(min(c, 1.), on);
+}
 void main(){
-  vec3 m = N(); float L = light(m); vec2 q = p.xy; float d = length(q), a = atan(q.y, q.x), face = step(.5, abs(normalize(o).z));
+  vec3 m = N(); float L = light(m); vec2 q = p.xy; float d = length(q), a = atan(q.y, q.x), face = step(.5, abs(normalize(o).z)), seen = step(0., p.z * outer);   // shop designs stay off the inner side
   vec3 c = vec3(.105, .11, .115) * (L + .5);
   c = mix(c, vec3(.17), aa(abs(d - R * .92) - .006) * face);
   float rim = R * .84; vec3 metal = vec3(.8, .82, .84) * (L + .28);
@@ -264,12 +284,13 @@ void main(){
   else { float sp = abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n * d; k = mix(k, metal, aa(sp - (n < 6. ? .046 : style > 3.5 ? .012 + .02 * smoothstep(R * .2, R * .75, d) : .02))); }
   k = mix(k, style > 3.5 ? vec3(.12) : metal * 1.08, aa(rim * (style > 3.5 ? .93 : .9) - d)); k = mix(k, metal, aa(d - rim * .22)); k = mix(k, vec3(.3), aa(abs(d - rim * .22) - .005));
   c = mix(c, k, aa(d - rim) * face);
-  if (layer == 2) { gl_FragColor = vec4(design(d / rim, a, L), aa(d - rim) * face); return; }
+  if (layer == 2) { gl_FragColor = vec4(design(d / rim, a, L), aa(d - rim) * face * seen); return; }
+  if (layer == 3) { gl_FragColor = tireDesign(d / R, a, L, face, p.z / .17); gl_FragColor.a *= max(seen, 1. - face); return; }
   emit(min(c, 1.), 1., .2, 0.);
 }`;
 
-const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 };
-const mat = (fragmentShader, u) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])) } });
+const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 }, ghost = { value: 0 }, tint = { value: new THREE.Color(1, 1, 1) };
+const mat = (fragmentShader, u, shared = {}) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, ghost, tint, lamps: { value: null }, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])), ...shared } });
 
 /** A canvas measured in car units with y up. */
 function sheet(x, y, w, h, fill) {
@@ -280,9 +301,9 @@ function sheet(x, y, w, h, fill) {
 }
 function drawnPanels(c) {
   if (!c.panels) return { body: {}, cabin: {} };
-  const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, 0.9);
-  art.drawBody(ink.g, shade.g, { ...o, wheels: c.wheels, wheelR: c.wheelR }); art.drawCabin(cab.g, c.scaleX);
-  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), frame: ink.frame }, cabin: { drawn: 1, ink: cab.texture(), frame: cab.frame } };
+  const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, 0.9);
+  art.drawBody(ink.g, shade.g, { ...o, wheels: c.wheels, wheelR: c.wheelR }); art.drawCabin(cab.g, c.scaleX); art.drawLamps(lamps.g, o);
+  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame }, cabin: { drawn: 1, ink: cab.texture(), frame: cab.frame } };
 }
 
 /** A rounded box: softer than a cube, squarer than an egg. */
@@ -291,6 +312,73 @@ const mirrorShape = (() => {
   for (let i = 0; i < q.count; i++) { const z = soft(q.getZ(i)); q.setXYZ(i, soft(q.getX(i)) * 0.05, soft(q.getY(i)) * 0.055 * (1 - 0.12 * z), z * 0.085); }
   g.computeVertexNormals(); return g;
 })();
+
+/** White lettering for the sidewall, our own word, twice round the tire. */
+const letters = (() => { const cv = document.createElement("canvas"); cv.width = 2048; cv.height = 110; const g = cv.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 2048, 110); g.fillStyle = "#fff"; g.font = "900 128px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; for (const x of [512, 1536]) g.fillText("GEMBUL", x, 60, 620); return new THREE.CanvasTexture(cv); })();
+
+const kitGhost = { ghost: { value: 0 } };
+const painted = (dim = 1) => mat(common + `void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m) * ${dim.toFixed(2)}, gloss(m)); }`, {}, kitGhost);
+const colored = (r, g, b, shine = 0.5) => mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${[r, g, b].map((v) => v.toFixed(3))}) * (light(m) + .3) + gloss(m) * ${shine.toFixed(2)}, 1.), 1., .2, 0.); }`, {}, kitGhost);
+/** A shape cut from a plate: points in x and z for a flat one, x and y for an upright one. */
+const cut = (pts, depth, bevel, flat) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 24 }); g.translate(0, 0, bevel); if (flat) g.rotateX(-Math.PI / 2); return g; };
+const place = (geometry, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); return m; };
+const tube = (pts, r, material, closed = false) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, "catmullrom", 0.12), 80, r, 12, closed), material);
+const softBox = (x, y, z, r = 0.02) => cut([[-x / 2 + r, -y / 2 + r], [x / 2 - r, -y / 2 + r], [x / 2 - r, y / 2 - r], [-x / 2 + r, y / 2 - r]], z, r).translate(0, 0, -z / 2);
+
+/** Body kits. They only ever add to a car, so each one is an overlay that is hidden correctly by the car itself. */
+function bodyKits(c) {
+  const [a, b] = c.ends, [back, front] = c.wheels, half = plan(c), k = c.cabin, deck = curve(c.top), roof = curve(k.roof), gap = c.wheelR + 0.075, black = colored(0.1, 0.105, 0.115, 0.35), peak = Math.max(...k.roof.map((q) => q[1]));
+  /** The outline of the car from above between two stations, a little wider than the car. */
+  const around = (x0, x1, off) => { const xs = range(x0, x1, 40), nose = x1 >= b - 0.01 ? off : 0, tail = x0 <= a + 0.01 ? off : 0, end = (x) => x + (x === x1 ? nose : x === x0 ? -tail : 0); return [...xs.map((x) => [end(x), half(x) + off]), ...xs.slice().reverse().map((x) => [end(x), -half(x) - off])]; };
+  const low = (g, off, paint = true) => { for (const [x0, x1] of [[front + gap, b], [back + gap, front - gap], [a, back - gap]]) if (x1 - x0 > 0.05) { if (paint) g.add(place(cut(around(x0, x1, off - 0.025), 0.13, 0.022, true), painted(0.86), 0, 0.11)); else g.add(place(cut(around(x0, x1, -0.012), 0.13, 0.01, true), black, 0, 0.08)); g.add(place(cut(around(x0, x1, off - 0.005), 0.045, 0.012, true), black, 0, 0.075)); } };
+  const scoop = (g) => { const from = k.roof.at(-1)[0], len = clamp((b - from) * 0.55, 0.2, 0.36), x = from + (b - from) * 0.48, y = deck(x) + c.crown;
+    g.add(place(cut([[-len / 2, -0.06], [len / 2 - 0.03, -0.06], [len / 2 - 0.02, 0.075], [len / 2 - 0.1, 0.1], [-len / 2, 0.01]], 0.4, 0.022), painted(1), x, y, -0.2)); g.add(place(softBox(0.03, 0.062, 0.31, 0.012), colored(0.03, 0.03, 0.035, 0), x + len / 2 - 0.012, y + 0.03)); };
+  const wide = (g) => { for (const x of c.wheels) for (const s of [-1, 1]) {
+    const r0 = c.wheelR + 0.068, r1 = c.wheelR + 0.112, arch = (r, from, to) => range(from, to, 40).map((t) => [r * Math.cos(t), r * Math.sin(t)]), z = c.half + c.flare;
+    g.add(place(cut([...arch(r1, -0.38, Math.PI + 0.38), ...arch(r0, -0.38, Math.PI + 0.38).reverse()], 0.24, 0.04), painted(0.97), x, c.wheelR, s > 0 ? z - 0.19 : -z - 0.05));
+    for (const t of [0.35, 0.95, 1.57, 2.19, 2.79]) g.add(place(new THREE.SphereGeometry(0.017, 14, 10), black, x + (r0 + r1) / 2 * Math.cos(t), c.wheelR + (r0 + r1) / 2 * Math.sin(t), s * (z + 0.05))); } };
+  /** Hatchbacks carry the wing on the roof, the others on the tail. */
+  const wing = (g) => { const top = k.roof.find((q) => q[1] > peak - 0.14)[0], hatch = top - a < 0.62 && !c.bed, x = hatch ? top - 0.06 : a + 0.17, foot = hatch ? roof(top + 0.08) : deck(x + 0.05), w = c.half * (hatch ? 1.5 : 1.84), y = foot + (c.spoiler ? 0.46 : hatch ? 0.2 : 0.38), blade = [[-0.15, 0.035], [-0.12, 0.05], [0.05, 0.022], [0.12, -0.012], [0.11, -0.03], [-0.02, -0.022]];
+    g.add(place(cut(blade, w, 0.008), painted(1.04), x, y, -w / 2));
+    for (const s of [-1, 1]) { g.add(place(softBox(0.32, 0.17, 0.03, 0.012), black, x, y, s * w / 2)); g.add(place(cut([[-0.05, y - foot], [0.05, y - foot - 0.03], [0.11, -0.06], [-0.01, -0.06]], 0.035, 0.008), black, x, foot, s * 0.36 - 0.017)); } };
+  const make = (...f) => { const g = new THREE.Group(); f.forEach((h) => h(g)); return g; };
+  return {
+    lip: make((g) => low(g, 0.055)),
+    scoop: make(scoop, (g) => low(g, 0.03, false)),
+    rack: make((g) => {
+      const x0 = k.glass[0] - 0.02, x1 = k.glass[1] - 0.04, z = k.half * k.tumble - 0.1, y = Math.max(roof(x0), roof(x1), peak - 0.02) + 0.1, dark = colored(0.13, 0.135, 0.145, 0.3);
+      for (const h of [0, 0.075]) g.add(tube([[x0, y + h, -z], [x1, y + h, -z], [x1, y + h, z], [x0, y + h, z]], 0.015, dark, true));
+      for (const x of range(x0, x1, 5)) g.add(tube([[x, y, -z], [x, y, z]], 0.012, dark));
+      for (const x of [x0 + 0.07, x1 - 0.07]) for (const s of [-1, 1]) g.add(tube([[x, roof(x) - 0.03, s * z], [x, y + 0.075, s * z]], 0.014, dark));
+      const len = x1 - x0; g.add(place(softBox(len * 0.44, 0.17, z * 0.95, 0.03), colored(0.6, 0.33, 0.15, 0.25), x0 + len * 0.27, y + 0.095, -z * 0.42)); for (const q of [-0.1, 0.1]) g.add(place(softBox(0.03, 0.18, z * 0.96, 0.008), colored(0.93, 0.8, 0.55, 0.2), x0 + len * (0.27 + q), y + 0.096, -z * 0.42));
+      g.add(place(softBox(len * 0.36, 0.13, z * 0.8, 0.03), colored(0.1, 0.42, 0.72, 0.3), x0 + len * 0.25, y + 0.075, z * 0.5)); g.add(place(softBox(len * 0.24, 0.2, z * 0.42, 0.025), colored(0.86, 0.16, 0.1, 0.4), x0 + len * 0.74, y + 0.11, z * 0.45));
+      const roll = tube([[0, 0, -z * 0.75], [0, 0, z * 0.05]], 0.075, colored(0.42, 0.52, 0.22, 0.2)); roll.position.set(x0 + len * 0.76, y + 0.085, 0); g.add(roll);
+      const n = b + 0.075, w = c.half * 0.5, metal = colored(0.72, 0.75, 0.79, 0.6); for (const h of [0.3, 0.42]) g.add(tube([[n, h, -w], [n, h, w]], 0.02, metal)); g.add(tube([[n - 0.09, 0.2, -w], [n, 0.24, -w], [n, 0.5, -w * 0.94], [n, 0.55, -w * 0.8], [n, 0.55, w * 0.8], [n, 0.5, w * 0.94], [n, 0.24, w], [n - 0.09, 0.2, w]], 0.026, metal));
+    }),
+    wide: make(wide, (g) => low(g, 0.05)),
+    gt: make(wing, (g) => low(g, 0.06, false)),
+    race: make(wide, wing, scoop, (g) => low(g, 0.06)),
+  };
+}
+
+/** What the lamps show in each design. pods adds four round lamps on the nose, neon lights the ground. */
+const lightKits = {
+  retro: { tint: [1, 0.8, 0.12] }, led: { tint: [0.93, 0.98, 1] }, xenon: { tint: [0.35, 0.62, 1] }, rally: { tint: [1, 0.95, 0.8], pods: true },
+  neonteal: { tint: [0.93, 0.98, 1], neon: [0, 0.95, 0.88] }, neonpink: { tint: [1, 0.72, 0.98], neon: [1, 0.12, 0.78] },
+};
+function podLamps(c) {
+  const g = new THREE.Group(), b = c.ends[1], y = curve(c.top)(b) + 0.03, body = mat(common + "void main(){ gl_FragColor = ghost > .5 ? vec4(0.) : vec4(vec3(.13, .135, .145) * (light(N()) + .4), 1.); }", {});
+  const lens = mat(common + "void main(){ float d = length(p.xy); gl_FragColor = vec4(mix(vec3(1., .86, .42), vec3(1., 1., .93), smoothstep(.09, .02, d)), 1.); }", {});
+  g.add(tube([[b - 0.01, y - 0.08, -c.half * 0.66], [b - 0.01, y - 0.08, c.half * 0.66]], 0.024, body));
+  for (const z of [-0.6, -0.2, 0.2, 0.6]) { const shell = new THREE.CylinderGeometry(0.105, 0.075, 0.1, 40).rotateZ(-Math.PI / 2); g.add(place(shell, body, b, y, z * c.half)); const glass = new THREE.Mesh(new THREE.CircleGeometry(0.088, 40), lens); glass.rotation.y = Math.PI / 2; glass.position.set(b + 0.052, y, z * c.half); g.add(glass); }
+  return g;
+}
+function neonGround(c) {
+  const [a, b] = c.ends, m = new THREE.ShaderMaterial({ blending: THREE.NoBlending, depthWrite: false, uniforms: { h: { value: new THREE.Vector2((b - a) / 2 - 0.1, c.half - 0.05) }, color: { value: new THREE.Color() } },
+    vertexShader: "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "varying vec2 q; uniform vec2 h; uniform vec3 color; void main(){ vec2 d = abs(q) - h + .3; float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .3, f = 1. - clamp((s + .05) / .43, 0., 1.); gl_FragColor = vec4(mix(color, vec3(1.), .5 * f * f), f * (1.6 - .6 * f) * .92); }" });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.position.set((a + b) / 2, 0.003, 0); mesh.renderOrder = 1; return mesh;
+}
 
 function build(c) {
   const art = drawnPanels(c);
@@ -319,7 +407,7 @@ function build(c) {
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.1), mat(common + "void main(){ emit(vec3(.1, .105, .11) * (light(N()) + .4), 1., .2, 0.); }", {})); foot.position.copy(mirror.position).add(new THREE.Vector3(0, -0.065, -s * 0.05)); g.add(foot); }
   const R = c.wheelR, h = c.tire / 2, tire = new THREE.LatheGeometry([[0, -h + 0.03], [R * 0.8, -h + 0.03], [R * 0.85, -h], [R * 0.95, -h], [R, -h + 0.04], [R, h - 0.04], [R * 0.95, h], [R * 0.85, h], [R * 0.8, h - 0.03], [0, h - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 64);
   tire.rotateX(Math.PI / 2);
-  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim })); m.position.set(x, R, s * (c.half + c.flare - h - 0.065)); g.add(m); }
+  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - 0.065)); g.add(m); }
   return g;
 }
 
@@ -339,16 +427,24 @@ renderer.setSize(W * SS, H * SS, false); renderer.outputColorSpace = THREE.Linea
 const shoot = (scene, cam, x, left, top) => { renderer.render(scene, cam); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, left, top, W, H); };
 const canvas = (w, h) => { const o = document.createElement("canvas"); o.width = w; o.height = h; return o; };
 /** The rim designs in the shop, in the order of `kit` in the shader. */
-const rims = ["star", "mesh", "turbine", "dish", "split", "wire"];
+const rims = ["star", "mesh", "turbine", "dish", "split", "wire"], tires = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];
+/** Every view shares one scale and one ground point. */
+function camera(v) {
+  const width = 3.3, height = (width * H) / W, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? height / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20,
+    cam = v.lens ? new THREE.PerspectiveCamera(v.lens, W / H, 0.1, 50) : new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 50);
+  eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); cam.updateMatrixWorld(); return cam;
+}
+/** The front wheel seen straight on, cut out as a circle. Leaves the renderer at the small size. */
+function closeUp(scene, c) {
+  const S = 192, near = new THREE.OrthographicCamera(-0.37, 0.37, 0.37, -0.37, 0.1, 50), o = canvas(S, S), x = o.getContext("2d"); near.position.set(c.wheels[1], c.wheelR, 20); eye.set(0, 0, 1); near.updateMatrixWorld();
+  renderer.setSize(S * SS, S * SS, false); renderer.render(scene, near); x.beginPath(); x.arc(S / 2, S / 2, (S * c.wheelR) / 0.74, 0, 7); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, 0, 0, S, S); return o;
+}
 /** Returns { "slug-view-layer": dataURL }. Every image shares one scale and one ground point.
  *  With `only` set it returns the rims instead: one sheet per design (show, front / rear, side) and a close-up of the car's own rim. */
 window.renderCar = (slug, only) => {
   const c = cars[slug], car = build(c), sh = shadow(c), scene = new THREE.Scene().add(car, sh), out = {}, sheets = {};
   for (const [name, v] of Object.entries(views)) {
-    const width = 3.3, height = (width * H) / W, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? height / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20,
-      cam = v.lens ? new THREE.PerspectiveCamera(v.lens, W / H, 0.1, 50) : new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 50);
-    car.rotation.y = v.turn; sh.rotation.set(-Math.PI / 2, 0, v.turn);
-    eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); cam.updateMatrixWorld();
+    const cam = camera(v); car.rotation.y = v.turn; sh.rotation.set(-Math.PI / 2, 0, v.turn);
     if (only) {
       const n = Object.keys(views).indexOf(name); layer.value = 2; sh.visible = false;
       rims.forEach((id, i) => { kit.value = i + 1; shoot(scene, cam, (sheets[id] ??= canvas(W * 2, H * 2)).getContext("2d"), (n % 2) * W, n > 1 ? H : 0); });
@@ -363,12 +459,32 @@ window.renderCar = (slug, only) => {
   }
   for (const [id, o] of Object.entries(sheets)) out[`${slug}-rim-${id}`] = o.toDataURL("image/webp", 0.88);
   if (only) {                                              // close-ups for the shop: the standard rim, then each design once
-    car.rotation.y = 0; const S = 192, near = new THREE.OrthographicCamera(-0.37, 0.37, 0.37, -0.37, 0.1, 50); near.position.set(c.wheels[1], c.wheelR, 20); eye.set(0, 0, 1); near.updateMatrixWorld();
-    const close = (name) => { const o = canvas(S, S), x = o.getContext("2d"), r = (S * c.wheelR) / 0.74, side = renderer.domElement; renderer.setSize(S * SS, S * SS, false); renderer.render(scene, near); x.beginPath(); x.arc(S / 2, S / 2, r, 0, 7); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(side, 0, 0, S, S); return o; };
+    car.rotation.y = 0; const S = 192, close = () => closeUp(scene, c);
     layer.value = 1; const base = close(); out[`${slug}-rim-standard`] = base.toDataURL("image/webp", 0.9);
     if (slug === window.slugs[0]) { layer.value = 2; rims.forEach((id, i) => { kit.value = i + 1; const o = canvas(S, S), x = o.getContext("2d"); x.drawImage(base, 0, 0); x.drawImage(close(), 0, 0); out[`rim-${id}`] = o.toDataURL("image/webp", 0.9); }); }
     renderer.setSize(W * SS, H * SS, false);
   }
+  return out;
+};
+/** One picture of the scene at final size. `halo` lets its colors shine over their edges. */
+function snap(scene, cam, halo = 0) {
+  const o = canvas(W, H), x = o.getContext("2d"); shoot(scene, cam, x, 0, 0); if (!halo) return o;
+  const g = canvas(W, H), y = g.getContext("2d"); y.filter = `blur(${halo}px)`; y.drawImage(o, 0, 0); y.drawImage(o, 0, 0); y.filter = `blur(${halo / 3}px)`; y.globalAlpha = 0.7; y.drawImage(o, 0, 0); y.globalAlpha = 1; y.filter = "none"; y.drawImage(o, 0, 0); return g;
+}
+/** Everything in the shop besides rims. Lights and tires: one sheet of two by two, like the rims. Body kits: four wide, paint on the left half and the rest on the right. */
+window.renderParts = (slug, kinds = ["body", "lights", "tires"]) => {
+  const c = cars[slug], car = build(c), kits = bodyKits(c), pods = podLamps(c), ground = neonGround(c), scene = new THREE.Scene().add(car, ground), out = {}, sheets = {}, hidden = [...Object.values(kits), pods];
+  hidden.forEach((g) => { g.visible = false; car.add(g); }); ground.visible = false;
+  const put = (name, wide, at, picture) => (sheets[name] ??= canvas(W * wide, H * 2)).getContext("2d").drawImage(picture, at[0] * W, at[1] * H);
+  Object.values(views).forEach((v, n) => {
+    const cam = camera(v), at = [n % 2, n > 1 ? 1 : 0]; car.rotation.y = v.turn; ground.rotation.set(-Math.PI / 2, 0, v.turn);
+    if (kinds.includes("body")) { ghost.value = 1; for (const [id, g] of Object.entries(kits)) { g.visible = true; for (const i of [0, 1]) { layer.value = i; put(`body-${id}`, 4, [at[0] + i * 2, at[1]], snap(scene, cam)); } g.visible = false; } ghost.value = 0; }
+    if (kinds.includes("tires")) { layer.value = 3; tires.forEach((id, i) => { kit.value = i + 1; put(`tires-${id}`, 2, at, snap(scene, cam, id === "lightring" ? 9 : 0)); }); }
+    if (kinds.includes("lights")) { layer.value = 4; for (const [id, l] of Object.entries(lightKits)) { tint.value.setRGB(...l.tint); pods.visible = !!l.pods; ghost.value = 1; put(`lights-${id}`, 2, at, snap(scene, cam, 16)); ghost.value = 0; if (l.pods) put(`lights-${id}`, 2, at, snap(scene, cam));
+      if (l.neon) { const lamp = sheets[`lights-${id}`].getContext("2d"); layer.value = 5; ground.visible = true; ground.material.uniforms.color.value.setRGB(...l.neon); lamp.globalCompositeOperation = "destination-over"; lamp.drawImage(snap(scene, cam), at[0] * W, at[1] * H); lamp.globalCompositeOperation = "source-over"; ground.visible = false; layer.value = 4; } } pods.visible = false; }
+  });
+  for (const [id, o] of Object.entries(sheets)) out[`${slug}-${id}`] = o.toDataURL("image/webp", 0.88);
+  if (slug === window.slugs[0] && kinds.includes("tires")) { car.rotation.y = 0; layer.value = 3; tires.forEach((id, i) => { kit.value = i + 1; out[`tires-${id}`] = closeUp(scene, c).toDataURL("image/webp", 0.9); }); renderer.setSize(W * SS, H * SS, false); }
   return out;
 };
 window.slugs = Object.keys(cars);

@@ -15,8 +15,8 @@ import { BayPad, ItemArt, Room, WALL_PX } from "./art";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
 const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
-const GroundCar = ({ model, paint, rim, turn }: { model: string; paint: string; rim?: string; turn: Place["turn"] }) => (
-  <div className="absolute" style={{ width: SPRITE.w, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><CarSprite model={model} paint={paint} rim={rim} {...facing[turn]} /></div>
+const GroundCar = ({ model, paint, rim, fit, turn }: { model: string; paint: string; rim?: string; fit?: cat.Fit; turn: Place["turn"] }) => (
+  <div className="absolute" style={{ width: SPRITE.w, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} {...facing[turn]} /></div>
 );
 /** The customer whose car is in the bay. Always the same one for the same job. */
 function customer(run: string) {
@@ -26,7 +26,7 @@ function customer(run: string) {
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
 type Props = { state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
-type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string }; away?: boolean; item?: string };
+type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
 export function Scene({ state, now, onBay, onCar, onTrip, edit, point }: Props) {
   const t = useT(), n = lotSize(state), frame = useRef<HTMLDivElement>(null);
@@ -60,7 +60,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, edit, point }: Props) 
 
   const count = new Map<string, number>();
   const things: Thing[] = [
-    ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint, rim: c.rim }, away: !edit && state.trips.some((x) => x.car === c.id && now < x.endsAt) }] : [])),
+    ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint, rim: c.rim, fit: c.fit }, away: !edit && state.trips.some((x) => x.car === c.id && now < x.endsAt) }] : [])),
     ...state.items.flatMap((i) => {
       const m = cat.item(i.item), k = (count.get(i.item) ?? 0) + 1; count.set(i.item, k);
       return i.place ? [{ id: i.id, name: `${t(...m.name)} ${k}`, place: i.place, x: i.place.x, y: i.place.y, ...footprint(m, i.place), item: i.item }] : [];
@@ -122,7 +122,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, edit, point }: Props) 
                 </svg>}
                 {x.item && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: at.x, top: at.y }}><ItemArt item={x.item} turn={x.place.turn} /></svg>}
                 {x.away && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><polygon points={points([x.x + 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + x.d - 0.1], [x.x + 0.1, x.y + x.d - 0.1])} strokeWidth={3} strokeDasharray="10 7" className="fill-accent/10 stroke-accent" /></svg>}
-                {((x.car && !x.away) || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
+                {((x.car && !x.away) || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow className="bg-cta" /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
                 {clickable && (
                   <button type="button" aria-label={edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
                     className={clsx("absolute outline-none", edit && "cursor-grab touch-none active:cursor-grabbing")} style={{ left, top: topY, width: W, height: H, clipPath: `polygon(${clip})` }}
