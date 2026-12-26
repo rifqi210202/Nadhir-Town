@@ -13,10 +13,10 @@ import * as cat from "@/game/catalog";
 import { carPower, type Outcome, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame } from "@/game/store";
-import { AGAIN, chapters, darma, insteadOf, LAST, modes, storyAt, storyNow, type Chapter, type Line, type Prize, type PlaceId, type StoryRace, type StorySpot } from "@/game/story";
+import { AGAIN, chapters, darma, insteadOf, journeyOf, journeys, LAST, modes, PART, storyAt, storyNow, type Chapter, type Line, type Prize, type PlaceId, type StoryRace, type StorySpot } from "@/game/story";
 import { ItemPicture } from "./art";
 
-const krom = chapters[LAST].champ, slotIcon = { body: BodyIcon, lights: LampIcon, glass: GlassIcon, suspension: SpringIcon, tires: null };
+const krom = chapters[PART - 1].champ, slotIcon = { body: BodyIcon, lights: LampIcon, glass: GlassIcon, suspension: SpringIcon, tires: null };
 
 /** The little world of a town, photographed by scripts/towns. The tall one is for the cards, the wide one for the page. */
 const Town = ({ place, wide, className }: { place: PlaceId; wide?: boolean; className?: string }) => <span aria-hidden className={clsx("absolute inset-0 bg-cover", className)} style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}story/${place}-${wide ? "wide" : "card"}.webp)` }} />;
@@ -46,7 +46,7 @@ function Talk({ lines, champ }: { lines: Line[]; champ: Chapter["champ"] }) {
 
 /** What a story race just paid, on the result window. */
 export function StoryGains({ race, got }: { race: StoryRace; got: NonNullable<Outcome["story"]> }) {
-  const { t } = useLang(), p = got.prize, c = chapters[race.chapter], over = got.chapter && race.chapter === LAST, model = p.car ? cat.carModel(p.car) : null;
+  const { t } = useLang(), p = got.prize, c = chapters[race.chapter], over = got.chapter && race.chapter === LAST, home = got.chapter && (race.chapter + 1) % PART === 0, model = p.car ? cat.carModel(p.car) : null;
   return (
     <div className="mt-3 space-y-3">
       {model && <CarStage tall model={model.id} paint={model.paint} label={model.name} className="rounded-md" carClass="max-w-72" />}
@@ -57,7 +57,7 @@ export function StoryGains({ race, got }: { race: StoryRace; got: NonNullable<Ou
         {(p.rim || p.part) && !got.instead && <p className="mt-1 text-sm">{t("Milik mobil yang baru menang. Pasang lewat tombol mobilnya di garasi.", "It belongs to the car that just won. Fit it from the car's own menu in the garage.")}</p>}
         {p.cloth && !got.instead && <p className="mt-1 text-sm">{t("Sudah masuk lemari. Pakai lewat Avatar.", "It is in your wardrobe. Put it on under Avatar.")}</p>}
         {got.stored && <p className="mt-1 text-sm">{t("Garasi penuh, jadi sebagian ada di gudang.", "The garage is full, so some of it is in storage.")}</p>}</div>
-      {got.chapter && <><p className="wide text-center text-lg">{over ? t(`Cerita ${modes.find((m) => m.id === race.mode)!.name[0]} tamat!`, `The ${modes.find((m) => m.id === race.mode)!.name[1]} story is complete!`) : t(`Bab ${race.chapter + 1} tamat!`, `Chapter ${race.chapter + 1} complete!`)}</p><Talk lines={c.end} champ={c.champ} /></>}
+      {got.chapter && <><p className="wide text-center text-lg">{over ? t(`Cerita ${modes.find((m) => m.id === race.mode)!.name[0]} tamat!`, `The ${modes.find((m) => m.id === race.mode)!.name[1]} story is complete!`) : t(`Bab ${race.chapter + 1} tamat!`, `Chapter ${race.chapter + 1} complete!`)}</p>{home && <p className="rounded-md bg-warning-soft p-3 text-center font-semibold">{t(...journeys[journeyOf(race.chapter)].note)}</p>}<Talk lines={c.end} champ={c.champ} /></>}
     </div>
   );
 }
@@ -71,33 +71,39 @@ export function StoryNext({ own, spot, stuck, why, onRace }: { own?: OwnedCar; s
     <Button className="shrink-0" disabled={stuck} loading={pending === next.id} onClick={() => onRace(next)}>{why ?? t("Mulai balapan", "Start the race")}</Button></>;
 }
 
-/** S37. The three difficulties, the ten chapters and the races of the one that is open. */
+/** S37. The three difficulties, the two journeys of ten chapters and the races of the one that is open. */
 export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?: OwnedCar; spot: StorySpot | null; onSpot: (s: StorySpot) => void; stuck: boolean; onRace: (id: string) => void; /** Your car and your fuel. */ children: ReactNode }) {
   const { state, act, pending } = useGame(), { t } = useLang(), begun = state.story.seed > 0;
   if (!begun) return (
     <div className="mx-auto max-w-150 space-y-3">
       <div className="relative h-44 overflow-hidden rounded-lg border-3 border-line sm:h-60"><Town place="circuit" wide className="bg-center" /><p className="wide absolute inset-x-0 bottom-2 mx-auto w-fit rounded-md bg-hud px-4 py-1 text-2xl text-on-hud">{t("Piala Khatulistiwa", "The Equator Cup")}</p></div>
       <Talk lines={chapters[0].open} champ={chapters[0].champ} />
-      <p>{t("Sepuluh bab, sepuluh kota, sepuluh juara. Jumlah balapan di setiap bab diacak khusus untukmu, dan setiap kemenangan memberi hadiah yang berbeda.", "Ten chapters, ten towns, ten champions. How many races each chapter has is drawn just for you, and every win pays something different.")}</p>
+      <p>{t("Dua perjalanan, dua puluh kota, dua puluh juara: merebut Piala Khatulistiwa, lalu menyusuri Jalur Nusantara. Jumlah balapan di setiap bab diacak khusus untukmu, dan setiap kemenangan memberi hadiah yang berbeda.", "Two journeys, twenty towns, twenty champions: win back the Equator Cup, then follow the Archipelago Trail. How many races each chapter has is drawn just for you, and every win pays something different.")}</p>
       <div className="text-center"><Button loading={pending === "story"} onClick={() => act("beginStory", { seed: newSeed() || 1 }, "story")}>{t("Mulai cerita", "Begin the story")}</Button></div>
     </div>
   );
-  const { id, road, done, now, chapter: open, low, next } = storyNow(state, spot), { mode } = road, c = chapters[open], races = road.chapters[open], won = races.filter((r) => r.index < done).length;
+  const { id, road, done, now, chapter: open, low, next } = storyNow(state, spot), { mode } = road, c = chapters[open], races = road.chapters[open], won = races.filter((r) => r.index < done).length, part = journeyOf(open), first = part * PART;
   const strip = useRef<HTMLOListElement>(null);
   // On a phone the cards are a strip. The one that is open slides into view.
-  useEffect(() => { const s = strip.current, card = s?.children[open] as HTMLElement | undefined; if (s && card) s.scrollTo({ left: card.offsetLeft - (s.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); }, [open, id]);
+  useEffect(() => { const s = strip.current, card = s?.children[open % PART] as HTMLElement | undefined; if (s && card) s.scrollTo({ left: card.offsetLeft - (s.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); }, [open, id]);
   const shut = open > now, cleared = won === races.length, power = own ? carPower(own) : 0;
   const lines: Line[] = cleared ? c.end : next?.champion ? [{ by: "champ", say: c.dare }] : c.open;
   return (
     <div>
-      <div role="group" aria-label={t("Tingkat kesulitan", "Difficulty")} className="mb-3 grid grid-cols-3 gap-2 short:mb-1.5">{modes.map((m, i) => { const at = storyAt(state, m.id), locked = state.level < m.level, best = cat.carModel(m.cars[1]); return (
+      <div role="group" aria-label={t("Tingkat kesulitan", "Difficulty")} className="mb-3 grid grid-cols-3 gap-2 short:mb-1.5">{modes.map((m, i) => { const at = storyAt(state, m.id), locked = state.level < m.level, best = cat.carModel(m.cars.at(-1)!); return (
         <button key={m.id} type="button" aria-pressed={m.id === id} onClick={() => onSpot({ mode: m.id })} className={clsx("relative flex flex-col items-center rounded-md border-3 p-1.5 text-center sm:grid sm:grid-cols-[auto_1fr] sm:gap-x-2 sm:px-3 sm:text-left short:py-0.5", m.id === id ? "border-cta bg-warning-soft" : "border-line bg-surface hover:border-accent")}>
           <CarSprite model={best.id} paint={best.paint} className={clsx("w-18! sm:row-span-3 sm:w-28! short:w-20!", locked && "opacity-50 grayscale")} />
           <span className="wide flex items-center gap-1 text-base leading-5 sm:self-end sm:text-lg short:text-base short:leading-5">{t(...m.name)}{at.finished && <Check aria-label={t("Tamat", "Complete")} className="size-5 text-success" strokeWidth={4} />}</span>
           <span className="sm:justify-self-start"><Stars n={i + 1} /></span>
           <span className="text-sm leading-4 text-muted sm:self-start">{locked ? <span className="inline-flex items-center gap-1"><Lock aria-hidden className="size-4" />Level {m.level}</span> : t(`${at.done} dari ${at.road.races.length} balapan`, `${at.done} of ${at.road.races.length} races`)}</span>
         </button>); })}</div>
-      <ol ref={strip} aria-label={t("Bab", "Chapters")} className="chapter-strip mb-2">{chapters.map((x, i) => { const locked = low || i > now, full = road.chapters[i].every((r) => r.index < done); return (
+      <div role="group" aria-label={t("Perjalanan", "Journeys")} className="mb-1 grid grid-cols-2 gap-2">{journeys.map((j, i) => { const from = i * PART, full = road.chapters[from + PART - 1].every((r) => r.index < done), locked = !low && now < from; return (
+        <button key={j.place} type="button" aria-pressed={i === part} onClick={() => onSpot({ mode: id, chapter: journeyOf(now) === i ? now : from })} className={clsx("relative h-14 overflow-hidden rounded-md border-3 text-left short:h-10", i === part ? "border-cta" : "border-line hover:border-accent")}>
+          <Town place={j.place} wide className={clsx("bg-[center_45%]", i !== part && "opacity-70")} />
+          <span className="absolute inset-y-0 left-0 flex max-w-full flex-col justify-center bg-hud/85 pr-3 pl-2 text-on-hud sm:pr-4 sm:pl-3"><span className="wide text-sm leading-4 sm:text-lg sm:leading-5 short:text-sm short:leading-4">{t(...j.name)}</span>
+            <span className="flex items-center gap-1 text-xs leading-4 sm:text-sm short:text-xs short:leading-4">{full ? <Check aria-label={t("Tamat", "Complete")} className="size-4 text-coins" strokeWidth={4} /> : locked && <Lock aria-label={t("Terkunci", "Locked")} className="size-3.5" />}{t(`Bab ${from + 1} sampai ${from + PART}`, `Chapters ${from + 1} to ${from + PART}`)}</span></span>
+        </button>); })}</div>
+      <ol ref={strip} aria-label={t("Bab", "Chapters")} className="chapter-strip mb-2">{chapters.slice(first, first + PART).map((x, n) => { const i = first + n, locked = low || i > now, full = road.chapters[i].every((r) => r.index < done); return (
         <li key={x.place}><button type="button" aria-pressed={i === open} aria-label={`${t(`Bab ${i + 1}`, `Chapter ${i + 1}`)}, ${t(...x.town)}, ${full ? t("tamat", "complete") : locked ? t("terkunci", "locked") : t("sedang jalan", "in progress")}`} onClick={() => onSpot({ mode: id, chapter: i })} data-locked={locked || undefined} className="chapter-card">
           <span className="chapter-picture"><Town place={x.place} className="bg-center" /></span>
           <CarSprite model={road.chapters[i].at(-1)!.rival.car} paint={x.champ.paint} rim={x.champ.rim} fit={x.champ.fit} className="chapter-car" />
@@ -105,7 +111,7 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
           <span className="chapter-name">{t(...x.town)}</span>
           {(full || locked) && <span aria-hidden className={clsx("absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-pill border-2 border-surface text-on-hud", full ? "bg-success" : "bg-hud")}>{full ? <Check className="size-4" strokeWidth={4} /> : <Lock className="size-3" strokeWidth={3} />}</span>}
         </button></li>); })}</ol>
-      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-accent-soft px-3 py-2 text-sm"><Trophy aria-hidden className="size-5 shrink-0 text-coins-ink" /><b>{t("Hadiah utama", "Grand prize")}</b><PrizeList prize={road.races.at(-1)!.prize} /></div>
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-accent-soft px-3 py-2 text-sm"><Trophy aria-hidden className="size-5 shrink-0 text-coins-ink" /><b>{t("Hadiah utama", "Grand prize")}</b><PrizeList prize={road.chapters[first + PART - 1].at(-1)!.prize} /></div>
       <div className="items-start gap-4 max-lg:space-y-3 lg:grid lg:grid-cols-2">
         <section aria-labelledby="chapter" className="space-y-3">
           <div className="relative h-36 overflow-hidden rounded-lg border-3 border-line sm:h-52"><Town place={c.place} wide className="bg-[center_30%]" />

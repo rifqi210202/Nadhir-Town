@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.36", date: "2026-12-26", name: ["Sepuluh bab cerita baru", "Ten new story chapters"], changes: [
+    ["Mode cerita sekarang 20 bab. Setelah Piala Khatulistiwa ada Jalur Nusantara: Singkawang, Banjarmasin, Toraja, Ternate, Jayawijaya, Labuan Bajo, Ende, Belitung, Bukittinggi, dan Sabang.", "The story now has 20 chapters. After the Equator Cup comes the Archipelago Trail: Singkawang, Banjarmasin, Toraja, Ternate, Jayawijaya, Labuan Bajo, Ende, Belitung, Bukittinggi and Sabang."],
+    ["Sepuluh juara baru, sepuluh kota 3D baru yang juga menjadi latar balapannya, dan kelanjutan kisah Pak Darma dan Juragan Krom.", "Ten new champions, ten new 3D towns that are also the scenery of their races, and what happened next to Pak Darma and Juragan Krom."],
+    ["Juara bab 15 dan bab 20 memberi mobil. Bab 20 juga memberi gems dan Kompas Nusantara untuk dipajang, beda warna di tiap tingkat kesulitan.", "The champions of chapters 15 and 20 give a car. Chapter 20 also gives gems and an Archipelago Compass to display, in a different color for each difficulty."],
+    ["Yang sudah menamatkan bab 10 langsung lanjut ke bab 11. Perjalanan lamamu tidak berubah.", "If you finished chapter 10 you go straight on to chapter 11. The road you were on has not changed."]] },
   { id: "1.35", date: "2026-12-26", name: ["Lima musim", "Five seasons"], changes: [
     ["Sekarang ada lima musim: hujan, kemarau, gugur, salju, dan semi. Musim berganti setiap 3 hari, dan kota di sekitar garasimu ikut berubah.", "There are now five seasons: rain, dry, autumn, snow and spring. They change every 3 days, and the town around your garage changes with them."],
     ["Hujan, salju, daun, dan kelopak bunga turun di luar garasi, di semua balapan, dan di foto garasimu. Hasil balapan tidak terpengaruh.", "Rain, snow, leaves and petals fall outside the garage, in every race and in your garage photo. They do not change the result of a race."],

@@ -1,4 +1,4 @@
-// Photographs the towns to public/story: for the ten of the story a tall picture (card) and a wide one, and for every race
+// Photographs the towns to public/story: for the twenty of the story a tall picture (card) and a wide one, and for every race
 // the long view behind it (back) and the street (road), which repeats. Needs Playwright with Chromium. More words pick towns: `node scripts/towns/render.mjs temple bay`. ONLY=back,road picks pictures, QUICK=1 is rougher and faster, OUT=/some/folder keeps the real ones as they are.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -11,7 +11,7 @@ async function open() {
   await page.route("http://towns.local/**", async (route) => {
     const path = new URL(route.request().url()).pathname, js = async (file) => route.fulfill({ contentType: "text/javascript", body: await readFile(file) });
     if (path === "/") return route.fulfill({ contentType: "text/html", body: `<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module" src="/towns.js"></script>` });
-    if (path === "/towns.js" || path === "/toys.js") return js(at(`.${path}`));
+    if (["/towns.js", "/toys.js", "/nusantara.js"].includes(path)) return js(at(`.${path}`));
     return path.startsWith("/three/") ? js(at(`../../node_modules${path}`)) : route.fulfill({ status: 404 });
   });
   await page.goto("http://towns.local/"); await page.waitForFunction(() => window.towns, null, { timeout: 20000 }); return page;

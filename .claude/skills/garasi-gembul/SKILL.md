@@ -37,7 +37,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
 | `src/game/engine.ts` | Semua aturan, berupa fungsi murni `(state, input, now)` |
 | `src/game/trail.ts` | Petualangan peta: peta dan hadiah dihitung dari jam, tanpa server |
-| `src/game/story.ts` | Mode cerita: bab, tokoh, lawan, dan hadiah. Urutan undiannya jangan diubah, karena perjalanan pemain ikut berubah |
+| `src/game/story.ts` | Mode cerita: bab, tokoh, lawan, dan hadiah. Tambah bab hanya di akhir, sepuluh sekaligus (`journeys`). Urutan undiannya jangan diubah, karena perjalanan pemain ikut berubah |
 | `src/game/synth.ts`, `sound.ts` | Efek suara dan musik, dibuat dari nada tanpa file audio |
 | `src/game/api.ts` | Simpan dan baca progres di browser |
 | `src/game/save.ts` | File cadangan: membuat, membaca, dan memeriksa isinya |
@@ -46,7 +46,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/components/ui/` | Komponen dasar. `car-layers.ts` adalah daftar lapisan gambar mobil |
 | `src/game/car-facts.ts` | Cerita dan data mobil asli untuk jendela My Own Cars |
 | `scripts/cars/` | Model 3D. `build.js` membuat mobilnya, `scene.js` memotretnya untuk `public/cars`, `live.js` memutarnya di jendela My Own Cars |
-| `scripts/towns/` | Miniatur 3D kota untuk mode cerita dan latar balapan. `npm run towns` memotretnya ke `public/story` |
+| `scripts/towns/` | Miniatur 3D kota untuk mode cerita dan latar balapan (`towns.js` bab 1 sampai 10, `nusantara.js` bab 11 sampai 20). `npm run towns` memotretnya ke `public/story` |
 | `e2e/play.mjs` | Uji yang memainkan game di ukuran desktop dan HP. Fitur yang berdiri sendiri diuji di `e2e/more.mjs` |
 
 ## Pilih panduannya

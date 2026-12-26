@@ -320,6 +320,19 @@ The owner liked the miniatures and asked for the same behind the races.
   - Race: 75% more work than before the seasons, now 17%. `Weather` is a `memo`, because a race renders 60 times a second; a race has one layer in place of two; and the town behind an open window has no moving layers.
 - Not measured on a real phone: whether the moving layers cost battery or make an old one slow.
 
+## Ten more chapters (v1.36, screen S37)
+
+The owner asked for ten more chapters in the story. Chapters 11 to 20 are a second journey, the Archipelago Trail, from Singkawang to Kilometer Zero in Sabang.
+
+- The first ten chapters are untouched. The races are drawn from one stream per difficulty, so chapters may only be added at the end. A test compares the first ten chapters of 299 seeds with a print taken before the change.
+- Somebody who had finished the story is simply at chapter 11 now. Nothing in the save changed.
+- `journeys` and `PART` split the story in tens. Every journey pays a car at its fifth chapter, and a car, gems and a trophy at its tenth. The new trophy is a compass in three colors.
+- Power and skill of the rivals climb with a slope of their own after chapter 10. With the old slope the last rivals on Hard would have needed more power than any car can reach, and a skill that beats a perfect run. Now chapter 20 on one difficulty is about as hard as chapter 10 on the next.
+- Checked with a made-up practised driver (reacts in 0.22 to 0.38 seconds, shifts up to 60 ms off). The champion of chapter 20 on Hard loses to them in 50% of the races in the strongest car, on Medium in 80% with a Skyline on a race engine, on Easy always with a Mustang. That is a sum, not real players.
+- The page shows one journey at a time, so a phone still has ten cards to slide through.
+- The ten towns are in `scripts/towns/nusantara.js`, with the same four pictures each (40 files, 1.7 MB). They hint at real places and copy none.
+- New mission: finish 60 chapters. The mission for 30 stays as it was.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

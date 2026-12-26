@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThemes, judgeExpo, places } from "./expo.ts";
 import { motors, overtones, turns } from "./motors.ts";
 import { clock, songAfter, songName } from "./songs.ts";
@@ -17,7 +18,7 @@ import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, garageOf, HEARTS, helpedAt, markAt, needHelp, neighbors } from "./hood.ts";
 import { makeVisit, palGarage, readVisit, type Pal } from "./share.ts";
-import { AGAIN, chapters, HALF, insteadOf, LAST, modeOf, modes, racerOf, RACES, roadOf, storyAt, storyNow } from "./story.ts";
+import { AGAIN, chapters, HALF, insteadOf, LAST, modeOf, PART, modes, racerOf, RACES, roadOf, storyAt, storyNow } from "./story.ts";
 import { dayGift, giftCar, giftCars, monthGift } from "./login.ts";
 import { carFacts } from "./car-facts.ts";
 import { questNow, questsOn, questsWait, weekly, weeklyPool } from "./quest.ts";
@@ -553,25 +554,33 @@ test("the class of a car follows its power", () => {
   assert.deepEqual([0, 249, 250, 399, 400, 549, 550, 699, 700].map(cat.gradeOf), ["D", "D", "C", "C", "B", "B", "A", "A", "S"]);
   const order = cat.grades.map(([g]) => g); for (const c of cat.cars) assert.ok(order.indexOf(cat.gradeOf(cat.powerAt(c.id, cat.engine.length))) <= order.indexOf(cat.gradeOf(c.power)));
 });
-test("story: ten chapters with a number of races of their own, and never the same kind of prize twice in one", () => {
+test("story: twenty chapters with a number of races of their own, and never the same kind of prize twice in one", () => {
   const counts = new Set<number>(), kind = (p: object) => (["cloth", "rim", "part", "fuel", "credits"] as const).find((k) => k in p) ?? "coins";
   const pictures = new Set(readdirSync(new URL("../../public/story/", import.meta.url))); for (const c of chapters) for (const kind of ["card", "wide", "back", "road"]) assert.ok(pictures.has(`${c.place}-${kind}.webp`), `${c.place}-${kind}`);
   for (const name of ["home", "home-dusk", "home-night"].flatMap((h) => [`${h}-back`, `${h}-road`]).concat("finish")) assert.ok(pictures.has(`${name}.webp`), name);
-  assert.equal(chapters.length, 10); assert.equal(new Set(chapters.map((c) => c.place)).size, 10); assert.deepEqual(chapters.flatMap((c) => (cat.validLook(c.champ.look) ? [] : [c.champ.name])), []);
+  assert.equal(chapters.length, 20); assert.equal(new Set(chapters.map((c) => c.place)).size, 20); assert.equal(new Set(chapters.map((c) => c.champ.name)).size, 20); assert.deepEqual(chapters.flatMap((c) => (cat.validLook(c.champ.look) ? [] : [c.champ.name])), []);
   for (let seed = 1; seed < 80; seed++) { const worth = modes.map((m) => {
     const road = roadOf(seed, m.id); assert.deepEqual(road.races.map((r) => r.index), road.races.map((_, i) => i)); let before = 0;
     road.chapters.forEach((races, c) => {
       counts.add(races.length); assert.ok(races.length >= RACES.min && races.length <= RACES.max); assert.equal(new Set(races.map((r) => r.rival.name)).size, races.length);
       const small = races.filter((r) => !r.champion).map((r) => kind(r.prize)); assert.equal(new Set(small).size, small.length); assert.ok(races.every((r) => r.prize.coins > 0));
-      const last = races.at(-1)!, p = last.prize; assert.ok(last.champion && last.rival.name === chapters[c].champ.name); assert.equal(!!p.car, c === HALF || c === LAST); assert.equal(!!p.item, c === LAST);
+      const last = races.at(-1)!, p = last.prize; assert.ok(last.champion && last.rival.name === chapters[c].champ.name); assert.equal(!!p.car, c % PART === HALF || c % PART === PART - 1); assert.equal(!!p.item, c % PART === PART - 1); assert.ok(last.rival.skill < 1); assert.equal(p.item, c === PART - 1 ? modes.find((x) => x.id === m.id)!.cups[0] : c === LAST ? modes.find((x) => x.id === m.id)!.cups[1] : undefined);
       for (const { rival: x, prize: q } of races) { cat.carModel(x.car); if (x.rim) cat.rim(x.rim); { const { livery: l, ...fit } = x.fit ?? {}; Object.values(fit).forEach(cat.part); if (l) livery(l); } if (q.cloth) cat.cloth(q.cloth); if (q.rim) cat.rim(q.rim); if (q.part) cat.part(q.part); }
       assert.ok(last.rival.skill > before); before = last.rival.skill;
       // Nobody is out of reach: a clean run in an equal car always wins.
       for (const { rival: x } of races) { const power = cat.powerAt(x.car, x.engine); assert.ok(judge(seed, power, { power, skill: x.skill }, perfectRun(seed, power)).won, `${m.id} ${c + 1} ${x.name}`); }
     });
-    return { coins: road.races.reduce((a, r) => a + r.prize.coins, 0) / road.races.length, car: cat.carModel(m.cars[1]).price, gems: m.gems };
+    return { coins: road.races.reduce((a, r) => a + r.prize.coins, 0) / road.races.length, car: cat.carModel(m.cars.at(-1)!).price, gems: m.gems };
   }); assert.ok(worth[0].coins < worth[1].coins && worth[1].coins < worth[2].coins && worth[0].car < worth[1].car && worth[1].car < worth[2].car && worth[0].gems < worth[2].gems); }
   assert.equal(counts.size, RACES.max - RACES.min + 1, "every length turns up"); assert.notDeepEqual(roadOf(1, "easy").chapters.map((c) => c.length), roadOf(2, "easy").chapters.map((c) => c.length));
+});
+test("story: the second journey leaves the first as it was, and goes on from there", () => {
+  // Drawn before chapters 11 to 20 were written. If this changes, players who are on their way get another road.
+  const print = createHash("sha256"); for (let seed = 1; seed < 300; seed++) for (const m of modes) print.update(JSON.stringify(roadOf(seed, m.id).chapters.slice(0, PART))); assert.equal(print.digest("hex").slice(0, 16), "f7d6cd8ffb2a08f0");
+  for (const m of modes) { const road = roadOf(5, m.id), done = road.chapters.slice(0, PART).flat().length, s = game({ level: 9, story: { seed: 5, done: { easy: 0, medium: 0, hard: 0, [m.id]: done } } });
+    const at = storyAt(s, m.id); assert.equal(at.chapter, PART); assert.ok(!at.finished); assert.equal(storyNow(s, null).next?.id, road.chapters[PART][0].id);
+    // The strongest car of all can match everybody, so the last towns are hard but never hopeless.
+    const best = Math.max(...cat.cars.map((c) => cat.powerAt(c.id, cat.engine.length))); for (const r of road.races) assert.ok(cat.powerAt(r.rival.car, r.rival.engine) <= best); }
 });
 test("story: races open in order, each pays once, and the last one gives the cup and the car", () => {
   const start = game({ level: 9, xp: 3600, lot: 2, cars: [{ id: "c", model: "lamborghini-countach-1985", paint: "#24292b", engine: 5, place: null }] });
@@ -585,7 +594,7 @@ test("story: races open in order, each pays once, and the last one gives the cup
     const had = structuredClone(s), out = go(s, r.id), p = r.prize, instead = insteadOf(p, had, had.cars[0]); s = out.state; assert.equal(out.reward?.coins, p.coins + instead, r.id); assert.equal(s.story.done[m.id], r.index + 1); assert.equal(!!out.story?.chapter, r.champion);
     if (p.cloth) assert.ok(s.wardrobe.includes(p.cloth)); if (p.rim) assert.ok(s.cars[0].rims?.includes(p.rim)); if (p.part) assert.ok(s.cars[0].parts?.includes(p.part)); if (p.fuel) assert.ok(s.can >= p.fuel); if (p.car) assert.equal(s.cars.at(-1)!.model, p.car); if (p.item) assert.equal(s.items.at(-1)!.item, p.item);
   }
-  assert.equal(new Set(s.wardrobe).size, s.wardrobe.length); assert.deepEqual([s.counts.story_chapter, s.cars.length, s.items.filter((i) => i.item.startsWith("cup-")).length], [30, 7, 3]); assert.ok(modes.every((m) => storyAt(s, m.id).finished)); assert.equal(storyNow(s, null).next, null); assert.deepEqual([...conflicts(s)], []);
+  assert.equal(new Set(s.wardrobe).size, s.wardrobe.length); assert.deepEqual([s.counts.story_chapter, s.cars.length, s.items.filter((i) => i.item.startsWith("cup-")).length], [60, 13, 3]); assert.equal(s.items.filter((i) => i.item.startsWith("compass-")).length, 3); assert.ok(modes.every((m) => storyAt(s, m.id).finished)); assert.equal(storyNow(s, null).next, null); assert.deepEqual([...conflicts(s)], []);
   assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.story, s.story); const bad = structuredClone(s); bad.story.done.easy++; assert.equal(readBackup(makeBackup(bad, T), T), null);
   const { story: _, ...old } = game(); assert.deepEqual(upgradeSave(structuredClone(old) as State, T).story, { seed: 0, done: { easy: 0, medium: 0, hard: 0 } });
 });

@@ -30,7 +30,7 @@ export function GemsWindow({ onClose }: { onClose: () => void }) {
     [t("Kalahkan bos terakhir petualangan", "Beat the last boss of an adventure"), `+${cat.TRAIL.gems}`],
     [t("Taklukkan satu tempat di peta kota", "Clear a place on the town map"), cat.range(cat.spots.map((s) => s.credits))],
     [t("Pajang mobil di pameran", "Show a car at the exhibition"), cat.range(EXPO.prizes)],
-    [t("Menangkan balapan cerita", "Win races in story mode"), cat.range(modes.flatMap((m) => [m.gems, m.lastGems]))],
+    [t("Menangkan balapan cerita", "Win races in story mode"), cat.range(modes.flatMap((m) => [m.gems, ...m.lastGems]))],
     [t("Tamatkan misi berantai", "Finish a chain of missions"), cat.range(cat.chains.map((c) => c.credits))],
     [t("Misi tetap yang sulit", "The hard long-term missions"), cat.range(cat.missions.flatMap((m) => m.credits ?? []))],
   ];

@@ -1,7 +1,8 @@
-// The ten towns of the story as little worlds. Everything is our own drawing: famous places are only hinted at.
+// The towns of the story as little worlds: ten here, and the ten of the second journey in nusantara.js. Everything is our own drawing: famous places are only hinted at.
 // Each world stands around the middle, with a road that comes in from the front, where the page puts the champion's car.
 // `far` asks for more of the same to the left and right, for the long picture behind a race.
 import * as THREE from "three";
+import { nusantara, nusantaraStreets } from "./nusantara.js";
 import { ball, beam, box, bush, cloud, dice, fan, flat, glow, group, hut, lamp, land, mat, outline, palm, place, put, road, shine, shop, spun, stars, tower, tree, tube, water, waves } from "./toys.js";
 
 const sin = Math.sin, cos = Math.cos, PI = Math.PI, hump = (x, z, cx, cz, r, h) => h * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
@@ -127,13 +128,13 @@ const home = (light, lit) => ({ light, only: true, make(r) {
     many(26, (i) => { const x = -44 + i * 3.5, z = -12 - ((i * 5) % 7); return place(i % 3 ? tree(r, 1.6) : hut(walls[i % 6], roofs[(i * 5) % 6], { w: 2.6, h: 1.6, d: 2, lit }), x, f(x, z) - 0.05, z); }), many(9, (i) => lit ? lamp(-32.4 + i * 8.1, 0.4, 0.1, 2.6) : place(bush(r, 1), -32.4 + i * 8.1, 0.1, -0.4)), many(4, (i) => { const x = -27 + i * 18; return group(beam([x - 4, 4.4, -2.6], [x + 4, 4.4, -2.6], 0.02, "#ffffff"), many(12, (k) => flat(outline([[-0.2, 0], [0.2, 0], [0, -0.42]]), 0.02, ["#e02d2d", "#ffc823", "#22b0c0", "#ff7fb0"][k % 4], [x - 3.7 + k * 0.67, 4.38, -2.6]))); }),
     lit && stars(r), many(9, (i) => place(cloud(r, 1 + (i % 3) * 0.2, light === day ? "#ffffff" : lit && light === night ? "#5a6fc0" : "#ffc8c8"), -36 + i * 9, 9.4 + ((i * 5) % 3), -22)), light !== day && [ball(2.2, new THREE.MeshBasicMaterial({ color: light === night ? "#fff6d0" : "#ffe2a0", fog: false }), [12, 11, -42], { shade: false }), shine(light === night ? "#bcd0ff" : "#ffb070", 12, [12, 11, -41], 0.7)]];
 } });
-Object.assign(worlds, { home: home(day, false), "home-dusk": home(dusk, true), "home-night": home(night, true) });
+Object.assign(worlds, nusantara({ day, dusk, night }), { home: home(day, false), "home-dusk": home(dusk, true), "home-night": home(night, true) });
 
 /** The street of a race: what it is paved with, the ground beside it, and the fence that keeps the crowd back. */
 const tar = { c: "#5d6873", line: "#ffd23f", edge: "#ffffff" }, streets = {
   city: { ...tar, side: "#86cf5c", fence: "curb" }, tea: { ...tar, side: "#6fbf4a", fence: "wood" }, bridge: { ...tar, side: "#4f8f5a", fence: "curb" }, temple: { c: "#c08a5e", line: "#f7e3c0", edge: "#e8c898", side: "#8fbf4f", fence: "stone", paved: "brick" }, volcano: { c: "#d9ab62", line: "#fbe8b8", edge: "#f7dfa8", side: "#eec883", fence: "wood" },
   gate: { c: "#c9805c", line: "#ffe9c0", edge: "#f0cfa0", side: "#7fbf56", fence: "stone", paved: "brick" }, bay: { ...tar, side: "#ffe6ae", fence: "rope" }, ships: { c: "#a56b3c", line: "#ffe08a", edge: "#e8c888", side: "#9a6236", fence: "rope", paved: "plank" }, isles: { ...tar, side: "#fff0c4", fence: "rope" }, circuit: { ...tar, c: "#525c70", side: "#3f8f5a", fence: "curb" },
-  home: { ...tar, side: "#dfe7ee", fence: "curb" }, "home-dusk": { ...tar, side: "#dfe7ee", fence: "curb" }, "home-night": { ...tar, side: "#dfe7ee", fence: "curb" } };
+  home: { ...tar, side: "#dfe7ee", fence: "curb" }, "home-dusk": { ...tar, side: "#dfe7ee", fence: "curb" }, "home-night": { ...tar, side: "#dfe7ee", fence: "curb" }, ...nusantaraStreets(tar) };
 /** Length of the piece of street in one picture. It repeats, so everything on it stands three times. */
 const LONG = 24, DEEP = 14, TILT = 0.61;
 function paving(c, kind) {
@@ -144,7 +145,7 @@ function paving(c, kind) {
   const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 14 / 12); t.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 });
 }
 function street(id, r) {
-  const { c, line, edge, side, fence, paved } = streets[id], lit = /night|circuit|ships/.test(id), strip = (z, d, color, y) => box(LONG, 0.04, d, color, [0, y, z], { r: 0.01, shade: false }), rub = mat("#1b2430", { transparent: true, opacity: 0.13 });
+  const { c, line, edge, side, fence, paved } = streets[id], lit = /night|circuit|ships|lantern|^light$/.test(id), strip = (z, d, color, y) => box(LONG, 0.04, d, color, [0, y, z], { r: 0.01, shade: false }), rub = mat("#1b2430", { transparent: true, opacity: 0.13 });
   const rail = { curb: () => many(24, (i) => box(0.98, 0.42, 0.34, i % 2 ? "#e8402c" : "#ffffff", [-11.5 + i, 0, -0.45], { r: 0.1 })), wood: () => [many(12, (i) => box(0.2, 0.74, 0.2, "#8a5a34", [-11 + i * 2, 0, -0.45], { r: 0.05 })), [0.26, 0.52].map((y) => box(LONG, 0.13, 0.1, "#b07a42", [0, y, -0.4], { r: 0.02 }))], stone: () => many(16, (i) => box(1.44, i % 4 ? 0.38 : 0.62, 0.42, i % 4 ? "#b9b3c2" : "#a49eae", [-11.25 + i * 1.5, 0, -0.45], { r: 0.09 })), rope: () => many(12, (i) => [tube(0.13, 0.15, 0.72, i % 2 ? "#ffffff" : "#1f74d8", [-11 + i * 2, 0, -0.45]), put(new THREE.TorusGeometry(1.06, 0.045, 8, 24, 1.9), "#f0d9a0", [-10 + i * 2, 1.36, -0.45], { rz: -PI / 2 - 0.95, s: [1, 1, 1] })]) }[fence]();
   // The crowd comes in bunches, with room between them to see the town.
   const crowd = [[-10.4, 5], [-5.6, 3], [-1, 4], [4.2, 5], [9.2, 4]].flatMap(([x, n]) => many(n, (i) => place(fan(r), x + (i - (n - 1) / 2) * 0.62 + r() * 0.1, 0, -1.05 - (i % 2) * 0.35, { s: 1.08 + r() * 0.12 })));

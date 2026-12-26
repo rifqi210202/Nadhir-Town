@@ -129,7 +129,7 @@ opt-level = 3
 
 - Program percobaan dengan semua pustaka di atas berhasil dibangun menjadi `.exe` Windows 64-bit. Ukurannya **1,1 MB**, sudah termasuk dua gambar mobil, satu font, dan satu suara.
 - Program yang sama dijalankan di Linux. Mobil dengan cat berwarna, font, dan teks tampil benar.
-- Semua 291 gambar WebP di `app/public/cars` dan `app/public/story` terbuka dengan `image-webp`. Peta livery yang dicoba hasilnya sama persis dengan pustaka WebP resmi.
+- Semua 291 gambar WebP yang ada saat itu di `app/public/cars` dan `app/public/story` terbuka dengan `image-webp`. Peta livery yang dicoba hasilnya sama persis dengan pustaka WebP resmi.
 - Pengacak angka dari `race.ts` yang ditulis ulang ke Rust menghasilkan angka yang sama persis pada empat benih yang dicoba.
 
 **Yang belum dibuktikan:** menjalankan `.exe` di Windows, bunyi suaranya, kotak pilih file, mobil 3D, dan pemasangnya.
