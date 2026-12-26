@@ -1,4 +1,5 @@
-import { films, lifts, neons, rimSheets, tireSheets } from "./car-look";
+import { films, lifts, neons } from "./car-look";
+import places from "./car-sheets.json";
 
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */
 export type CarView = "show" | "front" | "rear" | "side";
@@ -6,22 +7,32 @@ export type CarView = "show" | "front" | "rear" | "side";
 export type CarFit = { body?: string; lights?: string; tires?: string; suspension?: string; glass?: string };
 export type CarLook = { model: string; paint: string; /** A set from the shop. Leave it out for the rims the car came with. */ rim?: string; fit?: CarFit };
 
-/** One picture on top of the last. The sheet is a grid and cell is the part of it to show. */
+/** Every picture of a car is this big. */
+export const W = 640, H = 560;
+/** One picture on top of the last, cut from a sheet. In pixels: how big the sheet is, and where the corner of the picture lies on it. */
 export type CarLayer = {
-  key: string; sheet: string; grid: [cols: number, rows: number]; cell: [col: number, row: number];
+  key: string; sheet: string; size: [width: number, height: number]; from: [x: number, y: number];
+  /** The part of the picture that belongs to it: left, top, width, height. Around it lie pieces of other pictures. */
+  only?: [x: number, y: number, width: number, height: number];
   /** Fills the shape of the picture with a color, and blends the picture into it. "flat" shows only the color. */
   tint?: { color: string; blend: "multiply" | "hard-light" | "flat" };
-  /** Only the part of the height where wheels are: 250 to 530 of 560 rows. */
-  band?: true;
   /** The dark inside of the wheel arches, which shows when the body goes up. */
   dark?: true;
 };
-export const BAND = { top: 250 / 560, height: 0.5 };
 export const carSheet = (name: string) => `${process.env.NEXT_PUBLIC_ASSETS ?? "/"}cars/${name}.webp`;
 
 const added = (id?: string): id is string => !!id && id !== "standard";
-/** Where each view sits on a sheet of two by two. */
-const corner: Record<CarView, [number, number]> = { show: [0, 0], front: [1, 0], rear: [0, 1], side: [1, 1] };
+/** Written by scripts/cars/render.mjs. Sizes and places count in steps of 8 pixels. A place is x, y, width and height on the sheet, then left and top in the picture, or nothing when the part cannot be seen from there. */
+type Places = Record<string, Record<string, { size: number[]; at: Record<string, number[][]> }>>;
+const views: CarView[] = ["show", "front", "rear", "side"], STEP = 8;
+/** A shop part of this car, wherever its sheet is. */
+export function carPart(model: string, part: string, n: number): Pick<CarLayer, "sheet" | "size" | "from" | "only"> | null {
+  for (const [name, { size, at }] of Object.entries((places as Places)[model] ?? {})) if (at[part]) {
+    const p = at[part][n]; if (!p?.length) return null; const [x, y, w, h, left, top] = p.map((v) => v * STEP);
+    return { sheet: `${model}-${name}`, size: [size[0] * STEP, size[1] * STEP], from: [x - left, y - top], only: [left, top, w, h] };
+  }
+  return null;
+}
 /** The car itself has two sheets of three rows: paint, the rest of the body, and what stays on the ground. "show" stands alone, so the shop loads little; these three share the other one. */
 const turns: CarView[] = ["front", "rear", "side"];
 /** One metre up, as a share of the height of the picture, for the angle of each view. */
@@ -30,24 +41,23 @@ const metre: Record<CarView, number> = { show: 33.7, front: 30, rear: 30, side: 
 /**
  * A car from public/cars, from the ground up: glow, wheels with shop tires and rims, then the body, which the suspension moves up by `lift` percent:
  * grey paint tinted here, glass and trim, window film, lights and the body kit. The body has holes where the wheels show.
- * A kit sheet is four wide: its paint on the left, the rest on the right. The page and the garage photo both draw from this list.
+ * A kit has two layers, its paint and the rest. The page and the garage photo both draw from this list.
  */
 export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarView) {
-  const turned = view !== "show", [col, row] = corner[view], neon = neons[fit.lights ?? ""], film = films[fit.glass ?? ""], lift = (lifts[fit.suspension ?? ""] ?? 0) * metre[view];
-  const base = (n: number) => ({ sheet: `${model}-${turned ? "turn" : "show"}`, grid: [turned ? 3 : 1, 3] as [number, number], cell: [turned ? turns.indexOf(view) : 0, n] as [number, number] });
-  const four = (name: string) => ({ sheet: `${model}-${name}`, grid: [2, 2] as [number, number], cell: [col, row] as [number, number] });
-  const wheels = (kind: "rims" | "tires", id?: string): CarLayer[] => { const i = (kind === "rims" ? rimSheets : tireSheets).indexOf(id ?? ""); return i < 0 ? [] : [{ key: kind, sheet: `${model}-${kind}-${Math.floor(i / 2) + 1}`, grid: [2, 4], cell: [col, (i % 2) * 2 + row], band: true }]; };
-  const kit = { sheet: `${model}-body-${fit.body}`, grid: [4, 2] as [number, number] };
+  const turned = view !== "show", neon = neons[fit.lights ?? ""], film = films[fit.glass ?? ""], lift = (lifts[fit.suspension ?? ""] ?? 0) * metre[view];
+  const base = (n: number) => ({ sheet: `${model}-${turned ? "turn" : "show"}`, size: [turned ? W * 3 : W, H * 3] as [number, number], from: [turned ? turns.indexOf(view) * W : 0, n * H] as [number, number] });
+  /** Nothing when the car does not wear it, or when it is hidden from this side. */
+  const part = (key: string, id?: string, more: Partial<CarLayer> = {}): CarLayer[] => { const p = added(id) && carPart(model, id, views.indexOf(view)); return p ? [{ key, ...p, ...more }] : []; };
   const arches: CarLayer | null = lift > 0 ? { key: "arches", ...base(2), dark: true } : null;
   const ground: CarLayer[] = [
-    ...(neon ? [{ key: "glow", ...four("glow"), tint: { color: neon, blend: "flat" as const } }] : []),
-    { key: "ground", ...base(2) }, ...wheels("tires", fit.tires), ...wheels("rims", rim),
+    ...part("glow", neon && "glow", { tint: { color: neon, blend: "flat" } }),
+    { key: "ground", ...base(2) }, ...part("tires", fit.tires), ...part("rims", rim),
   ];
   const body: CarLayer[] = [
     { key: "paint", ...base(0), tint: { color: paint, blend: "multiply" } }, { key: "trim", ...base(1) },
-    ...(film ? [{ key: "film", ...four("glass"), tint: { color: film, blend: "hard-light" as const } }] : []),
-    ...(added(fit.lights) ? [{ key: "lights", ...four(`lights-${neon ? "led" : fit.lights}`) }] : []),
-    ...(added(fit.body) ? [{ key: "kit-paint", ...kit, cell: [col, row] as [number, number], tint: { color: paint, blend: "multiply" as const } }, { key: "kit", ...kit, cell: [col + 2, row] as [number, number] }] : []),
+    ...part("film", film && "glass", { tint: { color: film, blend: "hard-light" } }),
+    ...part("lights", neon ? "led" : fit.lights),
+    ...part("kit-paint", added(fit.body) ? `${fit.body}-paint` : undefined, { tint: { color: paint, blend: "multiply" } }), ...part("kit", fit.body),
   ];
   return { lift, arches, ground, body };
 }

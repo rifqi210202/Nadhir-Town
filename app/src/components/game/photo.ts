@@ -1,4 +1,4 @@
-import { BAND, carLayers, carSheet, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
+import { carLayers, carSheet, H, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
 
 /** Draws the garage photo on a canvas, in the browser. Drawings come from SVG elements on the page, cars from their sheets. */
 export type Mood = "day" | "dusk" | "night";
@@ -26,7 +26,7 @@ async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car
   const images = await Promise.all(list.map(([x]) => sheet(x.sheet)));
   g.save(); g.translate(l.at.x + l.at.w / 2, l.at.y); if (l.flip) g.scale(-1, 1); g.translate(-l.at.w / 2, 0);
   list.forEach(([x, dy], i) => {
-    const img = images[i], cw = img.width / x.grid[0], ch = img.height / x.grid[1], s = spare.g, put = () => s.drawImage(img, x.cell[0] * cw, x.cell[1] * ch, cw, ch, 0, x.band ? BAND.top * h : 0, w, x.band ? BAND.height * h : h);
+    const img = images[i], s = spare.g, [left, top, wide, high] = x.only ?? [0, 0, W, H], put = () => s.drawImage(img, x.from[0] + left, x.from[1] + top, wide, high, (left / W) * w, (top / H) * h, (wide / W) * w, (high / H) * h);
     s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, w, h);
     if (x.tint) { s.fillStyle = x.tint.color; s.fillRect(0, 0, w, h); if (x.tint.blend !== "flat") { s.globalCompositeOperation = x.tint.blend; put(); } s.globalCompositeOperation = "destination-in"; put(); } else put();
     if (x.dark) { s.globalCompositeOperation = "source-atop"; s.fillStyle = "rgb(0 0 0 / .85)"; s.fillRect(0, 0, w, h); }

@@ -1,6 +1,6 @@
 import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThemes, judgeExpo, places } from "./expo.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -154,9 +154,13 @@ test("floors and walls are paid once and swap for free", () => {
 });
 test("every car has all its pictures, and the wheel sheets follow the catalog", () => {
   assert.deepEqual([...rimSheets].sort(), cat.rims.map((r) => r.id).filter((x) => x !== "standard").sort()); assert.deepEqual([...tireSheets].sort(), cat.parts.filter((p) => p.slot === "tires").map((p) => p.id).sort());
-  const files = new Set(readdirSync(new URL("../../public/cars/", import.meta.url))), of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id), lights = of("lights").filter((x) => !(x in neons));
-  const names = ["show", "turn", "glass", "glow", "rim-standard", "rims-1", "rims-2", "rims-3", "tires-1", "tires-2", "tires-3", "lights-led", ...of("body").map((x) => `body-${x}`), ...lights.map((x) => `lights-${x}`)];
-  for (const c of cat.cars) for (const x of names) assert.ok(files.has(`${c.id}-${x}.webp`), `${c.id}-${x}`);
+  const files = new Set(readdirSync(new URL("../../public/cars/", import.meta.url))), places = JSON.parse(readFileSync(new URL("../components/ui/car-sheets.json", import.meta.url), "utf8")) as Record<string, Record<string, { size: number[]; at: Record<string, number[][]> }>>, of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id);
+  const parts = ["standard", ...rimSheets, ...tireSheets, ...of("body").flatMap((x) => [x, `${x}-paint`]), ...of("lights").filter((x) => !(x in neons)), "glow", "glass"].sort(); for (const x of ["rims", "tires"]) assert.ok(files.delete(`${x}.webp`), x);
+  for (const c of cat.cars) {
+    const sheets = places[c.id]; for (const x of ["show", "turn", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
+    for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
+  }
+  assert.deepEqual([...files], [], "no pictures that nobody uses");
   assert.equal(run(game(), "snap", {}, T).state.counts.photo_taken, 1);
 });
 test("a look is bought as a whole, and clothes are paid once", () => {
@@ -306,8 +310,6 @@ test("every car can be bought at its own level and has all its pictures", () => 
   for (const m of cat.cars) {
     refuses("level", () => run(game({ level: m.level - 1, coins: 99999 }), "buyCar", { id: "n", model: m.id }, T));
     const s = run(game({ level: m.level, coins: m.price }), "buyCar", { id: "n", model: m.id }, T).state; assert.equal(s.coins, 0); assert.ok(s.cars.some((c) => c.model === m.id && c.paint === m.paint));
-    for (const base of ["show", "turn"]) assert.ok(sheets.has(`${m.id}-${base}.webp`), `${m.id} ${base}`);
-    for (const sheet of ["glass", "glow"]) assert.ok(sheets.has(`${m.id}-${sheet}.webp`), `${m.id} ${sheet}`);
     for (const k of kinds) assert.ok(sheets.has(m.id + k), m.id + k);
   }
 });

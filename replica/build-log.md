@@ -176,7 +176,7 @@ The owner liked the miniatures and asked for the same behind the races.
 - `race-street.tsx` holds the numbers that tie the pictures to the lanes. The road is the lower 60 percent of the track.
 - The cars and the sky above them shrink on short screens, because at 640 pixels high the gas button used to be below the edge. The window also scrolls to its top when a race starts.
 - `story-places.tsx`, the flat drawings of the towns, is gone. `town-view.tsx` only draws the first page and the start now.
-- The page on claude.ai holds 512 files and the game now has 492 (1.26). A new car adds 21, so there is no room for one more. After that, put several pictures in one file.
+- The page on claude.ai holds 512 files. Since the parts of a car share sheets (see "Fewer files per car") a new car adds 10.
 
 ### Upright, sideways and full screen (1.23)
 
@@ -221,6 +221,15 @@ The owner liked the miniatures and asked for the same behind the races.
 - The hall is one more picture from `npm run towns` (`hall`). The page writes on its board and puts the cars on its turntables, so moving the camera means measuring `tables` in `expo.tsx` again.
 - Days begin at midnight UTC, which is 7 in the morning in Jakarta.
 - In the browser tests `patch` and `resume` keep invitations away, unless a test sets `s.loud`.
+
+### Fewer files per car (no change for players)
+
+- The page on claude.ai holds 512 files, and 20 cars with 21 files each left no room for another. Now a car has 10 files, all pictures together 202 instead of 432, and the page 262. That leaves room for 25 more cars.
+- Most of each picture was empty. `scene.js` cuts off the empty rim and lays parts of one kind on one sheet, so a phone does not hold more in memory than before. `shelves` says what shares a sheet. Everything on one sheet would be fewer files, but then one new lamp would load all parts of the car.
+- Where each part lies is in `src/components/ui/car-sheets.json`, written by `npm run cars`. The page and the garage photo read it through `carPart` in `car-layers.ts`.
+- A part is put in its place with a transform, not with `background-position`. Browsers round the place of a background to whole pixels, and parts then sit up to a pixel beside the car.
+- `show` and `turn` did not change. All parts were drawn again from the 3D models and not copied from the old pictures, so they lost no quality.
+- The tests check that every part of every car has a place, that no two overlap, and that no file is left over.
 
 ## Known limits
 

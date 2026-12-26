@@ -1,17 +1,24 @@
 import clsx from "clsx";
-import { BAND, carLayers, carSheet, type CarLayer, type CarLook, type CarView } from "./car-layers";
+import type { CSSProperties } from "react";
+import { carLayers, carPart, carSheet, H, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
+import { rimSheets, tireSheets } from "./car-look";
 
 export type { CarFit, CarView } from "./car-layers";
 type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string };
 
 const url = (name: string) => `url("${carSheet(name)}")`;
 const added = (id?: string) => id && id !== "standard";
-const share = (i: number, n: number) => `${n > 1 ? (i / (n - 1)) * 100 : 0}%`;
+const percent = (v: number) => `${v * 100}%`;
+/** Shows the picture at `from` on a sheet, in a box as big as `box`. */
+const cut = (size: readonly number[], from: readonly number[], box: readonly number[]) => ({ size: size.map((v, i) => percent(v / box[i])).join(" "), at: from.map((v, i) => percent(size[i] === box[i] ? 0 : v / (size[i] - box[i]))).join(" ") });
 
-function Layer({ sheet, grid, cell, tint, band, dark, shift }: CarLayer & { shift?: string }) {
-  const picture = url(sheet), size = `${grid[0] * 100}% ${grid[1] * 100}%`, at = `${share(cell[0], grid[0])} ${share(cell[1], grid[1])}`;
-  return <div className={clsx("absolute inset-x-0", !band && "inset-y-0", dark && "brightness-15")} style={{ transform: shift, ...(band && { top: `${BAND.top * 100}%`, height: `${BAND.height * 100}%` }), ...(tint && { backgroundColor: tint.color, maskImage: picture, maskSize: size, maskPosition: at }),
-    ...(tint?.blend !== "flat" && { backgroundImage: picture, backgroundSize: size, backgroundPosition: at, backgroundBlendMode: tint?.blend }) }} />;
+function Layer({ sheet, size, from, only, tint, dark, shift }: CarLayer & { shift?: string }) {
+  const picture = url(sheet), s = only ? { size: "100% 100%", at: "0 0" } : cut(size, from, [W, H]), look: CSSProperties = { ...(tint && { backgroundColor: tint.color, maskImage: picture, maskSize: s.size, maskPosition: s.at }),
+    ...(tint?.blend !== "flat" && { backgroundImage: picture, backgroundSize: s.size, backgroundPosition: s.at, backgroundBlendMode: tint?.blend }) };
+  if (!only) return <div className={clsx("absolute inset-0", dark && "brightness-15")} style={{ transform: shift, ...look }} />;
+  // A browser rounds the place of a background to whole pixels, which would shift parts against the car. A transform is not rounded: the box is as big as the sheet, moves until the part lies in its place, and hides the rest.
+  const [x, y] = [from[0] + only[0], from[1] + only[1]];
+  return <div className="absolute inset-0 overflow-hidden"><div className="absolute top-0 left-0" style={{ ...look, width: percent(size[0] / W), height: percent(size[1] / H), transform: `translate(${percent(-from[0] / size[0])}, ${percent(-from[1] / size[1])})`, clipPath: `inset(${percent(y / size[1])} ${percent(1 - (x + only[2]) / size[0])} ${percent(1 - (y + only[3]) / size[1])} ${percent(x / size[0])})` }} /></div>;
 }
 
 /** A car on the page. What it is made of is in car-layers.ts. */
@@ -26,5 +33,10 @@ export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, 
   );
 }
 
-/** One wheel, seen straight on. The standard set differs per car. */
-export const RimPicture = ({ rim, tires, model, className }: { rim: string; tires?: string; model: string; className?: string }) => <div aria-hidden className={clsx("bg-contain bg-center bg-no-repeat", className)} style={{ backgroundImage: [added(tires) && url(`tires-${tires}`), url(added(rim) ? `rim-${rim}` : `${model}-rim-standard`)].filter(Boolean).join(", ") }} />;
+const RIM = 192;
+/** One wheel, seen straight on, in a square. The standard set differs per car. */
+export function RimPicture({ rim, tires, model, className }: { rim: string; tires?: string; model: string; className?: string }) {
+  const close = (sheet: string, all: string[], id: string) => ({ sheet, ...cut([RIM * all.length, RIM], [RIM * all.indexOf(id), 0], [RIM, RIM]) }), own = carPart(model, "standard", 0)!;
+  const list = [...(added(tires) ? [close("tires", tireSheets, tires!)] : []), added(rim) ? close("rims", rimSheets, rim) : { sheet: own.sheet, ...cut(own.size, [own.from[0], own.from[1]], [RIM, RIM]) }];
+  return <div aria-hidden className={className} style={{ backgroundImage: list.map((x) => url(x.sheet)).join(", "), backgroundSize: list.map((x) => x.size).join(", "), backgroundPosition: list.map((x) => x.at).join(", ") }} />;
+}

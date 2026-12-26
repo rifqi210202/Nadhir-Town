@@ -6,5 +6,5 @@ export const lifts: Record<string, number> = { slam: -0.085, low: -0.045, high: 
 export const films: Record<string, string> = { smoke: "#39424a", black: "#0b0d10", blue: "#1c62c4", silver: "#aab6bf", gold: "#cf9420", violet: "#7a35c8" };
 /** Light on the ground. These sets wear the LED lamps. */
 export const neons: Record<string, string> = { neonteal: "#00f2e0", neonpink: "#ff1fc7" };
-/** Rims and tires that have pictures, in the order of the sheets: two designs on each, see scripts/cars/scene.js. */
+/** Rims and tires that have pictures, in the order of the close-ups in rims.webp and tires.webp, see scripts/cars/scene.js. */
 export const rimSheets = ["star", "mesh", "turbine", "dish", "split", "wire"], tireSheets = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];
