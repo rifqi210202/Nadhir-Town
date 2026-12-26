@@ -1,13 +1,13 @@
 "use client";
 import { Avatar } from "@/components/ui/avatar";
 import clsx from "clsx";
-import { Clock, Flag, Lock, Music, Tag, Users, Volume2 } from "lucide-react";
+import { Flag, Music, Tag, Volume2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { BodyIcon, EngineIcon, GlassIcon, LampIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BodyIcon, EngineIcon, GlassIcon, LampIcon, SpringIcon, PaintIcon, ParcelIcon, TireIcon, WheelIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ import { GameWindow } from "@/components/ui/game-window";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { carPower, carWorth, dayOf, runStatus, TUTORIAL_DONE, salePrice, tripOf, workersBusy } from "@/game/engine";
+import { carPower, carWorth, dayOf, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { chooseSound, useSoundChoice } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
@@ -26,47 +26,6 @@ import type { Kind } from "./parts";
 type Win = { onClose: () => void };
 const closer = (f: () => void) => (open: boolean) => { if (!open) f(); };
 export const classNames: Record<cat.CarClass, readonly [string, string]> = { street: ["Jalanan", "Street"], classic: ["Klasik", "Classic"], muscle: ["Muscle", "Muscle"], sport: ["Sport", "Sport"] };
-
-/** S06. Pick a job, or look at the one that is running. */
-export function JobsWindow({ bay, onClose }: Win & { bay: string }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow();
-  const run = state.runs.find((r) => r.bay === bay), busy = workersBusy(state, now), cap = cat.workersAt(state.level), full = busy >= cap;
-  if (run && runStatus(run, now) === "working") {
-    const left = (run.endsAt - now) / 1000;
-    return (
-      <GameWindow open onOpenChange={closer(onClose)} size="sm" title={t(...cat.job(run.job).name)}
-        footer={<Button variant="secondary" loading={pending === "rush"} disabled={state.credits < cat.RUSH_CREDITS} onClick={async () => { if (await act("finishNow", { run: run.id }, "rush")) onClose(); }}>{t("Selesaikan sekarang", "Finish now")} <Price amount={cat.RUSH_CREDITS} currency="credits" /></Button>}>
-        <p className="text-muted">{t("Sisa waktu", "Time left")}</p>
-        <p className="wide text-xl">{formatTime(left, lang)}</p>
-        <p className="mt-3 flex items-center gap-2">{t("Bayaran", "Pay")} <Price amount={run.coins} currency="coins" /> <span className="text-sm text-muted">+{run.xp} XP</span></p>
-        <p className="mt-2 text-sm text-muted">{t(`Ambil dalam ${formatTime((run.expiresAt - run.endsAt) / 1000, lang)} setelah selesai. Lewat dari itu, bayarannya hangus.`, `Collect within ${formatTime((run.expiresAt - run.endsAt) / 1000, lang)} after it finishes. After that the pay is lost.`)}</p>
-      </GameWindow>
-    );
-  }
-  return (
-    <GameWindow open onOpenChange={closer(onClose)} title={t("Pilih pekerjaan", "Pick a job")}>
-      <p className="mb-2 flex items-center gap-2 text-sm text-muted"><Users aria-hidden className="size-4" />{t(`${busy} dari ${cap} pekerja sibuk`, `${busy} of ${cap} workers busy`)}</p>
-      {full && <p role="status" className="mb-2 rounded-md bg-warning-soft p-3 text-sm text-warning">{t("Semua pekerja sibuk. Tunggu satu selesai, atau naik level untuk menambah pekerja.", "All workers are busy. Wait for one to finish, or level up to get more.")}</p>}
-      <ul>
-        {cat.jobs.map((j) => {
-          const locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name);
-          return (
-            <li key={j.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
-              <WrenchIcon className={clsx("size-9 shrink-0", locked && "opacity-40 grayscale")} />
-              <div className="min-w-0 grow">
-                <p className="font-semibold">{name}</p>
-                <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{formatTime(j.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span>+{j.xp} XP</span></p>
-              </div>
-              <Price amount={j.coins} currency="coins" />
-              {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p>
-                : <Button size="sm" className="w-24" disabled={short || full || !!run} loading={pending === j.id} aria-label={short ? t(`${name}, koin kurang`, `${name}, not enough coins`) : t(`Mulai ${name}`, `Start ${name}`)} onClick={async () => { if (await act("startJob", { id: uid(), job: j.id, bay }, j.id)) onClose(); }}>{t("Mulai", "Start")}</Button>}
-            </li>
-          );
-        })}
-      </ul>
-    </GameWindow>
-  );
-}
 
 /** S07. */
 export function CarWindow({ car, onClose, onPaint, onPart, onEngine, onRace, onDeliver }: Win & { car: string; onPaint: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void }) {

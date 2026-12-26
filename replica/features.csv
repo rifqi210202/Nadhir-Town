@@ -11,7 +11,7 @@ Work bay jobs: pick start wait collect,jobs,must,yes,yes,six jobs from 1 min to 
 Uncollected jobs spoil,jobs,must,yes,yes,"ours: after the job length again, never under 10 min"
 Finish a job instantly for credits,jobs,should,yes,yes,ours: 2 credits
 Worker cap that grows with level,jobs,must,yes,yes,2 at level 1 to 8 at level 25
-Hire neighbors as workers,jobs,should,yes,no,
+Hire neighbors as workers,jobs,should,yes,partial,"ours: six computer employees with skills and stars, paid once; real neighbors need accounts"
 Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; cost 1 to 4 fuel instead of coins; car is away; never spoils; engine stages cut the time
 Car tasks: road trip with neighbor passengers,jobs,should,yes,no,24 h costs 250 coins; pays per passenger
 Car shop with classes and level locks,cars,must,yes,yes,4 classes and level locks; 20 cars

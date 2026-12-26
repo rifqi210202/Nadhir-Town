@@ -11,6 +11,7 @@ import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
 import { footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
+import { worker } from "@/game/people";
 import { formatAmount } from "@/components/ui/format";
 import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
 import { BayPad, ItemArt, Room, WALL_PX } from "./art";
@@ -134,6 +135,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
                 {x.item && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: at.x, top: at.y }}><ItemArt item={x.item} turn={x.place.turn} /></svg>}
                 {x.away && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><polygon points={points([x.x + 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + 0.1], [x.x + x.w - 0.1, x.y + x.d - 0.1], [x.x + 0.1, x.y + x.d - 0.1])} strokeWidth={3} strokeDasharray="10 7" className="fill-accent/10 stroke-accent" /></svg>}
                 {((x.car && !x.away) || guest) && <div className="pointer-events-none absolute" style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow className="bg-cta" /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
+                {run && run.crew && !edit && runStatus(run, now) === "working" && (() => { const at = iso(x.x + 0.5, x.y + x.d - 0.2); return <div aria-hidden className="pointer-events-none absolute w-14" style={{ left: at.x - 28, top: at.y - 78 }}><Avatar look={worker(run.crew!).look} className="anim-work block w-full" /></div>; })()}
                 {clickable && (
                   <button type="button" aria-label={edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
                     className={clsx("absolute outline-none", edit && "cursor-grab touch-none active:cursor-grabbing")} style={{ left, top: topY, width: W, height: H, clipPath: `polygon(${clip})` }}

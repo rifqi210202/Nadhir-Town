@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.8", date: "2026-12-26", name: ["Karyawan", "Employees"], changes: [
+    ["Enam karyawan bisa diajak bekerja. Ada yang cepat, ada yang menaikkan bayaran, dan ada yang membuat pekerjaan tidak pernah hangus.", "Six employees to hire. Some are fast, some bring in more pay, and one makes sure a job never spoils."],
+    ["Makin sering mereka bekerja, makin banyak bintangnya.", "The more they work, the more stars they earn."]] },
   { id: "1.7", date: "2026-12-26", name: ["Gems", "Gems"], changes: [
     ["Kredit sekarang bernama gems. Jumlah yang sudah kamu kumpulkan tetap.", "Credits are now called gems. You keep all the ones you have."],
     ["Gems lebih langka: didapat dari level kelipatan 5, misi harian lengkap, dan tantangan besar.", "Gems are rarer: they come from every fifth level, a full set of daily missions and big challenges."],

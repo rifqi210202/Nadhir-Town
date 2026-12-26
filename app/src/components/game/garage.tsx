@@ -24,6 +24,7 @@ import { chooseSound, useSoundChoice } from "@/game/sound";
 import { seasonOf } from "@/game/trail";
 import { BoxWindow } from "./box-window";
 import { GemsWindow } from "./gems-window";
+import { JobsWindow } from "./jobs-window";
 import { LandOffer, LandWindow } from "./land-window";
 import { RoundTool, Scene } from "./scene";
 import { TrailWindow } from "./trail-window";
@@ -33,7 +34,7 @@ import { claimable, MissionsWindow } from "./missions";
 import { PhotoWindow } from "./photo-window";
 import { RoomWindow } from "./room-window";
 import { AvatarWindow } from "./avatar-window";
-import { CarShop, CarWindow, DailyWindow, dailyReady, JobsWindow, PaintWindow, SettingsWindow } from "./windows";
+import { CarShop, CarWindow, DailyWindow, dailyReady, PaintWindow, SettingsWindow } from "./windows";
 
 type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" } | null;
 

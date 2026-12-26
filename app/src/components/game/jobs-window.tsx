@@ -1,0 +1,118 @@
+"use client";
+import clsx from "clsx";
+import { Clock, Lock, ShieldCheck, Star, TrendingUp, Users, Zap } from "lucide-react";
+import { useState } from "react";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Price } from "@/components/ui/currency";
+import { formatAmount, formatTime } from "@/components/ui/format";
+import { WrenchIcon } from "@/components/ui/game-icons";
+import { GameWindow } from "@/components/ui/game-window";
+import { useToast } from "@/components/ui/toast";
+import * as cat from "@/game/catalog";
+import { crewBusy, runStatus, workersBusy } from "@/game/engine";
+import { uid, useLang } from "@/game/i18n";
+import { crew, gainOf, jobWith, STARS, starsFor, worker, type Perk, type Worker } from "@/game/people";
+import { useGame, useNow } from "@/game/store";
+
+const perkIcon = { speed: Zap, pay: TrendingUp, xp: Star, care: ShieldCheck } satisfies Record<Perk, unknown>;
+export function perkText(w: Worker, jobs: number, t: (a: string, b: string) => string) {
+  const n = Math.round(gainOf(w, jobs) * 100);
+  return w.perk === "speed" ? t(`${n}% lebih cepat`, `${n}% faster`) : w.perk === "pay" ? t(`Bayaran +${n}%`, `Pay +${n}%`) : w.perk === "xp" ? `XP +${n}%` : `${t("Tidak pernah hangus", "Never spoils")}${n ? t(`, bayaran +${n}%`, `, pay +${n}%`) : ""}`;
+}
+function Stars({ jobs }: { jobs: number }) {
+  const { t } = useLang(), n = starsFor(jobs);
+  return <span role="img" aria-label={t(`${n} dari 3 bintang`, `${n} of 3 stars`)} className="inline-flex">{STARS.map((x, i) => <Star key={x} aria-hidden className={clsx("size-4", i < n ? "fill-coins text-cta-edge" : "text-line-input")} />)}</span>;
+}
+
+/** S06. Pick a job and who does it, or look at the one that is running. */
+export function JobsWindow({ bay, onClose }: { bay: string; onClose: () => void }) {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow();
+  const run = state.runs.find((r) => r.bay === bay), change = (open: boolean) => { if (!open) onClose(); };
+  if (run && runStatus(run, now) === "working") {
+    const left = (run.endsAt - now) / 1000, who = run.crew ? worker(run.crew) : null;
+    return (
+      <GameWindow open onOpenChange={change} size="sm" title={t(...cat.job(run.job).name)}
+        footer={<Button variant="secondary" loading={pending === "rush"} disabled={state.credits < cat.RUSH_CREDITS} onClick={async () => { if (await act("finishNow", { run: run.id }, "rush")) onClose(); }}>{t("Selesaikan sekarang", "Finish now")} <Price amount={cat.RUSH_CREDITS} currency="credits" /></Button>}>
+        {who && <p className="mb-3 flex items-center gap-3 rounded-md bg-accent-soft p-2"><Avatar look={who.look} crop="face" className="size-12 shrink-0 rounded-pill bg-sky" /><span><b>{who.name}</b><span className="block text-sm">{t("yang mengerjakan", "is on it")}</span></span></p>}
+        <p className="text-muted">{t("Sisa waktu", "Time left")}</p>
+        <p className="wide text-xl">{formatTime(left, lang)}</p>
+        <p className="mt-3 flex items-center gap-2">{t("Bayaran", "Pay")} <Price amount={run.coins} currency="coins" /> <span className="text-sm text-muted">+{run.xp} XP</span></p>
+        <p className="mt-2 text-sm text-muted">{who?.perk === "care" ? t(`${who.name} menyimpan bayarannya, jadi tidak akan hangus.`, `${who.name} keeps the pay for you, so it never spoils.`) : t(`Ambil dalam ${formatTime((run.expiresAt - run.endsAt) / 1000, lang)} setelah selesai. Lewat dari itu, bayarannya hangus.`, `Collect within ${formatTime((run.expiresAt - run.endsAt) / 1000, lang)} after it finishes. After that the pay is lost.`)}</p>
+      </GameWindow>
+    );
+  }
+  const hired = crew.filter((w) => w.id in state.crew).length;
+  return (
+    <GameWindow open onOpenChange={change} title={t("Pilih pekerjaan", "Pick a job")} tabs={[
+      { value: "jobs", label: t("Pekerjaan", "Jobs"), content: <JobList bay={bay} blocked={!!run} onClose={onClose} /> },
+      { value: "crew", label: t(`Karyawan (${hired} dari ${crew.length})`, `Employees (${hired} of ${crew.length})`), content: <CrewList /> },
+    ]} />
+  );
+}
+
+function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onClose: () => void }) {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), busy = workersBusy(state, now), cap = cat.workersAt(state.level), hired = crew.filter((w) => w.id in state.crew);
+  // Starts with somebody who is free, so the usual tap on Start just works.
+  const [pick, setPick] = useState<string>(() => hired.findLast((w) => !crewBusy(state, w.id, now))?.id ?? "");
+  const who = hired.find((w) => w.id === pick), full = who ? crewBusy(state, who.id, now) : busy >= cap;
+  return (
+    <>
+      {hired.length > 0 ? (
+        <fieldset className="mb-2"><legend className="mb-1.5 font-semibold">{t("Siapa yang mengerjakan?", "Who does it?")}</legend>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {[null, ...hired].map((w) => { const off = w ? crewBusy(state, w.id, now) : busy >= cap; return (
+              <label key={w?.id ?? ""} className={clsx("flex w-28 shrink-0 cursor-pointer flex-col items-center rounded-md border-2 border-line p-2 text-center select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent", off && "opacity-60")}>
+                <input type="radio" name="who" className="sr-only" checked={pick === (w?.id ?? "")} onChange={() => setPick(w?.id ?? "")} />
+                {w ? <Avatar look={w.look} crop="face" className="size-12 rounded-pill bg-sky" /> : <WrenchIcon className="size-12" />}
+                <span className="mt-1 text-sm leading-4 font-bold">{w ? w.name : t("Pekerja biasa", "Regular worker")}</span>
+                <span className="mt-0.5 text-xs leading-4">{off ? t("Sedang sibuk", "Busy") : w ? perkText(w, state.crew[w.id], t) : t(`${cap - busy} dari ${cap} bebas`, `${cap - busy} of ${cap} free`)}</span>
+              </label>); })}
+          </div></fieldset>
+      ) : <p className="mb-2 flex items-center gap-2 text-sm text-muted"><Users aria-hidden className="size-4" />{t(`${busy} dari ${cap} pekerja sibuk`, `${busy} of ${cap} workers busy`)}</p>}
+      {full && <p role="status" className="mb-2 rounded-md bg-warning-soft p-3 text-sm text-warning">{who ? t(`${who.name} masih sibuk. Pilih orang lain dulu.`, `${who.name} is still busy. Pick somebody else.`) : t("Semua pekerja sibuk. Tunggu satu selesai, ajak karyawan, atau naik level.", "All workers are busy. Wait for one to finish, hire somebody, or level up.")}</p>}
+      <ul>
+        {cat.jobs.map((j) => {
+          const locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name), x = jobWith(j, who, who && state.crew[who.id]), better = "font-bold text-success";
+          return (
+            <li key={j.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
+              <WrenchIcon className={clsx("size-9 shrink-0", locked && "opacity-40 grayscale")} />
+              <div className="min-w-0 grow">
+                <p className="font-semibold">{name}</p>
+                <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className={clsx("inline-flex items-center gap-1", x.ms < j.ms && better)}><Clock aria-hidden className="size-4" />{formatTime(x.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span className={clsx(x.xp > j.xp && better)}>+{x.xp} XP</span></p>
+              </div>
+              <Price amount={x.coins} currency="coins" />
+              {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p>
+                : <Button size="sm" className="w-24" disabled={short || full || blocked} loading={pending === j.id} aria-label={short ? t(`${name}, koin kurang`, `${name}, not enough coins`) : t(`Mulai ${name}`, `Start ${name}`)} onClick={async () => { if (await act("startJob", { id: uid(), job: j.id, bay, ...(who && { crew: who.id }) }, j.id)) onClose(); }}>{t("Mulai", "Start")}</Button>}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+/** Everybody you can hire, and how good the ones you have are getting. */
+function CrewList() {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast();
+  const hire = async (w: Worker) => { if (await act("hire", { worker: w.id }, w.id)) toast({ tone: "reward", title: t(`${w.name} bergabung`, `${w.name} joins you`), detail: t(...w.hello) }); };
+  return (
+    <>
+      <p className="mb-3 text-sm">{t("Karyawan dibayar sekali dan bekerja di luar jatah pekerja biasa. Makin sering bekerja, makin banyak bintangnya. Mereka tokoh buatan, bukan pemain lain.", "You pay an employee once, and they come on top of your regular workers. The more they work, the more stars they get. They are made-up characters, not other players.")}</p>
+      <ul className="grid gap-3 md:grid-cols-2">{crew.map((w) => {
+        const mine = w.id in state.crew, jobs = state.crew[w.id] ?? 0, next = STARS.find((n) => jobs < n), locked = state.level < w.level, Icon = perkIcon[w.perk];
+        return (
+          <li key={w.id} className={clsx("flex items-center gap-3 rounded-md border-2 p-3 shadow-card", mine ? "border-accent bg-accent-soft" : "border-line")}>
+            <Avatar look={w.look} crop="face" className={clsx("size-18 shrink-0 rounded-pill bg-sky", locked && !mine && "opacity-50 grayscale")} />
+            <div className="min-w-0 grow">
+              <p className="flex flex-wrap items-center gap-x-2 leading-5 font-bold">{w.name}{mine && <Stars jobs={jobs} />}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold"><Icon aria-hidden className="size-4 shrink-0 text-accent" strokeWidth={2.5} />{perkText(w, jobs, t)}</p>
+              <p className="text-sm text-muted">{mine ? next ? t(`${jobs} dari ${next} pekerjaan ke bintang berikutnya`, `${jobs} of ${next} jobs to the next star`) : t(`${formatAmount(jobs, lang)} pekerjaan, sudah paling mahir`, `${formatAmount(jobs, lang)} jobs, at their best`) : t(...w.hello)}</p>
+              {!mine && <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><Price amount={w.price} currency="coins" />
+                {locked ? <p className="inline-flex h-9 items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {w.level}</p>
+                  : <Button size="sm" disabled={state.coins < w.price} loading={pending === w.id} aria-label={state.coins < w.price ? t(`${w.name}, koin kurang`, `${w.name}, not enough coins`) : t(`Ajak ${w.name}`, `Hire ${w.name}`)} onClick={() => hire(w)}>{state.coins < w.price ? t("Koin kurang", "Too pricey") : t("Ajak", "Hire")}</Button>}</div>}
+            </div>
+          </li>); })}</ul>
+    </>
+  );
+}

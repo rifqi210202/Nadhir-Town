@@ -2,13 +2,14 @@
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
 import { trailNow, type Stop } from "./trail.ts";
+import { crew, jobWith, worker } from "./people.ts";
 import { judge, random, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
 /** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for the slots in the catalog. */
 export type OwnedCar = { id: string; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number };
 export type OwnedItem = { id: string; item: string; place: Place | null };
-export type Run = { id: string; job: string; bay: string; startedAt: number; endsAt: number; expiresAt: number; coins: number; xp: number };
+export type Run = { id: string; job: string; bay: string; startedAt: number; endsAt: number; expiresAt: number; coins: number; xp: number; /** The employee on it. Missing means a regular worker. */ crew?: string };
 /** A car on an errand. It stays listed here until you collect, even after it is back. */
 export type Trip = { id: string; delivery: string; car: string; startedAt: number; endsAt: number; coins: number; xp: number };
 export type State = {
@@ -36,13 +37,15 @@ export type State = {
   box: { day: string; last: string };
   /** The map adventure: which season, and the road taken at every step so far. */
   trail: { season: number; picks: number[] };
+  /** Employees you hired, with the jobs each one has finished. */
+  crew: Record<string, number>;
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
 export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "engine_max" | "tutorial" | "crew";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -56,7 +59,8 @@ export const footprint = (size: { w: number; d: number }, p: Place) => (sideways
 export const isBay = (i: OwnedItem) => cat.item(i.item).kind === "bay";
 export type RunStatus = "working" | "ready" | "spoiled";
 export const runStatus = (r: Run, now: number): RunStatus => (now < r.endsAt ? "working" : now < r.expiresAt ? "ready" : "spoiled");
-export const workersBusy = (s: State, now: number) => s.runs.filter((r) => runStatus(r, now) === "working").length;
+export const workersBusy = (s: State, now: number) => s.runs.filter((r) => runStatus(r, now) === "working" && !r.crew).length;
+export const crewBusy = (s: Pick<State, "runs">, id: string, now: number) => s.runs.some((r) => r.crew === id && runStatus(r, now) === "working");
 export const salePrice = (price: number) => Math.floor(price / 2);
 export const carPower = (c: Pick<OwnedCar, "model" | "engine">) => cat.powerAt(c.model, c.engine);
 /** Everything paid for a car except its paint. */
@@ -77,6 +81,7 @@ export function upgradeSave(s: State, now: number): State {
   s.chains ??= {}; s.styles = (s.styles ?? []).filter((id) => cat.roomStyles.some((x) => x.id === id));
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
+  s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
 }
@@ -153,7 +158,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {},
   };
 }
 
@@ -180,14 +185,15 @@ function walk(s: State, stop: Stop, pick: number, now: number): Outcome {
 
 /** Each entry matches one route in architecture.md. `id` is made once per click, so a repeat changes nothing. */
 export const actions = {
-  startJob(s: State, i: { id: string; job: string; bay: string }, now: number): Outcome {
+  startJob(s: State, i: { id: string; job: string; bay: string; crew?: string }, now: number): Outcome {
     if (s.runs.some((r) => r.id === i.id)) return {};
     const j = cat.job(i.job), bay = s.items.find((x) => x.id === i.bay);
     need(bay && isBay(bay) && bay.place, "no_bay"); need(!s.runs.some((r) => r.bay === i.bay), "bay_busy");
-    need(s.level >= j.level, "level"); need(workersBusy(s, now) < cat.workersAt(s.level), "workers");
+    need(s.level >= j.level, "level"); const who = i.crew ? worker(i.crew) : undefined;
+    if (who) { need(who.id in s.crew, "gone"); need(!crewBusy(s, who.id, now), "crew"); } else need(workersBusy(s, now) < cat.workersAt(s.level), "workers");
     pay(s, { coins: -j.cost });
-    const ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : j.ms;
-    s.runs.push({ id: i.id, job: j.id, bay: i.bay, startedAt: now, endsAt: now + ms, expiresAt: now + ms + cat.graceFor(j.ms), coins: j.coins, xp: j.xp });
+    const x = jobWith(j, who, who && s.crew[who.id]), ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : x.ms;
+    s.runs.push({ id: i.id, job: j.id, bay: i.bay, startedAt: now, endsAt: now + ms, expiresAt: now + ms + (x.safe ? 100 * 365 * 86_400_000 : cat.graceFor(j.ms)), coins: x.coins, xp: x.xp, ...(who && { crew: who.id }) });
     happened(s, "job_started", now); return {};
   },
   /** Pays for finished work, or clears spoiled work for nothing. */
@@ -197,7 +203,13 @@ export const actions = {
     const status = runStatus(r, now); need(status !== "working", "not_ready");
     s.runs = s.runs.filter((x) => x !== r); s.lastCollected = [r.id, ...s.lastCollected].slice(0, 20);
     if (status === "spoiled") return {};
+    if (r.crew) s.crew[r.crew]++;
     const reward = earn(s, { coins: r.coins, xp: r.xp }); happened(s, "job_collected", now); return { reward };
+  },
+  /** Employees are paid once and stay. */
+  hire(s: State, i: { worker: string }, now: number): Outcome {
+    const w = worker(i.worker); if (w.id in s.crew) return {};
+    need(s.level >= w.level, "level"); pay(s, { coins: -w.price }); s.crew[w.id] = 0; happened(s, "crew_hired", now); return {};
   },
   finishNow(s: State, i: { run: string }, now: number): Outcome {
     const r = s.runs.find((x) => x.id === i.run); need(r, "gone");

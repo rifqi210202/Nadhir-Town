@@ -76,6 +76,8 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: owner request: land still needs its level, and gems are the second currency, harder to earn than coins. The game already had one, "Kredit", drawn as a gem, so it was renamed instead of adding a third. The code and the save still say `credits`. Gems now come from every fifth level (2), a full set of daily missions (1), the last boss of an adventure (3), places on the map, stories and the hard missions. The one-time total (start, levels to 30, missions, stories, map places) went from 80 to 47; adventures, daily missions and boxes come on top. New: `gems-window.tsx` (S27, opened from the counter) with four items only gems can buy, and a one-way swap of 1 gem for 500 coins. The prices are a first guess.
 
+2026-12-26: employees (`src/game/people.ts`, `jobs-window.tsx`, S28). In the original you hire neighbors; without accounts they are six made-up characters, and the window says so. An employee is paid once, comes on top of the regular workers, does one job at a time and earns stars after 10, 40 and 100 jobs. Skills: faster (10 to 35%), more pay (10 to 35%), more XP, or pay that never spoils. There are no wages, so nobody can end up in debt.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -4,6 +4,7 @@
 import { writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { more } from "./more.mjs";
+import { people } from "./people.mjs";
 import { chromium, devices, open, score } from "./open.mjs";
 const [url = "http://localhost:3000", shots] = process.argv.slice(2);
 const browser = await chromium.launch();
@@ -125,9 +126,9 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
   await page.goto(url + (process.env.GUIDE ?? "/how-to-play")); await shot("S24"); await fits("guide");
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }
-// Four parts of the game run side by side, each on both sizes and in a browser of its own.
+// Five parts of the game run side by side, each on both sizes and in a browser of its own.
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
-const runs = sizes.flatMap(([kind, options]) => [start, tune, keepUp, more].map(async (part) => {
+const runs = sizes.flatMap(([kind, options]) => [start, tune, keepUp, more, people].map(async (part) => {
   const helpers = await open(browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
   if (part !== more) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
   return part(helpers);

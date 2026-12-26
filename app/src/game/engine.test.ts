@@ -6,6 +6,7 @@ import * as cat from "./catalog.ts";
 import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, type State } from "./engine.ts";
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
+import { crew, gainOf, jobWith, STARS, worker } from "./people.ts";
 import { tunes } from "./synth.ts";
 import { seasonOf, trailNow, trailOf } from "./trail.ts";
 
@@ -251,7 +252,7 @@ test("a backup brings back the whole garage, whatever is going on in it", () => 
   let s = game({ coins: 900000, credits: 500, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
   play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("upgradeEngine", { car, to: 1 });
   for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
-  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true });
+  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
   const back = readBackup(makeBackup(s, T), T + 5000);
   assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
   assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins, "a job goes on after restoring");
@@ -332,4 +333,17 @@ test("gems are rare: every fifth level, one for a full day, and never for coins"
   const t = run(s, "buyItem", { id: "g", item: m[0].id }, T).state; assert.equal(t.credits, 0); assert.equal(t.coins, 0); assert.ok(t.items.at(-1)!.place); refuses("credits", () => run(t, "buyItem", { id: "g2", item: m[0].id }, T)); refuses("level", () => run(game({ level: 1, credits: 99 }), "buyItem", { id: "g3", item: m[0].id }, T));
   for (const x of m) assert.ok(x.price / 2 < x.gems! * cat.GEMS.coins, "buying with gems and selling never beats the swap");
   s = run(s, "swapGems", { have: s.credits }, T).state; assert.equal(s.coins, cat.GEMS.coins); assert.equal(s.credits, m[0].gems! - 1); assert.deepEqual(run(s, "swapGems", { have: m[0].gems! }, T).state, s); refuses("credits", () => run(game({ credits: 0 }), "swapGems", { have: 0 }, T));
+});
+test("employees: hired once, one job at a time, on top of the regular workers, and better with every star", () => {
+  assert.equal(new Set(crew.map((w) => w.id)).size, crew.length); for (const w of crew) assert.ok(cat.validLook(w.look), w.id);
+  refuses("level", () => run(game({ level: 1, coins: 9e5 }), "hire", { worker: "agus" }, T)); refuses("coins", () => run(game({ level: 5, coins: 1 }), "hire", { worker: "agus" }, T)); { const g = game(); refuses("gone", () => run(g, "startJob", { id: "a", job: "rinse", bay: bay(g), crew: "agus" }, T)); }
+  const bays = [0, 1, 2, 3].map((k) => ({ id: `b${k}`, item: "bay", place: { x: 0, y: k * 3, turn: 0 as const } })); let s = game({ level: 4, xp: 600, coins: 50000, lot: 1, items: bays });
+  s = run(s, "hire", { worker: "agus" }, T).state; assert.equal(s.coins, 50000 - worker("agus").price); assert.deepEqual(run(s, "hire", { worker: "agus" }, T).state, s, "paid once"); s = run(s, "hire", { worker: "dewi" }, T).state;
+  const start = (id: string, b: string, who?: string) => { s = run(s, "startJob", { id, job: "polish", bay: b, crew: who }, T).state; return s.runs.at(-1)!; }, j = cat.job("polish");
+  start("r0", "b0"); start("r1", "b1"); refuses("workers", () => start("r2", "b2")); const fast = start("r2", "b2", "agus"), rich = start("r3", "b3", "dewi");
+  assert.equal(fast.endsAt - T, j.ms * 0.9); assert.equal(rich.coins, Math.round(j.coins * 1.1)); refuses("crew", () => run({ ...s, runs: s.runs.filter((r) => r.id !== "r3") }, "startJob", { id: "r9", job: "rinse", bay: "b3", crew: "agus" }, T));
+  s = run(s, "collect", { run: "r2" }, T + j.ms).state; assert.equal(s.crew.agus, 1); assert.deepEqual(run(s, "collect", { run: "r2" }, T + j.ms).state, s);
+  for (const w of crew) { assert.ok(gainOf(w, STARS[2]) > gainOf(w, 0)); assert.equal(gainOf(w, STARS[0] - 1), gainOf(w, 0)); for (const x of cat.jobs) { const b = jobWith(x, w, 999); assert.ok(b.ms >= x.ms / 2 && b.ms <= x.ms && b.coins >= x.coins && b.xp >= x.xp && b.coins <= x.coins * 1.5); } }
+  let c = game({ level: 6, coins: 9000 }); c = run(c, "hire", { worker: "rojali" }, T).state; c = run(c, "startJob", { id: "k", job: "rinse", bay: bay(c), crew: "rojali" }, T).state; assert.equal(run(c, "collect", { run: "k" }, T + 400 * 86_400_000).reward?.coins, rinse.coins, "with Rojali nothing spoils");
+  const old = JSON.parse(JSON.stringify(s)); delete old.crew; assert.deepEqual(upgradeSave(old, T).crew, {}); assert.ok(old.runs.every((r: { crew?: string }) => !r.crew));
 });

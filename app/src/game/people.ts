@@ -1,0 +1,28 @@
+// The people in the game. All of them are made up and played by the computer.
+import { DEFAULT_LOOK, type Job, type Look } from "./catalog.ts";
+type Text = readonly [string, string];
+const look = (l: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ...l });
+
+/** What an employee is good at: `gain` is the share at no stars, and `star` comes on top for every star. */
+export type Perk = "speed" | "pay" | "xp" | "care";
+export type Worker = { id: string; name: string; level: number; price: number; perk: Perk; gain: number; star: number; hello: Text; look: Look };
+export const crew: Worker[] = [
+  { id: "agus", name: "Mas Agus", level: 2, price: 1500, perk: "speed", gain: 0.1, star: 0.05, hello: ["Biar saya yang cuci, cepat beres.", "Leave the washing to me, it's done in no time."], look: look({ top: "montir", bottom: "jeans", hat: "cap", face: "grin" }) },
+  { id: "dewi", name: "Mbak Dewi", level: 4, price: 3500, perk: "pay", gain: 0.1, star: 0.05, hello: ["Pelanggan puas, bayarnya lebih.", "Happy customers pay a little more."], look: look({ skin: "#eebb8a", face: "lash", hat: "hijab", top: "batik", bottom: "black" }) },
+  { id: "rojali", name: "Bang Rojali", level: 6, price: 6000, perk: "care", gain: 0, star: 0.05, hello: ["Tenang, uangnya saya simpan sampai kamu datang.", "Relax, I keep the money until you come."], look: look({ skin: "#b5763f", beard: "mustache", hat: "peci", top: "flannel", bottom: "cargo", shoes: "boots" }) },
+  { id: "fitri", name: "Fitri", level: 8, price: 9000, perk: "xp", gain: 0.2, star: 0.1, hello: ["Setiap mobil itu pelajaran baru.", "Every car teaches you something new."], look: look({ skin: "#f8d3ae", hairColor: "#5a3420", hair: "pony", face: "wink", glasses: "round", top: "hoodie" }) },
+  { id: "kevin", name: "Kevin", level: 11, price: 16000, perk: "speed", gain: 0.2, star: 0.05, hello: ["Pit stop? Hitung sampai tiga.", "Pit stop? Count to three."], look: look({ hairColor: "#2f7fe0", hair: "spiky", face: "calm", top: "racesuit", bottom: "racepants", shoes: "raceshoes", hat: "headphones" }) },
+  { id: "harun", name: "Pak Harun", level: 15, price: 28000, perk: "pay", gain: 0.2, star: 0.05, hello: ["Tiga puluh tahun pegang kunci inggris.", "Thirty years with a wrench in my hand."], look: look({ skin: "#d9995f", hairColor: "#aab4bd", hair: "buzz", beard: "full", glasses: "square", top: "montir", bottom: "black", shoes: "boots" }) },
+];
+export const worker = (id: string) => { const w = crew.find((x) => x.id === id); if (!w) throw new Error(`Unknown worker: ${id}`); return w; };
+/** Jobs an employee has to finish for each star. */
+export const STARS = [10, 40, 100];
+export const starsFor = (jobs: number) => STARS.filter((n) => jobs >= n).length;
+/** `gain` of this employee with that many jobs done. For `care` it is extra pay, because the pay already waits forever. */
+export const gainOf = (w: Worker, jobs: number) => w.gain + w.star * starsFor(jobs);
+/** How a job turns out in these hands. */
+export function jobWith(j: Job, w?: Worker, jobs = 0) {
+  if (!w) return { ms: j.ms, coins: j.coins, xp: j.xp, safe: false };
+  const g = gainOf(w, jobs);
+  return { ms: w.perk === "speed" ? Math.round((j.ms * (1 - g)) / 1000) * 1000 : j.ms, coins: w.perk === "pay" || w.perk === "care" ? Math.round(j.coins * (1 + g)) : j.coins, xp: w.perk === "xp" ? Math.round(j.xp * (1 + g)) : j.xp, safe: w.perk === "care" };
+}
