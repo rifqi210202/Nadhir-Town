@@ -272,6 +272,13 @@ The owner liked the miniatures and asked for the same behind the races.
 - The boxes of version 1.29 are no longer handed out, but a drawing on them still works and now fits other cars too. Cars that already wear one keep the word `template`.
 - Known: on the Countach the air intake covers part of a door number, and the AE86 has a black lower half.
 
+### Speedometer in every race (1.31, screen S13)
+- Asked for by the owner: a speedometer with the speed of the moment in all races, different per car, up to 300 or 400 km/h stock or tuned. There is one race screen for practice, streets, daily rivals, bets, story, challenges and the map adventure, so one dial covers all.
+- `top` in the catalog is close to what the real car did and is different for each. An engine stage adds 5%: the F40 goes from 320 to 400. It is only shown. `power` still decides who wins, so nothing changed in the balance.
+- `speedAt` in `race.ts` works the speed out from the launch, the shifts and the revs, so it is the same at any frame rate. An early shift loses speed, a late one hangs at the limit of the gear. At the finish a well driven car is at about 95% of its top speed.
+- The dial sits in the panel, not over the road, where it would hide a car. On wide screens it stands left of the rev bar and the pedal, so the panel is as tall as before. The rev bar on a phone kept its full width, because shifting on the line is the game.
+- The colored arc is a new element for each length. When only its shape changed, Chromium sometimes left the first one on screen (8 of 28 pictures in a test, none of 16 since).
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

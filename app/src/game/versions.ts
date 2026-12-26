@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.31", date: "2026-12-26", name: ["Speedometer balapan", "Race speedometer"], changes: [
+    ["Semua balapan sekarang punya speedometer. Jarum dan angkanya mengikuti kecepatan mobilmu saat itu juga.", "Every race now has a speedometer. The needle and the number follow your car as it speeds up."],
+    ["Setiap mobil punya kecepatan puncak sendiri, dari Fiat 500 yang 95 km/h sampai Ferrari F40 yang 320 km/h. Skala speedometernya ikut menyesuaikan.", "Every car has a top speed of its own, from 95 km/h for the Fiat 500 to 320 km/h for the Ferrari F40, and the dial is made to fit."],
+    ["Setiap tahap mesin menambah 5% kecepatan puncak. Dengan mesin balap, yang tercepat sampai 400 km/h.", "Each engine stage adds 5% to the top speed. With a race engine the fastest car reaches 400 km/h."]] },
   { id: "1.30", date: "2026-12-26", name: ["Pola livery universal", "Livery patterns for all cars"], changes: [
     ["Pola untuk menggambar livery sekarang berbentuk bodi mobil yang dibuka: atap di tengah, kedua sisi di kiri dan kanan, depan dan belakang di ujung.", "The pattern for drawing a livery is now the body of a car cut open: the roof in the middle, a side on the left and right, the front and back at the ends."],
     ["Satu gambar pas di semua mobil. Yang kamu gambar di pintu tetap di pintu, dan yang di kap tetap di kap.", "One drawing fits all cars. What you draw on a door stays on the door, and what you draw on the hood stays on the hood."],

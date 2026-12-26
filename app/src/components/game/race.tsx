@@ -15,7 +15,7 @@ import * as cat from "@/game/catalog";
 import { carPower, carStop, dayOf, inShop, tripOf, type Outcome, type State } from "@/game/engine";
 import { dareId, dareNow, dareRace, type DareId } from "@/game/dare";
 import { uid, useLang } from "@/game/i18n";
-import { callFor, course, gearMs, judge, rpmAt, seconds, type Call, type RaceInputs } from "@/game/race";
+import { callFor, course, gearMs, judge, rpmAt, seconds, speedAt, type Call, type RaceInputs } from "@/game/race";
 import { engine, play, setMood } from "@/game/sound";
 import { chapters, racerOf, storyNow, storyRace, type StorySpot } from "@/game/story";
 import { useGame, useNow } from "@/game/store";
@@ -32,14 +32,14 @@ const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per
 
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
-  const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
+  const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, car.engine), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
   const { green, shiftAt } = course(race.seed);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false });
-  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0 }), [call, setCall] = useState<Call>();
+  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0 }), [call, setCall] = useState<Call>();
   const done = useRef(onDone); useEffect(() => { done.current = onDone; });
 
   // The list before it may have been scrolled down. The race starts at the top, so the town and the button are both in view.
-  const top = useRef<HTMLDivElement>(null); useEffect(() => { top.current?.parentElement?.scrollTo(0, 0); }, []);
+  const start = useRef<HTMLDivElement>(null); useEffect(() => { start.current?.parentElement?.scrollTo(0, 0); }, []);
   useEffect(() => { setMood("race"); return () => { setMood("garage"); engine(null); }; }, []);
   useEffect(() => {
     const r = g.current; r.t0 ||= performance.now(); let id = 0;
@@ -57,7 +57,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
       const from = r.shifts.at(-1) ?? r.launch ?? now, racing = r.launch !== null && !early && !r.end;
       if (now >= green && !r.lit) { r.lit = true; if (!early) play("green"); }
       engine(r.end ? null : racing ? rpmAt(power, r.shifts.length + 1, now - from) : 0.15);
-      setView({ time: now, me: r.me, foe: r.foe, gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, phase: early ? "early" : r.end ? "done" : r.launch !== null ? "shift" : now < green ? "wait" : "go" });
+      setView({ time: now, me: r.me, foe: r.foe, speed: r.launch === null || early ? 0 : speedAt(power, top, { launch: r.launch, shifts: r.shifts }, now), gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, phase: early ? "early" : r.end ? "done" : r.launch !== null ? "shift" : now < green ? "wait" : "go" });
       id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id);
@@ -79,13 +79,13 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
     </div>
   );
   return (
-    <div ref={top} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
-      <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-20 sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
+    <div ref={start} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
+      <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-[clamp(2.5rem,calc(100dvh-616px),5rem)] sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
         <RaceStreet shift={view.me} town={scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
         {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit)}
       </div>
-      <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
-      <p className="text-center text-sm text-muted short:text-xs">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p></div>
+      <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} speed={view.speed} top={top} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
+      <p className="text-center text-sm text-muted short:text-xs [@media(max-height:20.5rem)]:hidden">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p></div>
     </div>
   );
 }

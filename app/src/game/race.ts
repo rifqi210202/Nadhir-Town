@@ -18,6 +18,15 @@ export function course(seed: number) {
 export const gearMs = (power: number, gear: number) => (1500 + gear * 350) * (300 / (power + 150)) ** 0.3;
 export const rpmAt = (power: number, gear: number, ms: number) => Math.min(1, 0.15 + (0.85 * ms) / gearMs(power, gear));
 
+/** How much of the top speed each gear can give. */
+const REACH = [0.32, 0.56, 0.79, 1];
+/** The speed at a moment, in the unit of `top`. A gear pulls hard at first and then less, up to what it can give, so a late shift holds the car back and an early one costs speed. */
+export function speedAt(power: number, top: number, { launch, shifts }: RaceInputs, now: number): number {
+  let speed = 0, from = launch;
+  for (let g = 0; g < REACH.length && from < now; g++) { const to = Math.min(now, shifts[g] ?? now), pull = (rpmAt(power, g + 1, to - from) - 0.15) / 0.85; speed += (REACH[g] * top - speed) * (1 - (1 - pull) ** 1.7); from = to; }
+  return speed;
+}
+
 export function callFor(rpm: number, target: number): Call {
   const d = rpm - target;
   return Math.abs(d) <= 0.03 ? "Perfect" : Math.abs(d) <= 0.1 ? "Good" : d < 0 ? "Too early" : "Late";

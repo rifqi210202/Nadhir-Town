@@ -23,9 +23,10 @@ export async function open(browser, shots, kind, options, url) {
   const tab = (name) => page.getByRole("tab", { name }).click();
   const close = () => page.keyboard.press("Escape");
   const fits = async (name) => { const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); check(over <= 0, `${name} has no sideways scroll`); };
-  /** Presses the pedal like a careful player: on green, then on each line. */
+  /** Presses the pedal like a careful player: on green, then on each line. Every race has a speedometer, so it fails without one. */
   const drive = (early) => page.evaluate((early) => new Promise((done) => {
     const pedal = [...document.querySelectorAll("[role=dialog] button")].find((b) => b.className.includes("h-16")), press = () => pedal.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    if (document.querySelector("[role=dialog] [data-speed]")?.dataset.speed !== "0") throw new Error("a race without a speedometer at 0");
     if (early) return setTimeout(() => { press(); done(); }, 600);
     const [bar, line] = pedal.previousElementSibling.children; let shifts = 0, armed = false;
     const tick = () => { if (!pedal.isConnected) return done(); const go = pedal.textContent; if (go === "Gas!") press(); else if (go === "Oper gigi") { const r = parseFloat(bar.style.width), at = parseFloat(line.style.left); if (r < 40) armed = true; if (armed && r >= at - 1) { press(); armed = false; if (++shifts === 3) return done(); } } requestAnimationFrame(tick); };

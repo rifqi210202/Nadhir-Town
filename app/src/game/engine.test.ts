@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
 import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
-import { course, gearMs, judge } from "./race.ts";
+import { course, gearMs, judge, speedAt } from "./race.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
@@ -705,4 +705,15 @@ test("liveries: a picture of the player goes on the car, into the backup, and no
   let many = a; for (let i = 2; i <= PRINTS; i++) many = add(many, `picture-${i}`); refuses("prints", () => add(many, "picture-99")); const less = run(many, "dropPrint", { id: `picture-${PRINTS}` }, T).state; assert.equal(less.prints.length, PRINTS - 1); assert.equal(less.cars[0].fit?.livery, undefined, "the paint shows again"); assert.equal(run(a, "dropPrint", { id: "picture-7" }, T).state.cars[0].fit?.livery, word);
   const back = readBackup(makeBackup(a, T, { [id]: png }), T); assert.deepEqual(back?.pictures, { [id]: png }); assert.deepEqual(back?.state.prints, a.prints); assert.equal(back?.state.cars[0].fit?.livery, word); for (const x of ["data:text/html;base64,PGI+", "javascript:1", "data:image/svg+xml;base64,AAAA", `data:image/png;base64,${"A".repeat(300_000)}`]) { const b = readBackup(makeBackup(a, T, { [id]: x }), T); assert.ok(b); assert.equal(b.pictures, undefined, x.slice(0, 30)); } assert.equal(readBackup(makeBackup(a, T, { "other-one": png }), T)?.pictures, undefined);
   const seen = readVisit(makeVisit({ ...a, card: "card-1234" }, T)); assert.ok(seen && seen !== "backup"); assert.equal(seen.cars[0].fit?.livery, undefined); const made = readVisit(makeVisit({ ...run(a, "fitLivery", { car, livery: "stripes" }, T).state, card: "card-1234" }, T)); assert.ok(made && made !== "backup"); assert.equal(made.cars[0].fit?.livery, "stripes");
+});
+
+test("the speedometer follows the car through its gears", () => {
+  assert.equal(new Set(cat.cars.map((c) => c.top)).size, cat.cars.length, "every car has a top speed of its own"); assert.ok(cat.cars.every((c) => c.top >= 80 && c.top <= 340)); assert.equal(cat.topAt("ferrari-f40-1987", 5), 400);
+  for (const c of cat.cars) {
+    const power = cat.powerAt(c.id), full = [1, 2, 3].map((g) => 0.8 * gearMs(power, g)), shifts = full.map((_, i) => 1000 + full.slice(0, i + 1).reduce((a, b) => a + b)), at = (now: number, s = shifts) => speedAt(power, c.top, { launch: 1000, shifts: s.filter((x) => x <= now) }, now);
+    assert.equal(at(500), 0); assert.equal(at(1000), 0, "it starts from a standstill"); let before = 0;
+    for (let now = 1000; now < shifts[2] + 1500; now += 16) { const v = at(now); assert.ok(v >= before && v - before < c.top * 0.02, `${c.id} never jumps or drops`); before = v; }
+    assert.ok(before > c.top * 0.85 && before <= c.top, `${c.id} finishes near its top speed`);
+    assert.ok(at(9000, []) < c.top * 0.33, "first gear alone is slow"); const early = [shifts[0] - 900, shifts[1], shifts[2]]; assert.ok(at(early[0] + 100, early) < at(early[0] + 900), "shifting too early costs speed");
+  }
 });

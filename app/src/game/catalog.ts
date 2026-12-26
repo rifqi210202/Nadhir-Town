@@ -3,28 +3,28 @@ type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN;
 
 export type CarClass = "street" | "classic" | "muscle" | "sport";
-export type CarModel = { id: string; name: string; year: number; class: CarClass; price: number; level: number; power: number; /** How much fuel fits. Every model has its own size, from small city cars to big sports cars, and all can make the longest drive. */ tank: number; paint: string };
+export type CarModel = { id: string; name: string; year: number; class: CarClass; price: number; level: number; power: number; /** How much fuel fits. Every model has its own size, from small city cars to big sports cars, and all can make the longest drive. */ tank: number; /** Top speed in km/h, close to what the real car did. Only for the speedometer: `power` decides a race. */ top: number; paint: string };
 export const cars: CarModel[] = [
-  { id: "vw-beetle-1967", name: "Volkswagen Beetle", year: 1967, class: "classic", price: 900, level: 1, power: 150, tank: 11, paint: "#a9d8c0" },
-  { id: "mini-cooper-1965", name: "Mini Cooper", year: 1965, class: "classic", price: 1200, level: 1, power: 180, tank: 9, paint: "#a63a2b" },
-  { id: "toyota-kijang-1992", name: "Toyota Kijang", year: 1992, class: "street", price: 1500, level: 1, power: 190, tank: 15, paint: "#2f5d43" },
-  { id: "vw-kombi-1965", name: "Volkswagen Kombi", year: 1965, class: "classic", price: 1900, level: 2, power: 165, tank: 13, paint: "#2b8c8a" },
-  { id: "honda-brio-2019", name: "Honda Brio", year: 2019, class: "street", price: 2200, level: 2, power: 205, tank: 10, paint: "#e8a317" },
-  { id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", price: 2400, level: 3, power: 215, tank: 8, paint: "#8fc9d9" },
-  { id: "toyota-hilux-1988", name: "Toyota Hilux", year: 1988, class: "street", price: 2600, level: 2, power: 210, tank: 17, paint: "#e8a317" },
-  { id: "toyota-veloz-2022", name: "Toyota Veloz", year: 2022, class: "street", price: 3200, level: 2, power: 230, tank: 14, paint: "#f1f2f2" },
-  { id: "suzuki-jimny-2018", name: "Suzuki Jimny", year: 2018, class: "street", price: 4000, level: 3, power: 245, tank: 12, paint: "#cfd63a" },
-  { id: "toyota-ae86", name: "Toyota Corolla AE86", year: 1985, class: "sport", price: 5200, level: 4, power: 290, tank: 16, paint: "#f4f2ea" },
-  { id: "bmw-m3-e30", name: "BMW M3 E30", year: 1988, class: "sport", price: 8500, level: 5, power: 345, tank: 18, paint: "#c33a28" },
-  { id: "toyota-fortuner-2016", name: "Toyota Fortuner", year: 2016, class: "street", price: 11000, level: 6, power: 380, tank: 24, paint: "#f1f2f2" },
-  { id: "ford-mustang-1967", name: "Ford Mustang", year: 1967, class: "muscle", price: 14000, level: 7, power: 410, tank: 19, paint: "#2f5d43" },
-  { id: "mazda-rx7-1993", name: "Mazda RX-7", year: 1993, class: "sport", price: 17500, level: 8, power: 450, tank: 23, paint: "#c8202a" },
-  { id: "dodge-charger-1969", name: "Dodge Charger", year: 1969, class: "muscle", price: 19000, level: 8, power: 465, tank: 22, paint: "#d9601a" },
-  { id: "porsche-911-1973", name: "Porsche 911", year: 1973, class: "classic", price: 22000, level: 9, power: 485, tank: 25, paint: "#3f9a35" },
-  { id: "nissan-skyline-r34", name: "Nissan Skyline GT-R R34", year: 1999, class: "sport", price: 26000, level: 10, power: 520, tank: 20, paint: "#2456a8" },
-  { id: "toyota-supra-1994", name: "Toyota Supra", year: 1994, class: "sport", price: 32000, level: 11, power: 545, tank: 21, paint: "#e8742a" },
-  { id: "ferrari-f40-1987", name: "Ferrari F40", year: 1987, class: "sport", price: 40000, level: 13, power: 575, tank: 26, paint: "#d3202a" },
-  { id: "lamborghini-countach-1985", name: "Lamborghini Countach", year: 1985, class: "sport", price: 48000, level: 14, power: 600, tank: 27, paint: "#c8202a" },
+  { id: "vw-beetle-1967", name: "Volkswagen Beetle", year: 1967, class: "classic", price: 900, level: 1, power: 150, top: 130, tank: 11, paint: "#a9d8c0" },
+  { id: "mini-cooper-1965", name: "Mini Cooper", year: 1965, class: "classic", price: 1200, level: 1, power: 180, top: 145, tank: 9, paint: "#a63a2b" },
+  { id: "toyota-kijang-1992", name: "Toyota Kijang", year: 1992, class: "street", price: 1500, level: 1, power: 190, top: 140, tank: 15, paint: "#2f5d43" },
+  { id: "vw-kombi-1965", name: "Volkswagen Kombi", year: 1965, class: "classic", price: 1900, level: 2, power: 165, top: 105, tank: 13, paint: "#2b8c8a" },
+  { id: "honda-brio-2019", name: "Honda Brio", year: 2019, class: "street", price: 2200, level: 2, power: 205, top: 165, tank: 10, paint: "#e8a317" },
+  { id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", price: 2400, level: 3, power: 215, top: 95, tank: 8, paint: "#8fc9d9" },
+  { id: "toyota-hilux-1988", name: "Toyota Hilux", year: 1988, class: "street", price: 2600, level: 2, power: 210, top: 150, tank: 17, paint: "#e8a317" },
+  { id: "toyota-veloz-2022", name: "Toyota Veloz", year: 2022, class: "street", price: 3200, level: 2, power: 230, top: 175, tank: 14, paint: "#f1f2f2" },
+  { id: "suzuki-jimny-2018", name: "Suzuki Jimny", year: 2018, class: "street", price: 4000, level: 3, power: 245, top: 155, tank: 12, paint: "#cfd63a" },
+  { id: "toyota-ae86", name: "Toyota Corolla AE86", year: 1985, class: "sport", price: 5200, level: 4, power: 290, top: 195, tank: 16, paint: "#f4f2ea" },
+  { id: "bmw-m3-e30", name: "BMW M3 E30", year: 1988, class: "sport", price: 8500, level: 5, power: 345, top: 235, tank: 18, paint: "#c33a28" },
+  { id: "toyota-fortuner-2016", name: "Toyota Fortuner", year: 2016, class: "street", price: 11000, level: 6, power: 380, top: 180, tank: 24, paint: "#f1f2f2" },
+  { id: "ford-mustang-1967", name: "Ford Mustang", year: 1967, class: "muscle", price: 14000, level: 7, power: 410, top: 190, tank: 19, paint: "#2f5d43" },
+  { id: "mazda-rx7-1993", name: "Mazda RX-7", year: 1993, class: "sport", price: 17500, level: 8, power: 450, top: 250, tank: 23, paint: "#c8202a" },
+  { id: "dodge-charger-1969", name: "Dodge Charger", year: 1969, class: "muscle", price: 19000, level: 8, power: 465, top: 215, tank: 22, paint: "#d9601a" },
+  { id: "porsche-911-1973", name: "Porsche 911", year: 1973, class: "classic", price: 22000, level: 9, power: 485, top: 230, tank: 25, paint: "#3f9a35" },
+  { id: "nissan-skyline-r34", name: "Nissan Skyline GT-R R34", year: 1999, class: "sport", price: 26000, level: 10, power: 520, top: 265, tank: 20, paint: "#2456a8" },
+  { id: "toyota-supra-1994", name: "Toyota Supra", year: 1994, class: "sport", price: 32000, level: 11, power: 545, top: 280, tank: 21, paint: "#e8742a" },
+  { id: "ferrari-f40-1987", name: "Ferrari F40", year: 1987, class: "sport", price: 40000, level: 13, power: 575, top: 320, tank: 26, paint: "#d3202a" },
+  { id: "lamborghini-countach-1985", name: "Lamborghini Countach", year: 1985, class: "sport", price: 48000, level: 14, power: 600, top: 295, tank: 27, paint: "#c8202a" },
 ];
 export const STARTER_CAR = "toyota-veloz-2022";
 export const CAR_SIZE = { w: 3, d: 2 };
@@ -181,6 +181,8 @@ export const engine = [
 ] satisfies { name: Text; level: number; share: number }[];
 export const enginePrice = (model: string, stage: number) => Math.max(200, Math.round((carModel(model).price * engine[stage - 1].share) / 50) * 50);
 export const powerAt = (model: string, stage = 0) => Math.round(carModel(model).power * (1 + 0.1 * stage));
+/** Every engine stage adds 5% to the top speed. The fastest car reaches 400 km/h with a race engine. */
+export const topAt = (model: string, stage = 0) => Math.round(carModel(model).top * (1 + 0.05 * stage));
 /** The letter that sums up how strong a car is. It climbs with the engine. */
 export const grades = [["S", 700], ["A", 550], ["B", 400], ["C", 250], ["D", 0]] as const;
 export const gradeOf = (power: number) => grades.find(([, from]) => power >= from)![0];

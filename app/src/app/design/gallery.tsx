@@ -121,8 +121,8 @@ function Content() {
 
       <Section title="Race controls">
         <div className="grid gap-4 md:grid-cols-2">
-          <RaceControls phase="wait" gear={1} rpm={0.2} shiftAt={0.8} /><RaceControls phase="go" gear={1} rpm={0.35} shiftAt={0.8} />
-          <RaceControls phase="shift" gear={3} rpm={0.74} shiftAt={0.8} call="Perfect" onAction={() => toast({ tone: "reward", title: "Shift pressed" })} /><RaceControls phase="early" gear={1} rpm={0.2} shiftAt={0.8} call="Too early" />
+          <RaceControls phase="wait" gear={1} rpm={0.2} shiftAt={0.8} speed={0} top={175} /><RaceControls phase="go" gear={1} rpm={0.35} shiftAt={0.8} speed={18} top={324} />
+          <RaceControls phase="shift" gear={3} rpm={0.74} shiftAt={0.8} speed={128} top={175} call="Perfect" onAction={() => toast({ tone: "reward", title: "Shift pressed" })} /><RaceControls phase="early" gear={1} rpm={0.2} shiftAt={0.8} speed={0} top={95} call="Too early" />
         </div>
       </Section>
 

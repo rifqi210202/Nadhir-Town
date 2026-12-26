@@ -9,12 +9,13 @@ Tulis dulu tiga sampai lima ciri yang membuat orang langsung mengenalinya, misal
 ## 2. Data di `src/game/catalog.ts`, daftar `cars`
 
 ```ts
-{ id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", price: 2400, level: 3, power: 215, paint: "#8fc9d9" },
+{ id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", price: 2400, level: 3, power: 215, top: 95, tank: 8, paint: "#8fc9d9" },
 ```
 
 - `id` memakai huruf kecil dan tanda hubung, dan tidak boleh diganti setelah dirilis.
 - `class`: `street`, `classic`, `muscle`, atau `sport`.
 - Urutan daftar harus dari harga termurah. Ada uji yang memeriksanya.
+- `top` adalah kecepatan puncak mobil aslinya dalam km/h, untuk speedometer balapan. Setiap mobil harus punya angka `top` dan `tank` yang berbeda.
 - Samakan `price`, `level`, dan `power` dengan tetangganya di daftar, supaya mobil mahal selalu lebih kuat.
 
 ## 3. Bentuk di `scripts/cars/models.js`, objek `real`
