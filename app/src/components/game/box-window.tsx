@@ -39,13 +39,13 @@ export function BoxWindow({ onClose }: { onClose: () => void }) {
     setShaking(false); if (out?.prize) { setWon(out.prize); play("prize"); }
   };
   const n = (x: number) => formatAmount(x, lang), prize = won && cat.prizes.find((p) => p.id === won.id)!, item = won?.item ? cat.item(won.item) : null;
-  const nameOf = (p: cat.Prize) => (p.coins ? t(`${n(p.coins)} koin`, `${n(p.coins)} coins`) : p.credits ? t(`${p.credits} kredit`, `${p.credits} ${p.credits === 1 ? "credit" : "credits"}`) : p.fuel ? t(`${p.fuel} bensin`, `${p.fuel} fuel`) : t("Barang langka", "Rare item"));
+  const nameOf = (p: cat.Prize) => (p.coins ? t(`${n(p.coins)} koin`, `${n(p.coins)} coins`) : p.credits ? t(`${p.credits} gems`, `${p.credits} ${p.credits === 1 ? "gem" : "gems"}`) : p.fuel ? t(`${p.fuel} bensin`, `${p.fuel} fuel`) : t("Barang langka", "Rare item"));
   const Icon = (p: cat.Prize) => (p.coins ? CoinIcon : p.credits ? GemIcon : FuelIcon);
   const picture = (p: cat.Prize, className: string) => { const I = Icon(p); return p.item ? <Box className={className} /> : <I className={className} />; };
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Kotak kejutan", "Mystery box")}
       footer={<><p className="mr-auto text-sm">{free ? t("Kotak hari ini gratis.", "Today's box is free.") : t("Kotak gratis berikutnya pukul 07.00 WIB.", "The next free box comes at 00:00 UTC.")}</p>
-        <Button disabled={short} loading={shaking} onClick={open}>{free ? t("Buka gratis", "Open for free") : short ? t("Kredit kurang", "Not enough credits") : <>{won ? t("Buka lagi", "Open another") : t("Buka", "Open")} <Price amount={cat.BOX.credits} currency="credits" /></>}</Button></>}>
+        <Button disabled={short} loading={shaking} onClick={open}>{free ? t("Buka gratis", "Open for free") : short ? t("Gems kurang", "Not enough gems") : <>{won ? t("Buka lagi", "Open another") : t("Buka", "Open")} <Price amount={cat.BOX.credits} currency="credits" /></>}</Button></>}>
       <div className="gap-4 max-md:space-y-4 md:grid md:grid-cols-2">
         <div className="relative grid h-56 place-items-center overflow-hidden rounded-md border-3 border-hud bg-linear-to-b from-sky to-accent md:h-full md:min-h-72">
           {won && prize ? <div className="anim-pop relative flex flex-col items-center"><Rays />
@@ -63,7 +63,7 @@ export function BoxWindow({ onClose }: { onClose: () => void }) {
         <p className="text-sm text-muted">{t(`Hanya ada di kotak ini, peluangnya sama besar. Kalau sudah punya, kamu mendapat ${n(cat.BOX.again)} koin.`, `Only found in this box, each as likely as the others. If you have it already you get ${n(cat.BOX.again)} coins.`)}</p>
         <ul className="mt-2 grid grid-cols-3 gap-2">{gifts.map((g) => { const mine = state.items.some((x) => x.item === g.id); return <li key={g.id} className={clsx("overflow-hidden rounded-md border-2 pb-1 text-center text-sm shadow-card", mine ? "border-success bg-success-soft" : "border-line")}><ItemPicture item={g.id} /><p className="mt-1 px-1 leading-4 font-bold">{t(...g.name)}</p><p className="text-muted">{mine ? t("Punya", "Owned") : t("Belum punya", "Not yet")}</p></li>; })}</ul></section>
       {item && !won!.again && <p className="mt-3 rounded-md bg-accent-soft p-3 text-sm">{state.items.find((x) => x.item === item.id)?.place ? t("Sudah ditaruh di garasimu. Pindahkan lewat Tata.", "It is in your garage already. Move it under Edit.") : t("Garasimu penuh, jadi barangnya ada di gudang.", "Your garage is full, so it is in storage.")}</p>}
-      <p className="mt-3 text-sm text-muted">{t("Kredit hanya didapat dari bermain, tidak dijual.", "Credits are only earned by playing. They are not for sale.")}</p>
+      <p className="mt-3 text-sm text-muted">{t("Gems hanya didapat dari bermain, tidak dijual.", "Gems are only earned by playing. They are not for sale.")}</p>
     </GameWindow>
   );
 }

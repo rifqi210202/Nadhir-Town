@@ -6,7 +6,7 @@ import { useLang } from "@/game/i18n";
 
 export const kinds = {
   coins: { label: ["Koin", "Coins"], Icon: CoinIcon, hud: "text-coins" },
-  credits: { label: ["Kredit", "Credits"], Icon: GemIcon, hud: "text-credits" },
+  credits: { label: ["Gems", "Gems"], Icon: GemIcon, hud: "text-credits" },
   xp: { label: ["XP", "XP"], Icon: StarIcon, hud: "text-xp" },
   fuel: { label: ["Bensin", "Fuel"], Icon: FuelIcon, hud: "text-fuel" },
 };

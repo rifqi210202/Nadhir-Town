@@ -14,9 +14,9 @@ export function trailOf(season: number): Trail {
   const r = random((season + 1) * 7919), map = cat.trails[season % cat.trails.length], shuffle = <T,>(list: T[]) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
   const steps = [1, 1.5, 2].flatMap((k, part) => {
     const money = (low: number, more: number) => Math.round((k * (low + r() * more)) / 10) * 10;
-    const coins = (): Stop => ({ kind: "coins", fuel: 1, coins: money(100, 60) }), chest = (): Stop => ({ kind: "chest", fuel: 3, coins: money(320, 120) }), pump = (): Stop => ({ kind: "fuel", fuel: 0, tank: 3 }), rich = (): Stop => ({ ...chest(), fuel: 4, credits: 1 });
+    const coins = (): Stop => ({ kind: "coins", fuel: 1, coins: money(100, 60) }), chest = (): Stop => ({ kind: "chest", fuel: 3, coins: money(320, 120) }), pump = (): Stop => ({ kind: "fuel", fuel: 0, tank: 3 }), rich = (): Stop => ({ ...chest(), fuel: 4, ...(part === 2 ? { credits: 1 } : { coins: money(460, 120) }) });
     const [a, b, c, d, e] = shuffle([coins, coins, pump, chest, coins]), fork = (x: () => Stop, y: () => Stop) => shuffle([x(), y()]);
-    const boss: Stop = { kind: "boss", fuel: cat.FUEL.perRace, boss: map.bosses[part].id, coins: map.bosses[part].prize, credits: part + 1 };
+    const boss: Stop = { kind: "boss", fuel: cat.FUEL.perRace, boss: map.bosses[part].id, coins: map.bosses[part].prize, ...(part === 2 && { credits: cat.TRAIL.gems }) };
     return [[coins()], [a()], fork(coins, chest), [b()], [c()], fork(pump, coins), [d()], fork(coins, rich), [e()], [boss]];
   });
   const trail = { season, endsAt: cat.TRAIL.start + (season + 1) * cat.TRAIL.ms, map, steps }; built.set(season, trail); return trail;

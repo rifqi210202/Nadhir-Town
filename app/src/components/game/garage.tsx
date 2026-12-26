@@ -23,6 +23,7 @@ import { RaceWindow } from "./race";
 import { chooseSound, useSoundChoice } from "@/game/sound";
 import { seasonOf } from "@/game/trail";
 import { BoxWindow } from "./box-window";
+import { GemsWindow } from "./gems-window";
 import { LandOffer, LandWindow } from "./land-window";
 import { RoundTool, Scene } from "./scene";
 import { TrailWindow } from "./trail-window";
@@ -34,7 +35,7 @@ import { RoomWindow } from "./room-window";
 import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, DailyWindow, dailyReady, JobsWindow, PaintWindow, SettingsWindow } from "./windows";
 
-type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" } | null;
+type Open = { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "trail" | "land" | "gems" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -75,7 +76,7 @@ export function Garage() {
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 py-3 sm:gap-3 md:p-4">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
-        <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} />
+        <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
         <HudCounter kind="fuel" value={fuel.amount} max={fuel.cap} low={fuel.amount < cat.FUEL.perRace} />
         {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
@@ -109,6 +110,7 @@ export function Garage() {
       {open?.w === "daily" && <DailyWindow onClose={close} />}
       {open?.w === "avatar" && <AvatarWindow onClose={close} />}
       {open?.w === "photo" && <PhotoWindow onClose={close} />}
+      {open?.w === "gems" && <GemsWindow onClose={close} />}
       {open?.w === "land" && <LandWindow onClose={close} />}
       {open?.w === "trail" && <TrailWindow onClose={close} onBoss={(boss) => setOpen({ w: "boss", boss })} />}
       {open?.w === "boss" && <RaceWindow boss={open.boss} onBack={() => setOpen({ w: "trail" })} onClose={close} />}
@@ -195,7 +197,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       </div>
       {room && <RoomWindow onClose={() => setRoom(false)} />}
       {adding && <GameWindow open onOpenChange={(o) => !o && setAdding(null)} title={t("Tambah ke garasi", "Add to garage")} defaultTab={adding} tabs={[
-        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
+        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift && !m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
         { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="overflow-hidden rounded-md border-2 border-line pb-3 text-center shadow-card">{x.image}<p className="my-2 font-bold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
           : <EmptyState icon={PackageOpen} title={t("Gudang kosong", "Storage is empty")}>{t("Barang dan mobil yang tidak dipajang ada di sini.", "Items and cars that are not on show end up here.")}</EmptyState> },
         { value: "lot", label: t("Lahan", "Land"), content: <LandOffer onBought={() => setAdding(null)} /> },

@@ -31,8 +31,8 @@ export function TrailWindow({ onClose, onBoss }: { onClose: () => void; onBoss: 
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), trail = trailNow(state, now), { map, steps, at, here, picks, season } = trail, active = Math.min(2, Math.floor(at / 10));
   const [look, setLook] = useState<number | null>(null), part = look ?? active, fuel = tank(state, now).amount, closed = state.level < cat.TRAIL.level;
   const car = state.cars.find((c) => c.place && !tripOf(state, c.id)) ?? state.cars[0], mine = state.items.some((i) => i.item === map.souvenir), souvenir = cat.item(map.souvenir);
-  const name = (s: Stop) => (s.kind === "boss" ? cat.racer(s.boss!).name : s.kind === "fuel" ? t("Pom bensin", "Fuel stop") : s.kind === "chest" ? (s.credits ? t("Peti permata", "Gem chest") : t("Peti harta", "Treasure chest")) : t("Rehat di warung", "Roadside stop"));
-  const gains = (s: Stop) => [s.coins && t(`${s.coins} koin`, `${s.coins} coins`), s.credits && t(`${s.credits} kredit`, `${s.credits} ${s.credits === 1 ? "credit" : "credits"}`), s.tank && t(`${s.tank} bensin`, `${s.tank} fuel`)].filter(Boolean).join(", ");
+  const name = (s: Stop) => (s.kind === "boss" ? cat.racer(s.boss!).name : s.kind === "fuel" ? t("Pom bensin", "Fuel stop") : s.kind === "chest" ? (s.credits ? t("Peti gems", "Gem chest") : t("Peti harta", "Treasure chest")) : t("Rehat di warung", "Roadside stop"));
+  const gains = (s: Stop) => [s.coins && t(`${s.coins} koin`, `${s.coins} coins`), s.credits && t(`${s.credits} gems`, `${s.credits} ${s.credits === 1 ? "gem" : "gems"}`), s.tank && t(`${s.tank} bensin`, `${s.tank} fuel`)].filter(Boolean).join(", ");
   const tell = (s: Stop) => `${name(s)}, ${gains(s)}, ${t(`biaya ${s.fuel} bensin`, `costs ${s.fuel} fuel`)}`;
   const go = async (pick: number) => { const s = here?.[pick]; if (!s || closed) return; setLook(null); if (s.kind === "boss") onBoss(s.boss!); else if (fuel >= s.fuel) await act("travel", { season, step: at, pick }, "trail"); };
   return (

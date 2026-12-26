@@ -150,7 +150,7 @@ const freeCar = (s: State, id: string) => { const c = s.cars.find((x) => x.id ==
 export function newGame(name: string, id: () => string): State {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name");
   return {
-    version: 1, name, coins: 1200, credits: 5, xp: 0, level: 1, lot: 0,
+    version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
     runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] },
@@ -249,7 +249,7 @@ export const actions = {
   },
   buyItem(s: State, i: { id: string; item: string }, now: number): Outcome {
     if (s.items.some((x) => x.id === i.id)) return {};
-    const m = cat.item(i.item); need(!m.gift, "gone"); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
+    const m = cat.item(i.item); need(!m.gift, "gone"); need(s.level >= m.level, "level"); pay(s, m.gems ? { credits: -m.gems } : { coins: -m.price });
     s.items.push({ id: i.id, item: m.id, place: freeSpot(s, m) }); happened(s, "item_bought", now); return {};
   },
   sellItem(s: State, i: { item: string }): Outcome {
@@ -353,6 +353,11 @@ export const actions = {
   },
   /** The picture itself never leaves the browser. This only counts that one was taken. */
   snap(s: State, _: object, now: number): Outcome { happened(s, "photo_taken", now); return {}; },
+  /** One gem for coins. `have` is what the player saw, so a repeated click does nothing. */
+  swapGems(s: State, i: { have: number }): Outcome {
+    if (s.credits !== i.have) return {};
+    pay(s, { credits: -1 }); return { reward: earn(s, { coins: cat.GEMS.coins }) };
+  },
   /** `free` is what the player saw on the button, so nobody pays by surprise around midnight. */
   openBox(s: State, i: { id: string; seed: number; free: boolean }, now: number): Outcome {
     if (s.box.last === i.id) return {};

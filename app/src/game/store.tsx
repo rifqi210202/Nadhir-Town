@@ -10,7 +10,7 @@ import type { Effect } from "./synth";
 import { formatAmount } from "@/components/ui/format";
 
 const messages: Record<ErrorCode, Text> = {
-  coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Kreditmu belum cukup", "Not enough credits"], level: ["Levelmu belum cukup", "Your level is too low"],
+  coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Gems-mu belum cukup", "Not enough gems"], level: ["Levelmu belum cukup", "Your level is too low"],
   workers: ["Semua pekerja sedang sibuk", "All your workers are busy"], bay_busy: ["Lapak ini sedang dipakai", "This bay is in use"], no_bay: ["Lapak ini tidak ada di garasi", "This bay is not in the garage"],
   not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
@@ -52,7 +52,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
       if (!out.prize && !out.verdict) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now() });
-        for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin dan 1 kredit. Tangki diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins and 1 credit. The tank is full again.`) });
+        for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin${levelReward(level).credits ? ` dan ${levelReward(level).credits} gems` : ""}. Tangki diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins${levelReward(level).credits ? ` and ${levelReward(level).credits} gems` : ""}. The tank is full again.`) });
       }
       return out;
     } catch (e) {

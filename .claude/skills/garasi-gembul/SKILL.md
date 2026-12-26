@@ -27,6 +27,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 - **Semuanya buatan sendiri.** Game ini terinspirasi Car Town, tapi jangan menyalin gambar, logo, teks, atau kodenya. Situs aslinya menolak akses otomatis, dan penolakan itu dihormati.
 - **Dua bahasa.** Setiap teks yang dilihat pemain punya versi Indonesia dan Inggris.
 - **Tanpa login, simpan lokal.** Pemain hanya mengisi nama, dan progres disimpan di browsernya. Jangan menambah akun atau server tanpa bertanya. Fitur yang butuh pemain lain (tetangga, papan peringkat, pesan) ikut ditunda.
+- **Dua mata uang: koin dan gems.** Gems langka dan lebih susah dikumpulkan. Di kode dan simpanan namanya `credits`. Lahan dibeli dengan koin dan tetap butuh level.
 - **Tanpa uang sungguhan.** Hadiah acak harus menampilkan peluangnya.
 
 ## Peta kode (di folder `app`)

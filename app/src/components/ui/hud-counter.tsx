@@ -1,5 +1,6 @@
 "use client";
 import clsx from "clsx";
+import { Plus } from "lucide-react";
 import { kinds } from "./currency";
 import { formatAmount } from "./format";
 import { useLang } from "@/game/i18n";
@@ -12,14 +13,17 @@ type Props = {
   /** The amount just earned. Give the component a new key to replay the pop. */
   gain?: number;
   low?: boolean;
+  /** Makes the counter a button that opens more about it. */
+  onPress?: () => void;
 };
 
-export function HudCounter({ kind, value, max, gain, low }: Props) {
+export function HudCounter({ kind, value, max, gain, low, onPress }: Props) {
   const { Icon, label, hud } = kinds[kind];
   const { lang, t } = useLang();
+  const Shell = onPress ? "button" : "div";
   const full = max !== undefined && value >= max;
   return (
-    <div className="on-hud gloss-blue relative flex h-11 items-center gap-1.5 rounded-pill border-2 border-surface pr-3.5 pl-1.5 text-on-hud shadow-pop">
+    <Shell {...(onPress && { type: "button", onClick: onPress })} className={clsx(onPress && "pointer-events-auto text-left hover:brightness-110", "on-hud gloss-blue relative flex h-11 items-center gap-1.5 rounded-pill border-2 border-surface pr-3.5 pl-1.5 text-on-hud shadow-pop")}>
       <Icon className={clsx("size-8 shrink-0", gain && "anim-pop")} />
       <div>
         <p className="lettering text-base leading-5 font-bold whitespace-nowrap">
@@ -33,7 +37,8 @@ export function HudCounter({ kind, value, max, gain, low }: Props) {
           </div>
         )}
       </div>
+      {onPress && <Plus aria-hidden className="-mr-1.5 size-5 rounded-pill bg-tile-valid p-0.5" strokeWidth={4} />}
       {gain ? <span className={clsx("anim-rise pointer-events-none absolute top-full right-1 mt-1 rounded-pill border-2 border-surface bg-hud px-2 text-sm font-semibold", hud)}>+{formatAmount(gain, lang)}</span> : null}
-    </div>
+    </Shell>
   );
 }

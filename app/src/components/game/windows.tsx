@@ -121,7 +121,7 @@ export function PaintWindow({ car, onClose }: Win & { car: string }) {
             {(["coins", "credits"] as const).map((c) => <label key={c} className="flex h-11 cursor-pointer items-center gap-2"><input type="radio" name="pay" className="size-5 accent-accent" checked={pay === c} onChange={() => setPay(c)} /><Price amount={cat.PAINT[c]} currency={c} /></label>)}
           </fieldset>)}
         <Button confirm disabled={same || short} loading={pending === "paint"} onClick={async () => { if (await act("paint", { car, hex, with: pay }, "paint")) { onClose(); toast({ tone: "reward", title: t("Cat baru sudah kering", "The new paint is dry") }); } }}>
-          {same ? t("Pilih warna baru", "Pick a new color") : short ? (pay === "coins" ? t("Koin kurang", "Not enough coins") : t("Kredit kurang", "Not enough credits")) : t("Cat mobil", "Paint car")}</Button>
+          {same ? t("Pilih warna baru", "Pick a new color") : short ? (pay === "coins" ? t("Koin kurang", "Not enough coins") : t("Gems kurang", "Not enough gems")) : t("Cat mobil", "Paint car")}</Button>
       </>}>
       <div className="grid items-center gap-4 md:grid-cols-2"><CarStage model={own.model} paint={hex} rim={own.rim} fit={own.fit} label={t(`Pratinjau ${name}`, `Preview of ${name}`)} className="rounded-md" carClass="max-w-70 md:max-w-none" /><ColorPicker value={hex} onChange={setHex} /></div>
     </GameWindow>

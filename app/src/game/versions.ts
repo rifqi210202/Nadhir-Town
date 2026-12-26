@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.7", date: "2026-12-26", name: ["Gems", "Gems"], changes: [
+    ["Kredit sekarang bernama gems. Jumlah yang sudah kamu kumpulkan tetap.", "Credits are now called gems. You keep all the ones you have."],
+    ["Gems lebih langka: didapat dari level kelipatan 5, misi harian lengkap, dan tantangan besar.", "Gems are rarer: they come from every fifth level, a full set of daily missions and big challenges."],
+    ["Toko gems: jukebox, robot montir, air mancur, dan patung mobil emas.", "A gem shop: jukebox, robot mechanic, fountain and a golden car statue."]] },
   { id: "1.6", date: "2026-12-26", name: ["Lahan dijual", "Land for sale"], changes: [
     ["Garasi mulai dari sepetak lahan. Lahan di sebelahnya terlihat di samping garasi dan dibeli lewat papan DIJUAL.", "The garage starts on one plot. The land next door is visible and is bought at the FOR SALE sign."]] },
   { id: "1.5", date: "2026-12-26", name: ["Petualangan dan kejutan", "Adventures and surprises"], changes: [

@@ -248,7 +248,7 @@ test("every car can be bought at its own level and has all its pictures", () => 
   }
 });
 test("a backup brings back the whole garage, whatever is going on in it", () => {
-  let s = game({ coins: 900000, credits: 50, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
+  let s = game({ coins: 900000, credits: 500, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
   play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("upgradeEngine", { car, to: 1 });
   for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
   play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true });
@@ -308,7 +308,7 @@ test("the map adventure: forks, bosses, the souvenir, and a new season", () => {
     const t = trailNow(s, now), stop = t.here!.at(-1)!; s.fuel = { amount: 14, at: now };
     if (stop.kind === "boss") {
       refuses("gone", () => run(s, "travel", { season: 0, step: t.at, pick: 0 }, now));
-      finish(false); assert.equal(trailNow(s, now).at, t.at, "losing keeps you where you are"); const { before, out } = finish(true); assert.equal(trailNow(s, now).at, t.at + 1); assert.ok(out.reward!.credits); assert.ok(s.coins >= before.coins + stop.coins!);
+      finish(false); assert.equal(trailNow(s, now).at, t.at, "losing keeps you where you are"); const { before, out } = finish(true); assert.equal(trailNow(s, now).at, t.at + 1); assert.equal(out.reward!.credits, t.at === 29 ? cat.TRAIL.gems : undefined); assert.ok(s.coins >= before.coins + stop.coins!);
     } else { const i = { season: 0, step: t.at, pick: t.here!.length - 1 }, before = s; s = run(s, "travel", i, now).state; assert.ok(s.coins >= before.coins + (stop.coins ?? 0)); if (before.level === s.level) assert.equal(tank(s, now).amount, 14 - stop.fuel + (stop.tank ?? 0)); assert.deepEqual(run(s, "travel", i, now).state, s); }
   }
   assert.equal(s.trail.picks.length, 30); assert.equal(s.counts.trail_done, 1); assert.equal(s.items.filter((x) => x.item === "surf").length, 1); assert.equal(conflicts(s).size, 0); assert.ok(readBackup(makeBackup(s, now), now));
@@ -325,4 +325,11 @@ test("the garage grows step by step to 32 x 32, and things may stand anywhere on
 });
 test("the tunes have eight notes in every bar", () => {
   for (const t of Object.values(tunes)) { assert.equal(t.melody.length, t.chords.length * 8); for (const x of t.melody) assert.ok(x === "." || /^[A-G][3-6]$/.test(x), x); }
+});
+test("gems are rare: every fifth level, one for a full day, and never for coins", () => {
+  for (let l = 2; l <= cat.MAX_LEVEL; l++) assert.equal(cat.levelReward(l).credits, l % 5 ? undefined : 2);
+  const m = cat.items.filter((x) => x.gems); assert.ok(m.length >= 4); let s = game({ level: 30, coins: 0, credits: m[0].gems! });
+  const t = run(s, "buyItem", { id: "g", item: m[0].id }, T).state; assert.equal(t.credits, 0); assert.equal(t.coins, 0); assert.ok(t.items.at(-1)!.place); refuses("credits", () => run(t, "buyItem", { id: "g2", item: m[0].id }, T)); refuses("level", () => run(game({ level: 1, credits: 99 }), "buyItem", { id: "g3", item: m[0].id }, T));
+  for (const x of m) assert.ok(x.price / 2 < x.gems! * cat.GEMS.coins, "buying with gems and selling never beats the swap");
+  s = run(s, "swapGems", { have: s.credits }, T).state; assert.equal(s.coins, cat.GEMS.coins); assert.equal(s.credits, m[0].gems! - 1); assert.deepEqual(run(s, "swapGems", { have: m[0].gems! }, T).state, s); refuses("credits", () => run(game({ credits: 0 }), "swapGems", { have: 0 }, T));
 });

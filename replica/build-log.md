@@ -74,6 +74,8 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: owner request: the garage is one plot and grows by buying the land next to it. This was always the rule (10 x 10 first), but the button was hidden in Edit. The next plot is now drawn around the garage with a rope and a FOR SALE sign, which opens `land-window.tsx`. Sizes, prices and levels did not change, and old saves keep the land they have.
 
+2026-12-26: owner request: land still needs its level, and gems are the second currency, harder to earn than coins. The game already had one, "Kredit", drawn as a gem, so it was renamed instead of adding a third. The code and the save still say `credits`. Gems now come from every fifth level (2), a full set of daily missions (1), the last boss of an adventure (3), places on the map, stories and the hard missions. The one-time total went from about 75 to 44. New: `gems-window.tsx` (S27, opened from the counter) with four items only gems can buy, and a one-way swap of 1 gem for 500 coins. The prices are a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

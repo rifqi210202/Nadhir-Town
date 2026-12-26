@@ -18,7 +18,7 @@ type Props = { name: string; detail: string; image: ReactNode; price: number; cu
 export function ShopCard({ name, detail, image, price, currency, state, onBuy }: Props) {
   const { lang, t } = useLang();
   return (
-    <article className="flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
+    <article className="select-none flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
       {image}
       <div className="flex grow flex-col gap-3 p-3">
         <div className="grow">
