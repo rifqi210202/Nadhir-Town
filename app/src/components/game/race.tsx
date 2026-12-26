@@ -15,8 +15,8 @@ import * as cat from "@/game/catalog";
 import { carPower, carStop, dayOf, inShop, tripOf, type Outcome, type State } from "@/game/engine";
 import { dareId, dareNow, dareRace, type DareId } from "@/game/dare";
 import { uid, useLang } from "@/game/i18n";
-import { callFor, course, gearMs, judge, rpmAt, seconds, speedAt, type Call, type RaceInputs } from "@/game/race";
-import { engine, play, setMood } from "@/game/sound";
+import { countAt, callFor, course, gearMs, judge, rpmAt, seconds, speedAt, type Call, type RaceInputs } from "@/game/race";
+import { announce, bang, cheer, enterRace, leaveRace, play, revs, setMood } from "@/game/sound";
 import { chapters, racerOf, storyNow, storyRace, type StorySpot } from "@/game/story";
 import { useGame, useNow } from "@/game/store";
 import { BetTab } from "./bet-tab";
@@ -34,29 +34,33 @@ const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
   const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, car.engine), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
   const { green, shiftAt } = course(race.seed);
-  const g = useRef({ t0: 0, last: 0, launch: null as number | null, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false });
+  const g = useRef({ t0: 0, last: 0, launch: null as number | null, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
   const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0 }), [call, setCall] = useState<Call>();
   const done = useRef(onDone); useEffect(() => { done.current = onDone; });
 
   // The list before it may have been scrolled down. The race starts at the top, so the town and the button are both in view.
   const start = useRef<HTMLDivElement>(null); useEffect(() => { start.current?.parentElement?.scrollTo(0, 0); }, []);
-  useEffect(() => { setMood("race"); return () => { setMood("garage"); engine(null); }; }, []);
+  useEffect(() => { enterRace({ model: car.model, engine: car.engine ?? 0 }, { model: who.car, engine: who.engine ?? 0 }); return leaveRace; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const r = g.current; r.t0 ||= performance.now(); let id = 0;
     const tick = () => {
       const now = performance.now() - r.t0, dt = Math.min(0.1, (now - r.last) / 1000), early = r.launch !== null && r.launch < green; r.last = now;
+      let left = now - green - 260, gear = 1; while (gear < 4 && left > gearMs(them.power, gear) * 0.76) left -= gearMs(them.power, gear++) * 0.76;
       if (r.end) {
         const k = Math.min(1, (now - r.end.at) / RUN_OUT), e = k * (2 - k);
         r.me = r.end.me + (r.end.to[0] - r.end.me) * e; r.foe = r.end.foe + (r.end.to[1] - r.end.foe) * e;
-        if (k === 1 && !r.sent) { r.sent = true; done.current({ launch: r.launch!, shifts: r.shifts }); return; }
+        if (k === 1 && !r.sent) { r.sent = true; if (!early) cheer(); done.current({ launch: r.launch!, shifts: r.shifts }); return; }
       } else {
         if (r.launch !== null) r.me = Math.min(0.75, r.me + SPEED[r.shifts.length + 1] * dt);
-        let left = now - green - 260, gear = 1; while (gear < 4 && left > gearMs(them.power, gear) * 0.76) left -= gearMs(them.power, gear++) * 0.76;
         if (now > green + 260) r.foe = Math.min(0.75, r.foe + SPEED[gear] * dt);
       }
+      while (r.said < 3 && now >= count[r.said]) { if (!early && now - count[r.said] < 150) announce((["one", "two", "three"] as const)[r.said]); r.said++; }
       const from = r.shifts.at(-1) ?? r.launch ?? now, racing = r.launch !== null && !early && !r.end;
-      if (now >= green && !r.lit) { r.lit = true; if (!early) play("green"); }
-      engine(r.end ? null : racing ? rpmAt(power, r.shifts.length + 1, now - from) : 0.15);
+      if (now >= green && !r.lit) { r.lit = true; if (!early) { play("green"); announce("go"); } }
+      // On the line both drivers play with the pedal. After that you hear what the rev bar shows, and the other car has gears of its own.
+      const blip = (beat: number, at: number) => 0.15 + 0.38 * Math.max(0, Math.sin((now / 1000 + at) * beat)) ** 6, off = now > green + 260;
+      if (off && gear !== r.gear) { r.gear = gear; bang(1); }
+      revs(early ? [0.15, 0, r.me] : r.launch === null ? [blip(3.1, 0), 0.25, r.me] : [r.end ? Math.min(0.95, rpmAt(power, 4, now - from)) : rpmAt(power, r.shifts.length + 1, now - from), 1, r.me], off ? [rpmAt(them.power, gear, left), 1, r.foe] : [blip(2.6, 0.9), 0.25, r.foe]);
       setView({ time: now, me: r.me, foe: r.foe, speed: r.launch === null || early ? 0 : speedAt(power, top, { launch: r.launch, shifts: r.shifts }, now), gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, phase: early ? "early" : r.end ? "done" : r.launch !== null ? "shift" : now < green ? "wait" : "go" });
       id = requestAnimationFrame(tick);
     };
@@ -69,7 +73,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
     const finish = () => { const v = judge(race.seed, power, them, { launch: r.launch!, shifts: r.shifts }), gap = Math.max(0.04, Math.min(0.3, Math.abs(v.score - v.rivalScore) / 1200)); r.end = { at: now, me: r.me, foe: r.foe, to: v.falseStart ? [0, 1] : v.won ? [1, 1 - gap] : [1 - gap, 1] }; };
     if (r.launch === null) { r.launch = now; if (now < green) finish(); return; }
     const last = r.shifts.at(-1) ?? r.launch; if (now - last < 200) return;   // a bounce, not a shift
-    const gear = r.shifts.length; const how = callFor(rpmAt(power, gear + 1, now - last), shiftAt[gear]); setCall(how); play(how === "Perfect" ? "perfect" : "shift"); r.shifts.push(now);
+    const gear = r.shifts.length; const how = callFor(rpmAt(power, gear + 1, now - last), shiftAt[gear]); setCall(how); bang(0); play(how === "Perfect" ? "perfect" : "shift"); r.shifts.push(now);
     if (r.shifts.length === 3) finish();
   };
   const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit) => (
@@ -113,6 +117,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
   const start = async (rival: string, practice: boolean, using = own?.id) => { if (!using) return; if (!story && !dare) setTab(cat.isBettor(rival) ? "bet" : cat.streetOf(rival) || practice ? "map" : "list"); const out = await act("openRace", { id: uid(), car: using, rival, practice, seed: newSeed() }, practice ? "practice" : rival); begin(out); };
   const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.verdict?.won ? (out.prize || out.bet || (out.story && !out.story.again) ? "prize" : "win") : "lose"); } };
   const close = (open: boolean) => { if (!open) onClose(); };
+  useEffect(() => { setMood("race"); return () => setMood("garage"); }, []);
 
   if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : t(`Lawan ${racerOf(state, race.rival).name}`, `Against ${racerOf(state, race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
   if (result?.out.bet) {

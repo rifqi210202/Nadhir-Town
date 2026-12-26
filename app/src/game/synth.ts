@@ -1,4 +1,4 @@
-// Every sound of the game, built from tones and noise in the browser. No audio files, and the tune is our own.
+// The tunes and small sounds of the game, built from tones and noise in the browser. The tunes are our own. The race has its own sounds: motors.ts and public/sound.
 // The functions take any audio context, so a test can also draw them to a file and measure them.
 type Ctx = BaseAudioContext;
 type Tone = { f: number; to?: number; at?: number; len?: number; vol?: number; type?: OscillatorType };

@@ -14,6 +14,10 @@ export function course(seed: number) {
   const r = random(seed);
   return { green: 1600 + r() * 2200, shiftAt: [0, 1, 2].map(() => 0.7 + r() * 0.18), luck: r() * 2 - 1 };
 }
+/** When the announcer says one, two and three. "Go" is the green light itself. The pause before it is never the same, so the light still decides. */
+export function countAt(green: number): [number, number, number] {
+  const pause = Math.min(green - 1000, 480 + 520 * ((green * 0.618) % 1)), three = green - pause, beat = Math.min(520, (three - 100) / 2); return [three - 2 * beat, three - beat, three];
+}
 /** Rev bar in a gear. Stronger cars rev faster, so they are quicker but harder to time. */
 export const gearMs = (power: number, gear: number) => (1500 + gear * 350) * (300 / (power + 150)) ** 0.3;
 export const rpmAt = (power: number, gear: number, ms: number) => Math.min(1, 0.15 + (0.85 * ms) / gearMs(power, gear));

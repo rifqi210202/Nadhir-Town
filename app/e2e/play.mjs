@@ -131,14 +131,14 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
   await page.goto(url + (process.env.GUIDE ?? "/how-to-play")); await shot("S24"); await fits("guide");
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }
-// Five parts of the game run side by side, each on both sizes and with a save of its own. The music comes after them: the races are driven in real time, and with more windows open the driver misses the line.
+// Five parts of the game run side by side, each on both sizes and with a save of its own. The music comes after them: it listens to real sound, and races are driven in real time, so fewer windows at once is better.
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
 for (const parts of [[start, tune, keepUp, more, people], [music]]) {
   const runs = sizes.flatMap(([kind, options]) => parts.map(async (part) => {
     const helpers = await open(part === people ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
     if (part !== more && part !== music) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
-    return part(helpers);
+    return part(helpers).catch(async (e) => { const on = await helpers.page.evaluate(() => (document.querySelector("[role=dialog]") ?? document.body).innerText.replace(/\s+/g, " ").slice(0, 500)).catch(() => "?"); throw new Error(`${kind}, ${part.name}: ${String(e).slice(0, 380)} ON SCREEN: ${on}`); });
   }));
-  for (const r of await Promise.allSettled(runs)) if (r.status === "rejected") { score.failed++; console.log("FAIL", String(r.reason).slice(0, 900)); }
+  for (const r of await Promise.allSettled(runs)) if (r.status === "rejected") { score.failed++; console.log("FAIL", String(r.reason).slice(0, 1100)); }
 }
 await Promise.all([browser.close(), browser3d.close()]); console.log(score.failed ? `${score.failed} failed` : "all passed"); process.exit(score.failed ? 1 : 0);

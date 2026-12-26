@@ -28,8 +28,8 @@ export async function open(browser, shots, kind, options, url) {
     const pedal = [...document.querySelectorAll("[role=dialog] button")].find((b) => b.className.includes("h-16")), press = () => pedal.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     if (document.querySelector("[role=dialog] [data-speed]")?.dataset.speed !== "0") throw new Error("a race without a speedometer at 0");
     if (early) return setTimeout(() => { press(); done(); }, 600);
-    const [bar, line] = pedal.previousElementSibling.children; let shifts = 0, armed = false;
-    const tick = () => { if (!pedal.isConnected) return done(); const go = pedal.textContent; if (go === "Gas!") press(); else if (go === "Oper gigi") { const r = parseFloat(bar.style.width), at = parseFloat(line.style.left); if (r < 40) armed = true; if (armed && r >= at - 1) { press(); armed = false; if (++shifts === 3) return done(); } } requestAnimationFrame(tick); };
+    const [bar, line] = pedal.previousElementSibling.children; let shifts = 0, armed = false, gone = false;   // the gas once: on a machine that stalls the button still says "Gas!" for a while, and a second press is a shift
+    const tick = () => { if (!pedal.isConnected) return done(); const go = pedal.textContent; if (go === "Gas!") { if (!gone) { gone = true; press(); } } else if (go === "Oper gigi") { const r = parseFloat(bar.style.width), at = parseFloat(line.style.left); if (r < 40) armed = true; if (armed && r >= at - 1) { press(); armed = false; if (++shifts === 3) return done(); } } requestAnimationFrame(tick); };
     tick();
   }), early);
 

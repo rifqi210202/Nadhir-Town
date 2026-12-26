@@ -24,7 +24,7 @@ export function MusicWindow({ onClose }: { onClose: () => void }) {
   const now = songs?.find((s) => s.id === sound.song), list = songs ?? [], full = list.length >= SONGS;
   const pick = async (files: File[]) => {
     if (!files.length) return; setBusy(true); setTrouble([]);
-    try { const r = await addSongs(files); setTrouble(r.trouble); if (r.added) toast({ tone: "reward", title: r.added === 1 ? t("Lagumu masuk ke game", "Your song is in the game") : t(`${r.added} lagu masuk ke game`, `${r.added} songs are in the game`), detail: t("Lagunya langsung diputar di garasi dan saat balapan.", "It plays right away, in the garage and in races.") }); } finally { setBusy(false); }
+    try { const r = await addSongs(files); setTrouble(r.trouble); if (r.added) toast({ tone: "reward", title: r.added === 1 ? t("Lagumu masuk ke game", "Your song is in the game") : t(`${r.added} lagu masuk ke game`, `${r.added} songs are in the game`), detail: t("Lagunya langsung diputar. Saat balapan, musik berhenti sebentar.", "It plays right away, and pauses during a race.") }); } finally { setBusy(false); }
   };
   const drop = async (id: string) => { try { await dropSong(id); } catch { toast({ tone: "error", title: t("Lagu belum terhapus", "The song was not removed"), detail: t("Coba lagi sebentar.", "Try again in a moment.") }); } };
   const row = "relative flex min-h-13 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md border-2 border-line bg-surface px-3 py-1.5 select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";

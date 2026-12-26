@@ -1,4 +1,5 @@
 import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThemes, judgeExpo, places } from "./expo.ts";
+import { motors, overtones, turns } from "./motors.ts";
 import { clock, songAfter, songName } from "./songs.ts";
 import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
 import { spinBox, spinBoxes, spinCar } from "./spin.ts";
@@ -9,7 +10,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
 import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
-import { course, gearMs, judge, speedAt } from "./race.ts";
+import { countAt, course, gearMs, judge, speedAt } from "./race.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
@@ -723,4 +724,14 @@ test("own songs get a readable name and follow each other around", () => {
   assert.equal(songName("Lagu_Favorit__ku.mp3"), "Lagu Favorit ku"); assert.equal(songName("Vol. 2.MP3"), "Vol. 2"); assert.equal(songName(".mp3"), "Lagu"); assert.equal(songName("x".repeat(200)).length, 80);
   assert.deepEqual(["a", "b", "c", "gone", null].map((x) => songAfter(["a", "b", "c"], x)), ["b", "c", "a", "a", "a"]); assert.equal(songAfter(["a"], "a"), "a"); assert.equal(songAfter([], "a"), null);
   assert.equal(clock(187.6), "3:07");
+});
+
+test("the announcer counts before every green light, and every car has an engine of its own", () => {
+  const pauses = new Set<number>();
+  for (let seed = 1; seed < 3000; seed++) { const { green } = course(seed), [one, two, three] = countAt(green), pause = green - three; assert.ok(one >= 99.9 && two - one >= 440 && Math.abs(three - two - (two - one)) < 0.01 && pause >= 479 && pause <= 1001, `${green}: ${one} ${two} ${three}`); pauses.add(Math.round(pause / 50)); }
+  assert.ok(pauses.size >= 9, "the pause before go keeps changing");
+  assert.deepEqual(Object.keys(motors).sort(), cat.cars.map((c) => c.id).sort()); assert.equal(new Set(Object.values(motors).map((m) => JSON.stringify(m))).size, cat.cars.length, "no two sound the same");
+  for (const m of Object.values(motors)) { const { real, imag } = overtones(m), of = (n: number) => Math.hypot(real[n], imag[n]); assert.ok([...real, ...imag].every(Number.isFinite) && of(m.cylinders) > of(m.cylinders + 1), "the firing note leads"); assert.ok(turns(m, 0.15) < 1000 && Math.round(turns(m, 1)) === m.red); }
+  const lumpy = (id: string) => { const { real, imag } = overtones(motors[id]); return Math.hypot(real[4], imag[4]) + Math.hypot(real[2], imag[2]); }; assert.ok(lumpy("dodge-charger-1969") > 2 * lumpy("ferrari-f40-1987"), "the American V8 rumbles");
+  for (const f of ["count", "cheer", "crowd"]) assert.ok(readFileSync(new URL(`../../public/sound/${f}.mp3`, import.meta.url)).length > 10_000);
 });

@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.33", date: "2026-12-26", name: ["Suara balapan", "The sound of a race"], changes: [
+    ["Di semua balapan ada penyiar yang menghitung \"one, two, three, go!\". Kata go tepat bersamaan dengan lampu hijau.", "Every race has an announcer who counts \"one, two, three, go!\", with go right on the green light."],
+    ["Penonton bergemuruh sebelum start, bersorak saat mobil melaju, dan bersorak lagi di garis finis.", "The crowd hums before the start, cheers when the cars leave, and cheers again at the finish."],
+    ["Mesin dan knalpot kedua mobil terdengar. Setiap mobil punya suara mesin sendiri, dari dua silinder Fiat 500 sampai V12 Lamborghini.", "You hear the engine and exhaust of both cars. Every car has an engine sound of its own, from the two cylinders of the Fiat 500 to the V12 of the Lamborghini."],
+    ["Musik langsung berhenti saat balapan dimulai dan kembali setelah hasilnya keluar.", "The music stops at once when a race starts and comes back with the result."]] },
   { id: "1.32", date: "2026-12-26", name: ["Lagu sendiri", "Your own music"], changes: [
     ["Lagu game bisa diganti dengan lagumu sendiri. Buka Atur, tekan Ganti lagu, lalu pilih MP3 dari perangkatmu.", "You can swap the game music for your own. Open Settings, press Change song, then pick an MP3 from your device."],
     ["Muat sampai 20 lagu, masing-masing paling besar 30 MB. Lagunya diputar bergantian di garasi dan saat balapan, dan kerasnya bisa diatur.", "There is room for 20 songs of up to 30 MB each. They play one after another in the garage and in races, with a volume of their own."],

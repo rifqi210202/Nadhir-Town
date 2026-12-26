@@ -287,6 +287,14 @@ The owner liked the miniatures and asked for the same behind the races.
 - A finished song measures about -12 dB and our own tunes -30, so the slider starts at a level a little above the tunes.
 - `e2e/lagu.mp3` is three seconds of tones made for the test. The test listens to the sound that leaves the game, not only to the state of the player.
 
+### The sound of a race (1.33, screen S13)
+- Asked for by the owner: "one, two, three, go" and a cheering crowd at the start of every race, the music silent from the start, and the engine and exhaust of both cars.
+- `sound.ts` has `enterRace` and `leaveRace`. In between the music is off at once, own songs pause and go on where they were. The race tune now plays in the race window, before and after a race. All of this belongs to the "Sound effects" switch.
+- The words are three files in `public/sound` (105 kB), made by `scripts/sounds/make.py`. The voices are spoken by Kokoro, a speech model with an Apache 2.0 license; the crowd is about 400 of those shouts with noise and claps on top. No recordings of anyone.
+- `countAt` places the count. "Go" is the green light itself, whose moment did not change. The pause after "three" is between half a second and a second and differs each time, so counting along is not enough. It does narrow down when the light comes, which makes a good start a little easier than before.
+- `motors.ts` builds each engine from the way the real one fires: cylinders, order, highest revs, exhaust size, turbo. It follows the rev bar. The other car has the gears the race already gave it. Tuned engines are louder and bang at a shift. A new car needs a line there; a unit test asks for it.
+- Checked by recording what leaves the game in two races: a speech recognizer heard "One, two, three, go!" over the engines and the crowd in both. Nobody has listened to it on real speakers yet.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

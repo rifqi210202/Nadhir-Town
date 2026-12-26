@@ -15,6 +15,7 @@ Tulis dulu tiga sampai lima ciri yang membuat orang langsung mengenalinya, misal
 - `id` memakai huruf kecil dan tanda hubung, dan tidak boleh diganti setelah dirilis.
 - `class`: `street`, `classic`, `muscle`, atau `sport`.
 - Urutan daftar harus dari harga termurah. Ada uji yang memeriksanya.
+- Tambahkan juga suara mesinnya di `src/game/motors.ts` (jumlah silinder, putaran tertinggi, jenis mesin, turbo), sesuai mobil aslinya dan tidak sama dengan mobil lain.
 - `top` adalah kecepatan puncak mobil aslinya dalam km/h, untuk speedometer balapan. Setiap mobil harus punya angka `top` dan `tank` yang berbeda.
 - Samakan `price`, `level`, dan `power` dengan tetangganya di daftar, supaya mobil mahal selalu lebih kuat.
 
