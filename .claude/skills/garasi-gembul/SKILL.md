@@ -5,7 +5,7 @@ description: Panduan kerja untuk game Garasi Gembul (repo Nadhir-Town), game gar
 
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar barang, jalankan misi. Dibuat dengan Next.js, React, dan TypeScript. Belum ada server, jadi progres pemain tersimpan di browsernya.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar barang, jalankan misi. Dibuat dengan Next.js, React, dan TypeScript. Tanpa login dan tanpa server: progres pemain tersimpan di browsernya.
 
 Pemiliknya berbahasa Indonesia dan bukan programmer. Balas dalam bahasa Indonesia sederhana, tunjukkan hasil dengan gambar, dan katakan terus terang apa yang belum diuji.
 
@@ -26,6 +26,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 - **Cerah, mengilap, ramai**, seperti game Facebook tahun 2010. Tampilan datar dan minimalis sudah pernah ditolak.
 - **Semuanya buatan sendiri.** Game ini terinspirasi Car Town, tapi jangan menyalin gambar, logo, teks, atau kodenya. Situs aslinya menolak akses otomatis, dan penolakan itu dihormati.
 - **Dua bahasa.** Setiap teks yang dilihat pemain punya versi Indonesia dan Inggris.
+- **Tanpa login, simpan lokal.** Pemain hanya mengisi nama, dan progres disimpan di browsernya. Jangan menambah akun atau server tanpa bertanya. Fitur yang butuh pemain lain (tetangga, papan peringkat, pesan) ikut ditunda.
 - **Tanpa uang sungguhan.** Hadiah acak harus menampilkan peluangnya.
 
 ## Peta kode (di folder `app`)
@@ -34,7 +35,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 |---|---|
 | `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
 | `src/game/engine.ts` | Semua aturan, berupa fungsi murni `(state, input, now)` |
-| `src/game/api.ts` | Simpan dan baca progres. File ini yang nanti diganti server |
+| `src/game/api.ts` | Simpan dan baca progres di browser |
 | `src/game/store.tsx` | Penghubung aturan ke tampilan, plus pesan kesalahan |
 | `src/components/game/` | Layar dan jendela game |
 | `src/components/ui/` | Komponen dasar. `car-layers.ts` adalah daftar lapisan gambar mobil |

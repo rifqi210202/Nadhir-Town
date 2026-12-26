@@ -26,7 +26,7 @@ export function Play() {
   );
 }
 
-/** Stands in for S02 until there is a server with accounts. */
+/** S02. The game has no accounts by choice: a name is all it asks, and the save stays in this browser. */
 function Start({ create }: { create: (name: string) => Promise<void> }) {
   const t = useT(), [name, setName] = useState(""), [error, setError] = useState<string>(), [busy, setBusy] = useState(false), car = carModel(STARTER_CAR);
   const go = async (e: FormEvent) => {
@@ -43,7 +43,7 @@ function Start({ create }: { create: (name: string) => Promise<void> }) {
         <p className="mt-1 mb-4 text-muted">{t(`Kamu mulai dengan ${car.name}, satu lapak servis, dan 1.200 koin.`, `You start with a ${car.name}, one work bay and 1,200 coins.`)}</p>
         <Field label={t("Nama pemain", "Player name")} value={name} autoComplete="off" maxLength={24} onChange={(e) => { setName(e.target.value); setError(undefined); }} error={error} hint={t("3 sampai 20 huruf atau angka", "3 to 20 letters or numbers")} />
         <Button type="submit" size="lg" className="mt-4 w-full" loading={busy}>{t("Buka garasi", "Open the garage")}</Button>
-        <p className="my-3 text-sm text-muted">{t("Progres tersimpan di browser ini saja, belum di akun.", "Progress is saved in this browser only, not in an account.")}</p>
+        <p className="my-3 text-sm text-muted">{t("Tidak perlu akun. Progres tersimpan otomatis di browser ini saja.", "No account needed. Progress is saved automatically, in this browser only.")}</p>
         <LanguageChoice />
       </form>
     </main>

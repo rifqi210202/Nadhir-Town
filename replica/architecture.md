@@ -21,6 +21,8 @@ Date: 2026-12-25. Built from `recon.md` and `features.csv`. "Car Town" is the re
 | files | static files shipped with the app | art is ours and fixed; no player uploads |
 | hosting | Vercel | default; check its plan terms before going commercial |
 
+**Owner decision, 2026-12-26:** no login and no server. The save lives in the browser. The server parts below are kept as a design only.
+
 **The main design choice:** the server owns time, prices, rewards and results. The browser asks for an action and draws the answer. It never sends an amount, a price or a finish time.
 
 ## Schema

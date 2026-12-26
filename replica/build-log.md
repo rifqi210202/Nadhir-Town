@@ -54,6 +54,8 @@ Floors and walls are own SVG drawings in `src/components/game/room-styles.tsx`, 
 2026-12-26: three cars (Fiat 500, Toyota Fortuner, Ferrari F40), 20 in total, and S26 garage photo. Rim and tire pictures now hold two designs per sheet and only the band where wheels are, which cut 204 files down to 102 for the 17 older cars (the private page allows 512 files).
 The photo is drawn on a canvas in the browser from the same list of layers the page uses (`car-layers.ts`), so the two cannot drift apart. Inside Claude it is saved through the page's `downloads` permission, elsewhere as a normal download; if neither works, the player is told to press and hold the picture. Tested in Chromium only, so check Safari on an iPhone.
 
+2026-12-26: owner decision: no login, the save stays in the browser. This was already how the game worked, so only the start screen text and the documents changed. S01, S03 and the account part of S02 are dropped. Neighbors, visits, trips with passengers, messages and leaderboards wait, because they need a server.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it, and a player who edits it can cheat.

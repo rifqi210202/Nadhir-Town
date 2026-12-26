@@ -36,4 +36,4 @@ Semua nama ditulis dua bahasa: `["Kerucut jalan", "Traffic cone"]`. Di komponen,
 
 ## Akun dan simpan online
 
-Belum ada, dan ini syarat untuk tetangga, papan peringkat, dan hadiah antar pemain. Rancangannya ada di `replica/architecture.md` dan `replica/schema.sql`. Yang diganti hanya `src/game/api.ts`, sedangkan aturan di `engine.ts` dijalankan lagi di server supaya tidak bisa dicurangi. Pemilik perlu membuat proyek Supabase sendiri. Jangan minta kunci atau kata sandi lewat chat, dan jangan menyimpannya di repo, karena repo ini publik.
+Pemilik memutuskan game tanpa login dan simpan lokal saja (26 Desember 2026), jadi jangan dikerjakan kecuali pemilik memintanya. Tetangga, papan peringkat, dan hadiah antar pemain membutuhkannya. Rancangannya ada di `replica/architecture.md` dan `replica/schema.sql`. Yang diganti hanya `src/game/api.ts`, sedangkan aturan di `engine.ts` dijalankan lagi di server supaya tidak bisa dicurangi. Pemilik perlu membuat proyek Supabase sendiri. Jangan minta kunci atau kata sandi lewat chat, dan jangan menyimpannya di repo, karena repo ini publik.

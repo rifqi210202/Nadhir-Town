@@ -1,6 +1,6 @@
 "use client";
-// The data layer. Every call is async and named after a route in architecture.md, so a server can replace
-// this file and no screen changes. Until then the save lives in this browser, and a player could edit it.
+// The data layer. The save lives in this browser and there are no accounts, which is the owner's choice. A player could edit it.
+// Every call is async and named after a route in architecture.md, so a server could still replace this file without changing a screen.
 import * as cat from "./catalog";
 import { GameError, newGame, run, upgradeSave, type Actions, type Input, type Outcome, type State } from "./engine";
 import { uid } from "./i18n";
