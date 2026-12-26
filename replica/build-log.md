@@ -167,6 +167,17 @@ The owner asked for chapter thumbnails that are as attractive as possible, still
 - The cards are little stages with a thick edge. Locked chapters are dimmed, not grey, so the road ahead still looks inviting. On phones the cards are a strip that slides to the open chapter.
 - The flat drawings in `story-places.tsx` stay as the street behind the race, which is a very low and wide band.
 
+## The race in 3D (v1.22, screen S13)
+
+The owner liked the miniatures and asked for the same behind the races.
+
+- `npm run towns` now also makes, for the ten towns and for the home street by day, dusk and night, a long view (`-back`, 1600 by 320) and a street (`-road`), plus one `finish`. That is 27 more files, 47 in `public/story`.
+- The street picture is taken straight from the side without perspective, so it repeats without a seam and fits every width. It is see-through above the crowd. The long view behind it slides ten percent of its width as the car drives. Those two layers give the depth; there is no 3D engine running during a race, so slow phones only move pictures.
+- `race-street.tsx` holds the numbers that tie the pictures to the lanes. The road is the lower 60 percent of the track.
+- The cars and the sky above them shrink on short screens, because at 640 pixels high the gas button used to be below the edge. The window also scrolls to its top when a race starts.
+- `story-places.tsx`, the flat drawings of the towns, is gone. `town-view.tsx` only draws the first page and the start now.
+- The page on claude.ai holds 512 files and the game now has 489. A new car adds 21, so there is room for one more. After that, put several pictures in one file.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

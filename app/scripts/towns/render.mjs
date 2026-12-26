@@ -1,5 +1,5 @@
-// Photographs the ten towns of the story to public/story: a tall picture for the chapter card and a wide one for the
-// chapter itself. Needs Playwright with Chromium. More words pick towns: `node scripts/towns/render.mjs temple bay`. QUICK=1 is rougher and faster, OUT=/some/folder keeps the real ones as they are.
+// Photographs the towns to public/story: for the ten of the story a tall picture (card) and a wide one, and for every race
+// the long view behind it (back) and the street (road), which repeats. Needs Playwright with Chromium. More words pick towns: `node scripts/towns/render.mjs temple bay`. ONLY=back,road picks pictures, QUICK=1 is rougher and faster, OUT=/some/folder keeps the real ones as they are.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -17,6 +17,6 @@ async function open() {
   await page.goto("http://towns.local/"); await page.waitForFunction(() => window.towns, null, { timeout: 20000 }); return page;
 }
 const first = await open(), queue = (await first.evaluate(() => window.towns)).filter((t) => !words.length || words.includes(t)); let count = 0;
-const work = async (page) => { for (let town; (town = queue.shift()); ) for (const [name, url] of Object.entries(await page.evaluate((t) => window.renderTown(t), town))) { await writeFile(new URL(`${name}.webp`, out), Buffer.from(url.split(",")[1], "base64")); count++; } };
+const work = async (page) => { for (let town; (town = queue.shift()); ) for (const [name, url] of Object.entries(await page.evaluate(([t, only]) => window.renderTown(t, only), [town, process.env.ONLY?.split(",")]))) { await writeFile(new URL(`${name}.webp`, out), Buffer.from(url.split(",")[1], "base64")); count++; } };
 await Promise.all([work(first), ...(await Promise.all(queue.length > 1 ? [open(), open()] : [])).map(work)]); await Promise.all(browsers.map((b) => b.close()));
 console.log(`${count} pictures written`);

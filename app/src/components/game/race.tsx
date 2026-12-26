@@ -22,7 +22,7 @@ import { BetTab } from "./bet-tab";
 import { StoryGains, StoryNext, StoryPage } from "./story-page";
 import { TownMap } from "./town-map";
 import { Souvenir } from "./trail-window";
-import { TownView } from "./town-view";
+import { RaceStreet, streetTown } from "./race-street";
 
 type Open = NonNullable<State["race"]>;
 const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per second in each gear, then the last stretch
@@ -35,6 +35,8 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0 }), [call, setCall] = useState<Call>();
   const done = useRef(onDone); useEffect(() => { done.current = onDone; });
 
+  // The list before it may have been scrolled down. The race starts at the top, so the town and the button are both in view.
+  const top = useRef<HTMLDivElement>(null); useEffect(() => { top.current?.parentElement?.scrollTo(0, 0); }, []);
   useEffect(() => { setMood("race"); return () => { setMood("garage"); engine(null); }; }, []);
   useEffect(() => {
     const r = g.current; r.t0 ||= performance.now(); let id = 0;
@@ -69,15 +71,13 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit) => (
     <div className="relative flow-root pb-5">
       <p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{label}</p>
-      <div className="w-32 sm:w-44" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div>
+      <div className="w-32 sm:w-[clamp(5.5rem,calc(44vh-194px),11rem)]" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div>
     </div>
   );
   return (
-    <div className="space-y-3">
-      <div className="@container relative overflow-hidden rounded-lg border-3 border-hud pt-14 sm:pt-20">
-        <TownView road={34} shift={view.me} time={scene ? chapters[scene.chapter].time : street?.spot.time} place={scene ? chapters[scene.chapter].place : undefined} />
-        <div aria-hidden className="absolute inset-x-0 top-[66%] h-1 bg-[repeating-linear-gradient(90deg,var(--c-coins)_0_32px,transparent_32px_56px)]" />
-        <div aria-hidden className="absolute top-[34%] right-6 bottom-0 w-6 bg-[conic-gradient(var(--c-on-hud)_25%,var(--c-text)_0_50%,var(--c-on-hud)_0_75%,var(--c-text)_0)] bg-size-[12px_12px]" />
+    <div ref={top} className="space-y-3">
+      <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-20 sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)]">
+        <RaceStreet shift={view.me} town={scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
         {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit)}
       </div>
       <RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />

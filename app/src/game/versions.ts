@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.22", date: "2026-12-26", name: ["Balapan 3D", "Races in 3D"], changes: [
+    ["Latar semua balapan kini 3D: panorama kota yang bergeser saat mobil melaju, penonton di pinggir jalan, dan papan finis.", "Every race now has a 3D scene: a town view that slides as you drive, a crowd beside the road, and a finish board."],
+    ["Di mode cerita, setiap kota punya jalannya sendiri, dari pasir Bromo sampai dermaga kayu Makassar.", "In story mode every town has its own street, from Bromo's sand to Makassar's wooden pier."],
+    ["Tombol gas tetap terlihat di layar laptop yang pendek.", "The gas button stays in view on short laptop screens."]] },
   { id: "1.21", date: "2026-12-26", name: ["Sepuluh kota mini", "Ten little towns"], changes: [
     ["Gambar setiap bab cerita kini berupa miniatur 3D bergaya kartun, dengan mobil juaranya di depan.", "Every story chapter now has a cartoon 3D miniature for a picture, with the champion's car in front."],
     ["Di HP, kartu bab bisa digeser ke samping.", "On a phone the chapter cards slide sideways."]] },

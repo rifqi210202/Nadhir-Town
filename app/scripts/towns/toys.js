@@ -19,8 +19,8 @@ export const spun = (pts, c, at, o = {}) => put(new THREE.LatheGeometry(new THRE
 export function beam(a, b, r, c, o = {}) { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), m = put(new THREE.CylinderGeometry(r, o.foot ?? r, p.distanceTo(q), 10), c, [0, 0, 0], o); m.position.copy(p).add(q).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().sub(q).normalize()); return m; }
 export const flat = (shape, h, c, at, o = {}) => put(new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3 }), c, at, o);
 export const outline = (pts) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
-/** A group that also takes lists of lists. */
-class Pile extends THREE.Group { add(...list) { for (const x of list.flat(9)) super.add(x); return this; } }
+/** A group that also takes lists of lists, and skips what is not there. */
+class Pile extends THREE.Group { add(...list) { for (const x of list.flat(9)) if (x) super.add(x); return this; } }
 export const group = (...list) => new Pile().add(...list);
 export const place = (g, x, y, z, { s = 1, ry = 0 } = {}) => { g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = ry; return g; };
 
@@ -35,7 +35,7 @@ export function road(pts, width, f = () => 0, { c = "#59636e", edge = "#eef3f7",
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return put(g, mat(color, { side: THREE.DoubleSide, roughness: 0.85 }), [0, 0, 0], { shade: false }); };
   const h = width / 2; return group(ribbon(-h - 0.16, h + 0.16, 0.03, edge), ribbon(-h, h, 0.05, c), ribbon(-0.06, 0.06, 0.07, line, true));
 }
-export const water = (c, y = 0, [w, d] = [90, 60], z = -20) => put(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat(c, { roughness: 0.25, metalness: 0.05 }), [0, y, z], { shade: false });
+export const water = (c, y = 0, [w, d] = [130, 60], z = -20) => put(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat(c, { roughness: 0.25, metalness: 0.05 }), [0, y, z], { shade: false });
 /** Little white waves on the water. */
 export function waves(r, n, y, [x0, x1], [z0, z1], c = "#ffffff") { const g = new THREE.TorusGeometry(0.42, 0.035, 6, 14, Math.PI * 0.8).rotateX(-Math.PI / 2).rotateY(0.3), m = mat(c, { transparent: true, opacity: 0.75 }); return group(Array.from({ length: n }, () => put(g, m, [x0 + r() * (x1 - x0), y + 0.02, z0 + r() * (z1 - z0)], { shade: false, s: [1, 1, 0.5] }))); }
 
@@ -66,3 +66,14 @@ let halo; export function shine(c, size, at, strength = 0.9) {
 }
 export const lamp = (x, z, y = 0, h = 2.6, c = "#ffe08a") => group(tube(0.05, 0.08, h, "#26333f", [x, y, z]), ball(0.2, glow(c, 2), [x, y + h + 0.14, z], { shade: false }), shine(c, 1.7, [x, y + h + 0.14, z + 0.1], 0.75));
 export const stars = (r, n = 90) => { const p = []; for (let i = 0; i < n; i++) p.push((r() - 0.5) * 90, 5 + r() * 34, -48); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ color: "#ffffff", size: 0.32, fog: false })); };
+/** A small shop with a striped awning. */
+export function shop(r, w, h, c, roof, lit = false) {
+  const pane = lit ? glow("#ffe08a", 1.3) : mat("#cfeefb", { roughness: 0.2 }), n = Math.max(2, Math.round(w / 0.85)), g = group(box(w, h, 2, c, [0, 0, 0], { r: 0.05 }), box(w + 0.24, 0.26, 2.24, roof, [0, h - 0.04, 0], { r: 0.06 }), box(w * 0.94, 0.9, 0.08, pane, [0, 0.12, 1], { r: 0.03 }), box(0.5, 1, 0.12, "#7a4a28", [w * 0.28, 0.02, 1], { r: 0.03 }));
+  for (let y = 1.75; y < h - 0.7; y += 1.15) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (w / n); g.add(box(0.5, 0.66, 0.08, "#ffffff", [x, y, 1], { r: 0.03 }), box(0.36, 0.52, 0.1, pane, [x, y + 0.07, 1.01], { r: 0.02 })); }
+  const k = Math.round(w / 0.4); for (let i = 0; i < k; i++) g.add(box(w / k, 0.08, 0.9, i % 2 ? "#ffffff" : roof, [(i - (k - 1) / 2) * (w / k), 1.2, 1.36], { rx: 0.5, r: 0.02 })); if (r() < 0.5) g.add(box(0.7, 0.45, 0.6, "#dfe7ee", [w * 0.2, h + 0.2, 0], { r: 0.05 })); return g;
+}
+/** Someone who came to watch. Made of eggs, like the players. */
+export function fan(r) {
+  const pick = (l) => l[Math.floor(r() * l.length)], skin = pick(["#eebb8a", "#d9995f", "#b5763f", "#8f5a30"]), shirt = pick(["#e8402c", "#ffc823", "#1f74d8", "#22b0c0", "#ff7fb0", "#58b947", "#ffffff", "#8a5ae0"]), up = r() < 0.45, g = group(ball(0.23, shirt, [0, 0.36, 0], { s: [1, 1.35, 0.85] }), ball(0.2, skin, [0, 0.82, 0]));
+  g.add(r() < 0.3 ? [tube(0.02, 0.32, 0.18, "#f2d08a", [0, 0.92, 0])] : ball(0.205, pick(["#1b1b22", "#3a2418", "#5a3118", "#e8402c", "#1f74d8"]), [0, 0.87, -0.03], { s: [1.04, 0.9, 1.04] }), [-1, 1].map((k) => up ? beam([k * 0.2, 0.5, 0.05], [k * 0.34, 0.95, 0.05], 0.06, skin) : beam([k * 0.2, 0.52, 0.05], [k * 0.28, 0.24, 0.1], 0.06, shirt)), [-1, 1].map((k) => ball(0.026, "#1b1b22", [k * 0.075, 0.82, 0.19]))); return g;
+}

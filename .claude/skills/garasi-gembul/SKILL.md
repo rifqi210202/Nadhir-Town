@@ -46,7 +46,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/components/ui/` | Komponen dasar. `car-layers.ts` adalah daftar lapisan gambar mobil |
 | `src/game/car-facts.ts` | Cerita dan data mobil asli untuk jendela My Own Cars |
 | `scripts/cars/` | Model 3D. `build.js` membuat mobilnya, `scene.js` memotretnya untuk `public/cars`, `live.js` memutarnya di jendela My Own Cars |
-| `scripts/towns/` | Miniatur 3D sepuluh kota di mode cerita. `npm run towns` memotretnya ke `public/story` |
+| `scripts/towns/` | Miniatur 3D kota untuk mode cerita dan latar balapan. `npm run towns` memotretnya ke `public/story` |
 | `e2e/play.mjs` | Uji yang memainkan game di ukuran desktop dan HP. Fitur yang berdiri sendiri diuji di `e2e/more.mjs` |
 
 ## Pilih panduannya

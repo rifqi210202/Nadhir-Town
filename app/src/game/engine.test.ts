@@ -508,7 +508,8 @@ test("the class of a car follows its power", () => {
 });
 test("story: ten chapters with a number of races of their own, and never the same kind of prize twice in one", () => {
   const counts = new Set<number>(), kind = (p: object) => (["cloth", "rim", "part", "fuel", "credits"] as const).find((k) => k in p) ?? "coins";
-  const pictures = new Set(readdirSync(new URL("../../public/story/", import.meta.url))); for (const c of chapters) for (const kind of ["card", "wide"]) assert.ok(pictures.has(`${c.place}-${kind}.webp`), `${c.place}-${kind}`);
+  const pictures = new Set(readdirSync(new URL("../../public/story/", import.meta.url))); for (const c of chapters) for (const kind of ["card", "wide", "back", "road"]) assert.ok(pictures.has(`${c.place}-${kind}.webp`), `${c.place}-${kind}`);
+  for (const name of ["home", "home-dusk", "home-night"].flatMap((h) => [`${h}-back`, `${h}-road`]).concat("finish")) assert.ok(pictures.has(`${name}.webp`), name);
   assert.equal(chapters.length, 10); assert.equal(new Set(chapters.map((c) => c.place)).size, 10); assert.deepEqual(chapters.flatMap((c) => (cat.validLook(c.champ.look) ? [] : [c.champ.name])), []);
   for (let seed = 1; seed < 80; seed++) { const worth = modes.map((m) => {
     const road = roadOf(seed, m.id); assert.deepEqual(road.races.map((r) => r.index), road.races.map((_, i) => i)); let before = 0;
