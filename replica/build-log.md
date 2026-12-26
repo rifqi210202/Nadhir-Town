@@ -82,6 +82,8 @@ The long browser test is now three parts (`start`, `tune`, `keepUp` in `e2e/play
 
 2026-12-26: a double tap that closes a window no longer presses what was behind it. `GameWindow` drops a click at the same spot within 0.32 s of the one before, but only when a window closed in between and the click is not inside another window. It replaces the separate wait in the land window.
 
+2026-12-26: the daily car show (`src/game/show.ts`, `events-window.tsx`, S30), behind a new trophy button. Theme, color and the five rivals follow from the date and the level, so nothing has to be stored except your own entry. Three judges give 0 to 10 for theme, color and changes, by the same function for every car, and your points are visible before you enter. The rivals stay hidden until then. In 200 simulated days a perfect car always won, and a plain one often reached the podium at level 3. The round buttons on the right now start a second column when the screen is too short.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

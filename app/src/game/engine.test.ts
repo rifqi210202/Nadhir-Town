@@ -7,6 +7,7 @@ import { carWorth, carPower, chainState, conflicts, dailyMissions, dayOf, draw, 
 import { course, gearMs, judge } from "./race.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
+import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
 import { seasonOf, trailNow, trailOf } from "./trail.ts";
 
@@ -252,7 +253,7 @@ test("a backup brings back the whole garage, whatever is going on in it", () => 
   let s = game({ coins: 900000, credits: 500, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
   play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("upgradeEngine", { car, to: 1 });
   for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
-  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("startTour", { id: "t2", tour: "bandung", car: "b-vw-kombi-1965", guests: [guestsOn(dayOf(T))[0].id] }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
+  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("startTour", { id: "t2", tour: "bandung", car: "b-vw-kombi-1965", guests: [guestsOn(dayOf(T))[0].id] }); play("enterShow", { day: dayOf(T), car: "b-mini-cooper-1965" }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
   const back = readBackup(makeBackup(s, T), T + 5000);
   assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
   assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins, "a job goes on after restoring");
@@ -360,4 +361,18 @@ test("a long trip: as many passengers as seats, each once a day, and a tip for t
   assert.equal(s.coins, 1000 - t.cost); assert.equal(tank(s, T).amount, 30 - t.fuel); assert.equal(s.trips[0].coins, pay); assert.deepEqual(go(s, here.slice(0, 3)).state, s, "a repeated click sends nobody twice"); assert.equal(waitingGuests(s, T).length, 3); assert.equal(waitingGuests(s, T + 86_400_000).length, 6);
   refuses("not_ready", () => run(s, "collectDelivery", { trip: "t" }, T + 1000)); const end = run(s, "collectDelivery", { trip: "t" }, T + 5 * 86_400_000); assert.equal(end.reward?.coins, pay); assert.equal(end.state.counts.tour_done, 1); assert.equal(end.state.counts.delivery_done, undefined);
   s = end.state; refuses("gone", () => go(s, [here[0]], "t9")); assert.equal(go(s, [here[4]], "t9").state.trips.length, 1);
+});
+test("the car show: one car a day, the same judges for everybody, and fair rivals", () => {
+  const T2 = T + 86_400_000, s0 = game({ level: 5, xp: 1000 }), car = s0.cars[0].id, day = dayOf(T); refuses("level", () => run(game({ level: 2 }), "enterShow", { day, car }, T)); refuses("ended", () => run(s0, "enterShow", { day, car }, T2));
+  const { state: s, reward } = run(s0, "enterShow", { day, car }, T); assert.equal(reward?.coins, cat.SHOW.prizes[s.show.place - 1]); assert.equal(s.counts.show_joined, 1); assert.deepEqual(run(s, "enterShow", { day, car }, T).state, s, "a repeated click enters once"); assert.equal(run(s, "enterShow", { day: dayOf(T2), car }, T2).state.counts.show_joined, 2);
+  s.cars[0].paint = "#000000"; assert.notEqual(s.show.car!.paint, "#000000", "the judges remember the car as it was"); assert.equal(placeIn(20, [20, 21, 3]), 2);
+  let best = 0, plain = 0; const seen = new Set<string>(), days = 200;
+  for (let d = 0; d < days; d++) for (const level of [3, 30]) {
+    const show = showOn(dayOf(T + d * 86_400_000), level); seen.add(show.theme.id); assert.equal(new Set(show.rivals.map((r) => r.name)).size, 5);
+    for (const r of show.rivals) { cat.carModel(r.car.model); assert.match(r.car.paint, /^#[0-9a-f]{6}$/); assert.deepEqual(r.points, judgeCar(r.car, show.theme, show.color.hex)); for (const p of r.points) assert.ok(p >= 0 && p <= 10); if (r.car.rim) cat.rim(r.car.rim); for (const [k, p] of Object.entries(r.car.fit ?? {})) assert.equal(cat.part(p!).slot, k); }
+    const top = Math.max(...show.rivals.map((r) => total(r.points))); assert.ok(top < 30, "a perfect car always wins"); if (level === 3) { best += top; if (placeIn(15, show.rivals.map((r) => total(r.points))) <= 3) plain++; }
+  }
+  assert.equal(seen.size, themes.length); assert.ok(best / days > 15 && best / days < 26, `the best rival of a beginner gets ${best / days}`); assert.ok(plain > days / 4, "a simple car can reach the podium"); assert.equal(changes({ model: "toyota-ae86", paint: "#000000", rim: "star", fit: { body: "lip" } }), 2);
+  // Every theme can be met by a car somebody at level 3 can own
+  const early = cat.cars.filter((m) => m.level <= 4).flatMap((m) => [{}, { suspension: "low" }, { suspension: "high" }, { lights: "led" }].map((fit) => ({ model: m.id, paint: showColors[0].hex, fit }))); for (const x of themes) assert.ok(early.some(x.fits), x.id);
 });

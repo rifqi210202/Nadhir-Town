@@ -183,7 +183,8 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
         ))}
       </div>
-      <div className="absolute top-56 right-3 z-10 flex flex-col gap-3 md:top-58 md:right-4">
+      {/* On a short screen the buttons continue in a second column, away from the menu. */}
+      <div className="absolute top-56 right-3 z-10 flex max-h-[calc(100dvh-324px)] flex-col flex-wrap-reverse content-start gap-3 md:top-58 md:right-4">
         {onPhoto && <RoundTool label={t("Foto garasi", "Garage photo")} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );

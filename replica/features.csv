@@ -40,7 +40,7 @@ Garage photo,garage,could,yes,yes,"3 shapes, 3 moods, save and share; counts for
 Support tickets with screenshot,support,could,yes,no,
 English and Spanish interface,platform,could,yes,partial,Indonesian and English; no Spanish
 Phone support that is actually tested,platform,should,no,partial,layout and touch checked in emulation at 390 px; no real phone yet
-Car shows judged by votes,social,could,no,no,2010 original only; not seen in the browser edition
+Car shows judged by votes,social,could,no,partial,"2010 original only; ours: one show a day, three computer judges with open rules and five computer rivals; no votes from players"
 Pink slip races,racing,could,no,no,2010 original only; not seen in the browser edition
 Real car makes and models,cars,must,yes,yes,20 modelled; licences from the makers needed before public release
 Car Town name logo art sounds and characters,brand,skip,yes,skip,owned by others; make original assets

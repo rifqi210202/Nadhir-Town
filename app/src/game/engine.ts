@@ -2,7 +2,8 @@
 // The local save uses it today. The server can run the same file later.
 import * as cat from "./catalog.ts";
 import { trailNow, type Stop } from "./trail.ts";
-import { crew, fareOf, guest, guestsOn, jobWith, worker } from "./people.ts";
+import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
+import { judgeCar, placeIn, showOn, total } from "./show.ts";
 import { judge, random, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
@@ -41,6 +42,8 @@ export type State = {
   crew: Record<string, number>;
   /** Passengers who already went on a trip today. */
   rode: { day: string; ids: string[] };
+  /** The last car show: the car as the judges saw it, and the level that decided who else came. */
+  show: { day: string; level: number; place: number; car: Seen | null };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
 export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn };
@@ -83,7 +86,7 @@ export function upgradeSave(s: State, now: number): State {
   s.chains ??= {}; s.styles = (s.styles ?? []).filter((id) => cat.roomStyles.some((x) => x.id === id));
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
   s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
-  s.rode ??= { day: "", ids: [] };
+  s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null };
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   return s;
@@ -161,7 +164,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: id(), model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", streak: 0 }, race: null, wins: { day: "", by: {} }, fuel: { amount: cat.fuelCap(1), at: 0 }, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null },
   };
 }
 
@@ -362,6 +365,15 @@ export const actions = {
     if (i.mission === "all") { need(d.all.ready, "not_ready"); s.today.claimed.push("all"); return { reward: earn(s, cat.DAILY_ALL) }; }
     const x = d.list.find((y) => y.m.id === i.mission); need(x, "gone"); need(x.done >= x.m.target, "not_ready");
     s.today.claimed.push(x.m.id); advance(s, "claim"); return { reward: earn(s, { coins: x.coins }) };
+  },
+  /** `day` is what the player saw, so nobody enters tomorrow's show by surprise around midnight. */
+  enterShow(s: State, i: { day: string; car: string }, now: number): Outcome {
+    if (s.show.day === i.day) return {};
+    need(i.day === dayOf(now), "ended"); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.SHOW.level, "level");
+    const c = freeCar(s, i.car), car: Seen = structuredClone({ model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(c.fit && { fit: c.fit }) }), show = showOn(i.day, s.level);
+    const place = placeIn(total(judgeCar(car, show.theme, show.color.hex)), show.rivals.map((r) => total(r.points)));
+    s.show = { day: i.day, level: s.level, place, car }; happened(s, "show_joined", now); if (place === 1) happened(s, "show_won", now);
+    return { reward: earn(s, { coins: cat.SHOW.prizes[place - 1], xp: cat.SHOW.xp[place - 1] }) };
   },
   claimDaily(s: State, _: object, now: number): Outcome {
     const today = dayOf(now); need(s.daily.day !== today, "claimed");

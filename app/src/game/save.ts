@@ -1,7 +1,7 @@
 // Backups: the save as a file the player keeps. Plain functions, so the tests can run them.
 // A file can come from anywhere, so it is checked field by field before the game opens it.
 import * as cat from "./catalog.ts";
-import { guest } from "./people.ts";
+import { guest, type Seen } from "./people.ts";
 import { TUTORIAL_DONE, upgradeSave, type Place, type State } from "./engine.ts";
 
 const MARK = "garasi-gembul";
@@ -17,16 +17,15 @@ const record = (x: unknown): x is Record<string, unknown> => typeof x === "objec
 const counts = (x: unknown) => { need(record(x)); Object.values(x).forEach(count); };
 const place = (p: Place | null) => need(p === null || (Number.isInteger(p.x) && Number.isInteger(p.y) && [0, 90, 180, 270].includes(p.turn)));
 
+const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) need(cat.part(p).slot === slot); };
 /** Throws on anything the game could not have written itself. The lookups in the catalog throw on unknown ids. */
 function check(s: State) {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(s.name)); [s.coins, s.credits, s.xp, s.lot, s.tutorial].forEach(count);
   need(Number.isInteger(s.level) && s.level >= 1 && s.level <= cat.MAX_LEVEL && s.lot < cat.lots.length && s.tutorial <= TUTORIAL_DONE);
   need(s.cars.length > 0); const ids = [...s.cars, ...s.items].map((x) => x.id); words(ids); need(new Set(ids).size === ids.length);
   for (const c of s.cars) {
-    cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); place(c.place);
-    if (c.rim !== undefined) cat.rim(c.rim);
+    look(c); place(c.place);
     (c.rims ?? []).forEach((r) => cat.rim(r)); (c.parts ?? []).forEach((p) => cat.part(p));
-    for (const [slot, p] of Object.entries(c.fit ?? {})) need(cat.part(p).slot === slot);
     need(c.engine === undefined || (Number.isInteger(c.engine) && c.engine >= 0 && c.engine <= cat.engine.length));
   }
   for (const i of s.items) { cat.item(i.item); place(i.place); }
@@ -34,6 +33,7 @@ function check(s: State) {
   for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); }
   [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);
   [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.streak); count(s.fuel.amount); time(s.fuel.at);
+  words([s.show.day]); [s.show.level, s.show.place].forEach(count); if (s.show.car) look(s.show.car);
   counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });

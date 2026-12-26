@@ -62,7 +62,7 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
         <fieldset className="mb-2"><legend className="mb-1.5 font-semibold">{t("Siapa yang mengerjakan?", "Who does it?")}</legend>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {[null, ...hired].map((w) => { const off = w ? crewBusy(state, w.id, now) : busy >= cap; return (
-              <label key={w?.id ?? ""} className={clsx("flex w-28 shrink-0 cursor-pointer flex-col items-center rounded-md border-2 border-line p-2 text-center select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent", off && "opacity-60")}>
+              <label key={w?.id ?? ""} className={clsx("relative flex w-28 shrink-0 cursor-pointer flex-col items-center rounded-md border-2 border-line p-2 text-center select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent", off && "opacity-60")}>
                 <input type="radio" name="who" className="sr-only" checked={pick === (w?.id ?? "")} onChange={() => setPick(w?.id ?? "")} />
                 {w ? <Avatar look={w.look} crop="face" className="size-12 rounded-pill bg-sky" /> : <WrenchIcon className="size-12" />}
                 <span className="mt-1 text-sm leading-4 font-bold">{w ? w.name : t("Pekerja biasa", "Regular worker")}</span>

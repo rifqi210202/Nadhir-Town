@@ -62,6 +62,8 @@ export const tours: Tour[] = [
   { id: "jogja", name: ["Jalan-jalan ke Jogja", "Trip to Jogja"], ms: 10 * HOUR, fuel: 5, coins: 0, cost: 150, fare: 400, xp: 220, level: 5 },
   { id: "bali", name: ["Jalan-jalan ke Bali", "Trip to Bali"], ms: 24 * HOUR, fuel: 7, coins: 0, cost: 250, fare: 780, xp: 420, level: 8 },
 ];
+/** The car show, once a day. Prizes from first to sixth. */
+export const SHOW = { level: 3, prizes: [1200, 700, 400, 200, 100, 50], xp: [40, 30, 20, 10, 10, 10] };
 /** What a passenger adds when the car is what they wished for. */
 export const TIP = 0.5;
 /** Seats next to and behind the driver. */
@@ -310,7 +312,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -338,6 +340,9 @@ export const missions: Mission[] = [
   { id: "street-name", title: ["Taklukkan satu tempat di peta", "Clear a place on the map"], event: "spot_cleared", target: 1, coins: 600, credits: 1 },
   { id: "busy-shop", title: ["Selesaikan 50 pekerjaan", "Finish 50 jobs"], event: "job_collected", target: 50, coins: 2500, credits: 1 },
   { id: "courier", title: ["Antar 15 barang", "Make 15 deliveries"], event: "delivery_done", target: 15, coins: 1500, credits: 1 },
+  { id: "first-show", title: ["Ikut satu kontes mobil", "Enter a car show"], event: "show_joined", target: 1, coins: 300 },
+  { id: "show-star", title: ["Juara satu di kontes mobil", "Win a car show"], event: "show_won", target: 1, coins: 1000, credits: 1 },
+  { id: "show-king", title: ["Juara satu 10 kali di kontes mobil", "Win 10 car shows"], event: "show_won", target: 10, coins: 6000, credits: 3 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },
   { id: "full-build", title: ["Beli 8 part mobil", "Buy 8 car parts"], event: "part_bought", target: 8, coins: 2500 },
   { id: "full-closet", title: ["Kumpulkan 10 pakaian", "Collect 10 pieces of clothing"], event: "clothes_bought", target: 10, coins: 2500, credits: 1 },
