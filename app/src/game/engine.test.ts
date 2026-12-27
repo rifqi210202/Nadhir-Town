@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
 import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
-import { countAt, course, gearMs, judge, speedAt } from "./race.ts";
+import { BITE, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
@@ -889,4 +889,15 @@ test("longer jobs pay more in all and less by the hour, and rushing a long one c
   const H = 3_600_000; assert.deepEqual([1, 4 * H, 8 * H, 12 * H, 18 * H, 24 * H].map(cat.rushJob), [2, 2, 2, 3, 5, 6]);
   const g = game({ level: 14, xp: 9500, coins: 5000, credits: 6 }), s = run(g, "startJob", { id: "r", job: "overhaul", bay: bay(g) }, T).state;
   assert.equal(run(s, "finishNow", { run: "r" }, T).state.credits, 0); assert.equal(run(s, "finishNow", { run: "r" }, T + 20 * H).state.credits, 4, "waiting makes it cheaper"); refuses("credits", () => run({ ...s, credits: 5 }, "finishNow", { run: "r" }, T));
+});
+
+test("the start: tires that bite help, tires that spin cost, and a tap changes nothing", () => {
+  for (const power of [90, 300, 900]) for (let seed = 1; seed < 40; seed++) {
+    const rival = { power, skill: 0.9 }, plain = perfectRun(seed, power), at = course(seed).biteAt, lift = (rpm: number) => plain.launch + ((rpm - 0.15) / 0.85) * gearMs(power, 1), go = (l?: number) => judge(seed, power, rival, { ...plain, ...(l !== undefined && { lift: l }) });
+    const base = go(); assert.equal(base.start, "safe"); assert.deepEqual(go(plain.launch + 120), base, "a tap is what it always was");
+    const bite = go(lift(at)), late = go(lift(at + 0.08)), worst = go(plain.shifts[0] + 5000); assert.equal(bite.start, "bite"); assert.equal(bite.score, base.score + BITE.gain); assert.equal(late.start, "slip"); assert.ok(late.score < base.score && worst.score < late.score); assert.deepEqual(worst, go(plain.shifts[0]), "letting go after the shift counts as at the shift");
+    assert.ok(lift(at) - plain.launch > 280 && at + BITE.half < Math.min(...course(seed).shiftAt) - 0.1, "time to react, and well before the first shift"); assert.equal(startFor(at + BITE.half + 0.001, at).start, "slip");
+  }
+  const s = game({ level: 6 }), open = run(s, "openRace", { id: "r", car: s.cars[0].id, rival: "sari", practice: false, seed: 7 }, T).state, own = perfectRun(7, carPower(s.cars[0]));
+  refuses("race", () => run(open, "finishRace", { id: "r", inputs: { ...own, lift: own.launch - 1 } }, T)); refuses("race", () => run(open, "finishRace", { id: "r", inputs: { ...own, lift: NaN } }, T));
 });

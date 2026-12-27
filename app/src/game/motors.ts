@@ -51,6 +51,15 @@ const hiss = (c: Ctx) => { let b = hisses.get(c); if (!b) { b = c.createBuffer(1
 const bend = Float32Array.from({ length: 257 }, (_, i) => Math.tanh(((i - 128) / 128) * 2.4));
 
 /** Starts an engine. `loud` is 1 for the car of the player and less for the one on the far lane. A tuned engine is a little louder and rougher. */
+/** Tires that spin on the road: rushing air through two narrow whistles. It stays silent until `set` is above 0. */
+export function startSqueal(c: Ctx, to: AudioNode) {
+  const air = c.createBufferSource(), out = c.createGain(), whistles = [[980, 14, 1], [1630, 18, 0.7], [420, 1.2, 0.12]].map(([f, q, v]) => { const b = c.createBiquadFilter(), g = c.createGain(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.value = v; air.connect(b).connect(g).connect(out); return { b, f }; });
+  air.buffer = hiss(c); air.loop = true; out.gain.value = 0; out.connect(to); air.start(); let last = 0;
+  return {
+    set(level: number) { if (!level && !last) return; last = level; const t = c.currentTime; out.gain.setTargetAtTime(level * 0.9, t, level ? 0.03 : 0.07); whistles.forEach(({ b, f }) => b.frequency.setTargetAtTime(f * (0.9 + level * 0.18 + 0.03 * Math.sin(t * 31)), t, 0.03)); },
+    stop() { out.gain.setTargetAtTime(0, c.currentTime, 0.05); air.stop(c.currentTime + 0.4); },
+  };
+}
 export function startMotor(c: Ctx, to: AudioNode, m: Motor, loud: number, stage: number): Running {
   const now = () => c.currentTime, gain = (v: number) => { const g = c.createGain(); g.gain.value = v; return g; }, filter = (type: BiquadFilterType, f: number, q: number, g = 0) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; return b; };
   const { real, imag } = overtones(m), osc = c.createOscillator(), push = gain(0.6), shape = c.createWaveShaper(), pipe = filter("peaking", m.pipe, 1.1, 9), box = filter("peaking", m.pipe * 2.7, 1.6, 5), open = filter("lowpass", 400, 0.7), low = filter("highpass", 45, 0.7), out = gain(0), side = c.createStereoPanner();

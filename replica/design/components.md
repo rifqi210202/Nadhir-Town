@@ -71,9 +71,9 @@ ColorPicker                                                 color-picker.tsx
   used on   S09
 
 RaceControls                                                race-controls.tsx
-  states    wait, go, shift, early, done; calls Perfect, Good, Late, Too early
+  states    wait, go, hold, shift, early, done; calls Perfect, Good, Late, Too early, bite, safe, slip
   a11y      one large button, Space or Enter also works; results are spoken
-  rule      acts on press, not release. Record the time inside onAction, not after a render
+  rule      acts on press; only the start also listens to the release. Record the time inside onAction, not after a render
   limit     a reflex game cannot be made fair for every player, so no must-have progress
             should depend on winning
   used on   S13

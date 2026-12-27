@@ -15,8 +15,8 @@ import * as cat from "@/game/catalog";
 import { carPower, carStop, dayOf, inShop, tripOf, type Outcome, type State } from "@/game/engine";
 import { dareId, dareNow, dareRace, type DareId } from "@/game/dare";
 import { uid, useLang } from "@/game/i18n";
-import { countAt, callFor, course, gearMs, judge, rpmAt, seconds, speedAt, type Call, type RaceInputs } from "@/game/race";
-import { announce, bang, cheer, enterRace, leaveRace, play, revs, setMood } from "@/game/sound";
+import { BITE, countAt, callFor, course, gearMs, judge, rpmAt, seconds, speedAt, startFor, type Call, type RaceInputs, type Start } from "@/game/race";
+import { announce, bang, cheer, enterRace, leaveRace, play, revs, setMood, squeal } from "@/game/sound";
 import { chapters, racerOf, storyNow, storyRace, type StorySpot } from "@/game/story";
 import { useGame, useNow } from "@/game/store";
 import { BetTab } from "./bet-tab";
@@ -24,20 +24,22 @@ import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { DarePick, DareRow, Says } from "./dare";
 import { StoryGains, StoryNext, StoryPage } from "./story-page";
 import { TownMap } from "./town-map";
+import { TireSmoke } from "./tire-smoke";
 import { Souvenir } from "./trail-window";
 import { climateNow } from "@/game/climate";
 import { RaceStreet, streetTown } from "./race-street";
 import { Weather } from "./weather";
 
+const startNames: Record<Start, [string, string]> = { bite: ["Menggigit", "They bit"], safe: ["Aman", "Safe"], slip: ["Selip", "They spun"] };
 type Open = NonNullable<State["race"]>;
 const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per second in each gear, then the last stretch
 
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
   const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, cat.tuned(car)), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
-  const { green, shiftAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
-  const g = useRef({ t0: 0, last: 0, launch: null as number | null, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
-  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0 }), [call, setCall] = useState<Call>();
+  const { green, shiftAt, biteAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
+  const g = useRef({ t0: 0, last: 0, launch: null as number | null, lift: null as number | null, start: "safe" as Start, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
+  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0, smoke: 0 as 0 | 1 | 2, foeSmoke: 0 as 0 | 1 | 2, tilt: 0 }), [call, setCall] = useState<Call | Start>();
   const done = useRef(onDone); useEffect(() => { done.current = onDone; });
 
   // The list before it may have been scrolled down. The race starts at the top, so the town and the button are both in view.
@@ -51,9 +53,10 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
       if (r.end) {
         const k = Math.min(1, (now - r.end.at) / RUN_OUT), e = k * (2 - k);
         r.me = r.end.me + (r.end.to[0] - r.end.me) * e; r.foe = r.end.foe + (r.end.to[1] - r.end.foe) * e;
-        if (k === 1 && !r.sent) { r.sent = true; if (!early) cheer(); done.current({ launch: r.launch!, shifts: r.shifts }); return; }
+        if (k === 1 && !r.sent) { r.sent = true; if (!early) cheer(); done.current(inputs()); return; }
       } else {
-        if (r.launch !== null) r.me = Math.min(0.75, r.me + SPEED[r.shifts.length + 1] * dt);
+        // Tires that spin push less, and tires that bite throw the car forward. Only for the eye: the engine gives the points.
+        if (r.launch !== null) r.me = Math.min(0.75, r.me + SPEED[r.shifts.length + 1] * dt * (holding(now) ? (spinning(now) ? 0.25 : 0.7) : r.start === "bite" && now - r.lift! < 450 ? 2 : 1));
         if (now > green + 260) r.foe = Math.min(0.75, r.foe + SPEED[gear] * dt);
       }
       while (r.said < 3 && now >= count[r.said]) { if (!early && now - count[r.said] < 150) announce((["one", "two", "three"] as const)[r.said]); r.said++; }
@@ -62,37 +65,53 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
       // On the line both drivers play with the pedal. After that you hear what the rev bar shows, and the other car has gears of its own.
       const blip = (beat: number, at: number) => 0.15 + 0.38 * Math.max(0, Math.sin((now / 1000 + at) * beat)) ** 6, off = now > green + 260;
       if (off && gear !== r.gear) { r.gear = gear; bang(1); }
+      const hold = holding(now), spin = spinning(now), after = r.lift === null ? Infinity : now - r.lift; squeal(hold ? (spin ? 0.5 : 0.2) : 0);
       revs(early ? [0.15, 0, r.me] : r.launch === null ? [blip(3.1, 0), 0.25, r.me] : [r.end ? Math.min(0.95, rpmAt(power, 4, now - from)) : rpmAt(power, r.shifts.length + 1, now - from), 1, r.me], off ? [rpmAt(them.power, gear, left), 1, r.foe] : [blip(2.6, 0.9), 0.25, r.foe]);
-      setView({ time: now, me: r.me, foe: r.foe, speed: r.launch === null || early ? 0 : speedAt(power, top, { launch: r.launch, shifts: r.shifts }, now), gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, phase: early ? "early" : r.end ? "done" : r.launch !== null ? "shift" : now < green ? "wait" : "go" });
+      setView({ time: now, me: r.me, foe: r.foe, speed: r.launch === null || early ? 0 : speedAt(power, top, { launch: r.launch, shifts: r.shifts }, now), gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, smoke: spin || (r.start === "slip" && after < 350) ? 2 : hold ? 1 : 0, foeSmoke: now > green + 260 && now < green + 900 ? 1 : 0, tilt: spin ? -1.5 + Math.sin(now / 18) : hold ? -1.5 : r.start === "bite" && after < 400 ? -4 : 0,
+        phase: early ? "early" : r.end ? "done" : hold ? "hold" : r.launch !== null ? "shift" : now < green ? "wait" : "go" });
       id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const inputs = (): RaceInputs => { const r = g.current; return { launch: r.launch!, shifts: r.shifts, ...(r.lift !== null && { lift: r.lift }) }; };
+  const holding = (now: number) => { const r = g.current; return r.launch !== null && r.launch >= green && r.lift === null && !r.end && now >= r.launch; };
+  const spinning = (now: number) => holding(now) && rpmAt(power, 1, now - g.current.launch!) > biteAt + BITE.half;
+  const lift = () => {
+    const r = g.current, now = performance.now() - r.t0; if (!holding(now)) return;
+    r.lift = now; r.start = startFor(rpmAt(power, 1, now - r.launch!), biteAt).start; setCall(r.start); if (r.start === "bite") play("perfect");
+  };
+  // On the window, so letting go counts when the finger slid off the button or the game lost the screen.
+  const letGo = useRef(lift); useEffect(() => { letGo.current = lift; });
+  useEffect(() => {
+    const up = (e: Event) => { if (!(e instanceof KeyboardEvent) || e.key === " " || e.key === "Enter") letGo.current(); }, on = ["pointerup", "pointercancel", "keyup", "blur"];
+    on.forEach((x) => window.addEventListener(x, up)); return () => on.forEach((x) => window.removeEventListener(x, up));
+  }, []);
   const press = () => {
     // The pedal appears where the start button was, so the second half of a double click is not a jumped start. Green is never this soon.
     const r = g.current, now = performance.now() - r.t0; if (r.end || now < 500) return;
-    const finish = () => { const v = judge(race.seed, power, them, { launch: r.launch!, shifts: r.shifts }), gap = Math.max(0.04, Math.min(0.3, Math.abs(v.score - v.rivalScore) / 1200)); r.end = { at: now, me: r.me, foe: r.foe, to: v.falseStart ? [0, 1] : v.won ? [1, 1 - gap] : [1 - gap, 1] }; };
+    const finish = () => { const v = judge(race.seed, power, them, inputs()), gap = Math.max(0.04, Math.min(0.3, Math.abs(v.score - v.rivalScore) / 1200)); r.end = { at: now, me: r.me, foe: r.foe, to: v.falseStart ? [0, 1] : v.won ? [1, 1 - gap] : [1 - gap, 1] }; };
     if (r.launch === null) { r.launch = now; if (now < green) finish(); return; }
     const last = r.shifts.at(-1) ?? r.launch; if (now - last < 200) return;   // a bounce, not a shift
+    lift();
     const gear = r.shifts.length; const how = callFor(rpmAt(power, gear + 1, now - last), shiftAt[gear]); setCall(how); bang(0); play(how === "Perfect" ? "perfect" : "shift"); r.shifts.push(now);
     if (r.shifts.length === 3) finish();
   };
-  const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit) => (
+  const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit, smoke: 0 | 1 | 2 = 0, tilt = 0) => (
     <div className="relative flow-root pb-5">
       <p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{label}</p>
-      <div className="w-32 sm:w-[clamp(5.5rem,calc(44vh-194px),11rem)] short:w-[calc((100dvh-78px)*0.46)]" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div>
+      <div className="w-32 sm:w-[clamp(5.5rem,calc(44vh-194px),11rem)] short:w-[calc((100dvh-78px)*0.46)]" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><div className="relative origin-[22%_85%] transition-transform duration-150" style={{ transform: `rotate(${tilt}deg)` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div><TireSmoke level={smoke} /></div>
     </div>
   );
   return (
     <div ref={start} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
       <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-[clamp(2.5rem,calc(100dvh-616px),5rem)] sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
         <RaceStreet climate={climate} shift={view.me} town={scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
-        {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit)}
+        {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit, view.foeSmoke)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit, view.smoke, view.tilt)}
         <Weather climate={climate} race className="z-20" />
       </div>
-      <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} speed={view.speed} top={top} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} call={call} onAction={press} />
-      <p className="text-center text-sm text-muted short:text-xs [@media(max-height:20.5rem)]:hidden">{t("Tekan saat lampu hijau, lalu oper gigi tepat di garis putih. Bisa pakai spasi.", "Press on green, then shift right on the white line. The space bar works too.")}</p></div>
+      <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} speed={view.speed} top={top} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} bite={view.phase === "wait" || view.phase === "go" || view.phase === "hold" ? { at: biteAt, half: BITE.half } : undefined} call={call} onAction={press} onLift={lift} />
+      <p className="text-center text-sm text-muted short:text-xs [@media(max-height:20.5rem)]:hidden">{t("Tekan saat lampu hijau, tahan, lepas di kotak hijau, lalu oper gigi di garis putih. Bisa pakai spasi.", "Press on green, hold, let go in the green box, then shift on the white line. The space bar works too.")}</p></div>
     </div>
   );
 }
@@ -148,7 +167,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         <XpGain out={out} />
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
-            {[[t("Waktumu", "Your time"), `${time(v.score)} s`], [r.practice ? t("Pemandu", "Pacer") : racerOf(state, r.rival).name, `${time(v.rivalScore)} s`], [t("Reaksi", "Reaction"), `${(v.reaction / 1000).toFixed(2)} s`],
+            {[[t("Waktumu", "Your time"), `${time(v.score)} s`], [r.practice ? t("Pemandu", "Pacer") : racerOf(state, r.rival).name, `${time(v.rivalScore)} s`], [t("Reaksi", "Reaction"), `${(v.reaction / 1000).toFixed(2)} s`], [t("Ban saat start", "Tires at the start"), `${t(...startNames[v.start])}${v.grip ? `, ${v.grip > 0 ? "−" : "+"}${(Math.abs(v.grip) / 220).toFixed(2)} s` : ""}`],
               ...v.calls.map((c, i) => [t(`Oper ke gigi ${i + 2}`, `Shift to gear ${i + 2}`), t(callNames[c][0], callNames[c][1])])].map(([k, x]) => <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-muted">{k}</dt><dd className="font-semibold">{x}</dd></div>)}
           </dl>)}
         {out.prize && <Souvenir prize={out.prize} />}

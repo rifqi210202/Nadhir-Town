@@ -435,6 +435,17 @@ Six jobs ended at eight hours. The reference has one of 24 hours, for players wh
 - Twelve rows are long on a phone. The filter is by length, because that is how you pick: how long will I be away. Each job has a picture, five of them new.
 - The top of all twelve jobs is worth twelve gems now instead of six.
 
+## Wheelspin at the start (v1.45, screen S13)
+
+The last racing part of the reference that ours did not have: tires that spin off the line.
+
+- One button still does it all. Pressing on green is the start, as before. Holding on makes the tires spin, and letting go inside the green box on the rev bar makes them bite.
+- Biting is worth 40 points (0.18 s). Too long costs 15 to 60 points (up to 0.27 s). A tap, or letting go early, is worth nothing either way. So nobody who plays the old way races worse, and old rivals needed no new numbers.
+- The zone sits at another place in every race and comes from the seed, after the older draws, so no story race changed. Strong cars rev faster, so for them the zone passes quicker.
+- `lift` is an extra moment in `RaceInputs`. The engine replays it like the others. Who shifts without letting go, lets go at that moment.
+- The release is heard on the window: a finger may slide off the button. The button has `touch-action: none`, or a small move of the thumb would start a scroll and end the hold.
+- Smoke, the lifted nose and the squeal are for show. The other car smokes a little at its start too.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

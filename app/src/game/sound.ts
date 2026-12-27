@@ -1,7 +1,7 @@
 "use client";
 // Starts and stops the sound. Browsers only allow it after a click, so nothing is created before the first one.
 import { useSyncExternalStore } from "react";
-import { motors, startMotor, type Running } from "./motors";
+import { motors, startMotor, startSqueal, type Running } from "./motors";
 import { measure, shelf, songAfter, songName, SONGS, SONG_SIZE, type Song } from "./songs";
 import { barLength, effects, playBar, type Effect, type Mood } from "./synth";
 
@@ -99,7 +99,7 @@ type Take = "count" | "cheer" | "crowd";
 const takes: Partial<Record<Take, AudioBuffer>> = {}, asked = new Set<Take>();
 /** Where the words start in count.mp3, and how long each may last. See scripts/sounds/make.py. */
 const words = { one: [0, 0.55], two: [0.6, 0.55], three: [1.2, 0.55], go: [1.8, 1.5] } as const;
-let racing: { crowd: AudioBufferSourceNode | null; hum: GainNode | null; cars: Running[] } | null = null;
+let racing: { crowd: AudioBufferSourceNode | null; hum: GainNode | null; cars: Running[]; tires: ReturnType<typeof startSqueal> | null } | null = null;
 /** Reads the recordings. A race without them is quieter, but works. */
 function readTrack() {
   if (get().effects) for (const x of ["count", "cheer", "crowd"] as const) if (!asked.has(x)) { asked.add(x); fetch(`${process.env.NEXT_PUBLIC_ASSETS ?? "/"}sound/${x}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => ctx!.decodeAudioData(b)).then((b) => { takes[x] = b; if (x === "crowd") fillStands(); }).catch(() => { asked.delete(x); }); }
@@ -115,15 +115,17 @@ function fillStands() {
 export type Racer = { model: string; engine: number };
 /** The music stops at once and comes back where it was with `leaveRace`. */
 export function enterRace(me: Racer, foe: Racer) {
-  leaveRace(); racing = { crowd: null, hum: null, cars: [] }; wake(); if (!ctx || !get().effects) return; readTrack(); fillStands();
-  try { racing.cars = [startMotor(ctx, bus!.track, motors[me.model], 1.25, me.engine), startMotor(ctx, bus!.track, motors[foe.model], 0.8, foe.engine)]; } catch {}
+  leaveRace(); racing = { crowd: null, hum: null, cars: [], tires: null }; wake(); if (!ctx || !get().effects) return; readTrack(); fillStands();
+  try { racing.cars = [startMotor(ctx, bus!.track, motors[me.model], 1.25, me.engine), startMotor(ctx, bus!.track, motors[foe.model], 0.8, foe.engine)]; racing.tires = startSqueal(ctx, bus!.track); } catch {}
 }
 /** Every picture of the race: the rev bar, how hard it pulls and the place on the road, for both cars. */
 export const revs = (...cars: [rev: number, load: number, place: number][]) => cars.forEach((x, i) => racing?.cars[i]?.set(...x));
+/** How loud the tires of your car scream, 0 to 1. */
+export const squeal = (level: number) => racing?.tires?.set(level);
 export const bang = (car: 0 | 1) => racing?.cars[car]?.bang();
 export function announce(word: keyof typeof words) { cast("count", word === "go" ? 0.95 : 0.8, ...words[word]); if (word === "go") cheer(); }
 export function cheer() { cast("cheer", 0.26); if (racing?.hum && ctx) racing.hum.gain.setTargetAtTime(0.09, ctx.currentTime + 1, 0.8); }
-function silence() { if (!racing) return; racing.cars.forEach((x) => x.stop()); racing.cars = []; if (racing.crowd && ctx) { racing.hum!.gain.setTargetAtTime(0, ctx.currentTime, 0.5); racing.crowd.stop(ctx.currentTime + 2.5); } racing.crowd = racing.hum = null; }
+function silence() { if (!racing) return; racing.cars.forEach((x) => x.stop()); racing.cars = []; racing.tires?.stop(); racing.tires = null; if (racing.crowd && ctx) { racing.hum!.gain.setTargetAtTime(0, ctx.currentTime, 0.5); racing.crowd.stop(ctx.currentTime + 2.5); } racing.crowd = racing.hum = null; }
 export function leaveRace() { if (!racing) return; silence(); racing = null; if (playing) wake(); }
 
 /** Sound belongs to the garage. Returns the way to leave it. */

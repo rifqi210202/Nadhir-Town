@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.45", date: "2026-12-27", name: ["Ban selip saat start", "Wheelspin at the start"], changes: [
+    ["Tahan tombol gas saat lampu hijau, lalu lepas di kotak hijau: ban menggigit dan mobilmu lebih cepat.", "Hold the gas on the green light and let go in the green box: the tires bite and your car is quicker."],
+    ["Terlalu lama menahan membuat ban selip dan berasap, dan kamu rugi waktu. Tekan sebentar tetap aman seperti dulu.", "Hold it too long and the tires spin and smoke, which costs time. A short press is as safe as before."],
+    ["Asap ban, bunyi decit, dan hasil start tampil di semua balapan drag.", "Tire smoke, squealing tires and the result of your start are in every drag race."]] },
   { id: "1.44", date: "2026-12-27", name: ["Pilihan kerja lebih banyak", "More jobs to choose from"], changes: [
     ["Enam pekerjaan baru: servis rem, servis AC, jahit jok, cat ulang bodi, rakit mobil kemping, dan turun mesin yang butuh 24 jam.", "Six new jobs: brake service, air-con service, new seat covers, full respray, camper build, and an engine overhaul that takes 24 hours."],
     ["Setiap pekerjaan punya gambar sendiri, dan daftarnya bisa disaring menurut lamanya.", "Every job has a picture of its own, and you can filter the list by how long they take."],

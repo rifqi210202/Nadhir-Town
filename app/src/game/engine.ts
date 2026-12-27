@@ -548,10 +548,10 @@ export const actions = {
   forfeitBet(s: State, i: { id: string }, now: number): Outcome { need(s.bet.open?.id === i.id, "gone"); s.race = null; return settle(s, false, now); },
   finishRace(s: State, i: { id: string; inputs: RaceInputs }, now: number): Outcome {
     const r = s.race; need(r && r.id === i.id, "race");
-    const { launch, shifts } = i.inputs, times = [launch, ...shifts];
+    const { launch, shifts, lift } = i.inputs, times = [launch, ...shifts];
     const car = s.cars.find((c) => c.id === r.car)!, who = racerOf(s, r.rival), street = cat.streetOf(r.rival), story = storyRace(s, r.rival), dare = dareRace(s, r.rival);
     const own = r.power ?? carPower(car), theirs = cat.powerAt(who.car, who.engine), verdict = judge(r.seed, own, { power: theirs, skill: who.skill }, i.inputs);
-    need(times.every(Number.isFinite) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
+    need(times.every(Number.isFinite) && (lift === undefined || (Number.isFinite(lift) && lift >= launch)) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
     s.race = null; happened(s, "race_run", now); happened(s, "perfect_shift", now, verdict.perfect);
     const strain = { hard: theirs >= own * cat.WEAR.stronger, tight: Math.abs(verdict.score - verdict.rivalScore) <= cat.WEAR.close }, worn = !r.practice && !verdict.falseStart && (strain.hard || strain.tight);
     if (worn) wear(car, now); const how = { verdict, ...(worn && { strain }) };

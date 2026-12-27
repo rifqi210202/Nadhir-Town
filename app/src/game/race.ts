@@ -1,8 +1,10 @@
 // The rules of the reflex race. The browser animates them and whoever keeps the score replays them,
 // so a result is never taken on trust.
-export type RaceInputs = { launch: number; shifts: number[] };      // ms since the start screen
+export type RaceInputs = { launch: number; shifts: number[]; /** When the pedal of the launch was let go. Without it the start was a plain one. */ lift?: number };      // ms since the start screen
+/** The tires at the start: they bit, nothing special happened, or they spun. */
+export type Start = "bite" | "safe" | "slip";
 export type Call = "Perfect" | "Good" | "Late" | "Too early";
-export type Verdict = { falseStart: boolean; reaction: number; calls: Call[]; score: number; rivalScore: number; won: boolean; perfect: number };
+export type Verdict = { falseStart: boolean; reaction: number; calls: Call[]; score: number; rivalScore: number; won: boolean; perfect: number; start: Start; /** What the start added to the score or took from it. */ grip: number };
 
 /** The same numbers for the same seed, so a result can always be worked out again. */
 export function random(seed: number) {
@@ -12,7 +14,14 @@ export function random(seed: number) {
 /** When the light turns green, and where each shift line sits (0 to 1 on the rev bar). */
 export function course(seed: number) {
   const r = random(seed);
-  return { green: 1600 + r() * 2200, shiftAt: [0, 1, 2].map(() => 0.7 + r() * 0.18), luck: r() * 2 - 1 };
+  return { green: 1600 + r() * 2200, shiftAt: [0, 1, 2].map(() => 0.7 + r() * 0.18), luck: r() * 2 - 1, biteAt: 0.4 + r() * 0.12 };
+}
+/** How far from the middle of the zone the tires still bite, and what a start is worth. A tap is always safe, so only who holds the pedal takes the risk. */
+export const BITE = { half: 0.045, gain: 40, slip: [15, 60] } as const;
+/** The start for the revs at which the pedal was let go. */
+export function startFor(rpm: number, biteAt: number): { start: Start; grip: number } {
+  const d = rpm - biteAt; if (d < -BITE.half) return { start: "safe", grip: 0 }; if (d <= BITE.half) return { start: "bite", grip: BITE.gain };
+  const [least, most] = BITE.slip; return { start: "slip", grip: -Math.round(least + (most - least) * Math.min(1, (d - BITE.half) / 0.2)) };
 }
 /** When the announcer says one, two and three. "Go" is the green light itself. The pause before it is never the same, so the light still decides. */
 export function countAt(green: number): [number, number, number] {
@@ -37,18 +46,20 @@ export function callFor(rpm: number, target: number): Call {
 }
 
 export function judge(seed: number, power: number, rival: { power: number; skill: number }, inputs: RaceInputs): Verdict {
-  const { green, shiftAt, luck } = course(seed), edge = (300 * power) / (power + rival.power);
+  const { green, shiftAt, luck, biteAt } = course(seed), edge = (300 * power) / (power + rival.power);
   const rivalScore = Math.round(rival.skill * 850 + (300 - edge) + luck * 45);
   const reaction = Math.round(inputs.launch - green);
-  if (reaction < 0) return { falseStart: true, reaction, calls: [], score: 0, rivalScore, won: false, perfect: 0 };
-  let score = edge + 250 * Math.max(0, 1 - Math.max(0, reaction - 100) / 700), from = inputs.launch;   // nobody reacts faster than 0.1 s
+  if (reaction < 0) return { falseStart: true, reaction, calls: [], score: 0, rivalScore, won: false, perfect: 0, start: "safe", grip: 0 };
+  // Who shifts without letting go first, lets go right then.
+  const { start, grip } = inputs.lift === undefined ? { start: "safe" as const, grip: 0 } : startFor(rpmAt(power, 1, Math.min(inputs.lift, inputs.shifts[0]) - inputs.launch), biteAt);
+  let score = edge + grip + 250 * Math.max(0, 1 - Math.max(0, reaction - 100) / 700), from = inputs.launch;   // nobody reacts faster than 0.1 s
   const calls = shiftAt.map((target, g) => {
     const rpm = rpmAt(power, g + 1, inputs.shifts[g] - from); from = inputs.shifts[g];
     score += 200 * Math.max(0, 1 - Math.max(0, Math.abs(rpm - target) - 0.015) / 0.25);
     return callFor(rpm, target);
   });
   score = Math.round(score);
-  return { falseStart: false, reaction, calls, score, rivalScore, won: score > rivalScore, perfect: calls.filter((c) => c === "Perfect").length };
+  return { falseStart: false, reaction, calls, score, rivalScore, won: score > rivalScore, perfect: calls.filter((c) => c === "Perfect").length, start, grip };
 }
 /** A finish time to show on screen. */
 export const seconds = (score: number) => 15.5 - score / 220;
