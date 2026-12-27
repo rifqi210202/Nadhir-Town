@@ -40,6 +40,7 @@ import { seasonOf } from "@/game/trail";
 import { ChestButton, ChestWindow } from "./chest-window";
 import { MysteryWindow } from "./mystery-window";
 import { GachaWindow } from "./gacha-window";
+import { setsReady } from "@/game/sets";
 import { GalleryWindow } from "./gallery-window";
 import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
@@ -124,7 +125,7 @@ export function Garage() {
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
         <RoundTool label={state.story.seed ? t("Mode cerita", "Story mode") : t("Mode cerita, belum dimulai", "Story mode, not started yet")} dot={!state.story.seed} onPress={() => setOpen({ w: "story" })}><StoryIcon className="size-8" /></RoundTool>
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
-        <RoundTool label={t("Galeri mobil", "Car gallery")} onPress={() => setOpen({ w: "gallery" })}><GalleryIcon className="size-8" /></RoundTool>
+        <RoundTool label={setsReady(state) ? t("Galeri mobil, ada hadiah koleksi", "Car gallery, a set reward is waiting") : t("Galeri mobil", "Car gallery")} dot={setsReady(state) > 0} onPress={() => setOpen({ w: "gallery" })}><GalleryIcon className="size-8" /></RoundTool>
         <RoundTool label={t("Pasar mobil", "Car market")} onPress={() => setOpen({ w: "market" })}><MarketIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < AUCTION.level ? t(`Lelang mobil, terbuka di level ${AUCTION.level}`, `Car auction, opens at level ${AUCTION.level}`) : hallCalls(state, now) ? t("Lelang mobil, hasilnya sudah ada", "Car auction, a result is waiting") : t("Lelang mobil", "Car auction")} dot={hallCalls(state, now)} onPress={() => { if (state.level < AUCTION.level) return toast({ tone: "error", title: t(`Balai lelang terbuka di level ${AUCTION.level}`, `The auction hall opens at level ${AUCTION.level}`) }); setUp(false); setVisiting(HALL); }}><GavelIcon className="size-8" /></RoundTool>
         <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : yardCalls(state, now) ? t("Peta kunjungan, ada pencarian gratis di tempat rongsokan", "Places to visit, free searches at the junkyard") : cafeCalls(state, now) ? t("Peta kunjungan, hari ini ada kopdar", "Places to visit, there is a meet today") : t("Peta kunjungan", "Places to visit")} dot={wanted || yardCalls(state, now) || cafeCalls(state, now)} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>

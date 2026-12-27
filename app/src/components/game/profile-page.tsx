@@ -15,6 +15,7 @@ import { BookIcon, CarIcon, CoffeeIcon, FlagIcon, GiftIcon, NeighborIcon, StoryI
 import { Medal, PhotoPicture, Portrait, TitlePlate, VipBadge } from "@/components/ui/portrait";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { useToast } from "@/components/ui/toast";
+import { carSets } from "@/game/sets";
 import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, type State } from "@/game/engine";
 import { heartsFor, neighbors } from "@/game/hood";
@@ -224,7 +225,7 @@ function StatsTab({ state }: { state: State }) {
   const { lang, t } = useLang(), n = (x: number) => formatAmount(x, lang), c = state.counts, k = (e: cat.EventName) => c[e] ?? 0, best = strongest(state)[0], runs = k("race_run"), wins = k("race_won");
   const groups: [string, (p: { className?: string }) => ReactNode, [string, ReactNode][]][] = [
     [t("Balapan", "Races"), FlagIcon, [[t("Ikut balapan", "Races run"), n(runs)], [t("Menang", "Won"), n(wins)], [t("Oper gigi sempurna", "Perfect shifts"), n(k("perfect_shift"))], [t("Bab cerita tamat", "Chapters finished"), n(k("story_chapter"))], [t("Taruhan mobil dimenangkan", "Races for cars won"), n(k("bet_won"))], [t("Juara kontes mobil", "Car shows won"), n(k("show_won"))]]],
-    [t("Mobil", "Cars"), CarIcon, [[t("Mobil dimiliki", "Cars owned"), n(state.cars.length)], [t("Model pernah dimiliki", "Models ever owned"), `${state.known.length}/${cat.allCars.length}`], [t("Nilai koleksi", "Collection worth"), n(state.cars.reduce((a, x) => a + carWorth(x), 0))], [t("Paling bertenaga", "Strongest"), `${cat.carModel(best.model).name}, ${carPower(best)} HP`], [t("Bagian mesin di-upgrade", "Engine parts upgraded"), n(k("engine_upgraded"))], [t("Lelang dimenangkan", "Auctions won"), n(k("auction_won"))]]],
+    [t("Mobil", "Cars"), CarIcon, [[t("Mobil dimiliki", "Cars owned"), n(state.cars.length)], [t("Model pernah dimiliki", "Models ever owned"), `${state.known.length}/${cat.allCars.length}`], [t("Koleksi lengkap", "Sets completed"), `${state.sets.length}/${carSets.length}`], [t("Nilai koleksi", "Collection worth"), n(state.cars.reduce((a, x) => a + carWorth(x), 0))], [t("Paling bertenaga", "Strongest"), `${cat.carModel(best.model).name}, ${carPower(best)} HP`], [t("Bagian mesin di-upgrade", "Engine parts upgraded"), n(k("engine_upgraded"))], [t("Lelang dimenangkan", "Auctions won"), n(k("auction_won"))]]],
     [t("Garasi", "Garage"), BookIcon, [[t("Pekerjaan selesai", "Jobs finished"), n(k("job_collected"))], [t("Antaran selesai", "Deliveries finished"), n(k("delivery_done"))], [t("Jalan-jalan", "Long trips"), n(k("tour_done"))], [t("Mobil dicuci", "Cars washed"), n(k("car_washed"))], [t("Tetangga dibantu", "Neighbors helped"), n(k("neighbor_helped"))], [t("Hari bonus diambil", "Bonus days taken"), n(state.daily.days)]]],
     [t("Kopdar", "Car meets"), CoffeeIcon, [[t("Kopdar dan Sunmori diikuti", "Meets joined"), n(k("meet_joined"))], [t("Koneksi", "Connections"), `${Object.keys(state.kopdar.friends).length}/${members.length}`], [t("Ketenaran", "Fame"), n(state.kopdar.fame)], [t("Dikenal sebagai", "Known as"), t(...ranks[fameRank(state.kopdar.fame)].name)]]],
   ];

@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.59", date: "2026-12-27", name: ["Hadiah koleksi mobil", "Car set rewards"], changes: [
+    ["Galeri mobil punya tab baru: Hadiah koleksi. Semua 39 mobil dikelompokkan ke dalam 12 koleksi, misalnya Legenda Jepang, Bintang 80-an, dan Keluarga Ferrari.", "The car gallery has a new tab: Set rewards. All 39 cars are grouped into 12 sets, such as Legends of Japan, Stars of the Eighties and The Ferrari Family."],
+    ["Punya semua mobil dalam satu koleksi? Ambil hadiahnya: koin, gems, dan XP. Makin sulit koleksinya, makin besar hadiahnya.", "Got every car of a set? Collect the reward: coins, gems and XP. The harder the set, the bigger the reward."],
+    ["Mobil yang dulu pernah kamu punya ikut dihitung, walau sudah dijual. Titik di tombol galeri memberi tahu kalau ada hadiah yang siap diambil.", "Cars you had before count too, even if you sold them. A dot on the gallery button tells you when a reward is waiting."],
+    ["Ada juga 2 misi dan 2 gelar baru.", "There are also 2 new missions and 2 new titles."]] },
   { id: "1.58", date: "2026-12-27", name: ["Balapan taruhan koin", "Race for coins"], changes: [
     ["Balapan punya tab baru: Taruhan koin. Empat pembalap patungan koin yang sama banyak, lalu adu gugur di semifinal dan final. Pemenangnya membawa pulang semua koin.", "Races have a new tab: Race for coins. Four drivers put in the same number of coins and race a knockout with a semifinal and a final. The winner takes all the coins."],
     ["Ada lima patungan, dari 100 sampai 4.000 koin. Makin besar patungannya, makin jago lawannya. Tenaga mobil lawan mengikuti mobilmu.", "There are five pots, with entries from 100 to 4,000 coins. The bigger the pot, the better the rivals. Their cars are as strong as yours."],

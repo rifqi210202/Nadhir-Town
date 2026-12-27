@@ -14,8 +14,11 @@ import { dealerNow, isDealers } from "@/game/dealer";
 import { gacha } from "@/game/gacha";
 import { useLang } from "@/game/i18n";
 import { JUNK, wreckLevel, yardNow } from "@/game/junkyard";
+import { carSet, setCount, setsOf, setsReady } from "@/game/sets";
 import { spinBoxes } from "@/game/spin";
 import { useGame } from "@/game/store";
+import { SetBadge } from "./set-badge";
+import { SetsTab } from "./sets-tab";
 import { classNames } from "./windows";
 
 /** By category, the cheapest first: the order on the wall, and the order of the arrows. */
@@ -23,17 +26,17 @@ const wall = cat.rarities.map((r) => ({ ...r, cars: cat.allCars.filter((c) => c.
 const most = { power: Math.max(...order.map((c) => c.power)), top: Math.max(...order.map((c) => c.top)), tank: Math.max(...order.map((c) => c.tank)) };
 type Show = "all" | "open" | "locked";
 
-/** S53. Every car of the game on one wall. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it. */
+/** S53. Every car of the game on one wall, and on the second tab the sets they belong to. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it. */
 export function GalleryWindow({ onClose, onMine, onShop, onGacha, onDealer }: { onClose: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
   const { state } = useGame(), { t } = useLang(), [show, setShow] = useState<Show>("all"), [kind, setKind] = useState<cat.Rarity | "all">("all"), [pick, setPick] = useState<string | null>(null), last = useRef<string | null>(null), list = useRef<HTMLDivElement>(null);
+  const waits = setsReady(state), [tab, setTab] = useState(waits ? "sets" : "cars"), [from, setFrom] = useState<string | null>(null);
   const isOpen = (id: string) => state.known.includes(id), open = order.filter((c) => isOpen(c.id)).length;
   const here = order.filter((c) => kind === "all" || c.rarity === kind), openHere = here.filter((c) => isOpen(c.id)).length, shown = (c: cat.CarModel) => show === "all" || isOpen(c.id) === (show === "open");
   // Back on the wall, the car you looked at is where you left it.
-  useEffect(() => { if (pick) { last.current = pick; return; } if (last.current) list.current?.querySelector<HTMLElement>(`[data-car="${last.current}"]`)?.focus(); }, [pick]);
-  if (pick) return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><Exhibit id={pick} onPick={setPick} onBack={() => setPick(null)} onMine={onMine} onShop={onShop} onGacha={onGacha} onDealer={onDealer} /></GameWindow>;
+  useEffect(() => { if (pick) { last.current = pick; return; } if (last.current && !from) list.current?.querySelector<HTMLElement>(`[data-car="${last.current}"]`)?.focus(); }, [pick, from]);
+  if (pick) return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><Exhibit id={pick} set={from} onPick={setPick} onBack={() => setPick(null)} onSet={(id) => { last.current = null; setFrom(id); setTab("sets"); setPick(null); }} onMine={onMine} onShop={onShop} onGacha={onGacha} onDealer={onDealer} /></GameWindow>;
   const choices: [Show, string, number][] = [["all", t("Semua", "All"), here.length], ["open", t("Terbuka", "Unlocked"), openHere], ["locked", t("Terkunci", "Locked"), here.length - openHere]];
-  return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl">
+  const cars = (
       <div ref={list}>
         <p className="mb-2">{t(`${open} dari ${order.length} mobil terbuka. Mobil terbuka begitu pernah jadi milikmu. Ketuk mobil untuk melihatnya dari segala arah.`, `${open} of ${order.length} cars unlocked. A car unlocks once it has been yours. Tap a car to see it from all sides.`)}</p>
         <fieldset className="mb-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6"><legend className="sr-only">{t("Kategori", "Category")}</legend>{[null, ...wall].map((r) => (
@@ -45,21 +48,21 @@ export function GalleryWindow({ onClose, onMine, onShop, onGacha, onDealer }: { 
           <section key={r.id} aria-label={t(...r.name)} className={clsx("mb-3 rounded-md border-3 bg-surface-sunken p-2", look.edge)}>
             <p className="mb-2 flex items-center justify-between"><RarityBadge rarity={r.id} className="px-3! text-base! leading-7!" /><b className="text-sm tabular-nums">{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}</b></p>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(140px,45%),1fr))] gap-2">{cars.map((c) => { const has = isOpen(c.id); return (
-              <li key={c.id}><button type="button" data-car={c.id} onClick={() => setPick(c.id)} className={clsx("relative flex h-full w-full flex-col items-center overflow-hidden rounded-md border-3 bg-surface pb-2 text-center hover:brightness-105", look.edge, has ? "shadow-card" : "border-dashed")}>
+              <li key={c.id}><button type="button" data-car={c.id} onClick={() => { setFrom(null); setPick(c.id); }} className={clsx("relative flex h-full w-full flex-col items-center overflow-hidden rounded-md border-3 bg-surface pb-2 text-center hover:brightness-105", look.edge, has ? "shadow-card" : "border-dashed")}>
                 <span aria-hidden className={clsx("mb-1.5 flex w-full justify-center bg-linear-to-b", look.glow)}><CarSprite model={c.id} paint={c.paint} className={clsx("w-full max-w-40", !has && pale)} /></span>
                 {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
                 <RarityStars rarity={r.id} className={clsx("mb-1", look.ink)} /><span className={clsx("px-1.5 text-sm leading-4 font-bold", !has && "text-muted")}>{c.name}</span><span className="text-xs text-muted">{c.year}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
           </section>); })}
         {!here.some(shown) && <p className="py-8 text-center text-muted">{show === "open" ? t("Belum ada mobil yang terbuka di sini.", "No car is unlocked here yet.") : t("Semua mobil di sini sudah terbuka. Hebat!", "Every car here is unlocked. Well done!")}</p>}
       </div>
-    </GameWindow>
   );
+  return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl" defaultTab={tab} onTab={(x) => { setTab(x); setFrom(null); last.current = null; }} tabs={[{ value: "cars", label: t("Semua mobil", "All cars"), content: cars }, { value: "sets", label: waits ? t(`Hadiah koleksi (${waits} siap)`, `Set rewards (${waits} ready)`) : t("Hadiah koleksi", "Set rewards"), content: <SetsTab last={from ? { set: from, car: last.current } : null} onLook={(set, car) => { setFrom(set); setPick(car); }} /> }]} />;
 }
 
 /** One car: the stage to turn it on, and everything there is to know. */
-function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha, onDealer }: { id: string; onPick: (id: string) => void; onBack: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
-  const { state } = useGame(), { lang, t } = useLang(), m = cat.carModel(id), facts = carFacts[id], at = order.findIndex((c) => c.id === id), own = state.cars.filter((c) => c.model === id), open = state.known.includes(id);
-  const go = (d: number) => onPick(order[(at + d + order.length) % order.length].id), sold = cat.cars.some((c) => c.id === id), chance = gacha.cars[id], boxes = spinBoxes.filter((b) => id in b.cars);
+function Exhibit({ id, set, onPick, onBack, onSet, onMine, onShop, onGacha, onDealer }: { id: string; /** Opened from this set: the arrows stay inside it. */ set: string | null; onSet: (id: string) => void; onPick: (id: string) => void; onBack: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
+  const { state } = useGame(), { lang, t } = useLang(), m = cat.carModel(id), facts = carFacts[id], row = set ? carSet(set).cars : order, at = row.findIndex((c) => c.id === id), own = state.cars.filter((c) => c.model === id), open = state.known.includes(id);
+  const go = (d: number) => onPick(row[(at + d + row.length) % row.length].id), sold = cat.cars.some((c) => c.id === id), chance = gacha.cars[id], boxes = spinBoxes.filter((b) => id in b.cars);
   // The window keeps its scroll, so a new car starts at the top.
   const top = useRef<HTMLDivElement>(null); useEffect(() => { const room = top.current?.closest("[role=group]"); if (room) room.scrollTop = 0; }, [id]);
   const status = own.length ? t(`Punya ${own.length}`, `${own.length} owned`) : open ? t("Pernah jadi milikmu", "Once yours") : t("Terkunci", "Locked");
@@ -68,7 +71,7 @@ function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha, onDealer }: { id
   const arrow = "gloss-blue on-hud absolute top-[38%] grid size-11 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110";
   return (
     <>
-      <div ref={top} className="mb-2 flex items-center justify-between gap-2"><button type="button" onClick={onBack} className="gloss-plain flex h-11 items-center gap-1 rounded-md pr-3 pl-1.5 font-bold text-accent"><ChevronLeft aria-hidden className="size-6" strokeWidth={3} />{t("Semua mobil", "All cars")}</button><p className="text-sm font-bold tabular-nums">{at + 1} <span aria-hidden>/</span><span className="sr-only">{t("dari", "of")}</span> {order.length}</p></div>
+      <div ref={top} className="mb-2 flex items-center justify-between gap-2"><button type="button" onClick={onBack} className="gloss-plain flex h-11 items-center gap-1 rounded-md pr-3 pl-1.5 font-bold text-accent"><ChevronLeft aria-hidden className="size-6" strokeWidth={3} />{set ? t("Hadiah koleksi", "Set rewards") : t("Semua mobil", "All cars")}</button><p className="text-sm font-bold tabular-nums">{at + 1} <span aria-hidden>/</span><span className="sr-only">{t("dari", "of")}</span> {row.length}</p></div>
       <div className="grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]">
         <div className="min-w-0 md:sticky md:top-0 md:self-start short:sticky short:top-0 short:self-start">
           <div data-testid="exhibit" data-locked={!open || undefined} className={clsx("showroom-floor [container-type:size] relative h-[min(46dvh,22rem)] overflow-hidden rounded-lg border-4 md:h-[min(50dvh,27rem)] short:h-[calc(100dvh-8.75rem)]", rarityCard[m.rarity].edge)}>
@@ -93,6 +96,7 @@ function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha, onDealer }: { id
             </ul>
             {own.length ? <Button size="sm" variant="secondary" className="mt-2 w-full" onClick={() => onMine(own[0].id)}>{t("Lihat mobilku", "See my car")}</Button> : sold ? <Button size="sm" className="mt-2 w-full" onClick={onShop}>{t("Ke toko mobil", "To the car shop")}</Button> : isDealers(id) ? <Button size="sm" className="mt-2 w-full" onClick={onDealer}>{t("Ke dealer Ferrari", "To the Ferrari dealer")}</Button> : <Button size="sm" className="mt-2 w-full" onClick={onGacha}>{t("Ke gacha", "To the gacha")}</Button>}
           </section>
+          <section className="mt-3"><h4 className="font-bold">{t("Termasuk koleksi", "Part of these sets")}</h4><ul className="mt-1 flex flex-wrap gap-1.5">{setsOf(id).map((x) => <li key={x.id}><button type="button" onClick={() => onSet(x.id)} className="gloss-plain flex h-11 items-center gap-1.5 rounded-pill pr-3 pl-1 text-sm font-bold text-accent hover:brightness-97"><SetBadge id={x.id} className="size-8" />{t(...x.name)} <span className="tabular-nums">{setCount(state, x)}/{x.cars.length}</span></button></li>)}</ul></section>
           <section className="mt-3"><h4 className="font-bold">{t("Mobil aslinya", "The real car")}</h4><p className="mt-0.5 leading-5">{t(...facts.story)}</p>
             <dl className="mt-2 grid gap-1.5">{cell(t("Asal merek", "Brand from"), t(...facts.from))}{cell(t("Mesin", "Engine"), `${t(...facts.engine)}, ${t(...seats[facts.sits])}`)}{cell(t("Penggerak", "Driven by"), t(...drives[facts.drive]))}</dl>
             <p className="mt-2 text-xs text-muted">{t("Tenaga, kelas, dan isi tangki hanya angka permainan, bukan milik mobil aslinya.", "Power, class and tank are numbers of the game, not of the real car.")}</p></section>

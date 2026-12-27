@@ -611,6 +611,16 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The browser test used to run ten windows at once. On a slow day of the build machine that missed measured times, also with the version before this one. It now runs as many as there are cores, with the same checks and limits (`LANES` changes the number).
 - Not known yet: how it feels to real players to lose an entry, and whether three a day is the right number.
 
+## Car set rewards (v1.59, screen S74)
+
+- The 39 cars are grouped into 12 sets of our own. Nine of them follow from the data (brand, country, decade, class, where the engine sits, which wheels are driven), so a new car joins them by itself. A car that is added later can make a set incomplete again for who has not claimed it; a claimed reward stays claimed.
+- A car counts once it was owned, also after it was sold. That uses the list the gallery already keeps, so old saves can collect at once.
+- The reward is 15% of what the cars cost, plus gems and XP. Selling pays half of the price, so buying a whole set, selling it and taking the reward always costs coins. A test checks this for every set.
+- Sets with gacha or dealer cars need luck or patience. Tapping a missing car shows where it comes from, with the chances.
+- The tab opens first when a reward waits. The sets that are nearly complete stand on top, and the order stays as it is while the window is open.
+- The badges are drawn in code: no picture files, no logos.
+- Not known yet: whether players find the prizes big enough for the hard sets.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

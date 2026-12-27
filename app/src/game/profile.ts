@@ -6,6 +6,7 @@ import { carPower } from "./engine.ts";
 import { members, ranks } from "./kopdar.ts";
 import { heartsFor } from "./hood.ts";
 import { VIP, vipLevel } from "./vip.ts";
+import { carSets } from "./sets.ts";
 
 type Text = readonly [string, string];
 export type Profile = {
@@ -93,6 +94,8 @@ export const titles: Title[] = [
   { id: "classes", name: ["Juara Semua Kelas", "Champion of All Classes"], rarity: "epic", how: ["Medali emas di keempat kejuaraan", "Gold in all four championships"], target: leagues.length, of: (s) => Object.values(s.champ.medals).filter((m) => m[0] > 0).length },
   { id: "pot", name: ["Raja Patungan", "King of the Pot"], rarity: "rare", how: ["Menangkan 5 balapan taruhan koin", "Win 5 coin races"], target: 5, of: n("pot_won") },
   { id: "high-pot", name: ["Dompet Tebal", "Deep Pockets"], rarity: "epic", how: ["Menangkan 25 balapan taruhan koin", "Win 25 coin races"], target: 25, of: n("pot_won") },
+  { id: "sets", name: ["Pemburu Koleksi", "Set Hunter"], rarity: "rare", how: ["Lengkapi 4 koleksi mobil", "Complete 4 car sets"], target: 4, of: (s) => s.sets.length },
+  { id: "curator", name: ["Kurator Agung", "Grand Curator"], rarity: "legendary", how: [`Lengkapi semua ${carSets.length} koleksi mobil`, `Complete all ${carSets.length} car sets`], target: carSets.length, of: (s) => s.sets.length },
   { id: "known", name: ["Kenal Semua Orang", "Knows Everybody"], rarity: "rare", how: [`Kenal ${members.length} orang di kopdar`, `Know ${members.length} people from the meets`], target: members.length, of: (s) => Object.keys(s.kopdar.friends).length },
   { id: "famous", name: ["Selebritas Kota", "City Celebrity"], rarity: "epic", how: [`Kumpulkan ${ranks[5].at} ketenaran`, `Collect ${ranks[5].at} fame`], target: ranks[5].at, of: (s) => s.kopdar.fame },
   { id: "loyal", name: ["Setia Garasi", "Garage Loyal"], rarity: "rare", how: ["Ambil bonus harian 30 kali", "Take the daily bonus 30 times"], target: 30, of: (s) => s.daily.days },
