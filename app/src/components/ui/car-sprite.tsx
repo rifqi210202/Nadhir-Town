@@ -2,12 +2,13 @@
 import clsx from "clsx";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { plateSrc, readySrc } from "./plate-art";
+import { dirtKey, dirtOn } from "./dirt-art";
 import { carLayers, carPart, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
 import { rimSheets, tireSheets } from "./car-look";
 import { coat, coatKey, type Coat } from "./livery-paint";
 
 export type { CarFit, CarView } from "./car-layers";
-type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string; style?: CSSProperties; /** Shown small, so a livery may be drawn at half the size. */ small?: boolean };
+type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string; style?: CSSProperties; /** Shown small, so a livery may be drawn at half the size. */ small?: boolean; /** 1 dusty to 3 covered in mud, see dirt-art.ts. */ dirt?: number };
 
 const url = (name: string) => `url("${carSheet(name)}")`;
 const added = (id?: string) => id && id !== "standard";
@@ -43,8 +44,20 @@ function Plate({ word, at }: { word: string; at: number[] }) {
   return src ? <svg viewBox={`0 0 ${W} ${H}`} data-plate={word} className="absolute inset-0 size-full"><image href={src} width="1" height="1" preserveAspectRatio="none" transform={`matrix(${at.join(" ")})`} /></svg> : null;
 }
 
+/** Dust and mud over the whole car, wheels too. */
+function Dirt({ look, view, level }: { look: CarLook; view: CarView; level: number }) {
+  const box = useRef<HTMLCanvasElement>(null), key = dirtKey(look, view, level);
+  useEffect(() => {
+    let off = false; const c = box.current!;
+    dirtOn(look, view, level).then((x) => { if (!off) { c.width = x.width; c.height = x.height; c.getContext("2d")!.drawImage(x, 0, 0); } }, (e) => console.warn(e)); return () => { off = true; };
+    // The key says everything there is to know about the look.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return <canvas ref={box} width={1} height={1} data-dirt={level} className="absolute inset-0 size-full" />;
+}
+
 /** A car on the page. What it is made of is in car-layers.ts. */
-export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small }: Props) {
+export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt }: Props) {
   const { lift, arches: under, ground, body, over } = carLayers({ model, paint, rim, fit }, view), plate = added(fit?.plate) && plateMatrix(model, view, flip), shift = lift ? `translateY(${-lift}%)` : undefined;
   return (
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}>
@@ -52,6 +65,7 @@ export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, 
       {ground.map(({ key, ...x }) => <Layer key={key} {...x} />)}
       <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => (key === "paint" && added(fit?.livery) ? <LiveryPaint key={key} plain={{ key, ...x }} look={{ model, paint, livery: fit!.livery!, view, flip, small }} /> : <Layer key={key} {...x} />))}
         {plate && <Plate word={fit!.plate!} at={plate} />}{over.map(({ key, ...x }) => <Layer key={key} {...x} />)}</div>
+      {!!dirt && <Dirt look={{ model, paint, rim, fit }} view={view} level={dirt} />}
     </div>
   );
 }

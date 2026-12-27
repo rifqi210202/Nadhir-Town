@@ -13,6 +13,7 @@ import { lofts, spotsOf, type Spot } from "@/game/loft";
 import { ItemArt, Room, WALL_PX } from "./art";
 import { lookOf } from "./climate-looks";
 import { BELOW, LIFT, LoftRoom, Rail, Stand } from "./loft-room";
+import { dirtLevel } from "@/game/wash";
 import { GroundCar } from "./scene";
 import { Weather } from "./weather";
 
@@ -58,7 +59,7 @@ export function LoftScene({ state, now, climate: other, tools, onSpot, onRoom, o
           const size = own && footprint(cat.item(own.item), { x: 0, y: 0, turn: on.turn }), foot = size && corner(x, size.w, size.d), base = foot && iso(foot.x, foot.y);
           return (
             <div key={x.id} data-spot={x.id} className="group absolute top-0 left-0" style={{ zIndex: i + 1 }}>
-              {car && <div className="pointer-events-none absolute" style={{ left: p.x, top: p.y - LIFT }}><GroundCar model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} turn={on.turn} /></div>}
+              {car && <div className="pointer-events-none absolute" style={{ left: p.x, top: p.y - LIFT }}><GroundCar model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} dirt={dirtLevel(car)} turn={on.turn} /></div>}
               {own && base && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: base.x, top: base.y - LIFT }}><ItemArt item={own.item} turn={on.turn} /></svg>}
               <button type="button" aria-label={`${t(...spotName(x))}, ${name ?? t("kosong", "empty")}`} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(p)} onClick={(e) => { e.stopPropagation(); onSpot(x.id); }}
                 className="absolute rounded-pill outline-offset-0 focus-visible:outline-4 focus-visible:outline-accent" style={big ? { left: p.x - 72, top: p.y - (name ? 66 : 36), width: 144, height: name ? 98 : 72 } : { left: p.x - 48, top: p.y - (name ? 62 : 26), width: 96, height: name ? 84 : 52 }}>

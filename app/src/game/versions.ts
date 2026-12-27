@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.51", date: "2026-12-27", name: ["Cuci mobil sendiri", "Wash your own cars"], changes: [
+    ["Mobil sekarang jadi kotor karena dipakai: balapan, antar barang, dan jalan-jalan. Saat musim hujan dan salju lebih cepat kotor. Mobil kotor tetap sekuat biasanya.", "Cars now get dirty when they are used: races, deliveries and long trips. It goes faster in the rain and in the snow. A dirty car is as strong as ever."],
+    ["Cuci sendiri: klik mobil yang kotor, tekan Cuci, gosok dengan spons, lalu semprot busanya. Makin kotor mobilnya, makin besar koin dan XP-nya.", "Wash it yourself: click a dirty car, press Wash, rub it with the sponge, then spray the foam away. The dirtier the car, the more coins and XP."],
+    ["Tiga misi baru untuk mencuci mobil.", "Three new missions for washing cars."]] },
   { id: "1.50", date: "2026-12-27", name: ["Pelat nomor dan bonus cepat", "Number plates and the quick bonus"], changes: [
     ["Pasang pelat nomormu sendiri di semua mobil: tulis sampai 10 huruf dan angka, atau biarkan game memilih. Tulisannya gratis. Ada 12 model pelat, dari putih biasa sampai batik kawung, neon, dan emas.", "Put a number plate of your own on every car: write up to 10 letters and digits, or let the game pick. The letters are free. There are 12 looks, from plain white to kawung batik, neon and gold."],
     ["Bonus cepat: ambil bayaran begitu pekerjaan selesai untuk tambahan 10% koin. Tombol di lapak menunjukkan bonusnya dan berapa lama lagi.", "The quick bonus: collect as soon as a job is done for 10% more coins. The button on the bay shows the bonus and how long it lasts."],

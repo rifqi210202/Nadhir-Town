@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
-import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, SpongeIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
@@ -21,14 +21,15 @@ import { useStopText } from "./car-care";
 import { lookOf } from "./climate-looks";
 import { Weather } from "./weather";
 import { Fireworks } from "./festive";
+import { dirtLevel } from "@/game/wash";
 import { earnerIn, full, tillSum } from "@/game/till";
 import { TillButton } from "./till-window";
 import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
 export const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
-export const GroundCar = ({ model, paint, rim, fit, turn }: { model: string; paint: string; rim?: string; fit?: cat.Fit; turn: Place["turn"] }) => (
-  <div className="absolute" style={{ width: SPRITE.w, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} {...facing[turn]} /></div>
+export const GroundCar = ({ model, paint, rim, fit, turn, dirt }: { dirt?: number; model: string; paint: string; rim?: string; fit?: cat.Fit; turn: Place["turn"] }) => (
+  <div className="absolute" style={{ width: SPRITE.w, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} dirt={dirt} {...facing[turn]} /></div>
 );
 /** The customer whose car is in the bay. Always the same one for the same job. */
 export function customer(run: string) {
@@ -46,7 +47,7 @@ export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (
 export type VisitProps = { guest: cat.Look; chores: (Chore & { done: boolean })[]; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void; /** Things to search, by id. A sign with a magnifying glass hangs over each. */ dig?: { on: string[]; label: string; off?: boolean; /** The one you searched last. You stand next to it. */ last?: string; onDig: (id: string) => void } };
 const choreIcons: Record<ChoreId, typeof Brush> = { wash: Sparkles, water: Droplets, air: CircleDot, sort: Wrench, mop: SprayCan, sweep: Brush };
 type Props = { /** Shows another season than the one of now. */ climate?: ClimateId; visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** Takes the coins out of the things that earn them. */ onTill?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
-type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
+type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { dirt?: number; model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
 export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, onTill, tools, edit, point, visit, climate: other }: Props) {
   const { lang, t } = useLang(), say = useStopText(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
@@ -85,7 +86,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
 
   const count = new Map<string, number>();
   const things: Thing[] = [
-    ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint, rim: c.rim, fit: c.fit }, away: !edit && state.trips.some((x) => x.car === c.id && now < x.endsAt) }] : [])),
+    ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint, rim: c.rim, fit: c.fit, dirt: dirtLevel(c) }, away: !edit && state.trips.some((x) => x.car === c.id && now < x.endsAt) }] : [])),
     ...state.items.flatMap((i) => {
       const m = cat.item(i.item), k = (count.get(i.item) ?? 0) + 1; count.set(i.item, k);
       return i.place ? [{ id: i.id, name: `${t(...m.name)} ${k}`, place: i.place, x: i.place.x, y: i.place.y, ...footprint(m, i.place), item: i.item }] : [];
@@ -162,7 +163,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
                 {((x.car && !x.away) || guest) && <div className={clsx("pointer-events-none absolute transition duration-500", dull(x.id))} style={{ left: mid.x, top: mid.y }}>{x.car && !edit && <div className="opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"><div className="absolute" style={{ width: SPRITE.w, height: SPRITE.w * 0.875, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><Glow className="bg-cta" /></div></div>}<GroundCar {...(x.car ?? (guest as { model: string; paint: string }))} turn={bay && sideways(x.place) ? 90 : bay ? 0 : x.place.turn} /></div>}
                 {run && run.crew && !edit && runStatus(run, now) === "working" && (() => { const at = iso(x.x + 0.5, x.y + x.d - 0.2); return <div aria-hidden className="pointer-events-none absolute w-14" style={{ left: at.x - 28, top: at.y - 78 }}><Avatar look={worker(run.crew!).look} className="anim-work block w-full" /></div>; })()}
                 {clickable && (
-                  <button type="button" aria-label={ill(x.id) ? `${x.name}, ${say(ill(x.id)!, own(x.id)).toLowerCase()}` : edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined}
+                  <button type="button" aria-label={ill(x.id) ? `${x.name}, ${say(ill(x.id)!, own(x.id)).toLowerCase()}` : edit ? t(`${x.name}, kolom ${x.x + 1} baris ${x.y + 1}`, `${x.name}, column ${x.x + 1} row ${x.y + 1}`) : x.name} aria-pressed={edit ? edit.selected === x.id : undefined} aria-description={!edit && x.car?.dirt ? t("Kotor, bisa dicuci", "Dirty, can be washed") : undefined}
                     className={clsx("absolute outline-none", edit && "cursor-grab touch-none active:cursor-grabbing")} style={{ left, top: topY, width: W, height: H, clipPath: `polygon(${clip})` }}
                     onFocus={(e) => e.currentTarget.matches(":focus-visible") && !grab.current && reveal(mid)} onClick={(e) => { e.stopPropagation(); if (edit) edit.onSelect(x.id); else onCar(x.id); }} {...drag(x)} />
                 )}
@@ -201,7 +202,9 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             );
           })}
           {!edit && !visit && things.map((x) => {
-            const stop = x.car && stops.get(x.id), c = iso(x.x + x.w / 2, x.y + x.d / 2), shop = own(x.id)?.shop; if (!stop || stop === "trip" || stop === "bet") return null; const Icon = stop === "fuel" || stop === "pump" ? FuelIcon : WrenchIcon;
+            const stop = x.car && stops.get(x.id), c = iso(x.x + x.w / 2, x.y + x.d / 2), shop = own(x.id)?.shop;
+            if (!stop && x.car && (x.car.dirt ?? 0) > 1) return <div key={`dirt-${x.id}`} aria-hidden className="pointer-events-none absolute w-max" style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}><span className="grid size-8 place-items-center rounded-pill border-2 border-accent bg-surface shadow-pop"><SpongeIcon className="size-6" /></span></div>;
+            if (!stop || stop === "trip" || stop === "bet") return null; const Icon = stop === "fuel" || stop === "pump" ? FuelIcon : WrenchIcon;
             return (
               <div key={`care-${x.id}`} className={clsx("absolute w-max", ill(x.id) && "pointer-events-none")} style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
                 {ill(x.id) ? <span aria-hidden className="grid size-10 place-items-center rounded-pill border-3 border-danger bg-surface shadow-pop"><Icon className="size-6" /></span>

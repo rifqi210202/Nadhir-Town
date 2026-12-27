@@ -28,6 +28,7 @@ import { ExpoCard } from "./expo";
 import { DeliveryWindow } from "./delivery";
 import { LiveryWindow } from "./livery";
 import { PlateWindow } from "./plate-window";
+import { WashWindow } from "./wash-window";
 import { PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
 import { chooseSound, useSoundChoice } from "@/game/sound";
@@ -70,7 +71,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
+type Open = { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -162,10 +163,11 @@ export function Garage() {
       {!open && news === "dare" && <DareCard dare={dare!} onTake={() => setOpen({ w: "dare" })} onHide={() => hide(`dare${dare!.n}`)} />}
       {open?.w === "dare" && <RaceWindow dare onClose={close} />}
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
-      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onLivery={() => setOpen({ w: "livery", car: open.car })} onPlate={() => setOpen({ w: "plate", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} onCare={() => setOpen({ w: "care", car: open.car })} onMarket={() => setOpen({ w: "market", car: open.car })} />}
+      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onLivery={() => setOpen({ w: "livery", car: open.car })} onPlate={() => setOpen({ w: "plate", car: open.car })} onWash={() => setOpen({ w: "wash", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} onCare={() => setOpen({ w: "care", car: open.car })} onMarket={() => setOpen({ w: "market", car: open.car })} />}
       {open?.w === "mine" && <MyCars car={open.car} onClose={close} onOpen={(car) => setOpen({ w: "car", car })} onLivery={(car) => setOpen({ w: "livery", car, from: "mine" })} onPlate={(car) => setOpen({ w: "plate", car, from: "mine" })} />}
       {open?.w === "livery" && <LiveryWindow car={open.car} own={open.from === "mine"} onClose={() => setOpen({ w: open.from ?? "car", car: open.car })} />}
       {open?.w === "plate" && <PlateWindow car={open.car} onClose={() => setOpen({ w: open.from ?? "car", car: open.car })} />}
+      {open?.w === "wash" && <WashWindow key={open.car} car={open.car} onClose={close} onNext={(car) => setOpen({ w: "wash", car })} />}
       {open?.w === "delivery" && <DeliveryWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} onCar={(car) => setOpen({ w: "delivery", car })} />}
       {open?.w === "tour" && <TourWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} onCar={(car) => setOpen({ w: "tour", car })} />}
       {open?.w === "part" && <PartWindow key={open.kind} kind={open.kind} car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}

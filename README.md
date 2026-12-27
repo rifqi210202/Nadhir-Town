@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar barang, jalankan misi, lalu foto garasimu. Ada 39 mobil gembul (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), tempat rongsokan untuk memperbaiki mobil karatan, dan pelat nomor yang bisa kamu tulis sendiri, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar barang, jalankan misi, lalu foto garasimu. Ada 39 mobil gembul (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, dan cuci mobil dengan tanganmu sendiri, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 

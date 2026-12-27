@@ -19,6 +19,7 @@ import { forLoft, lofts, spotsOf, upstairs } from "./loft.ts";
 import { depthSort } from "./iso.ts";
 import { BITE, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
 import { anyPlate, FREE_PLATE, isPlateText, plates, plateWord, readPlate, regionOf, regions, tidyPlate } from "./plates.ts";
+import { canWash, dirtLevel, isWet, WASH, washPay } from "./wash.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
@@ -1017,4 +1018,19 @@ test("number plates: free letters, a look is paid once, and nothing else gets on
   assert.deepEqual(readBackup(makeBackup(g, T), T)?.state.cars[0].fit, g.cars[0].fit); for (const fit of [{ plate: "nope:GG" }, { plate: "white:gg" }, { plate: 5 }]) assert.equal(readBackup(makeBackup({ ...a, cars: [{ ...a.cars[0], fit: fit as never }] }, T), T), null); for (const list of [["nope"], ["white"], ["black", "black"]]) assert.equal(readBackup(makeBackup({ ...a, plates: list }, T), T), null);
   const old = JSON.parse(JSON.stringify(s)); delete old.plates; assert.deepEqual(upgradeSave(old, T).plates, []);
   const seen = readVisit(makeVisit({ ...g, card: "card-1234" }, T)); assert.ok(seen && seen !== "backup"); assert.equal(seen.cars[0].fit?.plate, "kawung:B 1 GG"); assert.equal(carWorth(g.cars[0]), carWorth(s.cars[0]), "a plate adds nothing to the price");
+});
+
+test("washing: driving makes a car dirty, more so in wet weather, and a wash pays once", () => {
+  const dry = Date.UTC(2026, 11, 29, 12), rain = Date.UTC(2026, 11, 26, 12); assert.ok(!isWet(dry) && isWet(rain));
+  const s = game({ level: 5, coins: 1000 }), car = s.cars[0].id, go = (st: State, now: number) => run(st, "startDelivery", { id: `d${now}`, delivery: "cake", car }, now).state;
+  assert.equal(s.cars[0].dirt, 0); assert.equal(go(s, dry).cars[0].dirt, 2 * WASH.perFuel); assert.equal(go(s, rain).cars[0].dirt, 2 * WASH.wet);
+  const race = (practice: boolean) => run(s, "openRace", { id: "x", car, rival: cat.rivals[0].id, practice, seed: 1 }, dry).state.cars[0].dirt; assert.equal(race(false), 10); assert.equal(race(true), 0, "practice leaves no dirt");
+  const as = (dirt: number, more = {}): State => ({ ...s, cars: [{ ...s.cars[0], dirt, ...more }] }); assert.equal(go(as(98), rain).cars[0].dirt, 100, "it never gets worse than that");
+  assert.deepEqual([0, 19, 20, 44, 45, 74, 75, 100].map((dirt) => dirtLevel({ dirt })), [0, 0, 1, 1, 2, 2, 3, 3]); assert.ok(!canWash({}));
+  const was = as(60), p = washPay(was.cars[0], 5), out = run(was, "washCar", { car }, dry); assert.deepEqual(p, { coins: 105, xp: 15 }); assert.equal(out.reward?.coins, 105); assert.equal(out.state.coins, 1105); assert.equal(out.state.xp, was.xp + 15); assert.equal(out.state.cars[0].dirt, 0); assert.equal(out.state.counts.car_washed, 1);
+  assert.deepEqual(run(out.state, "washCar", { car }, dry).state, out.state, "a clean car pays nothing"); assert.equal(run(as(19), "washCar", { car }, dry).reward, undefined); assert.equal(was.cars[0].dirt, 60, "the original state is never changed");
+  refuses("busy", () => run({ ...go(was, dry) }, "washCar", { car }, dry + 1)); refuses("gone", () => run(was, "washCar", { car: "nope" }, dry)); refuses("shop", () => run(as(60, { fuel: 1, shop: { what: "fuel", startedAt: dry, endsAt: dry + 9 } }), "washCar", { car }, dry));
+  assert.ok(washPay({ dirt: 100 }, 100).coins <= 650); assert.equal(carWorth(was.cars[0]), carWorth(s.cars[0]), "dirt does not change the price");
+  for (const dirt of [-1, 101, 1.5, "60", null]) assert.equal(readBackup(makeBackup(as(dirt as number), dry), dry), null, String(dirt)); assert.equal(readBackup(makeBackup(was, dry), dry)?.state.cars[0].dirt, 60);
+  const old = JSON.parse(JSON.stringify(s)); old.cars.push({ ...old.cars[0], id: "b" }); for (const c of old.cars) delete c.dirt; const up = upgradeSave(old, dry); assert.deepEqual(up.cars.map((c) => c.dirt), [60, undefined]); assert.deepEqual(upgradeSave(structuredClone(up), dry).cars, up.cars, "only once"); assert.ok(!makeVisit({ ...was, card: "card-1234" }, dry).includes("dirt"));
 });

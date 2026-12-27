@@ -503,6 +503,20 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - "Take it off" first appeared where "Buy and put on" had been, so the second half of a double click took the new plate off again. It is on the other side now.
 - Not known yet: whether ten percent is enough to be nice and not so much that people feel they have to be on time.
 
+## Washing your own cars (v1.51, screen S61)
+
+- Dirt comes from driving, not from time: `drive` in `engine.ts` adds it for every drop of fuel, more in the rainy and the snowy season (`wash.ts`). So a player who comes back after a week does not find a garage full of mud, and washing for coins is limited by fuel.
+- A dirty car is not weaker and sells for the same price. Washing is something nice to do, not a duty.
+- The pay grows with the dirt and the level. Per race that is about 15 coins at level 1 and 40 at level 50, so it is a small extra on top of driving. A wash cannot be paid twice, because the engine only pays for a dirty car and then sets the dirt to 0.
+- The mud is drawn in the browser over the finished picture (`dirt-art.ts`): the outline of the car with its kit and wheels, filled with spots. It fits all 39 cars without a single new picture. In the garage it is half the size.
+- The first version of that drawing held the page still for 2.2 seconds with nine dirty cars, because an image element is unpacked on the page itself. With `createImageBitmap` that happens beside it, one car at a time, and nothing stands still any more.
+- The wash window has three layers on top of the clean car: dirt, foam, and flying drops. The sponge wipes the dirt and puts foam there, the hose wipes the foam. The car is divided into cells of 20 pixels, and a step is done when 90% of them were touched, so nobody has to look for the last spot.
+- "Help me" does the rest, and the arrow keys work too, for people who cannot rub. It pays the same.
+- Nothing is saved before the car is clean. Whoever closes the window halfway loses nothing.
+- In old saves the first car starts at 60% dirt, so there is something to try.
+- The garage photo, the 3D view and garages of friends show clean cars on purpose.
+- Not known yet: how it feels with a real finger on a real phone, and whether the pace of getting dirty is right.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

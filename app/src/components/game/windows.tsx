@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
-import { BodyIcon, Car3dIcon, EngineIcon, GlassIcon, LampIcon, LiveryIcon, MapIcon, MarketIcon, SpringIcon, PaintIcon, ParcelIcon, PlateIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BodyIcon, Car3dIcon, EngineIcon, GlassIcon, LampIcon, LiveryIcon, MapIcon, MarketIcon, SpringIcon, PaintIcon, ParcelIcon, PlateIcon, SpongeIcon, TireIcon, WheelIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,12 +18,13 @@ import { useToast } from "@/components/ui/toast";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { upstairs } from "@/game/loft";
 import * as cat from "@/game/catalog";
-import { carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
+import { carStop, carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { guest } from "@/game/people";
 import { chooseSound, useSongs, useSoundChoice } from "@/game/sound";
 import { ScreenChoices } from "./screen-tools";
 import { useGame, useNow } from "@/game/store";
+import { canWash, dirtLevel, washPay } from "@/game/wash";
 import { EngineWork } from "./engine-parts";
 import { CarCare } from "./car-care";
 import { BackupButton, RestoreButton } from "./backup";
@@ -34,13 +35,15 @@ const closer = (f: () => void) => (open: boolean) => { if (!open) f(); };
 export const classNames: Record<cat.CarClass, readonly [string, string]> = { street: ["Jalanan", "Street"], classic: ["Klasik", "Classic"], muscle: ["Muscle", "Muscle"], sport: ["Sport", "Sport"] };
 
 /** S07. */
-export function CarWindow({ car, onClose, onPaint, onLivery, onPlate, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onMarket }: Win & { car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onLivery: () => void; onPlate: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
+export function CarWindow({ car, onClose, onPaint, onLivery, onPlate, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onWash, onMarket }: Win & { onWash: () => void; car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onLivery: () => void; onPlate: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), offer = marketPays(state, own, now), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
+  const dirty = canWash(own), washable = dirty && !learning && !["trip", "bet", "pump", "workshop"].includes(carStop(state, own, now) ?? "");
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
-      <CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
+      <div className="relative"><CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} dirt={dirtLevel(own)} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
+        {washable && <Button className="absolute right-2 bottom-5" onClick={onWash}><SpongeIcon className="size-7" />{t("Cuci", "Wash")} <Price amount={washPay(own, state.level).coins} currency="coins" className="text-on-cta" /></Button>}</div>
       <div className="mb-1 flex justify-center"><RarityBadge rarity={m.rarity} /></div>
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power} HP`, `${power} HP`)}{!own.place && ` · ${upstairs(state, own.id) ? t("di lantai 2", "on the second floor") : t("di gudang", "in storage")}`}</p>
       {trip ? (
@@ -71,7 +74,8 @@ export function CarWindow({ car, onClose, onPaint, onLivery, onPlate, onPart, on
           <Button variant="secondary" disabled={learning || !own.place} onClick={onTour}><MapIcon className="size-6" />{t("Jalan-jalan", "Long trip")}</Button>
           <Button variant="secondary" onClick={onRace}><Flag aria-hidden className="size-5" />{t("Balapan", "Race")}</Button>
           <Button variant="secondary" onClick={onLook}><Car3dIcon className="size-6" />{t("Lihat 3D", "See in 3D")}</Button>
-          <Button variant="secondary" className="col-span-2" onClick={onCare}><WrenchIcon className="size-6" />{t("Bensin dan servis", "Fuel and service")}</Button>
+          <Button variant="secondary" className="px-2!" onClick={onCare}><WrenchIcon className="size-6" />{t("Bensin dan servis", "Fuel, service")}</Button>
+          <Button variant="secondary" disabled={!washable} onClick={onWash}><SpongeIcon className="size-6" />{dirty ? t("Cuci mobil", "Wash car") : t("Masih bersih", "Still clean")}</Button>
           <Button variant="ghost" className="col-span-2" disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>
           {(learning || !own.place) && <p className="col-span-2 text-center text-sm text-muted">{learning ? t("Antar barang dan jalan-jalan terbuka setelah panduan.", "Deliveries and trips open after the tutorial.") : t("Taruh mobil ini di garasi dulu supaya bisa mengantar dan jalan-jalan.", "Park this car in the garage before it can go out.")}</p>}
         </div></>

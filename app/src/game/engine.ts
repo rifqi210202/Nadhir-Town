@@ -15,6 +15,7 @@ import { dealerNow } from "./dealer.ts";
 import { dig, finds, isKind, JUNK, kinds, lacks, progress, searches, spareCount, spares, yardNow, type Count, type Dug, type PartKind, type Project } from "./junkyard.ts";
 import { questNow, weekly } from "./quest.ts";
 import { FREE_PLATE, readPlate } from "./plates.ts";
+import { canWash, mud, WASH, washPay } from "./wash.ts";
 import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
 import { gacha, pullCar, type Pay } from "./gacha.ts";
 import { spinBox, spinCar, type SpinBoxId, type Spun } from "./spin.ts";
@@ -31,6 +32,7 @@ export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
 /** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for the slots in the catalog. */
 export type OwnedCar = { id: string; /** Bought with gems at the market, which pays for it in gems again. */ gems?: true; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number;
   /** What is in the tank. Missing means full. */ fuel?: number;
+  /** How dirty it is, from 0 to 100, see wash.ts. Missing means clean. */ dirt?: number;
   /** Since when each part is good, and how many hard races it has seen. Missing means just serviced. */ care?: Partial<Record<cat.CareId, { at: number; races: number }>>;
   /** Levels of the engine parts, and the one part that is being worked on. `run` fits it once its time is up. */ tune?: Partial<Record<cat.TuneId, number>>; work?: { part: cat.TuneId; to: number; startedAt: number; endsAt: number };
   /** At the pump or the workshop until `endsAt`. It is paid for, so it counts as done from then on. */ shop?: { what: "fuel" | "care"; startedAt: number; endsAt: number } };
@@ -173,6 +175,8 @@ export function upgradeSave(s: State, now: number): State {
   const old = s as unknown as { fuel?: { amount?: number } }; s.can ??= old.fuel?.amount ?? 0; delete old.fuel;
   for (const c of s.cars) { c.care ??= {}; for (const k of cat.care) c.care[k.id] ??= { at: now, races: 0 }; }
   settleEngines(s, -Infinity);
+  // Until version 1.50 no car ever got dirty. The first one is now, so there is something to wash.
+  if (s.cars.every((c) => c.dirt === undefined)) s.cars[0].dirt = WASH.first;
   s.trips ??= []; s.street ??= {}; s.today ??= { day: "", counts: {}, claimed: [] };
   // The avatar step came later, between the practice race and the missions. Whoever was done stays done.
   if (!s.avatar && s.tutorial > tutorialSteps.indexOf("avatar_saved")) s.tutorial = TUTORIAL_DONE;
@@ -275,7 +279,7 @@ const trade = (s: State, model: string, by: number, now: number) => { const tick
 /** What the market pays for this car right now. */
 export const marketPays = (s: Pick<State, "market">, c: OwnedCar, now: number) => offers(c, carWorth(c) - cat.carModel(c.model).price, demand(s.market, c.model, tickOf(now)));
 /** Takes the fuel for a race or a drive out of this car. One that needs service stays home. */
-const drive = (s: State, c: OwnedCar, units: number, now: number) => { need(!careDue(c, now).length, "care"); const { amount } = tank(c); need(amount >= units, "fuel"); c.fuel = amount - units; };
+const drive = (s: State, c: OwnedCar, units: number, now: number) => { need(!careDue(c, now).length, "care"); const { amount } = tank(c); need(amount >= units, "fuel"); c.fuel = amount - units; c.dirt = mud(c, units, now); };
 /** One hard race more for every part. */
 const wear = (c: OwnedCar, now: number) => { c.care ??= {}; for (const k of cat.care) { const x = (c.care[k.id] ??= { at: now, races: 0 }); x.races++; } };
 
@@ -283,7 +287,7 @@ export function newGame(name: string, id: () => string): State {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name"); const first = id();
   return {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
-    cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
+    cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
     runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
@@ -464,6 +468,11 @@ export const actions = {
     const own = readOwn(i.livery); if (own) need(s.prints.some((p) => p.id === own.picture), "gone");
     else if (!s.liveries.includes(i.livery)) { const l = livery(i.livery); need(s.level >= l.level, "level"); pay(s, { ...(l.coins && { coins: -l.coins }), ...(l.credits && { credits: -l.credits }) }); s.liveries = [...s.liveries, l.id]; happened(s, "livery_on", now); }
     c.fit = { ...c.fit, livery: i.livery }; return {};
+  },
+  /** The washing itself is played in the window. A clean car pays nothing, so a second click does not either. */
+  washCar(s: State, i: { car: string }, now: number): Outcome {
+    const c = freeCar(s, i.car, now); if (!canWash(c)) return {};
+    const p = washPay(c, s.level); c.dirt = 0; const reward = earn(s, p); happened(s, "car_washed", now); return { reward };
   },
   /** Puts on a number plate, or takes it off. The letters are free, a look is paid once and then fits every car. */
   fitPlate(s: State, i: { car: string; plate: string }, now: number): Outcome {
