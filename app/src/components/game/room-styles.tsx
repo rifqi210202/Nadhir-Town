@@ -17,7 +17,10 @@ const fish = (x: number, y: number) => `M${F(x - 0.42)} ${F(y)}q.32-.32.64 0l.24
 const cloud = (x: number, z: number, r: number) => round(x - 0.3, z, 0.24 - r) + round(x + 0.02, z + 0.12, 0.32 - r) + round(x + 0.36, z, 0.22 - r) + rect(F(x - 0.3), F(z - 0.24 + r), 0.66, F(0.24 - r));
 
 /** Floors are drawn flat: x and y are tiles from 0 to n, and the caller tilts them. */
-export const floors: Record<RoomStyleId<"floor"> | "dirt", (n: number) => ReactNode> = {
+export const floors: Record<RoomStyleId<"floor"> | "dirt" | "carpet", (n: number) => ReactNode> = {
+  // Only for the auction hall: a parquet edge around a red carpet with gold.
+  carpet: (n) => <><Fill n={n} c="#c98b4e" /><path d={every(n * 2, n, (i, j) => ((i + j) % 2 ? rect(i / 2, j, 0.5, 1) : ""))} fill="#b87a40" /><path d={rect(0.6, 0.6, n - 1.2, n - 1.2)} fill="#ffc823" /><path d={rect(0.74, 0.74, n - 1.48, n - 1.48)} fill="#a81d2c" /><path d={rect(1.1, 1.1, n - 2.2, n - 2.2)} fill="#c42838" />
+    <path d={every(Math.floor((n - 2.2) / 1.2), Math.floor((n - 2.2) / 1.2), (i, j) => { const x = 1.8 + i * 1.2, y = 1.8 + j * 1.2, r = (i + j) % 2 ? 0.2 : 0.1; return `M${x - r} ${y}L${x} ${y - r}L${x + r} ${y}L${x} ${y + r}Z`; })} fill="#e4586a" /></>,
   // Only for the junkyard: earth with tire tracks and puddles, and a concrete corner for the cars you work on.
   dirt: (n) => <><Fill n={n} c="#c79c62" /><path d={every(n, n, (i, j) => ((i * 7 + j * 5) % 6 === 0 ? round(i + 0.6, j + 0.4, 0.42) : ""))} fill="#d3ab72" /><path d={every(n, n, (i, j) => ((i * 5 + j * 11) % 7 === 0 ? round(i + 0.3, j + 0.7, 0.3) : ""))} fill="#b58a52" />
     {[3.3, 7.9].map((x) => <path key={x} d={every(1, n * 3, (_, j) => rect(x, j / 3, 0.34, 0.17) + rect(x + 0.95, j / 3, 0.34, 0.17))} fill="#a57c48" />)}
@@ -53,13 +56,17 @@ const band = (n: number) => every(n * 5, 1, (i) => rect(i * 0.2, i % 2 ? 0.9 : 1
 const Skirt = ({ n, c, h = 0.16 }: { n: number; c: string; h?: number }) => <path d={rect(0, 0, n, h)} fill={c} />;
 
 /** Walls are drawn flat too: along the wall and up. The right one stands in the shade, so it gets the darker color of each pair. */
-export const walls: Record<RoomStyleId<"wall"> | "dealer" | "scrap", (n: number, dark: boolean) => ReactNode> = {
+export const walls: Record<RoomStyleId<"wall"> | "dealer" | "scrap" | "hall", (n: number, dark: boolean) => ReactNode> = {
   // Only for the junkyard: a fence of old metal sheets in many colors, with rust running down.
   scrap: (n, d) => { const sheets = d ? ["#7f8b95", "#a5643a", "#4f86a8", "#8b969f", "#b08a3c", "#5f8f7a"] : ["#a3b0ba", "#c97f4c", "#69a5c9", "#b1bcc5", "#d6ac52", "#7db39b"], of = (i: number) => (i * 5 + (i % 3) * 2 + (d ? 1 : 0)) % sheets.length; return <>
     {sheets.map((c, k) => <path key={c} d={every(Math.ceil(n), 1, (i) => (of(i) === k ? rect(i, 0, 1, WALL) : ""))} fill={c} />)}
     <path d={every(Math.ceil(n) * 5, 1, (i) => rect(i / 5 + 0.03, 0, 0.05, WALL))} fill="#fff" opacity=".3" /><path d={every(Math.ceil(n) * 5, 1, (i) => rect(i / 5 + 0.12, 0, 0.05, WALL))} fill="#12283c" opacity=".16" />
     <path d={every(Math.ceil(n), 1, (i) => (i % 2 ? `M${i + 0.1} ${WALL}h.7l-.1-.5-.12.2-.14-.7-.12.5-.1-.25Z` : `M${i + 0.15} 0h.75l-.08.35-.15-.12-.12.4-.16-.3-.12.1Z`))} fill="#8a4519" opacity=".75" />
     <path d={rect(0, 0.62, n, 0.12) + rect(0, 2.42, n, 0.12)} fill={d ? "#5c3a1e" : "#7a4a28"} /><path d={every(Math.ceil(n), 1, (i) => rect(i - 0.03, 0, 0.06, WALL))} fill="#3a2a1c" opacity=".55" /></>; },
+  // Only for the auction hall: wood below, blue drapes above, and a golden valance.
+  hall: (n, d) => <><Fill n={n} h={WALL} c={d ? "#123a78" : "#1b55a8"} /><path d={every(Math.ceil(n * 2), 1, (i) => rect(i / 2 + 0.05, 1, 0.16, WALL - 1))} fill={d ? "#1b4c97" : "#2d74d0"} /><path d={every(Math.ceil(n * 2), 1, (i) => rect(i / 2 + 0.34, 1, 0.1, WALL - 1))} fill={d ? "#0b2a5c" : "#123f84"} />
+    <path d={every(Math.ceil(n), 1, (i) => `M${i} ${WALL}h1v-0.3a.5 .3 0 0 1-1 0Z`)} fill={d ? "#d79a1c" : "#ffc823"} /><path d={every(Math.ceil(n), 1, (i) => `M${i} ${WALL - 0.3}a.5 .3 0 0 0 1 0v-.1a.5 .3 0 0 1-1 0Z`)} fill={d ? "#8f6210" : "#c97a00"} />
+    <Fill n={n} h={1} c={d ? "#6b3a1c" : "#8f5128"} /><path d={every(Math.ceil(n), 1, (i) => rect(i + 0.14, 0.26, 0.72, 0.54))} fill={d ? "#834a26" : "#ab6636"} /><path d={every(Math.ceil(n), 1, (i) => rect(i + 0.14, 0.74, 0.72, 0.06))} fill={d ? "#a2683e" : "#cf8d58"} /><Fill n={n} y={1} h={0.09} c={d ? "#d79a1c" : "#ffd45c"} /><Skirt n={n} c={d ? "#3d1f0e" : "#56301a"} /></>,
   // Only for the Ferrari dealer: white panels under a red band with a row of lamps.
   dealer: (n, d) => <><Fill n={n} h={WALL} c={d ? "#d9e0e7" : "#f8fafc"} /><path d={every(Math.ceil(n / 2), 1, (i) => rect(i * 2, 0, 0.05, WALL))} fill={d ? "#bcc7d1" : "#d9e2ea"} /><Fill n={n} y={WALL - 0.62} h={0.62} c={d ? "#a80d17" : "#d3121d"} /><Fill n={n} y={WALL - 0.72} h={0.1} c="#ffd23f" /><path d={every(Math.ceil(n), 1, (i) => rect(i + 0.38, WALL - 0.36, 0.24, 0.12))} fill="#fff6c8" /><Skirt n={n} c={d ? "#14171b" : "#1d2126"} h={0.22} /></>,
   brick: (n, d) => <><Fill n={n} h={WALL} c={d ? "#a8452f" : "#d2705a"} /><path d={bricks(n)} fill={d ? "#c65a40" : "#ec8a6c"} /><Fill n={n} h={0.9} c={d ? "#dbe6ef" : "#f7fbfe"} /><Skirt n={n} c={d ? "#0c3c74" : "#1557a3"} /><Fill n={n} y={0.9} h={0.24} c="#fff" /><path d={band(n)} fill="#12283c" /></>,

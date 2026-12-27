@@ -4,6 +4,7 @@ import { motors, overtones, turns } from "./motors.ts";
 import { clock, songAfter, songName } from "./songs.ts";
 import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
 import { dig, finds, JUNK, kinds, partsFor, progress, searches, SLOTS, spareCount, spares, wreckAt, wreckLook, yardNow, yardRoom } from "./junkyard.ts";
+import { AUCTION, bidders, bidding, comers, forecast, hallCalls, hallNow, hallRoom, levelFor, liveNow, lotAt, LOTS, lotCar, mineNow, openingBid, readLot, sessionOf, slotsLeft, spans, starts, valueOf, YOU, yours } from "./auction.ts";
 import { dealerNow, isDealers, lineup, pairs, showroom, SLOTS as DEALER_SLOTS } from "./dealer.ts";
 import { gacha, gachaGroups, pullCar } from "./gacha.ts";
 import { spinBox, spinBoxes, spinCar } from "./spin.ts";
@@ -1017,6 +1018,59 @@ test("junkyard: a wreck looks better with every step", () => {
   const w = wreckAt(3, 1), all = kinds.flatMap((k) => Array.from({ length: w.need[k.id]! }, () => k.id)), got: Record<string, number> = {}, looks = [wreckLook({ ...w, got })];
   for (const k of all) { got[k] = (got[k] ?? 0) + 1; looks.push(wreckLook({ ...w, got })); }
   assert.deepEqual([...new Set(looks.map((l) => l.fit.livery))], ["rust-3", "rust-2", "rust-1", "rust-0"]); assert.deepEqual([looks[0].fit.glass, looks[0].fit.suspension, looks.at(-1)!.fit.glass, looks.at(-1)!.fit.suspension], ["dirt", "flat", undefined, undefined]); assert.equal(looks.at(-1)!.paint, cat.carModel(w.model).paint);
+});
+
+test("the auction hall: four cars every four hours, the same for everybody, at a fair price", () => {
+  const first = sessionOf(T), models = new Set<string>(); assert.equal(LOTS, 4);
+  for (let n = first; n < first + 120; n++) for (let k = 0; k < LOTS; k++) {
+    const l = lotAt(n, k), m = cat.carModel(l.model); models.add(l.model); assert.ok(cat.cars.includes(m), "nothing that only the gacha or the dealer has"); assert.equal(l.level, Math.max(AUCTION.level, m.level - 2)); assert.equal(levelFor(l.model), l.level);
+    assert.deepEqual(readLot(l.id), l); assert.equal(new Set(l.rivals.map((r) => r.who)).size, l.rivals.length); assert.ok(l.rivals.length >= 4 && l.rivals.length <= 6); assert.ok(l.start < l.value / 2 && l.value <= l.fresh && l.start % l.step === 0);
+    const c = carWorth({ id: "x", place: null, ...lotCar(l) }); assert.equal(c, l.fresh, "the price for new is what the car would be worth");
+    // Without you the hammer falls within two minutes, every bid is higher than the last one, and nobody goes over a limit or bids against themselves.
+    const { bids, endsAt } = bidding(l, 0); assert.ok(bids.length > 1 && endsAt < 120_000, `${endsAt}`);
+    bids.forEach((b, i) => { const was = bids[i - 1]; assert.ok(b.amount >= (was ? was.amount + l.step : l.start) && b.at > (was?.at ?? 0) && b.at - (was?.at ?? 0) < AUCTION.sold && b.who !== was?.who); assert.ok(l.rivals.find((r) => r.who === b.who)!.limit >= b.amount); });
+  }
+  assert.equal(models.size, cat.cars.length, "every car of the shop comes by"); for (const bad of ["", "1", "1-9", "x-1", "1-1-1", "-1-1"]) assert.equal(readLot(bad), null, bad);
+  const room = hallRoom({ auction: { done: [], live: null, mine: { car: { id: "own", model: cat.STARTER_CAR, paint: "#ffffff", place: null }, seed: 1, value: 900, start: "low", span: "flash", at: T }, day: "", n: 0 } }, first); assert.equal(conflicts({ ...game(), lot: room.lot, items: room.items, cars: room.cars }).size, 0, "nothing in the hall overlaps");
+});
+/** Bids one step more as soon as somebody else is on top, up to a limit. Returns the state after the last bid and the time. */
+function bidUp(s: State, lot: string, now: number, limit: number) {
+  for (let i = 0; i < 400; i++) { now += 400; const x = liveNow(s.auction.live!, now); if (x.stage === "over") break; if (x.top && x.top.who !== YOU && x.next <= limit) s = run(s, "auctionBid", { lot, amount: x.next }, now).state; } return { s, now };
+}
+test("bidding: coins are held, a loser gets them all back, and a winner pays the last bid once", () => {
+  const l = lotAt(sessionOf(T), 0), s0 = { ...game(), level: 20, xp: cat.xpFor(20), coins: 100_000 }, go = { lot: l.id };
+  refuses("tutorial", () => run({ ...s0, tutorial: 1 }, "auctionJoin", go, T)); refuses("level", () => run({ ...s0, level: AUCTION.level - 1 }, "auctionJoin", go, T)); refuses("coins", () => run({ ...s0, coins: l.start - 1 }, "auctionJoin", go, T)); refuses("ended", () => run(s0, "auctionJoin", go, T + AUCTION.every)); refuses("ended", () => run(s0, "auctionJoin", { lot: "9" }, T));
+  const s1 = run(s0, "auctionJoin", go, T).state; assert.equal(run(s1, "auctionJoin", go, T + 5000).state.auction.live!.at, T, "a second click does not start it again"); assert.equal(s1.coins, s0.coins, "a seat is free"); refuses("sale", () => run(s1, "auctionJoin", { lot: lotAt(sessionOf(T), 1).id }, T + 100)); refuses("not_ready", () => run(s1, "auctionEnd", go, T + 100));
+  refuses("outbid", () => run(s1, "auctionBid", { ...go, amount: l.start - l.step }, T + 100)); refuses("price", () => run(s1, "auctionBid", { ...go, amount: l.start + 1 }, T + 100)); refuses("price", () => run(s1, "auctionBid", { ...go, amount: l.start + l.step * (AUCTION.jump + 1) }, T + 100)); refuses("coins", () => run({ ...s1, coins: l.start - 1 }, "auctionBid", { ...go, amount: l.start }, T + 100));
+  const s2 = run(s1, "auctionBid", { ...go, amount: l.start }, T + 100).state; assert.equal(s2.coins, s0.coins - l.start); assert.equal(run(s2, "auctionBid", { ...go, amount: l.start + l.step }, T + 200).state.coins, s2.coins, "nobody bids against themselves"); assert.equal(liveNow(s2.auction.live!, T + 200).top?.who, YOU);
+  // One bid and then silence: somebody else gets it, and everything comes back.
+  const end = liveNow(s2.auction.live!, T + 200).endsAt, lost = run(s2, "auctionEnd", go, end); assert.equal(lost.sale?.won, false); assert.equal(lost.state.coins, s0.coins); assert.equal(lost.state.cars.length, s0.cars.length); assert.equal(lost.state.auction.live, null); assert.deepEqual(run(lost.state, "auctionEnd", go, end + 5).state, lost.state); refuses("ended", () => run(lost.state, "auctionJoin", go, end));
+  assert.ok(!hallCalls(s2, end - 1) && hallCalls(s2, end) && !hallCalls(s1, T + 900_000), "only a sale with your coins in it calls");
+  // To the end: the car costs exactly the last bid, a little more than the highest limit of the others.
+  const { s, now } = bidUp(s1, l.id, T, 1e9), top = liveNow(s.auction.live!, now).top!, won = run(s, "auctionEnd", go, now), max = Math.max(...l.rivals.map((r) => r.limit)); assert.equal(top.who, YOU); assert.ok(top.amount > max - l.step && top.amount <= max + l.step * 2);
+  assert.deepEqual([won.sale, won.state.coins, won.state.cars.at(-1)!.id, won.state.cars.at(-1)!.paint, won.state.counts.auction_won, won.reward?.xp], [{ won: true, price: top.amount, stored: won.sale!.stored }, s0.coins - top.amount, `lot-${l.id}`, l.paint, 1, AUCTION.xp]);
+  assert.deepEqual(run(won.state, "auctionEnd", go, now).state, won.state); refuses("ended", () => run(s, "auctionBid", { ...go, amount: top.amount + l.step }, now)); assert.equal(run(won.state, "sellCar", { car: `lot-${l.id}` }, now).state.cars.length, s0.cars.length, "it is a car like any other");
+  const watched = run(s1, "auctionJoin", { lot: lotAt(sessionOf(T), 1).id }, T + 900_000).state; assert.deepEqual(watched.auction.done.length, 2, "a sale you only watched does not hold up the next one");
+  // A backup in the middle of it, one that lies about the coins, and an old save.
+  assert.deepEqual(readBackup(makeBackup(s2, T), T)!.state.auction, s2.auction); const lie = structuredClone(s2); lie.auction.live!.held = 9e6; assert.equal(readBackup(makeBackup(lie, T), T), null); const old = structuredClone(s0) as Partial<State>; delete old.auction; assert.deepEqual(readBackup(makeBackup(old as State, T), T)!.state.auction, { done: [], live: null, mine: null, day: "", n: 0 });
+});
+test("the bids do not depend on when you look, and your bid changes only what comes after it", () => {
+  for (let k = 0; k < 40; k++) { const l = lotAt(9000 + k, k % 4), all = bidding(l, T), third = all.bids[2], at = third.at + 300, mine = [{ amount: third.amount + l.step, at }], mixed = bidding(l, T, mine); assert.deepEqual(mixed.bids.slice(0, 3), all.bids.slice(0, 3)); assert.deepEqual(mixed.bids[3], { who: YOU, amount: third.amount + l.step, at }); assert.deepEqual(bidding(l, T, mine), mixed); }
+});
+test("your own car at the auction: it is away, sells for less than new, or comes home for free", () => {
+  const s0 = { ...game(), level: 20, xp: cat.xpFor(20), coins: 0 }; s0.cars.push({ id: "own", model: "bmw-m3-e30", paint: "#c33a28", rim: "star", rims: ["star"], place: null }); const ask = { car: "own", start: "low", span: "short", seed: 7 } as const;
+  refuses("level", () => run({ ...s0, level: 4 }, "auctionSell", ask, T)); refuses("gone", () => run(s0, "auctionSell", { ...ask, car: "zz" }, T)); refuses("gone", () => run(s0, "auctionSell", { ...ask, span: "week" as "long" }, T)); refuses("last_car", () => run({ ...s0, cars: [s0.cars.at(-1)!] }, "auctionSell", ask, T));
+  const s1 = run(s0, "auctionSell", ask, T).state, mine = s1.auction.mine!, ends = T + 2 * 3_600_000; assert.ok(!s1.cars.some((c) => c.id === "own")); assert.equal(mine.car.rim, "star"); assert.equal(slotsLeft(s1, T), AUCTION.perDay - 1); assert.equal(run(s1, "auctionSell", ask, T + 5).state.auction.n, 1); refuses("sale", () => run(s1, "auctionSell", { ...ask, car: s1.cars[0].id }, T)); refuses("not_ready", () => run(s1, "auctionCollect", { car: "own" }, ends - 1));
+  const half = mineNow(mine, T + 3_600_000), full = mineNow(mine, ends); assert.equal(half.stage, "open"); assert.ok(half.bids.length > 0 && half.bids.length < full.bids.length && full.bids.every((b) => b.at < ends)); assert.ok(!hallCalls(s1, ends - 1) && hallCalls(s1, ends));
+  const paid = run(s1, "auctionCollect", { car: "own" }, ends), price = full.top!.amount; assert.deepEqual([paid.reward?.coins, paid.sale, paid.state.coins, paid.state.auction.mine, paid.state.counts.auction_sold], [yours(price), { won: true, price }, yours(price), null, 1]); assert.deepEqual(run(paid.state, "auctionCollect", { car: "own" }, ends).state, paid.state);
+  // Look for one that nobody wants.
+  const none = Array.from({ length: 200 }, (_, seed) => run(s0, "auctionSell", { ...ask, start: "high", span: "flash", seed }, T).state).find((x) => !mineNow(x.auction.mine!, T + 1e6).top)!, home = run(none, "auctionCollect", { car: "own" }, T + 1e6); assert.equal(home.sale?.won, false); assert.equal(home.state.coins, 0); assert.deepEqual([home.state.cars.at(-1)!.id, home.state.cars.at(-1)!.rims], ["own", ["star"]]);
+  const spent = { ...home.state, auction: { ...home.state.auction, n: AUCTION.perDay } }; refuses("sales", () => run(spent, "auctionSell", ask, T)); assert.equal(slotsLeft(spent, T + 86_400_000), AUCTION.perDay);
+  assert.deepEqual(readBackup(makeBackup(s1, T), T)!.state.auction.mine!.car.rims, ["star"]); const twice = structuredClone(s1); twice.cars.push({ ...twice.auction.mine!.car }); assert.equal(readBackup(makeBackup(twice, T), T), null, "the same car cannot be in two places");
+});
+test("the auction is no money machine: never more than new, and the forecast keeps its word", () => {
+  for (const m of cat.cars) for (const d of [0.65, 1, 1.35]) for (const span of spans) for (const start of starts) { const v = valueOf(m.id, 0, d), f = forecast(m.id, v, start.id, span.id); assert.ok(f.high < m.price, `${m.id} ${d}`); assert.ok(f.chance > 30 && f.low <= f.high); assert.ok(openingBid(v, start.id) > 0); assert.ok(comers(start.id, span.id) <= bidders.length); }
+  for (let seed = 0; seed < 3000; seed++) { const m = cat.cars[seed % cat.cars.length], st = mineNow({ car: { id: "a", model: m.id, paint: m.paint, place: null }, seed, value: valueOf(m.id, 0, 1.35), start: "low", span: "long", at: 0 }, 1e9); assert.ok(yours(st.top!.amount) < m.price, "buy in the shop and sell here: always a loss"); }
 });
 
 test("the quick bonus: a tenth more for whoever collects soon, by the length of the job", () => {

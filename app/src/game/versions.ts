@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.53", date: "2026-12-27", name: ["Balai lelang mobil", "The car auction"], changes: [
+    ["Gedung baru di peta kunjungan mulai level 5: Balai Lelang. Setiap 4 jam ada 4 mobil, banyak yang sudah dimodifikasi. Tawar bersaing dengan warga kota, sampai Pak Sutan mengetuk palunya.", "A new building on the map with places to visit, from level 5: the auction hall. There are 4 cars every 4 hours, many with extra parts. Bid against people of the city until Pak Sutan lets the hammer fall."],
+    ["Koin tawaranmu ditahan dulu, dan kembali semuanya kalau kamu kalah. Setiap mobil bisa kamu coba satu kali.", "The coins of your bid are held, and you get all of them back if you lose. You can try for each car once."],
+    ["Daftarkan mobilmu sendiri, sampai 3 mobil sehari. Pilih harga buka dan lamanya, lihat peluang lakunya, lalu tonton harganya naik.", "Bring a car of your own, up to 3 a day. Choose the opening price and how long it stays, see the chance to sell, and watch the price go up."],
+    ["Tombol palu di garasi membawamu langsung ke sana, tanpa lewat peta. Ada tiga misi baru.", "The hammer button in the garage takes you there at once, without the map. There are three new missions."]] },
   { id: "1.52", date: "2026-12-27", name: ["Kru balap", "A race crew"], changes: [
     ["Karyawanmu sekarang bisa ikut balapan. Pilih lewat tombol Pilih kru di jendela Balapan: 1 orang mulai level 2, 2 orang mulai level 12, dan 3 orang mulai level 40.", "Your employees can now come along to races. Pick them with the Pick crew button in the Races window: 1 person from level 2, 2 from level 12 and 3 from level 40."],
     ["Setiap orang punya tugas sendiri: start lebih mudah, oper gigi lebih longgar, koin atau XP lebih banyak, balapan tanpa bensin, atau mobil yang tidak ikut aus.", "Everybody has a duty: an easier start, more forgiving shifts, more coins or XP, a race without fuel, or a car that does not wear."],

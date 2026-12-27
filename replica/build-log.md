@@ -529,6 +529,21 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - Found on the way: the photo of the largest garage held the page for a second per car on a slow machine, which made a test miss its click. Its sheets are now unpacked beside the page, no larger than needed and closed after use (`sheet-bitmap.ts`). On a machine slowed down four times the longest wait per car went from about 1,000 ms to 60, and the whole photo from 13 to 8.5 seconds. The picture is the same to the eye (0.2 of 255 on average).
 - Not known yet: whether real players find the help too small or too strong.
 
+## The auction hall (v1.53, screens S63 and S64)
+
+- A place like the dealer and the junkyard: `hallRoom` in `auction.ts` makes a garage that `VisitGarage` draws. Its carpet, drapes, desk and chairs cannot be owned. The button with the hammer in the garage goes straight there; the building is on the map as well.
+- There is no server and nobody else is playing, so the other bidders are made up, and the game says so. What they do follows from the number of the lot and from your bids with their times (`bidding`). It goes on while the window is closed, and loading the page again never gives another result.
+- Every bidder has a limit, from 60% to 100% of what the car is worth. Whoever can still pay always answers, so the price ends one step above the second best limit. "Out" is only shown once the price has passed somebody, so it gives nothing away.
+- The hammer falls 10 seconds after the last bid, with two calls before it. A sale takes about 45 seconds and never more than two minutes without you.
+- The coins of a bid are taken at once and come back when somebody else gets the car. Without that, a player could spend them elsewhere and win a car they cannot pay.
+- Prices, from 600 sales per shelf: whoever keeps bidding pays about 80% of what the car would cost new with its parts, between 66% and 93%. Your own car brings about 60 to 80% on a normal day; the market pays 68%. The value never goes above the shop, and the hall keeps 5%, so buying in the shop to sell here always loses money. A test checks that.
+- Every car can be tried once, and you can bring three of your own a day, one at a time. Otherwise people could open high again and again until somebody bites.
+- The forecast runs 400 sales by the same rules, so the chance on the page is the real one.
+- Your own car is taken out of `cars` while it is there, like a wreck in the junkyard, so no other part of the game can use it. It cannot be withdrawn. When it comes home it takes a free spot, or goes to storage.
+- Only cars from the shop come by. What only the gacha or the Ferrari dealer has stays there. They come two levels early, like wrecks.
+- Found by a test: a car in the hall was skipped when a save was brought up to date, so a backup made during a sale could have been refused.
+- Not known yet: whether 10 seconds feels right to people on a phone, and how the prices work out over weeks.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

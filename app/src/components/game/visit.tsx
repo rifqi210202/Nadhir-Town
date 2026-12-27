@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatTime } from "@/components/ui/format";
-import { DealerIcon, JunkIcon } from "@/components/ui/game-icons";
+import { DealerIcon, GavelIcon, JunkIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { HudCounter } from "@/components/ui/hud-counter";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
 import { carPower, dayOf, type OwnedCar } from "@/game/engine";
+import { AUCTION, HALL, hallCalls, hallNow, hallRoom } from "@/game/auction";
 import { DEALER, dealerNow, showroom } from "@/game/dealer";
 import { CHORES, choresOn, garageOf, HEARTS, heartsFor, helpedAt, needHelp, neighbor, neighbors, openTo, type Chore, type Neighbor } from "@/game/hood";
 import { useLang, type Text } from "@/game/i18n";
@@ -21,13 +22,14 @@ import { readPlate } from "@/game/plates";
 import { HEAPS, JUNK, YARD, yardCalls, yardNow, yardRoom, type Dug } from "@/game/junkyard";
 import { useGame, useNow } from "@/game/store";
 import { palGarage, type Pal } from "@/game/share";
+import { BidWindow, HallPanel, LotWindow, OWN, OwnSaleWindow } from "./auction-hall";
 import { CityMap } from "./city-map";
 import { DealerCar, DealerPanel } from "./dealer";
 import { FriendsWindow, holds, sentOn } from "./friends-window";
 import { FoundWindow, RackWindow, useDig, WreckWindow, YardPanel } from "./junkyard";
 import { Scene } from "./scene";
 
-/** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, or the junkyard. */
+/** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, or the auction hall. */
 export function VisitGarage({ start, onHome }: { /** Where to go first. */ start?: string; onHome: () => void }) {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), day = dayOf(now), waiting = needHelp(state, day), first = (waiting[0] ?? openTo(state)[0]).id;
   const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [model, setModel] = useState<string | null>(null);
@@ -35,9 +37,10 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
   const { week, ends } = dealerNow(now), sale = useMemo(() => { const x = dealerNow(ends - 1); return { ...x, room: showroom(x.offers) }; }, [ends]), offer = sale.offers.find((o) => o.model === model);
   const yard = yardNow(state, now), [found, setFound] = useState<Dug | null>(null), [rack, setRack] = useState(false), [wreck, setWreck] = useState<string | null>(null), [heap, setHeap] = useState<string>(), dig = useDig(setFound), wrecks = JSON.stringify(yard.wrecks);
   const scrap = useMemo(() => ({ ...yardRoom({ junk: state.junk }, JSON.parse(wrecks)), name: t("RONGSOKAN", "JUNKYARD") }), [state.junk, wrecks, t]);
+  const hall = hallNow(state, now), [bidOn, setBidOn] = useState<string | null>(null), /** The sale whose car was taken stays open for its last page. */ [seat, setSeat] = useState<string | null>(null), stage = useMemo(() => ({ ...hallRoom({ auction: state.auction }, hall.session), name: t("LELANG", "AUCTION") }), [state.auction, hall.session, t]), lot = hall.lots.find((l) => l.id === bidOn), bidding = bidOn !== null && bidOn !== OWN && (state.auction.live?.id === bidOn || seat === bidOn);
   // A friend can be removed while you are there. Then you stand at the first neighbor.
-  const at = wish === DEALER || (wish === YARD && state.level >= JUNK.level) || [...state.pals, ...neighbors].some((x) => x.id === wish) ? wish : first, dealer = at === DEALER, junk = at === YARD, pal = state.pals.find((p) => p.id === at), host = pal || dealer || junk ? null : neighbor(at), chores = host ? choresOn(host, day) : [], helped = helpedAt(state, at, day), garage = dealer ? sale.room : junk ? scrap : pal ? palGarage(pal) : garageOf(host!);
-  const go = (id: string) => { setAt(id); setLast(undefined); setHeap(undefined); setFound(null); setWreck(null); setRack(false); };
+  const at = wish === DEALER || (wish === YARD && state.level >= JUNK.level) || (wish === HALL && state.level >= AUCTION.level) || [...state.pals, ...neighbors].some((x) => x.id === wish) ? wish : first, dealer = at === DEALER, junk = at === YARD, sales = at === HALL, pal = state.pals.find((p) => p.id === at), host = pal || dealer || junk || sales ? null : neighbor(at), chores = host ? choresOn(host, day) : [], helped = helpedAt(state, at, day), garage = dealer ? sale.room : junk ? scrap : sales ? stage : pal ? palGarage(pal) : garageOf(host!);
+  const go = (id: string) => { setAt(id); setLast(undefined); setHeap(undefined); setFound(null); setWreck(null); setRack(false); setBidOn(null); };
   const help = async (chore: string) => {
     const out = await act("help", { neighbor: at, chore }, `help-${chore}`); if (!out) return; setLast(chore);
     if (out.heart) { const got = HEARTS[out.heart - 1]; toast({ tone: "reward", title: t(`${out.heart} hati dari ${garage.name}`, `${out.heart} ${out.heart > 1 ? "hearts" : "heart"} from ${garage.name}`), detail: t(`Hadiah persahabatan ${got.coins} koin${got.credits ? ` dan ${got.credits} gems` : ""}.`, `A gift of ${got.coins} coins${got.credits ? ` and ${got.credits} gem` : ""}.`) }); }
@@ -47,20 +50,23 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
   const wide = "w-[calc(100vw/6.5)]", cell = clsx("flex shrink-0 flex-col items-center gap-0.5 text-sm font-bold -outline-offset-2 md:w-22", wide), face = "size-11 short:size-9 rounded-pill border-3 bg-sky", label = "lettering max-w-full truncate px-0.5";
   return (
     <main className="relative h-dvh overflow-hidden">
-      <Scene key={dealer ? `${at}${week}` : at} state={{ ...state, ...garage, runs: [], trips: [] }} now={now} onBay={() => {}} onCar={(id) => (dealer ? setModel(id) : junk ? setWreck(id) : setSeen(garage.cars.find((c) => c.id === id)!))} visit={{ guest: state.avatar, last, chores: chores.filter((c) => !helped.includes(c.id) || c.id === last).map((c) => ({ ...c, done: helped.includes(c.id) })), tip: host?.tip ?? 0, onChore: help, ...(junk && { dig: { on: HEAPS.map(([, x, y]) => scrap.items.find((i) => i.place!.x === x && i.place!.y === y)!.id), label: dig.left.free ? t("Cari di tumpukan ini, gratis", "Search this heap, free") : t(`Cari di tumpukan ini, ${JUNK.coins} koin`, `Search this heap, ${JUNK.coins} coins`), off: dig.over || dig.short, last: heap, onDig: (id: string) => { setHeap(id); dig.dig(); } } }) }} />
+      <Scene key={dealer ? `${at}${week}` : sales ? `${at}${hall.session}` : at} state={{ ...state, ...garage, runs: [], trips: [] }} now={now} onBay={() => {}} onCar={(id) => (dealer ? setModel(id) : junk ? setWreck(id) : sales ? setBidOn(id === state.auction.mine?.car.id ? OWN : id) : setSeen(garage.cars.find((c) => c.id === id)!))} visit={{ guest: state.avatar, last, chores: chores.filter((c) => !helped.includes(c.id) || c.id === last).map((c) => ({ ...c, done: helped.includes(c.id) })), tip: host?.tip ?? 0, onChore: help, ...(junk && { dig: { on: HEAPS.map(([, x, y]) => scrap.items.find((i) => i.place!.x === x && i.place!.y === y)!.id), label: dig.left.free ? t("Cari di tumpukan ini, gratis", "Search this heap, free") : t(`Cari di tumpukan ini, ${JUNK.coins} koin`, `Search this heap, ${JUNK.coins} coins`), off: dig.over || dig.short, last: heap, onDig: (id: string) => { setHeap(id); dig.dig(); } } }) }} />
       <header className="on-hud gloss-blue top-bar">
         <Button size="sm" variant="secondary" onClick={onHome}><House aria-hidden className="size-4" />{t("Pulang", "Go home")}</Button>
-        <h1 className="wide lettering grow truncate text-lg">{dealer ? t("Dealer Ferrari", "Ferrari dealer") : junk ? t("Rongsokan", "Junkyard") : t(`Garasi ${garage.name}`, `${garage.name}'s garage`)}</h1>
+        <h1 className="wide lettering grow truncate text-lg">{dealer ? t("Dealer Ferrari", "Ferrari dealer") : junk ? t("Rongsokan", "Junkyard") : sales ? t("Balai Lelang", "Auction hall") : t(`Garasi ${garage.name}`, `${garage.name}'s garage`)}</h1>
         <HudCounter key={gain?.coins ? gain.key : 0} kind="coins" value={state.coins} gain={gain?.coins} />
       </header>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center short:items-start">
-        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : host ? <HostPanel host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
+        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : sales ? <HallPanel hall={hall} now={now} className={clsx(panel, "short:w-88!")} onPick={setBidOn} /> : host ? <HostPanel host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
         <nav aria-label={t("Tetangga", "Neighbors")} className="on-hud gloss-blue pointer-events-auto w-full overflow-x-auto border-t-4 border-surface pt-1.5 pb-[calc(6px+var(--sb))] short:border-t-3 short:pt-1 short:pr-[var(--sr)] short:pb-[max(2px,var(--sb))] short:pl-[var(--sl)] text-on-hud [scrollbar-width:none]"><div ref={row} className="mx-auto flex w-max">
           <button type="button" onClick={() => setMap(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><MapPin aria-hidden className="size-6" strokeWidth={2.5} /></span><span className={label}>{t("Peta", "Map")}</span></button>
           <button type="button" aria-current={dealer ? "page" : undefined} aria-label={t("Dealer Ferrari", "Ferrari dealer")} onClick={() => go(DEALER)} className={cell}><span className={clsx(face, "grid place-items-center", dealer ? "border-coins" : "border-surface")}><DealerIcon className="size-8 short:size-6" /></span><span className={label}>Ferrari</span></button>
           <button type="button" disabled={state.level < JUNK.level} aria-current={junk ? "page" : undefined} aria-label={state.level < JUNK.level ? t(`Tempat rongsokan, terbuka di level ${JUNK.level}`, `Junkyard, opens at level ${JUNK.level}`) : yardCalls(state, now) ? t("Tempat rongsokan, ada pencarian gratis", "Junkyard, free searches waiting") : t("Tempat rongsokan", "Junkyard")} onClick={() => go(YARD)} className={cell}>
             <span className="relative"><span className={clsx(face, "grid place-items-center", junk ? "border-coins" : "border-surface", state.level < JUNK.level && "opacity-45 grayscale")}><JunkIcon className="size-8 short:size-6" /></span>{yardCalls(state, now) && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>
             <span className={clsx(label, "tracking-tight", state.level < JUNK.level && "inline-flex items-center gap-0.5")}>{state.level < JUNK.level ? <><Lock aria-hidden className="size-3.5" strokeWidth={3} />Lv {JUNK.level}</> : t("Rongsok", "Scrap")}</span></button>
+          <button type="button" disabled={state.level < AUCTION.level} aria-current={sales ? "page" : undefined} aria-label={state.level < AUCTION.level ? t(`Balai lelang, terbuka di level ${AUCTION.level}`, `Auction hall, opens at level ${AUCTION.level}`) : hallCalls(state, now) ? t("Balai lelang, hasilnya sudah ada", "Auction hall, a result is waiting") : t("Balai lelang", "Auction hall")} onClick={() => go(HALL)} className={cell}>
+            <span className="relative"><span className={clsx(face, "grid place-items-center", sales ? "border-coins" : "border-surface", state.level < AUCTION.level && "opacity-45 grayscale")}><GavelIcon className="size-8 short:size-6" /></span>{hallCalls(state, now) && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>
+            <span className={clsx(label, state.level < AUCTION.level && "inline-flex items-center gap-0.5")}>{state.level < AUCTION.level ? <><Lock aria-hidden className="size-3.5" strokeWidth={3} />Lv {AUCTION.level}</> : t("Lelang", "Auction")}</span></button>
           <button type="button" onClick={() => setFriends(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-cta-top to-cta text-on-cta")}><UserPlus aria-hidden className="size-6" strokeWidth={2.75} /></span><span className={label}>{t("Teman", "Friends")}</span></button>
           {state.pals.map((p) => <button key={p.id} type="button" aria-current={p.id === at ? "page" : undefined} aria-label={t(`${p.name}, teman`, `${p.name}, friend`)} onClick={() => go(p.id)} className={cell}><Avatar look={p.avatar} crop="face" className={clsx(face, p.id === at ? "border-coins" : "border-surface")} /><span className={label}>{p.name}</span></button>)}
           {neighbors.map((n) => { const locked = state.level < n.level, wants = waiting.includes(n); return (
@@ -71,6 +77,9 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
       </div>
       {seen && <CarCard car={seen} owner={garage.name} onClose={() => setSeen(null)} />}
       {offer && <DealerCar week={sale} offer={offer} onPick={setModel} onClose={() => setModel(null)} />}
+      {sales && bidOn === OWN && <OwnSaleWindow onClose={() => setBidOn(null)} />}
+      {sales && bidding && <BidWindow onClose={() => { setSeat(null); setBidOn(null); }} onHome={onHome} onSeat={() => setSeat(bidOn)} />}
+      {sales && lot && !bidding && <LotWindow lot={lot} over={lot.over} onClose={() => setBidOn(null)} />}
       {junk && wreck && <WreckWindow key={wreck} yard={yard} id={wreck} onPick={setWreck} onClose={() => setWreck(null)} onHome={onHome} />}
       {junk && found && !rack && <FoundWindow dug={found} d={dig} onRack={() => setRack(true)} onClose={() => setFound(null)} />}
       {junk && rack && <RackWindow onClose={() => { setRack(false); setFound(null); }} />}

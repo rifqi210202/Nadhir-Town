@@ -1,6 +1,7 @@
 // Backups: the save as a file the player keeps. Plain functions, so the tests can run them.
 // A file can come from anywhere, so it is checked field by field before the game opens it.
 import { isEarner } from "./till.ts";
+import { isSpan, isStart, readLot } from "./auction.ts";
 import * as cat from "./catalog.ts";
 import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
@@ -32,8 +33,9 @@ const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.
 function check(s: State) {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(s.name)); [s.coins, s.credits, s.xp, s.lot, s.tutorial].forEach(count);
   need(Number.isInteger(s.level) && s.level >= 1 && s.level <= cat.MAX_LEVEL && s.lot < cat.lots.length && s.tutorial <= TUTORIAL_DONE);
-  need(s.cars.length > 0); const ids = [...s.cars, ...s.items].map((x) => x.id); words(ids); need(new Set(ids).size === ids.length);
-  for (const c of s.cars) {
+  const consigned = s.auction.mine ? [s.auction.mine.car] : [];
+  need(s.cars.length > 0); const ids = [...s.cars, ...consigned, ...s.items].map((x) => x.id); words(ids); need(new Set(ids).size === ids.length);
+  for (const c of [...s.cars, ...consigned]) {
     look(c); place(c.place);
     (c.rims ?? []).forEach((r) => cat.rim(r)); (c.parts ?? []).forEach((p) => cat.part(p));
     need(c.engine === undefined || (Number.isInteger(c.engine) && c.engine >= 0 && c.engine <= cat.engine.length));
@@ -59,6 +61,9 @@ function check(s: State) {
   need(record(s.story) && record(s.story.done)); count(s.story.seed); for (const m of modes) { count(s.story.done[m.id]); need(s.story.done[m.id] <= (s.story.seed ? roadOf(s.story.seed, m.id).races.length : 0)); }
   need(record(s.dare)); [s.dare.seed, s.dare.n, s.dare.done].forEach(count); need(s.dare.seed > 0); time(s.dare.at); words([s.dare.day]);
   need(record(s.expo) && Number.isInteger(s.expo.said) && s.expo.said >= -1); if (s.expo.entry) { const x = s.expo.entry; count(x.n); count(x.level); need(x.level >= 1); look(x.car); }
+  need(record(s.auction)); words(s.auction.done); words([s.auction.day]); count(s.auction.n); need(s.auction.done.every(readLot));
+  if (s.auction.live) { const l = s.auction.live; need(readLot(l.id) && s.auction.done.includes(l.id) && Array.isArray(l.bids) && l.bids.length < 500); time(l.at); l.bids.forEach((b) => { count(b.amount); time(b.at); }); need(l.held === (l.bids.at(-1)?.amount ?? 0) && !ids.includes(`lot-${l.id}`)); }
+  if (s.auction.mine) { const m = s.auction.mine; need(isStart(m.start) && isSpan(m.span) && m.car.place === null); [m.seed, m.value].forEach(count); need(m.value > 0); time(m.at); }
   need(record(s.market)); for (const [id, p] of Object.entries(s.market)) { cat.carModel(id); need(record(p) && Number.isInteger(p.by) && Math.abs(p.by) <= 40); count(p.tick); }
   words(s.plates); s.plates.forEach(plateStyle); need(!s.plates.includes(FREE_PLATE) && new Set(s.plates).size === s.plates.length); words(s.liveries); s.liveries.forEach(livery); need(Array.isArray(s.prints) && s.prints.length <= PRINTS && s.prints.every(isPrint) && new Set(s.prints.map((p) => p.id)).size === s.prints.length);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel);

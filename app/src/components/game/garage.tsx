@@ -4,7 +4,7 @@ import { PaintRoller, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Wareho
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
-import { Car3dIcon, CarIcon, FlagIcon, GearIcon, GachaIcon, GalleryIcon, GiftIcon, MapIcon, MarketIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon, StoryIcon } from "@/components/ui/game-icons";
+import { Car3dIcon, CarIcon, FlagIcon, GearIcon, GachaIcon, GalleryIcon, GiftIcon, MapIcon, GavelIcon, MarketIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon, StoryIcon } from "@/components/ui/game-icons";
 import { formatAmount } from "@/components/ui/format";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -66,6 +66,7 @@ import { RoomWindow } from "./room-window";
 import { VisitGarage } from "./visit";
 import { CityMap } from "./city-map";
 import { FriendsWindow } from "./friends-window";
+import { AUCTION, HALL, hallCalls } from "@/game/auction";
 import { DEALER } from "@/game/dealer";
 import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
@@ -120,6 +121,7 @@ export function Garage() {
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
         <RoundTool label={t("Galeri mobil", "Car gallery")} onPress={() => setOpen({ w: "gallery" })}><GalleryIcon className="size-8" /></RoundTool>
         <RoundTool label={t("Pasar mobil", "Car market")} onPress={() => setOpen({ w: "market" })}><MarketIcon className="size-8" /></RoundTool>
+        <RoundTool label={state.level < AUCTION.level ? t(`Lelang mobil, terbuka di level ${AUCTION.level}`, `Car auction, opens at level ${AUCTION.level}`) : hallCalls(state, now) ? t("Lelang mobil, hasilnya sudah ada", "Car auction, a result is waiting") : t("Lelang mobil", "Car auction")} dot={hallCalls(state, now)} onPress={() => { if (state.level < AUCTION.level) return toast({ tone: "error", title: t(`Balai lelang terbuka di level ${AUCTION.level}`, `The auction hall opens at level ${AUCTION.level}`) }); setUp(false); setVisiting(HALL); }}><GavelIcon className="size-8" /></RoundTool>
         <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : yardCalls(state, now) ? t("Peta kunjungan, ada pencarian gratis di tempat rongsokan", "Places to visit, free searches at the junkyard") : t("Peta kunjungan", "Places to visit")} dot={wanted || yardCalls(state, now)} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>}{learning && <ScreenTools />}</>;
   const lift = () => { if (!state.loft.size) return setOpen({ w: "loft" }); setUp(!up); };

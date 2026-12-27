@@ -90,6 +90,11 @@ const parts: Record<string, Part[]> = {
     box(0.55, 0.5, 0.36, 1.9, 0.86, 0.2, "#3a2a08"), ...[0.62, 1.78].flatMap((x) => [box(x, 1.4, 0.36, 0.48, 0.1, 0.42, "#26333f"), box(x + 0.13, 1.5, 0.48, 0.22, 0.01, 0.2, "#fff0a8")]),
     box(0.4, 0.46, 0.56, 2.2, 0.94, 0.3, "#ffc823"), box(2.6, 0.5, 0.58, 0.05, 0.86, 0.09, "#dfe7ee"), box(2.6, 0.54, 0.7, 0.03, 0.18, 0.11, "#fffbe0"), box(2.6, 1.14, 0.7, 0.03, 0.18, 0.11, "#fffbe0"),
     box(0.62, 0.54, 0.86, 1.25, 0.78, 0.36, "#ffc823"), box(0.7, 1.32, 0.9, 0.48, 0.01, 0.26, "#26333f"), box(1.26, 1.32, 0.9, 0.48, 0.01, 0.26, "#26333f"), box(1.87, 0.6, 0.9, 0.01, 0.66, 0.26, "#26333f"), box(0.68, 0.58, 1.22, 1.13, 0.7, 0.06, "#ffe27a")],
+  // The auction hall: a stage with a desk, the hammer on it and a board behind, and two rows of chairs that look at it.
+  rostrum: [box(0.1, 0.1, 0, 3.8, 1.8, 0.22, "#8f5128"), box(0.2, 0.2, 0.22, 3.6, 1.6, 0.06, "#ffc823"), box(0.28, 0.28, 0.28, 3.44, 1.44, 0.03, "#1b55a8"), box(0.3, 0.3, 0.31, 0.12, 0.14, 2.2, "#c97a00"), box(3.55, 0.3, 0.31, 0.12, 0.14, 2.2, "#c97a00"), box(0.42, 0.32, 1.25, 3.13, 0.1, 1.15, "#0c3c74"),
+    box(0.62, 0.42, 1.42, 1.5, 0.01, 0.2, "#ffd23f"), box(0.62, 0.42, 1.78, 2.6, 0.01, 0.12, "#7fb6ee"), box(0.62, 0.42, 2.02, 2.1, 0.01, 0.12, "#7fb6ee"), box(1.45, 0.95, 0.31, 1.15, 0.6, 0.78, "#a5602f"), box(1.6, 1.55, 0.42, 0.85, 0.01, 0.5, "#ffc823"), box(1.35, 0.88, 1.09, 1.35, 0.74, 0.08, "#d98a4a"),
+    can(1.75, 1.25, 1.17, 0.13, 0.05, "#6b3a1c"), box(1.95, 1.2, 1.17, 0.4, 0.07, 0.07, "#e0a060"), can(2.4, 1.24, 1.17, 0.09, 0.19, "#8f5128")],
+  seats: [0, 1].flatMap((i) => [0, 1, 2].flatMap((j) => { const x = 0.12 + i * 0.95, y = 0.15 + j * 0.95; return [box(x + 0.05, y + 0.05, 0, 0.5, 0.56, 0.28, "#c97a00"), box(x, y, 0.28, 0.6, 0.66, 0.12, "#2f7fd4"), box(x + 0.5, y, 0.4, 0.12, 0.66, 0.5, "#2f7fd4"), box(x + 0.5, y, 0.9, 0.12, 0.66, 0.06, "#ffc823")]; })),
   // The junkyard. A hulk is a car without wheels, 0.6 high, so the heaps are laid in layers.
   "heap-a": [hulk(0.1, 0.15, 0, 2.1, 1.1, "#5f93b5"), hulk(0.15, 1.6, 0, 2, 1.1, "#d98a4a"), [box(2.5, 0.2, 0, 1.3, 1, 0.6, "#a5643a"), box(2.45, 1.7, 0, 0.9, 0.95, 0.42, "#8b969f"), can(3.65, 2.1, 0, 0.3, 0.22, rubber), can(3.65, 2.1, 0.22, 0.3, 0.22, rubber)], hulk(0.5, 0.75, 0.6, 2, 1.05, "#c9573f"), [box(2.7, 0.35, 0.6, 0.8, 0.7, 0.35, "#e0b84a"), can(0.75, 2.2, 0.6, 0.28, 0.2, rubber), can(2.9, 2.2, 0.42, 0.3, 0.2, rubber), box(1.2, 1, 1.2, 0.8, 0.5, 0.2, "#8aa35a")]].flat(),
   "heap-b": [[can(0.55, 0.6, 0, 0.4, 0.25, rubber), can(0.55, 0.6, 0.25, 0.4, 0.25, rubber), can(0.55, 0.6, 0.5, 0.4, 0.25, rubber), can(0.6, 1.9, 0, 0.4, 0.25, rubber), can(0.6, 1.9, 0.25, 0.4, 0.25, rubber)], hulk(1.3, 0.2, 0, 2.4, 1.1, "#8aa35a"), hulk(1.3, 1.6, 0, 2.2, 1.1, "#e0b84a"), hulk(1.5, 0.8, 0.6, 1.9, 1, "#9c6bb0"), [box(1.9, 1.05, 1.2, 0.9, 0.55, 0.3, "#a5643a"), box(1.45, 1.95, 0.6, 0.6, 0.5, 0.22, steel), can(3.1, 2.2, 0.6, 0.28, 0.2, rubber)]].flat(),
@@ -273,7 +278,7 @@ export const signSpan = (n: number, name: string): [number, number] => { const w
 
 /** The floor and the two back walls, standing on their own. Small ones have no roller door. */
 export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
-  const door = n / 2 - 2, [from, to] = signSpan(n, name ?? ""), sign = to - from - 0.24, mid = (from + to) / 2, dealer = (wall as string) === "dealer", yard = (wall as string) === "scrap", floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
+  const door = n / 2 - 2, [from, to] = signSpan(n, name ?? ""), sign = to - from - 0.24, mid = (from + to) / 2, dealer = (wall as string) === "dealer", yard = (wall as string) === "scrap", hall = (wall as string) === "hall", floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
   return (
     <g>
       <polygon points={points([0, n], [n, n], [n, n, -0.2], [0, n, -0.2])} fill="#7d8b98" /><polygon points={points([n, 0], [n, n], [n, n, -0.2], [n, 0, -0.2])} fill="#64727f" />
@@ -283,14 +288,14 @@ export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n
       <g transform={`matrix(${TILE} ${-TILE / 2} 0 -39 ${-TILE * n} ${(TILE / 2) * n})`}>
         {walls[wall](n, false)}
         {dealer && <><path d={rect(1, 0.22, n - 2, 2.02)} fill="#1d2126" /><path d={Array.from({ length: 5 }, (_, i) => rect(1.1 + (i * (n - 2.1)) / 5, 0.32, (n - 2.1) / 5 - 0.1, 1.82)).join("")} fill="#bfe6f7" /><path d={Array.from({ length: 5 }, (_, i) => { const u = 1.25 + (i * (n - 2.1)) / 5; return `M${u} 0.32h0.45l0.75 1.82h-0.45Z`; }).join("")} fill="#fff" opacity={0.6} /></>}
-        {n >= 10 && !dealer && !yard && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
+        {n >= 10 && !dealer && !yard && !hall && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
           {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : []), ...(n >= 20 ? [5, n - 6.8] : []), ...(n >= 28 ? [7.1, n - 8.9] : [])].map((u) => <Window key={u} u={u} />)}</>}
       </g>
       <g transform={`matrix(${TILE} ${TILE / 2} 0 -39 0 0)`}>
         {walls[wall](n, true)}
         {name && <><path d={rect(mid - sign / 2 - 0.12, 1.42, sign + 0.24, 1.32)} fill="#ffd23f" /><path d={rect(mid - sign / 2, 1.5, sign, 1.16)} fill="#0c3c74" />
-          <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">{dealer ? "DEALER" : yard ? "BANG JUPRI" : "GARASI"}</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering></>}
-        {n >= 12 && !dealer && !yard && [n - 2.2, ...(n >= 20 ? [n - 4.3, 0.9] : []), ...(n >= 24 ? [3, n - 6.4] : []), ...(n >= 28 ? [5.1, n - 8.5] : [])].map((u) => <Window key={u} u={u} dark />)}
+          <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">{dealer ? "DEALER" : yard ? "BANG JUPRI" : hall ? "PAK SUTAN" : "GARASI"}</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering></>}
+        {n >= 12 && !dealer && !yard && !hall && [n - 2.2, ...(n >= 20 ? [n - 4.3, 0.9] : []), ...(n >= 24 ? [3, n - 6.4] : []), ...(n >= 28 ? [5.1, n - 8.5] : [])].map((u) => <Window key={u} u={u} dark />)}
       </g>
       <polygon points={points([0, 0, WALL], [n, 0, WALL], [n, -0.3, WALL], [-0.3, -0.3, WALL], [-0.3, n, WALL], [0, n, WALL])} fill={yard ? "#a5643a" : "#fff"} />
       <polygon points={points([0, n, 0], [-0.3, n, 0], [-0.3, n, WALL], [0, n, WALL])} fill={yard ? "#8a5230" : "#dbe6ef"} /><polygon points={points([n, 0, 0], [n, -0.3, 0], [n, -0.3, WALL], [n, 0, WALL])} fill={yard ? "#6e4024" : "#b9c9d6"} />

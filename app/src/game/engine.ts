@@ -12,6 +12,7 @@ import { AGAIN, insteadOf, modeOf, racerOf, storyRace, type ModeId, type Prize, 
 import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { dealerNow } from "./dealer.ts";
+import { AUCTION, isSpan, isStart, liveNow, lotCar, mineNow, readLot, sessionOf, slotsLeft, valueOf, yours, YOU, type Live, type Mine, type SpanId, type StartId } from "./auction.ts";
 import { dig, finds, isKind, JUNK, kinds, lacks, progress, searches, spareCount, spares, yardNow, type Count, type Dug, type PartKind, type Project } from "./junkyard.ts";
 import { questNow, weekly } from "./quest.ts";
 import { FREE_PLATE, readPlate } from "./plates.ts";
@@ -97,6 +98,8 @@ export type State = {
   expo: { said: number; entry: ExpoEntry | null };
   /** The junkyard: how many searches on that day, the last one that was paid, the parts on the rack, the wrecks you work on, and which ones you took this time. */
   junk: { day: string; n: number; last: string; parts: Count; cars: Project[]; taken: string[] };
+  /** The auction hall: the sales you were at this time, the one you are at, and your own car with the number of cars you brought on a day. */
+  auction: { done: string[]; live: Live | null; mine: Mine | null; day: string; n: number };
   /** The car market: how far your own trades moved the demand for a model, and when. */
   market: Record<string, { by: number; tick: number }>;
   /** Neighbors: the chores done today, and on how many days you helped each of them. */
@@ -119,11 +122,12 @@ export type Outcome = { reward?: Reward; /** How many of the coins were for coll
   /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean };
   /** The race crew that was there, and what they added. It is already in the reward. `spared` means the strain did no harm. */ pit?: { crew: string[]; coins: number; xp: number; free: boolean; spared: boolean };
   /** The car that came out of the gacha, how many of that model you had before, and whether it went to storage. */ gacha?: { model: string; had: number; stored: boolean };
+  /** How a sale in the auction hall ended: the price, and whether the car went to storage. */ sale?: { won: boolean; price: number; stored?: boolean };
   /** What a story race paid. `again` means it was won before, `instead` are the coins for something you had already. */ story?: { again?: true; prize: Prize; instead?: number; stored?: boolean; chapter?: boolean } };
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -177,7 +181,7 @@ function settleEngines(s: State, now: number) {
 export function upgradeSave(s: State, now: number): State {
   // Until version 1.23 all cars shared one tank. What was in it is now in the jerrycan, and every car starts full and serviced.
   const old = s as unknown as { fuel?: { amount?: number } }; s.can ??= old.fuel?.amount ?? 0; delete old.fuel;
-  for (const c of s.cars) { c.care ??= {}; for (const k of cat.care) c.care[k.id] ??= { at: now, races: 0 }; }
+  for (const c of [...s.cars, ...(s.auction?.mine ? [s.auction.mine.car] : [])]) { c.care ??= {}; for (const k of cat.care) c.care[k.id] ??= { at: now, races: 0 }; }
   settleEngines(s, -Infinity);
   // Until version 1.50 no car ever got dirty. The first one is now, so there is something to wash.
   if (s.cars.every((c) => c.dirt === undefined)) s.cars[0].dirt = WASH.first;
@@ -194,7 +198,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.junk ??= { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= []; s.plates ??= [];
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.auction ??= { done: [], live: null, mine: null, day: "", n: 0 }; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.junk ??= { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= []; s.plates ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -281,6 +285,8 @@ const freeCar = (s: State, id: string, now: number) => { const c = s.cars.find((
 const letGo = (s: State, id: string, now: number) => { need(s.cars.length > (s.bet.open ? 2 : 1), "last_car"); const c = freeCar(s, id, now); s.cars = s.cars.filter((x) => x !== c); return c; };
 /** Your own trade moves the demand for this model. */
 const trade = (s: State, model: string, by: number, now: number) => { const tick = tickOf(now); s.market[model] = { by: Math.min(40, Math.max(-40, pushOf(s.market, model, tick) + by)), tick }; };
+/** What people in the auction hall think a car of yours is worth right now. */
+export const auctionValue = (s: Pick<State, "market">, c: OwnedCar, now: number) => valueOf(c.model, carWorth(c) - cat.carModel(c.model).price, demand(s.market, c.model, tickOf(now)));
 /** What the market pays for this car right now. */
 export const marketPays = (s: Pick<State, "market">, c: OwnedCar, now: number) => offers(c, carWorth(c) - cat.carModel(c.model).price, demand(s.market, c.model, tickOf(now)));
 /** The race crew right now. Who is working in the garage stays there. */
@@ -298,7 +304,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -485,6 +491,40 @@ export const actions = {
     const own = s.cars.find((c) => c.id === i.car); need(own, "gone"); const pays = marketPays(s, own, now); need(pays.coins === i.coins && pays.credits === i.credits, "price");
     letGo(s, i.car, now); trade(s, own.model, MARKET.sold, now); return { reward: earn(s, { ...(pays.coins && { coins: pays.coins }), ...(pays.credits && { credits: pays.credits }) }) };
   },
+  /** Takes a seat at the sale of one car. It starts now, and every lot can be tried once. */
+  auctionJoin(s: State, i: { lot: string }, now: number): Outcome {
+    if (s.auction.live?.id === i.lot) return {};
+    const lot = readLot(i.lot); need(lot && lot.id.startsWith(`${sessionOf(now)}-`), "ended"); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= AUCTION.level && s.level >= lot.level, "level"); need(!s.auction.done.includes(lot.id), "ended");
+    // A sale you only watched leaves nothing behind.
+    const old = s.auction.live; need(!old || (!old.held && liveNow(old, now).stage === "over"), "sale"); need(s.coins >= lot.start, "coins");
+    s.auction.done = [...s.auction.done.filter((id) => id.startsWith(`${sessionOf(now)}-`)), lot.id]; s.auction.live = { id: lot.id, at: now, bids: [], held: 0 }; return {};
+  },
+  /** `amount` is what the button said. If somebody was quicker, nothing happens. The coins are taken now, and those of your last bid come back. */
+  auctionBid(s: State, i: { lot: string; amount: number }, now: number): Outcome {
+    const live = s.auction.live; need(live && live.id === i.lot, "ended"); const x = liveNow(live, now); need(x.stage !== "over", "ended"); if (x.top?.who === YOU) return {};
+    need(i.amount >= x.next, "outbid"); need(i.amount <= x.next + AUCTION.jump * x.lot.step && (i.amount - x.next) % x.lot.step === 0, "price");
+    pay(s, { coins: live.held - i.amount }); live.held = i.amount; live.bids.push({ amount: i.amount, at: now }); return {};
+  },
+  /** After the hammer: the car is yours, or your coins come back. */
+  auctionEnd(s: State, i: { lot: string }, now: number): Outcome {
+    const live = s.auction.live; if (!live || live.id !== i.lot) return {};
+    const { lot, stage, top } = liveNow(live, now); need(stage === "over", "not_ready"); s.auction.live = null;
+    if (top?.who !== YOU) { pay(s, { coins: live.held }); return { sale: { won: false, price: top?.amount ?? 0 } }; }
+    const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: `lot-${lot.id}`, place, ...structuredClone(lotCar(lot)) }); happened(s, "car_bought", now); happened(s, "auction_won", now); return { sale: { won: true, price: top.amount, stored: !place }, reward: earn(s, { xp: AUCTION.xp }) };
+  },
+  /** Brings a car of your own. It leaves the garage and stands in the hall until the sale is over. */
+  auctionSell(s: State, i: { car: string; start: StartId; span: SpanId; seed: number }, now: number): Outcome {
+    if (s.auction.mine?.car.id === i.car) return {};
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= AUCTION.level, "level"); need(isStart(i.start) && isSpan(i.span) && Number.isSafeInteger(i.seed) && i.seed >= 0, "gone"); need(!s.auction.mine, "sale"); const left = slotsLeft(s, now); need(left > 0, "sales");
+    const car = letGo(s, i.car, now), value = auctionValue(s, car, now); s.auction = { ...s.auction, day: dayOf(now), n: AUCTION.perDay - left + 1, mine: { car: { ...car, place: null }, seed: i.seed, value, start: i.start, span: i.span, at: now } }; return {};
+  },
+  /** Your sale is over: the coins without the share of the hall, or the car back. */
+  auctionCollect(s: State, i: { car: string }, now: number): Outcome {
+    const mine = s.auction.mine; if (!mine || mine.car.id !== i.car) return {};
+    const { stage, top } = mineNow(mine, now); need(stage === "over", "not_ready"); s.auction.mine = null;
+    if (!top) { const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ ...mine.car, place }); return { sale: { won: false, price: 0, stored: !place } }; }
+    trade(s, mine.car.model, MARKET.sold, now); happened(s, "auction_sold", now); return { sale: { won: true, price: top.amount }, reward: earn(s, { coins: yours(top.amount), xp: AUCTION.xp }) };
+  },
   paint(s: State, i: { car: string; hex: string; with: "coins" | "credits" }, now: number): Outcome {
     const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(/^#[0-9a-f]{6}$/.test(i.hex), "color");
     if (c.paint === i.hex) return {};
@@ -537,7 +577,7 @@ export const actions = {
   },
   /** Throws a picture away. Cars that wear it show their paint again. */
   dropPrint(s: State, i: { id: string }): Outcome {
-    s.prints = s.prints.filter((p) => p.id !== i.id); for (const c of s.cars) if (c.fit?.livery && readOwn(c.fit.livery)?.picture === i.id) delete c.fit.livery; return {};
+    s.prints = s.prints.filter((p) => p.id !== i.id); for (const c of [...s.cars, ...(s.auction.mine ? [s.auction.mine.car] : [])]) if (c.fit?.livery && readOwn(c.fit.livery)?.picture === i.id) delete c.fit.livery; return {};
   },
   /** One part of the engine goes up a level. It is paid now and works once the time is up; until then the car drives as it was. */
   tuneUp(s: State, i: { car: string; part: cat.TuneId; to: number }, now: number): Outcome {

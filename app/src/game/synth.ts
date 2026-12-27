@@ -28,6 +28,8 @@ export const effects = {
   spray: (c: Ctx, o: AudioNode, t: number) => noise(c, o, t, { len: 0.24, vol: 0.05, f: 3600, q: 0.5 }),
   drive: (c: Ctx, o: AudioNode, t: number) => { tone(c, o, t, { f: 70, to: 165, len: 0.45, vol: 0.16, type: "triangle" }); noise(c, o, t, { len: 0.45, vol: 0.05, f: 700 }); },
   shake: (c: Ctx, o: AudioNode, t: number) => Array.from({ length: 8 }, (_, i) => { noise(c, o, t, { at: i * 0.1, len: 0.06, vol: 0.14, f: 1500 + (i % 2) * 900, q: 2 }); tone(c, o, t, { f: hz(60 + i * 2), at: i * 0.1, len: 0.08, vol: 0.08, type: "triangle" }); }),
+  gavel: (c: Ctx, o: AudioNode, t: number) => [0, 0.2].forEach((at) => { noise(c, o, t, { at, len: 0.05, vol: 0.34, f: 1500, q: 1.2 }); tone(c, o, t, { f: 300, to: 130, at, len: 0.13, vol: 0.34, type: "triangle" }); }),
+  bid: (c: Ctx, o: AudioNode, t: number) => { tone(c, o, t, { f: hz(76), len: 0.12, vol: 0.13 }); tone(c, o, t, { f: hz(83), at: 0.06, len: 0.16, vol: 0.1 }); },
   prize: bells([79, 84, 88, 91, 96, 100], 0.07, 0.5),
   snap: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.03, vol: 0.3, f: 4200 }); noise(c, o, t, { at: 0.09, len: 0.05, vol: 0.22, f: 2400 }); },
   green: (c: Ctx, o: AudioNode, t: number) => tone(c, o, t, { f: 1046, len: 0.4, vol: 0.2, type: "triangle" }),

@@ -178,8 +178,9 @@ export const items: Item[] = [
   { id: "fountain", name: ["Air mancur", "Fountain"], kind: "decor", w: 2, d: 2, price: 5000, level: 8, gems: 25 },
   { id: "goldcar", name: ["Patung mobil emas", "Golden car statue"], kind: "decor", w: 3, d: 2, price: 9000, level: 12, gems: 40 },
 ];
-/** What stands in the junkyard. Only the scene there uses it: nobody can own these, and a save that has one is refused. */
+/** What stands in the junkyard and in the auction hall. Only the scenes there use it: nobody can own these, and a save that has one is refused. */
 export const yardThings: Item[] = [
+  { id: "rostrum", name: ["Mimbar juru lelang", "Auctioneer's desk"], kind: "decor", w: 4, d: 2, price: 0, level: 1 }, { id: "seats", name: ["Kursi peserta", "Seats"], kind: "decor", w: 2, d: 3, price: 0, level: 1 },
   { id: "crane", name: ["Derek magnet", "Magnet crane"], kind: "decor", w: 3, d: 3, price: 0, level: 1 }, { id: "barrel", name: ["Drum karatan", "Rusty barrel"], kind: "decor", w: 1, d: 1, price: 0, level: 1 },
   { id: "heap-a", name: ["Tumpukan rongsokan", "Scrap heap"], kind: "decor", w: 4, d: 3, price: 0, level: 1 }, { id: "heap-b", name: ["Tumpukan rongsokan", "Scrap heap"], kind: "decor", w: 4, d: 3, price: 0, level: 1 }, { id: "heap-c", name: ["Tumpukan rongsokan", "Scrap heap"], kind: "decor", w: 3, d: 4, price: 0, level: 1 },
 ];
@@ -497,7 +498,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -547,6 +548,9 @@ export const missions: Mission[] = [
   { id: "first-pit", title: ["Balapan bersama kru balap", "Race with a race crew"], event: "pit_raced", target: 1, coins: 300 },
   { id: "pit-many", title: ["Balapan 25 kali bersama kru", "Run 25 races with your crew"], event: "pit_raced", target: 25, coins: 1500 },
   { id: "pit-master", title: ["Balapan 100 kali bersama kru", "Run 100 races with your crew"], event: "pit_raced", target: 100, coins: 4000, credits: 2 },
+  { id: "first-gavel", title: ["Menangkan satu lelang mobil", "Win a car at the auction"], event: "auction_won", target: 1, coins: 800 },
+  { id: "gavel-ten", title: ["Menangkan 10 lelang mobil", "Win 10 cars at the auction"], event: "auction_won", target: 10, coins: 5000, credits: 3 },
+  { id: "first-consign", title: ["Jual satu mobil lewat lelang", "Sell a car at the auction"], event: "auction_sold", target: 1, coins: 800 },
   { id: "wash-ten", title: ["Cuci mobil 10 kali", "Wash cars 10 times"], event: "car_washed", target: 10, coins: 800 },
   { id: "wash-fifty", title: ["Cuci mobil 50 kali", "Wash cars 50 times"], event: "car_washed", target: 50, coins: 3000, credits: 2 },
   { id: "first-wreck", title: ["Perbaiki satu mobil rongsokan", "Restore a wreck"], event: "car_restored", target: 1, coins: 1000, credits: 1 },

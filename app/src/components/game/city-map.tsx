@@ -5,8 +5,9 @@ import { memo, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { formatDays } from "@/components/ui/format";
-import { DealerIcon, JunkIcon } from "@/components/ui/game-icons";
+import { DealerIcon, GavelIcon, JunkIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
+import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
 import { dayOf } from "@/game/engine";
 import { needHelp, neighbors } from "@/game/hood";
@@ -19,13 +20,13 @@ import { Area, box, can, Shape, Shop, Tree, type Part } from "./art";
 /** What always fits in the window. The ground goes on past it, for wider screens. */
 const VIEW = { x: -560, y: -200, w: 1120, h: 930 };
 /** The middle of every plot in tiles, and how high its pin floats. */
-const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 2.7], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6] };
+const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 2.7], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6], [HALL]: [23.6, 10.8, 3.5] };
 const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
 /** A garage as you see it from the air: walls, a flat roof with an edge, and a door. */
 const garage = (x: number, y: number, c: string, roof: string): Part[] => [box(x - 1.5, y - 1.5, 0, 3, 2.7, 1.5, c), box(x - 1.7, y - 1.7, 1.5, 3.4, 3.1, 0.22, roof), box(x - 0.9, y + 1.2, 0, 1.8, 0.06, 1.1, "#e6edf3"), box(x - 1.1, y + 1.2, 1.15, 2.2, 0.12, 0.28, roof), box(x + 1.5, y - 0.9, 0.5, 0.06, 1.2, 0.6, "#a5dcf5")];
 
 const Ground = memo(function Ground() {
-  const roads = [6, 13], R = 30, w = 1.5, dashes = Array.from({ length: 40 }, (_, i) => i * 1.5 - R / 2), D = at[DEALER], Y = at[YARD], glass = "#bfe6f7";
+  const roads = [6, 13], R = 30, w = 1.5, dashes = Array.from({ length: 40 }, (_, i) => i * 1.5 - R / 2), D = at[DEALER], Y = at[YARD], H = at[HALL], glass = "#bfe6f7";
   return (
     <svg aria-hidden viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 size-full overflow-visible">
       <Area x={-R} y={-R} w={90} d={90} c="#8fce55" />
@@ -51,6 +52,13 @@ const Ground = memo(function Ground() {
         can(Y[0] - 1.7, Y[1] + 0.6, 0, 0.4, 0.2, "#3d4852"), can(Y[0] - 1.7, Y[1] + 0.6, 0.2, 0.4, 0.2, "#3d4852"), can(Y[0] - 1.6, Y[1] + 1.7, 0, 0.4, 0.2, "#3d4852"),
         box(Y[0] + 0.4, Y[1] - 0.5, 0, 1.2, 1, 0.3, "#26333f"), box(Y[0] + 0.5, Y[1] - 0.4, 0.3, 1, 0.8, 0.8, "#ffc823"), ...Array.from({ length: 6 }, (_, i) => box(Y[0] + 0.9 + i * 0.16, Y[1] - 0.1 + i * 0.16, 1.1 + i * 0.26, 0.2, 0.2, 0.26, i % 2 ? "#26333f" : "#ffc823"))]} />
       {[[Y[0] - 3.7, Y[1] + 0.4], [Y[0] + 1.6, Y[1] + 3.6]].map(([x, y]) => <Tree key={x} x={x} y={y} k={0.7} />)}
+      {/* The auction hall: steps, a row of columns under a gable, and a golden dome with a flag. */}
+      <Area x={H[0] - 3} y={H[1] - 2.9} w={6.2} d={6.3} c="#dccda6" /><Area x={H[0] - 2.8} y={H[1] - 2.7} w={5.8} d={5.9} c="#efe3c2" /><Area x={H[0] - 0.7} y={H[1] + 1.9} w={1.4} d={1.6} c="#c42838" />
+      <Parts list={[box(H[0] - 2.4, H[1] - 2.3, 0, 4.8, 4.2, 0.16, "#d8c79c"), box(H[0] - 2.2, H[1] - 2.1, 0.16, 4.4, 3.8, 0.16, "#e8dab4"), box(H[0] - 2, H[1] - 1.9, 0.32, 4, 2.7, 1.7, "#fff3d6"), box(H[0] - 0.45, H[1] + 0.8, 0.32, 0.9, 0.05, 1.2, "#8f5128"),
+        ...[-1.7, -0.95, 0.65, 1.4].map((x) => box(H[0] + x, H[1] + 0.8, 0.75, 0.4, 0.04, 0.8, "#1b55a8")), ...[-1.3, -0.3, 0.7].map((y) => box(H[0] + 2, H[1] + y, 0.75, 0.04, 0.5, 0.8, "#164a94")), ...[-1.85, -1.1, -0.62, 0.62, 1.1, 1.85].map((x) => can(H[0] + x, H[1] + 1.4, 0.32, 0.12, 1.7, "#ffffff")),
+        box(H[0] - 2.2, H[1] - 2.1, 2.02, 4.4, 3.8, 0.24, "#ffc823"), box(H[0] - 2.1, H[1] - 2, 2.26, 4.2, 3.6, 0.34, "#1b55a8"), can(H[0], H[1] - 0.2, 2.6, 0.95, 0.3, "#fff3d6"), can(H[0], H[1] - 0.2, 2.9, 0.86, 0.4, "#ffc823", 0.86), can(H[0], H[1] - 0.2, 3.3, 0.74, 0.32, "#ffc823", 0.7), can(H[0], H[1] - 0.2, 3.62, 0.52, 0.2, "#ffc823", 0.3)]} />
+      <polygon points={points([H[0] - 1.5, H[1] + 1.6, 2.6], [H[0] + 1.5, H[1] + 1.6, 2.6], [H[0], H[1] + 1.6, 3.35])} fill="#fff3d6" stroke="#ffc823" strokeWidth="3" strokeLinejoin="round" />
+      {[[H[0] - 3.4, H[1] + 2.4], [H[0] + 2.6, H[1] + 3.6]].map(([x, y]) => <Tree key={x} x={x} y={y} k={0.7} />)}
       {/* The dealer: glass all round, a red roof, and a car on the square in front. */}
       <Area x={D[0] - 2.8} y={D[1] - 2.8} w={6.4} d={6.4} c="#dfe7ee" /><Area x={D[0] - 2.6} y={D[1] - 2.6} w={6} d={6} c="#eef3f7" />
       <Parts list={[box(D[0] - 2, D[1] - 2, 0, 4, 3, 0.12, "#8f9aa5"), box(D[0] - 1.9, D[1] - 1.9, 0.12, 3.8, 2.8, 1.9, glass), box(D[0] - 2.2, D[1] - 2.2, 2.02, 4.4, 3.4, 0.5, "#d3121d"), box(D[0] - 2, D[1] - 2, 2.52, 4, 3, 0.1, "#f4f7fa")]} />
@@ -85,10 +93,13 @@ export function CityMap({ here, onClose, onVisit, onFriends }: { /** Where you a
         {(() => { const low = state.level < JUNK.level, calls = yardCalls(state, now); return (
           <button type="button" disabled={low} aria-current={here === YARD ? "location" : undefined} onClick={() => onVisit(YARD)} style={put(at[YARD])} className={clsx("group", pin)} aria-label={low ? t(`Tempat rongsokan, terbuka di level ${JUNK.level}`, `Junkyard, opens at level ${JUNK.level}`) : calls ? t("Tempat rongsokan, ada pencarian gratis", "Junkyard, free searches waiting") : t("Tempat rongsokan", "Junkyard")}>
             <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent", here === YARD ? "border-coins" : "border-surface")}><JunkIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {JUNK.level}</> : t("Rongsokan", "Junkyard"))}</button>); })()}
+        {(() => { const low = state.level < AUCTION.level, calls = hallCalls(state, now); return (
+          <button type="button" disabled={low} aria-current={here === HALL ? "location" : undefined} onClick={() => onVisit(HALL)} style={put(at[HALL])} className={clsx("group", pin)} aria-label={low ? t(`Balai lelang, terbuka di level ${AUCTION.level}`, `Auction hall, opens at level ${AUCTION.level}`) : calls ? t("Balai lelang, hasilnya sudah ada", "Auction hall, a result is waiting") : t("Balai lelang", "Auction hall")}>
+            <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent", here === HALL ? "border-coins" : "border-surface")}><GavelIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {AUCTION.level}</> : t("Balai Lelang", "Auction"))}</button>); })()}
         <button type="button" aria-current={here === DEALER ? "location" : undefined} onClick={() => onVisit(DEALER)} style={put(at[DEALER])} className={clsx("group z-10", pin)} aria-label={t("Dealer Ferrari", "Ferrari dealer")}>
           <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent max-md:size-13! md:size-17! short:size-12!", here === DEALER ? "border-coins" : "border-surface")}><DealerIcon className="size-9 md:size-12 short:size-8!" /></span>{tag(t("Dealer Ferrari", "Ferrari dealer"))}</button>
       </div></div>
-      <p className="mt-2 text-sm text-muted">{t(`Dealer Ferrari memajang 5 mobil. Susunannya ganti dalam ${formatDays((dealer.ends - now) / 1000, lang)}.`, `The Ferrari dealer has 5 cars on show. The line-up changes in ${formatDays((dealer.ends - now) / 1000, lang)}.`)}</p>
+      <p className="mt-2 text-sm text-muted">{t(`Dealer Ferrari memajang 5 mobil. Susunannya ganti dalam ${formatDays((dealer.ends - now) / 1000, lang)}.`, `The Ferrari dealer has 5 cars on show. The line-up changes in ${formatDays((dealer.ends - now) / 1000, lang)}.`)} {state.level >= AUCTION.level && t(`Balai lelang membawa 4 mobil baru dalam ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`, `The auction hall gets 4 new cars in ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`)}</p>
     </GameWindow>
   );
 }
