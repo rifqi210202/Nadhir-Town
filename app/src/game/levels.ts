@@ -11,6 +11,7 @@ import { crew } from "./people.ts";
 import { PIT_LEVELS, placesAt } from "./pit.ts";
 import { cups } from "./prix.ts";
 import { leagues } from "./champ.ts";
+import { tables } from "./pot.ts";
 import { spinBoxes } from "./spin.ts";
 import { modes } from "./story.ts";
 
@@ -36,7 +37,7 @@ export function opensAt(level: number): Opened {
     { what: ["Pekerjaan", "Jobs"], names: names(cat.jobs) }, { what: ["Karyawan", "Employees"], names: crew.filter((x) => x.level === level).map((x) => same(x.name)) },
     { what: ["Kru balap", "Race crew"], names: PIT_LEVELS.includes(level) ? [[`bisa ${placesAt(level)} orang`, placesAt(level) === 1 ? "1 person" : `up to ${placesAt(level)} people`]] : [] },
     { what: ["Antar barang", "Deliveries"], names: names(cat.deliveries) }, { what: ["Jalan-jalan", "Long trips"], names: names(cat.tours) },
-    { what: ["Mode cerita", "Story mode"], names: names(modes) }, { what: ["Tempat balap", "Racing places"], names: names(cat.spots) }, { what: ["Grand Prix tim", "Team Grand Prix"], names: names(cups) }, { what: ["Kejuaraan balap", "Championships"], names: names(leagues) }, { what: ["Lawan", "Rivals"], names: cat.rivals.filter((x) => x.level === level).map((x) => same(x.name)) }, { what: ["Tetangga", "Neighbors"], names: neighbors.filter((x) => x.level === level).map((x) => same(x.name)) },
+    { what: ["Mode cerita", "Story mode"], names: names(modes) }, { what: ["Tempat balap", "Racing places"], names: names(cat.spots) }, { what: ["Grand Prix tim", "Team Grand Prix"], names: names(cups) }, { what: ["Kejuaraan balap", "Championships"], names: names(leagues) }, { what: ["Taruhan koin", "Coin races"], names: names(tables) }, { what: ["Lawan", "Rivals"], names: cat.rivals.filter((x) => x.level === level).map((x) => same(x.name)) }, { what: ["Tetangga", "Neighbors"], names: neighbors.filter((x) => x.level === level).map((x) => same(x.name)) },
     { what: ["Misi berantai", "Mission chains"], names: names(cat.chains) }, { what: ["Mystery Box", "Mystery Box"], names: names(spinBoxes) },
     { what: ["Tempat rongsokan", "Junkyard"], names: level === JUNK.level ? [["Buka", "Open"]] : [] }, { what: ["Kopdar dan Sunmori", "Car meets"], names: level === KOPDAR.level ? [["Buka", "Open"]] : [] }, { what: ["Balai lelang", "Auction hall"], names: level === AUCTION.level ? [["Buka", "Open"]] : [] },
     { what: ["Pelek", "Rims"], names: names(cat.rims) }, { what: ["Part", "Parts"], names: names(cat.parts) }, { what: ["Livery", "Liveries"], names: names(liveries) }, { what: ["Pelat nomor", "Number plates"], names: names(plates.slice(1)) }, { what: ["Baju", "Clothes"], names: names(cat.clothes.filter((c) => c.price)) },

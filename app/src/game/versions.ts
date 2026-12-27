@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.58", date: "2026-12-27", name: ["Balapan taruhan koin", "Race for coins"], changes: [
+    ["Balapan punya tab baru: Taruhan koin. Empat pembalap patungan koin yang sama banyak, lalu adu gugur di semifinal dan final. Pemenangnya membawa pulang semua koin.", "Races have a new tab: Race for coins. Four drivers put in the same number of coins and race a knockout with a semifinal and a final. The winner takes all the coins."],
+    ["Ada lima patungan, dari 100 sampai 4.000 koin. Makin besar patungannya, makin jago lawannya. Tenaga mobil lawan mengikuti mobilmu.", "There are five pots, with entries from 100 to 4,000 coins. The bigger the pot, the better the rivals. Their cars are as strong as yours."],
+    ["Kamu boleh ikut paling banyak 3 kali sehari. Finalnya menunggu, jadi kamu bisa isi bensin atau servis dulu.", "You can enter up to 3 times a day. The final waits for you, so you can fill up or have your car serviced first."],
+    ["Ada juga 3 misi dan 2 gelar baru.", "There are also 3 new missions and 2 new titles."]] },
   { id: "1.57", date: "2026-12-27", name: ["Kejuaraan balap", "Championships"], changes: [
     ["Balapan punya tab baru: Kejuaraan. Satu musim berisi lima seri di lima kota, melawan tujuh pembalap yang sama. Setiap seri memberi poin, dan poin terbanyak jadi juara umum.", "Races have a new tab: Championship. A season has five races in five towns, against the same seven drivers. Every race gives points, and the most points win the season."],
     ["Ada empat kelas dengan batas tenaga: 250, 400, 600, dan 900 HP. Jadi mobil kecilmu juga bisa juara, asal tidak melebihi batas kelasnya.", "There are four classes with a power limit: 250, 400, 600 and 900 HP. So your small cars can win too, as long as they stay under the limit."],

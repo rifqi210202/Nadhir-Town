@@ -35,7 +35,7 @@ export const challengers: Challenger[] = [
   { name: "Bung Roy", look: look({ skin: "#5f3a24", hair: "short", face: "grin", hat: "helmet", top: "racesuit", bottom: "racepants", shoes: "raceshoes" }), hello: ["Rekorku belum pernah pecah di jalan ini. Mau coba?", "Nobody has broken my record on this road. Care to try?"], lost: ["Rekor memang dibuat untuk dipecahkan.", "Records are there to be broken."], won: ["Rekornya masih aman!", "The record stands!"] },
   { name: "Eyang Turbo", look: look({ skin: "#d9995f", hair: "short", hairColor: "#aab4bd", beard: "full", face: "smile", hat: "peci", top: "batik", bottom: "sarong", shoes: "sandals", glasses: "round" }), hello: ["Jangan sungkan sama orang tua. Gas saja, Nak!", "Don't go easy on an old man. Floor it, kid!"], lost: ["Eyang bangga. Muda-muda sudah kencang.", "I am proud of you. So young and so fast."], won: ["Umur boleh tua, turbonya baru!", "I may be old, but the turbo is new!"] },
 ];
-const paints = ["#e02d2d", "#1557a3", "#3f9a35", "#e8a317", "#f1f2f2", "#26333f", "#d96a9c", "#4a3796", "#1f9fb0", "#d9601a", "#c0c4c8", "#a9d8c0"];
+export const paints = ["#e02d2d", "#1557a3", "#3f9a35", "#e8a317", "#f1f2f2", "#26333f", "#d96a9c", "#4a3796", "#1f9fb0", "#d9601a", "#c0c4c8", "#a9d8c0"];
 
 /** The number a player's challengers are drawn from. */
 export const dareSeed = (id: string) => [...id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) || 1;
@@ -43,7 +43,7 @@ export const challenger = (seed: number, n: number) => challengers[(seed + n * 5
 /** The challenger who is waiting for an answer, or null. */
 export const dareNow = (s: Pick<State, "dare">, now: number) => (s.dare.at && now >= s.dare.at ? { n: s.dare.n, who: challenger(s.dare.seed, s.dare.n) } : null);
 
-const rides = cat.cars.flatMap((c) => Array.from({ length: cat.tunes.length + 1 }, (_, engine) => ({ car: c.id, engine, power: cat.powerAt(c.id, engine) })));
+export const rides = cat.cars.flatMap((c) => Array.from({ length: cat.tunes.length + 1 }, (_, engine) => ({ car: c.id, engine, power: cat.powerAt(c.id, engine) })));
 /** The id of a race says everything about it: which challenger, how hard, and the power it was matched to. */
 export const dareId = (n: number, mode: DareId, power: number) => `dare:${n}:${mode}:${power}`;
 export type DareRace = { n: number; mode: DareMode; power: number; person: Challenger; gem: boolean; rival: Omit<cat.Rival, "level"> };

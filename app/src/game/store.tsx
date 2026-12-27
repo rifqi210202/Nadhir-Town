@@ -1,4 +1,5 @@
 "use client";
+import { POT } from "./pot.ts";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useToast } from "@/components/ui/toast";
 import { api, type Loaded } from "./api";
@@ -20,6 +21,7 @@ const messages: Record<ErrorCode, Text> = {
   not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"], price: ["Harga pasar baru saja berubah. Cek harga barunya.", "The market price just changed. Check the new one."], prints: ["Tempat livery buatanmu penuh. Hapus satu dulu.", "There is no room for more of your own liveries. Remove one first."], spin: ["Ambil dulu mobil dari Mystery Box", "Take the car from the Mystery Box first"],
   yard: ["Mobil rongsokan ini sudah tidak ada. Lihat yang baru.", "This wreck is gone. Have a look at the new ones."], parts: ["Suku cadangnya belum cukup", "You do not have enough parts yet"], projects: ["Bengkel rongsokan penuh. Selesaikan satu mobil dulu.", "The workshop corner is full. Finish a car first."],
   outbid: ["Keduluan! Harganya sudah naik.", "Somebody was quicker. The price went up."], sale: ["Selesaikan dulu lelang yang sedang berjalan", "Finish the sale that is going on first"], sales: ["Jatah lelang mobilmu hari ini sudah habis", "You cannot bring more cars to the auction today"],
+  pot_day: [`Balapan taruhan koin paling banyak ${POT.perDay} kali sehari`, `At most ${POT.perDay} coin races a day`], pot_open: ["Selesaikan dulu taruhan koinmu yang masih berjalan", "Finish the coin race you are in first"],
   power: ["Tenaga mobil ini melebihi batas kelasnya", "This car is over the power limit of the class"],
   team: ["Jumlah mobil di tim belum pas", "The team does not have the right number of cars"],
   meet: ["Ikut kopdarnya dulu, baru mengobrol", "Join the meet first, then talk to people"],

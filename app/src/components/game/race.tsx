@@ -34,6 +34,8 @@ import { Weather } from "./weather";
 import { PrixTab, usePrix } from "./prix";
 import { ChampResult, ChampTab } from "./champ";
 import { champRace } from "@/game/champ";
+import { PotResult, PotTab } from "./pot";
+import { potRace } from "@/game/pot";
 import { XpGain } from "./xp-gain";
 
 const startNames: Record<Start, [string, string]> = { bite: ["Menggigit", "They bit"], safe: ["Aman", "Safe"], slip: ["Selip", "They spun"] };
@@ -42,7 +44,7 @@ const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per
 
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
-  const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, cat.tuned(car)), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), series = champRace(race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
+  const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, cat.tuned(car)), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), series = champRace(race.rival), pot = potRace(race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
   const [help] = useState(() => helpOf(race.crew ?? [], state.pit.races)), half = biteHalf(help);
   const { green, shiftAt, biteAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, lift: null as number | null, start: "safe" as Start, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
@@ -113,7 +115,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   return (
     <div ref={start} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
       <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-[clamp(2.5rem,calc(100dvh-616px),5rem)] sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
-        <RaceStreet climate={climate} shift={view.me} town={series ? series.stop.place : scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
+        <RaceStreet climate={climate} shift={view.me} town={pot ? pot.table.place : series ? series.stop.place : scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
         {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit, view.foeSmoke)}
         {race.crew && <PitSide ids={race.crew} cheer={view.phase === "done" || (view.phase === "shift" && view.me < 0.3)} />}
         {lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit, view.smoke, view.tilt)}
@@ -141,22 +143,24 @@ const LockedAt = ({ level }: { level: number }) => <p className="inline-flex shr
 export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: { car?: string; /** Answers the challenger who is waiting. */ dare?: boolean; onDare?: () => void; /** Opens the story instead of the town. */ story?: boolean; /** Someone who blocks the road on the map adventure. */ boss?: string; onBack?: () => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000);
   const free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), say = useStopText(), [mine, setMine] = useState(() => car ?? (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
-  const [tab, setTab] = useState(state.prix.open ? "prix" : state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
+  const [tab, setTab] = useState(state.prix.open ? "prix" : state.pot.open ? "pot" : state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
   const waiting = dareNow(state, now), [level, setLevel] = useState<DareId>("medium");
   const own = free.find((c) => c.id === mine) ?? free[0], power = own ? carPower(own) : 0, stop = own ? carStop(state, own, now) : null, stuck = !own || !!stop, why = stop && say(stop, own);
   const [picking, setPicking] = useState(false);
   const begin = (out: Outcome | null) => { if (out?.race) { setResult(null); setRace(out.race); } };
   const start = async (rival: string, practice: boolean, using = own?.id) => { if (!using) return; if (!story && !dare) setTab(champRace(rival) ? "champ" : cat.isBettor(rival) ? "bet" : cat.streetOf(rival) || practice ? "map" : "list"); const out = await act("openRace", { id: uid(), car: using, rival, practice, seed: newSeed() }, practice ? "practice" : rival); begin(out); };
-  const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.champ ? (out.champ.end && out.champ.end.place < 3 ? "prize" : out.champ.place < 3 ? "win" : "lose") : out.verdict?.won ? (out.prize || out.bet || (out.story && !out.story.again) ? "prize" : "win") : "lose"); } };
+  const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.pot ? (out.pot.coins ? "prize" : out.pot.won ? "win" : "lose") : out.champ ? (out.champ.end && out.champ.end.place < 3 ? "prize" : out.champ.place < 3 ? "win" : "lose") : out.verdict?.won ? (out.prize || out.bet || (out.story && !out.story.again) ? "prize" : "win") : "lose"); } };
   const close = (open: boolean) => { if (!open) onClose(); };
   useEffect(() => { setMood("race"); return () => setMood("garage"); }, []);
 
+  const [table, setTable] = useState<string | null>(null);
   const [series, setSeries] = useState<string | null>(null);
   const prix = usePrix({ onClose, onTab: () => setTab("prix") });
 
   if (picking) return <PitWindow onBack={() => setPicking(false)} />;
   if (prix.window) return prix.window;
-  if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : champRace(race.rival) ? t(`Seri ${champRace(race.rival)!.round + 1}, lawan ${racerOf(state, race.rival).name}`, `Race ${champRace(race.rival)!.round + 1}, against ${racerOf(state, race.rival).name}`) : t(`Lawan ${racerOf(state, race.rival).name}`, `Against ${racerOf(state, race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
+  if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : potRace(race.rival) ? (potRace(race.rival)!.stage ? t(`Final, lawan ${racerOf(state, race.rival).name}`, `Final, against ${racerOf(state, race.rival).name}`) : t(`Semifinal, lawan ${racerOf(state, race.rival).name}`, `Semifinal, against ${racerOf(state, race.rival).name}`)) : champRace(race.rival) ? t(`Seri ${champRace(race.rival)!.round + 1}, lawan ${racerOf(state, race.rival).name}`, `Race ${champRace(race.rival)!.round + 1}, against ${racerOf(state, race.rival).name}`) : t(`Lawan ${racerOf(state, race.rival).name}`, `Against ${racerOf(state, race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
+  if (result?.out.pot) return <PotResult out={result.out} onClose={onClose} onNext={() => { setTable(null); setTab("pot"); setResult(null); }} />;
   if (result?.out.champ) return <ChampResult out={result.out} onClose={onClose} onNext={() => { if (result.out.champ!.end) setSeries(null); setTab("champ"); setResult(null); }} />;
   if (result?.out.bet) {
     const { won, car: x } = result.out.bet, v = result.out.verdict!, name = cat.carModel(x.model).name, who = cat.racer(result.race.rival).name;
@@ -259,5 +263,5 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
       <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted">{t("Menang memberi", "A win pays")} <Price amount={cat.RACE.coins} currency="coins" />, {t(`paling banyak ${cat.RACE.perDay} kali sehari per lawan.`, `up to ${cat.RACE.perDay} times a day per rival.`)}</p>
     </div>
   );
-  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} onTab={setTab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "prix", label: t("Grand Prix tim", "Team Grand Prix"), content: <PrixTab onGo={prix.go} onCrew={() => setPicking(true)} pick={prix.pick} onPick={prix.setPick} /> }, { value: "champ", label: t("Kejuaraan", "Championship"), content: <ChampTab pick={series} onPick={setSeries} onCrew={() => setPicking(true)} onRace={(rival, c) => start(rival, false, c)} /> }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <><PitRow onPick={() => setPicking(true)} /><BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /></> }]} />;
+  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} onTab={setTab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "prix", label: t("Grand Prix tim", "Team Grand Prix"), content: <PrixTab onGo={prix.go} onCrew={() => setPicking(true)} pick={prix.pick} onPick={prix.setPick} /> }, { value: "champ", label: t("Kejuaraan", "Championship"), content: <ChampTab pick={series} onPick={setSeries} onCrew={() => setPicking(true)} onRace={(rival, c) => start(rival, false, c)} /> }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "pot", label: t("Taruhan koin", "Race for coins"), content: <PotTab pick={table} onPick={setTable} onCrew={() => { setTab("pot"); setPicking(true); }} onEnter={async (x, c) => begin(await act("openPot", { id: uid(), table: x, car: c, seed: newSeed() }, "pot"))} onRace={async (c) => begin(await act("racePot", { id: uid(), car: c, seed: newSeed() }, "pot"))} onResume={async () => begin(await act("resumePot", { id: state.pot.open!.run!.id }, "resume-pot"))} /> }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <><PitRow onPick={() => setPicking(true)} /><BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /></> }]} />;
 }

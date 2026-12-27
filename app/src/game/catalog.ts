@@ -499,7 +499,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -516,6 +516,9 @@ export const missions: Mission[] = [
   { id: "season-race", title: ["Jadi tercepat di satu seri kejuaraan", "Win one race of a championship"], event: "champ_race", target: 1, coins: 500 },
   { id: "season-podium", title: ["Naik podium di akhir musim kejuaraan", "End a championship on the podium"], event: "champ_podium", target: 1, coins: 1000, credits: 1 },
   { id: "season-gold", title: ["Juara umum kejuaraan 5 kali", "Win 5 championships"], event: "champ_won", target: 5, coins: 6000, credits: 3 },
+  { id: "pot-try", title: ["Ikut balapan taruhan koin", "Enter a coin race"], event: "pot_entered", target: 1, coins: 300 },
+  { id: "pot-win", title: ["Bawa pulang satu patungan koin", "Take home the pot of a coin race"], event: "pot_won", target: 1, coins: 600 },
+  { id: "pot-ten", title: ["Menangkan 10 balapan taruhan koin", "Win 10 coin races"], event: "pot_won", target: 10, coins: 5000, credits: 2 },
   { id: "second-car", title: ["Beli satu mobil", "Buy a car"], event: "car_bought", target: 1, coins: 500 },
   { id: "first-plate", title: ["Pasang pelat nomormu sendiri", "Put on a number plate of your own"], event: "plate_on", target: 1, coins: 200 },
   { id: "first-wash", title: ["Cuci mobilmu sendiri", "Wash your own car"], event: "car_washed", target: 1, coins: 200 },

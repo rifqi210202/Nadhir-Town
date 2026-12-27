@@ -598,6 +598,19 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - Medals and the podium are drawn in code, so there is no new picture file.
 - Not known yet: how hard the classes feel for real people, and whether they keep a car under a limit on purpose.
 
+## Race for coins (v1.58, screen S73)
+
+- Four drivers put in the same entry and race a knockout. The player drives a semifinal and the final; the other semifinal follows from the day. The pot is always four entries, so nothing is added or kept by the house, and prize people of the crew add nothing to it.
+- Nothing is drawn by lot. The rivals bring cars matched to the one the player uses, so a stronger car does not buy the pot. Only the skill of the rivals grows with the entry.
+- At most three a day. It keeps a bad day from emptying a garage and a good one from filling it.
+- Measured with fixed scores: 700 points win the cheapest pot three times in four and the second one time in four. 900 win the fourth pot 73% of the time and the last one 40%, 950 win the last one 72%. A clean run is about 850 to 950.
+- The entry is paid when the semifinal starts. A race that is cut off can be run once more with the same luck, as with races for cars. Without that rule a bad race could be closed and started again. After the second time only a loss is left.
+- The final waits as long as the player likes, also over midnight, and may be driven with another car.
+- The coins are earned in the game and cannot be bought with real money. The screen says so.
+- The helmet with coins is drawn in code, so there is no new picture file.
+- The browser test used to run ten windows at once. On a slow day of the build machine that missed measured times, also with the version before this one. It now runs as many as there are cores, with the same checks and limits (`LANES` changes the number).
+- Not known yet: how it feels to real players to lose an entry, and whether three a day is the right number.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
