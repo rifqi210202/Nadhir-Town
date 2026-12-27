@@ -25,7 +25,7 @@ import { DareCard } from "./dare";
 import { ExpoCard } from "./expo";
 import { DeliveryWindow } from "./delivery";
 import { LiveryWindow } from "./livery";
-import { EngineWindow, PartWindow, type Kind } from "./parts";
+import { PartWindow, type Kind } from "./parts";
 import { RaceWindow } from "./race";
 import { chooseSound, useSoundChoice } from "@/game/sound";
 import { ScreenTools } from "./screen-tools";
@@ -37,6 +37,7 @@ import { GalleryWindow } from "./gallery-window";
 import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
 import { CareWindow } from "./car-care";
+import { EngineWindow, useTuneDone } from "./engine-parts";
 import { JobsWindow } from "./jobs-window";
 import { MarketWindow } from "./market-window";
 import { LandOffer, LandWindow } from "./land-window";
@@ -75,6 +76,9 @@ export function Garage() {
   useEffect(() => { if (bonus && !offered.current && !open && !editing && !visiting) { offered.current = true; setOpen({ w: "daily" }); } }, [bonus, open, editing, visiting]);
   const before = useRef(step);
   useEffect(() => { if (before.current === TUTORIAL_DONE - 1 && step === TUTORIAL_DONE) toast({ tone: "reward", title: t("Kamu sudah siap", "You are ready"), detail: t("Garasi ini sekarang milikmu sepenuhnya.", "The garage is all yours now.") }); before.current = step; }, [step, t, toast]);
+
+  // Not over a race that is being driven.
+  useTuneDone(!!open && !!state.race);
 
   if (editing) return <EditGarage onDone={() => setEditing(false)} />;
   if (visiting) return <VisitGarage onHome={() => setVisiting(false)} />;

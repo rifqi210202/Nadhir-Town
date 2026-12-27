@@ -67,7 +67,7 @@ const Stars = ({ n }: { n: number }) => <span aria-hidden className="flex justif
 /** Always in reach under the story: who comes next and what you drive. */
 export function StoryNext({ own, spot, stuck, why, onRace }: { own?: OwnedCar; spot: StorySpot | null; stuck: boolean; /** What keeps the car at home. */ why: string | null; onRace: (r: StoryRace) => void }) {
   const { state, pending } = useGame(), { t } = useLang(), { next } = storyNow(state, spot); if (!next) return null;
-  return <><p className="min-w-0 grow basis-0 leading-5"><b className="block">{t(`Berikutnya: ${next.rival.name}`, `Up next: ${next.rival.name}`)}</b><span className="text-sm text-muted">{own ? t(`Kamu pakai ${cat.carModel(own.model).name}, tenaga ${carPower(own)}`, `You drive the ${cat.carModel(own.model).name}, ${carPower(own)} power`) : t("Semua mobil sedang keluar", "Every car is out")}</span></p>
+  return <><p className="min-w-0 grow basis-0 leading-5"><b className="block">{t(`Berikutnya: ${next.rival.name}`, `Up next: ${next.rival.name}`)}</b><span className="text-sm text-muted">{own ? t(`Kamu pakai ${cat.carModel(own.model).name}, tenaga ${carPower(own)} HP`, `You drive the ${cat.carModel(own.model).name}, ${carPower(own)} HP`) : t("Semua mobil sedang keluar", "Every car is out")}</span></p>
     <Button className="shrink-0" disabled={stuck} loading={pending === next.id} onClick={() => onRace(next)}>{why ?? t("Mulai balapan", "Start the race")}</Button></>;
 }
 
@@ -126,7 +126,7 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
             <li key={r.id} className={clsx("flex items-center gap-2 border-b border-line py-2 last:border-0 sm:gap-3", r.champion && "mt-1 rounded-md border-0 bg-warning-soft px-2")}>
               <span className="relative w-19 shrink-0"><CarSprite model={r.rival.car} paint={r.rival.paint} rim={r.rival.rim} fit={r.rival.fit} view="side" className={clsx(!ready && "opacity-50")} />{r.champion && <Avatar look={c.champ.look} crop="face" className="absolute -top-1 -left-1 size-9 rounded-pill border-2 border-surface bg-sky" />}</span>
               <div className="min-w-0 grow leading-5"><p className="font-semibold">{r.at + 1}. {r.rival.name}{r.champion && <span className="ml-1 inline-block rounded-pill bg-cta px-2 text-xs text-on-cta">{t("Juara", "Champion")}</span>}</p>
-                <p className="text-sm text-muted">{cat.carModel(r.rival.car).name}, {t(`tenaga ${them}`, `${them} power`)}</p>
+                <p className="text-sm text-muted">{cat.carModel(r.rival.car).name}, {t(`tenaga ${them} HP`, `${them} HP`)}</p>
                 {beaten ? <p className="flex items-center gap-1 text-sm font-semibold text-success"><Check aria-hidden className="size-4" strokeWidth={3} />{t("Hadiah sudah diambil", "Reward taken")}</p> : <PrizeList prize={r.prize} car={own} />}
                 {ready && !beaten && them > power * 1.3 && <p className="text-sm text-warning">{t("Jauh lebih kuat dari mobilmu", "Much stronger than your car")}</p>}</div>
               {ready ? <Button size="sm" variant={beaten ? "secondary" : "primary"} disabled={stuck} loading={pending === r.id} aria-label={beaten ? t(`Ulang lawan ${r.rival.name}`, `Rematch ${r.rival.name}`) : t(`Tantang ${r.rival.name}`, `Race ${r.rival.name}`)} onClick={() => { onSpot({ mode: id, chapter: open }); onRace(r.id); }}>{beaten ? t("Ulang", "Rematch") : t("Tantang", "Race")}</Button> : <Lock aria-label={t("Terkunci", "Locked")} className="mx-3 size-5 shrink-0 text-muted" />}

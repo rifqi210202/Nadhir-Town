@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Check, ChevronLeft, ImageUp, Lock } from "lucide-react";
+import { Check, ChevronLeft, Clock, ImageUp, Lock } from "lucide-react";
 import { Dialog, Tabs } from "radix-ui";
 import { useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { CarSprite, RimPicture } from "@/components/ui/car-sprite";
 import { isLight, parseHex, presets } from "@/components/ui/color-picker";
 import { Price } from "@/components/ui/currency";
 import { Field } from "@/components/ui/field";
-import { formatAmount } from "@/components/ui/format";
+import { formatAmount, formatTime } from "@/components/ui/format";
 import { useWindowKeys } from "@/components/ui/game-window";
 import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, EngineIcon, GemIcon, GlassIcon, LampIcon, ListIcon, LiveryIcon, PaintIcon, PaletteIcon, PowerIcon, SpringIcon, TireIcon, WheelIcon, WorkshopIcon } from "@/components/ui/game-icons";
 import { LevelGauge } from "@/components/ui/level-gauge";
@@ -21,13 +21,14 @@ import { useLang, type Text } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { liveries } from "@/game/livery";
 import { useStopText } from "./car-care";
+import { EngineWork, Pips, tuneIcons } from "./engine-parts";
 import { liveryName, wordFor } from "./livery";
 import { words, type Kind } from "./parts";
 import { classNames } from "./windows";
 
 type Shelf = "paint" | "engine" | Kind;
 /** What the player tries on. Nothing is paid until the button under it is pressed. */
-type Trial = { kind: Kind | "livery"; id: string } | { kind: "paint"; hex: string } | { kind: "engine" } | null;
+type Trial = { kind: Kind | "livery"; id: string } | { kind: "paint"; hex: string } | { kind: "engine"; part: cat.TuneId } | null;
 const shelves: [Shelf, ComponentType<{ className?: string }>, Text][] = [["paint", PaintIcon, ["Cat", "Paint"]], ["rims", WheelIcon, words.rims], ["tires", TireIcon, words.tires], ["body", BodyIcon, words.body], ["engine", EngineIcon, ["Mesin", "Engine"]], ["suspension", SpringIcon, words.suspension], ["glass", GlassIcon, words.glass], ["lights", LampIcon, words.lights]];
 const slots: cat.Slot[] = ["body", "lights", "tires", "suspension", "glass"];
 const where = (s: State, c: OwnedCar): Text => (s.bet.open?.car === c.id ? ["Dipertaruhkan", "At stake"] : tripOf(s, c.id) ? ["Di jalan", "On the road"] : c.place ? ["Di garasi", "In the garage"] : ["Di gudang", "In storage"]);
@@ -40,14 +41,15 @@ const inner = "grid h-11 w-full max-w-13 place-items-center rounded-t-md -outlin
 
 /** S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. */
 export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onOpen: (id: string) => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = own.engine ?? 0;
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = cat.tuned(own);
   const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | "livery" | null>(null), [draft, setDraft] = useState<string | null>(null);
   const reset = () => { setTrial(null); setMixing(null); setDraft(null); };
   useWindowKeys(true, (o) => !o && onClose());
   const none = cat.STANDARD_RIM, stock = t("Bawaan", "Standard"), wearing = (kind: Kind | "livery") => (kind === "rims" ? own.rim : own.fit?.[kind]) ?? none;
   const wear = (kind: Kind | "livery", id: string) => (kind === "rims" ? { rim: id, fit: own.fit } : { rim: own.rim, fit: { ...own.fit, [kind]: id } });
   const hex = trial?.kind === "paint" ? trial.hex : own.paint, tried = trial && trial.kind !== "paint" && trial.kind !== "engine" ? wear(trial.kind, trial.id) : { rim: own.rim, fit: own.fit };
-  const power = trial?.kind === "engine" && stage < cat.engine.length ? cat.powerAt(m.id, stage + 1) : carPower(own), grade = cat.gradeOf(power), [brand, ...rest] = m.name.split(" "), short = rest.join(" ");
+  const tuning = trial?.kind === "engine" && !own.work && (own.tune?.[trial.part] ?? 0) < cat.TUNE.max ? { p: cat.tune(trial.part), to: (own.tune?.[trial.part] ?? 0) + 1 } : null;
+  const power = tuning ? cat.powerAt(m.id, stage + 1 / cat.TUNE.max) : carPower(own), grade = cat.gradeOf(power), [brand, ...rest] = m.name.split(" "), short = rest.join(" ");
   const xp0 = cat.xpFor(state.level), span = state.level < cat.MAX_LEVEL ? cat.xpFor(state.level + 1) - xp0 : 0, free = state.tutorial === 2;
 
   /** The line under a tile: what it costs, or the button once it is picked. */
@@ -70,10 +72,13 @@ export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClo
         : <CarSprite model={own.model} paint={own.paint} {...wear(kind, o.id)} view={kind === "suspension" ? "side" : "show"} className={clsx("w-full", kind === "lights" ? "origin-[88%_72%] scale-160" : kind === "glass" && "origin-[55%_30%] scale-140")} /> })}
         {below({ on: o.id === on, mine: has(o.id), level: o.level, price: o.price, picked: chosen === o.id, tag, name: t(...o.name), press: async () => { if (await (kind === "rims" ? act("fitRim", { car: own.id, rim: o.id }, tag) : act("fitPart", { car: own.id, slot: kind, part: o.id }, tag))) setTrial(null); } })}</div>); })}</fieldset>;
   };
-  const engineShelf = <fieldset className={grid}><legend className="sr-only">{t("Mesin", "Engine")}</legend>{cat.engine.map((e, i) => { const next = i === stage; return (
-    <div key={e.name[1]} className="min-w-0">{next ? Tile({ group: "stage", checked: trial?.kind === "engine", onPick: () => setTrial({ kind: "engine" }), dim: state.level < e.level, label: t(...e.name), children: <EngineIcon className="size-11" /> })
-      : <div className={clsx(tile, "border-2 border-line bg-surface-sunken", i > stage && "opacity-60")}><span className="grid grow place-items-center"><EngineIcon className="size-11" /></span><span className="pb-0.5 text-xs leading-3.5 font-bold text-accent">{t(...e.name)}</span></div>}
-      {below({ on: i < stage, mine: false, level: e.level, price: cat.enginePrice(own.model, i + 1), picked: next && trial?.kind === "engine", tag: "engine", name: t(...e.name), press: async () => { if (await act("upgradeEngine", { car: own.id, to: stage + 1 }, "engine")) setTrial(null); } })}</div>); })}</fieldset>;
+  const engineShelf = <><EngineWork car={own} />{!own.work && <p role="status" className="mb-2 flex min-h-11 items-center gap-2 rounded-md bg-accent-soft px-2.5 py-1 text-sm leading-4.5">{!tuning ? <span>{t("Pilih bagian mesin. Setiap tingkat menambah tenaga, dan mobilnya tetap bisa dipakai selama dikerjakan.", "Pick a part of the engine. Every level adds power, and you can keep driving the car meanwhile.")}</span>
+      : <><Clock aria-hidden className="size-5 shrink-0 text-accent" /><span><b>{t(`${tuning.p.name[0]} ke level ${tuning.to}`, `${tuning.p.name[1]} to level ${tuning.to}`)}</b>: <b className="text-success">+{power - carPower(own)} HP</b>, {t("selesai dalam", "done in")} <b>{formatTime(cat.TUNE.ms[tuning.to - 1] / 1000, lang)}</b>. <span className="text-muted">{t(...tuning.p.note)}.</span></span></>}</p>}
+    <fieldset className="grid grid-cols-4 gap-2 md:grid-cols-8 short:grid-cols-4"><legend className="sr-only">{t("Mesin", "Engine")}</legend>{cat.tunes.map((p) => { const at = own.tune?.[p.id] ?? 0, Icon = tuneIcons[p.id], max = at === cat.TUNE.max, busy = own.work?.part === p.id, body = <span className="flex h-full flex-col items-center justify-center gap-1"><Icon className="size-10" /><Pips level={at} busy={busy} /></span>; return (
+      <div key={p.id} className="min-w-0">{!max && !own.work ? Tile({ group: "tune", full: t(`${p.name[0]}, level ${at} dari ${cat.TUNE.max}`, `${p.name[1]}, level ${at} of ${cat.TUNE.max}`), checked: tuning?.p.id === p.id, onPick: () => setTrial({ kind: "engine", part: p.id }), dim: state.level < p.level, label: t(...p.name), children: body })
+        : <div className={clsx(tile, "border-2", busy ? "border-accent bg-accent-soft" : "border-line bg-surface-sunken")}><span className="grid min-h-0 grow place-items-center">{body}</span><span className="pb-0.5 text-xs leading-3.5 font-bold text-accent">{t(...p.name)}</span><span className="sr-only">Level {at}</span></div>}
+        {max ? <div className="flex min-h-9 items-center justify-center text-sm font-bold text-success">MAX</div> : busy ? <div className="flex min-h-9 items-center justify-center text-center text-xs leading-3.5 font-bold text-accent">{t("Dikerjakan", "In progress")}</div>
+          : below({ on: false, mine: false, level: p.level, price: cat.tunePrice(own.model, p.id, at + 1), picked: tuning?.p.id === p.id, tag: "tune", name: t(`${p.name[0]} level ${at + 1}`, `${p.name[1]} level ${at + 1}`), press: async () => { if (await act("tuneUp", { car: own.id, part: p.id, to: at + 1 }, "tune")) setTrial(null); } })}</div>); })}</fieldset></>;
 
   // The colors stay open after paying: the second tap of a double tap must not land on a tile that took their place.
   const same = hex === own.paint, buyPaint = async (pay: "coins" | "credits") => { if (await act("paint", { car: own.id, hex, with: pay }, `paint-${pay}`)) { setTrial(null); setDraft(null); } };
@@ -110,8 +115,8 @@ export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClo
   const cell = (name: string, value: ReactNode) => <div key={name} className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="flex items-center gap-1.5 text-sm leading-4.5 font-bold">{value}</dd></div>;
   const fuel = tank(own), stop = carStop(state, own, now), due = careDue(own, now).length > 0;
   const details = <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4"><dl className="contents">
-    {cell(t("Kategori", "Category"), <RarityBadge rarity={m.rarity} />)}{cell(t("Jenis", "Kind"), `${t(...classNames[m.class])}, ${m.year}`)}{cell(t("Tempat", "Where"), t(...where(state, own)))}{cell(t("Tenaga", "Power"), carPower(own))}
-    {cell(t("Mesin", "Engine"), stage ? t(`${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[0]}`, `${stage}/${cat.engine.length} ${cat.engine[stage - 1].name[1]}`) : stock)}
+    {cell(t("Kategori", "Category"), <RarityBadge rarity={m.rarity} />)}{cell(t("Jenis", "Kind"), `${t(...classNames[m.class])}, ${m.year}`)}{cell(t("Tempat", "Where"), t(...where(state, own)))}{cell(t("Tenaga", "Power"), `${carPower(own)} HP`)}
+    {cell(t("Mesin", "Engine"), own.work ? t("Sedang di-upgrade", "Being upgraded") : stage ? t(`Level ${Math.round(stage * cat.TUNE.max)} dari ${cat.tunes.length * cat.TUNE.max}`, `Level ${Math.round(stage * cat.TUNE.max)} of ${cat.tunes.length * cat.TUNE.max}`) : stock)}
     {cell(dressed !== none ? "Livery" : t("Cat", "Paint"), dressed !== none ? t(...liveryName(state, dressed)) : <><span aria-hidden className="size-4 rounded-pill border border-line-input" style={{ background: own.paint }} />{own.paint.toLowerCase() === m.paint ? stock : t("Warna pilihanmu", "Your own color")}</>)}
     {cell(t("Pelek", "Rims"), wearing("rims") !== none ? t(...cat.rim(wearing("rims")).name) : stock)}{slots.map((s) => cell(t(...words[s]), wearing(s) !== none ? t(...cat.part(wearing(s)).name) : stock))}
     {cell(t("Bensin", "Fuel"), t(`${fuel.amount} dari ${fuel.cap}`, `${fuel.amount} of ${fuel.cap}`))}{cell(t("Servis", "Service"), stop === "pump" || stop === "workshop" ? say(stop) : due ? <span className="text-danger">{t("Perlu servis", "Needs service")}</span> : t("Kondisi bagus", "In good shape"))}
@@ -146,7 +151,7 @@ export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClo
               <RarityBadge rarity={m.rarity} className="mt-1.5" />
               <p className="mt-2 pl-[1.500cqw] text-xs leading-none font-bold text-ink" aria-hidden>{t("Kelas:", "Class:")}</p>
               <div className="mt-1 flex items-center gap-[2cqw]"><p className="gloss-red grid size-[max(38px,calc(7.800*var(--u)))] place-items-center rounded-md"><span className="sr-only">{t("Kelas", "Class")} </span><span className="wide text-[max(24px,calc(4.600*var(--u)))] leading-none text-on-danger italic">{grade}</span></p>
-                <p role="status" className="flex items-center gap-1"><PowerIcon className="size-[max(32px,calc(5.800*var(--u)))]" /><span className="sr-only">{t("Tenaga", "Power")} </span><span className="wide text-[max(24px,calc(4.300*var(--u)))] leading-none text-accent">{power}</span></p></div>
+                <p role="status" className="flex items-center gap-1"><PowerIcon className="size-[max(32px,calc(5.800*var(--u)))]" /><span className="sr-only">{t("Tenaga", "Power")} </span><span className="wide text-[max(24px,calc(4.300*var(--u)))] leading-none text-accent">{power}</span><span className="wide self-end text-[max(13px,calc(2.1*var(--u)))] leading-tight text-accent">HP</span></p></div>
             </div>
           </div>
           <Tabs.Root defaultValue="shop" onValueChange={reset} className="gloss-blue relative shrink-0 rounded-t-[26px] border-4 border-b-0 border-surface px-1.5 pt-2 pb-[max(8px,var(--sb))] md:px-6 md:pb-[2.200dvh] short:flex short:h-dvh short:w-[50%] short:flex-col short:rounded-l-[22px] short:rounded-tr-none short:border-y-0 short:border-r-0 short:border-l-4 short:pt-1 short:pr-[max(0.375rem,var(--sr))] short:pb-1.5 short:pl-1.5">

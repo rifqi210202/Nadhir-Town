@@ -73,7 +73,8 @@ export const deliveries: Delivery[] = [
   { id: "island", name: ["Antar ke luar kota", "Out of town"], ms: 8 * HOUR, fuel: 4, coins: 1700, xp: 200, level: 7 },
 ];
 /** Each engine stage takes 5% off the trip. */
-export const deliveryMs = (d: Delivery, stage = 0) => Math.round((d.ms * (1 - 0.05 * stage)) / 1000) * 1000;
+/** A stronger engine is quicker there and back: 5% for every finished part, up to 25%. */
+export const deliveryMs = (d: Delivery, stage = 0) => Math.round((d.ms * (1 - 0.05 * Math.min(5, stage))) / 1000) * 1000;
 
 /** Long trips with passengers. `fare` is per person, and `cost` is for snacks and tolls. */
 export type Tour = Delivery & { cost: number; fare: number };
@@ -202,18 +203,40 @@ export const parts: Part[] = [
   { id: "violet", slot: "glass", name: ["Ungu Malam", "Night Violet"], price: 4200, level: 8 },
 ];
 
-/** Engine stages, bought in order for one car. The price follows the price of the car. */
-export const engine = [
-  { name: ["Filter udara", "Air filter"], level: 1, share: 0.15 },
-  { name: ["Knalpot racing", "Sport exhaust"], level: 2, share: 0.25 },
-  { name: ["Setelan ECU", "ECU tune"], level: 4, share: 0.4 },
-  { name: ["Turbo", "Turbo"], level: 6, share: 0.6 },
-  { name: ["Mesin balap", "Race engine"], level: 9, share: 0.9 },
-] satisfies { name: Text; level: number; share: number }[];
-export const enginePrice = (model: string, stage: number) => Math.max(200, Math.round((carModel(model).price * engine[stage - 1].share) / 50) * 50);
+/** The parts of an engine. Each climbs on its own, and one at a time per car is in the workshop. The price follows the price of the car: `share` is what all levels cost together. */
+export type TuneId = "intake" | "exhaust" | "cooling" | "ecu" | "injector" | "turbo" | "cam" | "block";
+export type Tune = { id: TuneId; name: Text; note: Text; level: number; share: number };
+export const tunes: Tune[] = [
+  { id: "intake", name: ["Filter udara", "Air filter"], note: ["Udara masuk lebih lancar", "Air gets in more easily"], level: 1, share: 0.15 },
+  { id: "exhaust", name: ["Knalpot", "Exhaust"], note: ["Gas buang keluar lebih cepat", "Burnt gas gets out faster"], level: 2, share: 0.25 },
+  { id: "cooling", name: ["Radiator", "Radiator"], note: ["Mesin tetap dingin saat digeber", "Keeps the engine cool when pushed"], level: 3, share: 0.2 },
+  { id: "ecu", name: ["ECU", "ECU"], note: ["Komputer yang mengatur bensin dan api", "The computer that sets fuel and spark"], level: 4, share: 0.4 },
+  { id: "injector", name: ["Injektor", "Injectors"], note: ["Semprotan bensin lebih halus", "A finer spray of fuel"], level: 5, share: 0.3 },
+  { id: "turbo", name: ["Turbo", "Turbo"], note: ["Memompa udara ke mesin", "Pumps air into the engine"], level: 6, share: 0.6 },
+  { id: "cam", name: ["Noken as", "Camshaft"], note: ["Klep membuka lebih lama", "Keeps the valves open longer"], level: 7, share: 0.35 },
+  { id: "block", name: ["Piston", "Pistons"], note: ["Jantung mesin untuk balap", "The heart of a race engine"], level: 9, share: 0.9 },
+];
+export const isTune = (id: string): id is TuneId => tunes.some((p) => p.id === id);
+export const tune = (id: TuneId) => tunes.find((p) => p.id === id)!;
+/** `ms` and `split` are per level: how long it takes, and which part of the price it is. Finishing early costs `gems` for every hour that has begun. */
+export const TUNE = { max: 5, ms: [1, 2, 4, 8, 12].map((h) => h * HOUR), split: [0.1, 0.15, 0.2, 0.25, 0.3], gems: 3 };
+/** Until version 1.38 an engine had five stages, bought in order. Rivals still count that way: a stage is one finished part. */
+export const engine: TuneId[] = ["intake", "exhaust", "ecu", "turbo", "block"];
+/** What one part costs from standard to its last level. */
+export const tuneTotal = (model: string, id: TuneId) => Math.max(200, Math.round((carModel(model).price * tune(id).share) / 50) * 50);
+/** What going up to this level costs. The last level takes the rounding, so all five are exactly the total. */
+export const tunePrice = (model: string, id: TuneId, level: number) => {
+  const all = tuneTotal(model, id), cost = (n: number) => Math.round((all * TUNE.split[n]) / 10) * 10;
+  return level < TUNE.max ? cost(level - 1) : all - [0, 1, 2, 3].reduce((sum, n) => sum + cost(n), 0);
+};
+export const tunePaid = (model: string, id: TuneId, level: number) => Array.from({ length: level }, (_, n) => tunePrice(model, id, n + 1)).reduce((a, b) => a + b, 0);
+export const tuneRush = (left: number) => Math.max(1, Math.ceil(left / HOUR)) * TUNE.gems;
+/** How far an engine is, counted in finished parts: from 0 to 8, with a fifth for every level. */
+export const tuned = (c: { engine?: number; tune?: Partial<Record<TuneId, number>> }) => (c.engine ?? 0) + Object.values(c.tune ?? {}).reduce((a, b) => a + b, 0) / TUNE.max;
+/** A finished part adds 10% power, so a level adds 2%. */
 export const powerAt = (model: string, stage = 0) => Math.round(carModel(model).power * (1 + 0.1 * stage));
-/** Every engine stage adds 5% to the top speed. The fastest car reaches 400 km/h with a race engine. */
-export const topAt = (model: string, stage = 0) => Math.round(carModel(model).top * (1 + 0.05 * stage));
+/** A finished part adds 5% to the top speed, up to five of them. The fastest car reaches 400 km/h. */
+export const topAt = (model: string, stage = 0) => Math.round(carModel(model).top * (1 + 0.05 * Math.min(5, stage)));
 /** The letter that sums up how strong a car is. It climbs with the engine. */
 export const grades = [["S", 700], ["A", 550], ["B", 400], ["C", 250], ["D", 0]] as const;
 export const gradeOf = (power: number) => grades.find(([, from]) => power >= from)![0];

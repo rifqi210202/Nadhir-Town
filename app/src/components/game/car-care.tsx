@@ -33,7 +33,7 @@ export function CarSelect({ value, onChange, units, placed }: { value?: string; 
     <label className="min-w-0 grow"><span className="mb-1 block text-sm font-semibold">{t("Mobilmu", "Your car")}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-3">{!value && <option>{t("Semua mobil sedang keluar", "Every car is out")}</option>}
         {state.cars.map((c, i) => { const stop = carStop(state, c, now, units), away = stop === "trip" || stop === "bet" || (placed && !c.place), f = tank(c); return (
-          <option key={c.id} value={c.id} disabled={away}>{i + 1}. {nameOf(c)}, {placed && !c.place ? t("di gudang", "in storage") : away ? say(stop!).toLowerCase() : `${t(`tenaga ${carPower(c)}`, `${carPower(c)} power`)}${inShop(c, now) ? "" : t(`, bensin ${f.amount} dari ${f.cap}`, `, fuel ${f.amount} of ${f.cap}`)}${stop ? `, ${say(stop, c).toLowerCase()}` : ""}`}</option>); })}</select></label>
+          <option key={c.id} value={c.id} disabled={away}>{i + 1}. {nameOf(c)}, {placed && !c.place ? t("di gudang", "in storage") : away ? say(stop!).toLowerCase() : `${t(`tenaga ${carPower(c)} HP`, `${carPower(c)} HP`)}${inShop(c, now) ? "" : t(`, bensin ${f.amount} dari ${f.cap}`, `, fuel ${f.amount} of ${f.cap}`)}${stop ? `, ${say(stop, c).toLowerCase()}` : ""}`}</option>); })}</select></label>
   );
 }
 

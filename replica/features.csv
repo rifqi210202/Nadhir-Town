@@ -12,7 +12,7 @@ Uncollected jobs spoil,jobs,must,yes,yes,"ours: after the job length again, neve
 Finish a job instantly for credits,jobs,should,yes,yes,ours: 2 credits
 Worker cap that grows with level,jobs,must,yes,yes,2 at level 1 to 8 at level 25
 Hire neighbors as workers,jobs,should,yes,partial,"ours: six computer employees with skills and stars, paid once; real neighbors need accounts"
-Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; cost 1 to 4 fuel instead of coins; car is away; never spoils; engine stages cut the time
+Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; cost 1 to 4 fuel instead of coins; car is away; never spoils; engine parts cut the time
 Car tasks: road trip with neighbor passengers,jobs,should,yes,partial,"theirs: 24 h costs 250 coins and pays per passenger; ours: three destinations, six computer passengers a day, a tip when the car fits their wish; real neighbors need accounts"
 Car shop with classes and level locks,cars,must,yes,yes,4 classes and level locks; 20 cars
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
@@ -20,7 +20,7 @@ XP and levels with rewards,economy,must,yes,yes,30 levels; a new level also fill
 Fuel per car,economy,should,yes,yes,"owner request: every car has a tank of its own and does not refill by itself; 20 models with 20 different tank sizes from 8 to 27; a race costs 2; 20 coins and 2 min per unit at the pump; 2 gems skip the wait; prizes fill a jerrycan; full on level up"
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
 Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,yes,"rims, tires, body kits, lights and window film: six designs each; suspension: five heights; live preview on all cars, front and back"
-Performance upgrades that change race results,customization,should,yes,yes,ours: five engine stages per car; +10% power each; checked by simulation
+Performance upgrades that change race results,customization,should,yes,yes,"S09 and S36, owner request; eight engine parts per car, exhaust included, five levels each; +2% power per level, up to +80%; 1 to 12 hours per level, or 3 gems for every hour left; the car stays usable"
 Friendly race minigame (green light then three shifts),racing,must,yes,partial,works against 5 computer rivals; real neighbors need accounts
 Practice race with no rival,racing,must,yes,yes,with a pacer car
 Daily cap on friendly race rewards,racing,must,yes,yes,10 a day per rival

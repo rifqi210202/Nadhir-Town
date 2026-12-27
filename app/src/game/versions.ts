@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.39", date: "2026-12-27", name: ["Upgrade bagian mesin", "Engine part upgrades"], changes: [
+    ["Mesin setiap mobil sekarang punya 8 bagian: filter udara, knalpot, radiator, ECU, injektor, turbo, noken as, dan piston. Masing-masing bisa naik sampai level 5.", "The engine of every car now has 8 parts: air filter, exhaust, radiator, ECU, injectors, turbo, camshaft and pistons. Each goes up to level 5."],
+    ["Setiap level dibayar dengan koin, menambah HP, dan butuh waktu: 1, 2, 4, 8, lalu 12 jam. Mobilnya tetap bisa dipakai selama dikerjakan.", "Every level costs coins, adds HP and takes time: 1, 2, 4, 8 and then 12 hours. You can keep driving the car meanwhile."],
+    ["Tidak mau menunggu? Selesaikan dengan gems, 3 gems untuk setiap jam yang tersisa.", "No time to wait? Finish it with gems, 3 for every hour that is left."],
+    ["Bagian mesin yang sudah kamu beli sebelumnya langsung MAX, jadi tenaga mobilmu tidak berkurang.", "Engine parts you bought before are at MAX right away, so none of your cars lost power."]] },
   { id: "1.38", date: "2026-12-27", name: ["Galeri mobil", "Car gallery"], changes: [
     ["Galeri berisi semua 30 mobil di game, lewat tombol bingkai di kanan layar.", "A gallery with all 30 cars of the game, behind the picture frame on the right."],
     ["Setiap mobil bisa diputar 360 derajat dalam 3D. Cubit layar dengan dua jari untuk zoom, atau pakai tombol + dan -.", "Every car turns 360 degrees in 3D. Pinch with two fingers to zoom, or use the + and - buttons."],

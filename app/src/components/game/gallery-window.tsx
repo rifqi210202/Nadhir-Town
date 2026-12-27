@@ -76,7 +76,7 @@ function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha }: { id: string; 
         <div className="min-w-0">
           <h3 className="wide text-xl leading-6 text-accent">{m.name}</h3>
           <p className="mt-2 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1"><RarityBadge rarity={m.rarity} /><span className="text-sm">{m.year} · {t(...classNames[m.class])} · {t(`Kelas ${cat.gradeOf(m.power)}`, `Class ${cat.gradeOf(m.power)}`)}</span></p>
-          <dl className="grid gap-1.5">{bar(t("Tenaga", "Power"), m.power, most.power)}{bar(t("Kecepatan tertinggi", "Top speed"), m.top, most.top, " km/h")}{bar(t("Isi tangki", "Tank"), m.tank, most.tank)}</dl>
+          <dl className="grid gap-1.5">{bar(t("Tenaga", "Power"), m.power, most.power, " HP")}{bar(t("Kecepatan tertinggi", "Top speed"), m.top, most.top, " km/h")}{bar(t("Isi tangki", "Tank"), m.tank, most.tank)}</dl>
           <section className="mt-3 rounded-md border-2 border-line p-2"><h4 className="font-bold">{t("Cara mendapatkan", "How to get it")}</h4>
             <ul className="mt-1 list-disc pl-5 text-sm">
               {sold && <li>{t("Toko mobil", "Car shop")}: <Price amount={m.price} currency="coins" className="inline-flex! align-bottom text-sm" />{state.level < m.level && `, ${t(`mulai level ${m.level}`, `from level ${m.level}`)}`}</li>}

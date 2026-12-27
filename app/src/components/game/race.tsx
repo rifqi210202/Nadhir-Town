@@ -34,7 +34,7 @@ const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per
 
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
-  const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, car.engine), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
+  const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, cat.tuned(car)), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
   const { green, shiftAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
   const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0 }), [call, setCall] = useState<Call>();
@@ -42,7 +42,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
 
   // The list before it may have been scrolled down. The race starts at the top, so the town and the button are both in view.
   const start = useRef<HTMLDivElement>(null); useEffect(() => { start.current?.parentElement?.scrollTo(0, 0); }, []);
-  useEffect(() => { enterRace({ model: car.model, engine: car.engine ?? 0 }, { model: who.car, engine: who.engine ?? 0 }); return leaveRace; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { enterRace({ model: car.model, engine: Math.min(5, cat.tuned(car)) }, { model: who.car, engine: Math.min(5, who.engine ?? 0) }); return leaveRace; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const r = g.current; r.t0 ||= performance.now(); let id = 0;
     const tick = () => {
@@ -102,7 +102,7 @@ export function RacerRow({ who, faded, note, children }: { who: Omit<cat.Rival, 
   return (
     <li className="flex items-center gap-3 border-b border-line py-2 last:border-0">
       <CarSprite model={who.car} paint={who.paint} rim={who.rim} fit={who.fit} view="side" className={clsx("w-20! shrink-0", faded && "opacity-50")} />
-      <div className="min-w-0 grow"><p className="font-semibold">{who.name}</p><p className="text-sm text-muted">{cat.carModel(who.car).name}, {t(`tenaga ${power}`, `${power} power`)}</p>{note}</div>
+      <div className="min-w-0 grow"><p className="font-semibold">{who.name}</p><p className="text-sm text-muted">{cat.carModel(who.car).name}, {t(`tenaga ${power} HP`, `${power} HP`)}</p>{note}</div>
       {children}
     </li>
   );

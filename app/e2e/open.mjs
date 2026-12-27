@@ -24,12 +24,13 @@ export async function open(browser, shots, kind, options, url) {
   const close = () => page.keyboard.press("Escape");
   const fits = async (name) => { const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); check(over <= 0, `${name} has no sideways scroll`); };
   /** Presses the pedal like a careful player: on green, then on each line. Every race has a speedometer, so it fails without one. */
-  const drive = (early) => page.evaluate((early) => new Promise((done) => {
+  const drive = (early) => page.evaluate((early) => new Promise((done, fail) => {
+    setTimeout(() => fail(new Error("the race never ended")), 45_000); let last = Infinity;
     const pedal = [...document.querySelectorAll("[role=dialog] button")].find((b) => b.className.includes("h-16")), press = () => pedal.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     if (document.querySelector("[role=dialog] [data-speed]")?.dataset.speed !== "0") throw new Error("a race without a speedometer at 0");
     if (early) return setTimeout(() => { press(); done(); }, 600);
-    const [bar, line] = pedal.previousElementSibling.children; let shifts = 0, armed = false, gone = false;   // the gas once: on a machine that stalls the button still says "Gas!" for a while, and a second press is a shift
-    const tick = () => { if (!pedal.isConnected) return done(); const go = pedal.textContent; if (go === "Gas!") { if (!gone) { gone = true; press(); } } else if (go === "Oper gigi") { const r = parseFloat(bar.style.width), at = parseFloat(line.style.left); if (r < 40) armed = true; if (armed && r >= at - 1) { press(); armed = false; if (++shifts === 3) return done(); } } requestAnimationFrame(tick); };
+    const [bar, line] = pedal.previousElementSibling.children; let shifts = 0, armed = false, gone = false;   // a stall right after a shift can hide the low revs, so time arms it too; the gas once: on a machine that stalls the button still says "Gas!" for a while, and a second press is a shift
+    const tick = () => { if (!pedal.isConnected) return done(); const go = pedal.textContent; if (go === "Gas!") { if (!gone) { gone = true; last = performance.now(); press(); } } else if (go === "Oper gigi") { const r = parseFloat(bar.style.width), at = parseFloat(line.style.left); if (r < 40 || performance.now() - last > 700) armed = true; if (armed && r >= at - 1) { press(); last = performance.now(); armed = false; if (++shifts === 3) return done(); } } requestAnimationFrame(tick); };
     tick();
   }), early);
 

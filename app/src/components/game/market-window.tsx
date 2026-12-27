@@ -83,7 +83,7 @@ export function MarketWindow({ car, onClose }: { /** Opens on this car of yours.
             : <><span className="text-sm text-muted">{missing > 0 && t(`Kurang ${formatAmount(missing, lang)} ${gems ? "gems" : "koin"}`, `${formatAmount(missing, lang)} ${gems ? "gems" : "coins"} short`)}</span><Button disabled={missing > 0} loading={pending === "market-buy"} onClick={buy}>{t("Beli", "Buy")} <Price amount={price} currency={currency} className={missing > 0 ? undefined : "text-on-cta"} /></Button></>}</>}>
         <div className="grid items-start gap-4 md:grid-cols-2 short:grid-cols-2">
           <div><CarStage model={model} paint={own?.paint ?? m.paint} rim={own?.rim} fit={own?.fit} label={m.name} className="rounded-md" carClass="max-w-46 md:max-w-none short:max-w-56" />
-            <p className="mt-2 text-center text-sm text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${own ? carPower(own) : m.power}`, `${own ? carPower(own) : m.power} power`)}</p>
+            <p className="mt-2 text-center text-sm text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${own ? carPower(own) : m.power} HP`, `${own ? carPower(own) : m.power} HP`)}</p>
             <div className="mt-1 flex justify-center"><RarityBadge rarity={m.rarity} /></div>
             <div className="mt-1 flex items-center justify-center gap-3"><Heat d={d} /><Change now={d} before={before(model)} /></div></div>
           <div className="space-y-3">

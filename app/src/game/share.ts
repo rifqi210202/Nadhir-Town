@@ -16,7 +16,7 @@ const known = (fit?: cat.Fit) => { if (!fit?.livery || !readOwn(fit.livery)) ret
 export function makeVisit(s: State, now: number): string {
   const at = (p: Place): At => [p.x, p.y, p.turn];
   const garage: Pal = { id: s.card, name: s.name, level: s.level, made: now, avatar: s.avatar, lot: s.lot, room: s.room,
-    cars: s.cars.flatMap((c) => (c.place ? [{ model: c.model, paint: c.paint, rim: c.rim, fit: known(c.fit), engine: c.engine, at: at(c.place) }] : [])), items: s.items.flatMap((i) => (i.place ? [{ item: i.item, at: at(i.place) }] : [])) };
+    cars: s.cars.flatMap((c) => (c.place ? [{ model: c.model, paint: c.paint, rim: c.rim, fit: known(c.fit), engine: Math.round(cat.tuned(c) * 10) / 10 || undefined, at: at(c.place) }] : [])), items: s.items.flatMap((i) => (i.place ? [{ item: i.item, at: at(i.place) }] : [])) };
   return JSON.stringify({ help: HELP, game: MARK, garage });
 }
 
@@ -32,7 +32,7 @@ export function cleanPal(g: Pal): Pal {
     cars: g.cars.map((c) => {
       cat.carModel(c.model); need(typeof c.paint === "string" && /^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); const fit: cat.Fit = {};
       for (const [slot, id] of Object.entries(c.fit ?? {})) { if (slot === "livery") livery(id); else need(cat.part(id).slot === slot); fit[slot as cat.Slot] = id; }
-      return { model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(Object.keys(fit).length && { fit }), ...(c.engine && { engine: whole(c.engine, 0, cat.engine.length) }), at: spot(c.at) };
+      return { model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(Object.keys(fit).length && { fit }), ...(c.engine && { engine: whole(+(c.engine * 10).toFixed(6), 0, cat.tunes.length * 10) / 10 }), at: spot(c.at) };
     }), items: g.items.map((i) => { cat.item(i.item); return { item: i.item, at: spot(i.at) }; }) };
   need(conflicts(palGarage(pal)).size === 0); return pal;
 }

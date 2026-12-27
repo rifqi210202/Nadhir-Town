@@ -91,7 +91,7 @@ function CarCard({ car, owner, onClose }: { car: OwnedCar; owner: string; onClos
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={t(`Mobil ${owner}`, `${owner}'s car`)}>
       <CarStage tall model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} label={m.name} className="rounded-md" carClass="max-w-72" />
-      <h3 className="wide mt-3 text-lg">{m.name}</h3><p className="text-sm text-muted">{m.year}, {t(`tenaga ${carPower(car)}`, `${carPower(car)} power`)}</p>
+      <h3 className="wide mt-3 text-lg">{m.name}</h3><p className="text-sm text-muted">{m.year}, {t(`tenaga ${carPower(car)} HP`, `${carPower(car)} HP`)}</p>
       {on.length > 0 && <ul className="mt-2 divide-y divide-line">{on.map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-1.5"><span><b>{t(...x.name)}</b> <span className="text-sm text-muted">{x.kind}, level {x.level}</span></span><Price amount={x.price} currency="coins" className="text-sm" /></li>)}</ul>}
       <p className="mt-2 text-sm text-muted">{!on.length ? t("Mobil ini masih standar.", "This car is still stock.") : t("Suka gayanya? Semua ini bisa dipasang di mobilmu juga.", "Like the look? All of this fits your own cars too.")}</p>
     </GameWindow>

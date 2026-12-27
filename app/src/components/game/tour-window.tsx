@@ -23,7 +23,7 @@ export function TourWindow({ car, onClose, onGone, onCar }: { car: string; onCar
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), own = state.cars.find((c) => c.id === car);
   const [to, setTo] = useState(cat.tours[0].id), [chosen, setChosen] = useState<string[]>([]);
   if (!own) return null;
-  const tour = cat.tour(to), seats = cat.seatsIn(own.model), list = waitingGuests(state, now), fare = (g: Guest) => seasonPay(now, "tour", tour.id, fareOf(tour, g, own)), going = list.filter((g) => chosen.includes(g.id)), pay = going.reduce((sum, g) => sum + fare(g), 0), name = cat.carModel(own.model).name, stage = own.engine ?? 0;
+  const tour = cat.tour(to), seats = cat.seatsIn(own.model), list = waitingGuests(state, now), fare = (g: Guest) => seasonPay(now, "tour", tour.id, fareOf(tour, g, own)), going = list.filter((g) => chosen.includes(g.id)), pay = going.reduce((sum, g) => sum + fare(g), 0), name = cat.carModel(own.model).name, stage = cat.tuned(own);
   const stop = carStop(state, own, now, tour.fuel), why = state.level < tour.level ? t(`Butuh level ${tour.level}`, `Needs level ${tour.level}`) : !going.length ? t("Pilih penumpang", "Pick passengers") : stop ? say(stop, own) : state.coins < tour.cost ? t("Koin kurang", "Not enough coins") : null;
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
   const card = "relative flex cursor-pointer rounded-md border-2 border-line select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-disabled:cursor-default has-disabled:border-line has-disabled:opacity-60 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";

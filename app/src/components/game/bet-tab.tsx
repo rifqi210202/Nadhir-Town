@@ -21,7 +21,7 @@ export function BetTab({ onPractice, onBet, onResume }: Props) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), bet = betNow(state, now), left = formatTime(Math.ceil((weekEnd(bet.week) - now) / 60000) * 60, lang);
   const [against, setAgainst] = useState<string | null>(null), [pick, setPick] = useState(""), [sure, setSure] = useState(false), [giving, setGiving] = useState(false);
   const worth = (c: Pick<OwnedCar, "model" | "rims" | "parts" | "engine">) => carWorth(c as OwnedCar), name = (model: string) => cat.carModel(model).name;
-  const facts = (c: Pick<OwnedCar, "model" | "rims" | "parts" | "engine">) => <span className="flex flex-wrap items-center gap-x-2 text-sm"><span>{t(`Tenaga ${carPower(c)}`, `${carPower(c)} power`)}</span><span className="inline-flex items-center gap-1">{t("Nilai", "Worth")} <Price amount={worth(c)} currency="coins" className="text-sm" /></span></span>;
+  const facts = (c: Pick<OwnedCar, "model" | "rims" | "parts" | "engine">) => <span className="flex flex-wrap items-center gap-x-2 text-sm"><span>{t(`Tenaga ${carPower(c)} HP`, `${carPower(c)} HP`)}</span><span className="inline-flex items-center gap-1">{t("Nilai", "Worth")} <Price amount={worth(c)} currency="coins" className="text-sm" /></span></span>;
   const low = state.level < cat.BET.level, few = state.cars.length < 2, say = useStopText();
 
   if (bet.open) {

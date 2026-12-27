@@ -26,6 +26,7 @@ export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
 export type OwnedCar = { id: string; /** Bought with gems at the market, which pays for it in gems again. */ gems?: true; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number;
   /** What is in the tank. Missing means full. */ fuel?: number;
   /** Since when each part is good, and how many hard races it has seen. Missing means just serviced. */ care?: Partial<Record<cat.CareId, { at: number; races: number }>>;
+  /** Levels of the engine parts, and the one part that is being worked on. `run` fits it once its time is up. */ tune?: Partial<Record<cat.TuneId, number>>; work?: { part: cat.TuneId; to: number; startedAt: number; endsAt: number };
   /** At the pump or the workshop until `endsAt`. It is paid for, so it counts as done from then on. */ shop?: { what: "fuel" | "care"; startedAt: number; endsAt: number } };
 export type OwnedItem = { id: string; item: string; place: Place | null };
 export type Run = { id: string; job: string; bay: string; startedAt: number; endsAt: number; expiresAt: number; coins: number; xp: number; /** The employee on it. Missing means a regular worker. */ crew?: string };
@@ -35,7 +36,7 @@ export type State = {
   version: 1; name: string; coins: number; credits: number; xp: number; level: number; lot: number;
   cars: OwnedCar[]; items: OwnedItem[]; runs: Run[]; lastCollected: string[];
   counts: Partial<Record<cat.EventName, number>>; claimed: string[]; tutorial: number;
-  /** The last day you took the gift, and how many you took so far. */ daily: { day: string; days: number }; race: { id: string; seed: number; car: string; rival: string; practice: boolean; /** The car is at stake. */ stake?: true } | null;
+  /** The last day you took the gift, and how many you took so far. */ daily: { day: string; days: number }; race: { id: string; seed: number; car: string; rival: string; practice: boolean; /** The car is at stake. */ stake?: true; /** Of the car at the start. A part that gets done meanwhile does not count. */ power?: number } | null;
   wins: { day: string; by: Record<string, number> };
   /** Fuel in the jerrycan, from prizes. It goes into any car at once and for free. */
   can: number;
@@ -101,7 +102,7 @@ export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -118,9 +119,9 @@ export const runStatus = (r: Run, now: number): RunStatus => (now < r.endsAt ? "
 export const workersBusy = (s: State, now: number) => s.runs.filter((r) => runStatus(r, now) === "working" && !r.crew).length;
 export const crewBusy = (s: Pick<State, "runs">, id: string, now: number) => s.runs.some((r) => r.crew === id && runStatus(r, now) === "working");
 export const salePrice = (price: number) => Math.floor(price / 2);
-export const carPower = (c: Pick<OwnedCar, "model" | "engine">) => cat.powerAt(c.model, c.engine);
+export const carPower = (c: Pick<OwnedCar, "model" | "engine" | "tune">) => cat.powerAt(c.model, cat.tuned(c));
 /** Everything paid for a car except its paint. */
-export const carWorth = (c: OwnedCar) => cat.carModel(c.model).price + (c.rims ?? []).reduce((sum, r) => sum + cat.rim(r).price, 0) + (c.parts ?? []).reduce((sum, p) => sum + cat.part(p).price, 0) + Array.from({ length: c.engine ?? 0 }, (_, i) => cat.enginePrice(c.model, i + 1)).reduce((a, b) => a + b, 0);
+export const carWorth = (c: OwnedCar) => cat.carModel(c.model).price + (c.rims ?? []).reduce((sum, r) => sum + cat.rim(r).price, 0) + (c.parts ?? []).reduce((sum, p) => sum + cat.part(p).price, 0) + cat.engine.slice(0, c.engine ?? 0).reduce((sum, p) => sum + cat.tuneTotal(c.model, p), 0) + cat.tunes.reduce((sum, p) => sum + cat.tunePaid(c.model, p.id, c.work?.part === p.id ? c.work.to : c.tune?.[p.id] ?? 0), 0);
 /** What is in the tank of this car, and what fits in it. Won fuel may go over the top. */
 export function tank(c: Pick<OwnedCar, "model" | "fuel">) { const cap = cat.carModel(c.model).tank, amount = c.fuel ?? cap; return { amount, cap, missing: Math.max(0, cap - amount) }; }
 /** Where the car is being worked on, or null once that is done. */
@@ -137,14 +138,24 @@ export function carStop(s: Pick<State, "trips" | "bet">, c: OwnedCar, now: numbe
   const shop = inShop(c, now);
   return tripOf(s, c.id) ? "trip" : s.bet.open?.car === c.id ? "bet" : shop ? (shop.what === "fuel" ? "pump" : "workshop") : careDue(c, now).length ? "care" : tank(c).amount < units ? "fuel" : null;
 }
-/** Saves made before a feature existed get its starting values. */
 /** Opens the gallery for every car that is here now. */
 function meet(s: State) { for (const c of s.cars) if (!s.known.includes(c.model)) s.known.push(c.model); }
 
+const finishTune = (c: OwnedCar) => { if (c.work) c.tune = { ...c.tune, [c.work.part]: c.work.to }; delete c.work; };
+/** Fits the parts whose time is up. An engine from before version 1.39, or of a car that was won, gets its stages as finished parts. */
+function settleEngines(s: State, now: number) {
+  for (const c of s.cars) {
+    if (c.engine !== undefined) { if (c.engine) c.tune = { ...c.tune, ...Object.fromEntries(cat.engine.slice(0, c.engine).map((p) => [p, cat.TUNE.max])) }; delete c.engine; }
+    if (c.work && now >= c.work.endsAt) finishTune(c);
+  }
+}
+
+/** Saves made before a feature existed get its starting values. */
 export function upgradeSave(s: State, now: number): State {
   // Until version 1.23 all cars shared one tank. What was in it is now in the jerrycan, and every car starts full and serviced.
   const old = s as unknown as { fuel?: { amount?: number } }; s.can ??= old.fuel?.amount ?? 0; delete old.fuel;
   for (const c of s.cars) { c.care ??= {}; for (const k of cat.care) c.care[k.id] ??= { at: now, races: 0 }; }
+  settleEngines(s, -Infinity);
   s.trips ??= []; s.street ??= {}; s.today ??= { day: "", counts: {}, claimed: [] };
   // The avatar step came later, between the practice race and the missions. Whoever was done stays done.
   if (!s.avatar && s.tutorial > tutorialSteps.indexOf("avatar_saved")) s.tutorial = TUTORIAL_DONE;
@@ -394,13 +405,20 @@ export const actions = {
   dropPrint(s: State, i: { id: string }): Outcome {
     s.prints = s.prints.filter((p) => p.id !== i.id); for (const c of s.cars) if (c.fit?.livery && readOwn(c.fit.livery)?.picture === i.id) delete c.fit.livery; return {};
   },
-  upgradeEngine(s: State, i: { car: string; to: number }, now: number): Outcome {
-    const own = s.cars.find((x) => x.id === i.car); need(own, "gone"); const from = own.engine ?? 0;
-    if (from >= i.to) return {};
-    const c = freeCar(s, i.car, now);
-    const stage = cat.engine[from]; need(stage && i.to === from + 1, "engine_max"); need(s.level >= stage.level, "level");
-    pay(s, { coins: -cat.enginePrice(c.model, i.to) }); c.engine = i.to; happened(s, "engine_upgraded", now); return {};
+  /** One part of the engine goes up a level. It is paid now and works once the time is up; until then the car drives as it was. */
+  tuneUp(s: State, i: { car: string; part: cat.TuneId; to: number }, now: number): Outcome {
+    const own = s.cars.find((x) => x.id === i.car); need(own && cat.isTune(i.part), "gone"); const from = own.tune?.[i.part] ?? 0;
+    if (from >= i.to || (own.work?.part === i.part && own.work.to === i.to)) return {};
+    const c = freeCar(s, i.car, now); need(!c.work, "tuning"); need(i.to === from + 1 && i.to <= cat.TUNE.max, "engine_max"); need(s.level >= cat.tune(i.part).level, "level");
+    pay(s, { coins: -cat.tunePrice(c.model, i.part, i.to) }); c.work = { part: i.part, to: i.to, startedAt: now, endsAt: now + cat.TUNE.ms[from] }; happened(s, "engine_upgraded", now); return {};
   },
+  /** Gems instead of waiting, for the time that is left. */
+  tuneRush(s: State, i: { car: string }, now: number): Outcome {
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); if (!c.work) return {};
+    pay(s, { credits: -cat.tuneRush(c.work.endsAt - now) }); finishTune(c); return {};
+  },
+  /** Only for the clock: `run` fits every part whose time is up before anything else. */
+  tuneDone(_: State, __: object): Outcome { return {}; },
   /** Fills the tank, or as much of it as the coins allow. The jerrycan pours at once, the pump takes a while. */
   refuel(s: State, i: { car: string; from: "pump" | "can" }, now: number): Outcome {
     const at = s.cars.find((x) => x.id === i.car); if (at && inShop(at, now)?.what === "fuel") return {};
@@ -454,7 +472,7 @@ export const actions = {
     need(!street || street.stage <= (s.street[street.spot.id] ?? 0), "not_ready");
     if (!i.practice) drive(s, c, cat.FUEL.perRace, now);
     if (dare) { const day = dayOf(now), done = (s.dare.day === day ? s.dare.done : 0) + 1; s.dare = { ...s.dare, n: dare.n + 1, day, done, at: done >= DARE.perDay ? (Math.floor(now / 86_400_000) + 1) * 86_400_000 : now + DARE.next }; }
-    s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice }; return { race: s.race };
+    s.race = { id: i.id, seed: i.seed, car: i.car, rival: i.rival, practice: i.practice, power: carPower(c) }; return { race: s.race };
   },
   /** No thanks. Somebody else comes by later, and it costs nothing. */
   refuseDare(s: State, i: { n: number }, now: number): Outcome { if (dareNow(s, now)?.n !== i.n) return {}; s.dare = { ...s.dare, n: i.n + 1, at: now + DARE.refused }; return {}; },
@@ -497,19 +515,19 @@ export const actions = {
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.BET.level, "level"); s.bet = betNow(s, now); need(!s.bet.open, "bet");
     const who = bettorsIn(s.bet.week).find((b) => b.id === i.rival); need(who, "ended"); need(!s.bet.done[who.id], "claimed"); need(s.cars.length > 1, "last_car");
     const c = freeCar(s, i.car, now); need(carWorth(c) >= carWorth({ id: "", place: null, ...carOf(who) }), "worth"); drive(s, c, cat.FUEL.perRace, now);
-    s.bet.open = { id: i.id, rival: who.id, car: c.id, seed: i.seed, again: false }; s.race = { id: i.id, seed: i.seed, car: c.id, rival: who.id, practice: false, stake: true }; return { race: s.race };
+    s.bet.open = { id: i.id, rival: who.id, car: c.id, seed: i.seed, again: false }; s.race = { id: i.id, seed: i.seed, car: c.id, rival: who.id, practice: false, stake: true, power: carPower(c) }; return { race: s.race };
   },
   /** A race that was cut off may be run once more: the same car, rival and luck. */
   resumeBet(s: State, i: { id: string }): Outcome {
     const o = s.bet.open; need(o && o.id === i.id, "gone"); need(!o.again, "claimed"); o.again = true;
-    s.race = { id: o.id, seed: o.seed, car: o.car, rival: o.rival, practice: false, stake: true }; return { race: s.race };
+    s.race = { id: o.id, seed: o.seed, car: o.car, rival: o.rival, practice: false, stake: true, power: carPower(s.cars.find((c) => c.id === o.car)!) }; return { race: s.race };
   },
   forfeitBet(s: State, i: { id: string }, now: number): Outcome { need(s.bet.open?.id === i.id, "gone"); s.race = null; return settle(s, false, now); },
   finishRace(s: State, i: { id: string; inputs: RaceInputs }, now: number): Outcome {
     const r = s.race; need(r && r.id === i.id, "race");
     const { launch, shifts } = i.inputs, times = [launch, ...shifts];
     const car = s.cars.find((c) => c.id === r.car)!, who = racerOf(s, r.rival), street = cat.streetOf(r.rival), story = storyRace(s, r.rival), dare = dareRace(s, r.rival);
-    const own = carPower(car), theirs = cat.powerAt(who.car, who.engine), verdict = judge(r.seed, own, { power: theirs, skill: who.skill }, i.inputs);
+    const own = r.power ?? carPower(car), theirs = cat.powerAt(who.car, who.engine), verdict = judge(r.seed, own, { power: theirs, skill: who.skill }, i.inputs);
     need(times.every(Number.isFinite) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
     s.race = null; happened(s, "race_run", now); happened(s, "perfect_shift", now, verdict.perfect);
     const strain = { hard: theirs >= own * cat.WEAR.stronger, tight: Math.abs(verdict.score - verdict.rivalScore) <= cat.WEAR.close }, worn = !r.practice && !verdict.falseStart && (strain.hard || strain.tight);
@@ -563,7 +581,7 @@ export const actions = {
     if (s.trips.some((x) => x.id === i.id)) return {};
     const d = cat.delivery(i.delivery), c = freeCar(s, i.car, now); need(cat.deliveries.includes(d), "gone");
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(c.place, "layout"); need(s.level >= d.level, "level"); drive(s, c, d.fuel, now);
-    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: seasonPay(now, "delivery", d.id, d.coins), xp: d.xp }); return {};
+    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, cat.tuned(c)), coins: seasonPay(now, "delivery", d.id, d.coins), xp: d.xp }); return {};
   },
   /** Takes passengers on a long trip. The fares are fixed by the car as it leaves. */
   startTour(s: State, i: { id: string; tour: string; car: string; guests: string[] }, now: number): Outcome {
@@ -571,7 +589,7 @@ export const actions = {
     const d = cat.tour(i.tour), c = freeCar(s, i.car, now), list = [...new Set(i.guests)].map(guest), here = waitingGuests(s, now);
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(c.place, "layout"); need(s.level >= d.level, "level"); need(list.length > 0 && list.length <= cat.seatsIn(c.model), "seats"); need(list.every((g) => here.includes(g)), "gone");
     drive(s, c, d.fuel, now); pay(s, { coins: -d.cost }); const day = dayOf(now), ids = list.map((g) => g.id); s.rode = { day, ids: [...(s.rode.day === day ? s.rode.ids : []), ...ids] };
-    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, c.engine), coins: list.reduce((sum, g) => sum + seasonPay(now, "tour", d.id, fareOf(d, g, c)), 0), xp: d.xp, ride: ids }); return {};
+    s.trips.push({ id: i.id, delivery: d.id, car: c.id, startedAt: now, endsAt: now + cat.deliveryMs(d, cat.tuned(c)), coins: list.reduce((sum, g) => sum + seasonPay(now, "tour", d.id, fareOf(d, g, c)), 0), xp: d.xp, ride: ids }); return {};
   },
   collectDelivery(s: State, i: { trip: string }, now: number): Outcome {
     if (s.lastCollected.includes(i.trip)) return {};
@@ -699,10 +717,10 @@ export type Input<K extends keyof Actions> = Parameters<Actions[K]>[1];
 
 /** Runs one action on a copy. A refused action throws and leaves the original untouched. */
 export function run<K extends keyof Actions>(state: State, action: K, input: Input<K>, now: number): { state: State } & Outcome {
-  const next = structuredClone(state);
+  const next = structuredClone(state); settleEngines(next, now);
   const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
   // The first challenger sets out once the tutorial is over.
   if (!next.dare.at && next.tutorial >= TUTORIAL_DONE) next.dare.at = now + DARE.first;
-  meet(next);
+  meet(next); settleEngines(next, now);
   return { state: next, ...out };
 }

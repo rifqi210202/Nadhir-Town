@@ -358,6 +358,21 @@ The owner asked for a gallery with information about every car, a preview that t
 - Faded is a CSS filter on the canvas and on the pictures (`pale`), so it costs no new images. It lowers contrast instead of making the car see-through, because the edge of the floor showed through it.
 - Tested with two simulated fingers in Chromium. Not tested on a real phone.
 
+## Engine parts (v1.39, screens S09 and S36)
+
+The owner asked for engines with parts that can each be upgraded to a maximum with coins, where every level takes an hour or longer, gems finish it for a price that follows the time, the exhaust works the same way, and the horsepower goes up. For every car, in the workshop.
+
+- Eight parts of five levels in `tunes` (catalog.ts). A level takes 1, 2, 4, 8 and 12 hours, so one part is 27 hours and a whole engine 9 days. Prices follow the price of the car and grow with the level.
+- The old engine had five stages in a fixed order, +10% each. A finished part is worth exactly one old stage, in power and in price. `settleEngines` turns old stages into parts at MAX, and a test counts for all 30 cars that no power or worth is lost. Three parts are new, so full power went from +50% to +80%.
+- Rivals still have `engine`, a number of stages, and `tuned()` reads both. That keeps story roads and bets as they were. Challengers may now go up to eight, to keep up with the player.
+- Top speed and delivery time stop at five finished parts: 400 km/h is the end of the speedometer, and deliveries should not turn into a money machine.
+- The car stays usable while a part is in the works. Someone with one car would otherwise be locked out of races for up to 12 hours. One part at a time per car; several cars can be worked on side by side.
+- `run` fits whatever is due before it does anything else, so power never depends on a timer in the page. `useTuneDone` only wakes it up and tells the player. A race remembers the power at its start, so a part that gets done halfway cannot change the result.
+- Gems: 3 for every hour that has begun, so 3 to 36. One gem is worth 500 coins and they are hard to get, so this is meant to hurt.
+- Missions that ask for an upgrade count it when it is paid, so no tutorial or story chain has to wait hours.
+- HP is what the owner calls the power number, so it says HP everywhere now. The numbers are still numbers of the game, and the texts about the real cars keep saying so.
+- Not known yet: whether the waiting and the prices feel right over several days of play.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

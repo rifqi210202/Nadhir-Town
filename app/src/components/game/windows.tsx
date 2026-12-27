@@ -23,6 +23,7 @@ import { guest } from "@/game/people";
 import { chooseSound, useSongs, useSoundChoice } from "@/game/sound";
 import { ScreenChoices } from "./screen-tools";
 import { useGame, useNow } from "@/game/store";
+import { EngineWork } from "./engine-parts";
 import { CarCare } from "./car-care";
 import { BackupButton, RestoreButton } from "./backup";
 import type { Kind } from "./parts";
@@ -40,7 +41,7 @@ export function CarWindow({ car, onClose, onPaint, onLivery, onPart, onEngine, o
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
       <CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
       <div className="mb-1 flex justify-center"><RarityBadge rarity={m.rarity} /></div>
-      <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power}`, `${power} power`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
+      <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power} HP`, `${power} HP`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
           <p className="flex items-center justify-center gap-2 font-bold">{trip.ride ? <MapIcon className="size-7" /> : <ParcelIcon className="size-7" />}{t(...cat.delivery(trip.delivery).name)}</p>
@@ -58,7 +59,7 @@ export function CarWindow({ car, onClose, onPaint, onLivery, onPart, onEngine, o
             <Button variant="danger" className="grow" loading={pending === "sell"} onClick={async () => { if (await act("sellCar", { car }, "sell")) { onClose(); toast({ tone: "reward", title: t(`${m.name} terjual`, `${m.name} sold`), detail: t(`${formatAmount(back, lang)} koin masuk.`, `${formatAmount(back, lang)} coins added.`) }); } }}>{t("Jual mobil", "Sell car")}</Button></div>
         </div>
       ) : (
-        <><div className="mt-3"><CarCare car={own} /></div><div className="grid grid-cols-4 gap-2">
+        <><div className="mt-3"><EngineWork car={own} /><CarCare car={own} /></div><div className="grid grid-cols-4 gap-2">
           {([[PaintIcon, t("Cat", "Paint"), onPaint], [BodyIcon, t("Bodi", "Body"), () => onPart("body")], [GlassIcon, t("Kaca", "Windows"), () => onPart("glass")], [LampIcon, t("Lampu", "Lights"), () => onPart("lights")], [WheelIcon, t("Pelek", "Rims"), () => onPart("rims")], [TireIcon, t("Ban", "Tires"), () => onPart("tires")], [SpringIcon, t("Suspensi", "Ride"), () => onPart("suspension")], [EngineIcon, t("Mesin", "Engine"), onEngine]] as const).map(([Icon, name, open]) =>
             <Button key={name} className="h-18! flex-col gap-0.5! px-0! text-sm!" onClick={open}><Icon className="size-8" />{name}</Button>)}
           <Button className="col-span-4" onClick={onLivery}><LiveryIcon className="size-8" />Livery</Button>
@@ -108,7 +109,7 @@ export function CarShop({ onClose, onCar, onMarket }: Win & { onMarket: () => vo
   const card = (m: cat.CarModel) => {
     const own = state.cars.filter((c) => c.model === m.id).length;
     const st: ShopState = state.level < m.level ? { status: "locked", level: m.level } : pending === m.id ? { status: "buying" } : state.coins < m.price ? { status: "short", missing: m.price - state.coins } : { status: "available" };
-    return <ShopCard key={m.id} badge={<RarityBadge rarity={m.rarity} />} name={m.name} detail={`${m.year} · ${t(`Tenaga ${m.power}`, `${m.power} power`)} · ${t(`Tangki ${m.tank}`, `Tank ${m.tank}`)}${own ? ` · ${t(`Punya ${own}`, `${own} owned`)}` : ""}`} image={<CarStage model={m.id} paint={m.paint} />} price={m.price} currency="coins" state={st} onBuy={() => buy(m)} />;
+    return <ShopCard key={m.id} badge={<RarityBadge rarity={m.rarity} />} name={m.name} detail={`${m.year} · ${t(`Tenaga ${m.power} HP`, `${m.power} HP`)} · ${t(`Tangki ${m.tank}`, `Tank ${m.tank}`)}${own ? ` · ${t(`Punya ${own}`, `${own} owned`)}` : ""}`} image={<CarStage model={m.id} paint={m.paint} />} price={m.price} currency="coins" state={st} onBuy={() => buy(m)} />;
   };
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   const shop = (list: cat.CarModel[]) => <div className={grid}>{list.map(card)}</div>;

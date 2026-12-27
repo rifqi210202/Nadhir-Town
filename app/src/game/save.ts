@@ -32,6 +32,8 @@ function check(s: State) {
     look(c); place(c.place);
     (c.rims ?? []).forEach((r) => cat.rim(r)); (c.parts ?? []).forEach((p) => cat.part(p));
     need(c.engine === undefined || (Number.isInteger(c.engine) && c.engine >= 0 && c.engine <= cat.engine.length));
+    if (c.tune !== undefined) { need(record(c.tune)); for (const [p, n] of Object.entries(c.tune)) need(cat.isTune(p) && Number.isInteger(n) && n! >= 0 && n! <= cat.TUNE.max); }
+    if (c.work !== undefined) { need(record(c.work) && cat.isTune(c.work.part) && c.work.to === (c.tune?.[c.work.part] ?? 0) + 1 && c.work.to <= cat.TUNE.max); [c.work.startedAt, c.work.endsAt].forEach(time); }
     if (c.fuel !== undefined) count(c.fuel); need(record(c.care)); for (const k of cat.care) { const x = c.care[k.id]; need(x); time(x.at); count(x.races); } need(Object.keys(c.care).length === cat.care.length);
     need(c.gems === undefined || c.gems === true);
     if (c.shop !== undefined) { need(c.shop.what === "fuel" || c.shop.what === "care"); [c.shop.startedAt, c.shop.endsAt].forEach(time); }

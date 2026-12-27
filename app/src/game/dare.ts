@@ -43,7 +43,7 @@ export const challenger = (seed: number, n: number) => challengers[(seed + n * 5
 /** The challenger who is waiting for an answer, or null. */
 export const dareNow = (s: Pick<State, "dare">, now: number) => (s.dare.at && now >= s.dare.at ? { n: s.dare.n, who: challenger(s.dare.seed, s.dare.n) } : null);
 
-const rides = cat.cars.flatMap((c) => Array.from({ length: cat.engine.length + 1 }, (_, engine) => ({ car: c.id, engine, power: cat.powerAt(c.id, engine) })));
+const rides = cat.cars.flatMap((c) => Array.from({ length: cat.tunes.length + 1 }, (_, engine) => ({ car: c.id, engine, power: cat.powerAt(c.id, engine) })));
 /** The id of a race says everything about it: which challenger, how hard, and the power it was matched to. */
 export const dareId = (n: number, mode: DareId, power: number) => `dare:${n}:${mode}:${power}`;
 export type DareRace = { n: number; mode: DareMode; power: number; person: Challenger; gem: boolean; rival: Omit<cat.Rival, "level"> };

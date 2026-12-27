@@ -46,7 +46,7 @@ export function DarePick({ dare, own, value, now, onChange }: { now: number; dar
             {race && <CarSprite model={race.rival.car} paint={race.rival.paint} rim={race.rival.rim} fit={race.rival.fit} view="side" className="w-24! shrink-0 sm:w-32! short:w-16!" />}
             <span className="min-w-0 grow leading-5">
               <span className="flex items-center gap-1.5 text-lg font-bold sm:justify-center short:justify-start! short:text-base">{t(...m.name)}<span aria-hidden className="flex">{dareModes.map((_, k) => <Star key={k} className={clsx("size-4", k <= i ? "fill-coins text-coins-ink" : "text-line-input")} />)}</span></span>
-              {race && <span className="block text-sm text-muted">{cat.carModel(race.rival.car).name}, {t(`tenaga ${cat.powerAt(race.rival.car, race.rival.engine)}`, `${cat.powerAt(race.rival.car, race.rival.engine)} power`)}</span>}
+              {race && <span className="block text-sm text-muted">{cat.carModel(race.rival.car).name}, {t(`tenaga ${cat.powerAt(race.rival.car, race.rival.engine)} HP`, `${cat.powerAt(race.rival.car, race.rival.engine)} HP`)}</span>}
               <span className="block text-sm text-muted max-sm:hidden short:hidden">{t(...m.note)}</span>
               {race && <span className="flex flex-wrap items-center gap-x-2 sm:mt-1 sm:justify-center short:mt-0 short:justify-start!"><span className="sr-only">{t("Hadiah", "Prize")} </span><Price amount={darePrize(race, state.level).coins} currency="coins" />{race.gem && <Price amount={1} currency="credits" />}<span className="text-sm">+{m.xp} XP</span></span>}
             </span></label>); })}</div></fieldset>

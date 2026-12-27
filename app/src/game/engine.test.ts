@@ -198,13 +198,36 @@ test("rims are paid once per car, swap for free, and are locked by level", () =>
   s = run(s, "fitRim", { car, rim: "star" }, T).state; assert.equal(s.coins, 5000 - star.price); assert.equal(s.counts.rim_bought, 1);
   refuses("level", () => run(s, "fitRim", { car, rim: "split" }, T)); refuses("coins", () => run({ ...s, coins: 0, level: 9 }, "fitRim", { car, rim: "split" }, T));
 });
-test("engine stages come in order, cost coins, add power and raise the sale price", () => {
-  let s = game({ coins: 99999, level: 9 }); const car = s.cars[0].id, model = s.cars[0].model;
-  refuses("engine_max", () => run(s, "upgradeEngine", { car, to: 2 }, T)); refuses("level", () => run({ ...s, level: 1, cars: [{ ...s.cars[0], engine: 1 }] }, "upgradeEngine", { car, to: 2 }, T));
+const HOUR = 3_600_000;
+test("engine parts: one level at a time, paid with coins, fitted after hours, more HP, worth more", () => {
+  let s = game({ coins: 99999, level: 9 }), now = T; const car = s.cars[0].id, model = s.cars[0].model, base = carPower(s.cars[0]), up = (st: State, part: string, to: number, at = now) => run(st, "tuneUp", { car, part: part as cat.TuneId, to }, at).state;
+  refuses("engine_max", () => up(s, "turbo", 2)); refuses("level", () => up({ ...s, level: 5 }, "turbo", 1)); refuses("coins", () => up({ ...s, coins: 0 }, "turbo", 1)); refuses("gone", () => up(s, "wings", 1));
   let paid = 0;
-  for (let to = 1; to <= cat.engine.length; to++) { const c = s.coins, p = carPower(s.cars[0]); s = run(s, "upgradeEngine", { car, to }, T).state; paid += c - s.coins; assert.equal(c - s.coins, cat.enginePrice(model, to)); assert.ok(carPower(s.cars[0]) > p); assert.deepEqual(run(s, "upgradeEngine", { car, to }, T).state, s); }
-  refuses("engine_max", () => run(s, "upgradeEngine", { car, to: 6 }, T));
-  s.cars.push({ id: "spare", model, paint: "#ffffff", place: null }); assert.equal(run(s, "sellCar", { car }, T).reward?.coins, Math.floor((cat.carModel(model).price + paid) / 2));
+  for (let to = 1; to <= cat.TUNE.max; to++) {
+    const before = s, p = carPower(s.cars[0]), ms = cat.TUNE.ms[to - 1]; s = up(s, "exhaust", to); paid += before.coins - s.coins; assert.equal(before.coins - s.coins, cat.tunePrice(model, "exhaust", to));
+    assert.equal(s.cars[0].work!.endsAt - now, ms); assert.ok(ms >= HOUR && (to === 1 || ms > cat.TUNE.ms[to - 2]), "at least an hour, and longer every time"); assert.equal(carPower(s.cars[0]), p, "nothing changes before it is done"); assert.deepEqual(up(s, "exhaust", to), s, "a double click pays once"); refuses("tuning", () => up(s, "intake", 1));
+    assert.equal(run(s, "tuneDone", {}, now + ms - 1).state.cars[0].tune?.exhaust ?? 0, to - 1); now += ms; s = run(s, "tuneDone", {}, now).state; assert.equal(s.cars[0].tune!.exhaust, to); assert.equal(s.cars[0].work, undefined); assert.ok(carPower(s.cars[0]) > p);
+  }
+  assert.equal(carPower(s.cars[0]), Math.round(base * 1.1)); assert.equal(paid, cat.tuneTotal(model, "exhaust")); refuses("engine_max", () => up(s, "exhaust", 6)); assert.equal(s.counts.engine_upgraded, 5);
+  s.cars.push({ id: "spare", model, paint: "#ffffff", place: null }); assert.equal(run(s, "sellCar", { car }, now).reward?.coins, Math.floor((cat.carModel(model).price + paid) / 2));
+});
+test("engine parts: gems finish the wait, more of them the longer it still takes", () => {
+  const s = game({ coins: 99999, credits: 100, level: 9 }), car = s.cars[0].id; s.cars[0].tune = { turbo: 4 }; const busy = run(s, "tuneUp", { car, part: "turbo", to: 5 }, T).state, rush = (at: number, credits = 100) => run({ ...busy, credits }, "tuneRush", { car }, at).state;
+  assert.equal(100 - rush(T).credits, 12 * cat.TUNE.gems); assert.equal(100 - rush(T + 9.5 * HOUR).credits, 3 * cat.TUNE.gems); assert.equal(100 - rush(T + 12 * HOUR - 1).credits, cat.TUNE.gems); assert.equal(rush(T + 12 * HOUR).credits, 100, "nothing to pay once it is done");
+  const quick = rush(T); assert.equal(quick.cars[0].tune!.turbo, 5); assert.equal(quick.cars[0].work, undefined); assert.equal(run(quick, "tuneRush", { car }, T).state.credits, quick.credits, "a double click pays once"); refuses("credits", () => rush(T, 12 * cat.TUNE.gems - 1));
+  assert.deepEqual(cat.TUNE.ms.map((ms) => cat.tuneRush(ms)), [3, 6, 12, 24, 36]);
+});
+test("engine parts: for every car, with the old stages as finished parts and not one HP lost", () => {
+  for (const m of cat.allCars) {
+    for (const p of cat.tunes) { const all = cat.TUNE.ms.map((_, i) => cat.tunePrice(m.id, p.id, i + 1)); assert.ok(all.every((x, i) => x > 0 && (i === 0 || x >= all[i - 1])), `${m.id} ${p.id} ${all}`); assert.equal(all.reduce((a, b) => a + b), cat.tuneTotal(m.id, p.id)); }
+    const steps = Array.from({ length: cat.tunes.length * cat.TUNE.max + 1 }, (_, i) => cat.powerAt(m.id, i / cat.TUNE.max)); assert.ok(steps.every((x, i) => i === 0 || x > steps[i - 1]), "every level can be felt"); assert.equal(steps.at(-1), Math.round(m.power * 1.8)); assert.ok(cat.topAt(m.id, 8) <= 400);
+    for (let engine = 0; engine <= 5; engine++) { const old = game(); old.cars[0] = { ...old.cars[0], model: m.id, engine }; const power = carPower(old.cars[0]), worth = carWorth(old.cars[0]), now = upgradeSave(structuredClone(old), T); assert.equal(now.cars[0].engine, undefined); assert.equal(carPower(now.cars[0]), power); assert.equal(carWorth(now.cars[0]), worth); assert.equal(cat.tuned(now.cars[0]), engine); }
+  }
+  // It keeps running while the car is out, the race counts what the car had at the start, and it survives a backup.
+  const s = game({ coins: 9999, level: 9 }), car = s.cars[0].id, busy = run(s, "tuneUp", { car, part: "intake", to: 1 }, T).state, race = run(busy, "openRace", { id: "r", car, rival: "sari", practice: false, seed: 7 }, T + HOUR - 5000).state, power = carPower(busy.cars[0]);
+  const end = run(race, "finishRace", { id: "r", inputs: perfectRun(7, power) }, T + HOUR + 9000); assert.equal(end.verdict!.perfect, 3); assert.equal(end.state.cars[0].tune!.intake, 1); assert.equal(end.state.cars[0].work, undefined);
+  assert.deepEqual(readBackup(makeBackup(busy, T), T)?.state.cars[0].work, busy.cars[0].work); const trip = run(busy, "startDelivery", { id: "t", delivery: cat.deliveries[0].id, car }, T).state; assert.ok(trip.cars[0].work);
+  for (const twist of [{ tune: { wings: 1 } }, { tune: { turbo: 6 } }, { tune: { turbo: "5" } }, { work: { part: "turbo", to: 3, startedAt: 0, endsAt: 1 } }, { work: { part: "x", to: 1, startedAt: 0, endsAt: 1 } }]) { const f = JSON.parse(makeBackup(s, T)); Object.assign(f.save.cars[0], twist); assert.equal(readBackup(JSON.stringify(f), T), null, JSON.stringify(twist)); }
 });
 test("fuel: every car has its own tank, and an empty one stays home until it is filled", () => {
   let s = game({ coins: 1000, credits: 5 }); s.cars.push({ ...s.cars[0], id: "b", place: null }); const car = s.cars[0].id, cap = cat.carModel(cat.STARTER_CAR).tank, open = (st: State, id: string, now = T, practice = false, which = car) => run(st, "openRace", { id, car: which, rival: "sari", practice, seed: 7 }, now).state;
@@ -251,7 +274,7 @@ test("a save from before cars had tanks opens with full, serviced cars and the o
 test("a delivery takes the car away, costs fuel, pays once and never spoils", () => {
   const s0 = game({ level: 2 }), car = s0.cars[0].id, d = cat.delivery("pizza"), go = { id: "t1", delivery: "pizza", car };
   let s = run(s0, "startDelivery", go, T).state; assert.equal(gas(s), cat.carModel(cat.STARTER_CAR).tank - d.fuel); assert.deepEqual(run(s, "startDelivery", go, T).state, s);
-  for (const f of [() => run(s, "startDelivery", { ...go, id: "t2" }, T), () => run(s, "openRace", { id: "q", car, rival: "sari", practice: true, seed: 1 }, T), () => run(s, "upgradeEngine", { car, to: 1 }, T), () => run({ ...s, cars: [...s.cars, { ...s.cars[0], id: "x", place: null }] }, "sellCar", { car }, T), () => run(s, "saveLayout", { places: { [car]: null } }, T)]) refuses("busy", f);
+  for (const f of [() => run(s, "startDelivery", { ...go, id: "t2" }, T), () => run(s, "openRace", { id: "q", car, rival: "sari", practice: true, seed: 1 }, T), () => run(s, "tuneUp", { car, part: "intake", to: 1 }, T), () => run({ ...s, cars: [...s.cars, { ...s.cars[0], id: "x", place: null }] }, "sellCar", { car }, T), () => run(s, "saveLayout", { places: { [car]: null } }, T)]) refuses("busy", f);
   refuses("not_ready", () => run(s, "collectDelivery", { trip: "t1" }, T + d.ms - 1));
   const out = run(s, "collectDelivery", { trip: "t1" }, T + d.ms * 500); assert.equal(out.reward?.coins, d.coins); s = out.state;
   assert.equal(s.trips.length, 0); assert.deepEqual(run(s, "collectDelivery", { trip: "t1" }, T + d.ms * 500).state, s);
@@ -268,7 +291,7 @@ test("street races go in order, pay the prize once, and the last win clears the 
 });
 test("a race left halfway does not lock the car", () => {
   const s0 = game({ coins: 99999 }), car = s0.cars[0].id, s = run(s0, "openRace", { id: "left", car, rival: "sari", practice: false, seed: 7 }, T).state;
-  const up = run(s, "upgradeEngine", { car, to: 1 }, T).state; assert.equal(up.cars[0].engine, 1); refuses("race", () => run(up, "finishRace", { id: "left", inputs: perfectRun(7, 230) }, T));
+  const up = run(s, "tuneUp", { car, part: "intake", to: 1 }, T).state; assert.ok(up.cars[0].work); refuses("race", () => run(up, "finishRace", { id: "left", inputs: perfectRun(7, 230) }, T));
 });
 test("daily missions: five a day, counted for that day only, paid once, with extras at three and five", () => {
   const D = 86_400_000, both = [...cat.dailyPool, ...cat.dailyMore];
@@ -326,7 +349,7 @@ test("every car can be bought at its own level and has all its pictures", () => 
 });
 test("a backup brings back the whole garage, whatever is going on in it", () => {
   let s = game({ coins: 900000, credits: 500, level: 30, xp: 50000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
-  play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("upgradeEngine", { car, to: 1 });
+  play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("tuneUp", { car, part: "intake", to: 1 });
   for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
   play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("startTour", { id: "t2", tour: "bandung", car: "b-vw-kombi-1965", guests: [guestsOn(dayOf(T))[0].id] }); play("enterShow", { day: dayOf(T), car: "b-mini-cooper-1965" }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
   s = upgradeSave(s, T); s.cars[2].fuel = 1; play("refuel", { car: s.cars[2].id, from: "pump" }); play("service", { car: s.cars[3].id, parts: ["oil", "filter"] });
@@ -345,7 +368,7 @@ test("a file that is not a sound backup is refused", () => {
   for (const text of ["", "halo", "null", "[]", "42", "{}", JSON.stringify(good.save), makeBackup(game(), T).slice(0, -9)]) assert.equal(readBackup(text, T), null, text.slice(0, 20));
   const changes: ((f: any) => void)[] = [
     (f) => { f.game = "lain"; }, (f) => { f.save = null; }, (f) => { f.save.version = 2; }, (f) => { f.save.name = "<b>"; }, (f) => { f.save.coins = -1; }, (f) => { f.save.coins = "99"; }, (f) => { f.save.level = 31; }, (f) => { f.save.lot = 9; },
-    (f) => { f.save.cars = []; }, (f) => { delete f.save.cars; }, (f) => { f.save.cars[0].model = "x"; }, (f) => { f.save.cars[0].paint = "url(x)"; }, (f) => { f.save.cars[0].place = { x: 1 }; }, (f) => { f.save.cars[0].fit = { glass: cat.parts.find((p) => p.slot === "body")!.id }; }, (f) => { f.save.cars[0].engine = 9; }, (f) => { f.save.cars.push(f.save.cars[0]); },
+    (f) => { f.save.cars = []; }, (f) => { delete f.save.cars; }, (f) => { f.save.cars[0].model = "x"; }, (f) => { f.save.cars[0].paint = "url(x)"; }, (f) => { f.save.cars[0].place = { x: 1 }; }, (f) => { f.save.cars[0].fit = { glass: cat.parts.find((p) => p.slot === "body")!.id }; }, (f) => { f.save.cars[0].tune = { turbo: 9 }; }, (f) => { f.save.cars.push(f.save.cars[0]); },
     (f) => { f.save.items[0].item = "x"; }, (f) => { f.save.runs = [{}]; }, (f) => { f.save.counts = { race_won: "1" }; }, (f) => { f.save.chains = { start: null }; }, (f) => { f.save.can = "9"; }, (f) => { f.save.cars[0].fuel = -1; }, (f) => { f.save.cars[0].care = { oil: { at: 0 } }; }, (f) => { f.save.cars[0].shop = { what: "x", startedAt: 0, endsAt: 1 }; }, (f) => { f.save.today = {}; }, (f) => { f.save.claimed = [1]; }];
   for (const c of changes) assert.equal(bad(c), null, String(c));
 });
@@ -472,7 +495,7 @@ test("races for cars: fair stakes, one race each, and exactly one car changes ha
   refuses("level", () => bet({ ...base, level: 4 })); refuses("worth", () => bet(base, "b")); refuses("last_car", () => bet({ ...base, cars: [base.cars[0]] })); refuses("ended", () => bet(base, "a", cat.bettors.find((b) => !three.includes(b))!.id)); refuses("gone", () => run(base, "openRace", { id: "q", car: "a", rival: foe.id, practice: false, seed: 1 }, T));
   assert.ok(run(base, "openRace", { id: "q", car: "a", rival: foe.id, practice: true, seed: 1 }, T).race, "practice is free");
   const open = bet(base); assert.equal(gas(open), tank({ model: open.cars[0].model }).cap - 2); assert.deepEqual(bet(open), open, "a repeated click bets once"); for (const f of [() => bet(open, "a", foe.id, "y"), () => run(open, "sellCar", { car: "a" }, T)]) assert.throws(f, GameError);
-  refuses("last_car", () => run(open, "sellCar", { car: "b" }, T)); refuses("bet", () => run(open, "upgradeEngine", { car: "a", to: 1 }, T)); refuses("bet", () => run(open, "startDelivery", { id: "d", delivery: "pizza", car: "a" }, T));
+  refuses("last_car", () => run(open, "sellCar", { car: "b" }, T)); refuses("bet", () => run(open, "tuneUp", { car: "a", part: "intake", to: 1 }, T)); refuses("bet", () => run(open, "startDelivery", { id: "d", delivery: "pizza", car: "a" }, T));
   const won = run(open, "finishRace", { id: "x", inputs: perfectRun(7, power) }, T); assert.equal(won.bet?.won, true); assert.equal(won.state.cars.length, 3); assert.equal(carWorth(won.state.cars[2]), worth(foe)); assert.equal(won.state.counts.bet_won, 1); assert.equal(won.state.bet.done[foe.id], "won"); assert.equal(conflicts(won.state).size, 0);
   refuses("race", () => run(won.state, "finishRace", { id: "x", inputs: perfectRun(7, power) }, T)); refuses("claimed", () => bet(won.state, "a", foe.id, "z")); assert.deepEqual(betNow(won.state, weekEnd(w)).done, {});
   const lost = run(open, "finishRace", { id: "x", inputs: slow }, T); assert.equal(lost.bet?.won, false); assert.deepEqual(lost.state.cars.map((c) => c.id), ["b"]); assert.equal(lost.state.coins, open.coins); assert.deepEqual([lost.reward?.coins, lost.reward?.xp], [undefined, cat.lossXp(cat.BET.xp)]);
@@ -505,7 +528,7 @@ test("a garage as a file: only what a visitor sees, checked on the way in, one p
   const text = makeVisit(s, T), pal = readVisit(text) as Pal; assert.ok(pal && typeof pal === "object"); assert.ok(!/777123|credits|ferrari|"lip"|"wire"|counts|xp/.test(text), "no coins, no storage, no progress"); assert.deepEqual([pal.name, pal.level, pal.made, pal.cars.length, pal.items.length], [s.name, 9, T, 1, 3]);
   const g = palGarage(pal); assert.equal(conflicts(g).size, 0); assert.deepEqual(g.cars[0].place, s.cars[0].place); assert.equal(carPower(g.cars[0]), carPower(s.cars[0])); assert.equal(g.cars[0].rim, "mesh");
   assert.equal(readVisit(makeBackup(s, T)), "backup"); assert.equal(readBackup(text, T), null, "a visit never replaces a garage"); for (const t of ["", "null", "[]", "{}", "halo", '{"game":"garasi-gembul"}', '{"game":"garasi-gembul","garage":null}', text.slice(0, -9)]) assert.equal(readVisit(t), null);
-  type Odd = Record<string, any>; const twist: ((g: Odd) => void)[] = [(g) => { g.name = "<b>x</b>"; }, (g) => { g.id = "x"; }, (g) => { g.level = 9999; }, (g) => { g.lot = 99; }, (g) => { g.made = null; }, (g) => { g.avatar.hat = "x"; }, (g) => { g.avatar = null; }, (g) => { g.room = { floor: "x", wall: "brick" }; }, (g) => { g.cars[0].model = "x"; }, (g) => { g.cars[0].paint = "url(x)"; }, (g) => { g.cars[0].rim = "x"; }, (g) => { g.cars[0].fit = { body: "mud" }; }, (g) => { g.cars[0].engine = 99; }, (g) => { g.cars[0].at = [50, 50, 0]; }, (g) => { g.cars[0].at = [0, 0, 45]; }, (g) => { g.items[1].at = g.items[0].at; }, (g) => { g.items = Array(5000).fill(g.items[0]); }, (g) => { g.items[0].item = "x"; }, (g) => { g.cars = {}; }];
+  type Odd = Record<string, any>; const twist: ((g: Odd) => void)[] = [(g) => { g.name = "<b>x</b>"; }, (g) => { g.id = "x"; }, (g) => { g.level = 9999; }, (g) => { g.lot = 99; }, (g) => { g.made = null; }, (g) => { g.avatar.hat = "x"; }, (g) => { g.avatar = null; }, (g) => { g.room = { floor: "x", wall: "brick" }; }, (g) => { g.cars[0].model = "x"; }, (g) => { g.cars[0].paint = "url(x)"; }, (g) => { g.cars[0].rim = "x"; }, (g) => { g.cars[0].fit = { body: "mud" }; }, (g) => { g.cars[0].engine = 99; }, (g) => { g.cars[0].engine = 1.25; }, (g) => { g.cars[0].at = [50, 50, 0]; }, (g) => { g.cars[0].at = [0, 0, 45]; }, (g) => { g.items[1].at = g.items[0].at; }, (g) => { g.items = Array(5000).fill(g.items[0]); }, (g) => { g.items[0].item = "x"; }, (g) => { g.cars = {}; }];
   for (const f of twist) { const x = JSON.parse(text); f(x.garage); assert.equal(readVisit(JSON.stringify(x)), null, String(f)); }
   const more = JSON.parse(text); more.garage.evil = "x"; more.garage.cars[0].onload = "x"; more.garage.avatar.more = 1; assert.deepEqual(readVisit(JSON.stringify(more)), pal, "unknown fields are left behind");
   const base = game(); assert.equal(base.card, ""); const shared = run(base, "shareGarage", { card: ID }, T).state; assert.equal(shared.card, ID); assert.equal(run(shared, "shareGarage", { card: "another-one" }, T).state.card, ID, "your file keeps its id"); assert.equal(shared.counts.garage_shared, 1);
@@ -617,7 +640,7 @@ test("challenges: they come after the tutorial, can be refused, and pay by diffi
   const { dare: _, ...rest } = game(), old = upgradeSave(structuredClone(rest) as State, T); assert.ok(old.dare.seed > 0); assert.equal(old.dare.at, 0);
 });
 test("every challenger is a fair match for every car, on every difficulty", () => {
-  const s = game(), powers = cat.cars.flatMap((c) => [c.power, cat.powerAt(c.id, cat.engine.length)]), most = Math.max(...powers), least = Math.min(...powers);
+  const s = game(), powers = cat.cars.flatMap((c) => [c.power, cat.powerAt(c.id, cat.tunes.length)]), most = Math.max(...powers), least = Math.min(...powers);
   for (const c of challengers) { assert.ok(cat.validLook(c.look), c.name); [c.hello, c.won, c.lost].forEach((x) => assert.ok(x[0] && x[1])); } assert.equal(new Set(challengers.map((c) => c.name)).size, challengers.length);
   assert.equal(new Set(Array.from({ length: challengers.length }, (_, n) => challenger(3, n).name)).size, challengers.length, "everybody comes by before anyone returns");
   for (const power of new Set(powers)) for (const m of dareModes) for (const n of [0, 1, 2, 5]) {
@@ -668,7 +691,7 @@ test("the market: buying, selling, and what your own trades do to the price", ()
   assert.ok(ask(a) > price, "wanted a little more"); assert.equal(ask(a, "toyota-ae86"), ask(s, "toyota-ae86"), "other models do not move"); assert.equal(pushOf(a.market, model, k + 3), 0, "and it wears off");
   refuses("price", () => buy(a, "m2", model, price)); refuses("level", () => buy({ ...s, level: 1 }, "m2")); refuses("coins", () => buy({ ...s, coins: price - 1 }, "m2")); refuses("credits", () => buy({ ...s, credits: 0 }, "m2", "ferrari-f40-1987"));
   // Selling pays what the page says, with parts and engine at half price, and lowers the demand.
-  const own = { ...car, parts: ["led"], engine: 1 }, b = { ...a, cars: [a.cars[0], own] }, pays = marketPays(b, own, T); assert.equal(pays.credits, 0); assert.equal(pays.coins, marketPays(b, car, T).coins + Math.floor((cat.part("led").price + cat.enginePrice(model, 1)) / 2));
+  const own = { ...car, parts: ["led"], engine: 1 }, b = { ...a, cars: [a.cars[0], own] }, pays = marketPays(b, own, T); assert.equal(pays.credits, 0); assert.equal(pays.coins, marketPays(b, car, T).coins + Math.floor((cat.part("led").price + cat.tuneTotal(model, "intake")) / 2));
   const sold = run(b, "marketSell", { car: "m1", ...pays }, T); assert.equal(sold.state.coins, b.coins + pays.coins); assert.equal(sold.state.cars.length, 1); assert.equal(pushOf(sold.state.market, model, k), MARKET.bought + MARKET.sold); assert.ok(sold.state.coins < s.coins, "there and back costs money"); refuses("gone", () => run(sold.state, "marketSell", { car: "m1", ...pays }, T));
   refuses("price", () => run(b, "marketSell", { car: "m1", coins: pays.coins + 1, credits: 0 }, T)); refuses("last_car", () => run(sold.state, "marketSell", { car: s.cars[0].id, ...marketPays(sold.state, sold.state.cars[0], T) }, T));
   // A car bought with gems pays in gems. The same car from the shop pays coins.
