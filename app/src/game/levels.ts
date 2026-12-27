@@ -1,0 +1,37 @@
+// What every level brings: its prize, and everything in the game that opens there. Nothing is written down twice, it is all read from the lists.
+import * as cat from "./catalog.ts";
+import { neighbors } from "./hood.ts";
+import { liveries } from "./livery.ts";
+import { lofts } from "./loft.ts";
+import { crew } from "./people.ts";
+import { spinBoxes } from "./spin.ts";
+import { modes } from "./story.ts";
+
+type Text = readonly [string, string];
+/** Ten levels each. */
+export const ranks: { from: number; to: number; name: Text }[] = [
+  { from: 1, to: 10, name: ["Montir Pemula", "Rookie Mechanic"] }, { from: 11, to: 20, name: ["Juragan Bengkel", "Workshop Boss"] }, { from: 21, to: 30, name: ["Raja Modifikasi", "Tuning King"] },
+  { from: 31, to: 40, name: ["Master Garasi", "Garage Master"] }, { from: 41, to: cat.MAX_LEVEL, name: ["Legenda Kota", "City Legend"] },
+];
+export const rankOf = (level: number) => ranks.find((r) => level <= r.to) ?? ranks.at(-1)!;
+
+/** Things with a picture of their own, and everything else under a heading. */
+export type Shown = { kind: "car" | "item" | "floor" | "wall"; id: string; name: Text };
+export type Opened = { shown: Shown[]; other: { what: Text; names: Text[] }[] };
+export function opensAt(level: number): Opened {
+  const here = <T extends { level: number; name: Text }>(list: readonly T[]) => list.filter((x) => x.level === level), names = (list: readonly { level: number; name: Text }[]) => here(list).map((x) => x.name), same = (n: string): Text => [n, n];
+  const lot = cat.lots.find((l, i) => i && l.level === level), up = lofts.findIndex((l) => l.level === level), hands = cat.workersAt(level);
+  const other: Opened["other"] = [
+    { what: ["Lahan", "Land"], names: lot ? [same(`${lot.size} x ${lot.size}`)] : [] },
+    { what: ["Lantai 2", "Second floor"], names: up < 0 ? [] : [[`sampai ${(up + 2) ** 2} mobil`, `up to ${(up + 2) ** 2} cars`]] },
+    { what: ["Pekerja", "Workers"], names: level > 1 && hands > cat.workersAt(level - 1) ? [[`jadi ${hands} orang`, `now ${hands}`]] : [] },
+    { what: ["Pekerjaan", "Jobs"], names: names(cat.jobs) }, { what: ["Karyawan", "Employees"], names: crew.filter((x) => x.level === level).map((x) => same(x.name)) },
+    { what: ["Antar barang", "Deliveries"], names: names(cat.deliveries) }, { what: ["Jalan-jalan", "Long trips"], names: names(cat.tours) },
+    { what: ["Mode cerita", "Story mode"], names: names(modes) }, { what: ["Tempat balap", "Racing places"], names: names(cat.spots) }, { what: ["Lawan", "Rivals"], names: cat.rivals.filter((x) => x.level === level).map((x) => same(x.name)) }, { what: ["Tetangga", "Neighbors"], names: neighbors.filter((x) => x.level === level).map((x) => same(x.name)) },
+    { what: ["Misi berantai", "Mission chains"], names: names(cat.chains) }, { what: ["Mystery Box", "Mystery Box"], names: names(spinBoxes) },
+    { what: ["Pelek", "Rims"], names: names(cat.rims) }, { what: ["Part", "Parts"], names: names(cat.parts) }, { what: ["Livery", "Liveries"], names: names(liveries) }, { what: ["Baju", "Clothes"], names: names(cat.clothes.filter((c) => c.price)) },
+  ];
+  return { other: other.filter((x) => x.names.length), shown: [
+    ...[...cat.cars, ...cat.dealerCars].filter((x) => x.level === level).map((x): Shown => ({ kind: "car", id: x.id, name: same(x.name) })),
+    ...here(cat.items.filter((x) => !x.gift)).map((x): Shown => ({ kind: "item", id: x.id, name: x.name })), ...here(cat.roomStyles.filter((x) => x.price)).map((x): Shown => ({ kind: x.kind, id: x.id, name: x.name })) ] };
+}

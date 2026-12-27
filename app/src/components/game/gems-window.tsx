@@ -24,7 +24,7 @@ export function GemsWindow({ onClose }: { onClose: () => void }) {
   const buy = async (m: cat.Item) => { if (await act("buyItem", { id: uid(), item: m.id }, m.id)) toast({ tone: "reward", title: t(`${m.name[0]} dibeli`, `${m.name[1]} bought`), detail: t("Pindahkan lewat Tata. Kalau garasi penuh, barangnya ada di gudang.", "Move it under Edit. If the garage is full it is in storage.") }); };
   const next = Math.floor(state.level / cat.GEMS.everyLevels + 1) * cat.GEMS.everyLevels, coins = formatAmount(cat.GEMS.coins, lang);
   const ways: [string, string][] = [
-    ...(next <= cat.MAX_LEVEL ? [[t(`Capai level ${next}`, `Reach level ${next}`), `+${cat.GEMS.perLevels}`] as [string, string]] : []),
+    ...(next <= cat.MAX_LEVEL ? [[t(`Capai level ${next}`, `Reach level ${next}`), `+${cat.levelReward(next).credits}`] as [string, string]] : []),
     [t("Bonus harian, hari ke-2, 4, dan 6 tiap minggu", "The daily bonus on days 2, 4 and 6 of the week"), cat.range(Array.from({ length: WEEK }, (_, i) => dayGift(i + 1).credits ?? []).flat())],
     [t("Selesaikan kelima misi harian", "Finish all five daily missions"), `+${cat.DAILY_ALL.credits}`],
     [t("Selesaikan kelima misi mingguan", "Finish all five weekly missions"), `+${WEEK_GOALS[1].pay.credits}`],

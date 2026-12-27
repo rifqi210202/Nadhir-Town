@@ -459,6 +459,14 @@ The owner asked for a second floor, but Edit, the garage photo and visits had to
 - The street under it is the same drawing as downstairs, moved down by one floor.
 - On a phone held upright the round buttons on the right are left out upstairs, because they covered a third of the stands.
 
+## Fifty levels (v1.47, screen S58)
+
+- `MAX_LEVEL` went from 30 to 50. The XP a level needs follows the same formula, so nothing below 30 changed. Someone who waited at 30 with XP to spare gets all those levels, and their prizes, at the next XP. Several levels at once are one message.
+- Nothing used to open after level 22. Now something opens at least every third level up to 50: nine items, six floors and walls, a fourth step of the second floor, two more workers. A test guards that.
+- Levels 40 and 50 give a car (`levelCars`): the first of three you do not have yet. Its id is `level-40`, so it can only come once.
+- `levels.ts` reads what opens at a level from the lists themselves. New content shows up in the window by itself.
+- The 50 levels are five ranks with a name. A rank is only a name, it changes nothing.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

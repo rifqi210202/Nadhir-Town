@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useToast } from "@/components/ui/toast";
 import { api, type Loaded } from "./api";
-import { levelReward } from "./catalog";
+import { carModel, levelReward } from "./catalog";
 import { GameError, type Actions, type ErrorCode, type Input, type Outcome, type Reward, type State } from "./engine";
 import { useLang, type Text } from "./i18n";
 import { enterGame, play } from "./sound";
@@ -58,7 +58,9 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
       if (!out.prize && !out.chest && !out.verdict && !out.race) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now() });
-        for (const level of out.reward.levels) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${formatAmount(levelReward(level).coins, lang)} koin${levelReward(level).credits ? ` dan ${levelReward(level).credits} gems` : ""}. Tangki semua mobil diisi penuh.`, `Reward: ${formatAmount(levelReward(level).coins, lang)} coins${levelReward(level).credits ? ` and ${levelReward(level).credits} gems` : ""}. The tank is full again.`) });
+        // Several levels at once are one message.
+        const up = out.reward.levels, level = up.at(-1), paid = up.map(levelReward), coins = formatAmount(paid.reduce((n, x) => n + x.coins, 0), lang), gems = paid.reduce((n, x) => n + (x.credits ?? 0), 0), cars = state.cars.filter((c) => up.some((l) => c.id === `level-${l}`)).map((c) => carModel(c.model).name).join(", ");
+        if (level) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${coins} koin${gems ? ` dan ${gems} gems` : ""}${cars ? `, ditambah mobil ${cars}` : ""}. Tangki semua mobil diisi penuh.`, `Reward: ${coins} coins${gems ? ` and ${gems} gems` : ""}${cars ? `, plus a car: ${cars}` : ""}. The tank is full again.`) });
       }
       return out;
     } catch (e) {

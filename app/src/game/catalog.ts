@@ -127,6 +127,15 @@ export const items: Item[] = [
   { id: "snack", name: ["Mesin camilan", "Snack machine"], kind: "decor", w: 1, d: 1, price: 2600, level: 7, earns: { coins: 220, ms: 6 * HOUR } },
   { id: "shelf", name: ["Rak aksesoris mobil", "Car accessories rack"], kind: "decor", w: 2, d: 1, price: 4000, level: 9, earns: { coins: 340, ms: 8 * HOUR } },
   { id: "carwash", name: ["Gerbang cuci mobil", "Car wash arch"], kind: "decor", w: 2, d: 2, price: 6500, level: 12, earns: { coins: 500, ms: 8 * HOUR } },
+  { id: "drag", name: ["Lampu start drag", "Drag race lights"], kind: "decor", w: 1, d: 1, price: 7000, level: 19 },
+  { id: "charger", name: ["Stasiun isi listrik", "Charging station"], kind: "decor", w: 1, d: 1, price: 14000, level: 21, earns: { coins: 700, ms: 8 * HOUR } },
+  { id: "v8", name: ["Mesin V8 pajangan", "V8 engine on display"], kind: "decor", w: 2, d: 1, price: 9500, level: 23 },
+  { id: "billiard", name: ["Meja biliar", "Pool table"], kind: "decor", w: 2, d: 1, price: 12000, level: 26 },
+  { id: "cabinet", name: ["Lemari piala", "Trophy cabinet"], kind: "decor", w: 2, d: 1, price: 16000, level: 28 },
+  { id: "simulator", name: ["Simulator balap", "Racing simulator"], kind: "decor", w: 2, d: 1, price: 24000, level: 33 },
+  { id: "videotron", name: ["Videotron iklan", "Billboard screen"], kind: "decor", w: 2, d: 1, price: 40000, level: 38, earns: { coins: 1100, ms: 8 * HOUR } },
+  { id: "rocket", name: ["Roket garasi", "Garage rocket"], kind: "decor", w: 1, d: 1, price: 45000, level: 43 },
+  { id: "crown", name: ["Mahkota legenda", "Crown of legends"], kind: "decor", w: 1, d: 1, price: 100000, level: 50 },
   { id: "gumball", name: ["Mesin permen", "Gumball machine"], kind: "decor", w: 1, d: 1, price: 2400, level: 1, gift: "box", earns: { coins: 90, ms: 3 * HOUR } },
   { id: "arcade", name: ["Mesin dingdong", "Arcade machine"], kind: "decor", w: 1, d: 1, price: 3000, level: 1, gift: "box", earns: { coins: 160, ms: 4 * HOUR } },
   { id: "trophy", name: ["Piala emas", "Golden trophy"], kind: "decor", w: 1, d: 1, price: 4000, level: 1, gift: "box" },
@@ -154,7 +163,7 @@ export const items: Item[] = [
   { id: "goldcar", name: ["Patung mobil emas", "Golden car statue"], kind: "decor", w: 3, d: 2, price: 9000, level: 12, gems: 40 },
 ];
 /** The rare currency. The code calls it credits, from before it had a name of its own; the player only sees "gems". */
-export const GEMS = { /** A level that is a multiple of this pays gems. */ everyLevels: 5, perLevels: 2, /** What one gem is worth in coins. There is no way back. */ coins: 500 };
+export const GEMS = { /** A level that is a multiple of this pays gems. */ everyLevels: 5, perLevels: 2, /** Above level 30. */ highLevels: 5, /** What one gem is worth in coins. There is no way back. */ coins: 500 };
 export const range = (n: number[]) => { const a = Math.min(...n), b = Math.max(...n); return a === b ? `+${a}` : `+${a}-${b}`; };
 /** The mystery box. One a day is free, more cost credits, and credits are never sold. `chance` is in percent and shown to the player as it is. */
 export const BOX = { credits: 3, fuel: 10, /** Instead of an item you already have. */ again: 1500 };
@@ -283,10 +292,15 @@ export const care: Care[] = [
 /** `days` is three months. A rival this much stronger makes a race hard, a finish this close (0.2 seconds) makes it tight. */
 export const WEAR = { days: 90, stronger: 1.1, close: 44 };
 
-export const MAX_LEVEL = 30;
+export const MAX_LEVEL = 50;
+/** From here on every level pays double, and the ones with gems pay more of them. */
+const HIGH = 30;
+/** Two levels give a car: the first of these you do not have yet. */
+export const levelCars: Record<number, string[]> = { 40: ["honda-nsx-2003", "lamborghini-countach-1985", "ferrari-f40-1987"], 50: ["ferrari-laferrari-2013", "ferrari-enzo-2002", "ferrari-250-gto-1962"] };
+export const levelCar = (level: number, have: { model: string }[]) => { const list = levelCars[level]; return list && (list.find((id) => !have.some((c) => c.model === id)) ?? list[0]); };
 export const xpFor = (level: number) => 50 * level * (level - 1);
-export const levelReward = (level: number) => ({ coins: 200 + level * 100, ...(level % GEMS.everyLevels === 0 && { credits: GEMS.perLevels }) });
-export const workersAt = (level: number) => Math.min(8, 2 + Math.floor((level - 1) / 4));
+export const levelReward = (level: number) => ({ coins: (200 + level * 100) * (level > HIGH ? 2 : 1), ...(level % GEMS.everyLevels === 0 && { credits: level > HIGH ? GEMS.highLevels : GEMS.perLevels }) });
+export const workersAt = (level: number) => Math.min(8, 2 + Math.floor((level - 1) / 4)) + (level >= 35 ? 1 : 0) + (level >= 45 ? 1 : 0);
 
 export type Rival = { id: string; name: string; car: string; paint: string; skill: number; level: number; engine?: number; rim?: string; fit?: Fit };
 export const rivals: Rival[] = [
@@ -426,6 +440,9 @@ export const roomStyles = [
   { id: "grass", kind: "floor", name: ["Rumput Sintetis", "Artificial Turf"], price: 1500, level: 4 },
   { id: "tegel", kind: "floor", name: ["Tegel Kunci", "Heritage Tiles"], price: 2500, level: 5 },
   { id: "epoxy", kind: "floor", name: ["Epoksi Bengkel", "Workshop Epoxy"], price: 3500, level: 7 },
+  { id: "carbon", kind: "floor", name: ["Serat Karbon", "Carbon Fiber"], price: 9000, level: 24 },
+  { id: "aquarium", kind: "floor", name: ["Lantai Akuarium", "Aquarium Floor"], price: 18000, level: 36 },
+  { id: "goldmarble", kind: "floor", name: ["Marmer Emas", "Golden Marble"], price: 35000, level: 44 },
   { id: "showroom", kind: "floor", name: ["Marmer Showroom", "Showroom Marble"], price: 0, level: 1, chain: "dream" },
   { id: "finish", kind: "floor", name: ["Garis Finis", "Finish Line"], price: 0, level: 1, chain: "street" },
   { id: "brick", kind: "wall", name: ["Bata Merah", "Red Brick"], price: 0, level: 1 },
@@ -435,6 +452,9 @@ export const roomStyles = [
   { id: "zinc", kind: "wall", name: ["Seng Biru", "Blue Metal"], price: 1300, level: 3 },
   { id: "kawung", kind: "wall", name: ["Batik Kawung", "Kawung Batik"], price: 2000, level: 4 },
   { id: "stripes", kind: "wall", name: ["Garis Balap", "Racing Stripes"], price: 2800, level: 6 },
+  { id: "skyline", kind: "wall", name: ["Kota Malam", "City at Night"], price: 14000, level: 31 },
+  { id: "mendung", kind: "wall", name: ["Mega Mendung", "Mega Mendung"], price: 24000, level: 41 },
+  { id: "goldwall", kind: "wall", name: ["Panel Emas", "Golden Panels"], price: 45000, level: 48 },
   { id: "tools", kind: "wall", name: ["Papan Perkakas", "Tool Board"], price: 0, level: 1, chain: "start" },
   { id: "neon", kind: "wall", name: ["Neon Malam", "Midnight Neon"], price: 0, level: 1, chain: "legend" },
 ] as const satisfies readonly RoomStyle[];

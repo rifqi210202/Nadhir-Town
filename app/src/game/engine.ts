@@ -243,7 +243,7 @@ function buyStyles(s: State, { floor, wall }: cat.RoomLook, now: number): cat.Ro
 function earn(s: State, r: { coins?: number; credits?: number; xp?: number }): Reward {
   pay(s, r); s.xp += r.xp ?? 0;
   const levels: number[] = [];
-  while (s.level < cat.MAX_LEVEL && s.xp >= cat.xpFor(s.level + 1)) { s.level++; levels.push(s.level); pay(s, cat.levelReward(s.level)); for (const c of s.cars) { if (tank(c).missing) delete c.fuel; if (c.shop?.what === "fuel") delete c.shop; } }
+  while (s.level < cat.MAX_LEVEL && s.xp >= cat.xpFor(s.level + 1)) { s.level++; levels.push(s.level); pay(s, cat.levelReward(s.level)); const car = cat.levelCar(s.level, s.cars); if (car) s.cars.push({ id: `level-${s.level}`, model: car, paint: cat.carModel(car).paint, place: freeSpot(s, cat.CAR_SIZE) }); for (const c of s.cars) { if (tank(c).missing) delete c.fuel; if (c.shop?.what === "fuel") delete c.shop; } }
   return { ...r, levels };
 }
 /** What was full and does not stand in the garage any more still pays. */

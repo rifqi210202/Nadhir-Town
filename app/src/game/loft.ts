@@ -5,7 +5,7 @@ import { isEarner } from "./till.ts";
 
 export type Loft = { /** 0 is not built yet, then how many of `lofts` are yours. */ size: number; spots: Record<string, { id: string; turn: Place["turn"] }>; room: RoomLook };
 /** What can be built, one after the other. Each step has a row more in both directions. */
-export const lofts = [{ n: 12, price: 40000, level: 10 }, { n: 16, price: 90000, level: 15 }, { n: 20, price: 180000, level: 20 }];
+export const lofts = [{ n: 12, price: 40000, level: 10 }, { n: 16, price: 90000, level: 15 }, { n: 20, price: 180000, level: 20 }, { n: 24, price: 350000, level: 35 }];
 export type Spot = { id: string; kind: "car" | "item"; /** Counts from 1, for cars and items apart. */ no: number; /** Middle of the place, in tiles. Items stand against a wall. */ x: number; y: number };
 const at = (i: number) => 5.4 + 4 * i;
 /** The places of a floor. The ones of a smaller floor keep their id, so building on moves nothing. */

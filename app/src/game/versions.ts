@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.47", date: "2026-12-27", name: ["Lima puluh level", "Fifty levels"], changes: [
+    ["Level tertinggi naik dari 30 menjadi 50. Di atas level 30 hadiah koinnya dua kali lipat, dan level 40 serta 50 memberi mobil.", "The highest level went up from 30 to 50. Above level 30 the coins double, and levels 40 and 50 give a car."],
+    ["Tekan bintang levelmu untuk melihat hadiah dan apa saja yang terbuka di setiap level.", "Press your level star to see the prize of every level and what opens there."],
+    ["Sembilan barang garasi, tiga lantai, dan tiga dinding baru, dari level 19 sampai 50. Dua barang menghasilkan koin.", "Nine new garage items, three floors and three walls, from level 19 to 50. Two of the items earn coins."],
+    ["Lantai 2 bisa diperluas lagi sampai 25 mobil, dan pekerja bertambah sampai 10 orang.", "The second floor can grow once more, up to 25 cars, and you can have up to 10 workers."]] },
   { id: "1.46", date: "2026-12-27", name: ["Garasi dua lantai", "A garage with two floors"], changes: [
     ["Bangun lantai 2 di atas garasimu: ruang pamer untuk mobil koleksi dan barang pajangan.", "Build a second floor on top of your garage: a showroom for your cars and things to show."],
     ["Mulai dari 4 mobil, dan bisa diperluas dua kali sampai 16 mobil.", "It starts with 4 cars and can grow twice, up to 16 cars."],

@@ -58,6 +58,7 @@ import { Mechanic } from "@/components/ui/mechanic";
 import { claimable, MissionsWindow } from "./missions";
 import { MusicWindow } from "./music-window";
 import { PhotoWindow } from "./photo-window";
+import { LevelWindow } from "./level-window";
 import { RoomWindow } from "./room-window";
 import { VisitGarage } from "./visit";
 import { CityMap } from "./city-map";
@@ -67,7 +68,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" | "loft" | "loftroom" } | { w: "spot"; spot: string } | null;
+type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -125,7 +126,7 @@ export function Garage() {
       {up ? <LoftScene climate={peek ?? undefined} state={state} now={now} tools={tools} onSpot={(spot) => setOpen({ w: "spot", spot })} onRoom={() => setOpen({ w: "loftroom" })} onGrow={() => setOpen({ w: "loft" })} />
         : <Scene climate={peek ?? undefined} state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onTill={() => act("emptyTill", {}, "till")} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={tools} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-2 short:pt-2 short:pr-32 short:pl-[max(0.5rem,var(--sl))]">
-        <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
+        <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} onPress={learning ? undefined : () => setOpen({ w: "levels" })} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} onPress={learning ? undefined : () => setOpen({ w: "till" })} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
         <HudCounter kind="fuel" name={t("Mobil siap jalan", "Cars ready to go")} value={fit} max={state.cars.length} note={ill ? t("Cek!", "Check!") : t("Siap", "Ready")} low={ill} onPress={learning ? undefined : () => setOpen({ w: "care" })} />
@@ -186,6 +187,7 @@ export function Garage() {
       {open?.w === "loft" && <LoftWindow onClose={close} onBuilt={() => { setUp(true); close(); }} />}
       {open?.w === "loftroom" && <RoomWindow loft onClose={close} />}
       {open?.w === "spot" && <SpotWindow key={open.spot} spot={open.spot} onClose={close} onCar={(car) => setOpen({ w: "car", car })} onShop={() => setOpen({ w: "shop" })} />}
+      {open?.w === "levels" && <LevelWindow onClose={close} />}
       {open?.w === "chest" && <ChestWindow onClose={close} />}
       {open?.w === "box" && <MysteryWindow onClose={close} />}
       {open?.w === "gacha" && <GachaWindow onClose={close} onLook={(car) => setOpen({ w: "mine", car })} />}
@@ -209,19 +211,19 @@ function MenuButton({ icon, label, lit, badge, badgeText, onClick }: { icon: Rea
 }
 
 /** The level star and the bar to the next one. */
-function LevelBar({ level, value, max, popped }: { level: number; value: number; max?: number; popped: boolean }) {
-  const { lang, t } = useLang();
+function LevelBar({ level, value, max, popped, onPress }: { level: number; value: number; max?: number; popped: boolean; onPress?: () => void }) {
+  const { lang, t } = useLang(), Shell = onPress ? "button" : "div", have = max ? Math.min(max, value) : value;
   return (
-    <div className="gloss-blue on-hud relative flex h-11 items-center rounded-pill border-2 border-surface pr-3 pl-12 text-on-hud shadow-pop">
+    <Shell {...(onPress && { type: "button", onClick: onPress })} className={clsx(onPress && "pointer-events-auto hover:brightness-110", "gloss-blue on-hud relative flex h-11 items-center rounded-pill border-2 border-surface pr-3 pl-12 text-on-hud shadow-pop")}>
       <div className={clsx("absolute -top-1.5 -left-1 grid size-13 place-items-center", popped && "anim-pop")}>
         <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0"><path d="m24 2 6.6 13.6 15 2.1-10.9 10.5 2.6 14.8L24 36 10.7 43l2.6-14.8L2.400 17.7l15-2.1Z" className="fill-coins stroke-cta-edge" strokeWidth="2.5" strokeLinejoin="round" /></svg>
         <p className="wide relative pt-1 text-base text-on-cta"><span className="sr-only">Level </span>{level}</p>
       </div>
       <div className="relative h-5 w-18 overflow-hidden rounded-pill border border-hud bg-hud sm:w-28">
         <div aria-hidden className="absolute inset-y-0 left-0 bg-tile-valid" style={{ width: `${max ? Math.min(100, (value / max) * 100) : 100}%` }} />
-        <p className="relative text-center text-sm leading-[18px] font-bold whitespace-nowrap"><span className="sr-only">XP: </span>{max ? <>{formatAmount(value, lang)}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</> : t("Penuh", "Full")}</p>
+        <p className="relative text-center text-sm leading-[18px] font-bold whitespace-nowrap"><span className="sr-only">XP: </span>{max ? <>{formatAmount(have, lang)}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</> : t("Penuh", "Full")}</p>
       </div>
-    </div>
+    </Shell>
   );
 }
 
