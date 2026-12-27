@@ -16,6 +16,7 @@ import { GameWindow } from "@/components/ui/game-window";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import { RarityBadge } from "@/components/ui/rarity-badge";
+import { upstairs } from "@/game/loft";
 import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
@@ -41,7 +42,7 @@ export function CarWindow({ car, onClose, onPaint, onLivery, onPart, onEngine, o
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
       <CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
       <div className="mb-1 flex justify-center"><RarityBadge rarity={m.rarity} /></div>
-      <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power} HP`, `${power} HP`)}{!own.place && ` · ${t("di gudang", "in storage")}`}</p>
+      <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power} HP`, `${power} HP`)}{!own.place && ` · ${upstairs(state, own.id) ? t("di lantai 2", "on the second floor") : t("di gudang", "in storage")}`}</p>
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
           <p className="flex items-center justify-center gap-2 font-bold">{trip.ride ? <MapIcon className="size-7" /> : <ParcelIcon className="size-7" />}{t(...cat.delivery(trip.delivery).name)}</p>

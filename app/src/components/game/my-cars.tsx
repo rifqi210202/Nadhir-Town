@@ -15,6 +15,7 @@ import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, Engin
 import { LevelGauge } from "@/components/ui/level-gauge";
 import { carFacts, drives, seats } from "@/game/car-facts";
 import { RarityBadge } from "@/components/ui/rarity-badge";
+import { upstairs } from "@/game/loft";
 import * as cat from "@/game/catalog";
 import { careDue, carPower, carStop, carWorth, salePrice, tank, tripOf, type OwnedCar, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
@@ -31,7 +32,7 @@ type Shelf = "paint" | "engine" | Kind;
 type Trial = { kind: Kind | "livery"; id: string } | { kind: "paint"; hex: string } | { kind: "engine"; part: cat.TuneId } | null;
 const shelves: [Shelf, ComponentType<{ className?: string }>, Text][] = [["paint", PaintIcon, ["Cat", "Paint"]], ["rims", WheelIcon, words.rims], ["tires", TireIcon, words.tires], ["body", BodyIcon, words.body], ["engine", EngineIcon, ["Mesin", "Engine"]], ["suspension", SpringIcon, words.suspension], ["glass", GlassIcon, words.glass], ["lights", LampIcon, words.lights]];
 const slots: cat.Slot[] = ["body", "lights", "tires", "suspension", "glass"];
-const where = (s: State, c: OwnedCar): Text => (s.bet.open?.car === c.id ? ["Dipertaruhkan", "At stake"] : tripOf(s, c.id) ? ["Di jalan", "On the road"] : c.place ? ["Di garasi", "In the garage"] : ["Di gudang", "In storage"]);
+const where = (s: State, c: OwnedCar): Text => (s.bet.open?.car === c.id ? ["Dipertaruhkan", "At stake"] : tripOf(s, c.id) ? ["Di jalan", "On the road"] : c.place ? ["Di garasi", "In the garage"] : upstairs(s, c.id) ? ["Di lantai 2", "On the second floor"] : ["Di gudang", "In storage"]);
 /** Letters that fit beside the car, in shares of the window. */
 const fitting = (name: string): CSSProperties => { const n = Math.max(...name.split(" ").map((w) => w.length), Math.ceil(name.length / 2)); return { fontSize: `calc(${Math.min(8.5, 62 / n).toFixed(2)} * var(--u))` }; };
 

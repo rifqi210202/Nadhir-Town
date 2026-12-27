@@ -14,16 +14,16 @@ import { RoomPicture } from "./art";
 
 const kinds = [["floor", "Lantai", "Floor"], ["wall", "Dinding", "Walls"]] as const;
 
-/** S10, the room itself. Trying is free; one button pays for what is new and puts it in. */
-export function RoomWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), [room, setRoom] = useState(state.room), car = state.cars.find((c) => c.place) ?? state.cars[0];
+/** S10, the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor. */
+export function RoomWindow({ loft, onClose }: { loft?: boolean; onClose: () => void }) {
+  const { state, act, pending } = useGame(), { t } = useLang(), now = loft ? state.loft.room : state.room, [room, setRoom] = useState(now), car = state.cars.find((c) => c.place) ?? state.cars[0];
   const fresh = newStyles(state, room), price = fresh.reduce((sum, x) => sum + x.price, 0), level = Math.max(1, ...fresh.map((x) => x.level)), story = fresh.find((x) => x.chain), locked = state.level < level, short = state.coins < price;
-  const done = room.floor === state.room.floor && room.wall === state.room.wall, tag = `room-${room.floor}-${room.wall}`, floor = cat.roomStyle(room.floor), wall = cat.roomStyle(room.wall);
+  const done = room.floor === now.floor && room.wall === now.wall, tag = `room-${room.floor}-${room.wall}`, floor = cat.roomStyle(room.floor), wall = cat.roomStyle(room.wall);
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Ruangan", "Room")}
+    <GameWindow open onOpenChange={(o) => !o && onClose()} title={loft ? t("Ruangan lantai 2", "Room on the second floor") : t("Ruangan", "Room")}
       footer={<>
         <p role="status" className="mr-auto flex flex-wrap items-center gap-x-2 font-semibold select-none">{done ? <><Check aria-hidden className="size-5 text-success" strokeWidth={3} />{t("Sedang terpasang", "This is in place")}</> : story ? t(`Hadiah cerita ${cat.chain(story.chain!).name[0]}`, `Reward of the story ${cat.chain(story.chain!).name[1]}`) : price ? <Price amount={price} currency="coins" /> : t("Sudah milikmu", "Already yours")}</p>
-        <Button confirm disabled={done || !!story || locked || short} loading={pending === tag} onClick={() => act("decorate", { room }, tag)}>{done ? t("Terpasang", "In place") : story ? t("Tamatkan ceritanya", "Finish the story") : locked ? t(`Terbuka di level ${level}`, `Opens at level ${level}`) : short ? t("Koin kurang", "Not enough coins") : price ? t("Beli dan pasang", "Buy and fit") : t("Pasang", "Fit")}</Button>
+        <Button confirm disabled={done || !!story || locked || short} loading={pending === tag} onClick={() => act(loft ? "decorateLoft" : "decorate", { room }, tag)}>{done ? t("Terpasang", "In place") : story ? t("Tamatkan ceritanya", "Finish the story") : locked ? t(`Terbuka di level ${level}`, `Opens at level ${level}`) : short ? t("Koin kurang", "Not enough coins") : price ? t("Beli dan pasang", "Buy and fit") : t("Pasang", "Fit")}</Button>
       </>}>
       <div className="gap-4 max-md:space-y-3 md:grid md:grid-cols-2">
         <div className="z-10 max-md:sticky max-md:-top-4 max-md:-mt-4 max-md:bg-surface max-md:pt-4 max-md:pb-1 md:sticky md:top-0 md:self-start">
@@ -41,7 +41,7 @@ export function RoomWindow({ onClose }: { onClose: () => void }) {
                   <RoomPicture floor={kind === "floor" ? (x.id as cat.RoomStyleId<"floor">) : room.floor} wall={kind === "wall" ? (x.id as cat.RoomStyleId<"wall">) : room.wall} className={clsx("w-full max-w-24", !mine && (lock || chain) && "opacity-60")} />
                   <span className="text-sm leading-4 font-bold">{t(x.name[0], x.name[1])}</span>
                   <span className="mt-auto flex min-h-5 items-center gap-1 text-sm font-semibold text-muted">
-                    {state.room[kind] === x.id ? <><Check aria-hidden className="size-4 text-success" strokeWidth={3} />{t("Terpasang", "In place")}</> : mine ? t("Punya", "Owned") : chain ? <><ScrollText aria-hidden className="size-4" />{t("Hadiah", "Reward")}</> : lock ? <><Lock aria-hidden className="size-4" />Level {x.level}</> : <Price amount={x.price} currency="coins" className="text-sm" />}
+                    {now[kind] === x.id ? <><Check aria-hidden className="size-4 text-success" strokeWidth={3} />{t("Terpasang", "In place")}</> : mine ? t("Punya", "Owned") : chain ? <><ScrollText aria-hidden className="size-4" />{t("Hadiah", "Reward")}</> : lock ? <><Lock aria-hidden className="size-4" />Level {x.level}</> : <Price amount={x.price} currency="coins" className="text-sm" />}
                   </span>
                 </label>);
             })}</div></fieldset>))}</div>

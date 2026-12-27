@@ -18,6 +18,7 @@ import { gacha, pullCar, type Pay } from "./gacha.ts";
 import { spinBox, spinCar, type SpinBoxId, type Spun } from "./spin.ts";
 import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
 import { earnerIn, full, settleTill, tillSum } from "./till.ts";
+import { forLoft, lofts, settleLoft, spotOf, upstairs, type Loft } from "./loft.ts";
 import { mastery, masteryOf, PRIZES } from "./mastery.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
@@ -53,6 +54,8 @@ export type State = {
   /** Where each story is. from is the count when this step opened. A missing entry is the first step, counted from zero. */
   chains: Record<string, { step: number; from: number }>;
   room: cat.RoomLook;
+  /** The second floor. What stands there has `place: null`, like everything that is not in the garage. */
+  loft: Loft;
   /** Floors and walls that were bought or won. */
   styles: string[];
   avatar: cat.Look;
@@ -176,7 +179,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -232,6 +235,11 @@ function pay(s: State, r: { coins?: number; credits?: number }) {
   need(s.coins + (r.coins ?? 0) >= 0, "coins"); need(s.credits + (r.credits ?? 0) >= 0, "credits");
   s.coins += r.coins ?? 0; s.credits += r.credits ?? 0;
 }
+function buyStyles(s: State, { floor, wall }: cat.RoomLook, now: number): cat.RoomLook {
+  need(cat.isRoomStyle("floor", floor) && cat.isRoomStyle("wall", wall), "gone");
+  const fresh = newStyles(s, { floor, wall }); need(!fresh.some((x) => x.chain), "not_ready"); need(fresh.every((x) => s.level >= x.level), "level");
+  pay(s, { coins: -fresh.reduce((sum, x) => sum + x.price, 0) }); s.styles.push(...fresh.map((x) => x.id)); happened(s, "style_bought", now, fresh.length); return { floor, wall };
+}
 function earn(s: State, r: { coins?: number; credits?: number; xp?: number }): Reward {
   pay(s, r); s.xp += r.xp ?? 0;
   const levels: number[] = [];
@@ -270,7 +278,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -594,11 +602,25 @@ export const actions = {
   },
   /** Puts down a floor and a wall, and first buys whatever is new. */
   decorate(s: State, i: { room: cat.RoomLook }, now: number): Outcome {
-    const { floor, wall } = i.room; need(cat.isRoomStyle("floor", floor) && cat.isRoomStyle("wall", wall), "gone");
-    const fresh = newStyles(s, i.room); need(!fresh.some((x) => x.chain), "not_ready"); need(fresh.every((x) => s.level >= x.level), "level");
-    pay(s, { coins: -fresh.reduce((sum, x) => sum + x.price, 0) }); s.styles.push(...fresh.map((x) => x.id)); happened(s, "style_bought", now, fresh.length);
-    s.room = { floor, wall }; return {};
+    s.room = buyStyles(s, i.room, now); return {};
   },
+  /** The same for the second floor. A floor or wall that was bought once is good for both. */
+  decorateLoft(s: State, i: { room: cat.RoomLook }, now: number): Outcome { need(s.loft.size, "gone"); s.loft.room = buyStyles(s, i.room, now); return {}; },
+  /** Builds the second floor, or makes it bigger. */
+  buildLoft(s: State, i: { to: number }): Outcome {
+    if (s.loft.size >= i.to) return {};
+    const next = lofts[s.loft.size]; need(next && i.to === s.loft.size + 1, "max"); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= next.level, "level");
+    pay(s, { coins: -next.price }); if (!s.loft.size) s.loft.room = { ...s.room }; s.loft.size++; return {};
+  },
+  /** Puts a car or a thing on a place upstairs, wherever it was. What stood there goes to storage. Null only clears the place. */
+  showUp(s: State, i: { spot: string; id: string | null }): Outcome {
+    const spot = spotOf(s, i.spot); need(spot, "gone"); if (i.id === null) { delete s.loft.spots[spot.id]; return {}; }
+    if (s.loft.spots[spot.id]?.id === i.id) return {};
+    const on = spot.kind === "car" ? s.cars.find((c) => c.id === i.id) : s.items.find((x) => x.id === i.id); need(on && (!("item" in on) || forLoft(on.item)), "gone"); need(!tripOf(s, on.id), "busy");
+    const from = upstairs(s, on.id), old = from && s.loft.spots[from.id]; if (from) delete s.loft.spots[from.id];
+    on.place = null; s.loft.spots[spot.id] = { id: on.id, turn: old?.turn ?? (spot.id[0] === "y" ? 90 : 0) }; return {};
+  },
+  turnUp(s: State, i: { spot: string; turn: Place["turn"] }): Outcome { const x = s.loft.spots[i.spot]; need(x, "gone"); need([0, 90, 180, 270].includes(i.turn), "layout"); x.turn = i.turn; return {}; },
   /** Sends one of your cars out. The engine it has right now sets the time. */
   startDelivery(s: State, i: { id: string; delivery: string; car: string }, now: number): Outcome {
     if (s.trips.some((x) => x.id === i.id)) return {};
@@ -744,6 +766,6 @@ export function run<K extends keyof Actions>(state: State, action: K, input: Inp
   const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
   // The first challenger sets out once the tutorial is over.
   if (!next.dare.at && next.tutorial >= TUTORIAL_DONE) next.dare.at = now + DARE.first;
-  meet(next); settleEngines(next, now); settleTill(next, now);
+  meet(next); settleEngines(next, now); settleTill(next, now); settleLoft(next);
   return { state: next, ...out };
 }

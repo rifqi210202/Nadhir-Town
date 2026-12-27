@@ -446,6 +446,19 @@ The last racing part of the reference that ours did not have: tires that spin of
 - The release is heard on the window: a finger may slide off the button. The button has `touch-action: none`, or a small move of the thumb would start a scroll and end the hold.
 - Smoke, the lifted nose and the squeal are for show. The other car smokes a little at its start too.
 
+## Second floor (v1.46, screen S57)
+
+The owner asked for a second floor, but Edit, the garage photo and visits had to stay as they are. So it is not a second lot to edit: it is a showroom with fixed round stands.
+
+- `State.loft` keeps the size, the floor and wall, and which thing is on which stand. What stands there has `place: null`, the same as storage. That is why nothing else had to change: Edit, the photo, a garage sent to a friend and the chores only look at things with a place.
+- `settleLoft` runs after every action. A car that is sold, or carried down with Edit, leaves its stand by itself. In Edit the things upstairs are listed under storage.
+- Three steps: 4, 9 and 16 cars, at level 10, 15 and 20. A stand keeps its id when the floor grows (`c` column row, `x` and `y` along the walls), so nothing moves.
+- Work bays and coin makers cannot go up. The first need customers from the street, and the second would stop earning without a word.
+- A car upstairs can race, but not deliver, just like one in storage. The car window says where it is.
+- A floor or wall that was bought once is good for both floors. The new floor starts with the look of the first.
+- The street under it is the same drawing as downstairs, moved down by one floor.
+- On a phone held upright the round buttons on the right are left out upstairs, because they covered a third of the stands.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

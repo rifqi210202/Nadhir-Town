@@ -5,6 +5,7 @@ import * as cat from "./catalog.ts";
 import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
 import { checkLivery, isPicture, isPrint, livery, PRINTS } from "./livery.ts";
+import { lofts, spotOf } from "./loft.ts";
 import { spinBox } from "./spin.ts";
 import { modes, roadOf } from "./story.ts";
 import { guest, type Seen } from "./people.ts";
@@ -60,6 +61,7 @@ function check(s: State) {
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel);
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   need(record(s.till)); for (const [id, at] of Object.entries(s.till)) { need(isEarner(id)); time(at); } counts(s.skill); Object.keys(s.skill).forEach(cat.job); counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
+  need(record(s.loft) && record(s.loft.spots) && record(s.loft.room)); count(s.loft.size); need(s.loft.size <= lofts.length && cat.isRoomStyle("floor", s.loft.room.floor) && cat.isRoomStyle("wall", s.loft.room.wall)); { const up = Object.entries(s.loft.spots); need(up.every(([id, x]) => spotOf(s, id) && [0, 90, 180, 270].includes(x.turn)) && new Set(up.map(([, x]) => x.id)).size === up.length); }
   need(record(s.chest)); words([s.chest.last]); time(s.chest.at); words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });
 }

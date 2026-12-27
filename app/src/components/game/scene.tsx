@@ -27,7 +27,7 @@ import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
 export const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
-const GroundCar = ({ model, paint, rim, fit, turn }: { model: string; paint: string; rim?: string; fit?: cat.Fit; turn: Place["turn"] }) => (
+export const GroundCar = ({ model, paint, rim, fit, turn }: { model: string; paint: string; rim?: string; fit?: cat.Fit; turn: Place["turn"] }) => (
   <div className="absolute" style={{ width: SPRITE.w, left: -SPRITE.w / 2, top: -SPRITE.w * SPRITE.ground }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} {...facing[turn]} /></div>
 );
 /** The customer whose car is in the bay. Always the same one for the same job. */

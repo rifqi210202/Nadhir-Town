@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.46", date: "2026-12-27", name: ["Garasi dua lantai", "A garage with two floors"], changes: [
+    ["Bangun lantai 2 di atas garasimu: ruang pamer untuk mobil koleksi dan barang pajangan.", "Build a second floor on top of your garage: a showroom for your cars and things to show."],
+    ["Mulai dari 4 mobil, dan bisa diperluas dua kali sampai 16 mobil.", "It starts with 4 cars and can grow twice, up to 16 cars."],
+    ["Lantai dan dindingnya dipilih sendiri, terpisah dari lantai 1.", "It has a floor and walls of its own choice, apart from the first floor."]] },
   { id: "1.45", date: "2026-12-27", name: ["Ban selip saat start", "Wheelspin at the start"], changes: [
     ["Tahan tombol gas saat lampu hijau, lalu lepas di kotak hijau: ban menggigit dan mobilmu lebih cepat.", "Hold the gas on the green light and let go in the green box: the tires bite and your car is quicker."],
     ["Terlalu lama menahan membuat ban selip dan berasap, dan kamu rugi waktu. Tekan sebentar tetap aman seperti dulu.", "Hold it too long and the tires spin and smoke, which costs time. A short press is as safe as before."],

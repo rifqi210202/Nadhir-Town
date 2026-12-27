@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
 import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
+import { forLoft, lofts, spotsOf, upstairs } from "./loft.ts";
 import { BITE, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
@@ -900,4 +901,24 @@ test("the start: tires that bite help, tires that spin cost, and a tap changes n
   }
   const s = game({ level: 6 }), open = run(s, "openRace", { id: "r", car: s.cars[0].id, rival: "sari", practice: false, seed: 7 }, T).state, own = perfectRun(7, carPower(s.cars[0]));
   refuses("race", () => run(open, "finishRace", { id: "r", inputs: { ...own, lift: own.launch - 1 } }, T)); refuses("race", () => run(open, "finishRace", { id: "r", inputs: { ...own, lift: NaN } }, T));
+});
+
+test("the second floor: built in steps, filled from anywhere, and never in the way of the first", () => {
+  const poor = game({ level: 10, xp: 5000, coins: lofts[0].price - 1 }); refuses("coins", () => run(poor, "buildLoft", { to: 1 }, T)); refuses("level", () => run(game({ level: 9, coins: 1e6 }), "buildLoft", { to: 1 }, T)); refuses("gone", () => run(poor, "showUp", { spot: "c00", id: poor.cars[0].id }, T));
+  let s = run(game({ level: 20, xp: 5e4, coins: 1e6 }), "buildLoft", { to: 1 }, T).state; assert.equal(s.coins, 1e6 - lofts[0].price); assert.equal(run(s, "buildLoft", { to: 1 }, T).state.coins, s.coins, "a double click pays once"); refuses("max", () => run(s, "buildLoft", { to: 3 }, T)); assert.deepEqual(s.loft.room, s.room);
+  s.cars.push({ ...structuredClone(s.cars[0]), id: "b", place: null }); s.items.push({ id: "t", item: "trophy", place: null }, { id: "d", item: "drinks", place: null }); const a = s.cars[0].id;
+  s = run(s, "showUp", { spot: "c00", id: "b" }, T).state; s = run(s, "showUp", { spot: "c10", id: a }, T).state; assert.equal(s.cars[0].place, null, "it comes up from the first floor"); assert.equal(upstairs(s, a)?.id, "c10");
+  s = run(s, "showUp", { spot: "c00", id: a }, T).state; assert.deepEqual(Object.keys(s.loft.spots), ["c00"], "one car stands on one place, and the other went to storage"); s = run(s, "turnUp", { spot: "c00", turn: 90 }, T).state; s = run(s, "showUp", { spot: "c11", id: a }, T).state; assert.deepEqual(s.loft.spots.c11, { id: a, turn: 90 });
+  s = run(s, "showUp", { spot: "y0", id: "t" }, T).state; assert.equal(s.loft.spots.y0.turn, 90); for (const [spot, id] of [["x0", a], ["c00", "t"], ["x0", "d"], ["x0", s.items.find((i) => i.item === "bay")!.id], ["c22", "b"], ["zz", "b"]]) refuses("gone", () => run(s, "showUp", { spot, id }, T));
+  assert.ok(!forLoft("bay") && !forLoft("carwash") && forLoft("cone"));
+  // Growing keeps every place, and every place is inside and apart from the others.
+  const big = run(run(s, "buildLoft", { to: 2 }, T).state, "buildLoft", { to: 3 }, T).state; assert.deepEqual(big.loft.spots, s.loft.spots); assert.deepEqual([1, 2, 3].map((k) => spotsOf(k).filter((x) => x.kind === "car").length), [4, 9, 16]);
+  for (const k of [1, 2, 3]) { const all = spotsOf(k), n = lofts[k - 1].n; assert.equal(new Set(all.map((x) => x.id)).size, all.length); for (const x of all) { assert.ok(x.x + 1.8 <= n && x.y + 1.8 <= n); for (const y of all) if (x !== y) assert.ok(Math.hypot(x.x - y.x, x.y - y.y) >= 3.9); } if (k < 3) for (const x of all) { const y = spotsOf(k + 1).find((z) => z.id === x.id)!; assert.deepEqual([x.x, x.y], [y.x, y.y]); } }
+  // Selling it, or carrying it down with Edit, clears the place by itself.
+  assert.deepEqual(Object.keys(run(s, "sellCar", { car: a }, T).state.loft.spots), ["y0"]); const back = run(s, "saveLayout", { places: { [a]: { x: 5, y: 7, turn: 0 } } }, T).state; assert.ok(!upstairs(back, a) && back.cars[0].place);
+  const away = structuredClone(back); away.trips.push({ id: "x", delivery: cat.deliveries[0].id, car: a, startedAt: T, endsAt: T + 1e6, coins: 1, xp: 1 }); refuses("busy", () => run(away, "showUp", { spot: "c00", id: a }, T));
+  // Friends, backups and old saves.
+  const file = readBackup(makeBackup(s, T), T); assert.deepEqual(file?.state.loft, s.loft); const bad = structuredClone(s); bad.loft.size = 9; assert.equal(readBackup(makeBackup(bad, T), T), null);
+  const old = structuredClone(s) as Partial<State>; delete old.loft; assert.deepEqual(upgradeSave(old as State, T).loft, { size: 0, spots: {}, room: cat.DEFAULT_ROOM });
+  const look = run(s, "decorateLoft", { room: { floor: "concrete", wall: "brick" } }, T).state; assert.equal(look.room.floor, s.room.floor); assert.equal(look.loft.room.floor, "concrete"); assert.equal(look.coins, s.coins - 500); assert.equal(run(look, "decorate", { room: { floor: "concrete", wall: "brick" } }, T).state.coins, look.coins, "bought once, good for both");
 });
