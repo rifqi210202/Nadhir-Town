@@ -882,3 +882,11 @@ test("things that earn coins fill up once, one of each kind, and wait", () => {
   const { till: _, ...old } = s; assert.deepEqual(upgradeSave(structuredClone(old) as State, T + H).till, { drinks: T + H, coffee: T + H });
   assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.till, s.till); assert.equal(readBackup(makeBackup({ ...s, till: { cone: 1 } }, T), T), null); assert.equal(readBackup(makeBackup({ ...s, till: { drinks: "x" } } as unknown as State, T), T), null);
 });
+
+test("longer jobs pay more in all and less by the hour, and rushing a long one costs more", () => {
+  assert.equal(cat.jobs.length, 12); assert.equal(cat.jobs.at(-1)!.ms, 86_400_000);
+  cat.jobs.forEach((j, i) => { const b = cat.jobs[i - 1]; if (!b) return; const hour = (x: cat.Job) => (x.coins - x.cost) / x.ms; assert.ok(j.ms > b.ms && j.cost > b.cost && j.coins > b.coins && j.xp > b.xp, j.id); assert.ok(hour(j) < hour(b) && j.xp / j.ms < b.xp / b.ms, `${j.id} by the hour`); });
+  const H = 3_600_000; assert.deepEqual([1, 4 * H, 8 * H, 12 * H, 18 * H, 24 * H].map(cat.rushJob), [2, 2, 2, 3, 5, 6]);
+  const g = game({ level: 14, xp: 9500, coins: 5000, credits: 6 }), s = run(g, "startJob", { id: "r", job: "overhaul", bay: bay(g) }, T).state;
+  assert.equal(run(s, "finishNow", { run: "r" }, T).state.credits, 0); assert.equal(run(s, "finishNow", { run: "r" }, T + 20 * H).state.credits, 4, "waiting makes it cheaper"); refuses("credits", () => run({ ...s, credits: 5 }, "finishNow", { run: "r" }, T));
+});

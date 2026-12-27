@@ -424,6 +424,17 @@ The original had things in the garage that bring in money from time to time. Our
 - The coin counter opens the list, the way the gem counter opens the gems window.
 - Not known yet: whether the pay feels right next to the jobs.
 
+## More jobs (v1.44, screen S06)
+
+Six jobs ended at eight hours. The reference has one of 24 hours, for players who look in once a day.
+
+- New: brake service (30 min), air-con service (2 h), new seat covers (6 h), full respray (12 h), camper build (18 h), engine overhaul (24 h). The six old ones keep their ids and numbers.
+- A longer job always pays more in all and less by the hour, both in coins and in XP. A test looks after that, so a new job cannot break the balance unnoticed.
+- Finishing at once was two gems for any job. For a day of work that would be 4,800 coins for two gems, so it is now one gem for every four hours left, and two at least. Jobs up to eight hours cost what they did.
+- Every job belongs to one season that pays more, so three seasons now have four jobs each.
+- Twelve rows are long on a phone. The filter is by length, because that is how you pick: how long will I be away. Each job has a picture, five of them new.
+- The top of all twelve jobs is worth twelve gems now instead of six.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -353,7 +353,7 @@ export const actions = {
   finishNow(s: State, i: { run: string }, now: number): Outcome {
     const r = s.runs.find((x) => x.id === i.run); need(r, "gone");
     if (runStatus(r, now) !== "working") return {};
-    pay(s, { credits: -cat.RUSH_CREDITS }); r.expiresAt = now + (r.expiresAt - r.endsAt); r.endsAt = now; return {};
+    pay(s, { credits: -cat.rushJob(r.endsAt - now) }); r.expiresAt = now + (r.expiresAt - r.endsAt); r.endsAt = now; return {};
   },
   buyCar(s: State, i: { id: string; model: string }, now: number): Outcome {
     if (s.cars.some((c) => c.id === i.id)) return {};

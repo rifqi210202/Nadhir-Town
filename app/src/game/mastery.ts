@@ -3,8 +3,9 @@ type Text = readonly [string, string];
 
 /** Finished jobs in total for each level. A quick job needs more of them than one that takes all night. */
 export const GOALS: Record<string, readonly [number, number, number, number, number]> = {
-  rinse: [10, 30, 75, 150, 300], oil: [10, 25, 60, 120, 240], tires: [8, 20, 50, 100, 200],
-  polish: [5, 15, 35, 70, 140], tune: [4, 10, 25, 50, 100], panel: [3, 8, 20, 40, 80],
+  rinse: [10, 30, 75, 150, 300], oil: [10, 25, 60, 120, 240], tires: [8, 20, 50, 100, 200], brakes: [6, 18, 42, 85, 170],
+  polish: [5, 15, 35, 70, 140], aircon: [5, 12, 30, 60, 120], tune: [4, 10, 25, 50, 100], seats: [4, 9, 22, 45, 90],
+  panel: [3, 8, 20, 40, 80], respray: [3, 7, 15, 30, 60], camper: [2, 5, 12, 23, 45], overhaul: [2, 4, 9, 18, 35],
 };
 /** Paid once, on reaching a level. Only the last one adds a gem. */
 export const PRIZES = [{ coins: 200 }, { coins: 500 }, { coins: 1200 }, { coins: 2500 }, { coins: 5000, credits: 1 }] as const;

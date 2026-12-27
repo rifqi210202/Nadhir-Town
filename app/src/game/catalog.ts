@@ -66,13 +66,21 @@ export const jobs: Job[] = [
   { id: "rinse", name: ["Cuci kilat", "Quick rinse"], ms: MIN, cost: 10, coins: 35, xp: 8, level: 1 },
   { id: "oil", name: ["Ganti oli", "Oil change"], ms: 5 * MIN, cost: 20, coins: 80, xp: 15, level: 1 },
   { id: "tires", name: ["Rotasi ban", "Tire rotation"], ms: 15 * MIN, cost: 40, coins: 190, xp: 28, level: 2 },
+  { id: "brakes", name: ["Servis rem", "Brake service"], ms: 30 * MIN, cost: 60, coins: 300, xp: 42, level: 4 },
   { id: "polish", name: ["Poles bodi", "Body polish"], ms: HOUR, cost: 90, coins: 480, xp: 65, level: 3 },
+  { id: "aircon", name: ["Servis AC", "Air-con service"], ms: 2 * HOUR, cost: 140, coins: 780, xp: 100, level: 6 },
   { id: "tune", name: ["Setel mesin", "Engine tune"], ms: 4 * HOUR, cost: 200, coins: 1200, xp: 150, level: 5 },
+  { id: "seats", name: ["Jahit jok", "New seat covers"], ms: 6 * HOUR, cost: 280, coins: 1720, xp: 205, level: 8 },
   { id: "panel", name: ["Ketok magic", "Panel repair"], ms: 8 * HOUR, cost: 350, coins: 2200, xp: 260, level: 7 },
+  { id: "respray", name: ["Cat ulang bodi", "Full respray"], ms: 12 * HOUR, cost: 500, coins: 3100, xp: 370, level: 10 },
+  { id: "camper", name: ["Rakit mobil kemping", "Camper build"], ms: 18 * HOUR, cost: 750, coins: 4500, xp: 540, level: 12 },
+  { id: "overhaul", name: ["Turun mesin", "Engine overhaul"], ms: 24 * HOUR, cost: 1000, coins: 5800, xp: 700, level: 14 },
 ];
 /** Uncollected work is lost after the job's own length again, but never sooner than ten minutes. */
 export const graceFor = (ms: number) => Math.max(ms, 10 * MIN);
 export const RUSH_CREDITS = 2;
+/** Finishing a job at once costs more when a lot of time is left, or a day of work would go for two gems. */
+export const rushJob = (left: number) => Math.max(RUSH_CREDITS, Math.ceil(left / (4 * HOUR)));
 export const TUTORIAL_JOB_MS = 8000;
 
 /** Errands for a car of your own. The car is away until it comes back, then waits for you. Nothing is lost by coming late. */

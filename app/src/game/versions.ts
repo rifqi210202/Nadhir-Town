@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.44", date: "2026-12-27", name: ["Pilihan kerja lebih banyak", "More jobs to choose from"], changes: [
+    ["Enam pekerjaan baru: servis rem, servis AC, jahit jok, cat ulang bodi, rakit mobil kemping, dan turun mesin yang butuh 24 jam.", "Six new jobs: brake service, air-con service, new seat covers, full respray, camper build, and an engine overhaul that takes 24 hours."],
+    ["Setiap pekerjaan punya gambar sendiri, dan daftarnya bisa disaring menurut lamanya.", "Every job has a picture of its own, and you can filter the list by how long they take."],
+    ["Pekerjaan baru juga punya keahlian dan musim yang membayar lebih.", "The new jobs have mastery too, and a season that pays more for them."],
+    ["Menyelesaikan pekerjaan seketika butuh 2 gems, lebih banyak kalau sisa waktunya di atas 8 jam.", "Finishing a job at once costs 2 gems, and more when over 8 hours are left."]] },
   { id: "1.43", date: "2026-12-27", name: ["Barang penghasil koin", "Things that earn coins"], changes: [
     ["Sepuluh barang garasi sekarang menghasilkan koin sendiri, juga saat game ditutup. Kalau sudah penuh, muncul koin di atasnya: tekan satu, semua terambil.", "Ten things for the garage now earn coins by themselves, also while the game is closed. A coin shows over what is full: press one and you collect them all."],
     ["Kulkas minuman, pompa bensin lawas, mesin permen, mesin dingdong, gerobak bakso, dan jukebox yang sudah kamu punya langsung ikut bekerja.", "The drinks fridge, vintage fuel pump, gumball machine, arcade machine, meatball cart and jukebox you already own start working right away."],
