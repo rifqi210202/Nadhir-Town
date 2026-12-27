@@ -1,0 +1,47 @@
+# Tahapan
+
+Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan satu, tunjukkan, baru lanjut. Seluruh tampilan dibuat ulang (sekitar 110 file), jadi ini tidak selesai dalam satu sesi.
+
+| Tahap | Isi | Layar |
+|---|---|---|
+| 1. Pondasi | nama pemain, garasi yang bisa digeser dan dicubit, bilah atas, menu bawah, tombol dan jendela dasar, font, Pulihkan dan Cadangkan | S02, S04 |
+| 2. Inti | pekerjaan, toko, cat, part, mesin, pelat nomor, livery bawaan, Tata garasi, misi, bonus harian, tutorial, level, bensin dan servis | S06-S10, S15, S22, S39, S58, S60 |
+| 3. Balapan | drag, semua lawannya, speedometer, suara, Taruhan, Kejuaraan, Grand Prix, kru balap | S12-S14, S32, S40, S62, S71-S73 |
+| 4. Kota dan acara | cerita, petualangan, pasar, lelang, dealer, rongsokan, kopi darat, Mystery Box, gacha, peti emas, pameran, musim, tetangga, lantai 2, surat | S20, S21, S29-S31, S33, S35, S37, S41-S43, S46, S47, S52, S54, S56, S57, S61, S63, S64, S66-S70 |
+| 5. Milik pemain | profil, avatar, galeri dan My Own Cars 3D, livery dari foto, lagu MP3, foto garasi, kirim garasi ke teman | S19, S24, S26, S34, S36, S44, S45, S53, S65 |
+| 6. Rasa Android | getar halus, notifikasi (minta izin dulu, bisa dimatikan di Atur, dijadwalkan di HP tanpa server) | |
+
+Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
+
+Pulihkan didahulukan di tahap 1, supaya progres dari web bisa langsung dipakai untuk menguji layar lain.
+
+## Gambar acuan dari versi web
+
+```bash
+cd app && npm install && npm run build && npm start    # terminal pertama
+npm run e2e -- http://localhost:3000 /tmp/layar        # terminal kedua, perlu Playwright
+```
+
+File `-phone.png` adalah acuan untuk APK. Gambar di `replica/clone-screens` sudah lama.
+
+## Perilaku Android yang wajib ada
+
+- Layar penuh tanpa bilah status dan navigasi, tegak dan miring. Beri jarak di sekitar lubang kamera (`react-native-safe-area-context`).
+- Tombol kembali menutup jendela teratas. Di garasi, tombol itu bertanya dulu sebelum keluar.
+- Teks tidak terseleksi saat ditekan lama, daftar tidak memantul, tidak ada tarik untuk memuat ulang.
+- Tombol paling kecil 44 × 44. Setiap tombol punya `accessibilityLabel`.
+- Animasi mengikuti setelan kurangi gerakan di HP (`useReducedMotion`).
+- Suara berhenti saat app ke latar belakang.
+
+## Selesai kalau
+
+- [ ] `npm test` di `app` lulus, `npm run typecheck` di `apk` bersih, `periksa.mjs` bersih
+- [ ] APK rilis terpasang dan terbuka dalam **mode pesawat**
+- [ ] `adb shell uiautomator dump /dev/tty` tidak memuat `android.webkit.WebView`
+- [ ] Progres tetap ada setelah app ditutup paksa, HP dinyalakan ulang, dan APK diperbarui
+- [ ] Cadangan dari versi web bisa dipulihkan, isinya sama, dan sebaliknya
+- [ ] Balapan diuji di HP sungguhan: pedal langsung bereaksi, suara tidak terlambat
+- [ ] Rapi di layar 360 × 640, tegak dan miring, dua bahasa
+- [ ] Dicocokkan dengan `replica/features.csv`, dan yang belum ada disebutkan ke pemilik
+
+Sebelum dirilis ke umum, ingatkan pemilik soal izin nama dan desain mobil dari pabrikannya, juga nama film "Fast & Furious" di gacha.

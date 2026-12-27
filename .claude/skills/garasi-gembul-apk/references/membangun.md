@@ -1,0 +1,99 @@
+# Membangun APK
+
+## Yang dibutuhkan
+
+| Alat | Versi | Catatan |
+|---|---|---|
+| Node.js | 22.13 ke atas | |
+| JDK | **17** | Dengan JDK 21 saja, build berhenti: "Cannot find a Java installation … languageVersion=17". `apt-get install openjdk-17-jdk-headless` |
+| Android platform | `platforms;android-37.0` | bukan `android-37` |
+| Build tools | `build-tools;37.0.0` | |
+| NDK | `ndk;27.1.12297006` | sekitar 1,9 GB |
+| CMake | `cmake;3.22.1` | |
+| Paket npm | lihat `template/package.json` | Expo 58.1.5, React Native 0.88.2, React 19.3.0 |
+
+Pasang SDK di mesin kosong (perlu sekitar 10 GB untuk SDK, paket, dan hasil build):
+
+```bash
+export ANDROID_HOME=$HOME/android-sdk
+mkdir -p $ANDROID_HOME/cmdline-tools && cd $ANDROID_HOME/cmdline-tools
+curl -LO https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip && unzip -q commandlinetools-linux-*.zip && mv cmdline-tools latest
+latest/bin/sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+```
+
+## Perintah
+
+```bash
+cd apk
+npm install                                   # juga menulis src/assets.ts dan src/tokens.ts
+npm run typecheck
+npx expo prebuild --platform android --clean --no-install
+cd android
+NODE_ENV=production ./gradlew :app:assembleRelease --console=plain --max-workers=2 \
+  -Pandroid.injected.signing.store.file="$KEYSTORE" -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+  -Pandroid.injected.signing.key.alias="$KEY_ALIAS" -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+```
+
+Hasilnya di `apk/android/app/build/outputs/apk/release/`. Build pertama lama (lihat bagian Terbukti), jadi jalankan di latar belakang dan baca log-nya. Build berikutnya sekitar 2 menit, karena bagian C++ tidak diulang. `prebuild --clean` membuat sebagian C++ dikompilasi lagi, jadi jalankan hanya kalau `app.json` atau paketnya berubah.
+
+`apk/android` selalu dibuat ulang oleh `prebuild`. Jangan mengeditnya. Setelan ditulis di `app.json`.
+
+Kalau hanya mengubah kode TypeScript, periksa dulu dengan `npm run typecheck` dan `npm run gambar`. Tidak perlu membangun APK setiap kali. Untuk memastikan semua impor ketemu di Android (kurang dari semenit):
+
+```bash
+EXPO_OFFLINE=1 NODE_ENV=production npx expo export:embed --platform android --dev false --entry-file index.ts --bundle-output /tmp/b.js --assets-dest /tmp/b-aset
+```
+
+## Jebakan yang sudah ditemukan
+
+| Gejala | Sebab dan jalan keluar |
+|---|---|
+| `npx expo install` gagal: "HTTP Proxy Network Error: Forbidden" | `api.expo.dev` diblokir di sesi cloud. Pakai `EXPO_OFFLINE=1 CI=1 npx expo install …`, versinya diambil dari paket `expo` sendiri |
+| `Received status code 429` dari `repo.maven.apache.org` | Maven Central sedang membatasi. Tambahkan `-I ../scripts/cermin.gradle` pada `./gradlew` untuk memakai cermin resminya di Google |
+| `Killed` atau kompilasi C++ berhenti tanpa pesan | Memori habis. Pakai `--max-workers=2` dan jangan menjalankan hal berat lain. Jalankan lagi, hasil yang sudah jadi tidak diulang |
+| Modul `expo-dom-webview` muncul di log | Expo memasukkannya sendiri. `expo.autolinking.exclude` di `package.json` mengeluarkannya |
+| `Cannot find module 'react'` saat `tsc`, dari file di `app` | `paths` di `tsconfig.json` harus menunjuk `react` ke `node_modules` milik `apk`. Sudah ada di template |
+| `Unable to resolve "react"`, menunjuk ke `@types/react` | Metro ikut membaca `paths` di `tsconfig.json`. `experiments.tsconfigPaths: false` di `app.json` mematikannya, dan alias diurus `metro.config.js` |
+| Izin rekam suara ikut masuk | `react-native-audio-api` memintanya. `blockedPermissions` di `app.json` membuangnya. Periksa lagi setelah menambah paket dengan `aapt2 dump badging`. Izin angka di ikon (Samsung, Huawei, dan lainnya) datang dari `expo-notifications` |
+| `crypto` tidak dikenal | Hermes tidak punya. `src/platform/crypto.ts` harus diimpor paling awal di `index.ts` |
+| Angka ringkas dan satuan tampil aneh | `ui/format.ts` memakai `Intl.NumberFormat` dengan `compact`. **Belum dicek** di HP. Kalau berbeda, tulis sendiri |
+| Kode web memakai `@/…` | Alias itu milik `app` dan tidak ada di Metro. Impor tipe saja tidak masalah, karena hilang saat dibundel |
+
+## Kunci tanda tangan
+
+Kunci dibuat **sekali** dan dipakai untuk semua APK sesudahnya. Dengan kunci lain, APK baru tidak bisa dipasang di atas yang lama dan progres di HP hilang.
+
+```bash
+keytool -genkeypair -keystore garasi-gembul.jks -alias garasi -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Garasi Gembul"
+```
+
+- Sebelum membuat, tanya pemilik apakah kuncinya sudah ada.
+- Buat di luar folder repo. Kirim filenya ke pemilik sebagai file, dan minta disimpan di dua tempat.
+- Jangan meminta kata sandi lewat chat dan jangan menulisnya di file yang di-commit.
+- Untuk percobaan yang tidak dikirim ke pemilik, pakai kunci sementara.
+
+## Membangun di GitHub
+
+`mulai.mjs` menyalin `apk.yml` ke `.github/workflows/`. Pemilik mengisi empat rahasia di **Settings → Secrets and variables → Actions** (`APK_KEYSTORE_BASE64`, `APK_KEYSTORE_PASSWORD`, `APK_KEY_ALIAS`, `APK_KEY_PASSWORD`), lalu menjalankannya dari tab **Actions**. Workflow ini **belum pernah dijalankan**.
+
+`versionCode` di `app.json` naik satu setiap APK baru. `version` mengikuti `app/src/game/versions.ts`.
+
+Untuk Play Store, ganti `assembleRelease` dengan `bundleRelease`. Hasilnya AAB.
+
+## Terbukti dan belum
+
+Dicoba 27 Desember 2026 di mesin cloud 4 inti dan memori 16 GB, dengan isi `template` ini.
+
+**Terbukti:**
+- APK rilis berhasil dibangun dan ditandatangani. Build pertama sekitar 20 menit, build ulang tanpa `prebuild` sekitar 2 menit, dengan `prebuild --clean` sekitar 7 menit.
+- Isinya diperiksa: kode game dan semua gambar mobil ada di dalam, tidak ada halaman HTML dan modul WebView.
+- Ukurannya 158 MB: gambar sekitar 79 MB, kode native 42 MB untuk prosesor 64-bit dan 29 MB untuk 32-bit. Untuk mengecilkan, buang `armeabi-v7a` di `app.json` (HP lama tidak bisa memasang) atau pakai AAB. Jangan mengecilkan gambar tanpa bertanya.
+- Aturan game dan simpanan versi Android dijalankan di Node dengan MMKV tiruan: mulai kerja, dibayar sekali, dan simpanan rusak tetap disimpan.
+- Gambar mobil Skia dilihat di komputer dengan `scripts/gambar.mjs`.
+
+**Belum terbukti, jangan bilang sudah ke pemilik:**
+- APK-nya **belum pernah dijalankan** di HP atau emulator. Mesin cloud tidak punya `/dev/kvm`, jadi emulator tidak jalan di sana.
+- Suara, 3D, livery, notifikasi, dan kelancaran di HP.
+- Workflow GitHub Actions.
+
+Untuk pertama kali di HP, periksa tiga hal lebih dulu: app terbuka, gambar mobil muncul (dimuat dari dalam APK lewat `fromURI`), dan simpanan tetap ada setelah app ditutup.

@@ -1,0 +1,9 @@
+// Hanya kalau Maven Central menolak (429 Too Many Requests): dahulukan cermin resminya di Google.
+//   ./gradlew :app:assembleRelease -I ../scripts/cermin.gradle
+def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+def swap = { repos -> repos.configureEach { r -> if (r instanceof MavenArtifactRepository && r.url?.host in ["repo.maven.apache.org", "repo1.maven.org"]) r.url = uri(mirror) } }
+beforeSettings { s ->
+  s.pluginManagement.repositories { maven { url = uri(mirror) }; google(); gradlePluginPortal() }
+  swap(s.pluginManagement.repositories); swap(s.dependencyResolutionManagement.repositories); swap(s.buildscript.repositories)
+}
+allprojects { swap(buildscript.repositories); swap(repositories) }

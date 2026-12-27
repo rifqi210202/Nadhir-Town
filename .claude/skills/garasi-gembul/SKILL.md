@@ -53,7 +53,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 ## Pilih panduannya
 
 - **Menambah atau memperbaiki mobil:** baca `references/mobil.md`. Prosesnya paling panjang dan paling sering dikoreksi pemilik.
-- **Membuat APK Android:** baca `README-APK.md` di folder utama repo. Harus native, tanpa WebView.
+- **Membuat APK Android:** pakai skill `garasi-gembul-apk`. Harus native, tanpa WebView.
 - **Membuat versi Windows:** baca `README-WINDOWS.md`. Ditulis dengan Rust, tanpa browser, dan gambar mobil tidak boleh dikecilkan.
 - **Menambah barang, lantai, dinding, misi, part, aturan, atau jendela baru:** baca `references/konten.md`.
 
@@ -81,6 +81,7 @@ Lalu:
 2. Kalau mengubah warna, jalankan `npm run contrast`.
 3. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 2 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 9. Dengan 39 mobil ada 457 file, jadi masih muat enam mobil lagi.
 4. Tulis yang baru untuk pemain di `app/src/game/versions.ts` (halaman Riwayat versi). Perbarui baris terkait di `replica/features.csv` dan tambahkan catatan singkat di `replica/build-log.md`, sebelum bagian "Known limits".
-5. Commit dan push ke `main`, karena pemilik bekerja langsung di sana dan sesi cloud bisa terhapus. Kalau sesi ini tidak boleh push ke `main`, push ke branch lain dan sebutkan nama branch-nya.
+5. Segarkan peta kode untuk APK: `node .claude/skills/garasi-gembul-apk/scripts/peta.mjs` dari folder utama.
+6. Commit dan push ke `main`, karena pemilik bekerja langsung di sana dan sesi cloud bisa terhapus. Kalau sesi ini tidak boleh push ke `main`, push ke branch lain dan sebutkan nama branch-nya.
 
 Setelah GitHub Pages dinyalakan pemilik, setiap push ke `main` juga memperbarui situs publik lewat `.github/workflows/situs.yml`. Jadi jangan push kode yang ujinya gagal.

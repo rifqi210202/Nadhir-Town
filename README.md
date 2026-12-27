@@ -29,7 +29,7 @@ Sesudah itu situs ikut diperbarui setiap ada perubahan di `main`. Situsnya terbu
 
 ## Menjadikannya APK Android
 
-APK-nya belum dibuat. Panduan lengkap untuk menyuruh AI membuatnya sebagai aplikasi native, bukan pembungkus browser, ada di [README-APK.md](README-APK.md).
+APK-nya belum dibuat. Panduan lengkap untuk menyuruh AI membuatnya sebagai aplikasi native, bukan pembungkus browser, ada di [README-APK.md](README-APK.md). Untuk Claude Code ada skill `garasi-gembul-apk`, cukup minta "Buatkan APK tahap 1".
 
 ## Menjadikannya game Windows
 

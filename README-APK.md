@@ -4,12 +4,14 @@ Panduan ini untuk AI coding (Claude Code, Cursor, dan lainnya) yang diminta memb
 
 **Status: APK belum dibuat.** Yang ada sekarang adalah game versi web di folder `app`.
 
+**Untuk Claude: pakai skill `garasi-gembul-apk`** di `.claude/skills/garasi-gembul-apk`. Isinya lebih baru dan lebih lengkap daripada file ini: peta kode, proyek awal yang siap dipakai, versi paket, dan jebakan saat membangun. AI lain boleh membaca folder yang sama, mulai dari `SKILL.md`.
+
 ## Untuk pemilik: cara memakainya
 
 1. Buka repo ini di AI coding pilihanmu.
-2. Tempel perintah ini:
+2. Tempel perintah ini (di Claude Code cukup tulis *"Buatkan APK tahap 1"*):
 
-   > Baca README-APK.md, lalu buatkan APK Android native dari game ini sesuai panduannya. Jangan pakai WebView atau pembungkus web apa pun. Kerjakan bertahap, tunjukkan hasil tiap tahap dengan gambar, dan balas dalam bahasa Indonesia sederhana.
+   > Baca README-APK.md dan .claude/skills/garasi-gembul-apk/SKILL.md, lalu buatkan APK Android native dari game ini sesuai panduannya. Jangan pakai WebView atau pembungkus web apa pun. Kerjakan bertahap, tunjukkan hasil tiap tahap dengan gambar, dan balas dalam bahasa Indonesia sederhana.
 
 3. Minta tahap 1 dulu, pasang APK-nya di HP, baru lanjut ke tahap berikutnya. Seluruh tampilan dibuat ulang untuk Android, jadi ini pekerjaan besar dan tidak selesai dalam satu kali perintah.
 4. Simpan baik-baik file kunci (`.jks`) dan kata sandinya saat AI membuatnya. Tanpa kunci yang sama, APK baru tidak bisa dipasang di atas yang lama, dan progres di HP hilang saat game dihapus.
@@ -58,7 +60,7 @@ APK dibuat di folder baru bernama `apk`, di samping `app`. Kalau file di `app` h
 
 **React Native dengan Expo (prebuild), TypeScript, dan mesin JavaScript Hermes.**
 
-Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 71 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
+Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 111 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
 
 Kalau pemilik meminta 100% Kotlin, pakai Jetpack Compose. Terjemahkan juga `engine.test.ts`, dan pastikan `random()` di `race.ts` menghasilkan angka yang sama persis.
 
@@ -93,10 +95,10 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 
 ### Pakai langsung dari `app`, jangan disalin
 
-- **Aturan** di `app/src/game`: `engine`, `catalog`, `save`, `race`, `bet`, `dare`, `expo`, `hood`, `league`, `login`, `market`, `people`, `quest`, `season`, `share`, `show`, `spin`, `story`, `trail`, `climate`, `iso`, `livery`, `car-facts`, `versions`.
+- **Aturan** di `app/src/game`: semua file kecuali tujuh di tabel berikut. Daftar lengkap dengan isinya ada di `.claude/skills/garasi-gembul-apk/references/peta-kode.md`.
 - **Rumus suara**: `motors.ts` dan `synth.ts`. Keduanya menerima konteks audio dari luar.
-- **Letak gambar mobil** di `app/src/components/ui`: `car-look.ts`, `car-layers.ts`, `car-sheets.json`, `car-skins.json`, `car-nets.json`. Di `car-layers.ts` hanya alamat gambarnya (`carSheet`) yang perlu diganti.
-- **Aset** di `app/public`: 243 gambar mobil (37 MB), latar kota (2,4 MB), dan 3 file suara.
+- **Letak gambar mobil** di `app/src/components/ui`: `car-look.ts`, `car-layers.ts`, `car-sheets.json`, `car-skins.json`, `car-nets.json`. `car-layers.ts` memberi nama lembarnya, dan `assets.ts` memberi gambarnya.
+- **Aset** di `app/public`: 354 gambar mobil (71 MB), latar kota (4 MB), dan 3 file suara.
 - **Warna dan ukuran** di `replica/design/tokens.json`. Buat skrip yang mengubahnya menjadi `tokens.ts`.
 
 ### Buat versi Androidnya (memakai fitur browser)
@@ -115,7 +117,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 
 Semua file `.tsx` di `app/src/components` menjadi komponen native. Jangan mengarang tampilan baru: jalankan versi web dan tiru.
 
-Hampir setiap layar punya nomor (S02 sampai S46) di komentar di atas komponennya, misalnya `/** S46.`. Untuk mendapat gambar acuan semua layar di ukuran HP dan desktop:
+Hampir setiap layar punya nomor (S01 sampai S73) di komentar di atas komponennya, misalnya `/** S46.`. Daftarnya ada di `.claude/skills/garasi-gembul-apk/references/layar.md`. Untuk mendapat gambar acuan semua layar di ukuran HP dan desktop:
 
 ```bash
 cd app && npm install && npm run build
@@ -149,7 +151,7 @@ apk/
 - `orientation`: `default`, supaya bisa tegak dan miring.
 - Ikon: `app/public/icon.png`.
 
-`metro.config.js` ini sudah dicoba dan berhasil:
+Semua file di atas sudah ada di `.claude/skills/garasi-gembul-apk/template`. Inti `metro.config.js`-nya:
 
 ```js
 const { getDefaultConfig } = require("expo/metro-config");
@@ -203,7 +205,7 @@ Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa ya
 
 ## Membangun APK
 
-Perlu Node.js 22.13 atau lebih baru, JDK, dan Android SDK dengan versi yang diminta Expo yang dipakai.
+Perlu Node.js 22.13 atau lebih baru, JDK 17, dan Android SDK. Versi tepatnya dan jebakannya ada di `.claude/skills/garasi-gembul-apk/references/membangun.md`.
 
 ```bash
 cd apk
@@ -223,7 +225,7 @@ Hasilnya ada di `apk/android/app/build/outputs/apk/release/`. Folder `apk/androi
 - Buat sekali dengan `keytool`, dan pakai sejak APK pertama yang diberikan ke pemilik.
 - **Repo ini terbuka untuk umum. Jangan pernah commit file `.jks`, `.keystore`, atau kata sandinya.** Simpan di GitHub Secrets dan minta pemilik menyimpan salinannya.
 
-**Kalau tidak ada Android SDK**, buat workflow GitHub Actions `.github/workflows/apk.yml` yang dijalankan manual (`workflow_dispatch`) di `ubuntu-latest`, lalu unggah APK-nya sebagai artifact. Pemilik tinggal mengunduhnya dari tab **Actions**.
+**Kalau tidak ada Android SDK**, pakai workflow GitHub Actions `.claude/skills/garasi-gembul-apk/apk.yml`. Pemilik tinggal mengunduhnya dari tab **Actions**.
 
 APK dipakai untuk dipasang langsung. Play Store meminta AAB: ganti `assembleRelease` dengan `bundleRelease`.
 

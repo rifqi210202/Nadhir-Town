@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+android/
+ios/
+dist/
+*.jks
+*.keystore
+*.apk
+*.aab
+src/assets.ts
+src/tokens.ts
