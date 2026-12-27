@@ -1,6 +1,7 @@
 // The profile page: frames, photos, titles, and the car that stands next to them. Plain lists and functions, drawn by portrait.tsx and profile-page.tsx.
 import { pages } from "./album.ts";
 import { BIZ, kinds, stars } from "./biz.ts";
+import { bestFriends, celebs } from "./celeb.ts";
 import { places, stamped } from "./passport.ts";
 import * as cat from "./catalog.ts";
 import { leagues } from "./champ.ts";
@@ -102,6 +103,8 @@ export const titles: Title[] = [
   { id: "pit-chief", name: ["Kepala Pit", "Pit Chief"], rarity: "epic", how: [`Medali emas ganti ban di ketiga kelas`, `Gold in all three classes of the tire change`], target: tireClasses.length, of: (s) => s.tires.gold.length },
   { id: "traveler", name: ["Tukang Jalan", "Road Tripper"], rarity: "uncommon", how: ["Kumpulkan 15 cap di paspor", "Collect 15 stamps in the passport"], target: 15, of: (s) => stamped(s) },
   { id: "archipelago", name: ["Penjelajah Nusantara", "Archipelago Explorer"], rarity: "legendary", how: [`Kumpulkan semua ${places.length} cap di paspor`, `Collect all ${places.length} stamps in the passport`], target: places.length, of: (s) => stamped(s) },
+  { id: "chauffeur", name: ["Sopir Bintang", "Driver to the Stars"], rarity: "rare", how: [`Antar semua ${celebs.length} tamu istimewa`, `Drive all ${celebs.length} special guests`], target: celebs.length, of: (s) => Object.keys(s.celeb.book).length },
+  { id: "starfriend", name: ["Sahabat Para Bintang", "Friend of the Famous"], rarity: "legendary", how: [`Jadi sahabat semua ${celebs.length} tamu istimewa`, `Become best friends with all ${celebs.length} special guests`], target: celebs.length, of: bestFriends },
   { id: "founder", name: ["Pengusaha Muda", "Young Entrepreneur"], rarity: "rare", how: ["Punya 5 usaha di kota usaha", "Own 5 businesses in the business town"], target: 5, of: (s) => Object.keys(s.business.plots).length },
   { id: "mayor", name: ["Wali Kota", "The Mayor"], rarity: "legendary", how: [`Naikkan semua ${kinds.length} usaha ke tingkat ${BIZ.max}`, `Bring all ${kinds.length} businesses to level ${BIZ.max}`], target: kinds.length * BIZ.max, of: (s) => stars(s, 0) },
   { id: "album", name: ["Juru Kamera", "Camera Operator"], rarity: "uncommon", how: ["Penuhi 3 halaman album", "Fill 3 pages of the album"], target: 3, of: (s) => s.album.done.length },

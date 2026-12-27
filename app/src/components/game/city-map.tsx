@@ -8,7 +8,8 @@ import { formatDays } from "@/components/ui/format";
 import { Button } from "@/components/ui/button";
 import { BizIcon, CoffeeIcon, DealerIcon, GavelIcon, JunkIcon, PassportIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
-import { BIZ, townCalls } from "@/game/biz";
+import { BIZ } from "@/game/biz";
+import { townWaits } from "@/game/celeb";
 import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
 import { dayOf } from "@/game/engine";
@@ -113,7 +114,7 @@ export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz }
         {(() => { const low = state.level < KOPDAR.level, calls = cafeCalls(state, now); return (
           <button type="button" disabled={low} aria-current={here === CAFE ? "location" : undefined} onClick={() => onVisit(CAFE)} style={put(at[CAFE])} className={clsx("group z-20", pin)} aria-label={low ? t(`Kedai kopi, terbuka di level ${KOPDAR.level}`, `Coffee shop, opens at level ${KOPDAR.level}`) : calls ? t("Kedai kopi, hari ini ada kopdar", "Coffee shop, there is a meet today") : t("Kedai kopi", "Coffee shop")}>
             <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent", here === CAFE ? "border-coins" : "border-surface")}><CoffeeIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {KOPDAR.level}</> : CAFE_NAME)}</button>); })()}
-        {(() => { const low = state.level < BIZ.level, calls = townCalls(state, now); return (
+        {(() => { const low = state.level < BIZ.level, calls = townWaits(state, now); return (
           <button type="button" disabled={low} onClick={onBiz} style={put(at.biz)} className={clsx("group z-10", pin)} aria-label={low ? t(`Kota usaha, terbuka di level ${BIZ.level}`, `Business town, opens at level ${BIZ.level}`) : calls ? t("Kota usaha, ada yang menunggu", "Business town, something is waiting") : t("Kota usaha", "Business town")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><BizIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {BIZ.level}</> : t("Kota usaha", "Your shops"))}</button>); })()}
         <button type="button" aria-current={here === DEALER ? "location" : undefined} onClick={() => onVisit(DEALER)} style={put(at[DEALER])} className={clsx("group z-10", pin)} aria-label={t("Dealer Ferrari", "Ferrari dealer")}>

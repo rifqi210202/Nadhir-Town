@@ -74,7 +74,7 @@ const looks: Record<BizId, Look> = {
 };
 
 /** Words on a wall that faces left. */
-function Sign({ x, y, z, w, c, ink, word }: ReturnType<Look["sign"]> & { word: string }) {
+export function Sign({ x, y, z, w, c, ink, word }: ReturnType<Look["sign"]> & { word: string }) {
   const p = iso(x, y, z), h = 14.5, long = w * TILE;
   return <><polygon points={points([x, y, z], [x + w, y, z], [x + w, y, z + h / 39 + 0.1], [x, y, z + h / 39 + 0.1])} fill={c} stroke="#0003" strokeWidth={1} />
     <text transform={`matrix(1 .5 0 1 ${p.x + long / 2} ${p.y - 3.5 + long * 0.25})`} textAnchor="middle" className="wide" fontSize={Math.min(14.5, (long * 1.45) / word.length)} fill={ink}>{word}</text></>;

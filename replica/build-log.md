@@ -665,6 +665,17 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The map is drawn row by row, so cars of the player pass behind the buildings. With reduced motion there are no cars.
 - On a phone held upright the map is wider than the window and scrolls sideways to the plot that is picked.
 
+## Special guests (v1.64, screens S83 to S86)
+
+- Ten famous people, all made up, visit a finished business and ask for a ride. They are not named after or drawn like real stars.
+- Who comes and what they want follows from a seed, a number and the level at that moment. Only those are saved, so the wish stays the same while the guest waits. They wait as long as it takes.
+- One wish is a must, one is an extra. Both can always be met with what is on sale at that level, and the extra never comes from the same group, so two wishes cannot fight. A unit test checks this for many guests.
+- One star for the right car, one for the extra, one for a clean car. Every star makes the pay better. At their favorite business they pay 25% more. Every other guest brings a gem for three stars.
+- The stars add up to a friendship with three gifts per guest. The guest book keeps the car of the best ride, so its picture stays even when the car is sold.
+- From the list of wishes a button leads to the paint shop, the parts, the livery, the plate or the wash. Closing that window brings you back to the guest with the same car.
+- The coins are paid before the ride starts. The ride is only a picture, so closing the window costs nothing. "Skip" sits where "Drive" was and ignores the first 0.7 seconds, so a double tap does not skip.
+- At most five rides a day, 40 minutes apart; ten minutes after a no.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

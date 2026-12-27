@@ -78,6 +78,13 @@ body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto;
 /* A car that drives through the business town. The box is as big as the map, so the way is a share of it. */
 @keyframes drive-by { from { transform: none; } to { transform: translate(var(--dx), var(--dy)); } }
 @utility anim-drive-by { animation: drive-by var(--t) linear infinite; animation-delay: var(--wait); will-change: transform; }
+/* A ride with a special guest: up to the business, a short stop, and on to the red carpet. */
+@keyframes celeb-car { 0% { transform: none; animation-timing-function: ease-out; } 32%, 46% { transform: translate(var(--px), var(--py)); animation-timing-function: ease-in-out; } 100% { transform: translate(var(--ex), var(--ey)); } }
+@keyframes get-in { 0%, 88% { opacity: 1; } 100% { opacity: 0; translate: 30% 25%; scale: .6; } }
+@keyframes flash { 0%, 100% { opacity: 0; scale: .2; } 50% { opacity: 1; scale: 1.1; } }
+@utility anim-celeb-car { animation: celeb-car 4.2s both; will-change: transform; }
+@utility anim-get-in { animation: get-in 1.900s ease-in both; }
+@utility anim-flash { animation: flash .32s ease-out 3 both; }
 /* The stamper of the passport: down, a moment on the page, and up again. */
 @keyframes press { 0% { opacity: 0; transform: translate(12%, -95%) rotate(9deg); } 34%, 52% { opacity: 1; transform: translateY(-22%); } 100% { opacity: 0; transform: translate(12%, -95%) rotate(9deg); } }
 @keyframes inked { 0%, 34% { opacity: 0; transform: scale(1.080); } 36% { opacity: 1; } 100% { transform: none; } }

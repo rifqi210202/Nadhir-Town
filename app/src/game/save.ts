@@ -11,6 +11,7 @@ import { cup, PRIX } from "./prix.ts";
 import { POT, table } from "./pot.ts";
 import { page, slotKeys } from "./album.ts";
 import { stampSpot, stampPage } from "./passport.ts";
+import { celeb } from "./celeb.ts";
 import { BIZ, kindOf, plotOf, ranks, rows, type Biz } from "./biz.ts";
 import { carSet } from "./sets.ts";
 import { tireClass, TIRES } from "./tires.ts";
@@ -89,6 +90,7 @@ function check(s: State) {
   need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel); words(s.sets); s.sets.forEach(carSet); need(new Set(s.sets).size === s.sets.length); { const x = s.album; need(record(x) && record(x.slots)); words([x.last, ...Object.values(x.slots)]); need(Object.values(x.slots).every(isPictureId) && Object.keys(x.slots).every((k) => slotKeys.includes(k))); words(x.done); x.done.forEach(page); need(new Set(x.done).size === x.done.length); }
   { const x = s.passport; need(record(x)); words(x.been); x.been.forEach(stampSpot); counts(x.stamps); Object.keys(x.stamps).forEach(stampSpot); need(Object.values(x.stamps).every((t) => t > 0)); words(x.done); x.done.forEach(stampPage); need([x.been, x.done].every((l) => new Set(l).size === l.length)); }
+  { const x = s.celeb; need(record(x) && record(x.book)); [x.seed, x.n, x.done, x.level].forEach(count); need(x.seed > 0); time(x.at); words([x.day]); for (const [id, m] of Object.entries(x.book)) { celeb(id); need(record(m)); [m.hearts, m.rides, m.best].forEach(count); time(m.at); look(m.car); need(m.best >= 1 && m.best <= 3 && m.rides >= 1 && m.hearts >= m.rides && m.hearts <= m.rides * 3); } }
   { const x = s.business, list = record(x) && record(x.plots) ? Object.entries(x.plots) as [string, Biz][] : []; need(record(x) && record(x.plots)); count(x.rows); need(x.rows >= 1 && x.rows <= rows.length); need(Array.isArray(x.done) && x.done.every((n) => ranks.some((r) => r.at === n && n)) && new Set(x.done).size === x.done.length); need(new Set(list.map(([, b]) => b.id)).size === list.length);
     for (const [p, b] of list) { const plot = plotOf(p); need(plot && plot.row < x.rows && record(b)); kindOf(b.id); time(b.at); count(b.level); need(b.level <= BIZ.max && (b.level > 0 || b.work)); if (b.work) { need(record(b.work)); time(b.work.endsAt); need(b.work.to === b.level + 1 && b.work.to <= BIZ.max); } } }
   { const x = s.tires; need(record(x)); words([x.day, x.last]); count(x.used); need(x.used <= TIRES.perDay); counts(x.best); Object.keys(x.best).forEach(tireClass); words(x.gold); x.gold.forEach(tireClass); }
