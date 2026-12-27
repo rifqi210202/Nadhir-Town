@@ -10,6 +10,7 @@ import { member } from "./kopdar.ts";
 import { cup, PRIX } from "./prix.ts";
 import { POT, table } from "./pot.ts";
 import { carSet } from "./sets.ts";
+import { tireClass, TIRES } from "./tires.ts";
 import { CHAMP, league, seasonOf } from "./champ.ts";
 import { isLetter, MAIL } from "./mail.ts";
 import { WASH } from "./wash.ts";
@@ -83,7 +84,7 @@ function check(s: State) {
   { const c = s.champ; need(record(c) && record(c.runs) && record(c.medals)); for (const [id, m] of Object.entries(c.medals)) { league(id); need(Array.isArray(m) && m.length === 3); m.forEach(count); }
     for (const [id, run] of Object.entries(c.runs)) { league(id); need(record(run)); count(run.week); need(Array.isArray(run.rounds) && run.rounds.length > 0 && run.rounds.length <= CHAMP.rounds); const { drivers } = seasonOf(id, run.week); for (const r of run.rounds) { need((r.score === null || Number.isFinite(r.score)) && Number.isFinite(r.sideScore) && drivers.some((d) => d.m.id === r.side)); } } }
   need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
-  need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel); words(s.sets); s.sets.forEach(carSet); need(new Set(s.sets).size === s.sets.length);
+  need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel); words(s.sets); s.sets.forEach(carSet); need(new Set(s.sets).size === s.sets.length); { const x = s.tires; need(record(x)); words([x.day, x.last]); count(x.used); need(x.used <= TIRES.perDay); counts(x.best); Object.keys(x.best).forEach(tireClass); words(x.gold); x.gold.forEach(tireClass); }
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   need(record(s.till)); for (const [id, at] of Object.entries(s.till)) { need(isEarner(id)); time(at); } counts(s.skill); Object.keys(s.skill).forEach(cat.job); counts(s.crew); need(record(s.pit) && record(s.pit.turns)); words(s.pit.team); need(new Set(s.pit.team).size === s.pit.team.length && s.pit.team.every((id) => id in s.crew)); counts(s.pit.races); Object.keys(s.pit.races).forEach(worker); count(s.pit.turns.fuel); count(s.pit.turns.care); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   need(record(s.loft) && record(s.loft.spots) && record(s.loft.room)); count(s.loft.size); need(s.loft.size <= lofts.length && cat.isRoomStyle("floor", s.loft.room.floor) && cat.isRoomStyle("wall", s.loft.room.wall)); { const up = Object.entries(s.loft.spots); need(up.every(([id, x]) => spotOf(s, id) && [0, 90, 180, 270].includes(x.turn)) && new Set(up.map(([, x]) => x.id)).size === up.length); }

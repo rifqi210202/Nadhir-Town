@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.60", date: "2026-12-27", name: ["Main ganti ban", "Tire change game"], changes: [
+    ["Ada permainan baru di Acara: Ganti ban. Buka baut, lepas roda lama, ambil ban yang diminta papan, lalu kencangkan bautnya menyilang, secepat mungkin.", "There is a new game under Events: Tire change. Loosen the bolts, pull off the old wheel, take the tire on the sign, and tighten the bolts crosswise, as fast as you can."],
+    ["Ada tiga kelas: Bengkel, Balapan, dan Juara. Waktumu menentukan medali emas, perak, atau perunggu, dan rekormu disimpan.", "There are three classes: Workshop, Race and Champion. Your time decides between gold, silver and bronze, and your record is kept."],
+    ["Lima permainan pertama setiap hari memberi koin dan XP. Emas pertama di setiap kelas memberi gems.", "The first five games of a day pay coins and XP. The first gold of every class pays gems."],
+    ["Ada juga 3 misi dan 2 gelar baru.", "There are also 3 new missions and 2 new titles."]] },
   { id: "1.59", date: "2026-12-27", name: ["Hadiah koleksi mobil", "Car set rewards"], changes: [
     ["Galeri mobil punya tab baru: Hadiah koleksi. Semua 39 mobil dikelompokkan ke dalam 12 koleksi, misalnya Legenda Jepang, Bintang 80-an, dan Keluarga Ferrari.", "The car gallery has a new tab: Set rewards. All 39 cars are grouped into 12 sets, such as Legends of Japan, Stars of the Eighties and The Ferrari Family."],
     ["Punya semua mobil dalam satu koleksi? Ambil hadiahnya: koin, gems, dan XP. Makin sulit koleksinya, makin besar hadiahnya.", "Got every car of a set? Collect the reward: coins, gems and XP. The harder the set, the bigger the reward."],

@@ -7,6 +7,7 @@ import { members, ranks } from "./kopdar.ts";
 import { heartsFor } from "./hood.ts";
 import { VIP, vipLevel } from "./vip.ts";
 import { carSets } from "./sets.ts";
+import { tireClasses } from "./tires.ts";
 
 type Text = readonly [string, string];
 export type Profile = {
@@ -94,6 +95,8 @@ export const titles: Title[] = [
   { id: "classes", name: ["Juara Semua Kelas", "Champion of All Classes"], rarity: "epic", how: ["Medali emas di keempat kejuaraan", "Gold in all four championships"], target: leagues.length, of: (s) => Object.values(s.champ.medals).filter((m) => m[0] > 0).length },
   { id: "pot", name: ["Raja Patungan", "King of the Pot"], rarity: "rare", how: ["Menangkan 5 balapan taruhan koin", "Win 5 coin races"], target: 5, of: n("pot_won") },
   { id: "high-pot", name: ["Dompet Tebal", "Deep Pockets"], rarity: "epic", how: ["Menangkan 25 balapan taruhan koin", "Win 25 coin races"], target: 25, of: n("pot_won") },
+  { id: "wrench", name: ["Tangan Kilat", "Quick Hands"], rarity: "uncommon", how: ["Raih 10 medali emas ganti ban", "Win gold in 10 tire changes"], target: 10, of: n("tires_gold") },
+  { id: "pit-chief", name: ["Kepala Pit", "Pit Chief"], rarity: "epic", how: [`Medali emas ganti ban di ketiga kelas`, `Gold in all three classes of the tire change`], target: tireClasses.length, of: (s) => s.tires.gold.length },
   { id: "sets", name: ["Pemburu Koleksi", "Set Hunter"], rarity: "rare", how: ["Lengkapi 4 koleksi mobil", "Complete 4 car sets"], target: 4, of: (s) => s.sets.length },
   { id: "curator", name: ["Kurator Agung", "Grand Curator"], rarity: "legendary", how: [`Lengkapi semua ${carSets.length} koleksi mobil`, `Complete all ${carSets.length} car sets`], target: carSets.length, of: (s) => s.sets.length },
   { id: "known", name: ["Kenal Semua Orang", "Knows Everybody"], rarity: "rare", how: [`Kenal ${members.length} orang di kopdar`, `Know ${members.length} people from the meets`], target: members.length, of: (s) => Object.keys(s.kopdar.friends).length },

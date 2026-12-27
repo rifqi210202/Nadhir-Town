@@ -26,6 +26,7 @@ export const effects = {
   work: (c: Ctx, o: AudioNode, t: number) => [0, 0.13, 0.26].forEach((at, i) => { noise(c, o, t, { at, len: 0.04, vol: 0.16, f: 2600 + i * 500, q: 5 }); tone(c, o, t, { f: 940 + i * 130, at, len: 0.09, vol: 0.09 }); }),
   scrub: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.09, vol: 0.07, f: 1700, q: 1.6 }); noise(c, o, t, { at: 0.06, len: 0.07, vol: 0.05, f: 2500, q: 1.6 }); },
   spray: (c: Ctx, o: AudioNode, t: number) => noise(c, o, t, { len: 0.24, vol: 0.05, f: 3600, q: 0.5 }),
+  bolt: (c: Ctx, o: AudioNode, t: number) => { [0, 0.035, 0.07, 0.105].forEach((at) => noise(c, o, t, { at, len: 0.03, vol: 0.2, f: 2300, q: 2.5 })); tone(c, o, t, { f: 190, to: 260, len: 0.14, vol: 0.09, type: "square" }); },
   drive: (c: Ctx, o: AudioNode, t: number) => { tone(c, o, t, { f: 70, to: 165, len: 0.45, vol: 0.16, type: "triangle" }); noise(c, o, t, { len: 0.45, vol: 0.05, f: 700 }); },
   shake: (c: Ctx, o: AudioNode, t: number) => Array.from({ length: 8 }, (_, i) => { noise(c, o, t, { at: i * 0.1, len: 0.06, vol: 0.14, f: 1500 + (i % 2) * 900, q: 2 }); tone(c, o, t, { f: hz(60 + i * 2), at: i * 0.1, len: 0.08, vol: 0.08, type: "triangle" }); }),
   gavel: (c: Ctx, o: AudioNode, t: number) => [0, 0.2].forEach((at) => { noise(c, o, t, { at, len: 0.05, vol: 0.34, f: 1500, q: 1.2 }); tone(c, o, t, { f: 300, to: 130, at, len: 0.13, vol: 0.34, type: "triangle" }); }),

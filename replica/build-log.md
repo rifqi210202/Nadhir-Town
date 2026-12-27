@@ -621,6 +621,18 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The badges are drawn in code: no picture files, no logos.
 - Not known yet: whether players find the prizes big enough for the hard sets.
 
+## Tire change game (v1.60, screens S75 and S76)
+
+- A game of its own on a tab of Events: loosen, pull, fit the tire on the sign, tighten crosswise. Two wheels in the first class, four in the others, five bolts and a rack that is mixed at every wheel in the last one.
+- Every press goes through one pure function (`press` in `tires.ts`), so the window only draws and an Android version can use the same rules.
+- A press counts when the finger comes down, not when it goes up. The state is kept outside of React too, because two fingers can press faster than the page draws.
+- The time comes from the player's own device. `engine.ts` refuses times no hand can reach (60 ms a press) and decides the medal and the pay. A server would have to measure the time itself.
+- Five stops a day pay. After that it is for the record. Gems come once per class, with the first gold.
+- The car keeps its own tires: this is a game and not a shop. The rims on the screen are those of the car.
+- The wheels, bolts, brake and pit lane are drawn in code, so there is no new picture file.
+- It can be played with the keyboard. The steps have no time limit, so slow hands always finish and get the small pay.
+- Not known yet: whether the medal times are right for real fingers. They were set by counting presses, and only a program has played it.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
