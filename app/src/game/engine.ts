@@ -19,6 +19,7 @@ import { FREE_PLATE, readPlate } from "./plates.ts";
 import { canWash, mud, WASH, washPay } from "./wash.ts";
 import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
 import { CHAMP, champId, champRace, league, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, tableOf, type Champ, type Run as Season } from "./champ.ts";
+import { arrive, bookPage, cityStamp, firstPassport, NO_PASSPORT, stampSpot, stampPage, trailPlace, wasAt, type Passport } from "./passport.ts";
 import { canShoot, NO_ALBUM, page as albumPage, pageState, paste, type Album, type Shot } from "./album.ts";
 import { carSet, setState } from "./sets.ts";
 import { medalOf, NO_TIRES, pressesOf, tireClass, tirePay, TIRES, tiresLeft, totalOf, type TireResult, type Tires } from "./tires.ts";
@@ -97,6 +98,8 @@ export type State = {
   tires: Tires;
   /** Which photo is where in the album, see album.ts. */
   album: Album;
+  /** Places you have been to and their stamps, see passport.ts. */
+  passport: Passport;
   /** The map adventure: which season, and the road taken at every step so far. */
   trail: { season: number; picks: number[] };
   /** Employees you hired, with the jobs each one has finished. */
@@ -224,7 +227,7 @@ export function upgradeSave(s: State, now: number): State {
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
   s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.auction ??= { done: [], live: null, mine: null, day: "", n: 0 }; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; s.sets ??= []; s.tires ??= structuredClone(NO_TIRES); s.album ??= structuredClone(NO_ALBUM); meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.junk ??= { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= []; s.plates ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
-  s.hood ??= { day: "", done: {}, friends: {} };
+  s.hood ??= { day: "", done: {}, friends: {} }; s.passport ??= firstPassport(s);
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.pit ??= structuredClone(NO_PIT); s.pit.team = s.pit.team.filter((id) => id in s.crew);
@@ -334,7 +337,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, profile: structuredClone(NEW_PROFILE), vip: structuredClone(NO_VIP), kopdar: structuredClone(NO_CLUB), prix: structuredClone(NO_PRIX), champ: structuredClone(NO_CHAMP), pot: structuredClone(NO_POT), mail: structuredClone(NO_MAIL), coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), passport: structuredClone(NO_PASSPORT), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -365,7 +368,7 @@ function page(s: State, x: StoryRace, car: OwnedCar, now: number): Outcome {
 }
 /** Takes one step on the map and pays for it. The last one also gives the souvenir. */
 function walk(s: State, stop: TrailStop, pick: number, now: number, car?: OwnedCar): Outcome {
-  const t = trailNow(s, now), last = t.at === t.steps.length - 1; s.trail = { season: t.season, picks: [...t.picks, pick] }; happened(s, "trail_step", now);
+  const t = trailNow(s, now), last = t.at === t.steps.length - 1; s.trail = { season: t.season, picks: [...t.picks, pick] }; happened(s, "trail_step", now); const there = trailPlace(now, t.at); if (there) arrive(s, there);
   if (stop.tank && car) car.fuel = tank(car).amount + stop.tank;
   let coins = stop.coins, prize: Drawn | undefined;
   if (last) {
@@ -875,7 +878,7 @@ export const actions = {
     if (s.lastCollected.includes(i.trip)) return {};
     const x = s.trips.find((y) => y.id === i.trip); need(x, "gone"); need(now >= x.endsAt, "not_ready");
     s.trips = s.trips.filter((y) => y !== x); s.lastCollected = [x.id, ...s.lastCollected].slice(0, 20);
-    const reward = earn(s, { coins: x.coins, xp: x.xp }); happened(s, x.ride ? "tour_done" : "delivery_done", now); return { reward };
+    const reward = earn(s, { coins: x.coins, xp: x.xp }); happened(s, x.ride ? "tour_done" : "delivery_done", now); if (x.ride) arrive(s, `trip:${x.delivery}`); return { reward };
   },
   /** One of today's missions, or the extra for finishing three or all of them. */
   claimToday(s: State, i: { mission: string }, now: number): Outcome {
@@ -932,7 +935,7 @@ export const actions = {
   enterExpo(s: State, i: { n: number; car: string }, now: number): Outcome {
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= EXPO.level, "level"); const e = expoNow(now), old = s.expo.entry; need(e?.n === i.n, "ended"); need(!old || old.n === i.n, "not_ready");
     const c = freeCar(s, i.car, now), car: Seen = structuredClone({ model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(c.fit && { fit: c.fit }) });
-    s.expo = { said: Math.max(s.expo.said, i.n), entry: { n: i.n, level: old?.level ?? s.level, car } }; return {};
+    s.expo = { said: Math.max(s.expo.said, i.n), entry: { n: i.n, level: old?.level ?? s.level, car } }; arrive(s, "city:expo"); return {};
   },
   /** After the last day. The place follows from the cars as they stood then. */
   claimExpo(s: State, i: { n: number }, now: number): Outcome {
@@ -993,6 +996,21 @@ export const actions = {
   snap(s: State, i: { id: string; shot: Shot }, now: number): Outcome {
     if (s.album.last === i.id) return {}; need(isPictureId(i.id) && canShoot(s, i.shot), "gone");
     s.album.last = i.id; happened(s, "photo_taken", now); if (i.shot.kind === "car") happened(s, "car_photo", now); return { pages: paste(s, i.id, i.shot, now) };
+  },
+  /** You went to a place in town. The exhibition counts when a car is entered, not by looking in. */
+  visit(s: State, i: { place: string }): Outcome {
+    const id = cityStamp(i.place); need(id && id !== "city:expo", "gone"); need(s.level >= stampSpot(id).level, "level"); arrive(s, id); return {};
+  },
+  /** Presses stamps into the passport, one or all that wait. Every stamp pays once. */
+  stamp(s: State, i: { places: string[] }, now: number): Outcome {
+    const list = [...new Set(i.places)].map(stampSpot).filter((p) => !s.passport.stamps[p.id]); if (!list.length) return {}; need(list.every((p) => wasAt(s, p)), "not_ready");
+    let coins = 0, xp = 0; for (const p of list) { const { each } = stampPage(p.page); s.passport.stamps[p.id] = now; coins += each.coins; xp += each.xp; happened(s, "stamp_made", now); }
+    return { reward: earn(s, { coins, xp }) };
+  },
+  /** The reward of a page with all its stamps, once. */
+  claimStamps(s: State, i: { page: string }, now: number): Outcome {
+    const p = stampPage(i.page), at = bookPage(s, p); if (at === "claimed") return {}; need(at === "ready", "not_ready");
+    s.passport.done.push(p.id); happened(s, "passport_page", now); return { reward: earn(s, { coins: p.coins, xp: p.xp, credits: p.credits }) };
   },
   /** The reward of a full page, once. */
   claimPage(s: State, i: { page: string }, now: number): Outcome {

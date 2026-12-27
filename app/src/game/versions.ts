@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.62", date: "2026-12-27", name: ["Paspor petualangan", "Adventure passport"], changes: [
+    ["Tombol buku merah di kanan layar membuka paspormu. Setiap tempat yang pernah kamu datangi mendapat cap dengan gambar dan tanggalnya sendiri.", "The red book on the right of the screen opens your passport. Every place you have been to gets a stamp with a picture and date of its own."],
+    ["Ada 48 tempat di 6 halaman: 20 kota cerita, 3 jalan-jalan jauh, 11 tempat di kotamu, 9 bagian peta petualangan, dan 5 jalanan balap.", "There are 48 places on 6 pages: 20 towns of the story, 3 long trips, 11 places in your own town, 9 parts of the adventure maps and 5 race streets."],
+    ["Kamu sendiri yang menekan capnya. Setiap cap memberi koin dan XP, dan halaman yang penuh juga memberi gems.", "You press the stamps yourself. Every stamp pays coins and XP, and a full page pays gems too."],
+    ["Kota yang sudah kamu menangkan di mode cerita langsung bisa dicap. Kalahkan juaranya di setiap tingkat kesulitan untuk 3 bintang.", "Towns you already won in the story can be stamped right away. Beat the champion on every difficulty for 3 stars."],
+    ["Sampul paspor berganti warna kalau capnya bertambah: hijau, biru, merah, ungu, lalu emas. Ada juga 3 misi dan 2 gelar baru.", "The cover changes color as you collect stamps: green, blue, red, purple, then gold. There are also 3 new missions and 2 new titles."]] },
   { id: "1.61", date: "2026-12-27", name: ["Album foto", "Photo album"], changes: [
     ["Tombol kamera sekarang membuka kamera dan album. Setiap foto yang kamu jepret otomatis masuk ke album, sampai 60 foto.", "The camera button now opens a camera and an album. Every photo you take goes into the album by itself, up to 60 photos."],
     ["Mobilmu juga bisa difoto sendirian: pilih mobilnya, pilih satu dari 20 kota, lalu putar mobilnya sampai sudutnya pas.", "You can photograph one car too: pick the car, pick one of 20 towns, and turn the car until the angle is right."],

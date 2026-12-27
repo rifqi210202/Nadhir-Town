@@ -8,12 +8,14 @@ Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan satu, tunjukkan, ba
 | 2. Inti | pekerjaan, toko, cat, part, mesin, pelat nomor, livery bawaan, Tata garasi, misi, bonus harian, tutorial, level, bensin dan servis | S06-S10, S15, S22, S39, S58, S60 |
 | 3. Balapan | drag, semua lawannya, speedometer, suara, Taruhan, Kejuaraan, Grand Prix, kru balap | S12-S14, S32, S40, S62, S71-S73 |
 | 4. Kota dan acara | cerita, petualangan, pasar, lelang, dealer, rongsokan, kopi darat, Mystery Box, gacha, peti emas, pameran, main ganti ban, musim, tetangga, lantai 2, surat | S20, S21, S29-S31, S33, S35, S37, S41-S43, S46, S47, S52, S54, S56, S57, S61, S63, S64, S66-S70, S75, S76 |
-| 5. Milik pemain | profil, avatar, galeri dan My Own Cars 3D, livery dari foto, lagu MP3, foto dan album, kirim garasi ke teman | S19, S24, S26, S34, S36, S44, S45, S53, S65, S74, S77-S79 |
+| 5. Milik pemain | profil, avatar, galeri dan My Own Cars 3D, livery dari foto, lagu MP3, foto dan album, paspor petualangan, kirim garasi ke teman | S19, S24, S26, S34, S36, S44, S45, S53, S65, S74, S77-S80 |
 | 6. Rasa Android | getar halus, notifikasi (minta izin dulu, bisa dimatikan di Atur, dijadwalkan di HP tanpa server) | |
 
 Main ganti ban (S76): aturannya sudah lengkap di `press` (`app/src/game/tires.ts`), jadi layar Android hanya menggambar. Hitung tekanan saat jari turun (`onPressIn`), bukan saat diangkat, dan izinkan dua jari sekaligus. Roda, baut, dan rem digambar dengan SVG di `tire-art.tsx`.
 
 Album foto (S77 sampai S79): aturannya di `app/src/game/album.ts` dan jalan apa adanya. `album-shelf.ts` memakai IndexedDB, jadi ganti dengan file lewat `expo-file-system` dan daftar isinya. Foto mobil digabung dari latar kota, gambar 3D, dan papan nama (`takeCarPhoto` di `photo.ts`). Foto tidak ikut di file cadangan, jadi halaman hadiah harus tetap jalan tanpa filenya.
+
+Paspor petualangan (S80): aturannya di `app/src/game/passport.ts` dan jalan apa adanya. Capnya digambar sebagai SVG satu warna di `stamps.tsx`; pindahkan ke `react-native-svg`, termasuk tulisan melingkar (`TextPath`). Layar kunjungan harus memanggil aksi `visit` setiap kali tempatnya berganti, kalau tidak capnya tidak pernah terbuka. Animasi stempel turun 0,7 detik, bunyinya `stamp` di `synth.ts`.
 
 Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
 

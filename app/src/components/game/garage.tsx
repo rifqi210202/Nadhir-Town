@@ -4,7 +4,7 @@ import { PaintRoller, PackageOpen, Plus, RotateCw, Tag, Volume2, VolumeX, Wareho
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
-import { Car3dIcon, CarIcon, FlagIcon, GearIcon, GachaIcon, GalleryIcon, GiftIcon, MapIcon, GavelIcon, MarketIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon, StoryIcon } from "@/components/ui/game-icons";
+import { Car3dIcon, CarIcon, FlagIcon, GearIcon, GachaIcon, GalleryIcon, GiftIcon, MapIcon, PassportIcon, GavelIcon, MarketIcon, HammerIcon, ListIcon, NeighborIcon, TrophyIcon, StoryIcon } from "@/components/ui/game-icons";
 import { formatAmount } from "@/components/ui/format";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -45,7 +45,7 @@ import { setsReady } from "@/game/sets";
 import { GalleryWindow } from "./gallery-window";
 import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
-import { CareWindow } from "./car-care";
+import { CareWindow, nextCar } from "./car-care";
 import { EngineWindow, useTuneDone } from "./engine-parts";
 import { JobsWindow } from "./jobs-window";
 import { MarketWindow } from "./market-window";
@@ -70,6 +70,8 @@ import { LevelWindow } from "./level-window";
 import { RoomWindow } from "./room-window";
 import { VisitGarage } from "./visit";
 import { CityMap } from "./city-map";
+import { PassportWindow } from "./passport-window";
+import { passportCalls, type Way } from "@/game/passport";
 import { FriendsWindow } from "./friends-window";
 import { AUCTION, HALL, hallCalls } from "@/game/auction";
 import { DEALER } from "@/game/dealer";
@@ -79,7 +81,7 @@ import { ProfilePage, profileCalls } from "./profile-page";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "profile" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
+type Open = { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "profile" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -121,6 +123,7 @@ export function Garage() {
     t("Buka Misi dan ambil hadiahmu.", "Open Missions and claim your reward."),
   ];
   const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1), fit = state.cars.filter((c) => !carStop(state, c, now)).length, ill = state.cars.some((c) => { const x = carStop(state, c, now); return x === "fuel" || x === "care"; });
+  const calls = passportCalls(state), leave = (way: Way) => setOpen(way === "visit" ? { w: "town" } : way === "tour" ? { w: "tour", car: (nextCar(state.cars, (c) => !!c.place && !carStop(state, c, now)) ?? state.cars[0]).id } : { w: way });
   const tools = <>{!learning && <><RoundTool label={state.spin.open ? t("Mystery Box, ada mobil menunggu", "Mystery Box, a car is waiting") : boxFree(state, now) ? t("Mystery Box, satu kotak kejutan gratis", "Mystery Box, one surprise box is free") : "Mystery Box"} dot={!!state.spin.open || boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
         <RoundTool label={`Gacha ${t(...gacha.name)}`} dot={!state.gacha.pulls} onPress={() => setOpen({ w: "gacha" })}><GachaIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
@@ -130,6 +133,7 @@ export function Garage() {
         <RoundTool label={t("Pasar mobil", "Car market")} onPress={() => setOpen({ w: "market" })}><MarketIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < AUCTION.level ? t(`Lelang mobil, terbuka di level ${AUCTION.level}`, `Car auction, opens at level ${AUCTION.level}`) : hallCalls(state, now) ? t("Lelang mobil, hasilnya sudah ada", "Car auction, a result is waiting") : t("Lelang mobil", "Car auction")} dot={hallCalls(state, now)} onPress={() => { if (state.level < AUCTION.level) return toast({ tone: "error", title: t(`Balai lelang terbuka di level ${AUCTION.level}`, `The auction hall opens at level ${AUCTION.level}`) }); setUp(false); setVisiting(HALL); }}><GavelIcon className="size-8" /></RoundTool>
         <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : yardCalls(state, now) ? t("Peta kunjungan, ada pencarian gratis di tempat rongsokan", "Places to visit, free searches at the junkyard") : cafeCalls(state, now) ? t("Peta kunjungan, hari ini ada kopdar", "Places to visit, there is a meet today") : t("Peta kunjungan", "Places to visit")} dot={wanted || yardCalls(state, now) || cafeCalls(state, now)} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>
+        <RoundTool label={calls ? t("Paspor, ada yang menunggu", "Passport, something is waiting") : t("Paspor", "Passport")} dot={calls > 0} onPress={() => setOpen({ w: "passport" })}><PassportIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>}{learning && <ScreenTools />}</>;
   const lift = () => { if (!state.loft.size) return setOpen({ w: "loft" }); setUp(!up); };
   return (
@@ -212,7 +216,8 @@ export function Garage() {
       {open?.w === "box" && <MysteryWindow onClose={close} />}
       {open?.w === "gacha" && <GachaWindow onClose={close} onLook={(car) => setOpen({ w: "mine", car })} />}
       {open?.w === "gallery" && <GalleryWindow onClose={close} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} onDealer={() => { close(); setUp(false); setVisiting(DEALER); }} />}
-      {open?.w === "town" && <CityMap onClose={close} onVisit={(id) => { close(); setUp(false); setVisiting(id); }} onFriends={() => setOpen({ w: "friends" })} />}
+      {open?.w === "passport" && <PassportWindow onClose={close} onGo={leave} />}
+      {open?.w === "town" && <CityMap onPassport={() => setOpen({ w: "passport" })} onClose={close} onVisit={(id) => { close(); setUp(false); setVisiting(id); }} onFriends={() => setOpen({ w: "friends" })} />}
       {open?.w === "friends" && <FriendsWindow onClose={close} onVisit={(id) => { setOpen(null); setUp(false); setVisiting(id); }} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} onMusic={() => setOpen({ w: "music" })} />}
       {open?.w === "music" && <MusicWindow onClose={() => setOpen({ w: "settings" })} />}

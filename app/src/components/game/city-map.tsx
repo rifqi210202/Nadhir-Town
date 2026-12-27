@@ -5,13 +5,15 @@ import { memo, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { formatDays } from "@/components/ui/format";
-import { CoffeeIcon, DealerIcon, GavelIcon, JunkIcon } from "@/components/ui/game-icons";
+import { Button } from "@/components/ui/button";
+import { CoffeeIcon, DealerIcon, GavelIcon, JunkIcon, PassportIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
 import { dayOf } from "@/game/engine";
 import { needHelp, neighbors } from "@/game/hood";
 import { useLang } from "@/game/i18n";
+import { places, stamped } from "@/game/passport";
 import { CAFE, CAFE_NAME, cafeCalls, KOPDAR } from "@/game/kopdar";
 import { JUNK, YARD, yardCalls } from "@/game/junkyard";
 import { depthSort, iso, points, SPRITE } from "@/game/iso";
@@ -78,7 +80,7 @@ const Ground = memo(function Ground() {
 });
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
-export function CityMap({ here, onClose, onVisit, onFriends }: { /** Where you are now. */ here?: string; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+export function CityMap({ here, onClose, onVisit, onFriends, onPassport }: { /** Where you are now. */ here?: string; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const pin = "absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
@@ -86,7 +88,7 @@ export function CityMap({ here, onClose, onVisit, onFriends }: { /** Where you a
   const star = dealer.offers[dealer.offers.length - 1], car = iso(at[DEALER][0] + 0.2, at[DEALER][1] + 2.5), wide = (SPRITE.w / VIEW.w) * 78;
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Peta kunjungan", "Places to visit")} size="xl">
-      <p className="mb-2 short:hidden">{t("Mau ke mana hari ini? Ketuk tempatnya untuk berkunjung.", "Where to today? Tap a place to visit it.")}</p>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 short:hidden"><p className="min-w-0 grow basis-60">{t("Mau ke mana hari ini? Ketuk tempatnya untuk berkunjung.", "Where to today? Tap a place to visit it.")}</p>{onPassport && <Button size="sm" variant="secondary" onClick={onPassport}><PassportIcon className="size-6" />{t("Paspor", "Passport")} {stamped(state)}/{places.length}</Button>}</div>
       <div className="overflow-hidden rounded-md border-3 border-hud"><div data-testid="town" className="relative mx-auto aspect-[1120/1010]" style={{ width: "min(100%, max(21rem, 100dvh - 19rem) * 1.109)" }}>
         <Ground />
         <div aria-hidden className="pointer-events-none absolute" style={{ width: `${wide}%`, left: `${((car.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((car.y - VIEW.y) / VIEW.h) * 100}%`, transform: `translate(-50%, -${SPRITE.ground * 100 / 0.875}%)` }}><CarSprite model={star.model} paint={star.paint} rim={star.rim} view="front" /></div>

@@ -33,6 +33,7 @@ export const effects = {
   bid: (c: Ctx, o: AudioNode, t: number) => { tone(c, o, t, { f: hz(76), len: 0.12, vol: 0.13 }); tone(c, o, t, { f: hz(83), at: 0.06, len: 0.16, vol: 0.1 }); },
   prize: bells([79, 84, 88, 91, 96, 100], 0.07, 0.5),
   snap: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.03, vol: 0.3, f: 4200 }); noise(c, o, t, { at: 0.09, len: 0.05, vol: 0.22, f: 2400 }); },
+  stamp: (c: Ctx, o: AudioNode, t: number) => { tone(c, o, t, { f: 150, to: 52, len: 0.16, vol: 0.42, type: "triangle" }); noise(c, o, t, { len: 0.06, vol: 0.3, f: 900, q: 0.8 }); noise(c, o, t, { at: 0.16, len: 0.05, vol: 0.08, f: 2600 }); },
   green: (c: Ctx, o: AudioNode, t: number) => tone(c, o, t, { f: 1046, len: 0.4, vol: 0.2, type: "triangle" }),
   shift: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.06, vol: 0.2, f: 1100, q: 1.5 }); tone(c, o, t, { f: 210, to: 90, len: 0.09, vol: 0.2, type: "triangle" }); },
   perfect: (c: Ctx, o: AudioNode, t: number) => { effects.shift(c, o, t); bells([91, 98], 0.06, 0.25, 0.16)(c, o, t); },

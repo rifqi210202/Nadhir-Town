@@ -499,7 +499,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -519,6 +519,9 @@ export const missions: Mission[] = [
   { id: "pot-try", title: ["Ikut balapan taruhan koin", "Enter a coin race"], event: "pot_entered", target: 1, coins: 300 },
   { id: "pot-win", title: ["Bawa pulang satu patungan koin", "Take home the pot of a coin race"], event: "pot_won", target: 1, coins: 600 },
   { id: "pot-ten", title: ["Menangkan 10 balapan taruhan koin", "Win 10 coin races"], event: "pot_won", target: 10, coins: 5000, credits: 2 },
+  { id: "stamp-five", title: ["Beri 5 cap di paspormu", "Put 5 stamps in your passport"], event: "stamp_made", target: 5, coins: 300 },
+  { id: "stamp-many", title: ["Beri 25 cap di paspormu", "Put 25 stamps in your passport"], event: "stamp_made", target: 25, coins: 2500, credits: 1 },
+  { id: "stamp-page", title: ["Penuhi 3 halaman paspor", "Fill 3 pages of the passport"], event: "passport_page", target: 3, coins: 4000, credits: 2 },
   { id: "album-car", title: ["Foto mobilmu di salah satu kota", "Photograph your car in one of the towns"], event: "car_photo", target: 1, coins: 200 },
   { id: "album-one", title: ["Penuhi satu halaman album", "Fill a page of the album"], event: "album_page", target: 1, coins: 500 },
   { id: "album-five", title: ["Penuhi 5 halaman album", "Fill 5 pages of the album"], event: "album_page", target: 5, coins: 4000, credits: 2 },

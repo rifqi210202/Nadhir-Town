@@ -10,6 +10,7 @@ import { member } from "./kopdar.ts";
 import { cup, PRIX } from "./prix.ts";
 import { POT, table } from "./pot.ts";
 import { page, slotKeys } from "./album.ts";
+import { stampSpot, stampPage } from "./passport.ts";
 import { carSet } from "./sets.ts";
 import { tireClass, TIRES } from "./tires.ts";
 import { CHAMP, league, seasonOf } from "./champ.ts";
@@ -86,6 +87,7 @@ function check(s: State) {
     for (const [id, run] of Object.entries(c.runs)) { league(id); need(record(run)); count(run.week); need(Array.isArray(run.rounds) && run.rounds.length > 0 && run.rounds.length <= CHAMP.rounds); const { drivers } = seasonOf(id, run.week); for (const r of run.rounds) { need((r.score === null || Number.isFinite(r.score)) && Number.isFinite(r.sideScore) && drivers.some((d) => d.m.id === r.side)); } } }
   need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel); words(s.sets); s.sets.forEach(carSet); need(new Set(s.sets).size === s.sets.length); { const x = s.album; need(record(x) && record(x.slots)); words([x.last, ...Object.values(x.slots)]); need(Object.values(x.slots).every(isPictureId) && Object.keys(x.slots).every((k) => slotKeys.includes(k))); words(x.done); x.done.forEach(page); need(new Set(x.done).size === x.done.length); }
+  { const x = s.passport; need(record(x)); words(x.been); x.been.forEach(stampSpot); counts(x.stamps); Object.keys(x.stamps).forEach(stampSpot); need(Object.values(x.stamps).every((t) => t > 0)); words(x.done); x.done.forEach(stampPage); need([x.been, x.done].every((l) => new Set(l).size === l.length)); }
   { const x = s.tires; need(record(x)); words([x.day, x.last]); count(x.used); need(x.used <= TIRES.perDay); counts(x.best); Object.keys(x.best).forEach(tireClass); words(x.gold); x.gold.forEach(tireClass); }
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   need(record(s.till)); for (const [id, at] of Object.entries(s.till)) { need(isEarner(id)); time(at); } counts(s.skill); Object.keys(s.skill).forEach(cat.job); counts(s.crew); need(record(s.pit) && record(s.pit.turns)); words(s.pit.team); need(new Set(s.pit.team).size === s.pit.team.length && s.pit.team.every((id) => id in s.crew)); counts(s.pit.races); Object.keys(s.pit.races).forEach(worker); count(s.pit.turns.fuel); count(s.pit.turns.care); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));

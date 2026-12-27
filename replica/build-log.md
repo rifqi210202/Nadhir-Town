@@ -644,6 +644,16 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - A photo of the album can become the profile photo: the same square cut as an uploaded picture.
 - Not known yet: how sharing and saving behave on real phones, and how fast 60 photos load on an old one.
 
+## Adventure passport (v1.62, screen S80)
+
+- 48 places on six pages: around town (11), race streets (5), long trips (3), the two story journeys (10 each) and the adventure maps (9). The rules are in `passport.ts`.
+- Story towns and race streets follow from what was won, so nothing extra is saved and old saves can stamp them at once. Other places are written down when it happens (`passport.been`): a visit, a trip that is collected, a part of the map whose boss is beaten, a car entered in the exhibition.
+- Old saves also get the neighbors they helped and the finished parts of the present map. Earlier visits, trips and maps were never saved, so those have to be done again.
+- The player presses the stamps. `visit` writes silently and pays nothing; `stamp` pays once per place, one or all at a time; `claimStamps` pays once per page.
+- The adventure page takes at least three maps of 14 days, because the maps take turns. That is why it pays the most.
+- All stamps are drawn in `stamps.tsx` in one ink with their own small glyphs. The emblem on the cover is a compass, not the coat of arms of a country.
+- The button in the garage is called "Paspor", not "Paspor petualangan", because the adventure map has that word already.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

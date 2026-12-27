@@ -24,6 +24,7 @@ import { HEAPS, JUNK, YARD, yardCalls, yardNow, yardRoom, type Dug } from "@/gam
 import { useGame, useNow } from "@/game/store";
 import { palGarage, type Pal } from "@/game/share";
 import { BidWindow, HallPanel, LotWindow, OWN, OwnSaleWindow } from "./auction-hall";
+import { cityStamp } from "@/game/passport";
 import { CityMap } from "./city-map";
 import { DealerCar, DealerPanel } from "./dealer";
 import { FriendsWindow, holds, sentOn } from "./friends-window";
@@ -44,6 +45,9 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
   // A friend can be removed while you are there. Then you stand at the first neighbor.
   const at = wish === DEALER || (wish === YARD && state.level >= JUNK.level) || (wish === HALL && state.level >= AUCTION.level) || (wish === CAFE && state.level >= KOPDAR.level) || [...state.pals, ...neighbors].some((x) => x.id === wish) ? wish : first, dealer = at === DEALER, junk = at === YARD, sales = at === HALL, cafe = at === CAFE, pal = state.pals.find((p) => p.id === at), host = pal || dealer || junk || sales || cafe ? null : neighbor(at), chores = host ? choresOn(host, day) : [], helped = helpedAt(state, at, day), garage = dealer ? sale.room : junk ? scrap : sales ? stage : cafe ? shop : pal ? palGarage(pal) : garageOf(host!);
   const go = (id: string) => { setAt(id); setLast(undefined); setHeap(undefined); setFound(null); setWreck(null); setRack(false); setBidOn(null); setTalk(null); setJoin(false); };
+  // The passport remembers where you have been. A place it already knows writes nothing.
+  const stampAt = cityStamp(at), known = !stampAt || state.passport.been.includes(stampAt);
+  useEffect(() => { if (!known) void act("visit", { place: at }, `visit-${at}`); }, [known, at, act]);
   const help = async (chore: string) => {
     const out = await act("help", { neighbor: at, chore }, `help-${chore}`); if (!out) return; setLast(chore);
     if (out.heart) { const got = HEARTS[out.heart - 1]; toast({ tone: "reward", title: t(`${out.heart} hati dari ${garage.name}`, `${out.heart} ${out.heart > 1 ? "hearts" : "heart"} from ${garage.name}`), detail: t(`Hadiah persahabatan ${got.coins} koin${got.credits ? ` dan ${got.credits} gems` : ""}.`, `A gift of ${got.coins} coins${got.credits ? ` and ${got.credits} gem` : ""}.`) }); }

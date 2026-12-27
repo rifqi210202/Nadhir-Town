@@ -62,7 +62,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     try {
       const { state, ...out } = await api.act(action, input);
       setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel") play("drive");
-      if (!out.prize && !out.chest && !out.verdict && !out.race && !out.prix) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
+      if (action === "stamp" && !out.reward?.levels.length) play("stamp"); else if (action !== "visit" && !out.prize && !out.chest && !out.verdict && !out.race && !out.prix) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now(), quick: out.quick });
         // Several levels at once are one message.
