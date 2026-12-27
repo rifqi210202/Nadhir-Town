@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { ArrowDown, Brush, Camera, Check, Droplets, House, Lock, Minus, Plus, Sparkles, SprayCan, Wrench, CircleDot } from "lucide-react";
+import { ArrowDown, Brush, Search, Camera, Check, Droplets, House, Lock, Minus, Plus, Sparkles, SprayCan, Wrench, CircleDot } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
@@ -43,7 +43,7 @@ export function RoundTool({ label, onPress, dot, children }: { label: string; on
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
 /** Somebody else's garage: the owner and you on the driveway, and the chores on the things they are about. */
-export type VisitProps = { guest: cat.Look; chores: (Chore & { done: boolean })[]; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void };
+export type VisitProps = { guest: cat.Look; chores: (Chore & { done: boolean })[]; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void; /** Things to search, by id. A sign with a magnifying glass hangs over each. */ dig?: { on: string[]; label: string; off?: boolean; /** The one you searched last. You stand next to it. */ last?: string; onDig: (id: string) => void } };
 const choreIcons: Record<ChoreId, typeof Brush> = { wash: Sparkles, water: Droplets, air: CircleDot, sort: Wrench, mop: SprayCan, sweep: Brush };
 type Props = { /** Shows another season than the one of now. */ climate?: ClimateId; visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** Takes the coins out of the things that earn them. */ onTill?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
@@ -53,7 +53,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
-  const side = box.h < 480 && box.w > box.h, pad = side ? { top: visit || edit ? 48 : 36, bottom: visit ? 64 : 52 } : { top: 60, bottom: visit ? 230 : 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
+  const side = box.h < 480 && box.w > box.h, pad = side ? { top: visit || edit ? 48 : 36, bottom: visit ? 64 : 52 } : { top: 60, bottom: visit ? (visit.dig ? 320 : 230) : 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
   const limit = (p: { x: number; y: number }, k = s) => { const mx = (view * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
   const scaleBy = (f: number) => { const next = Math.max(1, Math.min(closest, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
   const origin = { x: box.w / 2 + (side && visit ? 140 : 0) + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
@@ -113,7 +113,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
 
   // Where each chore is, and what still looks neglected because of it.
   const jobs = visit?.chores.map((c) => { const on = things.find((x) => x.id === c.thing), mark = markAt(state, c), at = c.spot ? iso(c.spot.x + 0.5, c.spot.y + 0.5) : mark; return { ...c, at, mark, front: on ? iso(on.x + on.w * 0.4, on.y + on.d + 0.5) : iso(c.spot!.x + 0.1, c.spot!.y + 1) }; }) ?? [];
-  const dull = (id: string) => (jobs.some((j) => j.thing === id && !j.done && (j.id === "wash" || j.id === "water")) ? "sepia-[.45] saturate-[.45] brightness-[.8]" : ""), beside = jobs.find((j) => j.done && j.id === visit?.last);
+  const dull = (id: string) => (jobs.some((j) => j.thing === id && !j.done && (j.id === "wash" || j.id === "water")) ? "sepia-[.45] saturate-[.45] brightness-[.8]" : ""), beside = jobs.find((j) => j.done && j.id === visit?.last) ?? (() => { const h = things.find((x) => x.id === visit?.dig?.last); return h && { front: iso(h.x + h.w * 0.5, h.y + h.d + 0.7) }; })();
   const bays = state.items.filter((i) => isBay(i) && i.place);
   const bayState = (id: string): BayState => {
     const run = state.runs.find((r) => r.bay === id); if (!run) return { status: "idle" };
@@ -179,6 +179,9 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             <div key={j.id} className="absolute" style={{ left: j.mark.x, top: j.mark.y, zIndex: 1000, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
               {j.done ? <span aria-hidden className="anim-pop grid size-12 place-items-center rounded-pill border-3 border-surface bg-success text-on-hud shadow-pop"><Icon className="size-7" strokeWidth={3.5} /></span>
                 : <button type="button" aria-label={t(`${j.name[0]}, dapat ${visit!.tip} koin`, `${j.name[1]}, pays ${visit!.tip} coins`)} title={t(...j.name)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(j.at)} onClick={(e) => { e.stopPropagation(); visit!.onChore(j.id); }} className="gloss-cta anim-bob grid size-12 place-items-center rounded-pill border-3 border-surface text-on-cta shadow-pop hover:brightness-105"><Icon aria-hidden className="size-7" strokeWidth={2.75} /></button>}</div>); })}
+          {visit?.dig && visit.dig.on.map((id) => { const x = things.find((y) => y.id === id); if (!x) return null; const c = iso(x.x + x.w / 2, x.y + x.d / 2); return (
+            <div key={`dig-${id}`} className="absolute" style={{ left: c.x, top: c.y - 44, zIndex: 1000, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
+              <button type="button" disabled={visit.dig!.off} aria-label={visit.dig!.label} title={visit.dig!.label} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(c)} onClick={(e) => { e.stopPropagation(); visit.dig!.onDig(id); }} className="gloss-cta anim-bob grid size-12 place-items-center rounded-pill border-3 border-surface text-on-cta shadow-pop hover:brightness-105 disabled:animate-none disabled:opacity-60 disabled:grayscale"><Search aria-hidden className="size-7" strokeWidth={3} /></button></div>); })}
           {/* The plot next door. The button is the sign on it. */}
           {!edit && plot && onLand && (() => { const at = iso((n + plot.size) / 2, (n + plot.size) / 2), low = state.level < plot.level; return (
             <div className="absolute w-max" style={{ left: at.x, top: at.y, zIndex: 950, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>

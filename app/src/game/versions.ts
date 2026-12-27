@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.49", date: "2026-12-27", name: ["Tempat rongsokan", "The junkyard"], changes: [
+    ["Tempat baru di peta kunjungan mulai level 6: tempat rongsokan Bang Jupri. Gali tumpukannya untuk mencari suku cadang, lima kali gratis setiap hari.", "A new place on the map with places to visit, from level 6: the junkyard of Bang Jupri. Dig in the heaps for parts, five times a day for free."],
+    ["Setiap tiga hari ada tiga mobil rongsokan yang bisa dibeli murah. Pasang suku cadangnya, lihat karatnya hilang sedikit demi sedikit, lalu cat dengan warna pilihanmu.", "Every three days there are three wrecks to buy for little. Put the parts on, watch the rust go away bit by bit, and paint the car in a color you like."],
+    ["Tiga barang garasi yang hanya ada di tumpukan rongsokan: Dino Rongsokan, Meja Mobil Pres, dan Menara Dop Antik.", "Three garage items that only the scrap heaps have: the Scrap Dino, the Crushed Car Table and the Vintage Hubcap Tower."],
+    ["Dua misi baru untuk mobil rongsokan yang selesai diperbaiki.", "Two new missions for wrecks you restore."]] },
   { id: "1.48", date: "2026-12-27", name: ["Seratus level", "A hundred levels"], changes: [
     ["Level tertinggi naik dari 50 menjadi 100, dengan lima gelar baru sampai Legenda Abadi. Di atas level 50 hadiah koinnya tiga kali lipat, dan setiap kelipatan 5 level memberi 10 gems.", "The highest level went up from 50 to 100, with five new ranks up to Eternal Legend. Above level 50 the coins are three times as much, and every fifth level pays 10 gems."],
     ["Level 60, 70, 80, 90, dan 100 masing-masing memberi mobil. Mobil level 100 berwarna emas.", "Levels 60, 70, 80, 90 and 100 each give a car. The one of level 100 is gold."],

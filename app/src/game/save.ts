@@ -5,6 +5,7 @@ import * as cat from "./catalog.ts";
 import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
 import { checkLivery, isPicture, isPrint, livery, PRINTS } from "./livery.ts";
+import { isKind, JUNK } from "./junkyard.ts";
 import { lofts, spotOf } from "./loft.ts";
 import { spinBox } from "./spin.ts";
 import { modes, roadOf } from "./story.ts";
@@ -40,7 +41,7 @@ function check(s: State) {
     need(c.gems === undefined || c.gems === true);
     if (c.shop !== undefined) { need(c.shop.what === "fuel" || c.shop.what === "care"); [c.shop.startedAt, c.shop.endsAt].forEach(time); }
   }
-  for (const i of s.items) { cat.item(i.item); place(i.place); }
+  for (const i of s.items) { cat.item(i.item); need(!cat.yardThings.some((x) => x.id === i.item)); place(i.place); }
   for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
   for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); }
   [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);
@@ -62,6 +63,9 @@ function check(s: State) {
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   need(record(s.till)); for (const [id, at] of Object.entries(s.till)) { need(isEarner(id)); time(at); } counts(s.skill); Object.keys(s.skill).forEach(cat.job); counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
   need(record(s.loft) && record(s.loft.spots) && record(s.loft.room)); count(s.loft.size); need(s.loft.size <= lofts.length && cat.isRoomStyle("floor", s.loft.room.floor) && cat.isRoomStyle("wall", s.loft.room.wall)); { const up = Object.entries(s.loft.spots); need(up.every(([id, x]) => spotOf(s, id) && [0, 90, 180, 270].includes(x.turn)) && new Set(up.map(([, x]) => x.id)).size === up.length); }
+  need(record(s.junk)); words([s.junk.day, s.junk.last]); words(s.junk.taken); count(s.junk.n); counts(s.junk.parts); need(Object.keys(s.junk.parts).every(isKind) && Array.isArray(s.junk.cars) && s.junk.cars.length <= JUNK.cars);
+  for (const c of s.junk.cars) { words([c.id]); cat.carModel(c.model); counts(c.need); counts(c.got); need(Object.keys(c.need).length > 0 && [...Object.keys(c.need), ...Object.keys(c.got)].every(isKind) && Object.entries(c.got).every(([k, n]) => n <= (c.need[k as keyof typeof c.need] ?? 0)) && Object.values(c.need).every((n) => n > 0) && !ids.includes(c.id)); }
+  need(new Set(s.junk.cars.map((c) => c.id)).size === s.junk.cars.length);
   need(record(s.chest)); words([s.chest.last]); time(s.chest.at); words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });
 }

@@ -5,12 +5,13 @@ import { memo, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { formatDays } from "@/components/ui/format";
-import { DealerIcon } from "@/components/ui/game-icons";
+import { DealerIcon, JunkIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { DEALER, dealerNow } from "@/game/dealer";
 import { dayOf } from "@/game/engine";
 import { needHelp, neighbors } from "@/game/hood";
 import { useLang } from "@/game/i18n";
+import { JUNK, YARD, yardCalls } from "@/game/junkyard";
 import { depthSort, iso, points, SPRITE } from "@/game/iso";
 import { useGame, useNow } from "@/game/store";
 import { Area, box, can, Shape, Shop, Tree, type Part } from "./art";
@@ -18,13 +19,13 @@ import { Area, box, can, Shape, Shop, Tree, type Part } from "./art";
 /** What always fits in the window. The ground goes on past it, for wider screens. */
 const VIEW = { x: -560, y: -200, w: 1120, h: 930 };
 /** The middle of every plot in tiles, and how high its pin floats. */
-const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 2.7], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1] };
+const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 2.7], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6] };
 const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
 /** A garage as you see it from the air: walls, a flat roof with an edge, and a door. */
 const garage = (x: number, y: number, c: string, roof: string): Part[] => [box(x - 1.5, y - 1.5, 0, 3, 2.7, 1.5, c), box(x - 1.7, y - 1.7, 1.5, 3.4, 3.1, 0.22, roof), box(x - 0.9, y + 1.2, 0, 1.8, 0.06, 1.1, "#e6edf3"), box(x - 1.1, y + 1.2, 1.15, 2.2, 0.12, 0.28, roof), box(x + 1.5, y - 0.9, 0.5, 0.06, 1.2, 0.6, "#a5dcf5")];
 
 const Ground = memo(function Ground() {
-  const roads = [6, 13], R = 30, w = 1.5, dashes = Array.from({ length: 40 }, (_, i) => i * 1.5 - R / 2), D = at[DEALER], glass = "#bfe6f7";
+  const roads = [6, 13], R = 30, w = 1.5, dashes = Array.from({ length: 40 }, (_, i) => i * 1.5 - R / 2), D = at[DEALER], Y = at[YARD], glass = "#bfe6f7";
   return (
     <svg aria-hidden viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 size-full overflow-visible">
       <Area x={-R} y={-R} w={90} d={90} c="#8fce55" />
@@ -43,6 +44,13 @@ const Ground = memo(function Ground() {
       {/* Bagas: a cabin with a tent. Friends: the post office, where garages arrive by file. */}
       <Parts list={garage(3, 17, "#d6a05e", "#3f9a35")} />{[[0.7, 15.4], [0.4, 18.6], [5.2, 18.8]].map(([x, y]) => <Tree key={y} x={x} y={y} k={0.85} />)}
       <Parts list={[box(8.6, 15.8, 0, 2.8, 2.6, 1.7, "#fff3d6"), box(8.4, 15.6, 1.7, 3.2, 3, 0.22, "#ff8a1f"), box(9.4, 18.4, 0, 1.1, 0.06, 1.1, "#7a4a28"), box(8.8, 18.42, 1.15, 2.4, 0.06, 0.4, "#1f6fc4"), can(12, 18.8, 0, 0.1, 0.7, "#59636e"), box(11.75, 18.6, 0.7, 0.5, 0.4, 0.4, "#e8402c")]} />
+      {/* The junkyard: a fence of old sheets around heaps of cars, and a crane. */}
+      <Area x={Y[0] - 2.75} y={Y[1] - 2.85} w={5.5} d={5.7} c="#b58a52" /><Area x={Y[0] - 2.6} y={Y[1] - 2.7} w={5.2} d={5.4} c="#c79c62" />
+      <Parts list={[...Array.from({ length: 5 }, (_, i) => box(Y[0] - 2.6 + i, Y[1] - 2.75, 0, 1, 0.1, 1.1, ["#c97f4c", "#a3b0ba", "#69a5c9", "#d6ac52", "#c97f4c"][i])), ...Array.from({ length: 5 }, (_, i) => box(Y[0] - 2.7, Y[1] - 2.6 + i, 0, 0.1, 1, 1.1, ["#7db39b", "#c97f4c", "#a3b0ba", "#c97f4c", "#69a5c9"][i])),
+        box(Y[0] - 2.2, Y[1] - 2.2, 0, 1.9, 0.9, 0.4, "#5f93b5"), box(Y[0] - 1.8, Y[1] - 2.1, 0.4, 1, 0.7, 0.25, "#2b3742"), box(Y[0] - 2.2, Y[1] - 1.1, 0, 1.9, 0.9, 0.4, "#c9573f"), box(Y[0] - 1.8, Y[1] - 1, 0.4, 1, 0.7, 0.25, "#2b3742"), box(Y[0] + 0.1, Y[1] - 2.2, 0, 1.6, 0.9, 0.4, "#e0b84a"), box(Y[0] + 0.4, Y[1] - 2.1, 0.4, 0.9, 0.7, 0.25, "#2b3742"),
+        can(Y[0] - 1.7, Y[1] + 0.6, 0, 0.4, 0.2, "#3d4852"), can(Y[0] - 1.7, Y[1] + 0.6, 0.2, 0.4, 0.2, "#3d4852"), can(Y[0] - 1.6, Y[1] + 1.7, 0, 0.4, 0.2, "#3d4852"),
+        box(Y[0] + 0.4, Y[1] - 0.5, 0, 1.2, 1, 0.3, "#26333f"), box(Y[0] + 0.5, Y[1] - 0.4, 0.3, 1, 0.8, 0.8, "#ffc823"), ...Array.from({ length: 6 }, (_, i) => box(Y[0] + 0.9 + i * 0.16, Y[1] - 0.1 + i * 0.16, 1.1 + i * 0.26, 0.2, 0.2, 0.26, i % 2 ? "#26333f" : "#ffc823"))]} />
+      {[[Y[0] - 3.7, Y[1] + 0.4], [Y[0] + 1.6, Y[1] + 3.6]].map(([x, y]) => <Tree key={x} x={x} y={y} k={0.7} />)}
       {/* The dealer: glass all round, a red roof, and a car on the square in front. */}
       <Area x={D[0] - 2.8} y={D[1] - 2.8} w={6.4} d={6.4} c="#dfe7ee" /><Area x={D[0] - 2.6} y={D[1] - 2.6} w={6} d={6} c="#eef3f7" />
       <Parts list={[box(D[0] - 2, D[1] - 2, 0, 4, 3, 0.12, "#8f9aa5"), box(D[0] - 1.9, D[1] - 1.9, 0.12, 3.8, 2.8, 1.9, glass), box(D[0] - 2.2, D[1] - 2.2, 2.02, 4.4, 3.4, 0.5, "#d3121d"), box(D[0] - 2, D[1] - 2, 2.52, 4, 3, 0.1, "#f4f7fa")]} />
@@ -74,6 +82,9 @@ export function CityMap({ here, onClose, onVisit, onFriends }: { /** Where you a
             {tag(locked ? <><Lock className="size-3" strokeWidth={3} />Lv {n.level}</> : n.name)}</button>); })}
         <button type="button" onClick={onFriends} style={put(at.friends)} className={clsx("group", pin)} aria-label={state.pals.length ? t(`Teman, ${state.pals.length} garasi`, `Friends, ${state.pals.length} ${state.pals.length > 1 ? "garages" : "garage"}`) : t("Teman", "Friends")}>
           <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-cta-top to-cta text-on-cta")}><UserPlus className="size-6" strokeWidth={2.75} /></span>{tag(t("Teman", "Friends"))}</button>
+        {(() => { const low = state.level < JUNK.level, calls = yardCalls(state, now); return (
+          <button type="button" disabled={low} aria-current={here === YARD ? "location" : undefined} onClick={() => onVisit(YARD)} style={put(at[YARD])} className={clsx("group", pin)} aria-label={low ? t(`Tempat rongsokan, terbuka di level ${JUNK.level}`, `Junkyard, opens at level ${JUNK.level}`) : calls ? t("Tempat rongsokan, ada pencarian gratis", "Junkyard, free searches waiting") : t("Tempat rongsokan", "Junkyard")}>
+            <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent", here === YARD ? "border-coins" : "border-surface")}><JunkIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {JUNK.level}</> : t("Rongsokan", "Junkyard"))}</button>); })()}
         <button type="button" aria-current={here === DEALER ? "location" : undefined} onClick={() => onVisit(DEALER)} style={put(at[DEALER])} className={clsx("group z-10", pin)} aria-label={t("Dealer Ferrari", "Ferrari dealer")}>
           <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent max-md:size-13! md:size-17! short:size-12!", here === DEALER ? "border-coins" : "border-surface")}><DealerIcon className="size-9 md:size-12 short:size-8!" /></span>{tag(t("Dealer Ferrari", "Ferrari dealer"))}</button>
       </div></div>

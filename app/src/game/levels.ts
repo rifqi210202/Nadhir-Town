@@ -1,6 +1,7 @@
 // What every level brings: its prize, and everything in the game that opens there. Nothing is written down twice, it is all read from the lists.
 import * as cat from "./catalog.ts";
 import { neighbors } from "./hood.ts";
+import { JUNK } from "./junkyard.ts";
 import { liveries } from "./livery.ts";
 import { lofts } from "./loft.ts";
 import { crew } from "./people.ts";
@@ -30,6 +31,7 @@ export function opensAt(level: number): Opened {
     { what: ["Antar barang", "Deliveries"], names: names(cat.deliveries) }, { what: ["Jalan-jalan", "Long trips"], names: names(cat.tours) },
     { what: ["Mode cerita", "Story mode"], names: names(modes) }, { what: ["Tempat balap", "Racing places"], names: names(cat.spots) }, { what: ["Lawan", "Rivals"], names: cat.rivals.filter((x) => x.level === level).map((x) => same(x.name)) }, { what: ["Tetangga", "Neighbors"], names: neighbors.filter((x) => x.level === level).map((x) => same(x.name)) },
     { what: ["Misi berantai", "Mission chains"], names: names(cat.chains) }, { what: ["Mystery Box", "Mystery Box"], names: names(spinBoxes) },
+    { what: ["Tempat rongsokan", "Junkyard"], names: level === JUNK.level ? [["Buka", "Open"]] : [] },
     { what: ["Pelek", "Rims"], names: names(cat.rims) }, { what: ["Part", "Parts"], names: names(cat.parts) }, { what: ["Livery", "Liveries"], names: names(liveries) }, { what: ["Baju", "Clothes"], names: names(cat.clothes.filter((c) => c.price)) },
   ];
   return { other: other.filter((x) => x.names.length), shown: [

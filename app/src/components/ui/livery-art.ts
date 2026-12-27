@@ -49,7 +49,20 @@ function cloud(g: G, x: number, y: number, k: number, shades: string[]) {
   shades.forEach((c, i) => { g.strokeStyle = g.fillStyle = c; g.lineWidth = 0.5 * (1 - i / (shades.length - 0.6)); g.stroke(); if (i === shades.length - 1) g.fill(); }); g.restore();
 }
 
+/** Rust and old dirt of a wreck, see junkyard.ts. The same spots every time, and they shrink while the car is repaired. `k` goes from 0 to 1. */
+const rust = (k: number): Art => ({ plane: (g) => {
+  const r = random(41); g.save();
+  g.globalAlpha = 0.5 * k; for (let i = 0; i < 26; i++) blob(g, r, r() * 5.6 - 2.8, r() * 4.8 - 2.4, 0.34 * k, i % 2 ? "#7d6848" : "#9a8a6a", 1.7);
+  g.globalAlpha = 1;
+  for (let i = 0; i < 34; i++) { const x = r() * 5.6 - 2.8, y = r() * 4.8 - 2.4, size = (0.09 + r() * 0.17) * k, long = 1 + r(); for (const [c, s] of [["#c27a3a", 1.25], ["#9a4f1f", 1], ["#6a3212", 0.6]] as const) blob(g, random(i * 7 + 3), x, y, size * s, c, long); }
+  // Small holes and chips.
+  for (let i = 0; i < 60 * k; i++) disc(g, r() * 5.6 - 2.8, r() * 4.8 - 2.4, 0.012 + r() * 0.022, i % 3 ? "#8a4519" : "#4a240e");
+  g.restore();
+} });
 export const art: Record<string, Art> = {
+  "rust-3": rust(1), "rust-2": rust(0.72), "rust-1": rust(0.42),
+  /** All parts are on, and it waits for paint: grey filler where the rust was. */
+  "rust-0": { plane: (g) => { const r = random(41); fill(g, "#c9ccd0"); for (let i = 0; i < 22; i++) blob(g, r, r() * 5.6 - 2.8, r() * 4.8 - 2.4, 0.1 + r() * 0.14, i % 2 ? "#b1b6bb" : "#dde0e3", 1.6); } },
   stripes: { draw: (g, s, p) => { if (side(p)) return; for (const m of [-1, 1]) for (const [at, wide] of [[0.17, 0.17], [0.3, 0.028]]) { g.fillStyle = "#fbf9f1"; if (p === "top") g.fillRect(-9, m * at - wide / 2, 18, wide); else g.fillRect(m * at - wide / 2, -9, wide, 18); } } },
   retro: { draw: (g, s, p) => {
     const colors = ["#7a2f1c", "#d9481f", "#f08a1c", "#f7c23c"], t = 0.062;

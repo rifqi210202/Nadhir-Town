@@ -476,6 +476,20 @@ The owner asked for a second floor, but Edit, the garage photo and visits had to
 - Ten tabs do not fit on a phone, so the level window has arrows now, and shows the rank of the ten levels.
 - The drawing order of item parts (`depthSort` in `iso.ts`) could lock itself in a circle, in 42 of 188 views (47 items, four turns), and then parts vanished. Two parts are now ordered only when they cover each other on the screen, and heights are compared with a little room for rounding. All 188 views were compared before and after.
 
+## The junkyard (v1.49, screen S59)
+
+Public sources only say that Car Town got a junkyard in 2011, where cars were restored from parts. How ours works, and how it looks, is made up here.
+
+- A place on the map with places to visit, like the dealer: `yardRoom` in `junkyard.ts` puts a garage together that `VisitGarage` draws. Its floor, fence, heaps and crane (`yardThings`) cannot be owned, and a save that has one is refused. Edit, the photo and visits to neighbors are untouched.
+- The three wrecks follow from the calendar, one cheap, one in between and one dear, and change every three days. Each shelf is walked through in a fixed order, so all 20 cars of the shop come by. A wreck costs 30% of the car and opens two levels early.
+- It takes 5 to 15 parts of six kinds, more for a dear car. A search brings a part four times out of five. Because the last missing kind could take forever, two spare parts can be swapped for one. "Spare" means that none of your wrecks needs it, so a swap or a sale never takes a part away from a car.
+- Selling a finished car pays 50% of its price, so a wreck earns about 20% for days of searching. A paid search costs 400 coins and is worth less than half of that in coins, so searching to sell does not pay.
+- A wreck uses the livery system: `rust-3` to `rust-0` are drawings like the others, but they are not in the list of liveries, so nobody can put them on. The spots are the same every time and only shrink. Dirty windows and the low stance go away when the glass and the wheels are on.
+- `State.junk` keeps the wrecks you work on. They are not in `cars` until they are finished, so they cannot race, be sold or fill the garage.
+- "Go home" appears where "Paint and finish" was. The second half of a double click sent the player home before the car was seen, so the new buttons wait 0.7 seconds.
+- Played by the rules 300 times each: with only the five free searches a cheap wreck takes about 2 days, a dear one 4. With the paid ones too it is 1 and 2 days. A first version asked for 7 parts for a car of 900 coins, which took more than 3 days, so cheap cars lack less now.
+- Not known yet: how that pace feels to a player.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -112,7 +112,7 @@ const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992"
   "ferrari-308-1975": 1, "ferrari-f355-1994": 1, "ferrari-daytona-1968": 1, "ferrari-testarossa-1984": 1, "ferrari-458-2009": 1, "ferrari-250-gto-1962": 1, "ferrari-enzo-2002": 1, "ferrari-laferrari-2013": 1 };
 export const seatsIn = (model: string) => seats[model] ?? 3;
 
-export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Earns that many coins every so often, one of each kind. See till.ts. */ earns?: { coins: number; ms: number }; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure or of the story. The price is what it is worth. */ gift?: "box" | "trail" | "season" | "story"; season?: "newyear" | "lebaran" | "merdeka"; /** What it costs during its event. */ tokens?: number };
+export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Earns that many coins every so often, one of each kind. See till.ts. */ earns?: { coins: number; ms: number }; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or the scrap heaps, or waits at the end of a map adventure or of the story. The price is what it is worth. */ gift?: "box" | "trail" | "season" | "story" | "yard"; season?: "newyear" | "lebaran" | "merdeka"; /** What it costs during its event. */ tokens?: number };
 export const items: Item[] = [
   { id: "bay", name: ["Lapak servis", "Work bay"], kind: "bay", w: 4, d: 3, price: 800, level: 1 },
   { id: "cone", name: ["Kerucut jalan", "Traffic cone"], kind: "decor", w: 1, d: 1, price: 40, level: 1 },
@@ -165,11 +165,19 @@ export const items: Item[] = [
   { id: "cup-gold", name: ["Piala Khatulistiwa Emas", "Golden Equator Cup"], kind: "decor", w: 1, d: 1, price: 6000, level: 1, gift: "story" },
   { id: "compass-bronze", name: ["Kompas Nusantara Perunggu", "Bronze Archipelago Compass"], kind: "decor", w: 1, d: 1, price: 2500, level: 1, gift: "story" },
   { id: "compass-silver", name: ["Kompas Nusantara Perak", "Silver Archipelago Compass"], kind: "decor", w: 1, d: 1, price: 5000, level: 1, gift: "story" },
+  { id: "scrapdino", name: ["Dino Rongsokan", "Scrap Dino"], kind: "decor", w: 2, d: 1, price: 2500, level: 1, gift: "yard" },
+  { id: "carcube", name: ["Meja Mobil Pres", "Crushed Car Table"], kind: "decor", w: 1, d: 1, price: 2000, level: 1, gift: "yard" },
+  { id: "hubcaps", name: ["Menara Dop Antik", "Vintage Hubcap Tower"], kind: "decor", w: 1, d: 1, price: 2200, level: 1, gift: "yard" },
   { id: "compass-gold", name: ["Kompas Nusantara Emas", "Golden Archipelago Compass"], kind: "decor", w: 1, d: 1, price: 10000, level: 1, gift: "story" },
   { id: "jukebox", name: ["Jukebox", "Jukebox"], kind: "decor", w: 1, d: 1, price: 2000, level: 2, gems: 8, earns: { coins: 130, ms: 3 * HOUR } },
   { id: "robot", name: ["Robot montir", "Robot mechanic"], kind: "decor", w: 1, d: 1, price: 3500, level: 5, gems: 15 },
   { id: "fountain", name: ["Air mancur", "Fountain"], kind: "decor", w: 2, d: 2, price: 5000, level: 8, gems: 25 },
   { id: "goldcar", name: ["Patung mobil emas", "Golden car statue"], kind: "decor", w: 3, d: 2, price: 9000, level: 12, gems: 40 },
+];
+/** What stands in the junkyard. Only the scene there uses it: nobody can own these, and a save that has one is refused. */
+export const yardThings: Item[] = [
+  { id: "crane", name: ["Derek magnet", "Magnet crane"], kind: "decor", w: 3, d: 3, price: 0, level: 1 }, { id: "barrel", name: ["Drum karatan", "Rusty barrel"], kind: "decor", w: 1, d: 1, price: 0, level: 1 },
+  { id: "heap-a", name: ["Tumpukan rongsokan", "Scrap heap"], kind: "decor", w: 4, d: 3, price: 0, level: 1 }, { id: "heap-b", name: ["Tumpukan rongsokan", "Scrap heap"], kind: "decor", w: 4, d: 3, price: 0, level: 1 }, { id: "heap-c", name: ["Tumpukan rongsokan", "Scrap heap"], kind: "decor", w: 3, d: 4, price: 0, level: 1 },
 ];
 /** The rare currency. The code calls it credits, from before it had a name of its own; the player only sees "gems". */
 export const GEMS = { /** A level that is a multiple of this pays gems. */ everyLevels: 5, /** Up to level 30, up to 50, and above. */ byTier: [2, 5, 10], /** What one gem is worth in coins. There is no way back. */ coins: 500 };
@@ -485,7 +493,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter";
+export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -528,6 +536,8 @@ export const missions: Mission[] = [
   { id: "story-ten", title: ["Tamatkan 10 bab cerita", "Finish 10 story chapters"], event: "story_chapter", target: 10, coins: 3000, credits: 2 },
   { id: "story-all", title: ["Tamatkan 30 bab cerita", "Finish 30 story chapters"], event: "story_chapter", target: 30, coins: 10000, credits: 5 },
   { id: "story-sixty", title: ["Tamatkan 60 bab cerita", "Finish 60 story chapters"], event: "story_chapter", target: 60, coins: 20000, credits: 10 },
+  { id: "first-wreck", title: ["Perbaiki satu mobil rongsokan", "Restore a wreck"], event: "car_restored", target: 1, coins: 1000, credits: 1 },
+  { id: "wreck-five", title: ["Perbaiki 5 mobil rongsokan", "Restore 5 wrecks"], event: "car_restored", target: 5, coins: 6000, credits: 3 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },
   { id: "full-build", title: ["Beli 8 part mobil", "Buy 8 car parts"], event: "part_bought", target: 8, coins: 2500 },
   { id: "full-closet", title: ["Kumpulkan 10 pakaian", "Collect 10 pieces of clothing"], event: "clothes_bought", target: 10, coins: 2500, credits: 1 },
@@ -606,7 +616,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find(allCars, "car"), job = find(jobs, "job"), item = find(items, "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
+export const carModel = find(allCars, "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
 export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...bettors], "racer"), bettor = find(bettors, "bettor");
 export const isBettor = (id: string) => bettors.some((b) => b.id === id);

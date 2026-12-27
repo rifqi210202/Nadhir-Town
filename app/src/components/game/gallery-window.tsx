@@ -13,6 +13,7 @@ import * as cat from "@/game/catalog";
 import { dealerNow, isDealers } from "@/game/dealer";
 import { gacha } from "@/game/gacha";
 import { useLang } from "@/game/i18n";
+import { JUNK, wreckLevel, yardNow } from "@/game/junkyard";
 import { spinBoxes } from "@/game/spin";
 import { useGame } from "@/game/store";
 import { classNames } from "./windows";
@@ -85,6 +86,7 @@ function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha, onDealer }: { id
           <section className="mt-3 rounded-md border-2 border-line p-2"><h4 className="font-bold">{t("Cara mendapatkan", "How to get it")}</h4>
             <ul className="mt-1 list-disc pl-5 text-sm">
               {sold && <li>{t("Toko mobil", "Car shop")}: <Price amount={m.price} currency="coins" className="inline-flex! align-bottom text-sm" />{state.level < m.level && `, ${t(`mulai level ${m.level}`, `from level ${m.level}`)}`}</li>}
+              {sold && <li>{t("Tempat rongsokan", "Junkyard")}: {t(`sekitar ${JUNK.share * 100}% dari harga toko, lalu diperbaiki sendiri, mulai level ${wreckLevel(id)}`, `about ${JUNK.share * 100}% of the shop price, and you restore it yourself, from level ${wreckLevel(id)}`)}{yardNow(state, Date.now()).wrecks.some((w) => w.model === id && !w.sold) && <b> {t("(sekarang ada)", "(it is there now)")}</b>}</li>}
               {isDealers(id) && <li>{t("Dealer Ferrari", "Ferrari dealer")}: <Price amount={m.price} currency="coins" className="inline-flex! align-bottom text-sm" />, {t(`mulai level ${m.level}, pada minggu mobil ini dipajang`, `from level ${m.level}, in a week when it is on show`)}{dealerNow(Date.now()).offers.some((o) => o.model === id) && <b> {t("(minggu ini ada)", "(it is this week)")}</b>}</li>}
               {chance !== undefined && <li>Gacha {t(...gacha.name)}: {t(`peluang ${formatPercent(chance, lang)}`, `${formatPercent(chance, lang)} chance`)}</li>}
               {boxes.map((b) => <li key={b.id}>Mystery Box {t(...b.name)}: {t(`peluang ${formatPercent(b.cars[id], lang)}`, `${formatPercent(b.cars[id], lang)} chance`)}</li>)}

@@ -18,6 +18,7 @@ import { dareNow } from "@/game/dare";
 import { gacha } from "@/game/gacha";
 import { levelNames, PRIZES } from "@/game/mastery";
 import { needHelp } from "@/game/hood";
+import { yardCalls } from "@/game/junkyard";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
@@ -117,7 +118,7 @@ export function Garage() {
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
         <RoundTool label={t("Galeri mobil", "Car gallery")} onPress={() => setOpen({ w: "gallery" })}><GalleryIcon className="size-8" /></RoundTool>
         <RoundTool label={t("Pasar mobil", "Car market")} onPress={() => setOpen({ w: "market" })}><MarketIcon className="size-8" /></RoundTool>
-        <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : t("Peta kunjungan", "Places to visit")} dot={wanted} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>
+        <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : yardCalls(state, now) ? t("Peta kunjungan, ada pencarian gratis di tempat rongsokan", "Places to visit, free searches at the junkyard") : t("Peta kunjungan", "Places to visit")} dot={wanted || yardCalls(state, now)} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>}{learning && <ScreenTools />}</>;
   const lift = () => { if (!state.loft.size) return setOpen({ w: "loft" }); setUp(!up); };
   return (

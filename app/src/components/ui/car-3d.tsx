@@ -4,7 +4,7 @@ import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useLang } from "@/game/i18n";
 import type { CarLook } from "./car-layers";
-import { films, lifts, neons } from "./car-look";
+import { filmOf, liftOf, neons } from "./car-look";
 import { CarSprite } from "./car-sprite";
 import { TurnIcon } from "./game-icons";
 import { liverySheet } from "./livery-paint";
@@ -24,7 +24,7 @@ export const pale = "[filter:saturate(.4)_contrast(.42)_brightness(1.5)]";
 export function Car3D({ look, name, inspect, faded }: { look: CarLook; name: string; inspect?: boolean; faded?: boolean }) {
   const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), viewer = useRef<Viewer | null>(null), latest = useRef(look), from = useRef<{ x: number; y: number; at: number; v: number } | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>());
   const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0), [near, setNear] = useState(1), closer = (x: number) => { if (viewer.current) setNear(viewer.current.zoom(x)); }, [dressed, setDressed] = useState("");
-  const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: lifts[fit.suspension ?? ""] ?? 0, film: films[fit.glass ?? ""], neon: neons[fit.lights ?? ""] });
+  const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
   /** The livery comes a moment later. An answer for a car that is no longer shown is dropped. */
   const dress = (v: Viewer, look: CarLook) => { const word = look.fit?.livery, still = () => viewer.current === v && latest.current.model === look.model && latest.current.fit?.livery === word; if (!word) { v.dress(null); return; } liverySheet(look.model, word, 2).then((c) => { if (still()) { v.dress(c); setDressed(word); } }, (e) => { console.warn(e); if (still()) v.dress(null); }); };
   useEffect(() => {

@@ -3,7 +3,8 @@ import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThe
 import { motors, overtones, turns } from "./motors.ts";
 import { clock, songAfter, songName } from "./songs.ts";
 import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
-import { dealerNow, isDealers, lineup, pairs, showroom, SLOTS } from "./dealer.ts";
+import { dig, finds, JUNK, kinds, partsFor, progress, searches, SLOTS, spareCount, spares, wreckAt, wreckLook, yardNow, yardRoom } from "./junkyard.ts";
+import { dealerNow, isDealers, lineup, pairs, showroom, SLOTS as DEALER_SLOTS } from "./dealer.ts";
 import { gacha, gachaGroups, pullCar } from "./gacha.ts";
 import { spinBox, spinBoxes, spinCar } from "./spin.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
@@ -751,13 +752,13 @@ test("the gallery: a model opens once it was yours and stays open, also in an ol
   const { known: _, ...old } = structuredClone(two); assert.deepEqual(upgradeSave(old as State, T).known, two.known, "an old save opens what is in the garage"); assert.deepEqual(readBackup(makeBackup(sold, T), T)?.state.known, two.known); assert.equal(readBackup(makeBackup({ ...sold, known: ["no-such-car"] }, T), T), null);
 });
 test("the Ferrari dealer: five Ferraris, other ones every week, for the price on the card", () => {
-  const week = weekOf(T), seen = new Set<string>(); assert.deepEqual(pairs.flat().sort(), cat.allCars.filter((c) => c.name.startsWith("Ferrari ")).map((c) => c.id).sort(), "every Ferrari of the game, and nothing else"); assert.equal(pairs.length, SLOTS);
+  const week = weekOf(T), seen = new Set<string>(); assert.deepEqual(pairs.flat().sort(), cat.allCars.filter((c) => c.name.startsWith("Ferrari ")).map((c) => c.id).sort(), "every Ferrari of the game, and nothing else"); assert.equal(pairs.length, DEALER_SLOTS);
   for (let w = weekOf(Date.UTC(2026, 11, 27)); w < 60 + weekOf(Date.UTC(2026, 11, 27)); w++) {
-    const now = lineup(w), next = lineup(w + 1); assert.deepEqual(lineup(w), now); assert.equal(new Set(now.map((o) => o.model)).size, SLOTS); assert.equal(new Set(now.map((o) => o.paint)).size, SLOTS, "five paints"); assert.equal(now.filter((o) => o.rim).length, 2, "two come with other rims");
+    const now = lineup(w), next = lineup(w + 1); assert.deepEqual(lineup(w), now); assert.equal(new Set(now.map((o) => o.model)).size, DEALER_SLOTS); assert.equal(new Set(now.map((o) => o.paint)).size, DEALER_SLOTS, "five paints"); assert.equal(now.filter((o) => o.rim).length, 2, "two come with other rims");
     assert.ok(now.every((o) => !o.rim || cat.rims.some((r) => r.id === o.rim && r.id !== "standard"))); assert.ok(next.filter((o) => now.some((x) => x.model === o.model)).length <= 1, "at most one stays"); assert.ok(!next.some((o) => now.some((x) => x.model === o.model && x.paint === o.paint)), "and it gets another paint");
     for (const o of now) seen.add(o.model); const prices = now.map((o) => cat.carModel(o.model).price); assert.deepEqual([...prices].sort((a, b) => a - b), prices, "from cheap to dear");
   }
-  assert.equal(seen.size, 10, "all of them come by"); assert.equal(dealerNow(T).ends, weekEnd(week)); assert.equal(lineup(week - 500).length, SLOTS, "a clock that is far behind does no harm");
+  assert.equal(seen.size, 10, "all of them come by"); assert.equal(dealerNow(T).ends, weekEnd(week)); assert.equal(lineup(week - 500).length, DEALER_SLOTS, "a clock that is far behind does no harm");
   const room = showroom(lineup(week)); assert.equal(conflicts({ ...game(), lot: room.lot, items: room.items, cars: room.cars }).size, 0, "nothing in the showroom overlaps");
   const [o] = lineup(week), m = cat.carModel(o.model), rich = { ...game(), level: 20, xp: cat.xpFor(20), coins: m.price + 5 }, ask = { id: "d1", model: o.model, paint: o.paint };
   const out = run(rich, "dealerBuy", ask, T), c = out.state.cars.at(-1)!; assert.equal(out.state.coins, 5); assert.deepEqual([c.id, c.model, c.paint, c.rim], ["d1", o.model, o.paint, o.rim]); assert.ok(out.state.known.includes(o.model)); assert.ok(readBackup(makeBackup(out.state, T), T)); assert.equal(run(out.state, "dealerBuy", ask, T).state.cars.length, out.state.cars.length, "twice is once");
@@ -946,4 +947,46 @@ test("drawing order: parts that never touch on the screen cannot lock each other
   const o = order(part("screen", 0.2, 0.24, 0.6, 1.6, 0.01, 1), part("picture", 0.42, 0.36, 0.84, 0.8, 0.01, 0.2), part("chair", 1.36, 1.8, 0.06, 0.4, 0.1, 0.56), part("popcorn", 1.8, 1.7, 0.36, 0.14, 0.2, 0.1));
   assert.ok(o.indexOf("screen") < o.indexOf("picture")); assert.ok(o.indexOf("chair") < o.indexOf("popcorn"));
   assert.deepEqual(order(part("roof", 0.05, 0.03, 1.7, 0.9, 0.8, 0.3), part("body", 0.1, 0.18, 0.1, 0.8, 0.7, 1.6)), ["body", "roof"]);
+});
+test("junkyard: chances add up, and what the page says is what comes out", () => {
+  assert.equal(finds.reduce((a, f) => a + f.chance, 0), 100); const seen: Record<string, number> = {}, N = 40000;
+  for (let i = 0; i < N; i++) { const d = dig(i * 7919 + 1); seen[d.id] = (seen[d.id] ?? 0) + 1; if (d.kind) seen[d.kind] = (seen[d.kind] ?? 0) + 1; assert.equal(!!d.item, d.id === "item"); }
+  for (const f of finds) assert.ok(Math.abs((seen[f.id] / N) * 100 - f.chance) < 0.8, `${f.id} ${seen[f.id]}`);
+  for (const k of kinds) assert.ok(Math.abs((seen[k.id] / N) * 100 - 80 / 6) < 0.8, `${k.id} ${seen[k.id]}`);
+});
+test("junkyard: five free searches a day, five for coins, one click counts once", () => {
+  refuses("level", () => run(game({ level: 5 }), "junkDig", { id: "a", seed: 1, free: true }, T)); refuses("tutorial", () => run(game({ level: 6, tutorial: 0 }), "junkDig", { id: "a", seed: 1, free: true }, T));
+  let s = game({ level: 6, coins: 10000 }); const paid: number[] = [];
+  for (let i = 0; i < 10; i++) { const free = i < 5, before = s, o = run(s, "junkDig", { id: `d${i}`, seed: 100 + i, free }, T); s = o.state; paid.push(before.coins + (o.reward?.coins ?? 0) - s.coins); assert.equal(run(s, "junkDig", { id: `d${i}`, seed: 5, free }, T).state.junk.n, s.junk.n); }
+  assert.deepEqual(paid, [0, 0, 0, 0, 0, 400, 400, 400, 400, 400]); refuses("claimed", () => run(s, "junkDig", { id: "x", seed: 1, free: false }, T));
+  assert.equal(searches(s, T + 86_400_000).free, 5); const poor = { ...s, coins: 0, junk: { ...s.junk, n: 5 } }; refuses("claimed", () => run(poor, "junkDig", { id: "y", seed: 1, free: true }, T)); refuses("coins", () => run(poor, "junkDig", { id: "y", seed: 1, free: false }, T));
+});
+test("junkyard: wrecks change every three days, and every one can be finished", () => {
+  const models = new Set<string>();
+  for (let turn = 0; turn < 60; turn++) for (let k = 0; k < SLOTS; k++) {
+    const w = wreckAt(turn, k), m = cat.carModel(w.model), all = kinds.reduce((a, x) => a + (w.need[x.id] ?? 0), 0); models.add(w.model); assert.equal(all, partsFor(m.price)); assert.ok(kinds.every((x) => (w.need[x.id] ?? 0) <= x.most) && Object.keys(w.need).length === Math.min(all, kinds.length)); assert.notEqual(w.model, wreckAt(turn + 1, k).model); assert.ok(w.price < m.price / 3 && w.level >= JUNK.level);
+    // Selling the finished car pays more than the wreck did, but far from the price of a new one.
+    assert.ok(cat.carModel(w.model).price / 2 > w.price);
+  }
+  assert.equal(models.size, cat.cars.length); const s = game(); assert.equal(yardNow(s, T).ends - T <= 3 * 86_400_000, true);
+  const room = yardRoom({ junk: { ...s.junk, cars: [0, 1].map((i) => ({ id: `p${i}`, model: cat.cars[i].id, need: { engine: 1 }, got: {} })) } }, yardNow(s, T).wrecks); assert.equal(room.cars.length, 5); assert.equal(conflicts({ ...s, lot: room.lot, items: room.items, cars: room.cars }).size, 0, "nothing in the yard overlaps");
+});
+test("junkyard: from a wreck to a car of your own", () => {
+  let s = game({ level: 30, coins: 50000 }); const [c, a, b] = yardNow(s, T).wrecks, start = s.cars.length;
+  s = run(s, "junkBuy", { id: "w1", wreck: a.id }, T).state; assert.equal(s.coins, 50000 - a.price); assert.equal(run(s, "junkBuy", { id: "w1", wreck: a.id }, T).state.coins, s.coins); refuses("yard", () => run(s, "junkBuy", { id: "w2", wreck: a.id }, T)); refuses("yard", () => run(s, "junkBuy", { id: "w2", wreck: b.id }, T + 4 * 86_400_000));
+  s = run(s, "junkBuy", { id: "w2", wreck: b.id }, T).state; refuses("projects", () => run(s, "junkBuy", { id: "w3", wreck: c.id }, T)); assert.equal(s.cars.length, start, "a wreck is not a car yet");
+  refuses("parts", () => run(s, "junkFit", { car: "w1" }, T)); refuses("parts", () => run(s, "junkDone", { car: "w1", paint: "#ff0000" }, T));
+  s.junk.parts = { engine: 1, wheel: 9 }; const o = run(s, "junkFit", { car: "w1", kind: "wheel" }, T); s = o.state; const wheels = a.need.wheel!; assert.equal(o.reward?.xp, wheels * JUNK.fitXp); assert.deepEqual([s.junk.cars[0].got.wheel, s.junk.parts.wheel], [wheels, 9 - wheels]); assert.equal(run(s, "junkFit", { car: "w1", kind: "wheel" }, T).state.junk.parts.wheel, 9 - wheels);
+  // Two spare wheels for one seat. What the other wreck needs is not touched.
+  const spare = spares(s).wheel; assert.equal(spare, 9 - wheels - b.need.wheel!); s = run(s, "junkSwap", { kind: "seat", have: 0 }, T).state; assert.deepEqual([s.junk.parts.seat, spares(s).wheel], [1, spare - 2]); assert.equal(run(s, "junkSwap", { kind: "seat", have: 0 }, T).state.junk.parts.seat, 1, "a second click does nothing");
+  const left = spareCount(s), sold = run(s, "junkSell", {}, T); assert.equal(sold.reward?.coins, left * JUNK.sell || undefined); assert.equal(spareCount(sold.state), 0); assert.equal(sold.state.junk.parts.wheel, b.need.wheel);
+  s.junk.parts = Object.fromEntries(kinds.map((k) => [k.id, 9])); s = run(s, "junkFit", { car: "w1" }, T).state; assert.ok(progress(s.junk.cars[0]).done); refuses("color", () => run(s, "junkDone", { car: "w1", paint: "red" }, T));
+  const done = run(s, "junkDone", { car: "w1", paint: "#2456a8" }, T); s = done.state; assert.deepEqual([s.cars.at(-1)!.id, s.cars.at(-1)!.model, s.cars.at(-1)!.paint, s.junk.cars.length, s.counts.car_restored], ["w1", a.model, "#2456a8", 1, 1]); assert.equal(run(s, "junkDone", { car: "w1", paint: "#2456a8" }, T).state.cars.length, start + 1); assert.ok(s.known.includes(a.model));
+  assert.deepEqual(readBackup(makeBackup(s, T), T)!.state.junk, s.junk); const broken = structuredClone(s); broken.junk.cars[0].got.engine = 99; assert.equal(readBackup(makeBackup(broken, T), T), null); const crane = structuredClone(s); crane.items.push({ id: "zz", item: "crane", place: null }); assert.equal(readBackup(makeBackup(crane, T), T), null);
+  const old = structuredClone(s) as Partial<State>; delete old.junk; assert.deepEqual(readBackup(makeBackup(old as State, T), T)!.state.junk.cars, [], "a save from before the junkyard opens");
+});
+test("junkyard: a wreck looks better with every step", () => {
+  const w = wreckAt(3, 1), all = kinds.flatMap((k) => Array.from({ length: w.need[k.id]! }, () => k.id)), got: Record<string, number> = {}, looks = [wreckLook({ ...w, got })];
+  for (const k of all) { got[k] = (got[k] ?? 0) + 1; looks.push(wreckLook({ ...w, got })); }
+  assert.deepEqual([...new Set(looks.map((l) => l.fit.livery))], ["rust-3", "rust-2", "rust-1", "rust-0"]); assert.deepEqual([looks[0].fit.glass, looks[0].fit.suspension, looks.at(-1)!.fit.glass, looks.at(-1)!.fit.suspension], ["dirt", "flat", undefined, undefined]); assert.equal(looks.at(-1)!.paint, cat.carModel(w.model).paint);
 });

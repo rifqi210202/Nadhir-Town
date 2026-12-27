@@ -1,4 +1,4 @@
-import { films, lifts, neons } from "./car-look";
+import { filmOf, liftOf, neons } from "./car-look";
 import places from "./car-sheets.json";
 
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */
@@ -44,7 +44,7 @@ const metre: Record<CarView, number> = { show: 33.7, front: 30, rear: 30, side: 
  * A kit has two layers, its paint and the rest. The page and the garage photo both draw from this list.
  */
 export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarView) {
-  const turned = view !== "show", neon = neons[fit.lights ?? ""], film = films[fit.glass ?? ""], lift = (lifts[fit.suspension ?? ""] ?? 0) * metre[view];
+  const turned = view !== "show", neon = neons[fit.lights ?? ""], film = filmOf(fit.glass), lift = liftOf(fit.suspension) * metre[view];
   const base = (n: number) => ({ sheet: `${model}-${turned ? "turn" : "show"}`, size: [turned ? W * 3 : W, H * 3] as [number, number], from: [turned ? turns.indexOf(view) * W : 0, n * H] as [number, number] });
   /** Nothing when the car does not wear it, or when it is hidden from this side. */
   const part = (key: string, id?: string, more: Partial<CarLayer> = {}): CarLayer[] => { const p = added(id) && carPart(model, id, views.indexOf(view)); return p ? [{ key, ...p, ...more }] : []; };
@@ -55,7 +55,7 @@ export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarVie
   ];
   const body: CarLayer[] = [
     { key: "paint", ...base(0), tint: { color: paint, blend: "multiply" } }, { key: "trim", ...base(1) },
-    ...part("film", film && "glass", { tint: { color: film, blend: "hard-light" } }),
+    ...part("film", film && "glass", { tint: { color: film!, blend: "hard-light" } }),
     ...part("lights", neon ? "led" : fit.lights),
     ...part("kit-paint", added(fit.body) ? `${fit.body}-paint` : undefined, { tint: { color: paint, blend: "multiply" } }), ...part("kit", fit.body),
   ];
