@@ -2,6 +2,7 @@
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
 import { carPower } from "./engine.ts";
+import { members, ranks } from "./kopdar.ts";
 import { heartsFor } from "./hood.ts";
 import { VIP, vipLevel } from "./vip.ts";
 
@@ -84,6 +85,9 @@ export const titles: Title[] = [
   { id: "star", name: ["Bintang Kontes", "Show Star"], rarity: "rare", how: ["Juara satu 5 kali di kontes mobil", "Win 5 car shows"], target: 5, of: n("show_won") },
   { id: "guts", name: ["Nyali Baja", "Nerves of Steel"], rarity: "rare", how: ["Menang 5 taruhan mobil", "Win 5 races for cars"], target: 5, of: n("bet_won") },
   { id: "hero", name: ["Tokoh Utama", "Main Character"], rarity: "rare", how: ["Tamatkan 10 bab cerita", "Finish 10 story chapters"], target: 10, of: n("story_chapter") },
+  { id: "regular", name: ["Anak Kopdar", "Meet Regular"], rarity: "uncommon", how: ["Ikut 10 kopdar atau Sunmori", "Join 10 car meets"], target: 10, of: n("meet_joined") },
+  { id: "known", name: ["Kenal Semua Orang", "Knows Everybody"], rarity: "rare", how: [`Kenal ${members.length} orang di kopdar`, `Know ${members.length} people from the meets`], target: members.length, of: (s) => Object.keys(s.kopdar.friends).length },
+  { id: "famous", name: ["Selebritas Kota", "City Celebrity"], rarity: "epic", how: [`Kumpulkan ${ranks[5].at} ketenaran`, `Collect ${ranks[5].at} fame`], target: ranks[5].at, of: (s) => s.kopdar.fame },
   { id: "loyal", name: ["Setia Garasi", "Garage Loyal"], rarity: "rare", how: ["Ambil bonus harian 30 kali", "Take the daily bonus 30 times"], target: 30, of: (s) => s.daily.days },
   { id: "vip", name: ["Tamu Kehormatan", "Guest of Honor"], rarity: "rare", how: ["Capai VIP 3", "Reach VIP 3"], target: 3, of: (s) => vipLevel(s.vip.spent) },
   { id: "town", name: ["Penguasa Kota", "Ruler of the City"], rarity: "epic", how: [`Kalahkan semua lawan di ${cat.spots.length} tempat balap`, `Beat everybody at the ${cat.spots.length} racing places`], target: cat.spots.length, of: n("spot_cleared") },

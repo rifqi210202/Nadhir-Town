@@ -35,6 +35,7 @@ export const effects = {
   green: (c: Ctx, o: AudioNode, t: number) => tone(c, o, t, { f: 1046, len: 0.4, vol: 0.2, type: "triangle" }),
   shift: (c: Ctx, o: AudioNode, t: number) => { noise(c, o, t, { len: 0.06, vol: 0.2, f: 1100, q: 1.5 }); tone(c, o, t, { f: 210, to: 90, len: 0.09, vol: 0.2, type: "triangle" }); },
   perfect: (c: Ctx, o: AudioNode, t: number) => { effects.shift(c, o, t); bells([91, 98], 0.06, 0.25, 0.16)(c, o, t); },
+  horn: (c: Ctx, o: AudioNode, t: number) => [0, 0.2].forEach((at, i) => [392, 494].forEach((f) => tone(c, o, t, { f, at, len: i ? 0.3 : 0.13, vol: 0.13, type: "square" }))),
   win: bells([72, 72, 76, 79, 76, 79, 84], 0.12, 0.45, 0.22),
   lose: bells([67, 64, 60], 0.2, 0.45, 0.16),
 };

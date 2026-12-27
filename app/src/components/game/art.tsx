@@ -90,6 +90,13 @@ const parts: Record<string, Part[]> = {
     box(0.55, 0.5, 0.36, 1.9, 0.86, 0.2, "#3a2a08"), ...[0.62, 1.78].flatMap((x) => [box(x, 1.4, 0.36, 0.48, 0.1, 0.42, "#26333f"), box(x + 0.13, 1.5, 0.48, 0.22, 0.01, 0.2, "#fff0a8")]),
     box(0.4, 0.46, 0.56, 2.2, 0.94, 0.3, "#ffc823"), box(2.6, 0.5, 0.58, 0.05, 0.86, 0.09, "#dfe7ee"), box(2.6, 0.54, 0.7, 0.03, 0.18, 0.11, "#fffbe0"), box(2.6, 1.14, 0.7, 0.03, 0.18, 0.11, "#fffbe0"),
     box(0.62, 0.54, 0.86, 1.25, 0.78, 0.36, "#ffc823"), box(0.7, 1.32, 0.9, 0.48, 0.01, 0.26, "#26333f"), box(1.26, 1.32, 0.9, 0.48, 0.01, 0.26, "#26333f"), box(1.87, 0.6, 0.9, 0.01, 0.66, 0.26, "#26333f"), box(0.68, 0.58, 1.22, 1.13, 0.7, 0.06, "#ffe27a")],
+  // The coffee shop: a long bar with the machine, a menu board behind it, cakes under glass, and round tables with stools.
+  coffeebar: [box(0.05, 0.05, 0, 5.9, 0.3, 1.15, "#5e3820"), box(0.05, 0.05, 1.15, 5.9, 0.36, 0.07, "#ffc823"), box(0.5, 0.06, 1.3, 2.6, 0.08, 1.05, "#7a4a28"), box(0.6, 0.15, 1.38, 2.4, 0.01, 0.9, "#23342c"), ...row(4, (i) => box(0.78, 0.17, 1.5 + i * 0.2, i % 2 ? 1.1 : 1.5, 0.01, 0.06, i === 3 ? "#ffd23f" : "#f4f7fa")), can(2.6, 0.2, 1.62, 0.16, 0.24, "#e8402c"),
+    ...row(5, (i) => can(3.5 + i * 0.45, 0.2, 1.22, 0.13, 0.3 + (i % 2) * 0.12, ["#e8402c", "#ffc823", "#1f6fc4", "#3f9a35", "#fff3d6"][i])),
+    box(0.3, 1.1, 0, 5.4, 0.8, 0.86, "#8f5128"), box(0.22, 1.02, 0.86, 5.56, 0.96, 0.09, "#fff3d6"), ...row(9, (i) => box(0.42 + i * 0.59, 1.9, 0.1, 0.45, 0.01, 0.66, i % 2 ? "#a8622f" : "#b87038")),
+    box(0.6, 1.2, 0.95, 1.2, 0.55, 0.12, steel), box(0.6, 1.2, 1.07, 1.2, 0.3, 0.42, "#e8402c"), box(0.55, 1.15, 1.49, 1.3, 0.62, 0.16, "#dfe7ee"), can(0.85, 1.6, 1.36, 0.08, 0.13, dark), can(1.5, 1.6, 1.36, 0.08, 0.13, dark), can(0.85, 1.6, 1.07, 0.09, 0.12, "#ffffff", 1.25), can(1.5, 1.6, 1.07, 0.09, 0.12, "#ffffff", 1.25),
+    box(2.4, 1.2, 0.95, 1.5, 0.6, 0.08, "#8f9aa5"), can(2.75, 1.5, 1.03, 0.2, 0.16, "#ffb5cf"), can(3.2, 1.5, 1.03, 0.2, 0.16, "#7a4a28"), can(3.62, 1.5, 1.03, 0.18, 0.16, "#ffd23f"), box(4.5, 1.25, 0.95, 0.5, 0.4, 0.3, "#1f6fc4"), box(4.55, 1.3, 1.25, 0.4, 0.1, 0.26, dark), can(5.4, 1.5, 0.95, 0.15, 0.2, "#fff3d6", 1.25), can(5.4, 1.5, 1.15, 0.2, 0.26, leaf, 0.5)].flat(),
+  cafetable: [can(1, 1, 0, 0.34, 0.07, dark), can(1, 1, 0.07, 0.07, 0.62, dark), can(1, 1, 0.69, 0.6, 0.08, "#d9974f"), can(0.8, 0.85, 0.77, 0.1, 0.13, "#ffffff", 1.25), can(1.2, 1.1, 0.77, 0.1, 0.13, "#e8402c", 1.25), can(0.95, 1.3, 0.77, 0.16, 0.04, "#fff3d6"), can(0.95, 1.3, 0.81, 0.1, 0.08, "#c97a00", 0.7), can(0.26, 1.72, 0, 0.2, 0.42, "#1f6fc4", 0.85), can(0.26, 1.72, 0.42, 0.24, 0.08, "#ffc823"), can(1.74, 0.3, 0, 0.2, 0.42, "#1f6fc4", 0.85), can(1.74, 0.3, 0.42, 0.24, 0.08, "#ffc823")],
   // The auction hall: a stage with a desk, the hammer on it and a board behind, and two rows of chairs that look at it.
   rostrum: [box(0.1, 0.1, 0, 3.8, 1.8, 0.22, "#8f5128"), box(0.2, 0.2, 0.22, 3.6, 1.6, 0.06, "#ffc823"), box(0.28, 0.28, 0.28, 3.44, 1.44, 0.03, "#1b55a8"), box(0.3, 0.3, 0.31, 0.12, 0.14, 2.2, "#c97a00"), box(3.55, 0.3, 0.31, 0.12, 0.14, 2.2, "#c97a00"), box(0.42, 0.32, 1.25, 3.13, 0.1, 1.15, "#0c3c74"),
     box(0.62, 0.42, 1.42, 1.5, 0.01, 0.2, "#ffd23f"), box(0.62, 0.42, 1.78, 2.6, 0.01, 0.12, "#7fb6ee"), box(0.62, 0.42, 2.02, 2.1, 0.01, 0.12, "#7fb6ee"), box(1.45, 0.95, 0.31, 1.15, 0.6, 0.78, "#a5602f"), box(1.6, 1.55, 0.42, 0.85, 0.01, 0.5, "#ffc823"), box(1.35, 0.88, 1.09, 1.35, 0.74, 0.08, "#d98a4a"),
@@ -278,7 +285,7 @@ export const signSpan = (n: number, name: string): [number, number] => { const w
 
 /** The floor and the two back walls, standing on their own. Small ones have no roller door. */
 export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
-  const door = n / 2 - 2, [from, to] = signSpan(n, name ?? ""), sign = to - from - 0.24, mid = (from + to) / 2, dealer = (wall as string) === "dealer", yard = (wall as string) === "scrap", hall = (wall as string) === "hall", floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
+  const door = n / 2 - 2, [from, to] = signSpan(n, name ?? ""), sign = to - from - 0.24, mid = (from + to) / 2, dealer = (wall as string) === "dealer", yard = (wall as string) === "scrap", hall = (wall as string) === "hall", cafe = (wall as string) === "cafe", floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
   return (
     <g>
       <polygon points={points([0, n], [n, n], [n, n, -0.2], [0, n, -0.2])} fill="#7d8b98" /><polygon points={points([n, 0], [n, n], [n, n, -0.2], [n, 0, -0.2])} fill="#64727f" />
@@ -288,14 +295,14 @@ export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n
       <g transform={`matrix(${TILE} ${-TILE / 2} 0 -39 ${-TILE * n} ${(TILE / 2) * n})`}>
         {walls[wall](n, false)}
         {dealer && <><path d={rect(1, 0.22, n - 2, 2.02)} fill="#1d2126" /><path d={Array.from({ length: 5 }, (_, i) => rect(1.1 + (i * (n - 2.1)) / 5, 0.32, (n - 2.1) / 5 - 0.1, 1.82)).join("")} fill="#bfe6f7" /><path d={Array.from({ length: 5 }, (_, i) => { const u = 1.25 + (i * (n - 2.1)) / 5; return `M${u} 0.32h0.45l0.75 1.82h-0.45Z`; }).join("")} fill="#fff" opacity={0.6} /></>}
-        {n >= 10 && !dealer && !yard && !hall && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
+        {n >= 10 && !dealer && !yard && !hall && !cafe && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
           {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : []), ...(n >= 20 ? [5, n - 6.8] : []), ...(n >= 28 ? [7.1, n - 8.9] : [])].map((u) => <Window key={u} u={u} />)}</>}
       </g>
       <g transform={`matrix(${TILE} ${TILE / 2} 0 -39 0 0)`}>
         {walls[wall](n, true)}
         {name && <><path d={rect(mid - sign / 2 - 0.12, 1.42, sign + 0.24, 1.32)} fill="#ffd23f" /><path d={rect(mid - sign / 2, 1.5, sign, 1.16)} fill="#0c3c74" />
-          <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">{dealer ? "DEALER" : yard ? "BANG JUPRI" : hall ? "PAK SUTAN" : "GARASI"}</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering></>}
-        {n >= 12 && !dealer && !yard && !hall && [n - 2.2, ...(n >= 20 ? [n - 4.3, 0.9] : []), ...(n >= 24 ? [3, n - 6.4] : []), ...(n >= 28 ? [5.1, n - 8.5] : [])].map((u) => <Window key={u} u={u} dark />)}
+          <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">{dealer ? "DEALER" : yard ? "BANG JUPRI" : hall ? "PAK SUTAN" : cafe ? "KEDAI" : "GARASI"}</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering></>}
+        {n >= 12 && !dealer && !yard && !hall && !cafe && [n - 2.2, ...(n >= 20 ? [n - 4.3, 0.9] : []), ...(n >= 24 ? [3, n - 6.4] : []), ...(n >= 28 ? [5.1, n - 8.5] : [])].map((u) => <Window key={u} u={u} dark />)}
       </g>
       <polygon points={points([0, 0, WALL], [n, 0, WALL], [n, -0.3, WALL], [-0.3, -0.3, WALL], [-0.3, n, WALL], [0, n, WALL])} fill={yard ? "#a5643a" : "#fff"} />
       <polygon points={points([0, n, 0], [-0.3, n, 0], [-0.3, n, WALL], [0, n, WALL])} fill={yard ? "#8a5230" : "#dbe6ef"} /><polygon points={points([n, 0, 0], [n, -0.3, 0], [n, -0.3, WALL], [n, 0, WALL])} fill={yard ? "#6e4024" : "#b9c9d6"} />

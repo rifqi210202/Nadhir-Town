@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.55", date: "2026-12-27", name: ["Kopdar, Sunmori, dan kotak surat", "Car meets, Sunmori and the mailbox"], changes: [
+    ["Bangunan baru di peta kunjungan mulai level 3: kedai Kopi Gembul. Setiap Sabtu ada kopdar bertema, setiap Minggu ada Sunmori, dan satu hari kerja acak setiap minggu juga ada kopdar.", "A new building on the map with places to visit, from level 3: the coffee shop Kopi Gembul. There is a meet with a theme every Saturday, a Sunmori every Sunday, and one more meet on a random weekday each week."],
+    ["Undangannya muncul di garasi. Ikut atau tidak, terserah kamu. Di hari Sunmori kamu konvoi dulu bersama rombongan, lengkap dengan klakson.", "The invitation appears in your garage. Join or not, it is up to you. On a Sunmori you first ride in a convoy, with your own horn."],
+    ["Ajak orang-orang di kopdar mengobrol. Tebak topik kesukaannya, lalu jadikan mereka kenalan, teman, sampai sahabat. Ada 20 orang.", "Talk to the people at the meet. Guess what they love to talk about, and turn them into friends, up to best friends. There are 20 people."],
+    ["Setiap kopdar menambah ketenaran. Ada 7 gelar ketenaran dengan hadiah, dan sponsor mengirim koin setiap minggu.", "Every meet adds to your fame. There are 7 ranks of fame with gifts, and a sponsor sends coins every week."],
+    ["Kotak surat di kiri bawah garasi: undangan, surat dari teman, uang sponsor, dan hadiah yang bisa diambil sekaligus.", "A mailbox at the bottom left of the garage: invitations, letters from friends, sponsor money, and gifts you can take all at once."]] },
   { id: "1.54", date: "2026-12-27", name: ["Halaman profil dan VIP", "The profile page and VIP"], changes: [
     ["Halaman profil baru: tekan fotomu di kiri atas garasi. Di sana ada nama, ID, medali, mobil terkuat, tetangga paling akrab, dan statistikmu.", "A new profile page: press your photo at the top left of the garage. It shows your name, ID, medals, strongest cars, closest neighbors and statistics."],
     ["Mobil utama: pilih satu mobil untuk berdiri di panggung profilmu, dan putar sesukamu dalam 3D.", "A main car: choose the car that stands on the platform of your profile, and turn it around in 3D."],

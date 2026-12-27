@@ -11,7 +11,7 @@ import { Price } from "@/components/ui/currency";
 import { Field } from "@/components/ui/field";
 import { formatAmount } from "@/components/ui/format";
 import { useWindowKeys } from "@/components/ui/game-window";
-import { BookIcon, CarIcon, FlagIcon, GiftIcon, NeighborIcon, StoryIcon, TrophyIcon } from "@/components/ui/game-icons";
+import { BookIcon, CarIcon, CoffeeIcon, FlagIcon, GiftIcon, NeighborIcon, StoryIcon, TrophyIcon } from "@/components/ui/game-icons";
 import { Medal, PhotoPicture, Portrait, TitlePlate, VipBadge } from "@/components/ui/portrait";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { useToast } from "@/components/ui/toast";
@@ -21,6 +21,7 @@ import { heartsFor, neighbors } from "@/game/hood";
 import { uid, useLang, type Text } from "@/game/i18n";
 import { leagueNow, leaguePlace, rivalsAt } from "@/game/league";
 import { rankOf } from "@/game/levels";
+import { members, rankOf as fameRank, ranks } from "@/game/kopdar";
 import { pictures } from "@/game/pictures";
 import { arts, collectorOf, frames, hasFrame, hasTitle, hearts, mainCar, myTitles, newTitles, pictureIds, playerNumber, renameCost, strongest, titles, title, type Frame } from "@/game/profile";
 import { useGame, useNow } from "@/game/store";
@@ -112,7 +113,7 @@ function Overview({ state, now, fresh, go }: { state: State; now: number; fresh:
           <div className="mt-1 flex flex-wrap items-center gap-2 short:mt-0.5"><button type="button" onClick={() => go("vip")} aria-label={t(`VIP ${level}, lihat hadiahnya`, `VIP ${level}, see the gifts`)} className="rounded-pill"><VipBadge level={level} /></button><span className="wide flex items-center gap-1 text-base"><svg aria-hidden viewBox="0 0 48 48" className="size-6"><path d="m24 2 6.6 13.6 15 2.1-10.9 10.5 2.6 14.8L24 36 10.7 43l2.6-14.8L2.400 17.7l15-2.1Z" className="fill-coins stroke-cta-edge" strokeWidth="3" strokeLinejoin="round" /></svg><span><span className="short:sr-only">Level </span>{state.level}</span></span></div>
         </div>
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b-2 border-hud-line/60 pb-2.5 short:mt-0.5 short:pb-1"><button type="button" onClick={() => go("title")} aria-label={worn ? t(`Gelar ${worn.name[0]}, ganti`, `Title ${worn.name[1]}, change it`) : t("Pilih gelar", "Pick a title")} className="max-w-full rounded-md hover:brightness-108">{worn ? <TitlePlate title={worn} /> : <span className="rounded-md border-2 border-dashed border-hud-line px-3 py-0.5 text-sm font-bold">{t("Pilih gelar", "Pick a title")}</span>}</button><p className="text-sm font-bold text-on-hud-muted">{t(...rankOf(state.level).name)}</p></div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b-2 border-hud-line/60 pb-2.5 short:mt-0.5 short:pb-1"><button type="button" onClick={() => go("title")} aria-label={worn ? t(`Gelar ${worn.name[0]}, ganti`, `Title ${worn.name[1]}, change it`) : t("Pilih gelar", "Pick a title")} className="max-w-full rounded-md hover:brightness-108">{worn ? <TitlePlate title={worn} /> : <span className="rounded-md border-2 border-dashed border-hud-line px-3 py-0.5 text-sm font-bold">{t("Pilih gelar", "Pick a title")}</span>}</button><p className="text-sm font-bold text-on-hud-muted">{t(...rankOf(state.level).name)}{fameRank(state.kopdar.fame) > 0 && <span className="short:hidden"> · {t(...ranks[fameRank(state.kopdar.fame)].name)}</span>}</p></div>
       <dl className="grid grid-cols-3 gap-y-3 py-3 short:gap-y-1 short:py-1">
         {medal(kind(state.level, [11, 31, 51, 81]), <span className={clsx(state.level > 99 && "text-[.72em]")}>{state.level}</span>, t("Level", "Level"), `${n(state.xp)} XP`)}
         {medal(place ? kind(20 - place, [10, 14, 17, 19]) : "common", place || "–", t("Liga minggu ini", "League this week"), place ? t(`${n(league.points)} poin`, `${n(league.points)} points`) : t("Belum ada poin", "No points yet"))}
@@ -225,6 +226,7 @@ function StatsTab({ state }: { state: State }) {
     [t("Balapan", "Races"), FlagIcon, [[t("Ikut balapan", "Races run"), n(runs)], [t("Menang", "Won"), n(wins)], [t("Oper gigi sempurna", "Perfect shifts"), n(k("perfect_shift"))], [t("Bab cerita tamat", "Chapters finished"), n(k("story_chapter"))], [t("Taruhan mobil dimenangkan", "Races for cars won"), n(k("bet_won"))], [t("Juara kontes mobil", "Car shows won"), n(k("show_won"))]]],
     [t("Mobil", "Cars"), CarIcon, [[t("Mobil dimiliki", "Cars owned"), n(state.cars.length)], [t("Model pernah dimiliki", "Models ever owned"), `${state.known.length}/${cat.allCars.length}`], [t("Nilai koleksi", "Collection worth"), n(state.cars.reduce((a, x) => a + carWorth(x), 0))], [t("Paling bertenaga", "Strongest"), `${cat.carModel(best.model).name}, ${carPower(best)} HP`], [t("Bagian mesin di-upgrade", "Engine parts upgraded"), n(k("engine_upgraded"))], [t("Lelang dimenangkan", "Auctions won"), n(k("auction_won"))]]],
     [t("Garasi", "Garage"), BookIcon, [[t("Pekerjaan selesai", "Jobs finished"), n(k("job_collected"))], [t("Antaran selesai", "Deliveries finished"), n(k("delivery_done"))], [t("Jalan-jalan", "Long trips"), n(k("tour_done"))], [t("Mobil dicuci", "Cars washed"), n(k("car_washed"))], [t("Tetangga dibantu", "Neighbors helped"), n(k("neighbor_helped"))], [t("Hari bonus diambil", "Bonus days taken"), n(state.daily.days)]]],
+    [t("Kopdar", "Car meets"), CoffeeIcon, [[t("Kopdar dan Sunmori diikuti", "Meets joined"), n(k("meet_joined"))], [t("Koneksi", "Connections"), `${Object.keys(state.kopdar.friends).length}/${members.length}`], [t("Ketenaran", "Fame"), n(state.kopdar.fame)], [t("Dikenal sebagai", "Known as"), t(...ranks[fameRank(state.kopdar.fame)].name)]]],
   ];
   return <div className="space-y-3">{groups.map(([name, Icon, rows]) => <section key={name} className="rounded-lg bg-surface p-3 text-ink"><h3 className="wide mb-1.5 flex items-center gap-2 text-lg text-accent"><Icon className="size-7" />{name}</h3><dl className="grid grid-cols-2 gap-1.5">{rows.map(([label, value]) => <div key={label} className="rounded-md bg-surface-sunken px-2.5 py-1"><dt className="text-xs leading-4 text-muted">{label}</dt><dd className="leading-5 font-bold">{value}</dd></div>)}</dl></section>)}</div>;
 }

@@ -12,6 +12,8 @@ import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, d
 import { readdirSync, readFileSync } from "node:fs";
 import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
 import { frames, hasFrame, hasTitle, mainCar, myTitles, newTitles, pictureIds, playerNumber, readPhoto, RENAME, renameCost, titles, arts } from "./profile.ts";
+import { arrival, bondOf, bonds, cafeCalls, cafeRoom, contacts, dayNumber, entryAt, extraDay, guestsAt, KOPDAR, meetCall, meetNow, meetOn, members, nextMeets, rankOf as fameRank, ranks as fameRanks, topics, weekday } from "./kopdar.ts";
+import { due, holds, isLetter, MAIL, mailbox, NO_MAIL, waiting, written, writeChance, type Letter } from "./mail.ts";
 import { MAX_VIP, spentOn, VIP, vipGifts, vipLevel, vipNow, vipPay, vips } from "./vip.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -44,7 +46,8 @@ import { seasonOf, trailNow, trailOf } from "./trail.ts";
 import { CLIMATE, climateNow, climates, climatesAhead, inSeason, seasonPay, type ClimateId } from "./climate.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
-const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, ...patch });
+/** The postman stays away, unless a test asks for him with a `mail` of its own. */
+const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, mail: { day: 1e6, list: [] }, ...patch });
 /** Every car full and just serviced, so a test about something else never runs dry. */
 const ready = (s: State): State => ({ ...s, cars: s.cars.map(({ fuel: _f, care: _c, shop: _s, ...c }) => c) });
 /** What is in the tank of one car. */
@@ -1144,7 +1147,7 @@ test("the profile: frames are bought once, titles are earned, and a name follows
   const data = "data:image/jpeg;base64,AAAA", file = readBackup(makeBackup(own, T, { "face-1234567": data }), T); assert.deepEqual(file?.pictures, { "face-1234567": data }); assert.deepEqual(file?.state.profile, own.profile);
   // Titles.
   assert.deepEqual(myTitles(game()).map((x) => x.id), ["newcomer"]); refuses("not_ready", () => run(g, "setProfile", { title: "drag" }, T)); const w = { ...g, counts: { race_won: 60 } }; assert.deepEqual(newTitles(w).map((x) => x.id), ["rookie", "asphalt", "boss"]); const seen = run(w, "seeTitles", {}, T).state; assert.equal(newTitles(seen).length, 0); assert.equal(run(seen, "setProfile", { title: "asphalt" }, T).state.profile.title, "asphalt"); assert.equal(run(seen, "setProfile", { title: "" }, T).state.profile.title, "");
-  const all = { ...g, level: 100, daily: { day: "", days: 99 }, vip: { ...g.vip, spent: 9e9 }, known: cat.allCars.map((c) => c.id), hood: { ...g.hood, friends: Object.fromEntries(neighbors.map((n) => [n.id, 99])) }, counts: new Proxy({}, { get: () => 9999 }) } as State; for (const x of titles) assert.ok(hasTitle(all, x), `${x.id} can be reached`);
+  const all = { ...g, level: 100, daily: { day: "", days: 99 }, vip: { ...g.vip, spent: 9e9 }, kopdar: { ...g.kopdar, fame: 5000, friends: Object.fromEntries(members.map((m) => [m.id, 9])) }, known: cat.allCars.map((c) => c.id), hood: { ...g.hood, friends: Object.fromEntries(neighbors.map((n) => [n.id, 99])) }, counts: new Proxy({}, { get: () => 9999 }) } as State; for (const x of titles) assert.ok(hasTitle(all, x), `${x.id} can be reached`);
   // The car on the page, also after it is sold.
   const two = run({ ...g, coins: 900000 }, "buyCar", { id: "b", model: "ford-mustang-1967" }, T).state; assert.equal(mainCar(two).id, "b", "the strongest one"); const set = run(two, "setProfile", { car: two.cars[0].id }, T).state; assert.equal(mainCar(set).id, two.cars[0].id); assert.equal(mainCar(run(set, "sellCar", { car: two.cars[0].id }, T).state).id, "b"); refuses("gone", () => run(g, "setProfile", { car: "x" }, T));
   // A new name.
@@ -1153,4 +1156,51 @@ test("the profile: frames are bought once, titles are earned, and a name follows
   // Backups that were tampered with.
   for (const change of [(s: any) => { s.profile.frame = "x"; }, (s: any) => { s.profile.title = "x"; }, (s: any) => { s.profile.face = "../"; }, (s: any) => { s.profile.seen = 3; }, (s: any) => { s.vip.spent = -1; }, (s: any) => { s.vip.taken = [11]; }, (s: any) => { s.vip.taken = [1, 1]; }]) { const s = structuredClone(g); change(s); assert.equal(readBackup(makeBackup(s, T), T), null); }
   const odd = structuredClone(g); odd.profile.photo = "car:nope"; assert.equal(readBackup(makeBackup(odd, T), T)?.state.profile.photo, "me");
+});
+
+/** Midday of a Saturday and a Sunday. */
+const SAT = Date.UTC(2027, 1, 6, 12), SUN = SAT + 86_400_000;
+test("car meets: three a week, and everybody there is known to the game", () => {
+  assert.equal(weekday(dayNumber(SAT)), 6); assert.equal(meetNow(SAT)?.kind, "kopdar"); assert.equal(meetNow(SUN)?.kind, "sunmori"); assert.ok(meetNow(SUN)?.route); const days = new Set<number>(), monday = dayNumber(SAT) - 5; assert.equal(weekday(monday), 1);
+  for (let w = 0; w < 60; w++) { const week = Array.from({ length: 7 }, (_, i) => meetOn(monday + w * 7 + i)), on = week.flatMap((x, i) => (x ? [i] : [])); assert.equal(on.length, 3); assert.deepEqual(on.slice(1), [5, 6]); assert.ok(on[0] < 5); assert.equal(on[0] + 1, weekday(week[on[0]]!.n)); days.add(on[0]); assert.notEqual(week[on[0]]!.theme!.id, week[5]!.theme!.id); }
+  assert.equal(days.size, 5, "every weekday gets its turn"); assert.deepEqual(nextMeets(SAT, 3).map((x) => x.n).slice(0, 1), [dayNumber(SUN)]); assert.ok(nextMeets(SAT).every((x) => x.n > dayNumber(SAT)));
+  assert.equal(new Set(members.map((m) => m.id)).size, 20); assert.equal(new Set(members.map((m) => m.name)).size, 20); const seen = new Set<string>();
+  for (const m of members) { look(m.car); assert.ok(cat.validLook(m.look), m.id); assert.equal(m.hello.length, 2); assert.notEqual(m.hello[0].topic, m.hello[1].topic); for (const x of m.hello) assert.ok(topics.some((y) => y.id === x.topic) && x.line[0] && x.line[1]); }
+  for (let i = 0; i < 90; i++) { const x = nextMeets(SAT, 90)[i], list = guestsAt(x); assert.equal(new Set(list.map((g) => g.m.id)).size, KOPDAR.people); if (x.theme) assert.ok(list.filter((g) => cat.carModel(g.m.car.model).class === x.theme!.id).length >= 2, `${x.theme.id}`); for (const g of list) { seen.add(g.m.id); assert.equal(new Set(g.choices).size, 3); assert.ok(g.choices.includes(g.topic)); } }
+  assert.equal(seen.size, 20, "you can get to know everybody"); assert.deepEqual(guestsAt(meetNow(SAT)!), guestsAt(meetNow(SAT)!));
+  const room = cafeRoom(meetNow(SAT), members[0].car); assert.equal(conflicts(room).size, 0); assert.equal(room.cars.length, 7); assert.equal(cafeRoom(null).cars.length, 0);
+});
+const look = (c: { model: string; rim?: string; fit?: cat.Fit }) => { cat.carModel(c.model); if (c.rim) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) if (slot === "livery") livery(p); else assert.equal(cat.part(p).slot, slot); };
+test("joining a meet: fuel goes out, fame and friends come in, and every talk counts once", () => {
+  const n = dayNumber(SAT), g = game({ level: 5, xp: cat.xpFor(5) }), car = g.cars[0].id; assert.equal(meetCall(g, SAT)?.n, n); assert.equal(meetCall({ ...g, level: 2 }, SAT), null); assert.equal(cafeCalls(g, SAT), true);
+  refuses("level", () => run({ ...g, level: 2 }, "joinMeet", { n, car }, SAT)); refuses("ended", () => run(g, "joinMeet", { n, car }, SUN)); refuses("meet", () => run(g, "talk", { who: "nino", topic: "road" }, SAT)); refuses("fuel", () => run({ ...g, cars: [{ ...g.cars[0], fuel: 0 }] }, "joinMeet", { n, car }, SAT));
+  const no = run(g, "refuseMeet", { n }, SAT).state; assert.equal(meetCall(no, SAT), null); assert.equal(meetCall(no, SUN)?.n, n + 1, "the next one asks again");
+  const j = run(no, "joinMeet", { n, car }, SAT), x = meetNow(SAT)!, base = arrival(x, g.cars[0]); assert.equal(j.state.kopdar.fame, base.total); assert.equal(fuelOf(j.state, 0), fuelOf(g, 0) - KOPDAR.fuel.kopdar); assert.equal(j.reward?.xp, KOPDAR.xp.join); assert.deepEqual(run(j.state, "joinMeet", { n, car }, SAT).state, j.state);
+  assert.equal(base.theme, x.theme!.id === cat.carModel(cat.STARTER_CAR).class ? 5 : 0); const full = { ...members[0].car, rim: "star", fit: { body: "lip", lights: "led", tires: "mud", suspension: "low", glass: "smoke", livery: "stripes" } }; assert.equal(arrival(x, full).parts, 6, "a livery is paint, not a part");
+  let s = j.state; const list = guestsAt(x); refuses("gone", () => run(s, "talk", { who: members.find((m) => !list.some((y) => y.m === m))!.id, topic: "road" }, SAT)); refuses("gone", () => run(s, "talk", { who: list[0].m.id, topic: topics.find((t) => !list[0].choices.includes(t.id))!.id }, SAT));
+  list.forEach((y, i) => { const good = i % 2 === 0, before = s, out = run(s, "talk", { who: y.m.id, topic: good ? y.topic : y.choices.find((c) => c !== y.topic)! }, SAT); s = out.state; assert.deepEqual([out.talk?.good, out.talk?.fresh, s.kopdar.friends[y.m.id], out.talk?.bond], [good, true, good ? 2 : 1, good ? 2 : 1]); assert.equal(s.kopdar.fame - before.kopdar.fame, out.talk!.fame); assert.equal(!!out.talk?.all, i === 5); assert.deepEqual(run(s, "talk", { who: y.m.id, topic: y.topic }, SAT).state, s, "one talk each"); });
+  assert.equal(s.coins, g.coins + KOPDAR.all); assert.equal(cafeCalls(s, SAT), false); assert.equal(contacts(s).length, 6); assert.deepEqual([s.counts.meet_joined, s.counts.friend_made], [1, 6]); assert.ok(entryAt(s, x)); assert.equal(entryAt(s, meetNow(SUN)), null); refuses("meet", () => run(s, "talk", { who: list[0].m.id, topic: list[0].topic }, SUN));
+  assert.ok(s.mail.list.some((l) => l.id === "circle-5")); assert.ok(readBackup(makeBackup(s, SAT), SAT)); assert.equal(run(s, "joinMeet", { n: n + 1, car }, SUN).state.cars[0].fuel, fuelOf(s, 0) - KOPDAR.fuel.sunmori);
+  assert.deepEqual([0, 1, 2, 4, 5, 8, 99].map((p) => bondOf(p)), [0, 1, 2, 2, 3, 4, 4]); assert.equal(bonds.length, 4); assert.deepEqual([0, 39, 40, 2299, 2300, 9e5].map(fameRank), [0, 0, 1, 6, 7, 7]);
+  // Somebody known enough climbs two ranks at once and gets both letters.
+  const jump = run({ ...g, kopdar: { said: -1, entry: null, fame: 39, friends: {} } }, "joinMeet", { n, car }, SAT).state; assert.ok(jump.mail.list.some((l) => l.id === "rank-1")); assert.equal(jump.coins, 1200, "a gift waits in its letter");
+});
+const fuelOf = (s: State, i: number) => tank(s.cars[i]).amount;
+test("the mailbox: letters come by day, gifts are taken once, and a full box makes room", () => {
+  const g = game({ mail: structuredClone(NO_MAIL), level: 5, xp: cat.xpFor(5) }), box = mailbox(g, SAT); assert.deepEqual(box.map((l) => l.kind), ["meet", "expo", "welcome"], "the welcome lies at the bottom"); assert.equal(waiting(box), 3); assert.deepEqual(due({ ...g, level: 1 }, SAT).map((l) => l.kind), ["welcome"]); assert.deepEqual(run({ ...g, tutorial: 0 }, "refuseMeet", { n: 0 }, SAT).state.mail, NO_MAIL, "not while learning");
+  const read = run(g, "readLetter", { id: "welcome" }, SAT).state; assert.equal(waiting(read.mail.list), 3, "read, but the gift is still in it"); const got = run(read, "takeMail", { id: "welcome" }, SAT); assert.equal(got.state.coins, g.coins + MAIL.welcome); assert.deepEqual(run(got.state, "takeMail", { id: "welcome" }, SAT).state, got.state); assert.equal(waiting(got.state.mail.list), 2); refuses("gone", () => run(got.state, "takeMail", { id: "x" }, SAT)); assert.equal(got.state.vip.spent, g.vip.spent);
+  assert.equal(due(got.state, SAT).length, 0, "once a day"); const kept = run(read, "dropMail", { id: "welcome" }, SAT).state; assert.ok(kept.mail.list.some((l) => l.id === "welcome"), "a gift is never thrown away"); assert.equal(run(got.state, "dropMail", {}, SAT).state.mail.list.length, 2);
+  // Known people write, the better known you are the more a sponsor pays, and staying away brings no pile.
+  const club = { said: 9e5, entry: null, fame: 600, friends: Object.fromEntries(members.map((m) => [m.id, 8])) }, star = game({ level: 5, xp: cat.xpFor(5), kopdar: club, mail: { day: dayNumber(SAT), list: [] } }); let coins = 0, gems = 0, fuel = 0, s = star; assert.equal(writeChance(20), 1); assert.equal(writeChance(0), 0);
+  for (let d = 1; d <= 70; d++) { const now = SAT + d * 86_400_000, out = run(s, "takeMail", {}, now); s = out.state; coins += out.reward?.coins ?? 0; gems += out.reward?.credits ?? 0; assert.equal(s.mail.list.filter((l) => l.kind === "friend" && l.n === dayNumber(now)).length, 1); assert.ok(s.mail.list.length <= MAIL.size); } fuel = s.can;
+  assert.equal(gems, 10); assert.ok(fuel > 100 && fuel <= 280, `${fuel}`); assert.ok(coins > 70 * 200 && coins < 70 * 450, `${coins}`); const back = due(star, SAT + 40 * 86_400_000); assert.equal(back.filter((l) => l.kind === "friend").length, 1); assert.equal(back.filter((l) => l.kind === "sponsor").length, 1); assert.equal(back.find((l) => l.kind === "sponsor")!.gift!.coins, fameRanks[4].week);
+  const few = Array.from({ length: 200 }, (_, d) => due({ ...star, kopdar: { ...club, friends: { nino: 1 } } }, SAT + d * 7 * 86_400_000 + 86_400_000).filter((l) => l.kind === "friend").length).reduce((a, b) => a + b, 0); assert.ok(few > 50 && few < 110, `${few}`);
+  // An exhibition writes once.
+  const start = (() => { let t = SAT; while (!expoNow(t) || dayNumber(expoNow(t)!.start) !== dayNumber(t)) t += 86_400_000; return t; })(), before = game({ level: 5, mail: { day: dayNumber(start) - 1, list: [] } }); assert.ok(due(before, start).some((l) => l.kind === "expo")); assert.ok(!due({ ...before, mail: { day: dayNumber(start), list: [] } }, start + 86_400_000).some((l) => l.kind === "expo"));
+  // A full box: what is done goes first, and gifts stay.
+  const old = Array.from({ length: MAIL.size }, (_, i): Letter => ({ id: `rank-${i}x`, kind: "welcome", at: 1, n: 0, ...(i === 20 ? { read: true } : { gift: { coins: 1 } }) })), fullBox = mailbox({ ...star, mail: { day: dayNumber(SAT), list: old } }, SAT + 86_400_000); assert.equal(fullBox.length, MAIL.size); assert.ok(!fullBox.some((l) => l.id === "rank-20x"));
+  // Every letter can be written in both languages, and nothing odd gets into a backup.
+  const all: Letter[] = [...s.mail.list, ...Array.from({ length: 7 }, (_, i): Letter => ({ id: `rank-${i + 1}`, kind: "rank", at: 1, n: i + 1 })), ...box, { id: "circle-5", kind: "circle", at: 1, n: 5 }, { id: "expo-3", kind: "expo", at: 1, n: 3 }]; for (const l of all) { const w = written(l); assert.ok(w.from && w.title[0] && w.title[1] && w.body[0] && w.body[1]); assert.ok(isLetter(l)); }
+  assert.ok(readBackup(makeBackup(s, SAT), SAT)); for (const change of [(x: any) => { x.mail.list = [{ id: "a", kind: "x", at: 1, n: 0 }]; }, (x: any) => { x.mail.list = [{ id: "a", kind: "welcome", at: 1, n: 0, gift: { coins: 1e8 } }]; }, (x: any) => { x.mail.list = [{ id: "a", kind: "friend", at: 1, n: 0, who: "zz" }]; }, (x: any) => { x.mail.list = [x.mail.list[0], x.mail.list[0]]; }, (x: any) => { x.kopdar.friends.zz = 1; }, (x: any) => { x.kopdar.fame = -1; }, (x: any) => { x.kopdar.entry = { n: 1, car: members[0].car, talked: ["zz"] }; }]) { const x = structuredClone(s); change(x); assert.equal(readBackup(makeBackup(x, SAT), SAT), null); }
+  const { kopdar: _, mail: __, ...before155 } = g; const up = upgradeSave(structuredClone(before155) as unknown as State, SAT); assert.deepEqual([up.kopdar.fame, up.mail], [0, NO_MAIL]); assert.equal(holds({ id: "", kind: "welcome", at: 0, n: 0 }), false);
 });

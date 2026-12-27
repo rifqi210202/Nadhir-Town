@@ -558,6 +558,19 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - When the main car is sold or lost, the strongest one takes its place.
 - Not known yet: how fast people reach VIP levels in real play.
 
+## Car meets, fame and the mailbox (v1.55, screens S66 to S70)
+
+- Meets follow the calendar and nothing else: Sunday is a Sunmori, Saturday a kopdar with a theme, and one day from Monday to Friday is drawn for each week. All players see the same days. A day is a UTC day, as everywhere in the game, so in western Indonesia a meet starts at 7 in the morning.
+- A meet lasts the whole day, so somebody who plays only in the evening can still come. The invitation can be refused for nothing, and the coffee shop stays open for whoever changes their mind.
+- The shop is a room like the junkyard and the auction hall. People who can be talked to stand beside their cars in the room itself, and the same faces are in the panel below, because six small figures are hard to hit on a phone.
+- A talk is a small guess: what somebody says gives away one of five topics. The wrong topic is still friendly and still counts, only for half. Nobody can lose a friend.
+- A car that goes to a meet is not away afterwards. Only the fuel is used.
+- Fame never falls. It pays through letters and a weekly sponsor, not by itself, so the mailbox has a reason to be opened. The sums are small next to jobs.
+- The post is brought when something is done in the garage, at most one round a day, and also shown before that, so an old letter never pops up twice. A full box drops what was read first and never drops a gift before a letter without one.
+- Letters from friends come by chance, and the chance is shown with the connections and in the instructions.
+- People are made up and the game says so. The convoy uses the backgrounds of the story towns, so there is no new picture file.
+- Not known yet: how fast fame grows in real play, and whether three meets a week is the right number.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

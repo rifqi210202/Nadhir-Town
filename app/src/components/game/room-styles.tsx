@@ -17,7 +17,9 @@ const fish = (x: number, y: number) => `M${F(x - 0.42)} ${F(y)}q.32-.32.64 0l.24
 const cloud = (x: number, z: number, r: number) => round(x - 0.3, z, 0.24 - r) + round(x + 0.02, z + 0.12, 0.32 - r) + round(x + 0.36, z, 0.22 - r) + rect(F(x - 0.3), F(z - 0.24 + r), 0.66, F(0.24 - r));
 
 /** Floors are drawn flat: x and y are tiles from 0 to n, and the caller tilts them. */
-export const floors: Record<RoomStyleId<"floor"> | "dirt" | "carpet", (n: number) => ReactNode> = {
+export const floors: Record<RoomStyleId<"floor"> | "dirt" | "carpet" | "cafe", (n: number) => ReactNode> = {
+  // Only for the coffee shop: warm boards inside, and a paved square with parking lines for the cars.
+  cafe: (n) => <><Fill n={n} c="#c3b29a" /><path d={every(n, n, (i, j) => ((i + j) % 2 ? rect(i, j, 1, 1) : ""))} fill="#b7a58b" /><path d={rect(0, 0, n, 3.4)} fill="#b87a40" /><path d={every(Math.ceil(n / 2), 7, (i, j) => rect(i * 2 + (j % 2), j * 0.486, 0.04, 0.486))} fill="#8f5a2a" /><path d={every(1, 6, (_, j) => rect(0, (j + 1) * 0.486, n, 0.04))} fill="#a3682f" /><path d={rect(0, 3.4, n, 0.16)} fill="#fff3d6" />{[1.6, 5.6, 9.6].map((x) => <path key={x} d={every(1, 4, (_, j) => rect(x, 3.8 + j * 3, 3.7, 0.08)) + rect(x, 3.8, 0.08, 9.08)} fill="#ffffff" opacity=".85" />)}</>,
   // Only for the auction hall: a parquet edge around a red carpet with gold.
   carpet: (n) => <><Fill n={n} c="#c98b4e" /><path d={every(n * 2, n, (i, j) => ((i + j) % 2 ? rect(i / 2, j, 0.5, 1) : ""))} fill="#b87a40" /><path d={rect(0.6, 0.6, n - 1.2, n - 1.2)} fill="#ffc823" /><path d={rect(0.74, 0.74, n - 1.48, n - 1.48)} fill="#a81d2c" /><path d={rect(1.1, 1.1, n - 2.2, n - 2.2)} fill="#c42838" />
     <path d={every(Math.floor((n - 2.2) / 1.2), Math.floor((n - 2.2) / 1.2), (i, j) => { const x = 1.8 + i * 1.2, y = 1.8 + j * 1.2, r = (i + j) % 2 ? 0.2 : 0.1; return `M${x - r} ${y}L${x} ${y - r}L${x + r} ${y}L${x} ${y + r}Z`; })} fill="#e4586a" /></>,
@@ -56,13 +58,16 @@ const band = (n: number) => every(n * 5, 1, (i) => rect(i * 0.2, i % 2 ? 0.9 : 1
 const Skirt = ({ n, c, h = 0.16 }: { n: number; c: string; h?: number }) => <path d={rect(0, 0, n, h)} fill={c} />;
 
 /** Walls are drawn flat too: along the wall and up. The right one stands in the shade, so it gets the darker color of each pair. */
-export const walls: Record<RoomStyleId<"wall"> | "dealer" | "scrap" | "hall", (n: number, dark: boolean) => ReactNode> = {
+export const walls: Record<RoomStyleId<"wall"> | "dealer" | "scrap" | "hall" | "cafe", (n: number, dark: boolean) => ReactNode> = {
   // Only for the junkyard: a fence of old metal sheets in many colors, with rust running down.
   scrap: (n, d) => { const sheets = d ? ["#7f8b95", "#a5643a", "#4f86a8", "#8b969f", "#b08a3c", "#5f8f7a"] : ["#a3b0ba", "#c97f4c", "#69a5c9", "#b1bcc5", "#d6ac52", "#7db39b"], of = (i: number) => (i * 5 + (i % 3) * 2 + (d ? 1 : 0)) % sheets.length; return <>
     {sheets.map((c, k) => <path key={c} d={every(Math.ceil(n), 1, (i) => (of(i) === k ? rect(i, 0, 1, WALL) : ""))} fill={c} />)}
     <path d={every(Math.ceil(n) * 5, 1, (i) => rect(i / 5 + 0.03, 0, 0.05, WALL))} fill="#fff" opacity=".3" /><path d={every(Math.ceil(n) * 5, 1, (i) => rect(i / 5 + 0.12, 0, 0.05, WALL))} fill="#12283c" opacity=".16" />
     <path d={every(Math.ceil(n), 1, (i) => (i % 2 ? `M${i + 0.1} ${WALL}h.7l-.1-.5-.12.2-.14-.7-.12.5-.1-.25Z` : `M${i + 0.15} 0h.75l-.08.35-.15-.12-.12.4-.16-.3-.12.1Z`))} fill="#8a4519" opacity=".75" />
     <path d={rect(0, 0.62, n, 0.12) + rect(0, 2.42, n, 0.12)} fill={d ? "#5c3a1e" : "#7a4a28"} /><path d={every(Math.ceil(n), 1, (i) => rect(i - 0.03, 0, 0.06, WALL))} fill="#3a2a1c" opacity=".55" /></>; },
+  // Only for the coffee shop: bricks above dark wood, and a string of lamps.
+  cafe: (n, d) => <><Fill n={n} h={WALL} c={d ? "#a8502f" : "#c9693f"} /><path d={every(Math.ceil(n * 1.25), 7, (i, j) => rect(i * 0.8 + (j % 2 ? 0.4 : 0), 1.05 + j * 0.3, 0.72, 0.22))} fill={d ? "#b95e38" : "#dc7f50"} /><Fill n={n} h={1} c={d ? "#4a2a16" : "#5e3820"} /><path d={every(Math.ceil(n / 0.7), 1, (i) => rect(i * 0.7, 0, 0.05, 1))} fill={d ? "#351c0d" : "#432512"} /><path d={rect(0, 0.96, n, 0.1)} fill="#ffc823" />
+    <path d={Array.from({ length: Math.ceil(n / 2) }, (_, i) => `M${i * 2} 2.95Q${i * 2 + 1} 2.45 ${i * 2 + 2} 2.95`).join("")} fill="none" stroke="#2b1a10" strokeWidth=".05" />{Array.from({ length: Math.ceil(n / 2) * 3 }, (_, i) => { const u = (i % 3) * 0.5 + 0.5, x = Math.floor(i / 3) * 2 + u; return <g key={i}><circle cx={x} cy={2.95 - 0.25 * (1 - (u - 1) ** 2) * 1 - 0.12} r=".2" fill="#ffe48a" opacity=".45" /><circle cx={x} cy={2.95 - 0.25 * (1 - (u - 1) ** 2) - 0.12} r=".11" fill="#ffe15a" /></g>; })}</>,
   // Only for the auction hall: wood below, blue drapes above, and a golden valance.
   hall: (n, d) => <><Fill n={n} h={WALL} c={d ? "#123a78" : "#1b55a8"} /><path d={every(Math.ceil(n * 2), 1, (i) => rect(i / 2 + 0.05, 1, 0.16, WALL - 1))} fill={d ? "#1b4c97" : "#2d74d0"} /><path d={every(Math.ceil(n * 2), 1, (i) => rect(i / 2 + 0.34, 1, 0.1, WALL - 1))} fill={d ? "#0b2a5c" : "#123f84"} />
     <path d={every(Math.ceil(n), 1, (i) => `M${i} ${WALL}h1v-0.3a.5 .3 0 0 1-1 0Z`)} fill={d ? "#d79a1c" : "#ffc823"} /><path d={every(Math.ceil(n), 1, (i) => `M${i} ${WALL - 0.3}a.5 .3 0 0 0 1 0v-.1a.5 .3 0 0 1-1 0Z`)} fill={d ? "#8f6210" : "#c97a00"} />

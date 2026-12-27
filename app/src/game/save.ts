@@ -6,6 +6,8 @@ import * as cat from "./catalog.ts";
 import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
 import { FREE_PLATE, plateStyle, readPlate } from "./plates.ts";
+import { member } from "./kopdar.ts";
+import { isLetter, MAIL } from "./mail.ts";
 import { WASH } from "./wash.ts";
 import { frame, pictureIds, readPhoto, title } from "./profile.ts";
 import { MAX_VIP } from "./vip.ts";
@@ -70,6 +72,8 @@ function check(s: State) {
   words(s.plates); s.plates.forEach(plateStyle); need(!s.plates.includes(FREE_PLATE) && new Set(s.plates).size === s.plates.length); words(s.liveries); s.liveries.forEach(livery); need(Array.isArray(s.prints) && s.prints.length <= PRINTS && s.prints.every(isPrint) && new Set(s.prints.map((p) => p.id)).size === s.prints.length);
   need(record(s.vip)); count(s.vip.spent); words([s.vip.day]); need(Array.isArray(s.vip.taken) && s.vip.taken.every((l) => Number.isInteger(l) && l >= 1 && l <= MAX_VIP) && new Set(s.vip.taken).size === s.vip.taken.length);
   { const p = s.profile; need(record(p)); words([p.photo, p.face, p.frame, p.title, p.car]); words(p.frames); words(p.seen); count(p.renamed); frame(p.frame); p.frames.forEach(frame); if (p.title) title(p.title); p.seen.forEach(title); need((p.face === "" || isPictureId(p.face)) && !s.prints.some((x) => x.id === p.face)); }
+  { const k = s.kopdar; need(record(k) && Number.isInteger(k.said) && k.said >= -1); count(k.fame); counts(k.friends); Object.entries(k.friends).forEach(([id, n]) => { member(id); need(n > 0); }); if (k.entry) { count(k.entry.n); look(k.entry.car); words(k.entry.talked); k.entry.talked.forEach(member); need(k.entry.talked.every((id) => id in k.friends)); } }
+  need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel);
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   need(record(s.till)); for (const [id, at] of Object.entries(s.till)) { need(isEarner(id)); time(at); } counts(s.skill); Object.keys(s.skill).forEach(cat.job); counts(s.crew); need(record(s.pit) && record(s.pit.turns)); words(s.pit.team); need(new Set(s.pit.team).size === s.pit.team.length && s.pit.team.every((id) => id in s.crew)); counts(s.pit.races); Object.keys(s.pit.races).forEach(worker); count(s.pit.turns.fuel); count(s.pit.turns.care); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
