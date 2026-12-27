@@ -64,6 +64,8 @@ export type State = {
   spin: { last: string; open: Spun | null };
   /** The gacha: the last pull that was paid, and how many there were. The car goes straight to the garage. */
   gacha: { last: string; pulls: number };
+  /** Every model that was ever yours. The gallery keeps them open, also after the car is sold. */
+  known: string[];
   /** The map adventure: which season, and the road taken at every step so far. */
   trail: { season: number; picks: number[] };
   /** Employees you hired, with the jobs each one has finished. */
@@ -136,6 +138,9 @@ export function carStop(s: Pick<State, "trips" | "bet">, c: OwnedCar, now: numbe
   return tripOf(s, c.id) ? "trip" : s.bet.open?.car === c.id ? "bet" : shop ? (shop.what === "fuel" ? "pump" : "workshop") : careDue(c, now).length ? "care" : tank(c).amount < units ? "fuel" : null;
 }
 /** Saves made before a feature existed get its starting values. */
+/** Opens the gallery for every car that is here now. */
+function meet(s: State) { for (const c of s.cars) if (!s.known.includes(c.model)) s.known.push(c.model); }
+
 export function upgradeSave(s: State, now: number): State {
   // Until version 1.23 all cars shared one tank. What was in it is now in the jerrycan, and every car starts full and serviced.
   const old = s as unknown as { fuel?: { amount?: number } }; s.can ??= old.fuel?.amount ?? 0; delete old.fuel;
@@ -153,7 +158,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -245,7 +250,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -698,5 +703,6 @@ export function run<K extends keyof Actions>(state: State, action: K, input: Inp
   const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
   // The first challenger sets out once the tutorial is over.
   if (!next.dare.at && next.tutorial >= TUTORIAL_DONE) next.dare.at = now + DARE.first;
+  meet(next);
   return { state: next, ...out };
 }

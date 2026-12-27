@@ -25,8 +25,9 @@ function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = 
  * Throws when the browser has no WebGL.
  * @param {HTMLCanvasElement} canvas
  * @param {(degrees: number) => void} [onTurn]
+ * @param {{ far: number; near: number }} [reach] how far it zooms out and in; 1 is the whole car
  */
-export function createViewer(canvas, onTurn) {
+export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9 }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
   const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); table.add(ring());
   let model = "", stand = null, turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
@@ -77,7 +78,9 @@ export function createViewer(canvas, onTurn) {
     /** A turn by button or key. It glides there, unless the player wants less motion. */
     turnBy(x, glide = false) { speed = 0; if (!glide) turn = (goal ?? turn) + x; goal = glide ? (goal ?? turn) + x : null; last = performance.now(); stir(); },
     face(x) { goal = null; turn = x; tilt = 9; speed = 0; stir(); },
-    zoom(x) { zoom = Math.min(1.9, Math.max(1, zoom * x)); stir(); return zoom; },
+    zoom(x) { zoom = Math.min(near, Math.max(far, zoom * x)); stir(); return zoom; },
+    /** The whole car again, seen from the front corner. */
+    home() { zoom = 1; goal = null; turn = 0; tilt = 9; speed = 0; stir(); },
     dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); drop(table); live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = 0; renderer.dispose(); },
   };
 }

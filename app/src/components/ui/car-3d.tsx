@@ -1,5 +1,6 @@
 "use client";
 import clsx from "clsx";
+import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useLang } from "@/game/i18n";
 import type { CarLook } from "./car-layers";
@@ -9,29 +10,36 @@ import { TurnIcon } from "./game-icons";
 import { liverySheet } from "./livery-paint";
 
 type Viewer = Awaited<ReturnType<typeof import("../../../scripts/cars/live.js")["createViewer"]>>;
+const zoomKey = "grid size-11 place-items-center rounded-pill hover:brightness-110 disabled:opacity-45";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const REACH = { far: 0.6, near: 3 }, STEP = 1.3;
+/** Washed out but not see-through, for a car that was never yours. The order matters: brighter comes last. */
+export const pale = "[filter:saturate(.4)_contrast(.42)_brightness(1.5)]";
 /**
  * The car in 3D on the left of a showroom. Drag it, press the round button or use the arrows; two fingers or the wheel of a mouse bring it closer.
  * Without 3D in the browser it stays a picture. The parent gives the size and the floor.
+ * `inspect` is for the gallery: the car stands in the middle, goes further away and much closer, and has buttons for that. `faded` is a car you never had.
  */
-export function Car3D({ look, name }: { look: CarLook; name: string }) {
+export function Car3D({ look, name, inspect, faded }: { look: CarLook; name: string; inspect?: boolean; faded?: boolean }) {
   const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), viewer = useRef<Viewer | null>(null), latest = useRef(look), from = useRef<{ x: number; y: number; at: number; v: number } | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>());
-  const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0), [dressed, setDressed] = useState("");
+  const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0), [near, setNear] = useState(1), closer = (x: number) => { if (viewer.current) setNear(viewer.current.zoom(x)); }, [dressed, setDressed] = useState("");
   const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: lifts[fit.suspension ?? ""] ?? 0, film: films[fit.glass ?? ""], neon: neons[fit.lights ?? ""] });
   /** The livery comes a moment later. An answer for a car that is no longer shown is dropped. */
   const dress = (v: Viewer, look: CarLook) => { const word = look.fit?.livery, still = () => viewer.current === v && latest.current.model === look.model && latest.current.fit?.livery === word; if (!word) { v.dress(null); return; } liverySheet(look.model, word, 2).then((c) => { if (still()) { v.dress(c); setDressed(word); } }, (e) => { console.warn(e); if (still()) v.dress(null); }); };
   useEffect(() => {
-    let off = false; const el = canvas.current!, wheel = (e: WheelEvent) => { if (!viewer.current) return; e.preventDefault(); viewer.current.zoom(Math.exp(-e.deltaY / 600)); };
-    import("../../../scripts/cars/live.js").then(({ createViewer }) => createViewer(el, setAngle)).then((v) => {
+    let off = false; const el = canvas.current!, wheel = (e: WheelEvent) => { if (!viewer.current) return; e.preventDefault(); setNear(viewer.current.zoom(Math.exp(-e.deltaY / 600))); };
+    import("../../../scripts/cars/live.js").then(({ createViewer }) => createViewer(el, setAngle, inspect ? REACH : undefined)).then((v) => {
       if (off) return v.dispose(); viewer.current = v; show(v, latest.current); dress(v, latest.current); setStatus("ready");
     }).catch((e) => { console.warn(e); if (!off) setStatus("none"); });
     el.addEventListener("wheel", wheel, { passive: false });
     return () => { off = true; el.removeEventListener("wheel", wheel); viewer.current?.dispose(); viewer.current = null; };
-  }, []);
+  }, [inspect]);
   // Compared by content, because the state is a new object after every action.
   const key = JSON.stringify(look);
   useEffect(() => { latest.current = JSON.parse(key); if (viewer.current) { show(viewer.current, latest.current); dress(viewer.current, latest.current); } }, [key]);
+  // The next car in the gallery starts as a whole car again.
+  useEffect(() => { if (inspect && viewer.current) { viewer.current.home(); setNear(1); } }, [inspect, look.model]);
   const spread = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   const down = (e: PointerEvent) => {
     if (!viewer.current) return; canvas.current!.setPointerCapture(e.pointerId); fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -40,24 +48,31 @@ export function Car3D({ look, name }: { look: CarLook; name: string }) {
   const move = (e: PointerEvent) => {
     if (!fingers.current.has(e.pointerId)) return;
     const before = fingers.current.size === 2 ? spread() : 0; fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (before) return void viewer.current?.zoom(spread() / before);
+    if (before) return closer(spread() / before);
     const f = from.current; if (!f) return; const dx = (e.clientX - f.x) * 0.55, dy = (e.clientY - f.y) * 0.25, dt = Math.max(1, e.timeStamp - f.at); viewer.current?.drag(dx, dy); from.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, v: f.v * 0.6 + (dx / dt) * 1000 * 0.4 };
   };
   const up = (e: PointerEvent) => {
-    if (!fingers.current.delete(e.pointerId) || fingers.current.size) return; const f = from.current; from.current = null;
+    if (!fingers.current.delete(e.pointerId)) return;
+    // One finger stays after a pinch: it goes on turning the car, from where it is.
+    if (fingers.current.size) { const [rest] = [...fingers.current.values()]; if (fingers.current.size === 1) from.current = { ...rest, at: e.timeStamp, v: 0 }; return; }
+    const f = from.current; from.current = null;
     viewer.current?.release(f && !calm() && e.timeStamp - f.at < 60 ? f.v : 0);
   };
   const by = (d: number) => viewer.current?.turnBy(d, !calm());
   return (
     <div className="absolute inset-0 select-none">
-      {status !== "ready" && <div className="absolute bottom-[6%] left-[2%] w-[56%]"><CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" /></div>}
-      <canvas ref={canvas} data-status={status} data-livery={dressed && dressed === look.fit?.livery ? "ready" : undefined} tabIndex={status === "ready" ? 0 : -1} role="slider" aria-label={t(`Putar ${name}`, `Turn the ${name}`)} aria-valuemin={0} aria-valuemax={359} aria-valuenow={angle} aria-valuetext={t(`${angle} derajat`, `${angle} degrees`)}
-        className={clsx("absolute inset-y-0 left-[-15%] h-full w-[88%] touch-none focus-visible:outline-0", status === "ready" ? "peer cursor-grab active:cursor-grabbing" : "invisible")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-        onKeyDown={(e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key], z = { "+": 1.2, "=": 1.2, "-": 1 / 1.2 }[e.key]; if (d) { e.preventDefault(); by(d); } else if (z) viewer.current?.zoom(z); else if (e.key === "Home") { e.preventDefault(); viewer.current?.face(0); } }} />
+      {status !== "ready" && <div className={clsx("absolute bottom-[6%]", inspect ? "inset-x-0 mx-auto w-[min(80%,60cqh)]" : "left-[2%] w-[56%]", faded && pale)}><CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" /></div>}
+      <canvas ref={canvas} data-status={status} data-zoom={inspect ? near.toFixed(2) : undefined} data-livery={dressed && dressed === look.fit?.livery ? "ready" : undefined} tabIndex={status === "ready" ? 0 : -1} role="slider" aria-label={t(`Putar ${name}`, `Turn the ${name}`)} aria-valuemin={0} aria-valuemax={359} aria-valuenow={angle} aria-valuetext={t(`${angle} derajat`, `${angle} degrees`)}
+        className={clsx("absolute inset-y-0 h-full touch-none transition-[filter,opacity] duration-300 focus-visible:outline-0", inspect ? "left-0 w-full" : "left-[-15%] w-[88%]", faded && pale, status === "ready" ? "peer cursor-grab active:cursor-grabbing" : "invisible")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        onKeyDown={(e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key], z = { "+": 1.2, "=": 1.2, "-": 1 / 1.2 }[e.key]; if (d) { e.preventDefault(); by(d); } else if (z) closer(z); else if (e.key === "Home") { e.preventDefault(); viewer.current?.face(0); } }} />
       <div aria-hidden className="pointer-events-none absolute inset-1 hidden rounded-lg border-3 border-accent peer-focus-visible:block" />
-      {status === "loading" && <p role="status" className="absolute bottom-2 left-[20%] text-sm font-bold">{t("Menyiapkan 3D", "Preparing 3D")}</p>}
+      {status === "loading" && <p role="status" className={clsx("absolute bottom-2 text-sm font-bold", inspect ? "inset-x-0 text-center" : "left-[20%]")}>{t("Menyiapkan 3D", "Preparing 3D")}</p>}
       {status === "none" && <p className="absolute inset-x-3 bottom-1 rounded-md bg-surface/90 px-2 py-1 text-sm">{t("Browser ini tidak bisa menampilkan 3D, jadi mobilnya tampil sebagai gambar.", "This browser cannot show 3D, so the car appears as a picture.")}</p>}
-      {status === "ready" && <button type="button" aria-label={t("Putar mobil", "Turn the car")} title={t("Putar mobil", "Turn the car")} onClick={() => by(45)} className="gloss-cta absolute bottom-[max(38px,8%)] left-[2.300cqw] grid h-11 w-13 md:h-14 md:w-17 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5"><TurnIcon className="size-7 md:size-9" /></button>}
+      {status === "ready" && <button type="button" aria-label={t("Putar mobil", "Turn the car")} title={t("Putar mobil", "Turn the car")} onClick={() => by(45)} className={clsx("gloss-cta absolute grid h-11 w-13 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-14 md:w-17", inspect ? "bottom-2 left-2" : "bottom-[max(38px,8%)] left-[2.300cqw]")}><TurnIcon className="size-7 md:size-9" /></button>}
+      {inspect && status === "ready" && <div role="group" aria-label={t("Perbesar atau perkecil", "Zoom")} className="on-hud gloss-blue absolute right-2 bottom-2 flex items-center rounded-pill border-2 border-surface text-on-hud shadow-pop">
+        <button type="button" aria-label={t("Perkecil", "Zoom out")} disabled={near <= REACH.far + 0.001} onClick={() => closer(1 / STEP)} className={zoomKey}><Minus aria-hidden className="size-5" strokeWidth={3} /></button>
+        <button type="button" aria-label={t(`Ukuran ${Math.round(near * 100)}%, kembalikan ke awal`, `Size ${Math.round(near * 100)}%, start over`)} onClick={() => { viewer.current?.home(); setNear(1); }} className="h-11 min-w-12 rounded-md text-sm font-bold tabular-nums hover:brightness-110">{Math.round(near * 100)}%</button>
+        <button type="button" aria-label={t("Perbesar", "Zoom in")} disabled={near >= REACH.near - 0.001} onClick={() => closer(STEP)} className={zoomKey}><Plus aria-hidden className="size-5" strokeWidth={3} /></button></div>}
     </div>
   );
 }

@@ -39,5 +39,5 @@ export async function open(browser, shots, kind, options, url) {
     const s = JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), "utf8")), day = QUIET; s.daily.day = day; s.wins.day = s.today.day = day; s.expo = { said: 9e8, entry: null }; s.dare = { seed: 7, n: 0, at: 4e12, day: "", done: 0 };
     await page.goto(url); await page.evaluate((s) => localStorage.setItem("garage-save-v1", s), JSON.stringify(s)); await page.reload(); await page.getByRole("link", { name: "Buka garasi" }).click(); await page.getByRole("navigation").waitFor(); return save();
   };
-  return { on, url, resume, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio };
+  return { kind, on, url, resume, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio };
 }

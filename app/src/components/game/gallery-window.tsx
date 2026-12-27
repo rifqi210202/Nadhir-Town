@@ -1,0 +1,96 @@
+"use client";
+import clsx from "clsx";
+import { Check, ChevronLeft, ChevronRight, Hand, Lock } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Car3D, pale } from "@/components/ui/car-3d";
+import { CarSprite } from "@/components/ui/car-sprite";
+import { Price } from "@/components/ui/currency";
+import { GameWindow } from "@/components/ui/game-window";
+import { RarityBadge } from "@/components/ui/rarity-badge";
+import { carFacts, drives, seats } from "@/game/car-facts";
+import * as cat from "@/game/catalog";
+import { gacha } from "@/game/gacha";
+import { useLang } from "@/game/i18n";
+import { spinBoxes } from "@/game/spin";
+import { useGame } from "@/game/store";
+import { classNames } from "./windows";
+
+/** By category, the cheapest first: the order on the wall, and the order of the arrows. */
+const wall = cat.rarities.map((r) => ({ ...r, cars: cat.allCars.filter((c) => c.rarity === r.id).sort((a, b) => a.price - b.price) })), order = wall.flatMap((r) => r.cars);
+const most = { power: Math.max(...order.map((c) => c.power)), top: Math.max(...order.map((c) => c.top)), tank: Math.max(...order.map((c) => c.tank)) };
+type Show = "all" | "open" | "locked";
+
+/** S53. Every car of the game on one wall. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it. */
+export function GalleryWindow({ onClose, onMine, onShop, onGacha }: { onClose: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void }) {
+  const { state } = useGame(), { t } = useLang(), [show, setShow] = useState<Show>("all"), [pick, setPick] = useState<string | null>(null), last = useRef<string | null>(null), list = useRef<HTMLDivElement>(null);
+  const isOpen = (id: string) => state.known.includes(id), open = order.filter((c) => isOpen(c.id)).length;
+  // Back on the wall, the car you looked at is where you left it.
+  useEffect(() => { if (pick) { last.current = pick; return; } if (last.current) list.current?.querySelector<HTMLElement>(`[data-car="${last.current}"]`)?.focus(); }, [pick]);
+  if (pick) return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><Exhibit id={pick} onPick={setPick} onBack={() => setPick(null)} onMine={onMine} onShop={onShop} onGacha={onGacha} /></GameWindow>;
+  const choices: [Show, string, number][] = [["all", t("Semua", "All"), order.length], ["open", t("Terbuka", "Unlocked"), open], ["locked", t("Terkunci", "Locked"), order.length - open]];
+  return (
+    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl">
+      <div ref={list}>
+        <p className="mb-2">{t(`${open} dari ${order.length} mobil terbuka. Mobil terbuka begitu pernah jadi milikmu. Ketuk mobil untuk melihatnya dari segala arah.`, `${open} of ${order.length} cars unlocked. A car unlocks once it has been yours. Tap a car to see it from all sides.`)}</p>
+        <fieldset className="mb-3 flex flex-wrap gap-2"><legend className="sr-only">{t("Tampilkan", "Show")}</legend>{choices.map(([id, name, n]) => (
+          <label key={id} className="flex h-11 cursor-pointer items-center rounded-pill border-2 border-line-input bg-surface px-3 text-sm sm:px-4 font-bold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="radio" name="gallery-show" className="sr-only" checked={show === id} onChange={() => setShow(id)} />{name} ({n})</label>))}</fieldset>
+        {wall.map((r) => { const cars = r.cars.filter((c) => show === "all" || isOpen(c.id) === (show === "open")); if (!cars.length) return null; return (
+          <section key={r.id} aria-label={t(...r.name)} className="mb-3 rounded-md border-2 border-line bg-surface-sunken p-2">
+            <p className="mb-2 flex items-center justify-between"><RarityBadge rarity={r.id} /><b className="text-sm tabular-nums">{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}</b></p>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(140px,45%),1fr))] gap-2">{cars.map((c) => { const has = isOpen(c.id); return (
+              <li key={c.id}><button type="button" data-car={c.id} onClick={() => setPick(c.id)} className={clsx("relative flex h-full w-full flex-col items-center rounded-md border-2 px-1.5 pb-2 text-center hover:border-accent", has ? "border-line bg-surface shadow-card" : "border-dashed border-line-input bg-surface-sunken")}>
+                <CarSprite model={c.id} paint={c.paint} className={clsx("w-full max-w-40", !has && pale)} />
+                {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
+                <span className={clsx("text-sm leading-4 font-bold", !has && "text-muted")}>{c.name}</span><span className="text-xs text-muted">{c.year}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
+          </section>); })}
+        {!order.some((c) => show === "all" || isOpen(c.id) === (show === "open")) && <p className="py-8 text-center text-muted">{t("Semua mobil sudah terbuka. Hebat!", "Every car is unlocked. Well done!")}</p>}
+      </div>
+    </GameWindow>
+  );
+}
+
+/** One car: the stage to turn it on, and everything there is to know. */
+function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha }: { id: string; onPick: (id: string) => void; onBack: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void }) {
+  const { state } = useGame(), { lang, t } = useLang(), m = cat.carModel(id), facts = carFacts[id], at = order.findIndex((c) => c.id === id), own = state.cars.filter((c) => c.model === id), open = state.known.includes(id);
+  const go = (d: number) => onPick(order[(at + d + order.length) % order.length].id), sold = cat.cars.some((c) => c.id === id), chance = gacha.cars[id], boxes = spinBoxes.filter((b) => id in b.cars);
+  // The window keeps its scroll, so a new car starts at the top.
+  const top = useRef<HTMLDivElement>(null); useEffect(() => { const room = top.current?.closest("[role=group]"); if (room) room.scrollTop = 0; }, [id]);
+  const status = own.length ? t(`Punya ${own.length}`, `${own.length} owned`) : open ? t("Pernah jadi milikmu", "Once yours") : t("Terkunci", "Locked");
+  const bar = (name: string, value: number, max: number, unit = "") => <div><dt className="flex justify-between text-sm"><span>{name}</span><b className="tabular-nums" aria-hidden>{value}{unit}</b></dt><dd className="h-3 overflow-hidden rounded-pill border border-line-input bg-surface-sunken"><span className="sr-only">{value}{unit}</span><span aria-hidden className="block h-full rounded-pill bg-linear-to-b from-sky to-accent" style={{ width: `${(value / max) * 100}%` }} /></dd></div>;
+  const cell = (name: string, value: ReactNode) => <div className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="text-sm leading-4.5 font-bold">{value}</dd></div>;
+  const arrow = "gloss-blue on-hud absolute top-[38%] grid size-11 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110";
+  return (
+    <>
+      <div ref={top} className="mb-2 flex items-center justify-between gap-2"><button type="button" onClick={onBack} className="gloss-plain flex h-11 items-center gap-1 rounded-md pr-3 pl-1.5 font-bold text-accent"><ChevronLeft aria-hidden className="size-6" strokeWidth={3} />{t("Semua mobil", "All cars")}</button><p className="text-sm font-bold tabular-nums">{at + 1} <span aria-hidden>/</span><span className="sr-only">{t("dari", "of")}</span> {order.length}</p></div>
+      <div className="grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]">
+        <div className="min-w-0 md:sticky md:top-0 md:self-start short:sticky short:top-0 short:self-start">
+          <div data-testid="exhibit" data-locked={!open || undefined} className="showroom-floor [container-type:size] relative h-[min(46dvh,22rem)] overflow-hidden rounded-lg border-4 border-hud md:h-[min(50dvh,27rem)] short:h-[calc(100dvh-8.75rem)]">
+            <Car3D inspect faded={!open} look={{ model: id, paint: m.paint }} name={m.name} />
+            <p className={clsx("pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 rounded-pill px-2.5 text-sm leading-7 font-bold", open ? "bg-success text-on-success" : "bg-hud text-on-hud")}>{open ? <Check aria-hidden className="size-4" strokeWidth={3.5} /> : <Lock aria-hidden className="size-4" strokeWidth={3} />}{status}</p>
+            <button type="button" aria-label={t("Mobil sebelumnya", "Previous car")} onClick={() => go(-1)} className={clsx(arrow, "left-2")}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>
+            <button type="button" aria-label={t("Mobil berikutnya", "Next car")} onClick={() => go(1)} className={clsx(arrow, "right-2")}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button>
+          </div>
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-center text-sm text-muted short:text-xs"><Hand aria-hidden className="size-4 shrink-0" />{t("Geser untuk memutar, cubit untuk zoom.", "Drag to turn, pinch to zoom.")}</p>
+        </div>
+        <div className="min-w-0">
+          <h3 className="wide text-xl leading-6 text-accent">{m.name}</h3>
+          <p className="mt-2 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1"><RarityBadge rarity={m.rarity} /><span className="text-sm">{m.year} · {t(...classNames[m.class])} · {t(`Kelas ${cat.gradeOf(m.power)}`, `Class ${cat.gradeOf(m.power)}`)}</span></p>
+          <dl className="grid gap-1.5">{bar(t("Tenaga", "Power"), m.power, most.power)}{bar(t("Kecepatan tertinggi", "Top speed"), m.top, most.top, " km/h")}{bar(t("Isi tangki", "Tank"), m.tank, most.tank)}</dl>
+          <section className="mt-3 rounded-md border-2 border-line p-2"><h4 className="font-bold">{t("Cara mendapatkan", "How to get it")}</h4>
+            <ul className="mt-1 list-disc pl-5 text-sm">
+              {sold && <li>{t("Toko mobil", "Car shop")}: <Price amount={m.price} currency="coins" className="inline-flex! align-bottom text-sm" />{state.level < m.level && `, ${t(`mulai level ${m.level}`, `from level ${m.level}`)}`}</li>}
+              {chance !== undefined && <li>Gacha {t(...gacha.name)}: {t(`peluang ${formatPercent(chance, lang)}`, `${formatPercent(chance, lang)} chance`)}</li>}
+              {boxes.map((b) => <li key={b.id}>Mystery Box {t(...b.name)}: {t(`peluang ${formatPercent(b.cars[id], lang)}`, `${formatPercent(b.cars[id], lang)} chance`)}</li>)}
+            </ul>
+            {own.length ? <Button size="sm" variant="secondary" className="mt-2 w-full" onClick={() => onMine(own[0].id)}>{t("Lihat mobilku", "See my car")}</Button> : sold ? <Button size="sm" className="mt-2 w-full" onClick={onShop}>{t("Ke toko mobil", "To the car shop")}</Button> : <Button size="sm" className="mt-2 w-full" onClick={onGacha}>{t("Ke gacha", "To the gacha")}</Button>}
+          </section>
+          <section className="mt-3"><h4 className="font-bold">{t("Mobil aslinya", "The real car")}</h4><p className="mt-0.5 leading-5">{t(...facts.story)}</p>
+            <dl className="mt-2 grid gap-1.5">{cell(t("Asal merek", "Brand from"), t(...facts.from))}{cell(t("Mesin", "Engine"), `${t(...facts.engine)}, ${t(...seats[facts.sits])}`)}{cell(t("Penggerak", "Driven by"), t(...drives[facts.drive]))}</dl>
+            <p className="mt-2 text-xs text-muted">{t("Tenaga, kelas, dan isi tangki hanya angka permainan, bukan milik mobil aslinya.", "Power, class and tank are numbers of the game, not of the real car.")}</p></section>
+        </div>
+      </div>
+    </>
+  );
+}
+const formatPercent = (v: number, lang: "id" | "en") => `${v.toLocaleString(lang === "id" ? "id-ID" : "en-US")}%`;

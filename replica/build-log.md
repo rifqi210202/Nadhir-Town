@@ -347,6 +347,17 @@ The owner asked for a gacha event with the cars of the film "Fast & Furious" of 
 - Ten cars are 120 files. The preview is now 466 files of at most 512, so there is room for three more cars before pictures have to be packed together.
 - There is no end date and no next event yet. A new event is a new table in `gacha.ts`.
 
+## The car gallery (v1.38, screen S53)
+
+The owner asked for a gallery with information about every car, a preview that turns 360 degrees, zoom by pinching the phone, and cars you do not have yet locked and in faded colors.
+
+- A new round button opens a wall with all 30 cars by category. My Own Cars stays what it was: your own cars, with your paint and parts. The gallery shows every model in its standard look.
+- "Locked" is about looks. A locked car can still be opened, turned and read about, because the owner asked for information about all cars, and the card says where to get it with a button that goes there.
+- A model unlocks once it has been yours, and stays open after it is sold or lost in a bet. That needs memory: `known` in the save, filled by `meet()` after every action and when a save is loaded. Cars sold before 1.38 were never written down, so they start locked.
+- The stage is `Car3D` with `inspect`: the car in the middle, zoom from 60% to 300%, buttons for people without a touch screen, and back to 100% with the next car. After a pinch, the finger that stays goes on turning the car, in My Own Cars too.
+- Faded is a CSS filter on the canvas and on the pictures (`pale`), so it costs no new images. It lowers contrast instead of making the car see-through, because the edge of the floor showed through it.
+- Tested with two simulated fingers in Chromium. Not tested on a real phone.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

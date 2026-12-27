@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.38", date: "2026-12-27", name: ["Galeri mobil", "Car gallery"], changes: [
+    ["Galeri berisi semua 30 mobil di game, lewat tombol bingkai di kanan layar.", "A gallery with all 30 cars of the game, behind the picture frame on the right."],
+    ["Setiap mobil bisa diputar 360 derajat dalam 3D. Cubit layar dengan dua jari untuk zoom, atau pakai tombol + dan -.", "Every car turns 360 degrees in 3D. Pinch with two fingers to zoom, or use the + and - buttons."],
+    ["Mobil yang belum pernah kamu punya terkunci dan berwarna pudar. Ada petunjuk cara mendapatkannya.", "Cars you never had are locked and pale, with a note on where to get them."],
+    ["Mobil yang sudah dijual tetap terbuka di galeri. Mobil yang dijual sebelum versi ini tidak tercatat.", "A car you sold stays unlocked. Cars sold before this version were not recorded."]] },
   { id: "1.37", date: "2026-12-26", name: ["Gacha Fast & Furious", "Fast & Furious gacha"], changes: [
     ["Acara gacha bertema film Fast & Furious (2009) di tombol bola ungu. Bayar dengan koin atau gems, isi dan peluangnya sama.", "A gacha event about the film Fast & Furious (2009) behind the purple ball. Pay with coins or gems, the cars and chances are the same."],
     ["Banyak bayangan mobil melaju di jalan malam, lalu satu mobil maju ke depan dan jadi milikmu.", "A pack of shadows races down a night road, then one car drives forward and is yours."],
