@@ -18,6 +18,7 @@ import { MAX_VIP, spentOn, VIP, vipGifts, vipLevel, vipNow, vipPay, vips } from 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crosswise, medalOf, newStop, nextBolt, NO_TIRES, planOf, press, pressesOf, tireClass, tireClasses, tirePay, TIRES, tiresLeft, treads, type Hand, type Stop, type TireClass } from "./tires.ts";
+import { filled, NO_ALBUM, page, pages, pagesReady, pageState, photoIn, photoMoods, photoPlaces, slotKeys, type Shot } from "./album.ts";
 import { carSet, carSets, setCount, setsOf, setsReady, setState } from "./sets.ts";
 import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
@@ -36,7 +37,7 @@ import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, garageOf, HEARTS, helpedAt, markAt, needHelp, neighbors } from "./hood.ts";
 import { makeVisit, palGarage, readVisit, type Pal } from "./share.ts";
-import { AGAIN, chapters, HALF, insteadOf, LAST, modeOf, PART, modes, racerOf, RACES, roadOf, storyAt, storyNow } from "./story.ts";
+import { AGAIN, chapters, HALF, insteadOf, LAST, modeOf, PART, modes, racerOf, RACES, roadOf, storyAt, storyNow, type PlaceId } from "./story.ts";
 import { dayGift, giftCar, giftCars, monthGift } from "./login.ts";
 import { carFacts } from "./car-facts.ts";
 import { questNow, questsOn, questsWait, weekly, weeklyPool } from "./quest.ts";
@@ -218,7 +219,7 @@ test("every car has all its pictures, and the wheel sheets follow the catalog", 
   // Every car has its marks for the pattern, in order, as many as the pattern for all cars has.
   type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.allCars.map((c) => c.id).sort());
   for (const [id, m] of Object.entries(nets.cars)) for (const [side, lines] of Object.entries(nets.any)) lines.forEach((line, i) => { const own = m[side][i]; assert.equal(own.length, line.length, `${id} ${side}`); [0, ...own, 1].forEach((v, k, all) => assert.ok(!k || v > all[k - 1], `${id} ${side} in order`)); });
-  assert.equal(run(game(), "snap", {}, T).state.counts.photo_taken, 1);
+  assert.equal(run(game(), "snap", { id: "photo-0001", shot: { kind: "garage", shape: "square", mood: "day", me: true } }, T).state.counts.photo_taken, 1);
 });
 test("a look is bought as a whole, and clothes are paid once", () => {
   const s0 = game({ coins: 2000, level: 3 }), base = s0.avatar, price = cat.cloth("batik").price + cat.cloth("cap").price;
@@ -397,7 +398,7 @@ test("a backup brings back the whole garage, whatever is going on in it", () => 
   let s = game({ coins: 9000000, credits: 500, level: 100, xp: 400000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
   play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("tuneUp", { car, part: "intake", to: 1 });
   for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
-  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("startTour", { id: "t2", tour: "bandung", car: "b-vw-kombi-1965", guests: [guestsOn(dayOf(T))[0].id] }); play("enterShow", { day: dayOf(T), car: "b-mini-cooper-1965" }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
+  play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("startTour", { id: "t2", tour: "bandung", car: "b-vw-kombi-1965", guests: [guestsOn(dayOf(T))[0].id] }); play("enterShow", { day: dayOf(T), car: "b-mini-cooper-1965" }); play("claimDaily", {}); play("snap", { id: "photo-0001", shot: { kind: "garage", shape: "wide", mood: "dusk", me: true } }); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
   s = upgradeSave(s, T); s.cars[2].fuel = 1; play("refuel", { car: s.cars[2].id, from: "pump" }); play("service", { car: s.cars[3].id, parts: ["oil", "filter"] });
   const back = readBackup(makeBackup(s, T), T + 5000);
   assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
@@ -820,6 +821,22 @@ test("changing tires: loosen, pull, the right tire, crosswise, and the clock dec
   assert.ok(tirePay(tireClass("champion"), 0, 100).coins * TIRES.perDay < 11000); const { tires: _, ...old } = structuredClone(one.state); assert.deepEqual(upgradeSave(old as State, T).tires, NO_TIRES); assert.deepEqual(readBackup(makeBackup(one.state, T), T)?.state.tires, one.state.tires);
   for (const bad of [{ used: 6 }, { best: { x: 5 } }, { best: { shop: -1 } }, { gold: ["x"] }] as Partial<State["tires"]>[]) assert.equal(readBackup(makeBackup({ ...one.state, tires: { ...one.state.tires, ...bad } }, T), T), null);
 });
+test("the photo album: a photo fills every place it fits, and a full page pays once", () => {
+  const place = { x: 0, y: 0, turn: 0 as const }, five = cat.rarities.map((r, i) => ({ id: `car${i}`, model: cat.allCars.find((c) => c.rarity === r.id)!.id, paint: "#ffffff", place: i < 3 ? place : null })), g = game({ cars: five, coins: 0, credits: 0 });
+  let n = 0; const shoot = (x: State, shot: Partial<Shot>, now = T) => run(x, "snap", { id: `photo-${String(++n).padStart(4, "0")}`, shot: { kind: "garage", shape: "square", mood: "day", me: false, ...shot } as Shot }, now), town = (car: string, to: PlaceId): Partial<Shot> => ({ kind: "car", car, place: to });
+  const one = shoot(g, { shape: "wide", me: true }), first = page("first"); assert.deepEqual(one.pages, ["first", "light", "crowd", "climate"]); assert.equal(filled(one.state, first), 3); assert.equal(photoIn(one.state, first, first.slots[0]), "photo-0001"); assert.equal(pageState(one.state, first), "open"); refuses("not_ready", () => run(one.state, "claimPage", { page: "first" }, T));
+  assert.deepEqual(run(one.state, "snap", { id: "photo-0001", shot: { kind: "garage", shape: "square", mood: "night", me: false } }, T).state.counts.photo_taken, 1, "one photo counts once");
+  const two = shoot(one.state, town("car0", "city")); assert.deepEqual(two.pages, ["first", "west", "rare"]); assert.equal(two.state.counts.car_photo, 1); assert.equal(pageState(two.state, first), "ready"); assert.equal(pagesReady(two.state), 1); assert.deepEqual(shoot(two.state, { mood: "day" }).pages, [], "the first photo keeps its place");
+  const paid = run(two.state, "claimPage", { page: "first" }, T); assert.deepEqual([paid.state.coins, paid.state.credits], [first.coins, first.credits]); assert.equal(pageState(paid.state, first), "claimed"); assert.equal(run(paid.state, "claimPage", { page: "first" }, T).reward, undefined); assert.equal(paid.state.counts.album_page, 1);
+  // Everything can be filled, the holidays on the days they are.
+  let s = two.state; for (const mood of photoMoods) s = shoot(s, { mood }).state; for (const to of photoPlaces) s = shoot(s, town("car1", to)).state; for (const c of five) s = shoot(s, town(c.id, "bay")).state; for (const c of climatesAhead(T)) s = shoot(s, {}, c.start).state;
+  assert.equal(filled(s, page("crowd")), 1, "three cars stand in the garage"); s = shoot({ ...s, cars: Array.from({ length: 10 }, (_, i) => ({ ...five[0], id: `m${i}`, place })) }, {}).state; for (const day of ["2026-12-25", "2027-03-09", "2027-08-17"]) s = shoot(s, {}, Date.parse(day)).state;
+  assert.deepEqual(pages.filter((p) => pageState(s, p) !== "ready").map((p) => p.id), []); for (const p of pages) s = run(s, "claimPage", { page: p.id }, T).state; assert.equal(pagesReady(s), 0); assert.ok(hasTitle(s, titles.find((x) => x.id === "album-all")!));
+  assert.equal(new Set(slotKeys).size, slotKeys.length); assert.equal(photoPlaces.length, 20);
+  for (const bad of [town("nobody", "city"), town("car0", "moon" as PlaceId), { shape: "round" }, { mood: "noon" }, { me: 1 }, { kind: "cat" }] as Partial<Shot>[]) refuses("gone", () => shoot(g, bad)); refuses("gone", () => run(g, "snap", { id: "x", shot: { kind: "garage", shape: "square", mood: "day", me: true } }, T));
+  const { album: _, ...old } = structuredClone(s); assert.deepEqual(upgradeSave(old as State, T).album, NO_ALBUM); assert.deepEqual(readBackup(makeBackup(two.state, T), T)?.state.album, two.state.album);
+  for (const bad of [{ done: ["x"] }, { done: ["first", "first"] }, { slots: { "first.x": "photo-0001" } }, { slots: { "first.car": "../x" } }, { slots: null }] as unknown as Partial<State["album"]>[]) assert.equal(readBackup(makeBackup({ ...two.state, album: { ...two.state.album, ...bad } }, T), T), null);
+});
 test("the Ferrari dealer: five Ferraris, other ones every week, for the price on the card", () => {
   const week = weekOf(T), seen = new Set<string>(); assert.deepEqual(pairs.flat().sort(), cat.allCars.filter((c) => c.name.startsWith("Ferrari ")).map((c) => c.id).sort(), "every Ferrari of the game, and nothing else"); assert.equal(pairs.length, DEALER_SLOTS);
   for (let w = weekOf(Date.UTC(2026, 11, 27)); w < 60 + weekOf(Date.UTC(2026, 11, 27)); w++) {
@@ -1182,7 +1199,7 @@ test("the profile: frames are bought once, titles are earned, and a name follows
   const data = "data:image/jpeg;base64,AAAA", file = readBackup(makeBackup(own, T, { "face-1234567": data }), T); assert.deepEqual(file?.pictures, { "face-1234567": data }); assert.deepEqual(file?.state.profile, own.profile);
   // Titles.
   assert.deepEqual(myTitles(game()).map((x) => x.id), ["newcomer"]); refuses("not_ready", () => run(g, "setProfile", { title: "drag" }, T)); const w = { ...g, counts: { race_won: 60 } }; assert.deepEqual(newTitles(w).map((x) => x.id), ["rookie", "asphalt", "boss"]); const seen = run(w, "seeTitles", {}, T).state; assert.equal(newTitles(seen).length, 0); assert.equal(run(seen, "setProfile", { title: "asphalt" }, T).state.profile.title, "asphalt"); assert.equal(run(seen, "setProfile", { title: "" }, T).state.profile.title, "");
-  const all = { ...g, level: 100, sets: carSets.map((x) => x.id), tires: { ...NO_TIRES, gold: tireClasses.map((c) => c.id) }, daily: { day: "", days: 99 }, champ: { runs: {}, medals: Object.fromEntries(leagues.map((l) => [l.id, [1, 0, 0]])) }, vip: { ...g.vip, spent: 9e9 }, kopdar: { ...g.kopdar, fame: 5000, friends: Object.fromEntries(members.map((m) => [m.id, 9])) }, known: cat.allCars.map((c) => c.id), hood: { ...g.hood, friends: Object.fromEntries(neighbors.map((n) => [n.id, 99])) }, counts: new Proxy({}, { get: () => 9999 }) } as State; for (const x of titles) assert.ok(hasTitle(all, x), `${x.id} can be reached`);
+  const all = { ...g, level: 100, sets: carSets.map((x) => x.id), tires: { ...NO_TIRES, gold: tireClasses.map((c) => c.id) }, daily: { day: "", days: 99 }, champ: { runs: {}, medals: Object.fromEntries(leagues.map((l) => [l.id, [1, 0, 0]])) }, vip: { ...g.vip, spent: 9e9 }, kopdar: { ...g.kopdar, fame: 5000, friends: Object.fromEntries(members.map((m) => [m.id, 9])) }, known: cat.allCars.map((c) => c.id), album: { ...NO_ALBUM, done: pages.map((p) => p.id) }, hood: { ...g.hood, friends: Object.fromEntries(neighbors.map((n) => [n.id, 99])) }, counts: new Proxy({}, { get: () => 9999 }) } as State; for (const x of titles) assert.ok(hasTitle(all, x), `${x.id} can be reached`);
   // The car on the page, also after it is sold.
   const two = run({ ...g, coins: 900000 }, "buyCar", { id: "b", model: "ford-mustang-1967" }, T).state; assert.equal(mainCar(two).id, "b", "the strongest one"); const set = run(two, "setProfile", { car: two.cars[0].id }, T).state; assert.equal(mainCar(set).id, two.cars[0].id); assert.equal(mainCar(run(set, "sellCar", { car: two.cars[0].id }, T).state).id, "b"); refuses("gone", () => run(g, "setProfile", { car: "x" }, T));
   // A new name.

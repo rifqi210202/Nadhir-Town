@@ -19,6 +19,7 @@ import { FREE_PLATE, readPlate } from "./plates.ts";
 import { canWash, mud, WASH, washPay } from "./wash.ts";
 import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
 import { CHAMP, champId, champRace, league, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, tableOf, type Champ, type Run as Season } from "./champ.ts";
+import { canShoot, NO_ALBUM, page as albumPage, pageState, paste, type Album, type Shot } from "./album.ts";
 import { carSet, setState } from "./sets.ts";
 import { medalOf, NO_TIRES, pressesOf, tireClass, tirePay, TIRES, tiresLeft, totalOf, type TireResult, type Tires } from "./tires.ts";
 import { NO_POT, nextSpot, POT, potId, potOf, potRace, table, usedOn, type OpenPot, type Pot, type Spot } from "./pot.ts";
@@ -94,6 +95,8 @@ export type State = {
   sets: string[];
   /** The tire changes: how many paid today, and the best times. */
   tires: Tires;
+  /** Which photo is where in the album, see album.ts. */
+  album: Album;
   /** The map adventure: which season, and the road taken at every step so far. */
   trail: { season: number; picks: number[] };
   /** Employees you hired, with the jobs each one has finished. */
@@ -139,7 +142,7 @@ export type State = {
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; /** What a talk at the coffee shop brought. `bond` is set when you got closer. */ talk?: { good: boolean; fame: number; fresh: boolean; bond?: number; all?: true }; /** How many of the coins were for collecting quickly. */ quick?: number; /** How a tire change ended. The coins and the XP are in the reward. */ tires?: TireResult; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** A coin race. `coins` is the pot, only for the winner of the final. */ pot?: { spot: Spot; stage: 0 | 1; won: boolean; coins?: number }; /** A race of a championship: the place in it, and in the end the place in the season. */ champ?: { id: string; run: Season; place: number; end?: { place: number; first: boolean } }; /** A finished team race. `cup` is set when it brought the cup, `first` when it was the first one of its kind. */ prix?: PrixVerdict & { id: string; stage: number; cup?: true; first?: true }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** What a search in the junkyard brought. */ dug?: Dug; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
+export type Outcome = { reward?: Reward; /** The pages of the album that a photo helped to fill. */ pages?: string[]; /** What a talk at the coffee shop brought. `bond` is set when you got closer. */ talk?: { good: boolean; fame: number; fresh: boolean; bond?: number; all?: true }; /** How many of the coins were for collecting quickly. */ quick?: number; /** How a tire change ended. The coins and the XP are in the reward. */ tires?: TireResult; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** A coin race. `coins` is the pot, only for the winner of the final. */ pot?: { spot: Spot; stage: 0 | 1; won: boolean; coins?: number }; /** A race of a championship: the place in it, and in the end the place in the season. */ champ?: { id: string; run: Season; place: number; end?: { place: number; first: boolean } }; /** A finished team race. `cup` is set when it brought the cup, `first` when it was the first one of its kind. */ prix?: PrixVerdict & { id: string; stage: number; cup?: true; first?: true }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** What a search in the junkyard brought. */ dug?: Dug; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
   /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean };
   /** The race crew that was there, and what they added. It is already in the reward. `spared` means the strain did no harm. */ pit?: { crew: string[]; coins: number; xp: number; free: boolean; spared: boolean };
   /** The car that came out of the gacha, how many of that model you had before, and whether it went to storage. */ gacha?: { model: string; had: number; stored: boolean };
@@ -219,7 +222,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.auction ??= { done: [], live: null, mine: null, day: "", n: 0 }; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; s.sets ??= []; s.tires ??= structuredClone(NO_TIRES); meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.junk ??= { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= []; s.plates ??= [];
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.auction ??= { done: [], live: null, mine: null, day: "", n: 0 }; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; s.sets ??= []; s.tires ??= structuredClone(NO_TIRES); s.album ??= structuredClone(NO_ALBUM); meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.junk ??= { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= []; s.plates ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -331,7 +334,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, profile: structuredClone(NEW_PROFILE), vip: structuredClone(NO_VIP), kopdar: structuredClone(NO_CLUB), prix: structuredClone(NO_PRIX), champ: structuredClone(NO_CHAMP), pot: structuredClone(NO_POT), mail: structuredClone(NO_MAIL), coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -986,8 +989,16 @@ export const actions = {
     if (i.level === undefined) { if (!daily) return {}; s.vip.day = day; return { reward: earn(s, daily) }; }
     const v = levels.find((x) => x.level === i.level); if (!v) return {}; s.vip.taken.push(v.level); return { reward: earn(s, v.gift) };
   },
-  /** The picture itself never leaves the browser. This only counts that one was taken. */
-  snap(s: State, _: object, now: number): Outcome { happened(s, "photo_taken", now); return {}; },
+  /** The picture itself never leaves the browser, see album-shelf.ts. This counts it and finds its places in the album. */
+  snap(s: State, i: { id: string; shot: Shot }, now: number): Outcome {
+    if (s.album.last === i.id) return {}; need(isPictureId(i.id) && canShoot(s, i.shot), "gone");
+    s.album.last = i.id; happened(s, "photo_taken", now); if (i.shot.kind === "car") happened(s, "car_photo", now); return { pages: paste(s, i.id, i.shot, now) };
+  },
+  /** The reward of a full page, once. */
+  claimPage(s: State, i: { page: string }, now: number): Outcome {
+    const p = albumPage(i.page), at = pageState(s, p); if (at === "claimed") return {}; need(at === "ready", "not_ready");
+    s.album.done.push(p.id); happened(s, "album_page", now); return { reward: earn(s, { coins: p.coins, xp: p.xp, credits: p.credits }) };
+  },
   /** One gem for coins. `have` is what the player saw, so a repeated click does nothing. */
   swapGems(s: State, i: { have: number }): Outcome {
     if (s.credits !== i.have) return {};

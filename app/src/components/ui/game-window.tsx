@@ -17,6 +17,8 @@ type Props = {
   onRetry?: () => void;
   tabs?: { value: string; label: string; content: ReactNode }[];
   defaultTab?: string;
+  /** For a window that changes its tab by itself. Goes with `onTab`. */
+  tab?: string;
   /** For a window that has to come back to the same tab. */
   onTab?: (value: string) => void;
   children?: ReactNode;
@@ -47,7 +49,7 @@ export function useWindowKeys(open: boolean, onOpenChange: (open: boolean) => vo
 
 const room = "relative min-h-0 overflow-y-auto p-4 -outline-offset-2 short:grow short:py-3 short:pr-[max(1rem,var(--sr))] short:pl-[max(1rem,var(--sl))]";
 /** Every menu in the game. Centered on wide screens, a bottom sheet on phones. */
-export function GameWindow({ open, onOpenChange, title, size = "lg", status = "ready", onRetry, tabs, defaultTab, onTab, children, footer }: Props) {
+export function GameWindow({ open, onOpenChange, title, size = "lg", status = "ready", onRetry, tabs, defaultTab, tab, onTab, children, footer }: Props) {
   const { t: tr } = useLang();
   // Windows open from state, not from a Radix trigger, so we return focus ourselves.
   const opener = useRef<HTMLElement | null>(null);
@@ -85,7 +87,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
             <Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 short:size-10 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
           </header>
           {body ?? (tabs ? (
-            <Tabs.Root defaultValue={defaultTab ?? tabs[0]?.value} onValueChange={onTab} className="flex min-h-0 flex-col short:flex-1">
+            <Tabs.Root value={tab} defaultValue={defaultTab ?? tabs[0]?.value} onValueChange={onTab} className="flex min-h-0 flex-col short:flex-1">
               <Tabs.List aria-label={title} className="flex shrink-0 gap-1 overflow-x-auto border-b-2 border-accent bg-accent-soft px-2 pt-2 short:pt-1 short:pr-[max(0.5rem,var(--sr))] short:pl-[max(0.5rem,var(--sl))]">
                 {tabs.map((t) => (
                   <Tabs.Trigger key={t.value} value={t.value}

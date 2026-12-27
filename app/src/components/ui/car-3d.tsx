@@ -1,7 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { Minus, Plus } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { useLang } from "@/game/i18n";
 import { plateSpots, type CarLook } from "./car-layers";
 import { filmOf, liftOf, neons } from "./car-look";
@@ -17,13 +17,16 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const REACH = { far: 0.6, near: 3 }, STEP = 1.3;
 /** Washed out but not see-through, for a car that was never yours. The order matters: brighter comes last. */
 export const pale = "[filter:saturate(.4)_contrast(.42)_brightness(1.5)]";
+/** What the camera of the photo window can ask for. Null while there is no 3D. */
+export type CarCamera = { photo: (w: number, h: number) => HTMLCanvasElement; turn: (degrees: number) => void; closer: (x: number) => void };
 /**
  * The car in 3D on the left of a showroom. Drag it, press the round button or use the arrows; two fingers or the wheel of a mouse bring it closer.
  * Without 3D in the browser it stays a picture. The parent gives the size and the floor.
  * `stand` is for the profile: the car stands on a round platform, so it only turns and shows no buttons for its size.
+ * `camera` is for taking photos: there are no buttons on the picture, whoever holds the ref turns the car and gets the photo. `onCamera` says when it is ready, or that there is no 3D.
  * `inspect` is for the gallery: the car stands in the middle, goes further away and much closer, and has buttons for that. `faded` is a car you never had.
  */
-export function Car3D({ look, name, inspect, faded, stand }: { look: CarLook; name: string; inspect?: boolean; faded?: boolean; stand?: boolean }) {
+export function Car3D({ look, name, inspect, faded, stand, camera, onCamera }: { camera?: RefObject<CarCamera | null>; onCamera?: (ready: boolean) => void; look: CarLook; name: string; inspect?: boolean; faded?: boolean; stand?: boolean }) {
   const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), viewer = useRef<Viewer | null>(null), latest = useRef(look), from = useRef<{ x: number; y: number; at: number; v: number } | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>());
   const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0), [near, setNear] = useState(1), closer = (x: number) => { if (viewer.current) setNear(viewer.current.zoom(x)); }, [dressed, setDressed] = useState("");
   const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
@@ -34,10 +37,11 @@ export function Car3D({ look, name, inspect, faded, stand }: { look: CarLook; na
     let off = false; const el = canvas.current!, wheel = (e: WheelEvent) => { if (!viewer.current) return; e.preventDefault(); setNear(viewer.current.zoom(Math.exp(-e.deltaY / 600))); };
     import("../../../scripts/cars/live.js").then(({ createViewer }) => createViewer(el, setAngle, inspect ? REACH : undefined)).then((v) => {
       if (off) return v.dispose(); viewer.current = v; show(v, latest.current); dress(v, latest.current); hang(v, latest.current); setStatus("ready");
-    }).catch((e) => { console.warn(e); if (!off) setStatus("none"); });
+      if (camera) { v.circle(false); camera.current = { photo: v.photo, turn: (d) => v.turnBy(d, !calm()), closer: (x) => setNear(v.zoom(x)) }; onCamera?.(true); }
+    }).catch((e) => { console.warn(e); if (!off) { setStatus("none"); onCamera?.(false); } });
     el.addEventListener("wheel", wheel, { passive: false });
-    return () => { off = true; el.removeEventListener("wheel", wheel); viewer.current?.dispose(); viewer.current = null; };
-  }, [inspect]);
+    return () => { off = true; el.removeEventListener("wheel", wheel); viewer.current?.dispose(); viewer.current = null; if (camera) camera.current = null; };
+  }, [inspect]); // eslint-disable-line react-hooks/exhaustive-deps
   // Compared by content, because the state is a new object after every action.
   const key = JSON.stringify(look);
   useEffect(() => { latest.current = JSON.parse(key); if (viewer.current) { show(viewer.current, latest.current); dress(viewer.current, latest.current); hang(viewer.current, latest.current); } }, [key]);
@@ -64,15 +68,15 @@ export function Car3D({ look, name, inspect, faded, stand }: { look: CarLook; na
   const by = (d: number) => viewer.current?.turnBy(d, !calm());
   return (
     <div className="absolute inset-0 select-none">
-      {status !== "ready" && <div className={clsx("absolute bottom-[6%]", inspect ? "inset-x-0 mx-auto w-[min(80%,60cqh)]" : "left-[2%] w-[56%]", faded && pale)}><CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" /></div>}
+      {status !== "ready" && <div className={clsx("absolute", camera ? "bottom-[20%]" : "bottom-[6%]", inspect ? "inset-x-0 mx-auto w-[min(80%,60cqh)]" : "left-[2%] w-[56%]", faded && pale)}><CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" /></div>}
       <canvas ref={canvas} data-status={status} data-zoom={inspect ? near.toFixed(2) : undefined} data-livery={dressed && dressed === look.fit?.livery ? "ready" : undefined} tabIndex={status === "ready" ? 0 : -1} role="slider" aria-label={t(`Putar ${name}`, `Turn the ${name}`)} aria-valuemin={0} aria-valuemax={359} aria-valuenow={angle} aria-valuetext={t(`${angle} derajat`, `${angle} degrees`)}
         className={clsx("absolute inset-y-0 h-full touch-none transition-[filter,opacity] duration-300 focus-visible:outline-0", inspect ? "left-0 w-full" : "left-[-15%] w-[88%]", faded && pale, status === "ready" ? "peer cursor-grab active:cursor-grabbing" : "invisible")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onKeyDown={(e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key], z = { "+": 1.2, "=": 1.2, "-": 1 / 1.2 }[e.key]; if (d) { e.preventDefault(); by(d); } else if (z) closer(z); else if (e.key === "Home") { e.preventDefault(); viewer.current?.face(0); } }} />
       <div aria-hidden className="pointer-events-none absolute inset-1 hidden rounded-lg border-3 border-accent peer-focus-visible:block" />
       {status === "loading" && <p role="status" className={clsx("absolute bottom-2 text-sm font-bold", inspect ? "inset-x-0 text-center" : "left-[20%]")}>{t("Menyiapkan 3D", "Preparing 3D")}</p>}
-      {status === "none" && <p className="absolute inset-x-3 bottom-1 rounded-md bg-surface/90 px-2 py-1 text-sm">{t("Browser ini tidak bisa menampilkan 3D, jadi mobilnya tampil sebagai gambar.", "This browser cannot show 3D, so the car appears as a picture.")}</p>}
-      {status === "ready" && <button type="button" aria-label={t("Putar mobil", "Turn the car")} title={t("Putar mobil", "Turn the car")} onClick={() => by(45)} className={clsx("gloss-cta absolute grid h-11 w-13 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-14 md:w-17", inspect ? "bottom-2 left-2" : "bottom-[max(38px,8%)] left-[2.300cqw]")}><TurnIcon className="size-7 md:size-9" /></button>}
-      {inspect && !stand && status === "ready" && <div role="group" aria-label={t("Perbesar atau perkecil", "Zoom")} className="on-hud gloss-blue absolute right-2 bottom-2 flex items-center rounded-pill border-2 border-surface text-on-hud shadow-pop">
+      {status === "none" && !camera && <p className="absolute inset-x-3 bottom-1 rounded-md bg-surface/90 px-2 py-1 text-sm">{t("Browser ini tidak bisa menampilkan 3D, jadi mobilnya tampil sebagai gambar.", "This browser cannot show 3D, so the car appears as a picture.")}</p>}
+      {status === "ready" && !camera && <button type="button" aria-label={t("Putar mobil", "Turn the car")} title={t("Putar mobil", "Turn the car")} onClick={() => by(45)} className={clsx("gloss-cta absolute grid h-11 w-13 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-14 md:w-17", inspect ? "bottom-2 left-2" : "bottom-[max(38px,8%)] left-[2.300cqw]")}><TurnIcon className="size-7 md:size-9" /></button>}
+      {inspect && !stand && !camera && status === "ready" && <div role="group" aria-label={t("Perbesar atau perkecil", "Zoom")} className="on-hud gloss-blue absolute right-2 bottom-2 flex items-center rounded-pill border-2 border-surface text-on-hud shadow-pop">
         <button type="button" aria-label={t("Perkecil", "Zoom out")} disabled={near <= REACH.far + 0.001} onClick={() => closer(1 / STEP)} className={zoomKey}><Minus aria-hidden className="size-5" strokeWidth={3} /></button>
         <button type="button" aria-label={t(`Ukuran ${Math.round(near * 100)}%, kembalikan ke awal`, `Size ${Math.round(near * 100)}%, start over`)} onClick={() => { viewer.current?.home(); setNear(1); }} className="h-11 min-w-12 rounded-md text-sm font-bold tabular-nums hover:brightness-110">{Math.round(near * 100)}%</button>
         <button type="button" aria-label={t("Perbesar", "Zoom in")} disabled={near >= REACH.near - 0.001} onClick={() => closer(STEP)} className={zoomKey}><Plus aria-hidden className="size-5" strokeWidth={3} /></button></div>}

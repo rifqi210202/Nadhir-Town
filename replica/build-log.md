@@ -633,6 +633,17 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - It can be played with the keyboard. The steps have no time limit, so slow hands always finish and get the small pay.
 - Not known yet: whether the medal times are right for real fingers. They were set by counting presses, and only a program has played it.
 
+## Photo album (v1.61, screens S26 and S77 to S79)
+
+- The camera window has three tabs: camera, album and reward pages. The garage photo works as before. A photo of one car is new: a town of the story behind it, the car in 3D in front, and a name plate on top.
+- The 20 towns use the race pictures that were already there, so there is no new picture file. Without WebGL the car is a flat picture that cannot be turned.
+- Every photo goes into the album by itself. The files are too large for the save, so they live in IndexedDB (`garage-album`), at most 60. They are not in the backup file, and the album says so. When the album is full or the browser refuses, the player is told, and the photo still counts and can be saved.
+- The save only keeps which photo filled which place. So a page stays full after its photo was deleted, and a restored backup shows a check mark where the photo is missing.
+- `engine.ts` decides which places a photo fills, from the state at that moment (cars in the garage, season, holiday, rarity of the car). It cannot see the picture itself.
+- Eight pages of our own, 35 places. The holiday page takes until all three holidays have passed. Every page pays once.
+- A photo of the album can become the profile photo: the same square cut as an uploaded picture.
+- Not known yet: how sharing and saving behave on real phones, and how fast 60 photos load on an old one.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

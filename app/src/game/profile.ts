@@ -1,4 +1,5 @@
 // The profile page: frames, photos, titles, and the car that stands next to them. Plain lists and functions, drawn by portrait.tsx and profile-page.tsx.
+import { pages } from "./album.ts";
 import * as cat from "./catalog.ts";
 import { leagues } from "./champ.ts";
 import type { State } from "./engine.ts";
@@ -97,6 +98,8 @@ export const titles: Title[] = [
   { id: "high-pot", name: ["Dompet Tebal", "Deep Pockets"], rarity: "epic", how: ["Menangkan 25 balapan taruhan koin", "Win 25 coin races"], target: 25, of: n("pot_won") },
   { id: "wrench", name: ["Tangan Kilat", "Quick Hands"], rarity: "uncommon", how: ["Raih 10 medali emas ganti ban", "Win gold in 10 tire changes"], target: 10, of: n("tires_gold") },
   { id: "pit-chief", name: ["Kepala Pit", "Pit Chief"], rarity: "epic", how: [`Medali emas ganti ban di ketiga kelas`, `Gold in all three classes of the tire change`], target: tireClasses.length, of: (s) => s.tires.gold.length },
+  { id: "album", name: ["Juru Kamera", "Camera Operator"], rarity: "uncommon", how: ["Penuhi 3 halaman album", "Fill 3 pages of the album"], target: 3, of: (s) => s.album.done.length },
+  { id: "album-all", name: ["Fotografer Keliling", "Roving Photographer"], rarity: "legendary", how: [`Penuhi semua ${pages.length} halaman album`, `Fill all ${pages.length} pages of the album`], target: pages.length, of: (s) => s.album.done.length },
   { id: "sets", name: ["Pemburu Koleksi", "Set Hunter"], rarity: "rare", how: ["Lengkapi 4 koleksi mobil", "Complete 4 car sets"], target: 4, of: (s) => s.sets.length },
   { id: "curator", name: ["Kurator Agung", "Grand Curator"], rarity: "legendary", how: [`Lengkapi semua ${carSets.length} koleksi mobil`, `Complete all ${carSets.length} car sets`], target: carSets.length, of: (s) => s.sets.length },
   { id: "known", name: ["Kenal Semua Orang", "Knows Everybody"], rarity: "rare", how: [`Kenal ${members.length} orang di kopdar`, `Know ${members.length} people from the meets`], target: members.length, of: (s) => Object.keys(s.kopdar.friends).length },

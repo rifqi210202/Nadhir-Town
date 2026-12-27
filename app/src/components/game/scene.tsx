@@ -8,6 +8,7 @@ import { CarSprite } from "@/components/ui/car-sprite";
 import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, SpongeIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
+import { pagesReady } from "@/game/album";
 import * as cat from "@/game/catalog";
 import { carStop, footprint, isBay, lotSize, quickBonus, runStatus, sideways, type Place, type State } from "@/game/engine";
 import { markAt, type Chore, type ChoreId } from "@/game/hood";
@@ -238,7 +239,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
       </div>
       {/* On a short screen the buttons continue in a second column, away from the menu. */}
       <div className="absolute top-[calc(14rem+var(--st))] right-3 z-10 flex max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:top-2 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5">
-        {onPhoto && <RoundTool label={t("Foto garasi", "Garage photo")} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
+        {onPhoto && <RoundTool label={pagesReady(state) ? t("Foto garasi, ada hadiah album", "Garage photo, an album reward is waiting") : t("Foto garasi", "Garage photo")} dot={pagesReady(state) > 0} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );
 }

@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.61", date: "2026-12-27", name: ["Album foto", "Photo album"], changes: [
+    ["Tombol kamera sekarang membuka kamera dan album. Setiap foto yang kamu jepret otomatis masuk ke album, sampai 60 foto.", "The camera button now opens a camera and an album. Every photo you take goes into the album by itself, up to 60 photos."],
+    ["Mobilmu juga bisa difoto sendirian: pilih mobilnya, pilih satu dari 20 kota, lalu putar mobilnya sampai sudutnya pas.", "You can photograph one car too: pick the car, pick one of 20 towns, and turn the car until the angle is right."],
+    ["Di album, foto bisa diberi tulisan dan bintang, disimpan ke perangkat, dijadikan foto profil, atau dihapus.", "In the album you can add words and a star to a photo, save it to your device, make it your profile photo, or delete it."],
+    ["Ada 8 halaman hadiah, misalnya Keliling barat dan Lima musim. Isi semua tempatnya dengan foto, lalu ambil koin, gems, dan XP.", "There are 8 reward pages, such as Around the west and Five seasons. Fill every place with a photo, then collect coins, gems and XP."],
+    ["Ada juga 3 misi dan 2 gelar baru.", "There are also 3 new missions and 2 new titles."]] },
   { id: "1.60", date: "2026-12-27", name: ["Main ganti ban", "Tire change game"], changes: [
     ["Ada permainan baru di Acara: Ganti ban. Buka baut, lepas roda lama, ambil ban yang diminta papan, lalu kencangkan bautnya menyilang, secepat mungkin.", "There is a new game under Events: Tire change. Loosen the bolts, pull off the old wheel, take the tire on the sign, and tighten the bolts crosswise, as fast as you can."],
     ["Ada tiga kelas: Bengkel, Balapan, dan Juara. Waktumu menentukan medali emas, perak, atau perunggu, dan rekormu disimpan.", "There are three classes: Workshop, Race and Champion. Your time decides between gold, silver and bronze, and your record is kept."],

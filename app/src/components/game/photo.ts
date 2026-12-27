@@ -36,13 +36,41 @@ async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car
   g.restore(); sheets.forEach((b) => b.close());
 }
 
+/** Where the towns of the story are, for a photo of one car. */
+const files = new Map<string, Promise<Blob>>();
+async function town(name: string) {
+  let p = files.get(name); if (!p) { p = fetch(`${process.env.NEXT_PUBLIC_ASSETS ?? "/"}story/${name}.webp`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.blob(); }); p.catch(() => files.delete(name)); files.set(name, p); }
+  return createImageBitmap(await p);
+}
+/** The street starts here, from the top of the picture. The car stands on it. */
+const STREET = 0.64, /** Where the edge of the street begins in its picture, below the crowd. */ CURB = 0.206;
+/** The town, the street, and the player beside the car. Everything that is behind the car. */
+export async function drawTown(c: HTMLCanvasElement, o: { place: string; shape: PhotoShape; me: SVGSVGElement | null }) {
+  const [W, H] = shapes[o.shape], [back, road] = await Promise.all([town(`${o.place}-wide`), town(`${o.place}-road`)]), spare = canvas(W, H), g = spare.g, top = Math.round(H * STREET);
+  const k = Math.max(W / back.width, (top + 4) / back.height); g.drawImage(back, (W - back.width * k) / 2, top + 4 - back.height * k, back.width * k, back.height * k);
+  // The street without its crowd and without its near edge.
+  const from = Math.round(road.height * CURB), high = Math.round(road.height * 0.9) - from; g.drawImage(road, 0, from, Math.min(road.width, (high * W) / (H - top)), high, 0, top, W, H - top);
+  const f = g.createLinearGradient(0, top, 0, H); f.addColorStop(0, "rgb(8 38 74 / 0)"); f.addColorStop(1, "rgb(8 38 74 / .38)"); g.fillStyle = f; g.fillRect(0, top, W, H - top);
+  if (o.me) { const tall = Math.min(W * 0.4, H * 0.42), x = W * 0.05, y = H * 0.75 - tall; g.save(); g.fillStyle = "rgb(8 20 40 / .3)"; g.beginPath(); g.ellipse(x + tall / 3, y + tall * 0.95, tall * 0.24, tall * 0.045, 0, 0, 7); g.fill(); g.restore(); await drawSvg(g, o.me, tall * (2 / 3), tall, 1, x, y); }
+  back.close(); road.close(); c.width = W; c.height = H; c.getContext("2d")!.drawImage(spare.c, 0, 0);
+}
+/** Only the name plate, on a clear picture. */
+export async function drawPlate(c: HTMLCanvasElement, shape: PhotoShape, name: string, line: string) { const [W, H] = shapes[shape], f = await fonts(), spare = canvas(W, H); plate(spare.g, W, H, name, line, f); c.width = W; c.height = H; c.getContext("2d")!.drawImage(spare.c, 0, 0); }
+/** Puts the three layers together. Without 3D the car is drawn from its pictures, where the page shows it too. */
+export async function takeCarPhoto(o: { shape: PhotoShape; town: HTMLCanvasElement; plate: HTMLCanvasElement; car: HTMLCanvasElement | CarLook }): Promise<Blob> {
+  const [W, H] = shapes[o.shape], { c, g } = canvas(W, H); g.drawImage(o.town, 0, 0);
+  if (o.car instanceof HTMLCanvasElement) g.drawImage(o.car, 0, 0, W, H); else { const w = Math.min(W * 0.8, H * 0.6), h = w * 0.875; await drawCar(g, { car: o.car, view: "show", flip: false, at: { x: (W - w) / 2, y: H * 0.8 - h, w, h } }); }
+  g.drawImage(o.plate, 0, 0); return toFile(c);
+}
+const toFile = (c: HTMLCanvasElement) => new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("empty photo"))), "image/jpeg", 0.92));
+
 type Words = { text: string; at: DOMMatrix; size: number; fill: string; font: string };
 /** A picture of an SVG has no access to the fonts of the page, so writing is taken out and drawn afterwards. */
-async function drawSvg(g: CanvasRenderingContext2D, svg: SVGSVGElement, W: number, H: number, scale: number) {
+async function drawSvg(g: CanvasRenderingContext2D, svg: SVGSVGElement, W: number, H: number, scale: number, x = 0, y = 0) {
   const words: Words[] = [...svg.querySelectorAll("text")].map((x) => ({ text: x.textContent ?? "", at: DOMMatrix.fromMatrix(x.getCTM()!), size: Number(x.getAttribute("font-size")), fill: x.getAttribute("fill") ?? "#000", font: getComputedStyle(x).fontFamily }));
   const copy = svg.cloneNode(true) as SVGSVGElement; copy.querySelectorAll("text").forEach((x) => x.remove()); copy.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copy.setAttribute("width", `${W}`); copy.setAttribute("height", `${H}`);
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: "image/svg+xml" }));
-  try { g.drawImage(await picture(url), 0, 0, W, H); } finally { URL.revokeObjectURL(url); }
+  try { g.drawImage(await picture(url), x, y, W, H); } finally { URL.revokeObjectURL(url); }
   for (const w of words) { g.save(); g.scale(scale, scale); g.transform(w.at.a, w.at.b, w.at.c, w.at.d, w.at.e, w.at.f); g.font = `${w.size}px ${w.font}`; g.fillStyle = w.fill; g.textAlign = "center"; g.fillText(w.text, 0, 0); g.restore(); }
 }
 
@@ -69,9 +97,12 @@ function plate(g: CanvasRenderingContext2D, W: number, H: number, name: string, 
   g.font = `700 ${34 * k}px ${fonts.sans}`; g.fillStyle = "#ffffff"; g.fillText(line, W / 2, y + 122 * k); g.restore();
 }
 
+async function fonts() {
+  const css = getComputedStyle(document.documentElement), f = { sign: css.getPropertyValue("--font-sign") || "sans-serif", sans: css.getPropertyValue("--font-sans") || "sans-serif" };
+  await Promise.all([document.fonts.load(`40px ${f.sign}`), document.fonts.load(`700 40px ${f.sans}`)]).catch(() => {}); return f;   // without them the photo still works
+}
 export async function takePhoto(o: { /** The color of the grass. */ ground: string; shape: PhotoShape; frame: Frame; layers: PhotoLayer[]; mood: Mood; lamps: { x: number; y: number }[]; name: string; line: string }): Promise<Blob> {
-  const [W, H] = shapes[o.shape], k = W / o.frame.w, { c, g } = canvas(W, H), css = getComputedStyle(document.documentElement), fonts = { sign: css.getPropertyValue("--font-sign") || "sans-serif", sans: css.getPropertyValue("--font-sans") || "sans-serif" };
-  await Promise.all([document.fonts.load(`40px ${fonts.sign}`), document.fonts.load(`700 40px ${fonts.sans}`)]).catch(() => {});   // without them the photo still works
+  const [W, H] = shapes[o.shape], k = W / o.frame.w, { c, g } = canvas(W, H), f = await fonts();
   g.fillStyle = o.ground; g.fillRect(0, 0, W, H);
   for (const l of o.layers) {
     if ("svg" in l) await drawSvg(g, l.svg, W, H, k);
@@ -83,6 +114,5 @@ export async function takePhoto(o: { /** The color of the grass. */ ground: stri
   }
   if (o.mood === "night") { wash(g, W, H, "multiply", "#e6e4f8"); shine(g, W / 2, H * 0.44, Math.min(W, H) * 0.6, "rgb(255 200 120 / .22)"); }
   if (o.mood === "dusk") { wash(g, W, H, "multiply", "#ffb27a", "#ffd9b0", "#e9b6c4"); shine(g, W * 0.1, 0, Math.max(W, H) * 0.8, "rgb(255 170 80 / .5)"); }
-  plate(g, W, H, o.name, o.line, fonts);
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("empty photo"))), "image/jpeg", 0.92));
+  plate(g, W, H, o.name, o.line, f); return toFile(c);
 }

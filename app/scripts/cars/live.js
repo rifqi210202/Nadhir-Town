@@ -29,16 +29,18 @@ function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = 
  */
 export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9 }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
-  const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); table.add(ring());
+  const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); const circle = ring(); table.add(circle);
   let model = "", stand = null, boards = [], turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
   detail.value = 700; layer.value = 9; ghost.value = 0;
 
   const draw = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
-    const ratio = Math.min(2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; paint(w, h, Math.min(2, window.devicePixelRatio || 1)); return true;
+  };
+  const paint = (w, h, ratio) => {
+    if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
     const t = THREE.MathUtils.degToRad(tilt), high = Math.max((4.65 * h) / w, 3.9) / zoom, away = high / 2 / Math.tan(THREE.MathUtils.degToRad(10)), y = Math.max(0.55, 0.26 * high);   // the wheels stand low in the picture, with sky above the roof
     eye.set(0, Math.sin(t), Math.cos(t)); cam.aspect = w / h; cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, y, 0)); cam.lookAt(0, y, 0); cam.updateProjectionMatrix();
-    table.rotation.y = THREE.MathUtils.degToRad(turn) - 0.72; renderer.render(scene, cam); return true;
+    table.rotation.y = THREE.MathUtils.degToRad(turn) - 0.72; renderer.render(scene, cam);
   };
   const step = (now) => {
     frame = 0; if (gone) return; const dt = Math.min(50, now - last) / 1000; last = now;
@@ -89,6 +91,13 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     /** A turn by button or key. It glides there, unless the player wants less motion. */
     turnBy(x, glide = false) { speed = 0; if (!glide) turn = (goal ?? turn) + x; goal = glide ? (goal ?? turn) + x : null; last = performance.now(); stir(); },
     face(x) { goal = null; turn = x; tilt = 9; speed = 0; stir(); },
+    /** A picture of the car as it stands now, without the line on the floor. @param {number} w @param {number} h @returns {HTMLCanvasElement} */
+    photo(w, h) {
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const on = circle.visible; circle.visible = false; paint(w, h, 1);
+      c.getContext("2d").drawImage(canvas, 0, 0); circle.visible = on; if (!draw()) dirty = true; return c;   // copied at once, because the browser clears it after this turn
+    },
+    /** Shows or hides the line on the floor. */
+    circle(on) { circle.visible = on; stir(); },
     zoom(x) { zoom = Math.min(near, Math.max(far, zoom * x)); stir(); return zoom; },
     /** The whole car again, seen from the front corner. */
     home() { zoom = 1; goal = null; turn = 0; tilt = 9; speed = 0; stir(); },

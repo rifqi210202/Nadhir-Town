@@ -19,15 +19,14 @@ import { carSets } from "@/game/sets";
 import * as cat from "@/game/catalog";
 import { carPower, carWorth, dayOf, type State } from "@/game/engine";
 import { heartsFor, neighbors } from "@/game/hood";
-import { uid, useLang, type Text } from "@/game/i18n";
+import { useLang, type Text } from "@/game/i18n";
 import { leagueNow, leaguePlace, rivalsAt } from "@/game/league";
 import { rankOf } from "@/game/levels";
 import { members, rankOf as fameRank, ranks } from "@/game/kopdar";
-import { pictures } from "@/game/pictures";
-import { arts, collectorOf, frames, hasFrame, hasTitle, hearts, mainCar, myTitles, newTitles, pictureIds, playerNumber, renameCost, strongest, titles, title, type Frame } from "@/game/profile";
+import { arts, collectorOf, frames, hasFrame, hasTitle, hearts, mainCar, myTitles, newTitles, playerNumber, renameCost, strongest, titles, title, type Frame } from "@/game/profile";
 import { useGame, useNow } from "@/game/store";
 import { VIP, vipGifts, vipLevel, vipNow, vips } from "@/game/vip";
-import { readFace } from "./photo-file";
+import { faceTrouble, wearFace } from "./photo-file";
 import { Platform, StageBack } from "./profile-stage";
 
 /** A gift of VIP or a title that was not looked at yet. */
@@ -134,16 +133,8 @@ function Overview({ state, now, fresh, go }: { state: State; now: number; fresh:
 function PhotoTab({ state, trial, pick, done }: { state: State; trial?: string; pick: (x: string) => void; done: () => void }) {
   const { act, pending } = useGame(), { t } = useLang(), toast = useToast(), input = useRef<HTMLInputElement>(null), [busy, setBusy] = useState(false), [bad, setBad] = useState<Text | null>(null), p = state.profile, shown = trial ?? p.photo;
   const upload = async (file?: File) => {
-    if (!file) return; setBad(null); setBusy(true); const picture = `face-${uid()}`;
-    try {
-      const data = await readFace(file); try { pictures.put(picture, data); } catch { throw new Error("room"); }
-      if (!(await act("ownPhoto", { picture }, "own-photo"))) { pictures.keep(pictureIds(state)); return; }
-      // The picture before this one is not needed any more.
-      pictures.keep([...state.prints.map((x) => x.id), picture]); done(); toast({ tone: "reward", title: t("Foto profil diganti", "Your photo was changed"), detail: t("Fotonya hanya disimpan di perangkat ini.", "It is only kept on this device.") });
-    } catch (e) {
-      const why = (e as Error).message; if (!["kind", "big", "room"].includes(why)) console.warn(e);
-      setBad(why === "big" ? ["Gambarnya terlalu besar. Pakai yang di bawah 25 MB.", "The picture is too large. Use one below 25 MB."] : why === "room" ? ["Ruang penyimpanan browser penuh.", "The storage of the browser is full."] : ["File ini bukan gambar PNG atau JPG, atau isinya rusak.", "This file is not a PNG or JPG picture, or it is damaged."]);
-    } finally { setBusy(false); }
+    if (!file) return; setBad(null); setBusy(true); const why = await wearFace(file, state, (picture) => act("ownPhoto", { picture }, "own-photo")); setBusy(false);
+    if (!why) { done(); toast({ tone: "reward", title: t("Foto profil diganti", "Your photo was changed"), detail: t("Fotonya hanya disimpan di perangkat ini.", "It is only kept on this device.") }); } else if (why !== "no") setBad(faceTrouble[why]);
   };
   const options: { id: string; name: string }[] = [{ id: "me", name: "Avatar" }, ...(p.face ? [{ id: "own", name: t("Fotomu", "Your photo") }] : []), ...arts.map((a) => ({ id: `art:${a.id}`, name: t(...a.name) })), ...state.known.map((m) => ({ id: `car:${m}`, name: cat.carModel(m).name }))], name = options.find((o) => o.id === shown)?.name;
   return (
@@ -226,7 +217,7 @@ function StatsTab({ state }: { state: State }) {
   const groups: [string, (p: { className?: string }) => ReactNode, [string, ReactNode][]][] = [
     [t("Balapan", "Races"), FlagIcon, [[t("Ikut balapan", "Races run"), n(runs)], [t("Menang", "Won"), n(wins)], [t("Oper gigi sempurna", "Perfect shifts"), n(k("perfect_shift"))], [t("Bab cerita tamat", "Chapters finished"), n(k("story_chapter"))], [t("Taruhan mobil dimenangkan", "Races for cars won"), n(k("bet_won"))], [t("Juara kontes mobil", "Car shows won"), n(k("show_won"))]]],
     [t("Mobil", "Cars"), CarIcon, [[t("Mobil dimiliki", "Cars owned"), n(state.cars.length)], [t("Model pernah dimiliki", "Models ever owned"), `${state.known.length}/${cat.allCars.length}`], [t("Koleksi lengkap", "Sets completed"), `${state.sets.length}/${carSets.length}`], [t("Nilai koleksi", "Collection worth"), n(state.cars.reduce((a, x) => a + carWorth(x), 0))], [t("Paling bertenaga", "Strongest"), `${cat.carModel(best.model).name}, ${carPower(best)} HP`], [t("Bagian mesin di-upgrade", "Engine parts upgraded"), n(k("engine_upgraded"))], [t("Lelang dimenangkan", "Auctions won"), n(k("auction_won"))]]],
-    [t("Garasi", "Garage"), BookIcon, [[t("Pekerjaan selesai", "Jobs finished"), n(k("job_collected"))], [t("Antaran selesai", "Deliveries finished"), n(k("delivery_done"))], [t("Jalan-jalan", "Long trips"), n(k("tour_done"))], [t("Mobil dicuci", "Cars washed"), n(k("car_washed"))], [t("Medali emas ganti ban", "Gold tire changes"), n(k("tires_gold"))], [t("Tetangga dibantu", "Neighbors helped"), n(k("neighbor_helped"))], [t("Hari bonus diambil", "Bonus days taken"), n(state.daily.days)]]],
+    [t("Garasi", "Garage"), BookIcon, [[t("Pekerjaan selesai", "Jobs finished"), n(k("job_collected"))], [t("Antaran selesai", "Deliveries finished"), n(k("delivery_done"))], [t("Jalan-jalan", "Long trips"), n(k("tour_done"))], [t("Mobil dicuci", "Cars washed"), n(k("car_washed"))], [t("Medali emas ganti ban", "Gold tire changes"), n(k("tires_gold"))], [t("Foto diambil", "Photos taken"), n(k("photo_taken"))], [t("Tetangga dibantu", "Neighbors helped"), n(k("neighbor_helped"))], [t("Hari bonus diambil", "Bonus days taken"), n(state.daily.days)]]],
     [t("Kopdar", "Car meets"), CoffeeIcon, [[t("Kopdar dan Sunmori diikuti", "Meets joined"), n(k("meet_joined"))], [t("Koneksi", "Connections"), `${Object.keys(state.kopdar.friends).length}/${members.length}`], [t("Ketenaran", "Fame"), n(state.kopdar.fame)], [t("Dikenal sebagai", "Known as"), t(...ranks[fameRank(state.kopdar.fame)].name)]]],
   ];
   return <div className="space-y-3">{groups.map(([name, Icon, rows]) => <section key={name} className="rounded-lg bg-surface p-3 text-ink"><h3 className="wide mb-1.5 flex items-center gap-2 text-lg text-accent"><Icon className="size-7" />{name}</h3><dl className="grid grid-cols-2 gap-1.5">{rows.map(([label, value]) => <div key={label} className="rounded-md bg-surface-sunken px-2.5 py-1"><dt className="text-xs leading-4 text-muted">{label}</dt><dd className="leading-5 font-bold">{value}</dd></div>)}</dl></section>)}</div>;
