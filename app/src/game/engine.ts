@@ -17,6 +17,7 @@ import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
 import { gacha, pullCar, type Pay } from "./gacha.ts";
 import { spinBox, spinCar, type SpinBoxId, type Spun } from "./spin.ts";
 import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
+import { earnerIn, full, settleTill, tillSum } from "./till.ts";
 import { mastery, masteryOf, PRIZES } from "./mastery.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
@@ -73,6 +74,8 @@ export type State = {
   trail: { season: number; picks: number[] };
   /** Employees you hired, with the jobs each one has finished. */
   crew: Record<string, number>;
+  /** Things that earn coins: since when each kind has been filling up. */
+  till: Record<string, number>;
   /** Mastery: how often you finished each job. A missing job counts as never. */
   skill: Record<string, number>;
   /** Passengers who already went on a trip today. */
@@ -173,7 +176,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.skill ??= {}; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -235,6 +238,8 @@ function earn(s: State, r: { coins?: number; credits?: number; xp?: number }): R
   while (s.level < cat.MAX_LEVEL && s.xp >= cat.xpFor(s.level + 1)) { s.level++; levels.push(s.level); pay(s, cat.levelReward(s.level)); for (const c of s.cars) { if (tank(c).missing) delete c.fuel; if (c.shop?.what === "fuel") delete c.shop; } }
   return { ...r, levels };
 }
+/** What was full and does not stand in the garage any more still pays. */
+const takenAway = (s: State, ripe: ReturnType<typeof full>) => tillSum(ripe.filter((e) => !earnerIn(s, e.id)));
 /** The tutorial is a list of events to wait for. The last step is claiming a mission. */
 export const tutorialSteps = ["job_started", "job_collected", "car_painted", "race_run", "avatar_saved", "claim"] as const;
 export const TUTORIAL_DONE = tutorialSteps.length;
@@ -265,7 +270,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -456,16 +461,22 @@ export const actions = {
     const m = cat.item(i.item); need(!m.gift, "gone"); need(s.level >= m.level, "level"); pay(s, m.gems ? { credits: -m.gems } : { coins: -m.price });
     s.items.push({ id: i.id, item: m.id, place: freeSpot(s, m) }); happened(s, "item_bought", now); return {};
   },
-  sellItem(s: State, i: { item: string }): Outcome {
-    const o = s.items.find((x) => x.id === i.item); need(o, "gone"); need(!s.runs.some((r) => r.bay === o.id), "busy");
-    s.items = s.items.filter((x) => x !== o); return { reward: earn(s, { coins: salePrice(cat.item(o.item).price) }) };
+  sellItem(s: State, i: { item: string }, now: number): Outcome {
+    const o = s.items.find((x) => x.id === i.item); need(o, "gone"); need(!s.runs.some((r) => r.bay === o.id), "busy"); const ripe = full(s, now);
+    s.items = s.items.filter((x) => x !== o); return { reward: earn(s, { coins: salePrice(cat.item(o.item).price) + takenAway(s, ripe) }) };
   },
-  saveLayout(s: State, i: { places: Record<string, Place | null> }): Outcome {
+  /** Takes the coins out of everything that is full, all at once. */
+  emptyTill(s: State, _: object, now: number): Outcome {
+    const ripe = full(s, now); if (!ripe.length) return {};
+    for (const e of ripe) s.till[e.id] = now; return { reward: earn(s, { coins: tillSum(ripe) }) };
+  },
+  saveLayout(s: State, i: { places: Record<string, Place | null> }, now: number): Outcome {
+    const ripe = full(s, now);
     for (const t of [...s.cars, ...s.items]) if (t.id in i.places) {
       const p = i.places[t.id]; need(p || (!s.runs.some((r) => r.bay === t.id) && !tripOf(s, t.id)), "busy");
       need(!p || (Number.isInteger(p.x) && Number.isInteger(p.y) && [0, 90, 180, 270].includes(p.turn)), "layout"); t.place = p && { x: p.x, y: p.y, turn: p.turn };
     }
-    need(conflicts(s).size === 0, "layout"); return {};
+    need(conflicts(s).size === 0, "layout"); const coins = takenAway(s, ripe); return coins ? { reward: earn(s, { coins }) } : {};
   },
   expand(s: State, i: { to: number }, now: number): Outcome {
     if (s.lot >= i.to) return {};
@@ -733,6 +744,6 @@ export function run<K extends keyof Actions>(state: State, action: K, input: Inp
   const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
   // The first challenger sets out once the tutorial is over.
   if (!next.dare.at && next.tutorial >= TUTORIAL_DONE) next.dare.at = now + DARE.first;
-  meet(next); settleEngines(next, now);
+  meet(next); settleEngines(next, now); settleTill(next, now);
   return { state: next, ...out };
 }

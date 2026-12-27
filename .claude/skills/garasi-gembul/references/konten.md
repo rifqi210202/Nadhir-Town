@@ -4,7 +4,7 @@ Semua nama ditulis dua bahasa: `["Kerucut jalan", "Traffic cone"]`. Di komponen,
 
 ## Barang garasi
 
-1. `src/game/catalog.ts`, daftar `items`: `id`, nama, `kind: "decor"`, ukuran `w` dan `d` dalam ubin, harga, level.
+1. `src/game/catalog.ts`, daftar `items`: `id`, nama, `kind: "decor"`, ukuran `w` dan `d` dalam ubin, harga, level. Tambahkan `earns: { coins, ms }` kalau barangnya menghasilkan koin; aturannya ada di `till.ts`.
 2. `src/components/game/art.tsx`, objek `parts`, dengan `id` yang sama. Barang disusun dari `box(x, y, z, lebar, dalam, tinggi, warna)` dan `can(x, y, z, jari, tinggi, warna)`, supaya bisa diputar. Tidak perlu file gambar.
 3. Lihat hasilnya di toko dan di garasi pada keempat arah putar.
 

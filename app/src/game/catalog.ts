@@ -104,7 +104,7 @@ const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992"
   "ferrari-308-1975": 1, "ferrari-f355-1994": 1, "ferrari-daytona-1968": 1, "ferrari-testarossa-1984": 1, "ferrari-458-2009": 1, "ferrari-250-gto-1962": 1, "ferrari-enzo-2002": 1, "ferrari-laferrari-2013": 1 };
 export const seatsIn = (model: string) => seats[model] ?? 3;
 
-export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure or of the story. The price is what it is worth. */ gift?: "box" | "trail" | "season" | "story"; season?: "newyear" | "lebaran" | "merdeka"; /** What it costs during its event. */ tokens?: number };
+export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Earns that many coins every so often, one of each kind. See till.ts. */ earns?: { coins: number; ms: number }; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure or of the story. The price is what it is worth. */ gift?: "box" | "trail" | "season" | "story"; season?: "newyear" | "lebaran" | "merdeka"; /** What it costs during its event. */ tokens?: number };
 export const items: Item[] = [
   { id: "bay", name: ["Lapak servis", "Work bay"], kind: "bay", w: 4, d: 3, price: 800, level: 1 },
   { id: "cone", name: ["Kerucut jalan", "Traffic cone"], kind: "decor", w: 1, d: 1, price: 40, level: 1 },
@@ -113,14 +113,18 @@ export const items: Item[] = [
   { id: "plant", name: ["Tanaman pot", "Potted plant"], kind: "decor", w: 1, d: 1, price: 120, level: 1 },
   { id: "bench", name: ["Meja kerja", "Workbench"], kind: "decor", w: 2, d: 1, price: 320, level: 2 },
   { id: "sofa", name: ["Sofa tunggu", "Waiting sofa"], kind: "decor", w: 2, d: 1, price: 450, level: 3 },
-  { id: "drinks", name: ["Kulkas minuman", "Drinks fridge"], kind: "decor", w: 1, d: 1, price: 700, level: 4 },
-  { id: "pump", name: ["Pompa bensin lawas", "Vintage fuel pump"], kind: "decor", w: 1, d: 1, price: 1500, level: 6 },
-  { id: "gumball", name: ["Mesin permen", "Gumball machine"], kind: "decor", w: 1, d: 1, price: 2400, level: 1, gift: "box" },
-  { id: "arcade", name: ["Mesin dingdong", "Arcade machine"], kind: "decor", w: 1, d: 1, price: 3000, level: 1, gift: "box" },
+  { id: "drinks", name: ["Kulkas minuman", "Drinks fridge"], kind: "decor", w: 1, d: 1, price: 700, level: 4, earns: { coins: 60, ms: 2 * HOUR } },
+  { id: "pump", name: ["Pompa bensin lawas", "Vintage fuel pump"], kind: "decor", w: 1, d: 1, price: 1500, level: 6, earns: { coins: 150, ms: 4 * HOUR } },
+  { id: "coffee", name: ["Kedai kopi mini", "Coffee corner"], kind: "decor", w: 1, d: 1, price: 600, level: 2, earns: { coins: 35, ms: HOUR } },
+  { id: "snack", name: ["Mesin camilan", "Snack machine"], kind: "decor", w: 1, d: 1, price: 2600, level: 7, earns: { coins: 220, ms: 6 * HOUR } },
+  { id: "shelf", name: ["Rak aksesoris mobil", "Car accessories rack"], kind: "decor", w: 2, d: 1, price: 4000, level: 9, earns: { coins: 340, ms: 8 * HOUR } },
+  { id: "carwash", name: ["Gerbang cuci mobil", "Car wash arch"], kind: "decor", w: 2, d: 2, price: 6500, level: 12, earns: { coins: 500, ms: 8 * HOUR } },
+  { id: "gumball", name: ["Mesin permen", "Gumball machine"], kind: "decor", w: 1, d: 1, price: 2400, level: 1, gift: "box", earns: { coins: 90, ms: 3 * HOUR } },
+  { id: "arcade", name: ["Mesin dingdong", "Arcade machine"], kind: "decor", w: 1, d: 1, price: 3000, level: 1, gift: "box", earns: { coins: 160, ms: 4 * HOUR } },
   { id: "trophy", name: ["Piala emas", "Golden trophy"], kind: "decor", w: 1, d: 1, price: 4000, level: 1, gift: "box" },
   { id: "surf", name: ["Papan selancar", "Surfboards"], kind: "decor", w: 1, d: 1, price: 2500, level: 1, gift: "trail" },
   { id: "tent", name: ["Tenda kemah", "Camping tent"], kind: "decor", w: 2, d: 2, price: 3000, level: 1, gift: "trail" },
-  { id: "cart", name: ["Gerobak bakso", "Meatball cart"], kind: "decor", w: 2, d: 1, price: 3500, level: 1, gift: "trail" },
+  { id: "cart", name: ["Gerobak bakso", "Meatball cart"], kind: "decor", w: 2, d: 1, price: 3500, level: 1, gift: "trail", earns: { coins: 280, ms: 6 * HOUR } },
   { id: "launcher", name: ["Kembang api", "Fireworks box"], kind: "decor", w: 1, d: 1, price: 800, level: 1, gift: "season", season: "newyear", tokens: 40 },
   { id: "horn", name: ["Terompet raksasa", "Giant party horn"], kind: "decor", w: 1, d: 1, price: 1400, level: 1, gift: "season", season: "newyear", tokens: 70 },
   { id: "disco", name: ["Bola disko", "Disco ball"], kind: "decor", w: 1, d: 1, price: 2200, level: 1, gift: "season", season: "newyear", tokens: 110 },
@@ -136,7 +140,7 @@ export const items: Item[] = [
   { id: "compass-bronze", name: ["Kompas Nusantara Perunggu", "Bronze Archipelago Compass"], kind: "decor", w: 1, d: 1, price: 2500, level: 1, gift: "story" },
   { id: "compass-silver", name: ["Kompas Nusantara Perak", "Silver Archipelago Compass"], kind: "decor", w: 1, d: 1, price: 5000, level: 1, gift: "story" },
   { id: "compass-gold", name: ["Kompas Nusantara Emas", "Golden Archipelago Compass"], kind: "decor", w: 1, d: 1, price: 10000, level: 1, gift: "story" },
-  { id: "jukebox", name: ["Jukebox", "Jukebox"], kind: "decor", w: 1, d: 1, price: 2000, level: 2, gems: 8 },
+  { id: "jukebox", name: ["Jukebox", "Jukebox"], kind: "decor", w: 1, d: 1, price: 2000, level: 2, gems: 8, earns: { coins: 130, ms: 3 * HOUR } },
   { id: "robot", name: ["Robot montir", "Robot mechanic"], kind: "decor", w: 1, d: 1, price: 3500, level: 5, gems: 15 },
   { id: "fountain", name: ["Air mancur", "Fountain"], kind: "decor", w: 2, d: 2, price: 5000, level: 8, gems: 25 },
   { id: "goldcar", name: ["Patung mobil emas", "Golden car statue"], kind: "decor", w: 3, d: 2, price: 9000, level: 12, gems: 40 },

@@ -410,6 +410,20 @@ The guide of the reference game says a job done often gains mastery: 200 car was
 - Six gems in total for the top of all six jobs, so gems stay rare.
 - Not known yet: whether the goals feel right over weeks of play.
 
+## Things that earn coins (v1.43, screen S56)
+
+The original had things in the garage that bring in money from time to time. Ours were all for show, the drinks fridge included.
+
+- An item with `earns` in the catalog fills up once and then waits (`till.ts`). It never fills twice, so a week away pays the same as one full round, and coming back is what earns.
+- Only one of each kind earns. Without that, the best use of the garage would be sixty fridges. The shop says so before a second one is bought.
+- `till` in the save is the time each kind began to fill, not one per thing. Selling and buying again, or moving one of two into storage, gains nothing.
+- `settleTill` runs after every action, so nothing that adds or removes an item has to know about it. What is full pays out when it goes to storage or is sold.
+- Parts that lie flat must sit lower than everything that stands on them (`carwash`). Otherwise `depthSort` finds a circle and draws a pillar over the roof.
+- One press on any coin empties everything. Tiles are small on a phone and the coins of neighbors overlap.
+- Six existing items got `earns`, among them two from the mystery box, one from the adventure and one for gems. Four new ones can be bought for coins. The things pay their price back in about three to seven days of a few visits a day; no XP and no points for the league.
+- The coin counter opens the list, the way the gem counter opens the gems window.
+- Not known yet: whether the pay feels right next to the jobs.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

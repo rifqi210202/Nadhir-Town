@@ -6,6 +6,7 @@ Password recovery,account,must,yes,skip,no accounts so nothing to recover
 Guided tutorial (first job then paint then practice race then avatar then missions),onboarding,must,yes,yes,"six steps with pointer and skip, avatar step included"
 Isometric garage view with placed cars and objects,garage,must,yes,yes,"drag to look around, zoom, keyboard reachable"
 Edit Garage shop and placement,garage,must,yes,yes,"bays, storage, decor, expansion, rotate, sell, 10 floors and 9 walls"
+"Functional items: things in the garage that earn coins by themselves",garage,should,yes,yes,"S56; ten kinds, 35 to 500 coins every 1 to 8 hours, only one of each kind earns; full until collected, one press takes everything; numbers and drawings are ours"
 Lot expansions,garage,must,yes,partial,"ours: one plot of 10x10, then the plot next door is for sale at a sign, seven times, up to 32x32; theirs reach 40x40 and extra floors"
 Work bay jobs: pick start wait collect,jobs,must,yes,yes,six jobs from 1 min to 8 h
 "Job mastery: a job done often pays a bonus, then more coins and XP",jobs,should,yes,yes,"S06; five levels per job, 3 to 300 times; 200 to 5,000 coins once per level and 1 gem on the last; +3% pay and +10% XP per level; theirs pays 5,000 coins at 200 car washes"

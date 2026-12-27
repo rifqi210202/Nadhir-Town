@@ -45,6 +45,7 @@ import { LandOffer, LandWindow } from "./land-window";
 import { MyCars } from "./my-cars";
 import type { ClimateId } from "@/game/climate";
 import { ClimatePeek, ClimatePill, ClimateWindow } from "./climate-window";
+import { TillWindow, useItemDetail } from "./till-window";
 import { SeasonPill } from "./season-tab";
 import { RoundTool, Scene } from "./scene";
 import { TourWindow } from "./tour-window";
@@ -63,7 +64,7 @@ import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" } | null;
+type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -108,7 +109,7 @@ export function Garage() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
-      <Scene climate={peek ?? undefined} state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={<>{!learning && <><RoundTool label={state.spin.open ? t("Mystery Box, ada mobil menunggu", "Mystery Box, a car is waiting") : boxFree(state, now) ? t("Mystery Box, satu kotak kejutan gratis", "Mystery Box, one surprise box is free") : "Mystery Box"} dot={!!state.spin.open || boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
+      <Scene climate={peek ?? undefined} state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onTill={() => act("emptyTill", {}, "till")} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={<>{!learning && <><RoundTool label={state.spin.open ? t("Mystery Box, ada mobil menunggu", "Mystery Box, a car is waiting") : boxFree(state, now) ? t("Mystery Box, satu kotak kejutan gratis", "Mystery Box, one surprise box is free") : "Mystery Box"} dot={!!state.spin.open || boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
         <RoundTool label={`Gacha ${t(...gacha.name)}`} dot={!state.gacha.pulls} onPress={() => setOpen({ w: "gacha" })}><GachaIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
         <RoundTool label={state.story.seed ? t("Mode cerita", "Story mode") : t("Mode cerita, belum dimulai", "Story mode, not started yet")} dot={!state.story.seed} onPress={() => setOpen({ w: "story" })}><StoryIcon className="size-8" /></RoundTool>
@@ -119,7 +120,7 @@ export function Garage() {
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>}{learning && <ScreenTools />}</>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-2 short:pt-2 short:pr-32 short:pl-[max(0.5rem,var(--sl))]">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
-        <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} />
+        <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} onPress={learning ? undefined : () => setOpen({ w: "till" })} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
         <HudCounter kind="fuel" name={t("Mobil siap jalan", "Cars ready to go")} value={fit} max={state.cars.length} note={ill ? t("Cek!", "Check!") : t("Siap", "Ready")} low={ill} onPress={learning ? undefined : () => setOpen({ w: "care" })} />
         {!learning && <ClimatePill onPress={() => setOpen({ w: "climate" })} />}
@@ -168,6 +169,7 @@ export function Garage() {
       {open?.w === "daily" && <LoginWindow onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "avatar" && <AvatarWindow onClose={close} />}
       {open?.w === "photo" && <PhotoWindow onClose={close} />}
+      {open?.w === "till" && <TillWindow onClose={close} />}
       {open?.w === "gems" && <GemsWindow onClose={close} />}
       {open?.w === "land" && <LandWindow onClose={close} />}
       {open?.w === "trail" && <TrailWindow onClose={close} onBoss={(boss) => setOpen({ w: "boss", boss })} />}
@@ -218,6 +220,7 @@ function LevelBar({ level, value, max, popped }: { level: number; value: number;
 function EditGarage({ onDone }: { onDone: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast();
   const [moved, setMoved] = useState<Record<string, Place | null>>({}), [selected, setSelected] = useState<string | null>(null), [adding, setAdding] = useState<null | string>(null), [selling, setSelling] = useState(false), [room, setRoom] = useState(false);
+  const detail = useItemDetail();
   const withDraft = (s: State): State => ({ ...s, cars: s.cars.map((c) => (c.id in moved ? { ...c, place: moved[c.id] } : c)), items: s.items.map((i) => (i.id in moved ? { ...i, place: moved[i.id] } : i)) });
   const draft = withDraft(state), bad = conflicts(draft), changed = Object.keys(moved).length > 0;
   const car = draft.cars.find((c) => c.id === selected), it = draft.items.find((i) => i.id === selected), thing = car ?? it, name = car ? cat.carModel(car.model).name : it ? t(...cat.item(it.item).name) : "", busy = state.runs.some((r) => r.bay === selected) || state.trips.some((x) => x.car === selected);
@@ -264,7 +267,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       </div>
       {room && <RoomWindow onClose={() => setRoom(false)} />}
       {adding && <GameWindow open onOpenChange={(o) => !o && setAdding(null)} title={t("Tambah ke garasi", "Add to garage")} defaultTab={adding} tabs={[
-        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift && !m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
+        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift && !m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={detail(m)} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
         { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="overflow-hidden rounded-md border-2 border-line pb-3 text-center shadow-card">{x.image}<p className="my-2 font-bold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
           : <EmptyState icon={PackageOpen} title={t("Gudang kosong", "Storage is empty")}>{t("Barang dan mobil yang tidak dipajang ada di sini.", "Items and cars that are not on show end up here.")}</EmptyState> },
         { value: "lot", label: t("Lahan", "Land"), content: <LandOffer onBought={() => setAdding(null)} /> },

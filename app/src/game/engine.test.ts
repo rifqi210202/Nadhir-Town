@@ -12,7 +12,7 @@ import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
+import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
 import { countAt, course, gearMs, judge, speedAt } from "./race.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
@@ -26,6 +26,7 @@ import { carFacts } from "./car-facts.ts";
 import { questNow, questsOn, questsWait, weekly, weeklyPool } from "./quest.ts";
 import { collect, EID, SEASON, seasonNow, seasonOn, seasons, seasonsAhead, seasonWaits, TOKENS } from "./season.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
+import { earners, full, isEarner, tillSum, tillWait } from "./till.ts";
 import { GOALS as TIMES, levelNames, mastery, masteryGain, MASTERY_MAX, masteryOf, PRIZES } from "./mastery.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
@@ -862,4 +863,22 @@ test("mastery: a job done often pays a bonus once, and more from then on", () =>
   const w = worker("dewi"), j = cat.job("polish"), g = masteryGain(5); assert.equal(jobWith(j, w, 999, 5).coins, Math.round(j.coins * (1 + gainOf(w, 999) + g.coins)), "shares add up"); assert.equal(jobWith(j, undefined, 0, 5).ms, j.ms);
   const { skill: _, ...old } = game(); assert.deepEqual(upgradeSave(structuredClone(old) as State, T).skill, {});
   assert.deepEqual(readBackup(makeBackup(last.state, T), T)?.state.skill, last.state.skill); for (const bad of [{ flying: 1 }, { rinse: -1 }, { rinse: 1.5 }]) assert.equal(readBackup(makeBackup({ ...last.state, skill: bad } as unknown as State, T), T), null);
+});
+
+test("things that earn coins fill up once, one of each kind, and wait", () => {
+  assert.equal(earners.length, 10); for (const e of earners) { assert.ok(e.earns.coins > 0 && e.earns.ms >= 3_600_000 && e.earns.ms <= 8 * 3_600_000); assert.ok(e.price >= e.earns.coins * 10, `${e.id} has to earn its price back slowly`); }
+  assert.ok(!isEarner("cone")); const H = 3_600_000, drinks = earners.find((e) => e.id === "drinks")!, D = drinks.earns;
+  let s = run(game({ level: 6, xp: 1500, coins: 9000 }), "buyItem", { id: "d1", item: "drinks" }, T).state; assert.deepEqual(s.till, { drinks: T }); assert.equal(tillWait(s, drinks, T + H), H);
+  assert.deepEqual(run(s, "emptyTill", {}, T + H).state, s, "nothing is full, nothing happens"); assert.equal(full(s, T + D.ms - 1).length, 0);
+  s = run(s, "buyItem", { id: "d2", item: "drinks" }, T + H).state; assert.deepEqual(s.till, { drinks: T }, "a second one changes nothing");
+  const c = s.coins, late = T + 99 * D.ms, out = run(s, "emptyTill", {}, late); assert.equal(out.reward?.coins, D.coins, "it stops when it is full"); assert.equal(out.state.coins, c + D.coins); assert.deepEqual(run(out.state, "emptyTill", {}, late).state, out.state, "a second click pays nothing");
+  s = run(s, "buyItem", { id: "k", item: "coffee" }, T + H).state; const both = run(s, "emptyTill", {}, T + 3 * H); assert.equal(both.reward?.coins, D.coins + 35); assert.equal(tillSum(full(s, T + 3 * H)), D.coins + 35); assert.equal(both.reward?.xp, undefined);
+  // The other one takes over, and what was full is never lost
+  const other = run(s, "saveLayout", { places: { d1: null } }, T + 2 * H); assert.equal(other.reward, undefined); assert.equal(other.state.till.drinks, T);
+  const away = run(other.state, "saveLayout", { places: { d2: null } }, T + 2 * H); assert.equal(away.reward?.coins, D.coins); assert.ok(!("drinks" in away.state.till)); assert.equal(full(away.state, T + 50 * H).length, 1);
+  const early = run(other.state, "sellItem", { item: "d2" }, T + H); assert.equal(early.reward?.coins, salePrice(drinks.price)); const sold = run(other.state, "sellItem", { item: "d2" }, T + 2 * H); assert.equal(sold.reward?.coins, salePrice(drinks.price) + D.coins);
+  assert.equal(run(away.state, "saveLayout", { places: { d1: away.state.items.find((i) => i.id === "d2")!.place ?? { x: 8, y: 8, turn: 0 } } }, T + 5 * H).state.till.drinks, T + 5 * H, "back in the garage it starts from empty");
+  assert.equal(tillWait({ ...s, till: { drinks: T + 9 * H } }, drinks, T), 0, "a clock turned back does not lock it");
+  const { till: _, ...old } = s; assert.deepEqual(upgradeSave(structuredClone(old) as State, T + H).till, { drinks: T + H, coffee: T + H });
+  assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.till, s.till); assert.equal(readBackup(makeBackup({ ...s, till: { cone: 1 } }, T), T), null); assert.equal(readBackup(makeBackup({ ...s, till: { drinks: "x" } } as unknown as State, T), T), null);
 });

@@ -21,6 +21,8 @@ import { useStopText } from "./car-care";
 import { lookOf } from "./climate-looks";
 import { Weather } from "./weather";
 import { Fireworks } from "./festive";
+import { earnerIn, full, tillSum } from "@/game/till";
+import { TillButton } from "./till-window";
 import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
@@ -43,10 +45,10 @@ export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (
 /** Somebody else's garage: the owner and you on the driveway, and the chores on the things they are about. */
 export type VisitProps = { guest: cat.Look; chores: (Chore & { done: boolean })[]; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void };
 const choreIcons: Record<ChoreId, typeof Brush> = { wash: Sparkles, water: Droplets, air: CircleDot, sort: Wrench, mop: SprayCan, sweep: Brush };
-type Props = { /** Shows another season than the one of now. */ climate?: ClimateId; visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Props = { /** Shows another season than the one of now. */ climate?: ClimateId; visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** Takes the coins out of the things that earn them. */ onTill?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, tools, edit, point, visit, climate: other }: Props) {
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, onTill, tools, edit, point, visit, climate: other }: Props) {
   const { lang, t } = useLang(), say = useStopText(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
@@ -122,6 +124,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
   // Cars that can not go out: at the pump, in the workshop, or waiting for either.
   const own = (id: string) => state.cars.find((c) => c.id === id), stops = new Map(edit || visit ? [] : state.cars.map((c) => [c.id, carStop(state, c, now)] as const)), ill = (id: string) => { const x = stops.get(id); return x === "care" || x === "fuel" ? x : null; };
   const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
+  const ripe = onTill && !edit && !visit ? full(state, now) : [];
   const firstCar = state.cars.find((c) => c.place)?.id;
 
   return (
@@ -201,6 +204,11 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
                 {ill(x.id) ? <span aria-hidden className="grid size-10 place-items-center rounded-pill border-3 border-danger bg-surface shadow-pop"><Icon className="size-6" /></span>
                   : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? t("isi bensin", "filling up") : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
               </div>);
+          })}
+          {/* A coin over everything that is full. It hangs over the front corner of a tall thing. */}
+          {ripe.map((e) => {
+            const x = things.find((y) => y.id === earnerIn(state, e.id)?.id); if (!x) return null; const c = iso(x.x + x.w / 2, x.y + x.d / 2);
+            return <div key={`till-${e.id}`} className="absolute w-max" style={{ left: c.x, top: c.y - 62, zIndex: 998, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}><TillButton name={t(...e.name)} coins={e.earns.coins} total={tillSum(ripe)} small={s < 0.8} onFocus={() => reveal(c)} onPress={onTill!} /></div>;
           })}
           {!edit && !visit && bays.map((b, i) => {
             const f = footprint(cat.item(b.item), b.place!), c = iso(b.place!.x + f.w / 2, b.place!.y + f.d / 2), st = bayState(b.id);

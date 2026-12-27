@@ -15,10 +15,11 @@ import { uid, useLang } from "@/game/i18n";
 import { modes } from "@/game/story";
 import { useGame } from "@/game/store";
 import { ItemPicture } from "./art";
+import { useItemDetail } from "./till-window";
 
 /** Everything about the rare currency: what you have, what only gems can buy, and where they come from. */
 export function GemsWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), have = state.credits;
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), detail = useItemDetail(), have = state.credits;
   const stateOf = (m: cat.Item): ShopState => (state.level < m.level ? { status: "locked", level: m.level } : pending === m.id ? { status: "buying" } : have < m.gems! ? { status: "short", missing: m.gems! - have } : { status: "available" });
   const buy = async (m: cat.Item) => { if (await act("buyItem", { id: uid(), item: m.id }, m.id)) toast({ tone: "reward", title: t(`${m.name[0]} dibeli`, `${m.name[1]} bought`), detail: t("Pindahkan lewat Tata. Kalau garasi penuh, barangnya ada di gudang.", "Move it under Edit. If the garage is full it is in storage.") }); };
   const next = Math.floor(state.level / cat.GEMS.everyLevels + 1) * cat.GEMS.everyLevels, coins = formatAmount(cat.GEMS.coins, lang);
@@ -39,7 +40,7 @@ export function GemsWindow({ onClose }: { onClose: () => void }) {
       <div className="flex flex-wrap items-center gap-4 rounded-md border-2 border-line bg-accent-soft p-3"><GemIcon className="size-16 shrink-0" />
         <div className="min-w-0 grow basis-48"><p className="wide text-xl">{t(`${have} gems`, `${have} ${have === 1 ? "gem" : "gems"}`)}</p><p className="text-sm">{t("Langka, dan hanya didapat dari bermain. Gems tidak dijual dengan uang.", "Rare, and only earned by playing. Gems are never sold for money.")}</p></div></div>
       <h3 className="wide mt-4 text-lg">{t("Khusus gems", "Only for gems")}</h3>
-      <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{cat.items.filter((m) => m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={`${m.w} x ${m.d} ${t("petak", "tiles")}`} image={<ItemPicture item={m.id} />} price={m.gems!} currency="credits" state={stateOf(m)} onBuy={() => buy(m)} />)}</div>
+      <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{cat.items.filter((m) => m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={detail(m)} image={<ItemPicture item={m.id} />} price={m.gems!} currency="credits" state={stateOf(m)} onBuy={() => buy(m)} />)}</div>
       <div className="mt-4 gap-4 max-md:space-y-4 md:grid md:grid-cols-2">
         <section aria-labelledby="gems-how"><h3 id="gems-how" className="wide text-lg">{t("Cara mendapatkannya", "How to earn them")}</h3>
           <ul>{ways.map(([how, n]) => <li key={how} className="flex items-center justify-between gap-3 border-b border-line py-1.5 last:border-0"><span>{how}</span><span className="inline-flex shrink-0 items-center gap-1 font-bold text-credits-ink">{n}<GemIcon className="size-5" /></span></li>)}</ul></section>

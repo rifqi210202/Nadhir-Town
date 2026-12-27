@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.43", date: "2026-12-27", name: ["Barang penghasil koin", "Things that earn coins"], changes: [
+    ["Sepuluh barang garasi sekarang menghasilkan koin sendiri, juga saat game ditutup. Kalau sudah penuh, muncul koin di atasnya: tekan satu, semua terambil.", "Ten things for the garage now earn coins by themselves, also while the game is closed. A coin shows over what is full: press one and you collect them all."],
+    ["Kulkas minuman, pompa bensin lawas, mesin permen, mesin dingdong, gerobak bakso, dan jukebox yang sudah kamu punya langsung ikut bekerja.", "The drinks fridge, vintage fuel pump, gumball machine, arcade machine, meatball cart and jukebox you already own start working right away."],
+    ["Empat barang baru: kedai kopi mini, mesin camilan, rak aksesoris mobil, dan gerbang cuci mobil.", "Four new things: a coffee corner, a snack machine, a car accessories rack and a car wash arch."],
+    ["Tekan angka koin di atas layar untuk melihat semuanya. Hanya satu dari setiap jenis yang menghasilkan.", "Press the coin counter at the top to see them all. Only one of each kind earns."]] },
   { id: "1.42", date: "2026-12-27", name: ["Keahlian kerja", "Job mastery"], changes: [
     ["Setiap pekerjaan di lapak servis punya 5 tingkat keahlian. Makin sering diselesaikan, makin tinggi tingkatnya.", "Every job in the work bay has 5 levels of mastery. The more often you finish it, the higher you get."],
     ["Naik tingkat memberi bonus 200 sampai 5.000 koin, dan tingkat tertinggi menambah 1 gems.", "A new level pays a bonus of 200 to 5,000 coins, and the highest one adds 1 gem."],
