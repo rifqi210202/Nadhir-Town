@@ -120,6 +120,21 @@ body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto;
 @utility gacha-beam { position: absolute; left: 60%; top: 46%; width: 100%; height: 48%; background: radial-gradient(ellipse 5% 7.500% at 6% 31%, #fffbe0 45%, rgb(255 226 130 / .55) 60%, transparent), radial-gradient(ellipse 4.200% 6.500% at 29% 15%, #fffbe0 45%, rgb(255 226 130 / .55) 60%, transparent), radial-gradient(ellipse 60% 26% at 38% 52%, rgb(255 232 160 / .5), transparent); }
 @utility gacha-flash { position: absolute; inset: 0; z-index: 45; pointer-events: none; background: radial-gradient(circle at 50% 55%, var(--glow), transparent 65%); opacity: 0; animation: gacha-flash 1s ease-out .25s; }
 
+/* The profile: tabs on the left, the page in the middle and the car on the right. On an upright phone the car stands on top. */
+@utility profile-page {
+  position: fixed; inset: 0; z-index: 50; display: grid; overflow: clip; color: var(--c-on-hud); background: var(--c-hud); grid-template: "bar" auto "stage" 31dvh "tabs" auto "page" minmax(0, 1fr) / minmax(0, 1fr);
+  @media (min-width: 48rem) { --gap: 1.25rem; grid-template: "bar bar bar" auto "tabs page stage" minmax(0, 1fr) / minmax(11.500rem, 15.500%) minmax(0, 40%) minmax(0, 1fr); }
+  @media (orientation: landscape) and (max-height: 30rem) { grid-template: "bar bar bar" auto "tabs page stage" minmax(0, 1fr) / calc(7.600rem + var(--sl)) minmax(0, 47%) minmax(0, 1fr); }
+}
+/* The blue of the game over the picture, dense where the text is and clear where the car stands. */
+@utility profile-shade { background: linear-gradient(90deg, var(--c-hud) 0 12%, rgb(12 60 116 / .93) 38%, rgb(12 60 116 / .72) 54%, transparent 64%); @media (width < 48rem) and (orientation: portrait) { background: none; } }
+/* The tab that is open points at its page. */
+@utility profile-tab {
+  position: relative; display: flex; align-items: center; color: var(--c-on-hud-muted); text-shadow: 0 2px 0 rgb(8 38 74 / .55);
+  &[data-state="active"] { color: var(--c-on-hud); }
+  &[data-state="active"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(255 255 255 / .35), rgb(255 255 255 / .06) 48%, transparent 49%), linear-gradient(90deg, var(--c-accent), var(--c-sky)); clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%); }
+}
+
 /* The bar on top while you edit or visit. */
 @utility top-bar {
   position: absolute; inset-inline: 0; top: 0; z-index: 20; display: flex; align-items: center; gap: 0.5rem; height: calc(3.5rem + var(--st)); padding: var(--st) max(0.75rem, var(--sr)) 0 max(0.75rem, var(--sl)); border-bottom: 4px solid var(--c-surface); color: var(--c-on-hud);

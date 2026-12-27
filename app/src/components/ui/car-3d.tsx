@@ -20,9 +20,10 @@ export const pale = "[filter:saturate(.4)_contrast(.42)_brightness(1.5)]";
 /**
  * The car in 3D on the left of a showroom. Drag it, press the round button or use the arrows; two fingers or the wheel of a mouse bring it closer.
  * Without 3D in the browser it stays a picture. The parent gives the size and the floor.
+ * `stand` is for the profile: the car stands on a round platform, so it only turns and shows no buttons for its size.
  * `inspect` is for the gallery: the car stands in the middle, goes further away and much closer, and has buttons for that. `faded` is a car you never had.
  */
-export function Car3D({ look, name, inspect, faded }: { look: CarLook; name: string; inspect?: boolean; faded?: boolean }) {
+export function Car3D({ look, name, inspect, faded, stand }: { look: CarLook; name: string; inspect?: boolean; faded?: boolean; stand?: boolean }) {
   const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), viewer = useRef<Viewer | null>(null), latest = useRef(look), from = useRef<{ x: number; y: number; at: number; v: number } | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>());
   const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0), [near, setNear] = useState(1), closer = (x: number) => { if (viewer.current) setNear(viewer.current.zoom(x)); }, [dressed, setDressed] = useState("");
   const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
@@ -51,7 +52,7 @@ export function Car3D({ look, name, inspect, faded }: { look: CarLook; name: str
     if (!fingers.current.has(e.pointerId)) return;
     const before = fingers.current.size === 2 ? spread() : 0; fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (before) return closer(spread() / before);
-    const f = from.current; if (!f) return; const dx = (e.clientX - f.x) * 0.55, dy = (e.clientY - f.y) * 0.25, dt = Math.max(1, e.timeStamp - f.at); viewer.current?.drag(dx, dy); from.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, v: f.v * 0.6 + (dx / dt) * 1000 * 0.4 };
+    const f = from.current; if (!f) return; const dx = (e.clientX - f.x) * 0.55, dy = stand ? 0 : (e.clientY - f.y) * 0.25, dt = Math.max(1, e.timeStamp - f.at); viewer.current?.drag(dx, dy); from.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, v: f.v * 0.6 + (dx / dt) * 1000 * 0.4 };
   };
   const up = (e: PointerEvent) => {
     if (!fingers.current.delete(e.pointerId)) return;
@@ -71,7 +72,7 @@ export function Car3D({ look, name, inspect, faded }: { look: CarLook; name: str
       {status === "loading" && <p role="status" className={clsx("absolute bottom-2 text-sm font-bold", inspect ? "inset-x-0 text-center" : "left-[20%]")}>{t("Menyiapkan 3D", "Preparing 3D")}</p>}
       {status === "none" && <p className="absolute inset-x-3 bottom-1 rounded-md bg-surface/90 px-2 py-1 text-sm">{t("Browser ini tidak bisa menampilkan 3D, jadi mobilnya tampil sebagai gambar.", "This browser cannot show 3D, so the car appears as a picture.")}</p>}
       {status === "ready" && <button type="button" aria-label={t("Putar mobil", "Turn the car")} title={t("Putar mobil", "Turn the car")} onClick={() => by(45)} className={clsx("gloss-cta absolute grid h-11 w-13 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-14 md:w-17", inspect ? "bottom-2 left-2" : "bottom-[max(38px,8%)] left-[2.300cqw]")}><TurnIcon className="size-7 md:size-9" /></button>}
-      {inspect && status === "ready" && <div role="group" aria-label={t("Perbesar atau perkecil", "Zoom")} className="on-hud gloss-blue absolute right-2 bottom-2 flex items-center rounded-pill border-2 border-surface text-on-hud shadow-pop">
+      {inspect && !stand && status === "ready" && <div role="group" aria-label={t("Perbesar atau perkecil", "Zoom")} className="on-hud gloss-blue absolute right-2 bottom-2 flex items-center rounded-pill border-2 border-surface text-on-hud shadow-pop">
         <button type="button" aria-label={t("Perkecil", "Zoom out")} disabled={near <= REACH.far + 0.001} onClick={() => closer(1 / STEP)} className={zoomKey}><Minus aria-hidden className="size-5" strokeWidth={3} /></button>
         <button type="button" aria-label={t(`Ukuran ${Math.round(near * 100)}%, kembalikan ke awal`, `Size ${Math.round(near * 100)}%, start over`)} onClick={() => { viewer.current?.home(); setNear(1); }} className="h-11 min-w-12 rounded-md text-sm font-bold tabular-nums hover:brightness-110">{Math.round(near * 100)}%</button>
         <button type="button" aria-label={t("Perbesar", "Zoom in")} disabled={near >= REACH.near - 0.001} onClick={() => closer(STEP)} className={zoomKey}><Plus aria-hidden className="size-5" strokeWidth={3} /></button></div>}

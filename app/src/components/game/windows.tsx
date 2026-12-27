@@ -1,5 +1,6 @@
 "use client";
 import { Avatar } from "@/components/ui/avatar";
+import { Portrait } from "@/components/ui/portrait";
 import clsx from "clsx";
 import { Flag, Music, Tag, Volume2 } from "lucide-react";
 import Link from "next/link";
@@ -153,7 +154,7 @@ export function SettingsWindow({ onClose, onMusic }: Win & { onMusic: () => void
   const { state, reset, restore, act } = useGame(), { t } = useLang(), [asking, setAsking] = useState(false);
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={t("Pengaturan", "Settings")}>
-      <p className="flex items-center gap-3 font-semibold break-all"><Avatar look={state.avatar} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />{state.name}</p>
+      <p className="flex items-center gap-3 font-semibold break-all"><Portrait who={state} className="mx-1 size-14" />{state.name}</p>
       <p className="mb-4 text-sm text-muted">{t("Progres tersimpan di browser ini saja. Menghapus data browser ikut menghapus garasimu.", "Progress is saved in this browser only. Clearing browser data also clears your garage.")}</p>
       <LanguageChoice />
       <SoundChoices onMusic={onMusic} />

@@ -28,6 +28,9 @@ import { helpOf, NO_PIT, placesAt, type Pit } from "./pit.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
 import { judgeCar, placeIn, showOn, total } from "./show.ts";
+import { frame, hasFrame, NEW_PROFILE, newTitles, readPhoto, renameCost, title, hasTitle, type Profile } from "./profile.ts";
+import { NO_VIP, spentOn, VIP, vipGifts, vipPay, vipLevel, type Vip } from "./vip.ts";
+import { isPictureId } from "./livery.ts";
 import { judge, random, type RaceInputs, type Verdict } from "./race.ts";
 
 export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
@@ -114,6 +117,8 @@ export type State = {
   story: { seed: number; done: Record<ModeId, number> };
   /** Challenges: the number they are drawn from, which one is next and from when (0 is not planned yet), and how many were raced on a day. */
   dare: { seed: number; n: number; at: number; day: string; done: number };
+  /** What the profile page shows. */ profile: Profile;
+  /** What was spent, and the gifts that were taken for it. */ vip: Vip;
   /** This week's points and claimed goals, and the results that still wait to be collected. */
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
@@ -205,6 +210,9 @@ export function upgradeSave(s: State, now: number): State {
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.pit ??= structuredClone(NO_PIT); s.pit.team = s.pit.team.filter((id) => id in s.crew);
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
+  // VIP came with version 1.54. What stands in an older garage was paid for once, so it counts, up to a point.
+  s.vip ??= { ...structuredClone(NO_VIP), spent: Math.min(VIP.old, s.cars.slice(1).reduce((sum, c) => sum + carWorth(c), 0) + cat.lots.slice(1, s.lot + 1).reduce((sum, l) => sum + l.price, 0)) };
+  s.profile ??= structuredClone(NEW_PROFILE);
   return s;
 }
 /** Is this floor or wall yours? The plain ones always are. */
@@ -251,10 +259,13 @@ export function freeSpot(s: Pick<State, "cars" | "items" | "lot">, size: { w: nu
   return null;
 }
 
-function pay(s: State, r: { coins?: number; credits?: number }) {
+/** Money in and out, without any VIP points: for coins that are only held, or swapped. */
+function move(s: State, r: { coins?: number; credits?: number }) {
   need(s.coins + (r.coins ?? 0) >= 0, "coins"); need(s.credits + (r.credits ?? 0) >= 0, "credits");
   s.coins += r.coins ?? 0; s.credits += r.credits ?? 0;
 }
+/** Money in and out. Whatever goes out counts for VIP. */
+function pay(s: State, r: { coins?: number; credits?: number }) { move(s, r); s.vip.spent += spentOn(r); }
 function buyStyles(s: State, { floor, wall }: cat.RoomLook, now: number): cat.RoomLook {
   need(cat.isRoomStyle("floor", floor) && cat.isRoomStyle("wall", wall), "gone");
   const fresh = newStyles(s, { floor, wall }); need(!fresh.some((x) => x.chain), "not_ready"); need(fresh.every((x) => s.level >= x.level), "level");
@@ -301,7 +312,7 @@ const wear = (c: OwnedCar, now: number) => { c.care ??= {}; for (const k of cat.
 export function newGame(name: string, id: () => string): State {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name"); const first = id();
   return {
-    version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
+    version: 1, name, profile: structuredClone(NEW_PROFILE), vip: structuredClone(NO_VIP), coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
     runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
@@ -415,7 +426,7 @@ export const actions = {
     if (status === "spoiled") return {};
     if (r.crew) s.crew[r.crew]++; const quick = quickBonus(r, now)?.coins ?? 0;
     const had = mastery(s.skill, r.job), level = masteryOf(r.job, s.skill[r.job] = had.done + 1), up = level > had.level, prize: { coins: number; credits?: number } = up ? PRIZES[level - 1] : { coins: 0 };
-    const reward = earn(s, { coins: r.coins + quick + prize.coins, xp: r.xp, ...(prize.credits && { credits: prize.credits }) }); happened(s, "job_collected", now); if (quick) happened(s, "quick_collected", now); return { reward, ...(quick && { quick }), ...(up && { mastery: { job: r.job, level } }) };
+    const reward = earn(s, { coins: r.coins + vipPay(s.vip, r.coins) + quick + prize.coins, xp: r.xp, ...(prize.credits && { credits: prize.credits }) }); happened(s, "job_collected", now); if (quick) happened(s, "quick_collected", now); return { reward, ...(quick && { quick }), ...(up && { mastery: { job: r.job, level } }) };
   },
   /** Employees are paid once and stay. */
   hire(s: State, i: { worker: string }, now: number): Outcome {
@@ -503,14 +514,14 @@ export const actions = {
   auctionBid(s: State, i: { lot: string; amount: number }, now: number): Outcome {
     const live = s.auction.live; need(live && live.id === i.lot, "ended"); const x = liveNow(live, now); need(x.stage !== "over", "ended"); if (x.top?.who === YOU) return {};
     need(i.amount >= x.next, "outbid"); need(i.amount <= x.next + AUCTION.jump * x.lot.step && (i.amount - x.next) % x.lot.step === 0, "price");
-    pay(s, { coins: live.held - i.amount }); live.held = i.amount; live.bids.push({ amount: i.amount, at: now }); return {};
+    move(s, { coins: live.held - i.amount }); live.held = i.amount; live.bids.push({ amount: i.amount, at: now }); return {};
   },
   /** After the hammer: the car is yours, or your coins come back. */
   auctionEnd(s: State, i: { lot: string }, now: number): Outcome {
     const live = s.auction.live; if (!live || live.id !== i.lot) return {};
     const { lot, stage, top } = liveNow(live, now); need(stage === "over", "not_ready"); s.auction.live = null;
     if (top?.who !== YOU) { pay(s, { coins: live.held }); return { sale: { won: false, price: top?.amount ?? 0 } }; }
-    const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: `lot-${lot.id}`, place, ...structuredClone(lotCar(lot)) }); happened(s, "car_bought", now); happened(s, "auction_won", now); return { sale: { won: true, price: top.amount, stored: !place }, reward: earn(s, { xp: AUCTION.xp }) };
+    const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: `lot-${lot.id}`, place, ...structuredClone(lotCar(lot)) }); s.vip.spent += top.amount; happened(s, "car_bought", now); happened(s, "auction_won", now); return { sale: { won: true, price: top.amount, stored: !place }, reward: earn(s, { xp: AUCTION.xp }) };
   },
   /** Brings a car of your own. It leaves the garage and stands in the hall until the sale is over. */
   auctionSell(s: State, i: { car: string; start: StartId; span: SpanId; seed: number }, now: number): Outcome {
@@ -824,12 +835,39 @@ export const actions = {
     const { skin, hairColor, face, hair, beard, top, bottom, shoes, hat, glasses } = i.look; s.avatar = { skin, hairColor, face, hair, beard, top, bottom, shoes, hat, glasses };
     advance(s, "avatar_saved"); return {};
   },
+  /** Photo, title and main car cost nothing. A frame is bought the first time. `with` is the price on the button, so nobody pays by surprise. */
+  setProfile(s: State, i: { photo?: string; title?: string; car?: string }): Outcome {
+    if (i.photo !== undefined) { need(readPhoto(s, i.photo), "gone"); s.profile.photo = i.photo; }
+    if (i.title !== undefined) { if (i.title) need(hasTitle(s, title(i.title)), "not_ready"); s.profile.title = i.title; }
+    if (i.car !== undefined) { need(s.cars.some((c) => c.id === i.car), "gone"); s.profile.car = i.car; }
+    return {};
+  },
+  wearFrame(s: State, i: { frame: string }): Outcome {
+    const f = frame(i.frame);
+    if (!hasFrame(s, f)) { need(s.level >= f.level && vipLevel(s.vip.spent) >= (f.vip ?? 0), "level"); pay(s, { ...(f.coins && { coins: -f.coins }), ...(f.credits && { credits: -f.credits }) }); s.profile.frames.push(f.id); }
+    s.profile.frame = f.id; return {};
+  },
+  /** The picture itself is already in the browser, see pictures.ts. */
+  ownPhoto(s: State, i: { picture: string }): Outcome { need(isPictureId(i.picture), "gone"); s.profile.face = i.picture; s.profile.photo = "own"; return {}; },
+  /** `cost` is what the button said. */
+  rename(s: State, i: { name: string; cost: number }): Outcome {
+    const name = i.name.trim(); need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name"); if (name === s.name) return {};
+    const cost = renameCost(s); need(i.cost === cost, "price"); pay(s, { credits: -cost }); s.name = name; s.profile.renamed++; return {};
+  },
+  /** The new titles were seen, so their dot goes away. */
+  seeTitles(s: State, _: object): Outcome { s.profile.seen.push(...newTitles(s).map((x) => x.id)); return {}; },
+  /** The gift of today, or the one-time gift of a level. */
+  vipGift(s: State, i: { level?: number }, now: number): Outcome {
+    const day = dayOf(now), { daily, levels } = vipGifts(s.vip, day);
+    if (i.level === undefined) { if (!daily) return {}; s.vip.day = day; return { reward: earn(s, daily) }; }
+    const v = levels.find((x) => x.level === i.level); if (!v) return {}; s.vip.taken.push(v.level); return { reward: earn(s, v.gift) };
+  },
   /** The picture itself never leaves the browser. This only counts that one was taken. */
   snap(s: State, _: object, now: number): Outcome { happened(s, "photo_taken", now); return {}; },
   /** One gem for coins. `have` is what the player saw, so a repeated click does nothing. */
   swapGems(s: State, i: { have: number }): Outcome {
     if (s.credits !== i.have) return {};
-    pay(s, { credits: -1 }); return { reward: earn(s, { coins: cat.GEMS.coins }) };
+    move(s, { credits: -1 }); return { reward: earn(s, { coins: cat.GEMS.coins }) };
   },
   /** `free` is what the player saw on the button, so nobody pays by surprise around midnight. */
   openChest(s: State, i: { id: string; seed: number }, now: number): Outcome {

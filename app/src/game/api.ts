@@ -7,6 +7,7 @@ import { uid } from "./i18n";
 import { checkLivery } from "./livery";
 import { readPlate } from "./plates";
 import { pictures } from "./pictures";
+import { pictureIds } from "./profile";
 import { makeBackup } from "./save";
 
 const KEY = "garage-save-v1";
@@ -36,13 +37,13 @@ export const api = {
     const out = run(now.state, action, input, api.now()); write(out.state); return out;
   },
   /** The save as the text of a file, read fresh so it holds what another tab did too. */
-  async backup() { const now = read(); if (now.status !== "ready") throw new GameError("gone"); return { name: now.state.name, text: makeBackup(now.state, api.now(), pictures.all(now.state.prints.map((p) => p.id))) }; },
+  async backup() { const now = read(); if (now.status !== "ready") throw new GameError("gone"); return { name: now.state.name, text: makeBackup(now.state, api.now(), pictures.all(pictureIds(now.state))) }; },
   /** Puts a checked backup in the place of the current save. */
   async restore(s: State, prints: Record<string, string> = {}) {
-    const old = read(), had = old.status === "ready" ? old.state.prints.map((p) => p.id) : [];
+    const old = read(), had = old.status === "ready" ? pictureIds(old.state) : [];
     // The pictures go in first. When there is no room for them, nothing has changed yet.
     try { for (const [id, x] of Object.entries(prints)) pictures.put(id, x); keepBroken(); write(s); } catch (e) { pictures.keep(had); throw e; }
-    pictures.keep(s.prints.map((p) => p.id));
+    pictures.keep(pictureIds(s));
   },
   /** Starts over. */
   async reset() { if (read().status === "ready") pictures.keep([]); keepBroken(); localStorage.removeItem(KEY); },

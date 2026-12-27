@@ -69,15 +69,17 @@ import { FriendsWindow } from "./friends-window";
 import { AUCTION, HALL, hallCalls } from "@/game/auction";
 import { DEALER } from "@/game/dealer";
 import { AvatarWindow } from "./avatar-window";
+import { Portrait } from "@/components/ui/portrait";
+import { ProfilePage, profileCalls } from "./profile-page";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
+type Open = { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "profile" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
   const { state, act, gain } = useGame(), { lang, t } = useLang(), now = useNow(), toast = useToast(), sound = useSoundChoice(), loud = sound.music || sound.effects;
-  const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), [visiting, setVisiting] = useState<string | null>(null), [peek, setPeek] = useState<ClimateId | null>(null), [up, setUp] = useState(false), close = () => setOpen(null);
+  const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), [visiting, setVisiting] = useState<string | null>(null), [peek, setPeek] = useState<ClimateId | null>(null), [up, setUp] = useState(false), close = () => setOpen(open && "back" in open ? { w: "profile" } : null);
   const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now), wanted = needHelp(state, dayOf(now)).length > 0;
 
   // A challenger waits for an answer. The message hides behind whatever else is open, and stays away once it is put off.
@@ -130,13 +132,14 @@ export function Garage() {
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
       {up ? <LoftScene climate={peek ?? undefined} state={state} now={now} tools={tools} onSpot={(spot) => setOpen({ w: "spot", spot })} onRoom={() => setOpen({ w: "loftroom" })} onGrow={() => setOpen({ w: "loft" })} />
         : <Scene climate={peek ?? undefined} state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onTill={() => act("emptyTill", {}, "till")} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={tools} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-2 short:pt-2 short:pr-32 short:pl-[max(0.5rem,var(--sl))]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-2 short:pt-2 short:pr-42 short:pl-[max(0.5rem,var(--sl))]">
+        {!learning && (() => { const c = profileCalls(state, now), waits = c.vip || c.titles > 0; return <button type="button" aria-label={waits ? t(`Profil ${state.name}, ada yang baru`, `Profile of ${state.name}, something new`) : t(`Profil ${state.name}`, `Profile of ${state.name}`)} onClick={() => setOpen({ w: "profile" })} className="pointer-events-auto relative -my-1 shrink-0 rounded-md drop-shadow-[0_3px_0_rgb(8_38_74/.5)] hover:brightness-110"><Portrait who={state} className="size-13" />{waits && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-3.5 rounded-pill border-2 border-surface bg-danger" />}</button>; })()}
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} onPress={learning ? undefined : () => setOpen({ w: "levels" })} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} quick={gain?.quick} onPress={learning ? undefined : () => setOpen({ w: "till" })} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
         <HudCounter kind="fuel" name={t("Mobil siap jalan", "Cars ready to go")} value={fit} max={state.cars.length} note={ill ? t("Cek!", "Check!") : t("Siap", "Ready")} low={ill} onPress={learning ? undefined : () => setOpen({ w: "care" })} />
-        {!learning && <ClimatePill onPress={() => setOpen({ w: "climate" })} />}
-        {!learning && <SeasonPill onPress={() => setOpen({ w: "season" })} />}
+        {/* On an upright phone the buttons for zooming start beside the second row. */}
+        {!learning && <div className="flex gap-2 empty:hidden max-sm:mr-11 sm:gap-3 short:mr-0 short:gap-2"><ClimatePill onPress={() => setOpen({ w: "climate" })} /><SeasonPill onPress={() => setOpen({ w: "season" })} /></div>}
         {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
       {/* The empty corner, so the garage stays in view. While learning they stand with the tools, where the guide does not cover them. */}
@@ -182,6 +185,7 @@ export function Garage() {
       {open?.w === "missions" && <MissionsWindow onClose={close} />}
       {open?.w === "daily" && <LoginWindow onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "avatar" && <AvatarWindow onClose={close} />}
+      {open?.w === "profile" && <ProfilePage onClose={close} onSettings={() => setOpen({ w: "settings", back: true })} onAvatar={() => setOpen({ w: "avatar", back: true })} onPhoto={() => setOpen({ w: "photo", back: true })} onShare={() => setOpen({ w: "friends", back: true })} />}
       {open?.w === "photo" && <PhotoWindow onClose={close} />}
       {open?.w === "till" && <TillWindow onClose={close} />}
       {open?.w === "gems" && <GemsWindow onClose={close} />}
@@ -200,7 +204,7 @@ export function Garage() {
       {open?.w === "gacha" && <GachaWindow onClose={close} onLook={(car) => setOpen({ w: "mine", car })} />}
       {open?.w === "gallery" && <GalleryWindow onClose={close} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} onDealer={() => { close(); setUp(false); setVisiting(DEALER); }} />}
       {open?.w === "town" && <CityMap onClose={close} onVisit={(id) => { close(); setUp(false); setVisiting(id); }} onFriends={() => setOpen({ w: "friends" })} />}
-      {open?.w === "friends" && <FriendsWindow onClose={close} onVisit={(id) => { close(); setUp(false); setVisiting(id); }} />}
+      {open?.w === "friends" && <FriendsWindow onClose={close} onVisit={(id) => { setOpen(null); setUp(false); setVisiting(id); }} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} onMusic={() => setOpen({ w: "music" })} />}
       {open?.w === "music" && <MusicWindow onClose={() => setOpen({ w: "settings" })} />}
     </main>

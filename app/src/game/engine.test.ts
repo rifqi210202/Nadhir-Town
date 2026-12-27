@@ -11,6 +11,8 @@ import { spinBox, spinBoxes, spinCar } from "./spin.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
+import { frames, hasFrame, hasTitle, mainCar, myTitles, newTitles, pictureIds, playerNumber, readPhoto, RENAME, renameCost, titles, arts } from "./profile.ts";
+import { MAX_VIP, spentOn, VIP, vipGifts, vipLevel, vipNow, vipPay, vips } from "./vip.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
@@ -391,7 +393,7 @@ test("a backup brings back the whole garage, whatever is going on in it", () => 
   s = upgradeSave(s, T); s.cars[2].fuel = 1; play("refuel", { car: s.cars[2].id, from: "pump" }); play("service", { car: s.cars[3].id, parts: ["oil", "filter"] });
   const back = readBackup(makeBackup(s, T), T + 5000);
   assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
-  assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins + QUICK, "a job goes on after restoring");
+  assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins + vipPay(s.vip, rinse.coins) + QUICK, "a job goes on after restoring");
 });
 test("a backup drops a race left halfway and fills in what an older save lacks", () => {
   const s0 = game(), s = run(s0, "openRace", { id: "x", car: s0.cars[0].id, rival: cat.rivals[0].id, practice: true, seed: 1 }, T).state, old = JSON.parse(makeBackup(s, T)); assert.ok(old.save.race);
@@ -1113,4 +1115,42 @@ test("washing: driving makes a car dirty, more so in wet weather, and a wash pay
   assert.ok(washPay({ dirt: 100 }, 100).coins <= 650); assert.equal(carWorth(was.cars[0]), carWorth(s.cars[0]), "dirt does not change the price");
   for (const dirt of [-1, 101, 1.5, "60", null]) assert.equal(readBackup(makeBackup(as(dirt as number), dry), dry), null, String(dirt)); assert.equal(readBackup(makeBackup(was, dry), dry)?.state.cars[0].dirt, 60);
   const old = JSON.parse(JSON.stringify(s)); old.cars.push({ ...old.cars[0], id: "b" }); for (const c of old.cars) delete c.dirt; const up = upgradeSave(old, dry); assert.deepEqual(up.cars.map((c) => c.dirt), [60, undefined]); assert.deepEqual(upgradeSave(structuredClone(up), dry).cars, up.cars, "only once"); assert.ok(!makeVisit({ ...was, card: "card-1234" }, dry).includes("dirt"));
+});
+test("VIP: only what is spent counts, and every gift comes once", () => {
+  assert.equal(MAX_VIP, 10); vips.forEach((v, i) => { const b = vips[i - 1]; assert.ok(!b || (v.at > b.at && v.gift.coins > b.gift.coins && v.daily.coins > b.daily.coins && v.job > b.job)); const worth = v.gift.coins + (v.gift.credits ?? 0) * cat.GEMS.coins; assert.ok(worth < (v.at - (b?.at ?? 0)) / 4, `the gift of level ${v.level} is far below what it takes`); });
+  assert.equal(vipLevel(0), 0); assert.equal(vipLevel(vips[0].at - 1), 0); assert.equal(vipLevel(vips[0].at), 1); assert.equal(vipLevel(9e9), 10); assert.equal(vipNow({ spent: 9e9, day: "", taken: [] }).share, 1); assert.equal(spentOn({ coins: 50, credits: 3 }), 0); assert.equal(spentOn({ coins: -50, credits: -3 }), 50 + 3 * VIP.gem);
+  const g = game({ coins: 90000, credits: 9, level: 30, xp: 5e4 }); assert.equal(g.vip.spent, 0);
+  // Swapping gems, holding coins in the auction and getting them back are not spending. A refused purchase is nothing.
+  assert.equal(run(g, "swapGems", { have: 9 }, T).state.vip.spent, 0); const lot = lotAt(sessionOf(T), 0); let a = run(run(g, "auctionJoin", { lot: lot.id }, T).state, "auctionBid", { lot: lot.id, amount: lot.start }, T + 100).state; assert.ok(a.coins < g.coins); assert.equal(a.vip.spent, 0);
+  const end = run(a, "auctionEnd", { lot: lot.id }, T + 9e5); assert.equal(end.state.vip.spent, end.sale!.won ? end.sale!.price : 0); refuses("coins", () => run({ ...g, coins: 1 }, "buyCar", { id: "c", model: cat.cars[3].id }, T));
+  const m = cat.cars[3], s = run({ ...g, coins: 900000 }, "buyCar", { id: "c", model: m.id }, T).state; assert.equal(s.vip.spent, m.price);
+  // Gifts.
+  const v3 = { ...g, vip: { spent: vips[2].at, day: "", taken: [1] } }; assert.deepEqual(vipGifts(v3.vip, dayOf(T)).levels.map((x) => x.level), [2, 3]);
+  const d = run(v3, "vipGift", {}, T); assert.equal(d.reward?.coins, vips[2].daily.coins); assert.equal(run(d.state, "vipGift", {}, T).state.coins, d.state.coins); assert.equal(run(d.state, "vipGift", {}, T + 86_400_000).reward?.coins, vips[2].daily.coins);
+  const l = run(v3, "vipGift", { level: 3 }, T); assert.equal(l.state.credits, 9 + vips[2].gift.credits!); assert.deepEqual(run(l.state, "vipGift", { level: 3 }, T).state, l.state); for (const level of [1, 4, 99]) { const x = run(v3, "vipGift", { level }, T); assert.equal(x.reward, undefined); assert.deepEqual([x.state.coins, x.state.vip], [v3.coins, v3.vip]); } assert.deepEqual(run(g, "vipGift", {}, T).state.coins, g.coins, "no gift without a level");
+  // Jobs pay a little more.
+  const job = (x: State) => run(run(x, "startJob", { id: "r", job: "polish", bay: bay(x) }, T).state, "collect", { run: "r" }, T + cat.job("polish").ms).reward?.coins ?? 0, plain = job(g), top = job({ ...g, vip: { ...g.vip, spent: 9e6 } }); assert.ok(plain > 0); assert.equal(top - plain, vipPay({ ...g.vip, spent: 9e6 }, cat.job("polish").coins)); assert.ok(top > plain);
+  // Old garages start with what they own, but not at the top.
+  const { vip: _, profile: __, ...old } = { ...g, cars: Array.from({ length: 9 }, (_, i) => ({ ...g.cars[0], id: `x${i}`, model: cat.cars.at(-1)!.id })) }; const up = upgradeSave(structuredClone(old) as unknown as State, T); assert.equal(up.vip.spent, VIP.old); assert.equal(vipLevel(VIP.old), 3); assert.equal(up.profile.photo, "me");
+});
+test("the profile: frames are bought once, titles are earned, and a name follows the rules", () => {
+  assert.equal(new Set(frames.map((f) => f.id)).size, frames.length); assert.equal(new Set(titles.map((x) => x.id)).size, titles.length); assert.equal(new Set(titles.map((x) => x.name[0])).size, titles.length); assert.ok(titles.length >= 30); for (const x of [...frames, ...titles]) assert.ok(x.name[0] && x.name[1]);
+  const g = game({ coins: 20000, credits: 40, level: 20, xp: 2e4 }), F = (id: string) => frames.find((f) => f.id === id)!; assert.deepEqual(frames.filter((f) => hasFrame(g, f)).map((f) => f.id), ["blue", "tire"]);
+  const c = run(g, "wearFrame", { frame: "chrome" }, T).state; assert.equal(c.coins, 20000 - F("chrome").coins!); assert.equal(c.profile.frame, "chrome"); assert.equal(run(c, "wearFrame", { frame: "chrome" }, T).state.coins, c.coins, "paid once"); const back = run(run(c, "wearFrame", { frame: "tire" }, T).state, "wearFrame", { frame: "chrome" }, T).state; assert.equal(back.coins, c.coins);
+  for (const id of ["neon", "wings", "vip1", "legend"]) refuses("level", () => run(g, "wearFrame", { frame: id }, T)); refuses("credits", () => run({ ...g, credits: 1 }, "wearFrame", { frame: "flame" }, T)); assert.throws(() => run(g, "wearFrame", { frame: "x" }, T)); assert.equal(run({ ...g, vip: { ...g.vip, spent: vips[0].at } }, "wearFrame", { frame: "vip1" }, T).state.coins, g.coins);
+  // Photos.
+  for (const photo of ["own", "car:x", `car:${cat.cars.at(-1)!.id}`, "art:x", ""]) refuses("gone", () => run(g, "setProfile", { photo }, T)); assert.equal(run(g, "setProfile", { photo: `car:${cat.STARTER_CAR}` }, T).state.profile.photo, `car:${cat.STARTER_CAR}`); for (const a of arts) assert.ok(readPhoto(g, `art:${a.id}`));
+  refuses("gone", () => run(g, "ownPhoto", { picture: "../x" }, T)); const own = run(g, "ownPhoto", { picture: "face-1234567" }, T).state; assert.equal(own.profile.photo, "own"); assert.deepEqual(pictureIds(own), ["face-1234567"]); assert.deepEqual(pictureIds(run(own, "setProfile", { photo: "me" }, T).state), ["face-1234567"], "it can be picked again later");
+  const data = "data:image/jpeg;base64,AAAA", file = readBackup(makeBackup(own, T, { "face-1234567": data }), T); assert.deepEqual(file?.pictures, { "face-1234567": data }); assert.deepEqual(file?.state.profile, own.profile);
+  // Titles.
+  assert.deepEqual(myTitles(game()).map((x) => x.id), ["newcomer"]); refuses("not_ready", () => run(g, "setProfile", { title: "drag" }, T)); const w = { ...g, counts: { race_won: 60 } }; assert.deepEqual(newTitles(w).map((x) => x.id), ["rookie", "asphalt", "boss"]); const seen = run(w, "seeTitles", {}, T).state; assert.equal(newTitles(seen).length, 0); assert.equal(run(seen, "setProfile", { title: "asphalt" }, T).state.profile.title, "asphalt"); assert.equal(run(seen, "setProfile", { title: "" }, T).state.profile.title, "");
+  const all = { ...g, level: 100, daily: { day: "", days: 99 }, vip: { ...g.vip, spent: 9e9 }, known: cat.allCars.map((c) => c.id), hood: { ...g.hood, friends: Object.fromEntries(neighbors.map((n) => [n.id, 99])) }, counts: new Proxy({}, { get: () => 9999 }) } as State; for (const x of titles) assert.ok(hasTitle(all, x), `${x.id} can be reached`);
+  // The car on the page, also after it is sold.
+  const two = run({ ...g, coins: 900000 }, "buyCar", { id: "b", model: "ford-mustang-1967" }, T).state; assert.equal(mainCar(two).id, "b", "the strongest one"); const set = run(two, "setProfile", { car: two.cars[0].id }, T).state; assert.equal(mainCar(set).id, two.cars[0].id); assert.equal(mainCar(run(set, "sellCar", { car: two.cars[0].id }, T).state).id, "b"); refuses("gone", () => run(g, "setProfile", { car: "x" }, T));
+  // A new name.
+  assert.equal(renameCost(g), 0); const r = run(g, "rename", { name: " Rizky_21 ", cost: 0 }, T).state; assert.equal(r.name, "Rizky_21"); assert.equal(r.credits, 40); assert.equal(renameCost(r), RENAME); assert.deepEqual(run(r, "rename", { name: "Rizky_21", cost: 0 }, T).state, r, "a double click pays nothing"); refuses("price", () => run(r, "rename", { name: "Budi", cost: 0 }, T)); assert.equal(run(r, "rename", { name: "Budi", cost: RENAME }, T).state.credits, 40 - RENAME); for (const name of ["ab", "a b c", "<b>", "x".repeat(21)]) refuses("name", () => run(g, "rename", { name, cost: 0 }, T));
+  assert.equal(renameCost({ ...r, vip: { ...r.vip, spent: vips[VIP.rename - 1].at } }), 0); assert.match(playerNumber(g), /^\d{8}$/); assert.equal(playerNumber(g), playerNumber(r));
+  // Backups that were tampered with.
+  for (const change of [(s: any) => { s.profile.frame = "x"; }, (s: any) => { s.profile.title = "x"; }, (s: any) => { s.profile.face = "../"; }, (s: any) => { s.profile.seen = 3; }, (s: any) => { s.vip.spent = -1; }, (s: any) => { s.vip.taken = [11]; }, (s: any) => { s.vip.taken = [1, 1]; }]) { const s = structuredClone(g); change(s); assert.equal(readBackup(makeBackup(s, T), T), null); }
+  const odd = structuredClone(g); odd.profile.photo = "car:nope"; assert.equal(readBackup(makeBackup(odd, T), T)?.state.profile.photo, "me");
 });

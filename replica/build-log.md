@@ -544,6 +544,20 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - Found by a test: a car in the hall was skipped when a save was brought up to date, so a backup made during a sale could have been refused.
 - Not known yet: whether 10 seconds feels right to people on a phone, and how the prices work out over weeks.
 
+## The profile page (v1.54, screen S65)
+
+- The owner sent a picture of the profile page of another game and asked for the same arrangement in the colors of this one. The arrangement follows it: tabs on the left with an arrow behind the open one, photo, name, ID and three counters, six medals, round pictures and a banner, friends and totals at the bottom, a big figure on a platform on the right with round buttons beside it. Every drawing, word and color is ours, and a car stands where the hero stood.
+- On its side the page fits one screen like the picture. On an upright phone the car is on top and the tabs are a row that scrolls.
+- Everything can be changed in the page itself. The car keeps standing while you do, so a car or a frame is seen before it is chosen.
+- VIP never uses real money, and the page says so. Points are what `pay` takes out in `engine.ts`: 1 per coin and 500 per gem. Coins that are only held for a bid, or gems swapped for coins, go through `move` and do not count. A won auction does.
+- An older garage starts with the worth of its cars and land as points, up to 50,000, which is VIP 3. The gifts it gets for that are small.
+- The gift of a level is always less than a quarter of what the level costs, so spending to get gifts loses money. VIP adds 1% to 10% to the pay of jobs.
+- The counters are real: races won, hearts from neighbors and titles. The picture had likes and visitors, but nobody else is here, so there are none, and none are made up.
+- Titles follow from counts that already existed, so older players find some waiting. A title that was earned is never lost.
+- A photo from the device is cut to a square of at most 400 pixels, kept in the browser beside the liveries, and put in the backup. It is not sent anywhere, and not in a garage sent to a friend either.
+- When the main car is sold or lost, the strongest one takes its place.
+- Not known yet: how fast people reach VIP levels in real play.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

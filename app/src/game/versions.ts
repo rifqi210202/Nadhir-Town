@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.54", date: "2026-12-27", name: ["Halaman profil dan VIP", "The profile page and VIP"], changes: [
+    ["Halaman profil baru: tekan fotomu di kiri atas garasi. Di sana ada nama, ID, medali, mobil terkuat, tetangga paling akrab, dan statistikmu.", "A new profile page: press your photo at the top left of the garage. It shows your name, ID, medals, strongest cars, closest neighbors and statistics."],
+    ["Mobil utama: pilih satu mobil untuk berdiri di panggung profilmu, dan putar sesukamu dalam 3D.", "A main car: choose the car that stands on the platform of your profile, and turn it around in 3D."],
+    ["Ganti foto profil dengan avatar, 10 gambar, mobil yang pernah kamu punya, atau foto dari perangkatmu. Hiasi dengan 17 bingkai.", "Change your photo to your avatar, one of 10 pictures, a car you have owned, or a photo from your device. Put it in one of 17 frames."],
+    ["Kumpulkan 33 gelar dari yang kamu lakukan di garasi, lalu pakai yang paling kamu suka. Namamu juga bisa diganti; yang pertama gratis.", "Collect 33 titles for what you do in the garage, and wear the one you like best. You can change your name too; the first time is free."],
+    ["VIP sampai level 10. Naiknya dari koin dan gems yang kamu belanjakan di dalam game, tanpa uang sungguhan. Ada hadiah harian, hadiah sekali, bayaran kerja lebih besar, dan bingkai khusus.", "VIP up to level 10. It grows with the coins and gems you spend in the game, never with real money. There is a daily gift, a gift for each level, more pay for jobs, and special frames."]] },
   { id: "1.53", date: "2026-12-27", name: ["Balai lelang mobil", "The car auction"], changes: [
     ["Gedung baru di peta kunjungan mulai level 5: Balai Lelang. Setiap 4 jam ada 4 mobil, banyak yang sudah dimodifikasi. Tawar bersaing dengan warga kota, sampai Pak Sutan mengetuk palunya.", "A new building on the map with places to visit, from level 5: the auction hall. There are 4 cars every 4 hours, many with extra parts. Bid against people of the city until Pak Sutan lets the hammer fall."],
     ["Koin tawaranmu ditahan dulu, dan kembali semuanya kalau kamu kalah. Setiap mobil bisa kamu coba satu kali.", "The coins of your bid are held, and you get all of them back if you lose. You can try for each car once."],

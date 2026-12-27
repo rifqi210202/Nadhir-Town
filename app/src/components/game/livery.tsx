@@ -13,6 +13,7 @@ import { useSaver } from "@/components/ui/use-saver";
 import * as cat from "@/game/catalog";
 import type { OwnedCar, State } from "@/game/engine";
 import { uid, useLang, type Text } from "@/game/i18n";
+import { pictureIds } from "@/game/profile";
 import { labelOf, LIMITS, liveries, ownWord, PRINTS, readOwn, type Own, type Way } from "@/game/livery";
 import { pictures } from "@/game/pictures";
 import { useGame } from "@/game/store";
@@ -51,14 +52,14 @@ export function LiveryWindow({ car, own: start, onClose }: { car: string; /** Op
     try {
       const got = await readPicture(file, c.model); try { pictures.put(id, got.data); } catch { throw new Error("room"); }
       const word = ownWord(fresh(id, got.net ? "net" : got.clear ? "sides" : "wrap"));
-      if (!(await act("addPrint", { car, print: { id, name: labelOf(file.name) }, livery: word }, "print"))) { pictures.keep(state.prints.map((p) => p.id)); return; }
+      if (!(await act("addPrint", { car, print: { id, name: labelOf(file.name) }, livery: word }, "print"))) { pictures.keep(pictureIds(state)); return; }
       setPick(word); setShown(word); setBehind(false); top.current?.scrollIntoView({ block: "start" }); toast({ tone: "reward", title: t(`Livery menempel di ${name}`, `The livery is on your ${name}`), detail: got.net ? t("Livery ini pas juga di mobil lain.", "It fits your other cars too.") : t("Atur letaknya kalau belum pas.", "Move it around if it is not right yet.") });
     } catch (e) {
       const why = (e as Error).message; if (!["kind", "big", "room"].includes(why)) console.warn(e);
       setBad(why === "big" ? ["Gambarnya terlalu besar. Pakai yang di bawah 25 MB.", "The picture is too large. Use one below 25 MB."] : why === "room" ? ["Ruang penyimpanan browser penuh. Hapus satu livery buatanmu, lalu coba lagi.", "The storage of the browser is full. Remove one of your liveries and try again."] : ["File ini bukan gambar PNG atau JPG, atau isinya rusak.", "This file is not a PNG or JPG picture, or it is damaged."]);
     } finally { setBusy(null); }
   };
-  const drop = async (id: string) => { if (!(await act("dropPrint", { id }, "drop-print"))) return; pictures.keep(state.prints.map((p) => p.id).filter((x) => x !== id)); setAsking(null); if (mine?.picture === id) { const w = readOwn(worn)?.picture === id ? none : worn; setPick(w); setShown(w); } };
+  const drop = async (id: string) => { if (!(await act("dropPrint", { id }, "drop-print"))) return; pictures.keep(pictureIds(state).filter((x) => x !== id)); setAsking(null); if (mine?.picture === id) { const w = readOwn(worn)?.picture === id ? none : worn; setPick(w); setShown(w); } };
   const save = async (all: boolean) => {
     setBusy(all ? "all" : "one");
     try {

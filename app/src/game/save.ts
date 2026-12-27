@@ -7,7 +7,9 @@ import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
 import { FREE_PLATE, plateStyle, readPlate } from "./plates.ts";
 import { WASH } from "./wash.ts";
-import { checkLivery, isPicture, isPrint, livery, PRINTS } from "./livery.ts";
+import { frame, pictureIds, readPhoto, title } from "./profile.ts";
+import { MAX_VIP } from "./vip.ts";
+import { checkLivery, isPicture, isPictureId, isPrint, livery, PRINTS } from "./livery.ts";
 import { isKind, JUNK } from "./junkyard.ts";
 import { lofts, spotOf } from "./loft.ts";
 import { spinBox } from "./spin.ts";
@@ -66,6 +68,8 @@ function check(s: State) {
   if (s.auction.mine) { const m = s.auction.mine; need(isStart(m.start) && isSpan(m.span) && m.car.place === null); [m.seed, m.value].forEach(count); need(m.value > 0); time(m.at); }
   need(record(s.market)); for (const [id, p] of Object.entries(s.market)) { cat.carModel(id); need(record(p) && Number.isInteger(p.by) && Math.abs(p.by) <= 40); count(p.tick); }
   words(s.plates); s.plates.forEach(plateStyle); need(!s.plates.includes(FREE_PLATE) && new Set(s.plates).size === s.plates.length); words(s.liveries); s.liveries.forEach(livery); need(Array.isArray(s.prints) && s.prints.length <= PRINTS && s.prints.every(isPrint) && new Set(s.prints.map((p) => p.id)).size === s.prints.length);
+  need(record(s.vip)); count(s.vip.spent); words([s.vip.day]); need(Array.isArray(s.vip.taken) && s.vip.taken.every((l) => Number.isInteger(l) && l >= 1 && l <= MAX_VIP) && new Set(s.vip.taken).size === s.vip.taken.length);
+  { const p = s.profile; need(record(p)); words([p.photo, p.face, p.frame, p.title, p.car]); words(p.frames); words(p.seen); count(p.renamed); frame(p.frame); p.frames.forEach(frame); if (p.title) title(p.title); p.seen.forEach(title); need((p.face === "" || isPictureId(p.face)) && !s.prints.some((x) => x.id === p.face)); }
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel);
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   need(record(s.till)); for (const [id, at] of Object.entries(s.till)) { need(isEarner(id)); time(at); } counts(s.skill); Object.keys(s.skill).forEach(cat.job); counts(s.crew); need(record(s.pit) && record(s.pit.turns)); words(s.pit.team); need(new Set(s.pit.team).size === s.pit.team.length && s.pit.team.every((id) => id in s.crew)); counts(s.pit.races); Object.keys(s.pit.races).forEach(worker); count(s.pit.turns.fuel); count(s.pit.turns.care); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));
@@ -84,10 +88,10 @@ export function readBackup(text: string, now: number): Backup | null {
     need(file.game === MARK && record(file.save) && file.save.version === 1);
     const state = upgradeSave(file.save, now); check(state);
     // A race cannot be picked up halfway on another device.
-    state.race = null;
+    state.race = null; if (!readPhoto(state, state.profile.photo)) state.profile.photo = "me";
     const made = typeof file.made === "string" ? Date.parse(file.made) : NaN;
     // Only pictures this garage knows, and only real ones. A missing picture is no reason to refuse the garage.
-    const pictures = Object.fromEntries(state.prints.flatMap((p) => { const x = record(file.pictures) ? file.pictures[p.id] : null; return isPicture(x) ? [[p.id, x]] : []; }));
+    const pictures = Object.fromEntries(pictureIds(state).flatMap((id) => { const x = record(file.pictures) ? file.pictures[id] : null; return isPicture(x) ? [[id, x]] : []; }));
     return { state, made: Number.isFinite(made) ? made : null, ...(Object.keys(pictures).length && { pictures }) };
   } catch { return null; }
 }
