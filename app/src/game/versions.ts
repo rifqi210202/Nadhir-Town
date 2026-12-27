@@ -8,7 +8,8 @@ export const versions: Version[] = [
     ["Level 60, 70, 80, 90, dan 100 masing-masing memberi mobil. Mobil level 100 berwarna emas.", "Levels 60, 70, 80, 90 and 100 each give a car. The one of level 100 is gold."],
     ["Sembilan barang garasi baru, dari podium juara sampai monumen legenda. Bilik foto dan bioskop mini menghasilkan koin.", "Nine new garage items, from the winners' podium to the monument of legends. The photo booth and the mini cinema earn coins."],
     ["Empat lantai, tiga dinding, empat livery, dan dua baju baru.", "Four new floors, three walls, four liveries and two pieces of clothing."],
-    ["Lantai 2 bisa diperluas sampai 49 mobil, pekerja sampai 12 orang, dan ada dua karyawan baru: Bu Marni dan Togar.", "The second floor grows up to 49 cars, you can have up to 12 workers, and there are two new employees: Bu Marni and Togar."]] },
+    ["Lantai 2 bisa diperluas sampai 49 mobil, pekerja sampai 12 orang, dan ada dua karyawan baru: Bu Marni dan Togar.", "The second floor grows up to 49 cars, you can have up to 12 workers, and there are two new employees: Bu Marni and Togar."],
+    ["Gambar barang garasi dirapikan: bantalan sofa, kain meja biliar, isi rak, dan gerobak tidak lagi hilang saat diputar.", "Garage items are drawn right from every side: the sofa cushions, the billiard cloth, the shelf and the food cart no longer lose parts when turned."]] },
   { id: "1.47", date: "2026-12-27", name: ["Lima puluh level", "Fifty levels"], changes: [
     ["Level tertinggi naik dari 30 menjadi 50. Di atas level 30 hadiah koinnya dua kali lipat, dan level 40 serta 50 memberi mobil.", "The highest level went up from 30 to 50. Above level 30 the coins double, and levels 40 and 50 give a car."],
     ["Tekan bintang levelmu untuk melihat hadiah dan apa saja yang terbuka di setiap level.", "Press your level star to see the prize of every level and what opens there."],

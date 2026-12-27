@@ -15,6 +15,7 @@ import * as cat from "./catalog.ts";
 import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
 import { opensAt, rankOf, ranks } from "./levels.ts";
 import { forLoft, lofts, spotsOf, upstairs } from "./loft.ts";
+import { depthSort } from "./iso.ts";
 import { BITE, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
@@ -938,4 +939,11 @@ test("a hundred levels: old saves go on where they stopped, seven levels give a 
   assert.equal(ranks[0].from, 1); ranks.forEach((r, i) => assert.equal(r.to + 1, ranks[i + 1]?.from ?? cat.MAX_LEVEL + 1)); assert.equal(rankOf(10), ranks[0]); assert.equal(rankOf(11), ranks[1]); assert.equal(rankOf(50), ranks[4]); assert.equal(rankOf(51), ranks[5]); assert.equal(rankOf(100), ranks[9]);
   const all = Array.from({ length: 100 }, (_, i) => opensAt(i + 1)), shown = all.flatMap((x) => x.shown), empty = all.map((x, i) => (x.shown.length || x.other.length || cat.levelCars[i + 1] ? 0 : 1)); assert.equal(shown.length, cat.cars.length + cat.dealerCars.length + cat.items.filter((x) => !x.gift).length + cat.roomStyles.filter((x) => x.price).length);
   assert.ok(!empty.join("").includes("111"), "never three levels in a row with coins only"); assert.ok(opensAt(35).other.some((x) => x.names.some((n) => n[1] === "up to 25 cars"))); assert.ok(opensAt(22).other.some((x) => x.what[1] === "Land"));
+});
+test("drawing order: parts that never touch on the screen cannot lock each other, and 0.1 + 1.6 is 1.7", () => {
+  const part = (id: string, x: number, y: number, z: number, w: number, d: number, h: number) => ({ id, x, y, z, w, d, h }), order = (...list: ReturnType<typeof part>[]) => depthSort(list).map((p) => p.id);
+  // A screen behind a chair, and popcorn beside the chair that is lower than the screen: this used to go round in a circle and hide the picture on the screen.
+  const o = order(part("screen", 0.2, 0.24, 0.6, 1.6, 0.01, 1), part("picture", 0.42, 0.36, 0.84, 0.8, 0.01, 0.2), part("chair", 1.36, 1.8, 0.06, 0.4, 0.1, 0.56), part("popcorn", 1.8, 1.7, 0.36, 0.14, 0.2, 0.1));
+  assert.ok(o.indexOf("screen") < o.indexOf("picture")); assert.ok(o.indexOf("chair") < o.indexOf("popcorn"));
+  assert.deepEqual(order(part("roof", 0.05, 0.03, 1.7, 0.9, 0.8, 0.3), part("body", 0.1, 0.18, 0.1, 0.8, 0.7, 1.6)), ["body", "roof"]);
 });

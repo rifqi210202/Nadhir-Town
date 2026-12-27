@@ -474,6 +474,7 @@ The owner asked for a second floor, but Edit, the garage photo and visits had to
 - Something opens at least every third level, as before: nine items, seven floors and walls, four liveries, two clothes, two employees, two more steps of the second floor (36 and 49 cars) and two workers.
 - Seven levels give a car. A player who has none of them gets seven different ones. The car of level 100 is gold (`levelPaint`).
 - Ten tabs do not fit on a phone, so the level window has arrows now, and shows the rank of the ten levels.
+- The drawing order of item parts (`depthSort` in `iso.ts`) could lock itself in a circle, in 42 of 188 views (47 items, four turns), and then parts vanished. Two parts are now ordered only when they cover each other on the screen, and heights are compared with a little room for rounding. All 188 views were compared before and after.
 
 ## Known limits
 
