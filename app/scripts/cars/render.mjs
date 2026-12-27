@@ -2,6 +2,7 @@
 // Shop parts share sheets, and where each one lies on them is written to src/components/ui/car-sheets.json.
 // `base` and every full run also write the map of the body for liveries; `skins` makes only those maps. After them come the
 // patterns to draw a livery on, for all cars at once because one of them is made for all. `nets` makes only the patterns.
+// `look` makes only the pictures of the car itself, quick enough to try out a shape.
 // Add `rims` for only the shop rims, or `parts` for only body kits, lights with glass, and tires. More words pick cars or kinds:
 // `node scripts/cars/render.mjs parts lights toyota-veloz-2022`. Several cars are drawn at once.
 import { readFile, writeFile } from "node:fs/promises";

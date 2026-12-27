@@ -1,49 +1,57 @@
 "use client";
 import clsx from "clsx";
-import { ArrowRight, Check, Heart, House, Lock, UserPlus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, Heart, House, Lock, Map as MapPin, UserPlus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatTime } from "@/components/ui/format";
+import { DealerIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { HudCounter } from "@/components/ui/hud-counter";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
 import { carPower, dayOf, type OwnedCar } from "@/game/engine";
+import { DEALER, dealerNow, showroom } from "@/game/dealer";
 import { CHORES, choresOn, garageOf, HEARTS, heartsFor, helpedAt, needHelp, neighbor, neighbors, openTo, type Chore, type Neighbor } from "@/game/hood";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { palGarage, type Pal } from "@/game/share";
+import { CityMap } from "./city-map";
+import { DealerCar, DealerPanel } from "./dealer";
 import { FriendsWindow, holds, sentOn } from "./friends-window";
 import { Scene } from "./scene";
 
-/** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, or a friend who sent a file. */
-export function VisitGarage({ onHome }: { onHome: () => void }) {
+/** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, or the showroom of the Ferrari dealer. */
+export function VisitGarage({ start, onHome }: { /** Where to go first. */ start?: string; onHome: () => void }) {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), day = dayOf(now), waiting = needHelp(state, day), first = (waiting[0] ?? openTo(state)[0]).id;
-  const [wish, setAt] = useState(first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false);
+  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [model, setModel] = useState<string | null>(null);
+  // Another week, other cars. A card that is open for one that left closes by itself.
+  const { week, ends } = dealerNow(now), sale = useMemo(() => { const x = dealerNow(ends - 1); return { ...x, room: showroom(x.offers) }; }, [ends]), offer = sale.offers.find((o) => o.model === model);
   // A friend can be removed while you are there. Then you stand at the first neighbor.
-  const at = [...state.pals, ...neighbors].some((x) => x.id === wish) ? wish : first, pal = state.pals.find((p) => p.id === at), host = pal ? null : neighbor(at), chores = host ? choresOn(host, day) : [], helped = helpedAt(state, at, day), garage = pal ? palGarage(pal) : garageOf(host!);
+  const at = wish === DEALER || [...state.pals, ...neighbors].some((x) => x.id === wish) ? wish : first, dealer = at === DEALER, pal = state.pals.find((p) => p.id === at), host = pal || dealer ? null : neighbor(at), chores = host ? choresOn(host, day) : [], helped = helpedAt(state, at, day), garage = dealer ? sale.room : pal ? palGarage(pal) : garageOf(host!);
   const go = (id: string) => { setAt(id); setLast(undefined); };
   const help = async (chore: string) => {
     const out = await act("help", { neighbor: at, chore }, `help-${chore}`); if (!out) return; setLast(chore);
     if (out.heart) { const got = HEARTS[out.heart - 1]; toast({ tone: "reward", title: t(`${out.heart} hati dari ${garage.name}`, `${out.heart} ${out.heart > 1 ? "hearts" : "heart"} from ${garage.name}`), detail: t(`Hadiah persahabatan ${got.coins} koin${got.credits ? ` dan ${got.credits} gems` : ""}.`, `A gift of ${got.coins} coins${got.credits ? ` and ${got.credits} gem` : ""}.`) }); }
   };
-  // With friends in it the row is wider than a phone, so it follows whoever you visit.
+  // The row is wider than a phone, so it follows whoever you visit.
   const row = useRef<HTMLDivElement>(null); useEffect(() => { row.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [at]);
-  const wide = state.pals.length ? "w-[calc(100vw/6.5)]" : "w-[calc(100vw/7)]", cell = clsx("flex shrink-0 flex-col items-center gap-0.5 text-sm font-bold -outline-offset-2 md:w-22", wide), face = "size-11 short:size-9 rounded-pill border-3 bg-sky", label = "lettering max-w-full truncate px-0.5";
+  const wide = "w-[calc(100vw/6.5)]", cell = clsx("flex shrink-0 flex-col items-center gap-0.5 text-sm font-bold -outline-offset-2 md:w-22", wide), face = "size-11 short:size-9 rounded-pill border-3 bg-sky", label = "lettering max-w-full truncate px-0.5";
   return (
     <main className="relative h-dvh overflow-hidden">
-      <Scene key={at} state={{ ...state, ...garage, runs: [], trips: [] }} now={now} onBay={() => {}} onCar={(id) => setSeen(garage.cars.find((c) => c.id === id)!)} visit={{ guest: state.avatar, last, chores: chores.filter((c) => !helped.includes(c.id) || c.id === last).map((c) => ({ ...c, done: helped.includes(c.id) })), tip: host?.tip ?? 0, onChore: help }} />
+      <Scene key={dealer ? `${at}${week}` : at} state={{ ...state, ...garage, runs: [], trips: [] }} now={now} onBay={() => {}} onCar={(id) => (dealer ? setModel(id) : setSeen(garage.cars.find((c) => c.id === id)!))} visit={{ guest: state.avatar, last, chores: chores.filter((c) => !helped.includes(c.id) || c.id === last).map((c) => ({ ...c, done: helped.includes(c.id) })), tip: host?.tip ?? 0, onChore: help }} />
       <header className="on-hud gloss-blue top-bar">
         <Button size="sm" variant="secondary" onClick={onHome}><House aria-hidden className="size-4" />{t("Pulang", "Go home")}</Button>
-        <h1 className="wide lettering grow truncate text-lg">{t(`Garasi ${garage.name}`, `${garage.name}'s garage`)}</h1>
+        <h1 className="wide lettering grow truncate text-lg">{dealer ? t("Dealer Ferrari", "Ferrari dealer") : t(`Garasi ${garage.name}`, `${garage.name}'s garage`)}</h1>
         <HudCounter key={gain?.coins ? gain.key : 0} kind="coins" value={state.coins} gain={gain?.coins} />
       </header>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center short:items-start">
-        {host ? <HostPanel host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
+        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : host ? <HostPanel host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
         <nav aria-label={t("Tetangga", "Neighbors")} className="on-hud gloss-blue pointer-events-auto w-full overflow-x-auto border-t-4 border-surface pt-1.5 pb-[calc(6px+var(--sb))] short:border-t-3 short:pt-1 short:pr-[var(--sr)] short:pb-[max(2px,var(--sb))] short:pl-[var(--sl)] text-on-hud [scrollbar-width:none]"><div ref={row} className="mx-auto flex w-max">
+          <button type="button" onClick={() => setMap(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><MapPin aria-hidden className="size-6" strokeWidth={2.5} /></span><span className={label}>{t("Peta", "Map")}</span></button>
+          <button type="button" aria-current={dealer ? "page" : undefined} aria-label={t("Dealer Ferrari", "Ferrari dealer")} onClick={() => go(DEALER)} className={cell}><span className={clsx(face, "grid place-items-center", dealer ? "border-coins" : "border-surface")}><DealerIcon className="size-8 short:size-6" /></span><span className={label}>Ferrari</span></button>
           <button type="button" onClick={() => setFriends(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-cta-top to-cta text-on-cta")}><UserPlus aria-hidden className="size-6" strokeWidth={2.75} /></span><span className={label}>{t("Teman", "Friends")}</span></button>
           {state.pals.map((p) => <button key={p.id} type="button" aria-current={p.id === at ? "page" : undefined} aria-label={t(`${p.name}, teman`, `${p.name}, friend`)} onClick={() => go(p.id)} className={cell}><Avatar look={p.avatar} crop="face" className={clsx(face, p.id === at ? "border-coins" : "border-surface")} /><span className={label}>{p.name}</span></button>)}
           {neighbors.map((n) => { const locked = state.level < n.level, wants = waiting.includes(n); return (
@@ -53,6 +61,8 @@ export function VisitGarage({ onHome }: { onHome: () => void }) {
               <span className={clsx(label, locked && "inline-flex items-center gap-0.5")}>{locked ? <><Lock aria-hidden className="size-3.5" strokeWidth={3} />Lv {n.level}</> : n.name}</span></button>); })}</div></nav>
       </div>
       {seen && <CarCard car={seen} owner={garage.name} onClose={() => setSeen(null)} />}
+      {offer && <DealerCar week={sale} offer={offer} onPick={setModel} onClose={() => setModel(null)} />}
+      {map && <CityMap here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
       {friends && <FriendsWindow onClose={() => setFriends(false)} onVisit={(id) => { go(id); setFriends(false); }} />}
     </main>
   );

@@ -151,7 +151,7 @@ void emit(vec3 col, float solid, float shade, float shine){
 }`;
 
 const bodyFragment = common + `
-uniform sampler2D lamps; uniform vec3 tint;
+uniform sampler2D lamps, over, overLamps; uniform vec4 frameTop; uniform float topped; uniform vec3 tint;   // over: what is drawn from above, on the hood and the tail
 uniform vec2 ends, wheels, doors, bed; uniform float sill, wheelR, halfW, lamp, stripe, belt, grille, tail, twoTone;
 void paintOver(inout vec3 c, inout float s, vec3 k, float a){ c = mix(c, k, a); s = max(s, a); }
 void main(){
@@ -165,6 +165,10 @@ void main(){
     vec4 k = texture2D(ink, at) * on; c = k.rgb * (L * .45 + .6) / max(k.a, 1e-3); s = k.a;
     L *= mix(1., texture2D(shade, at).r * 2., on);
     vec4 e = texture2D(lamps, at); lit = e.r * on; brake = e.g * on; hot = e.b;
+    if (topped > .5) {
+      float up = smoothstep(.35, .5, b.y); vec2 q = (vec2(p.x, az) - frameTop.xy) / frameTop.zw; vec4 h = texture2D(over, q) * up; c = mix(c, h.rgb * (light(m) * .45 + .6) / max(h.a, 1e-3), h.a); s = max(s, h.a);
+      vec4 f = texture2D(overLamps, q) * up; lit = max(lit, f.r); hot = max(hot, f.b);
+    }
     if (stripe > .5) paintOver(c, s, vec3(.09, .095, .105) * (L + .5), max(aa(abs(az - .235) - .125), aa(abs(az - .39) - .008)) * smoothstep(.6, .8, b.y));
   } else {
   // panel gaps, handles, sill
@@ -312,6 +316,7 @@ void main(){
   if (n < 1.) k = mix(metal, metal * .62, aa(abs(d - rim * .62) - .012));
   else { float sp = abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n * d; k = mix(k, metal, aa(sp - (n < 6. ? .046 : style > 3.5 ? .012 + .02 * smoothstep(R * .2, R * .75, d) : .02))); }
   k = mix(k, style > 3.5 ? vec3(.12) : metal * 1.08, aa(rim * (style > 3.5 ? .93 : .9) - d)); k = mix(k, metal, aa(d - rim * .22)); k = mix(k, vec3(.3), aa(abs(d - rim * .22) - .005));
+  if (style > 4.5) k = design(6, d / rim, a, L);                          // crossed wires, as on the racing cars of the sixties
   c = mix(c, k, aa(d - rim) * face);
   if (layer == 2) { gl_FragColor = vec4(design(kit, d / rim, a, L), aa(d - rim) * face * seen); return; }
   if (layer == 3) { gl_FragColor = tireDesign(kit, d / R, a, L, face, p.z / .17); gl_FragColor.a *= max(seen, 1. - face); return; }
@@ -327,7 +332,7 @@ export const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 }
 export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, tireKit: { value: 0 }, skin: { value: null }, skinned: { value: 0 } };
 /** Dots per metre in the drawn panels. The game uses less, to be kind to the memory of a phone. */
 export const detail = { value: 1000 };
-export const mat = (fragmentShader, u, shared = {}) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, ghost, tint, ...live, dressed: { value: 0 }, span: { value: new THREE.Vector4(0, 1, 0, 1) }, wide: { value: 1 }, lamps: { value: null }, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])), ...shared } });
+export const mat = (fragmentShader, u, shared = {}) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, ghost, tint, ...live, dressed: { value: 0 }, span: { value: new THREE.Vector4(0, 1, 0, 1) }, wide: { value: 1 }, lamps: { value: null }, over: { value: null }, overLamps: { value: null }, frameTop: { value: new THREE.Vector4(0, 0, 1, 1) }, topped: { value: 0 }, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])), ...shared } });
 
 /** A canvas measured in car units with y up. */
 function sheet(x, y, w, h, fill) {
@@ -339,10 +344,10 @@ function sheet(x, y, w, h, fill) {
 function drawnPanels(c) {
   if (!c.panels) return { body: {}, cabin: {} };
   const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, 0.9);
-  const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top);
-  if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
+  const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top), above = {}, high = (id) => (above[id] ??= sheet(c.ends[0], 0, c.ends[1] - c.ends[0], 1.1));
+  if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, ends: c.ends, high: (id) => high(id).g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
   art.drawCabin?.(cab.g, c.scaleX, { belt: c.cabin.belt, roof: Math.max(...c.cabin.roof.map((q) => q[1])) });
-  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame }, cabin: art.drawCabin ? { drawn: 1, ink: cab.texture(), frame: cab.frame } : {} };
+  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame, ...(above.ink ? { topped: 1, over: above.ink.texture(), overLamps: high("lamps").texture(), frameTop: above.ink.frame } : { topped: 0 }) }, cabin: art.drawCabin ? { drawn: 1, ink: cab.texture(), frame: cab.frame } : {} };
 }
 
 /** A rounded box: softer than a cube, squarer than an egg. */

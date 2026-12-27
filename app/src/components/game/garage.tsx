@@ -55,16 +55,19 @@ import { MusicWindow } from "./music-window";
 import { PhotoWindow } from "./photo-window";
 import { RoomWindow } from "./room-window";
 import { VisitGarage } from "./visit";
+import { CityMap } from "./city-map";
+import { FriendsWindow } from "./friends-window";
+import { DEALER } from "@/game/dealer";
 import { AvatarWindow } from "./avatar-window";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" } | null;
+type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "events" | "season" | "music" | "chest" | "climate" } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "town" | "friends" } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(), toast = useToast(), sound = useSoundChoice(), loud = sound.music || sound.effects;
-  const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), [visiting, setVisiting] = useState(false), [peek, setPeek] = useState<ClimateId | null>(null), close = () => setOpen(null);
+  const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), [visiting, setVisiting] = useState<string | null>(null), [peek, setPeek] = useState<ClimateId | null>(null), close = () => setOpen(null);
   const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now), wanted = needHelp(state, dayOf(now)).length > 0;
 
   // A challenger waits for an answer. The message hides behind whatever else is open, and stays away once it is put off.
@@ -81,7 +84,7 @@ export function Garage() {
   useTuneDone(!!open && !!state.race);
 
   if (editing) return <EditGarage onDone={() => setEditing(false)} />;
-  if (visiting) return <VisitGarage onHome={() => setVisiting(false)} />;
+  if (visiting) return <VisitGarage start={visiting} onHome={() => setVisiting(null)} />;
   const press = async (bay: string) => {
     const run = state.runs.find((r) => r.bay === bay);
     if (!run || runStatus(run, now) === "working") return setOpen({ w: "jobs", bay });
@@ -109,7 +112,7 @@ export function Garage() {
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
         <RoundTool label={t("Galeri mobil", "Car gallery")} onPress={() => setOpen({ w: "gallery" })}><GalleryIcon className="size-8" /></RoundTool>
         <RoundTool label={t("Pasar mobil", "Car market")} onPress={() => setOpen({ w: "market" })}><MarketIcon className="size-8" /></RoundTool>
-        <RoundTool label={wanted ? t("Tetangga, ada yang butuh bantuan", "Neighbors, somebody needs a hand") : t("Tetangga", "Neighbors")} dot={wanted} onPress={() => setVisiting(true)}><NeighborIcon className="size-8" /></RoundTool>
+        <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : t("Peta kunjungan", "Places to visit")} dot={wanted} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>}{learning && <ScreenTools />}</>} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-2 short:pt-2 short:pr-32 short:pl-[max(0.5rem,var(--sl))]">
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} />
@@ -172,7 +175,9 @@ export function Garage() {
       {open?.w === "chest" && <ChestWindow onClose={close} />}
       {open?.w === "box" && <MysteryWindow onClose={close} />}
       {open?.w === "gacha" && <GachaWindow onClose={close} onLook={(car) => setOpen({ w: "mine", car })} />}
-      {open?.w === "gallery" && <GalleryWindow onClose={close} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} />}
+      {open?.w === "gallery" && <GalleryWindow onClose={close} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} onDealer={() => { close(); setVisiting(DEALER); }} />}
+      {open?.w === "town" && <CityMap onClose={close} onVisit={(id) => { close(); setVisiting(id); }} onFriends={() => setOpen({ w: "friends" })} />}
+      {open?.w === "friends" && <FriendsWindow onClose={close} onVisit={(id) => { close(); setVisiting(id); }} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} onMusic={() => setOpen({ w: "music" })} />}
       {open?.w === "music" && <MusicWindow onClose={() => setOpen({ w: "settings" })} />}
     </main>

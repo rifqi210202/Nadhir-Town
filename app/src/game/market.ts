@@ -41,9 +41,11 @@ function wave(seed: number, x: number) {
   return at(i) + (at(i + 1) - at(i)) * ease;
 }
 const clamp = (x: number) => Math.min(MARKET.high, Math.max(MARKET.low, x));
+/** Every car has a wave of its own, and keeps it when a list gets longer. */
+const waves = new Map([cat.cars, cat.eventCars, cat.dealerCars].flatMap((list, k) => list.map((c, i) => [c.id, k * 100 + i + 1] as const)));
 /** What the city thinks of a car, before you traded any. */
 export function mood(model: string, tick: number) {
-  const n = cat.cars.findIndex((c) => c.id === model) + 1 || 101 + cat.eventCars.findIndex((c) => c.id === model), k = cat.carModel(model).class, news = newsOf(tick);
+  const n = waves.get(model)!, k = cat.carModel(model).class, news = newsOf(tick);
   return 1 + MARKET.swing * (wave(n, tick / 16) * 0.8 + wave(n + 500, tick / 3) * 0.2) + (news.up === k ? MARKET.news : news.down === k ? -MARKET.news : 0);
 }
 type Push = State["market"];

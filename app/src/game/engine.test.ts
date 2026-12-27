@@ -3,6 +3,7 @@ import { EXPO, expoCall, expoDay, expoField, expoNow, expoOf, expoPlace, expoThe
 import { motors, overtones, turns } from "./motors.ts";
 import { clock, songAfter, songName } from "./songs.ts";
 import { asks, collectors, demand, forGems, heat, history, MARKET, mood, newsOf, offers, pushOf, tickOf } from "./market.ts";
+import { dealerNow, isDealers, lineup, pairs, showroom, SLOTS } from "./dealer.ts";
 import { gacha, gachaGroups, pullCar } from "./gacha.ts";
 import { spinBox, spinBoxes, spinCar } from "./spin.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
@@ -739,10 +740,25 @@ test("the gacha: coins or gems, the same car either way, paid once and yours at 
   assert.ok(new Set(cat.eventCars.map((m) => mood(m.id, tickOf(T)).toFixed(6))).size > 8, "each has a market of its own"); const { gacha: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).gacha, { last: "", pulls: 0 }); assert.equal(readBackup(makeBackup({ ...s, gacha: { last: "", pulls: -1 } }, T), T), null);
 });
 test("the gallery: a model opens once it was yours and stays open, also in an old save and in a backup", () => {
-  assert.equal(new Set(cat.allCars.map((c) => c.id)).size, cat.allCars.length); assert.ok(cat.allCars.every((c) => cat.cars.includes(c) || c.id in gacha.cars), "every car can be had somewhere");
+  assert.equal(new Set(cat.allCars.map((c) => c.id)).size, cat.allCars.length); assert.ok(cat.allCars.every((c) => cat.cars.includes(c) || c.id in gacha.cars || isDealers(c.id)), "every car can be had somewhere");
   const s = game({ level: 3, coins: 20000 }); assert.deepEqual(s.known, [cat.STARTER_CAR]); const two = run(s, "buyCar", { id: "b1", model: "mini-cooper-1965" }, T).state; assert.deepEqual(two.known, [cat.STARTER_CAR, "mini-cooper-1965"]);
   const sold = run(two, "sellCar", { car: "b1" }, T).state; assert.ok(!sold.cars.some((c) => c.model === "mini-cooper-1965")); assert.deepEqual(sold.known, two.known, "selling does not lock it again"); assert.deepEqual(run(sold, "buyCar", { id: "b2", model: "mini-cooper-1965" }, T).state.known, two.known, "and it is written down once");
   const { known: _, ...old } = structuredClone(two); assert.deepEqual(upgradeSave(old as State, T).known, two.known, "an old save opens what is in the garage"); assert.deepEqual(readBackup(makeBackup(sold, T), T)?.state.known, two.known); assert.equal(readBackup(makeBackup({ ...sold, known: ["no-such-car"] }, T), T), null);
+});
+test("the Ferrari dealer: five Ferraris, other ones every week, for the price on the card", () => {
+  const week = weekOf(T), seen = new Set<string>(); assert.deepEqual(pairs.flat().sort(), cat.allCars.filter((c) => c.name.startsWith("Ferrari ")).map((c) => c.id).sort(), "every Ferrari of the game, and nothing else"); assert.equal(pairs.length, SLOTS);
+  for (let w = weekOf(Date.UTC(2026, 11, 27)); w < 60 + weekOf(Date.UTC(2026, 11, 27)); w++) {
+    const now = lineup(w), next = lineup(w + 1); assert.deepEqual(lineup(w), now); assert.equal(new Set(now.map((o) => o.model)).size, SLOTS); assert.equal(new Set(now.map((o) => o.paint)).size, SLOTS, "five paints"); assert.equal(now.filter((o) => o.rim).length, 2, "two come with other rims");
+    assert.ok(now.every((o) => !o.rim || cat.rims.some((r) => r.id === o.rim && r.id !== "standard"))); assert.ok(next.filter((o) => now.some((x) => x.model === o.model)).length <= 1, "at most one stays"); assert.ok(!next.some((o) => now.some((x) => x.model === o.model && x.paint === o.paint)), "and it gets another paint");
+    for (const o of now) seen.add(o.model); const prices = now.map((o) => cat.carModel(o.model).price); assert.deepEqual([...prices].sort((a, b) => a - b), prices, "from cheap to dear");
+  }
+  assert.equal(seen.size, 10, "all of them come by"); assert.equal(dealerNow(T).ends, weekEnd(week)); assert.equal(lineup(week - 500).length, SLOTS, "a clock that is far behind does no harm");
+  const room = showroom(lineup(week)); assert.equal(conflicts({ ...game(), lot: room.lot, items: room.items, cars: room.cars }).size, 0, "nothing in the showroom overlaps");
+  const [o] = lineup(week), m = cat.carModel(o.model), rich = { ...game(), level: 20, xp: cat.xpFor(20), coins: m.price + 5 }, ask = { id: "d1", model: o.model, paint: o.paint };
+  const out = run(rich, "dealerBuy", ask, T), c = out.state.cars.at(-1)!; assert.equal(out.state.coins, 5); assert.deepEqual([c.id, c.model, c.paint, c.rim], ["d1", o.model, o.paint, o.rim]); assert.ok(out.state.known.includes(o.model)); assert.ok(readBackup(makeBackup(out.state, T), T)); assert.equal(run(out.state, "dealerBuy", ask, T).state.cars.length, out.state.cars.length, "twice is once");
+  const dressed = lineup(week).find((x) => x.rim)!, d = run({ ...rich, coins: 1e6 }, "dealerBuy", { id: "d2", model: dressed.model, paint: dressed.paint }, T).state; assert.equal(d.coins, 1e6 - cat.carModel(dressed.model).price, "the rims are free"); assert.deepEqual(d.cars.at(-1)!.rims, [dressed.rim]);
+  refuses("level", () => run({ ...rich, level: m.level - 1 }, "dealerBuy", ask, T)); refuses("coins", () => run({ ...rich, coins: m.price - 1 }, "dealerBuy", ask, T)); refuses("dealer", () => run(rich, "dealerBuy", { ...ask, paint: "#123456" }, T));
+  refuses("dealer", () => run(rich, "dealerBuy", { ...ask, model: pairs.flat().find((x) => !lineup(week).some((y) => y.model === x))! }, T)); const late = Date.UTC(2027, 0, 5), then = lineup(weekOf(late) - 1)[0]; refuses("dealer", () => run(rich, "dealerBuy", { id: "d3", model: then.model, paint: then.paint }, late));
 });
 test("liveries: paid once for the whole garage, coins for simple ones and gems for rare ones", () => {
   assert.equal(new Set(liveries.map((l) => l.id)).size, liveries.length); for (const l of liveries) assert.ok(!l.coins !== !l.credits && l.level >= 1 && l.level <= 10, l.id);
@@ -768,7 +784,7 @@ test("liveries: a picture of the player goes on the car, into the backup, and no
 });
 
 test("the speedometer follows the car through its gears", () => {
-  assert.equal(new Set(cat.allCars.map((c) => c.top)).size, cat.allCars.length, "every car has a top speed of its own"); assert.ok(cat.allCars.every((c) => c.top >= 80 && c.top <= 340)); assert.equal(cat.topAt("ferrari-f40-1987", 5), 400);
+  assert.equal(new Set(cat.allCars.map((c) => c.top)).size, cat.allCars.length, "every car has a top speed of its own"); assert.ok(cat.allCars.every((c) => c.top >= 80 && c.top <= 360)); assert.equal(cat.topAt("ferrari-f40-1987", 5), 400); assert.ok(cat.allCars.every((c) => cat.topAt(c.id, 5) <= cat.MAX_TOP && cat.topAt(c.id, 5) > cat.topAt(c.id)), "no needle goes past the end of the dial");
   for (const c of cat.allCars) {
     const power = cat.powerAt(c.id), full = [1, 2, 3].map((g) => 0.8 * gearMs(power, g)), shifts = full.map((_, i) => 1000 + full.slice(0, i + 1).reduce((a, b) => a + b)), at = (now: number, s = shifts) => speedAt(power, c.top, { launch: 1000, shifts: s.filter((x) => x <= now) }, now);
     assert.equal(at(500), 0); assert.equal(at(1000), 0, "it starts from a standstill"); let before = 0;

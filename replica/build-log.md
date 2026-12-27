@@ -373,6 +373,22 @@ The owner asked for engines with parts that can each be upgraded to a maximum wi
 - HP is what the owner calls the power number, so it says HP everywhere now. The numbers are still numbers of the game, and the texts about the real cars keep saying so.
 - Not known yet: whether the waiting and the prices feel right over several days of play.
 
+## The Ferrari dealer (v1.40, screens S54 and S55)
+
+The owner asked for one car dealer, Ferrari, that sells nothing but Ferraris: five kinds at a time, other variants every week, to be visited through a map the way you visit a friend.
+
+- `dealer.ts` works the line-up out from the week number, like the league and the seasons, so there is nothing to save. Ten Ferraris stand in five pairs from cheap to dear, and one of each pair is on show. Every week all pairs change over except at most one, so four or five of the five are new. The paints change too: odd and even weeks each have their own five, so a car that stays never keeps its color.
+- "Variant" is read as model, paint and wheels: two of the five come with a set of rims from the shop, included in the price.
+- Five slots need more than five cars, and the game had one Ferrari. Nine new ones are in `dealerCars`, next to `cars` and `eventCars`, so the shop, the market, bets and the story roads stay as they were. They cost 25,000 to 85,000 coins from level 9 to 17. The F40 is still in the shop as well.
+- The showroom is `VisitGarage` with a garage that `showroom()` puts together, and a wall that only the dealer has. So walking around, zooming and the keyboard work as they do at a neighbor's.
+- Neighbors used to open directly from the house button. That button now opens the map, which is one press more, and the row during a visit got the map and the dealer in front. It is called "Peta kunjungan", because "Peta kota" is the map with the races.
+- Buying sends the model and the paint the player saw. When Monday came in between, the action refuses instead of selling another car.
+- Top speeds of 350 km/h with +25% went past the end of the dial, so `topAt` now ends at 400 for every car. Slower cars gain what they always did.
+- Pictures: 39 cars at 12 sheets each would not fit under the 512 files of an artifact. Bodies, lights and tires now share fewer, bigger sheets, 9 files per car.
+- Drawings on the hood smeared, because the band around the body has no width there. `hood()` in `panels.js` adds a drawing seen from above for lamps, vents and flaps.
+- Known: the week starts Monday 00:00 UTC, 07:00 in Jakarta, the same as the league.
+- Not known yet: whether the prices feel right for someone who reached level 9 by playing.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -30,7 +30,7 @@ Isi ukuran mobil **asli** dalam meter. Fungsi `chubby()` yang membuatnya gembul,
 - `corner` dan `round` seberapa membulat, `flare` lebar fender, `sill` tinggi bagian bawah.
 - `tall` dan `squash` untuk mengatur tinggi dan pendeknya hasil akhir kalau bentuknya belum pas.
 - `spoiler: 1` sayap biasa, `spoiler: 2` sayap melingkar seperti F40, `rails: 1` rel atap, `bed` bak terbuka.
-- `rim` memilih pelek bawaan (0 sampai 4), `panels` nama gambar mukanya di langkah 4.
+- `rim` memilih pelek bawaan (0 sampai 5, 5 adalah jari-jari kawat), `panels` nama gambar mukanya di langkah 4.
 
 Paling cepat: salin mobil yang bentuknya mirip. SUV dari Fortuner, hatchback dari Brio, sedan sport dari E30, mobil rendah dari Supra atau F40.
 
@@ -43,6 +43,8 @@ Setiap mobil punya satu fungsi yang menggambar di pita keliling bodi: `u = 0` di
 - `headDisc`, `headBox`, `headShape` lampu depan. `brakeBox`, `brakeDisc` lampu belakang. Pakai fungsi ini supaya lampunya ikut menyala untuk xenon, LED, dan yang lain.
 - `tail(() => { ... })` semua yang di belakang. `plate(y)` pelat nomor. `bars` garis-garis gril.
 
+- `hood(() => { ... })` menggambar di kap dilihat dari atas: angka pertama meter ke belakang dari hidung, angka kedua meter dari tengah. Pakai ini untuk lampu, lubang, atau penutup di atas kap, karena gambar pita di sana melebar jadi garis.
+
 Tanpa logo dan tanpa tulisan. Baca satu fungsi yang sudah ada sebelum menulis yang baru, misalnya `fiat` untuk lampu bulat atau `fortuner` untuk lampu tajam.
 
 ## 5. Gambar dan lihat
@@ -54,7 +56,7 @@ npm run cars -- base toyota-avanza-2012
 node ../.claude/skills/garasi-gembul/scripts/look.mjs avanza.png toyota-avanza-2012
 ```
 
-Kata pertama setelah `--` adalah jenis gambar: `base`, `rims`, atau `parts`. Jangan langsung menulis nama mobil di situ, karena namanya akan dianggap jenis dan semua mobil ikut digambar ulang.
+Kata pertama setelah `--` adalah jenis gambar: `base`, `rims`, atau `parts`. Untuk mencoba bentuk, pakai `look`: hanya foto mobilnya, jauh lebih cepat. Setelah pas, jalankan `base`. Jangan langsung menulis nama mobil di situ, karena namanya akan dianggap jenis dan semua mobil ikut digambar ulang.
 
 `look.mjs` membuat satu gambar berisi empat sudut tiap mobil. Tambahkan warna dengan `id=#rrggbb`, atau beberapa mobil sekaligus untuk membandingkan. Simpan hasilnya di luar repo atau hapus setelah dilihat.
 
@@ -67,7 +69,7 @@ npm run cars -- rims toyota-avanza-2012
 npm run cars -- parts toyota-avanza-2012
 ```
 
-Untuk satu mobil, ketiga jenis gambar butuh sekitar satu menit. Setelah itu harus ada 12 file `public/cars/<id>-*.webp`: `show`, `turn`, `skin`, `net`, `rims`, `body-a` sampai `body-c`, `lights-a`, `lights-b`, `tires-a`, dan `tires-b`. Beberapa part berbagi satu lembar, dan letaknya ditulis otomatis ke `src/components/ui/car-sheets.json`. `skin` bukan foto, melainkan peta bodi untuk livery; ukurannya ditulis ke `car-skins.json`. `net` adalah pola untuk menggambar livery, dengan letak roda, kaca, dan kap di `car-nets.json`. Jenis `base` juga membuat ulang pola universal `net.webp` dari semua mobil (`npm run cars -- nets` hanya polanya, sekitar 40 detik). Jangan mengubah file-file itu dengan tangan, tapi ikutkan di commit. `npm test` memeriksa kelengkapannya.
+Untuk satu mobil, ketiga jenis gambar butuh sekitar satu menit. Setelah itu harus ada 9 file `public/cars/<id>-*.webp`: `show`, `turn`, `skin`, `net`, `rims`, `body-a`, `body-b`, `lights`, dan `tires`. Beberapa part berbagi satu lembar, dan letaknya ditulis otomatis ke `src/components/ui/car-sheets.json`. `skin` bukan foto, melainkan peta bodi untuk livery; ukurannya ditulis ke `car-skins.json`. `net` adalah pola untuk menggambar livery, dengan letak roda, kaca, dan kap di `car-nets.json`. Jenis `base` juga membuat ulang pola universal `net.webp` dari semua mobil (`npm run cars -- nets` hanya polanya, sekitar 40 detik). Jangan mengubah file-file itu dengan tangan, tapi ikutkan di commit. `npm test` memeriksa kelengkapannya.
 
 Kalau menambah desain pelek atau ban baru, urutannya di `src/components/ui/car-look.ts` harus sama dengan di `scripts/cars/scene.js`. Bodi, lampu, dan ban baru juga ditulis di `shelves` (di `scene.js`) supaya punya lembar. Lalu semua mobil digambar ulang, sekitar 8 menit.
 
@@ -78,6 +80,10 @@ Isi satu entri di `src/game/car-facts.ts`: asal merek, mesin, letak mesin, pengg
 ## 8. Sesuaikan uji
 
 `e2e/play.mjs` menghitung jumlah mobil di toko. Naikkan angkanya, lalu jalankan semua pemeriksaan di `SKILL.md`.
+
+## Mobil dealer Ferrari
+
+Mobil yang hanya dijual dealer masuk ke `dealerCars` di `catalog.ts`, lalu ke `pairs` di `src/game/dealer.ts`. Setiap tempat di showroom punya dua mobil yang bergantian, dari yang termurah ke termahal. Susunan minggu tertentu dihitung dari tanggal, jadi mengubah `pairs` atau `coats` juga mengubah susunan minggu ini.
 
 ## Mobil khusus acara gacha
 

@@ -19,6 +19,12 @@ export const motors: Record<string, Motor> = {
   "subaru-wrx-sti-2009": { cylinders: 4, red: 6700, pipe: 165, rough: 0.6, kind: "boxer", turbo: true }, "plymouth-road-runner-1970": { cylinders: 8, red: 5500, pipe: 95, rough: 0.36, kind: "v8" },
   "ford-gran-torino-1972": { cylinders: 8, red: 5400, pipe: 100, rough: 0.33, kind: "v8" }, "chevrolet-chevelle-1970": { cylinders: 8, red: 5800, pipe: 85, rough: 0.38, kind: "v8" },
   "honda-nsx-2003": { cylinders: 6, red: 8300, pipe: 260, rough: 0.12 }, "dodge-charger-1970": { cylinders: 8, red: 6000, pipe: 80, rough: 0.42, kind: "v8", turbo: true },
+  // The cars of the Ferrari dealer.
+  "ferrari-308-1975": { cylinders: 8, red: 7700, pipe: 215, rough: 0.2 }, "ferrari-f355-1994": { cylinders: 8, red: 8500, pipe: 250, rough: 0.1 },
+  "ferrari-daytona-1968": { cylinders: 12, red: 7700, pipe: 150, rough: 0.17 }, "ferrari-testarossa-1984": { cylinders: 12, red: 6800, pipe: 170, rough: 0.14, kind: "boxer" },
+  "ferrari-purosangue-2022": { cylinders: 12, red: 8250, pipe: 140, rough: 0.08 }, "ferrari-458-2009": { cylinders: 8, red: 9000, pipe: 275, rough: 0.08 },
+  "ferrari-250-gto-1962": { cylinders: 12, red: 7500, pipe: 195, rough: 0.22 }, "ferrari-enzo-2002": { cylinders: 12, red: 8200, pipe: 165, rough: 0.1 },
+  "ferrari-laferrari-2013": { cylinders: 12, red: 9250, pipe: 178, rough: 0.07 },
 };
 /** An American V8 fires left and right in this uneven order, which is where its rumble comes from. */
 const SIDES = [1, 0.35, 0.35, 1, 0.35, 1, 1, 0.35];

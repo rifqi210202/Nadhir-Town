@@ -19,7 +19,7 @@ function neon(c) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set((a + b) / 2, 0.006, 0); return mesh;
 }
 /** Gives the memory of a car back. The lettering on the tires is shared by all cars and stays. */
-function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps"]) u?.[k]?.value?.dispose(); o.material?.dispose(); }); }
+function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps", "over", "overLamps"]) u?.[k]?.value?.dispose(); o.material?.dispose(); }); }
 
 /**
  * Throws when the browser has no WebGL.

@@ -32,7 +32,9 @@ const band = (n: number) => every(n * 5, 1, (i) => rect(i * 0.2, i % 2 ? 0.9 : 1
 const Skirt = ({ n, c, h = 0.16 }: { n: number; c: string; h?: number }) => <path d={rect(0, 0, n, h)} fill={c} />;
 
 /** Walls are drawn flat too: along the wall and up. The right one stands in the shade, so it gets the darker color of each pair. */
-export const walls: Record<RoomStyleId<"wall">, (n: number, dark: boolean) => ReactNode> = {
+export const walls: Record<RoomStyleId<"wall"> | "dealer", (n: number, dark: boolean) => ReactNode> = {
+  // Only for the Ferrari dealer: white panels under a red band with a row of lamps.
+  dealer: (n, d) => <><Fill n={n} h={WALL} c={d ? "#d9e0e7" : "#f8fafc"} /><path d={every(Math.ceil(n / 2), 1, (i) => rect(i * 2, 0, 0.05, WALL))} fill={d ? "#bcc7d1" : "#d9e2ea"} /><Fill n={n} y={WALL - 0.62} h={0.62} c={d ? "#a80d17" : "#d3121d"} /><Fill n={n} y={WALL - 0.72} h={0.1} c="#ffd23f" /><path d={every(Math.ceil(n), 1, (i) => rect(i + 0.38, WALL - 0.36, 0.24, 0.12))} fill="#fff6c8" /><Skirt n={n} c={d ? "#14171b" : "#1d2126"} h={0.22} /></>,
   brick: (n, d) => <><Fill n={n} h={WALL} c={d ? "#a8452f" : "#d2705a"} /><path d={bricks(n)} fill={d ? "#c65a40" : "#ec8a6c"} /><Fill n={n} h={0.9} c={d ? "#dbe6ef" : "#f7fbfe"} /><Skirt n={n} c={d ? "#0c3c74" : "#1557a3"} /><Fill n={n} y={0.9} h={0.24} c="#fff" /><path d={band(n)} fill="#12283c" /></>,
   whitebrick: (n, d) => <><Fill n={n} h={WALL} c={d ? "#a9b6c2" : "#c9d5de"} /><path d={bricks(n, 0.2)} fill={d ? "#d5dfe7" : "#f8fbfd"} /><Skirt n={n} c={d ? "#29323c" : "#3b4753"} /></>,
   mint: (n, d) => <><Fill n={n} h={WALL} c={d ? "#8fd0b8" : "#b6ead6"} /><Fill n={n} h={1.1} c={d ? "#2f9478" : "#3fb291"} /><Fill n={n} y={1.1} h={0.12} c="#fff" /><Skirt n={n} c={d ? "#1c5f4d" : "#247a62"} /></>,

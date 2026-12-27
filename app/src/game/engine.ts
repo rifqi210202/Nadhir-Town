@@ -11,6 +11,7 @@ import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
 import { AGAIN, insteadOf, modeOf, racerOf, storyRace, type ModeId, type Prize, type StoryRace } from "./story.ts";
 import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
+import { dealerNow } from "./dealer.ts";
 import { questNow, weekly } from "./quest.ts";
 import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
 import { gacha, pullCar, type Pay } from "./gacha.ts";
@@ -102,7 +103,7 @@ export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints";
+export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -349,6 +350,13 @@ export const actions = {
     if (s.cars.some((c) => c.id === i.id)) return {};
     const m = cat.carModel(i.model); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
     s.cars.push({ id: i.id, model: m.id, paint: m.paint, place: freeSpot(s, cat.CAR_SIZE) }); happened(s, "car_bought", now); return {};
+  },
+  /** `paint` is what the player saw. When a new week began in between, nothing happens. */
+  dealerBuy(s: State, i: { id: string; model: string; paint: string }, now: number): Outcome {
+    if (s.cars.some((c) => c.id === i.id)) return {};
+    const o = dealerNow(now).offers.find((x) => x.model === i.model && x.paint === i.paint); need(o, "dealer");
+    const m = cat.carModel(o.model); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
+    const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: i.id, model: m.id, paint: o.paint, place, ...(o.rim && { rim: o.rim, rims: [o.rim] }) }); happened(s, "car_bought", now); return { stored: !place };
   },
   sellCar(s: State, i: { car: string }, now: number): Outcome {
     const c = letGo(s, i.car, now); return { reward: earn(s, { coins: salePrice(carWorth(c)) }) };

@@ -64,7 +64,7 @@ async function tune({ ctx, page, errors, check, shot, save, patch, menu, button,
     const before = (await save()).coins; await page.getByRole("radio", { name: part }).check({ force: true }); await fits(`${tab} window`); await button("Beli dan pasang").dblclick(); await page.getByRole("status").filter({ hasText: "terpasang" }).waitFor(); await shot(`S09-${tab.toLowerCase()}`); check((await save()).coins === before - price, `${tab} is paid for once, also on a double click`); await close();
   }
   s = await save(); check(s.coins === purse - 6000 && s.cars[0].fit.body === "rack" && s.cars[0].fit.lights === "rally" && s.cars[0].fit.tires === "whitewall" && s.cars[0].fit.suspension === "high" && s.cars[0].fit.glass === "black", "one part per slot stays on the car"); await shot("S07-parts"); await close();
-  { const html = await page.getByRole("button", { name: "Toyota Veloz", exact: true }).locator("xpath=..").innerHTML(); check(["-body-b.webp", "-lights-b.webp", "-tires-a.webp", "-lights-a.webp", "translateY(-"].every((x) => html.includes(x)), "the car in the garage wears its parts"); } await shot("S04-parts");
+  { const html = await page.getByRole("button", { name: "Toyota Veloz", exact: true }).locator("xpath=..").innerHTML(); check(["-body-b.webp", "-lights.webp", "-tires.webp", "translateY(-"].every((x) => html.includes(x)), "the car in the garage wears its parts"); } await shot("S04-parts");
   await patch((s) => { s.coins += 4400; });
   // Garage photo: drawn in the browser, so look at the file itself
   { await button("Foto garasi").click(); const img = page.getByRole("dialog").getByRole("img", { name: /^Foto Garasi/ }); await img.waitFor(); await shot("S26"); await fits("photo window"); const first = await img.getAttribute("src");

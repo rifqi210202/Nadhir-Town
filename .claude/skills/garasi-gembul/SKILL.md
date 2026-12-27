@@ -35,6 +35,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | Lokasi | Isi |
 |---|---|
 | `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
+| `src/game/dealer.ts` | Dealer Ferrari: mobil mana yang dipajang minggu ini |
 | `src/game/engine.ts` | Semua aturan, berupa fungsi murni `(state, input, now)` |
 | `src/game/trail.ts` | Petualangan peta: peta dan hadiah dihitung dari jam, tanpa server |
 | `src/game/story.ts` | Mode cerita: bab, tokoh, lawan, dan hadiah. Tambah bab hanya di akhir, sepuluh sekaligus (`journeys`). Urutan undiannya jangan diubah, karena perjalanan pemain ikut berubah |
@@ -78,7 +79,7 @@ Lalu:
 
 1. Lihat sendiri hasilnya lewat tangkapan layar di lebar 1440 dan 390 piksel. Uji otomatis tidak tahu apakah gambarnya jelek.
 2. Kalau mengubah warna, jalankan `npm run contrast`.
-3. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 2 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 12. Dengan 30 mobil ada 466 file, jadi tinggal muat tiga mobil lagi sebelum gambarnya perlu digabung.
+3. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 2 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 9. Dengan 39 mobil ada 457 file, jadi masih muat enam mobil lagi.
 4. Tulis yang baru untuk pemain di `app/src/game/versions.ts` (halaman Riwayat versi). Perbarui baris terkait di `replica/features.csv` dan tambahkan catatan singkat di `replica/build-log.md`, sebelum bagian "Known limits".
 5. Commit dan push ke `main`, karena pemilik bekerja langsung di sana dan sesi cloud bisa terhapus. Kalau sesi ini tidak boleh push ke `main`, push ke branch lain dan sebutkan nama branch-nya.
 

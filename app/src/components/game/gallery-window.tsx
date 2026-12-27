@@ -10,6 +10,7 @@ import { GameWindow } from "@/components/ui/game-window";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { carFacts, drives, seats } from "@/game/car-facts";
 import * as cat from "@/game/catalog";
+import { dealerNow, isDealers } from "@/game/dealer";
 import { gacha } from "@/game/gacha";
 import { useLang } from "@/game/i18n";
 import { spinBoxes } from "@/game/spin";
@@ -22,12 +23,12 @@ const most = { power: Math.max(...order.map((c) => c.power)), top: Math.max(...o
 type Show = "all" | "open" | "locked";
 
 /** S53. Every car of the game on one wall. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it. */
-export function GalleryWindow({ onClose, onMine, onShop, onGacha }: { onClose: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void }) {
+export function GalleryWindow({ onClose, onMine, onShop, onGacha, onDealer }: { onClose: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
   const { state } = useGame(), { t } = useLang(), [show, setShow] = useState<Show>("all"), [pick, setPick] = useState<string | null>(null), last = useRef<string | null>(null), list = useRef<HTMLDivElement>(null);
   const isOpen = (id: string) => state.known.includes(id), open = order.filter((c) => isOpen(c.id)).length;
   // Back on the wall, the car you looked at is where you left it.
   useEffect(() => { if (pick) { last.current = pick; return; } if (last.current) list.current?.querySelector<HTMLElement>(`[data-car="${last.current}"]`)?.focus(); }, [pick]);
-  if (pick) return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><Exhibit id={pick} onPick={setPick} onBack={() => setPick(null)} onMine={onMine} onShop={onShop} onGacha={onGacha} /></GameWindow>;
+  if (pick) return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><Exhibit id={pick} onPick={setPick} onBack={() => setPick(null)} onMine={onMine} onShop={onShop} onGacha={onGacha} onDealer={onDealer} /></GameWindow>;
   const choices: [Show, string, number][] = [["all", t("Semua", "All"), order.length], ["open", t("Terbuka", "Unlocked"), open], ["locked", t("Terkunci", "Locked"), order.length - open]];
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl">
@@ -51,7 +52,7 @@ export function GalleryWindow({ onClose, onMine, onShop, onGacha }: { onClose: (
 }
 
 /** One car: the stage to turn it on, and everything there is to know. */
-function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha }: { id: string; onPick: (id: string) => void; onBack: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void }) {
+function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha, onDealer }: { id: string; onPick: (id: string) => void; onBack: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
   const { state } = useGame(), { lang, t } = useLang(), m = cat.carModel(id), facts = carFacts[id], at = order.findIndex((c) => c.id === id), own = state.cars.filter((c) => c.model === id), open = state.known.includes(id);
   const go = (d: number) => onPick(order[(at + d + order.length) % order.length].id), sold = cat.cars.some((c) => c.id === id), chance = gacha.cars[id], boxes = spinBoxes.filter((b) => id in b.cars);
   // The window keeps its scroll, so a new car starts at the top.
@@ -80,10 +81,11 @@ function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha }: { id: string; 
           <section className="mt-3 rounded-md border-2 border-line p-2"><h4 className="font-bold">{t("Cara mendapatkan", "How to get it")}</h4>
             <ul className="mt-1 list-disc pl-5 text-sm">
               {sold && <li>{t("Toko mobil", "Car shop")}: <Price amount={m.price} currency="coins" className="inline-flex! align-bottom text-sm" />{state.level < m.level && `, ${t(`mulai level ${m.level}`, `from level ${m.level}`)}`}</li>}
+              {isDealers(id) && <li>{t("Dealer Ferrari", "Ferrari dealer")}: <Price amount={m.price} currency="coins" className="inline-flex! align-bottom text-sm" />, {t(`mulai level ${m.level}, pada minggu mobil ini dipajang`, `from level ${m.level}, in a week when it is on show`)}{dealerNow(Date.now()).offers.some((o) => o.model === id) && <b> {t("(minggu ini ada)", "(it is this week)")}</b>}</li>}
               {chance !== undefined && <li>Gacha {t(...gacha.name)}: {t(`peluang ${formatPercent(chance, lang)}`, `${formatPercent(chance, lang)} chance`)}</li>}
               {boxes.map((b) => <li key={b.id}>Mystery Box {t(...b.name)}: {t(`peluang ${formatPercent(b.cars[id], lang)}`, `${formatPercent(b.cars[id], lang)} chance`)}</li>)}
             </ul>
-            {own.length ? <Button size="sm" variant="secondary" className="mt-2 w-full" onClick={() => onMine(own[0].id)}>{t("Lihat mobilku", "See my car")}</Button> : sold ? <Button size="sm" className="mt-2 w-full" onClick={onShop}>{t("Ke toko mobil", "To the car shop")}</Button> : <Button size="sm" className="mt-2 w-full" onClick={onGacha}>{t("Ke gacha", "To the gacha")}</Button>}
+            {own.length ? <Button size="sm" variant="secondary" className="mt-2 w-full" onClick={() => onMine(own[0].id)}>{t("Lihat mobilku", "See my car")}</Button> : sold ? <Button size="sm" className="mt-2 w-full" onClick={onShop}>{t("Ke toko mobil", "To the car shop")}</Button> : isDealers(id) ? <Button size="sm" className="mt-2 w-full" onClick={onDealer}>{t("Ke dealer Ferrari", "To the Ferrari dealer")}</Button> : <Button size="sm" className="mt-2 w-full" onClick={onGacha}>{t("Ke gacha", "To the gacha")}</Button>}
           </section>
           <section className="mt-3"><h4 className="font-bold">{t("Mobil aslinya", "The real car")}</h4><p className="mt-0.5 leading-5">{t(...facts.story)}</p>
             <dl className="mt-2 grid gap-1.5">{cell(t("Asal merek", "Brand from"), t(...facts.from))}{cell(t("Mesin", "Engine"), `${t(...facts.engine)}, ${t(...seats[facts.sits])}`)}{cell(t("Penggerak", "Driven by"), t(...drives[facts.drive]))}</dl>

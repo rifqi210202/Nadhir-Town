@@ -24,7 +24,7 @@ function split(car, body) {
  * Shop parts leave most of a picture empty. So the empty rim around each one is cut off, and parts of one kind share a sheet. This keeps the
  * number of files low: the page on claude.ai holds 512. Which sheets there are, and which parts lie on them:
  */
-const shelves = { "body-a": ["lip", "scoop", "wide"], "body-b": ["rack", "gt"], "body-c": ["race"], "lights-a": ["led", "glow", "glass"], "lights-b": ["retro", "xenon", "rally"], "tires-a": ["whitewall", "redstripe", "letters", "mud"], "tires-b": ["slick", "lightring"] };
+const shelves = { "body-a": ["lip", "scoop", "race"], "body-b": ["wide", "rack", "gt"], lights: ["led", "glow", "glass", "retro", "xenon", "rally"], tires: ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"] };
 const shelfOf = (kind, id) => Object.keys(shelves).find((s) => s.startsWith(kind) && shelves[s].includes(id));
 /** All places are in steps of 8 pixels, the size of the blocks in a webp. */
 const STEP = 8;
@@ -101,7 +101,7 @@ window.renderParts = (slug, kinds = ["body", "lights", "tires"]) => {
     if (kinds.includes("body")) { ghost.value = 1; for (const [id, g] of Object.entries(kits)) { g.visible = true; for (const i of [0, 1]) { layer.value = i; put(shelfOf("body", id), i ? id : `${id}-paint`, n, snap(scene, cam)); } g.visible = false; } ghost.value = 0; }
     if (kinds.includes("tires")) { layer.value = 3; tires.forEach((id, i) => { kit.value = i + 1; put(shelfOf("tires", id), id, n, snap(scene, cam, id === "lightring" ? 9 : 0)); }); }
     if (kinds.includes("lights")) { layer.value = 4; for (const [id, l] of Object.entries(lightKits)) { tint.value.setRGB(...l.tint); pods.visible = !!l.pods; ghost.value = 1; put(shelfOf("lights", id), id, n, snap(scene, cam, 16)); ghost.value = 0; if (l.pods) put(shelfOf("lights", id), id, n, snap(scene, cam)); }
-      pods.visible = false; car.visible = false; ground.visible = true; put("lights-a", "glow", n, snap(scene, cam)); ground.visible = false; car.visible = true; layer.value = 6; put("lights-a", "glass", n, snap(scene, cam)); }
+      pods.visible = false; car.visible = false; ground.visible = true; put("lights", "glow", n, snap(scene, cam)); ground.visible = false; car.visible = true; layer.value = 6; put("lights", "glass", n, snap(scene, cam)); }
   });
   for (const [id, names] of Object.entries(sheets)) out[`${slug}-${id}`] = pack(names);
   if (slug === window.slugs[0] && kinds.includes("tires")) { car.rotation.y = 0; layer.value = 3; out.tires = row(tires.map((_, i) => { kit.value = i + 1; return closeUp(scene, c); })); renderer.setSize(W * SS, H * SS, false); }

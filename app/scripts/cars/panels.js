@@ -3,8 +3,8 @@
 // Both halves of the car share the strip, so everything drawn at u is mirrored for free.
 const DARK = "#1d2023", BLACK = "#101214", GAP = "#3a3f42", AMBER = "#ff9a1f", PLATE = "#f1f0e8";
 
-function kit({ ink, shade, lamps, at, length: L, wheels: [back, front], wheelR: R, noseTop: T, tailTop: D }) {
-  let g = ink;
+function kit({ ink, shade, lamps, high, ends, at, length: L, wheels: [back, front], wheelR: R, noseTop: T, tailTop: D }) {
+  let g = ink, h = lamps;
   const shape = (pts, fill, c = g) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = fill; c.fill(); };
   const box = (x0, y0, x1, y1, r, fill, c = g) => { c.beginPath(); c.roundRect(x0, y0, x1 - x0, y1 - y0, r); c.fillStyle = fill; c.fill(); };
   const disc = (x, y, r, fill, c = g) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); };
@@ -12,7 +12,11 @@ function kit({ ink, shade, lamps, at, length: L, wheels: [back, front], wheelR: 
   const fade = (y0, y1, ...stops) => { const f = ink.createLinearGradient(0, y0, 0, y1); stops.forEach((s, i) => f.addColorStop(i / (stops.length - 1), s)); return f; };
   const chrome = (y0, y1) => fade(y0, y1, "#8d959b", "#f4f7f8", "#aab2b8", "#ffffff");
   const glass = (y0, y1) => fade(y0, y1, "#8d9aa4", "#dfe7ec", "#ffffff");
-  const lit = (draw) => { lamps.globalCompositeOperation = "lighter"; draw(lamps); };
+  /** Cuts a hole in what was drawn, so the paint shows. */
+  const clear = (pts) => { g.save(); g.globalCompositeOperation = "destination-out"; shape(pts, "#000"); g.restore(); };
+  const lit = (draw) => { h.globalCompositeOperation = "lighter"; draw(h); };
+  /** Draws on the hood, seen from above: the first number counts back from the nose, the second one out from the middle. */
+  const hood = (draw) => { const a = high("ink"), b = high("lamps"); for (const c of [a, b]) { c.save(); c.translate(ends[1], 0); c.scale(-1, 1); } g = a; h = b; draw(); g = ink; h = lamps; for (const c of [a, b]) c.restore(); };
   const headDisc = (x, y, r, ring = "chrome") => { if (ring) disc(x, y, r + 0.018, ring === "chrome" ? chrome(y - r, y + r) : ring); disc(x, y, r, glass(y - r, y + r)); line([[x - r * 0.45, y + r * 0.35], [x - r * 0.1, y + r * 0.6]], "#ffffff", r * 0.2); lit((c) => { disc(x, y, r, "#ff0000", c); disc(x, y, r * 0.55, "#0000ff", c); }); };
   const headBox = (x0, y0, x1, y1, r = 0.02, ring = "#c3c9cd") => { if (ring) box(x0 - 0.014, y0 - 0.014, x1 + 0.014, y1 + 0.014, r + 0.01, ring); box(x0, y0, x1, y1, r, glass(y0, y1)); for (let x = x0 + 0.03; x < x1 - 0.01; x += 0.03) line([[x, y0 + 0.012], [x, y1 - 0.012]], "rgba(110,125,135,.35)", 0.004); lit((c) => { box(x0, y0, x1, y1, r, "#ff0000", c); box(x0 + 0.03, y0 + 0.025, x1 - 0.03, y1 - 0.025, r, "#0000ff", c); }); };
   const headShape = (pts, hot = []) => { shape(pts, glass(Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1])))); lit((c) => { shape(pts, "#ff0000", c); hot.forEach(([x, y, r]) => disc(x, y, r, "#0000ff", c)); }); };
@@ -34,8 +38,14 @@ function kit({ ink, shade, lamps, at, length: L, wheels: [back, front], wheelR: 
   };
   const plate = (y) => { box(-0.2, y, 0.165, y + 0.095, 0.012, PLATE); };
   const bars = (x1, y0, y1, n, color, width = 0.008) => { for (let i = 1; i <= n; i++) { const y = y0 + ((y1 - y0) * i) / (n + 1); line([[-0.1, y], [x1, y]], color, width); } };
-  return { shape, box, disc, line, fade, chrome, glass, headDisc, headBox, headShape, brakeBox, brakeDisc, tail, side, band, crease, flanks, plate, bars, at, L, T, D, back, front, R, shade, ink, lit };
+  return { clear, hood, shape, box, disc, line, fade, chrome, glass, headDisc, headBox, headShape, brakeBox, brakeDisc, tail, side, band, crease, flanks, plate, bars, at, L, T, D, back, front, R, shade, ink, lit };
 }
+
+/** The lids of lamps that fold into the hood. */
+const popUps = ({ line, hood }, x0, x1) => hood(() => { line([[0.04, x0 + 0.01], [0.27, x0], [0.27, x1], [0.05, x1 - 0.03], [0.04, x0 + 0.01]], GAP, 0.007); line([[0.045, x0 + 0.03], [0.05, x1 - 0.05]], "#15181a", 0.012); });
+/** Round brake lamps in a row. */
+const rounds = ({ disc, brakeDisc, chrome }, xs, y, r, ring = "#30363a") => { for (const x of xs) { disc(x, y, r, ring === "chrome" ? chrome(y - r, y + r) : ring); brakeDisc(x, y, r * 0.84); } };
+const pipes = ({ disc }, xs, y, r) => { for (const x of xs) { disc(x, y, r, "#c3c9cd"); disc(x, y, r * 0.7, BLACK); } };
 
 const art = {
   /** Square eyes in a black grille, steel bumper, plain flat sides. */
@@ -262,6 +272,85 @@ const art = {
     for (const x of [0.46, 0.63]) { disc(x, T - 0.2, 0.074, "#59636a"); disc(x, T - 0.2, 0.062, glass(T - 0.27, T - 0.13)); lit((c) => { disc(x, T - 0.2, 0.062, "#ff0000", c); disc(x, T - 0.2, 0.034, "#0000ff", c); }); } line([[0.355, T - 0.3], [0.355, T - 0.1]], "#59636a", 0.01);
     box(0.4, 0.24, 0.62, 0.31, 0.025, "#33393d"); box(0.41, 0.25, 0.61, 0.3, 0.018, "#ffb347"); box(-0.2, 0.17, 0.34, 0.24, 0.02, "#0f1113"); plate(0.3);
     tail(() => { box(-0.2, D - 0.32, 0.79, D - 0.08, 0.05, chrome(D - 0.32, D - 0.08)); box(-0.2, D - 0.305, 0.775, D - 0.095, 0.04, "#101214"); for (const y of [D - 0.275, D - 0.185]) brakeBox(0.2, y, 0.74, y + 0.062, 0.02); box(-0.2, 0.27, 0.86, 0.4, 0.045, chrome(0.27, 0.4)); plate(D - 0.25); for (const x of [0.45, 0.56]) { disc(x, 0.18, 0.042, "#b4bbc0"); disc(x, 0.18, 0.028, BLACK); } });
+  },
+  /** Pop-up lamps in the hood, one wide black grille, and a leaf-shaped hollow behind the door. */
+  f308(k) {
+    const { box, shape, line, disc, crease, flanks, plate, bars, tail, T, D, front, back, side, chrome } = k;
+    crease([[1.1, 0.6], [-1.2, 0.68]], 2); flanks({ doors: [front - 0.45, back + 0.6], top: 0.94, handles: [], handleY: 0.7 }); box(-0.3, 0.5, k.L + 0.3, 0.515, 0, "#15181a"); box(-0.3, 0.13, k.L + 0.3, 0.19, 0, "#1b1e21");
+    shape(side([[front - 0.52, 0.71], [back + 0.62, 0.78], [back + 0.47, 0.775], [back + 0.455, 0.6], [back + 0.6, 0.6]]), "#15181a"); line(side([[front - 0.56, 0.7], [back + 0.6, 0.62], [back + 0.47, 0.61]]), "#4a5358", 0.01);
+    popUps(k, 0.36, 0.7); box(-0.2, T - 0.29, 0.62, T - 0.13, 0.03, "#0d0f10"); for (let y = T - 0.268; y < T - 0.14; y += 0.026) line([[0, y], [0.6, y]], "#3b4247", 0.006); k.headBox(0.46, T - 0.262, 0.6, T - 0.158, 0.012, null); box(0.64, T - 0.265, 0.8, T - 0.155, 0.015, AMBER); box(-0.2, T - 0.1, 0.3, T - 0.055, 0.01, "#15181a"); box(-0.2, 0.17, 0.5, 0.24, 0.02, BLACK); plate(0.21);
+    tail(() => { box(-0.2, D - 0.37, 0.78, D - 0.11, 0.02, "#15181a"); rounds(k, [0.42, 0.62], D - 0.24, 0.092); line([[0, D - 0.13], [0.76, D - 0.13]], "#3b4247", 0.006); box(-0.2, 0.17, 0.84, 0.31, 0.03, "#1b1e21"); line([[0, 0.31], [0.82, 0.31]], "#4a5358", 0.006); pipes(k, [0.4, 0.51], 0.2, 0.04); plate(D - 0.29); });
+  },
+  /** Smooth and clean: a slim smile, pop-up lamps, a duct that grows out of the door, four round lamps on the paint. */
+  f355(k) {
+    const { box, shape, line, disc, crease, flanks, plate, bars, tail, T, D, front, back, side } = k;
+    crease([[1.0, 0.56], [0, 0.6], [-1.2, 0.78]], 2); flanks({ doors: [front - 0.46, back + 0.6], top: 0.94, handles: [], handleY: 0.7 }); box(-0.3, 0.13, k.L + 0.3, 0.175, 0, "#1b1e21");
+    shape(side([[back + 0.8, 0.5], [back + 0.62, 0.64], [back + 0.47, 0.68], [back + 0.455, 0.36], [back + 0.58, 0.36]]), "#15181a"); line(side([[back + 0.78, 0.49], [back + 0.56, 0.4]]), "#4a5358", 0.012); crease([[front - 0.5, 0.34], [back + 0.85, 0.47]], 2);
+    popUps(k, 0.36, 0.68); shape([[0, 0.37], [0.5, 0.385], [0.68, 0.34], [0.62, 0.23], [0.45, 0.2], [0, 0.2]], "#0d0f10"); bars(0.44, 0.21, 0.37, 3, "#30363a", 0.007); k.headDisc(0.53, 0.29, 0.045, "#59636a"); box(0.62, T - 0.17, 0.78, T - 0.115, 0.02, AMBER); plate(0.31);
+    tail(() => { rounds(k, [0.44, 0.645], D - 0.225, 0.092, "#1b1e21"); line([[0, D - 0.11], [0.74, D - 0.11]], GAP, 0.007); box(-0.2, D - 0.31, 0.27, D - 0.15, 0.02, "#15181a"); shape([[0, 0.14], [0, 0.35], [0.62, 0.35], [0.74, 0.27], [0.74, 0.14]], "#15181a"); bars(0.6, 0.16, 0.34, 4, "#30363a", 0.006); pipes(k, [0.42, 0.53], 0.21, 0.045); plate(D - 0.285); });
+  },
+  /** A long nose with a clear band across it and the lamps behind, small chrome bumpers at the corners, and a groove around the waist. */
+  daytona(k) {
+    const { box, shape, line, headDisc, disc, crease, flanks, plate, tail, T, D, front, back, side, chrome } = k;
+    flanks({ doors: [front - 0.5, back + 0.46], top: 0.95, handles: [back + 0.55], handleY: 0.72 }); line(side([[2, 0.585], [-2, 0.585]]), "#2a2e31", 0.014); line(side([[2, 0.6], [-2, 0.6]]), "#e6e6e6", 0.012, 3, k.shade); box(-0.3, 0.13, k.L + 0.3, 0.175, 0, "#1b1e21");
+    box(-0.2, T - 0.155, 0.84, T - 0.035, 0.03, "#59636a"); box(-0.2, T - 0.147, 0.83, T - 0.043, 0.025, "#23292d"); for (const x of [0.42, 0.585]) headDisc(x, T - 0.096, 0.047, "#8b9499"); box(0.68, T - 0.14, 0.82, T - 0.05, 0.02, AMBER); line([[0, T - 0.06], [0.8, T - 0.06]], "rgba(255,255,255,.45)", 0.008); for (let x = 0.04; x < 0.34; x += 0.055) line([[x, T - 0.142], [x, T - 0.048]], "#59636a", 0.006);
+    shape([[0.32, T - 0.19], [0.88, T - 0.19], [0.88, T - 0.26], [0.32, T - 0.245]], chrome(T - 0.26, T - 0.19)); box(-0.2, 0.2, 0.52, T - 0.27, 0.05, "#0d0f10"); for (let y = 0.225; y < T - 0.28; y += 0.026) line([[0, y], [0.5, y]], "#4a5358", 0.005); plate(0.205);
+    tail(() => { rounds(k, [0.45, 0.615], D - 0.235, 0.073, "chrome"); line([[0, D - 0.12], [0.66, D - 0.12]], GAP, 0.006); shape([[0.3, D - 0.35], [0.88, D - 0.35], [0.88, D - 0.425], [0.3, D - 0.41]], chrome(D - 0.425, D - 0.35)); box(-0.2, 0.14, 0.7, 0.215, 0.02, "#1b1e21"); pipes(k, [0.4, 0.5], 0.17, 0.038); plate(D - 0.32); });
+  },
+  /** Five long blades from the door to the rear wheel, a false grille with square lamps, and a tail that is all black slats. */
+  testarossa(k) {
+    const { box, shape, line, crease, flanks, plate, brakeBox, tail, T, D, front, back, side, lit } = k;
+    crease([[1.2, 0.68], [-1.2, 0.78]], 2); flanks({ doors: [front - 0.45, back + 0.5], top: 0.94, handles: [], handleY: 0.7, arch: 0.05 }); box(-0.3, 0.13, k.L + 0.3, 0.2, 0, "#1b1e21");
+    shape(side([[front - 0.56, 0.6], [back + 0.47, 0.715], [back + 0.455, 0.33], [front - 0.52, 0.42]]), "#0d0f10");
+    for (let i = 0; i < 5; i++) { const q = i / 4, y0 = 0.6 - q * 0.18, y1 = 0.715 - q * 0.385; k.clear(side([[front - 0.5, y0 + 0.016], [back + 0.43, y1 + 0.02], [back + 0.43, y1 - 0.022], [front - 0.5, y0 - 0.016]])); line(side([[front - 0.5, y0 + 0.008], [back + 0.45, y1 + 0.012]]), "#efefef", 0.012, 2, k.shade); }
+    popUps(k, 0.36, 0.74); box(-0.2, T - 0.25, 0.42, T - 0.11, 0.015, "#0d0f10"); for (let y = T - 0.232; y < T - 0.115; y += 0.022) line([[0, y], [0.41, y]], "#3b4247", 0.006); box(0.44, T - 0.25, 0.86, T - 0.11, 0.015, "#15181a"); k.headBox(0.46, T - 0.235, 0.62, T - 0.125, 0.012, null); box(0.635, T - 0.235, 0.84, T - 0.125, 0.012, AMBER); box(-0.2, 0.18, 0.6, 0.235, 0.02, BLACK); plate(0.215);
+    tail(() => { box(-0.2, D - 0.38, 0.88, D - 0.1, 0.015, "#0d0f10"); brakeBox(0.4, D - 0.365, 0.82, D - 0.115, 0.01); box(0.4, D - 0.365, 0.55, D - 0.115, 0, AMBER); for (let y = D - 0.35; y < D - 0.11; y += 0.042) { box(-0.2, y - 0.011, 0.88, y + 0.011, 0, "#1d2124"); line([[0, y + 0.01], [0.86, y + 0.01]], "#4a5358", 0.004); } box(-0.2, 0.17, 0.7, 0.29, 0.02, "#15181a"); pipes(k, [0.36, 0.46], 0.2, 0.04); plate(0.32); });
+  },
+  /** Tall, with thin lamps between two air slits, a low dark mouth, black round the wheels, and two short lines of light at the back. */
+  puro(k) {
+    const { box, shape, line, disc, headShape, brakeBox, crease, flanks, plate, bars, tail, T, D, front, back, side, lit } = k;
+    k.band(0.1, 0.25, "#1b1e21"); crease([[1.2, 0.72], [0.1, 0.66], [-1.2, 0.92]], 2); crease([[front - 0.5, 0.42], [back + 0.55, 0.36]], 2); flanks({ doors: [front - 0.46, -0.06, back + 0.44], top: 1.02, handles: [0.04], handleY: 0.83, low: 0.24, cladding: 0.05 });
+    shape(side([[front - 0.43, 0.74], [front - 0.5, 0.74], [front - 0.56, 0.4], [front - 0.47, 0.42]]), "#15181a");
+    shape([[0.36, T - 0.215], [0.6, T - 0.075], [0.93, T - 0.01], [0.92, T - 0.15], [0.72, T - 0.24]], "#0d0f10"); const eye = [[0.42, T - 0.19], [0.62, T - 0.1], [0.91, T - 0.04], [0.9, T - 0.07], [0.64, T - 0.132]]; headShape(eye, [[0.62, T - 0.115, 0.03]]); for (const [x, y] of [[0.62, T - 0.175], [0.72, T - 0.165]]) { disc(x, y, 0.03, "#4a555d"); disc(x, y, 0.019, "#fff"); }
+    shape([[0, T - 0.075], [0.28, T - 0.09], [0.33, T - 0.12], [0, T - 0.115]], "#0d0f10"); shape([[0, 0.46], [0.5, 0.46], [0.72, 0.4], [0.66, 0.27], [0, 0.25]], "#0d0f10"); bars(0.56, 0.26, 0.45, 5, "#3b4247", 0.007); shape([[0.76, 0.5], [0.88, 0.54], [0.87, 0.3], [0.77, 0.29]], "#15181a"); line([[0, 0.235], [0.8, 0.245]], "#8b9499", 0.012); plate(0.33);
+    tail(() => { for (const y of [D - 0.215]) { box(0.3, y - 0.02, 0.84, y + 0.085, 0.03, "#15181a"); brakeBox(0.32, y + 0.042, 0.56, y + 0.07, 0.012); brakeBox(0.6, y + 0.042, 0.83, y + 0.07, 0.012); brakeBox(0.32, y - 0.005, 0.56, y + 0.022, 0.012); brakeBox(0.6, y - 0.005, 0.83, y + 0.022, 0.012); } line([[0, D - 0.12], [0.3, D - 0.125]], GAP, 0.007); shape([[0, 0.17], [0, 0.44], [0.55, 0.44], [0.8, 0.36], [0.8, 0.17]], "#15181a"); for (const x of [0.1, 0.24, 0.38]) line([[x, 0.19], [x, 0.31]], "#4a5358", 0.014); pipes(k, [0.52, 0.65], 0.25, 0.05); plate(0.52); });
+  },
+  /** Tall slanted lamps with a row of lights, one wide mouth with two small wings in it, single round lamps, three pipes in the middle. */
+  f458(k) {
+    const { box, shape, line, disc, headShape, crease, flanks, plate, bars, tail, D, front, back, side, lit } = k, T = k.T;
+    crease([[1.1, 0.72], [0.1, 0.64], [-1.2, 0.86]], 2); crease([[front - 0.48, 0.32], [back + 0.55, 0.42]], 2); flanks({ doors: [front - 0.46, back + 0.56], top: 0.94, handles: [], handleY: 0.7 }); box(-0.3, 0.13, k.L + 0.3, 0.175, 0, "#1b1e21");
+    shape(side([[back + 0.6, 0.86], [back + 0.46, 0.85], [back + 0.5, 0.78]]), "#15181a"); shape(side([[back + 0.56, 0.3], [back + 0.46, 0.38], [back + 0.45, 0.2], [back + 0.54, 0.2]]), "#15181a");
+    k.hood(() => { const eye = [[0.015, 0.6], [0.02, 0.71], [0.12, 0.79], [0.32, 0.86], [0.5, 0.88], [0.4, 0.78], [0.2, 0.64]]; shape(eye.map(([x, y]) => [x + (x - 0.25) * 0.07, y + (y - 0.74) * 0.13]), "#14171a"); headShape(eye); shape([[0.04, 0.625], [0.045, 0.69], [0.14, 0.76], [0.33, 0.825], [0.2, 0.675]], "#4a555d"); disc(0.105, 0.69, 0.046, "#c3c9cd"); disc(0.105, 0.69, 0.036, "#fff"); for (let i = 0; i < 7; i++) disc(0.13 + i * 0.044, 0.782 + i * 0.0125, 0.013, "#fff"); shape([[0.44, 0.2], [0.5, 0.22], [0.52, 0.42], [0.46, 0.42]], "#15181a"); });
+    shape([[0, 0.385], [0.38, 0.375], [0.62, 0.41], [0.72, 0.34], [0.64, 0.23], [0.4, 0.2], [0, 0.2]], "#0d0f10"); bars(0.4, 0.21, 0.37, 4, "#30363a", 0.006); for (const y of [0.33, 0.27]) line([[0.38, y - 0.008], [0.64, y + 0.018]], "#59636a", 0.012); plate(0.25);
+    tail(() => { rounds(k, [0.62], D - 0.19, 0.105, "#15181a"); shape([[0, D - 0.12], [0.44, D - 0.125], [0.4, D - 0.155], [0, D - 0.15]], "#15181a"); shape([[0, 0.14], [0, 0.44], [0.4, 0.43], [0.72, 0.46], [0.8, 0.3], [0.72, 0.14]], "#15181a"); bars(0.3, 0.33, 0.43, 3, "#3b4247", 0.006); for (const x of [0.36, 0.5, 0.64]) line([[x, 0.15], [x + 0.015, 0.26]], "#4a5358", 0.012); disc(0, 0.27, 0.056, "#c3c9cd"); disc(0, 0.27, 0.041, BLACK); pipes(k, [0.125], 0.25, 0.05); plate(D - 0.3); });
+  },
+  /** A small oval mouth with three little half-moon flaps above it, lamps under clear covers, and slanted slits behind both wheels. */
+  gto(k) {
+    const { box, shape, line, disc, headDisc, crease, flanks, plate, tail, T, D, front, back, side, chrome } = k;
+    crease([[1.1, 0.66], [0, 0.6], [-1.1, 0.72]], 2); flanks({ doors: [front - 0.56, back + 0.5], top: 0.95, handles: [back + 0.59], handleY: 0.74, low: 0.15 });
+    for (const x of [0.43, 0.475, 0.52]) shape(side([[front - x, 0.66], [front - x - 0.022, 0.66], [front - x - 0.055, 0.46], [front - x - 0.03, 0.46]]), "#0d0f10"); for (const x of [0.445, 0.49]) shape(side([[back + x + 0.035, 0.66], [back + x + 0.013, 0.66], [back + x - 0.02, 0.48], [back + x + 0.005, 0.48]]), "#0d0f10");
+    k.hood(() => { const o = (a, b, fill) => shape(Array.from({ length: 40 }, (_, i) => { const t = (i * Math.PI) / 20; return [0.115 + a * Math.cos(t), 0.6 + b * Math.sin(t) + 0.12 * a * Math.cos(t)]; }), fill); o(0.155, 0.118, "#c3c9cd"); o(0.142, 0.106, "#3c464d"); headDisc(0.09, 0.6, 0.078, "chrome"); line([[0.2, 0.57], [0.23, 0.63]], "rgba(255,255,255,.7)", 0.014); });
+    const o = (w, h, fill) => { const pts = []; for (let a = -90; a <= 90; a += 6) { const r = (a * Math.PI) / 180; pts.push([w * Math.cos(r), 0.305 + h * Math.sin(r)]); } shape(pts, fill); }; o(0.35, 0.1, chrome(0.2, 0.4)); o(0.332, 0.083, "#0d0f10"); for (let x = 0.03; x < 0.3; x += 0.05) line([[x, 0.305 - 0.078 * Math.sqrt(1 - (x / 0.34) ** 2)], [x, 0.305 + 0.078 * Math.sqrt(1 - (x / 0.34) ** 2)]], "#4a5358", 0.006); disc(0.24, 0.305, 0.045, "#8b9499"); disc(0.24, 0.305, 0.036, "#ffe9a8");
+    for (const x of [0, 0.17]) shape([[x - 0.055, T - 0.13], [x - 0.05, T - 0.085], [x, T - 0.06], [x + 0.05, T - 0.085], [x + 0.055, T - 0.13]], "#0d0f10"); disc(0.5, 0.33, 0.034, "#8b9499"); disc(0.5, 0.33, 0.027, AMBER); box(0.4, 0.2, 0.6, 0.235, 0.015, "#0d0f10");
+    tail(() => { shape([[0, D - 0.13], [0.55, D - 0.13], [0.66, D - 0.2], [0.62, D - 0.43], [0, D - 0.45]], "rgba(20,24,26,.16)"); rounds(k, [0.5, 0.65], D - 0.25, 0.06, "chrome"); k.disc(0.65, D - 0.25, 0.052, AMBER); line([[0, D - 0.17], [0.42, D - 0.17], [0.44, D - 0.38], [0, D - 0.4]], GAP, 0.006); for (const x of [0.12, 0.24, 0.36]) line([[x, 0.31], [x, 0.24]], "#0d0f10", 0.02); pipes(k, [0.4, 0.5], 0.19, 0.036); plate(D - 0.32); });
+  },
+  /** The nose of a racing car: a raised point between two deep openings, narrow upright lamps, and four round lamps that stand on the tail. */
+  enzo(k) {
+    const { box, shape, line, disc, headShape, crease, flanks, plate, bars, tail, T, D, front, back, side } = k;
+    crease([[1.2, 0.66], [0, 0.6], [-1.2, 0.84]], 2); flanks({ doors: [front - 0.45, back + 0.62], top: 0.94, handles: [], handleY: 0.7, arch: 0.05 }); box(-0.3, 0.12, k.L + 0.3, 0.18, 0, "#1b1e21");
+    shape(side([[back + 0.78, 0.74], [back + 0.47, 0.84], [back + 0.455, 0.42], [back + 0.62, 0.36]]), "#15181a"); line(side([[back + 0.74, 0.71], [back + 0.6, 0.4]]), "#4a5358", 0.012); shape(side([[front - 0.42, 0.56], [front - 0.56, 0.5], [front - 0.5, 0.26], [front - 0.44, 0.28]]), "#15181a");
+    shape([[0.2, T - 0.13], [0.36, T - 0.09], [0.74, T - 0.12], [0.82, 0.24], [0.7, 0.18], [0.27, 0.18]], "#0d0f10"); for (let y = 0.215; y < T - 0.14; y += 0.04) line([[0.28, y], [0.76, y]], "#30363a", 0.006); shape([[0, 0.24], [0.17, 0.24], [0.2, 0.17], [0, 0.17]], "#0d0f10"); line([[0.18, T - 0.12], [0.255, 0.18]], "#e6e6e6", 0.02, 3, k.shade);
+    k.hood(() => { const eye = [[0.03, 0.62], [0.05, 0.74], [0.3, 0.88], [0.42, 0.88], [0.34, 0.77], [0.16, 0.62]]; shape(eye.map(([x, y]) => [x + (x - 0.2) * 0.1, y + (y - 0.75) * 0.12]), "#14171a"); headShape(eye); for (const [x, y, r] of [[0.115, 0.7, 0.047], [0.225, 0.775, 0.036]]) { disc(x, y, r, "#39434a"); disc(x, y, r * 0.7, "#fff"); } line([[-0.02, 0.17], [0.3, 0.3], [0.7, 0.42]], "rgba(60,20,20,.35)", 0.02, 5); shape([[0.42, 0.4], [0.47, 0.38], [0.6, 0.66], [0.54, 0.68]], "#15181a"); }); plate(0.25);
+    tail(() => { shape([[0, D - 0.13], [0.36, D - 0.13], [0.32, D - 0.33], [0, D - 0.33]], "#15181a"); for (let y = D - 0.31; y < D - 0.14; y += 0.03) line([[0, y], [0.32, y]], "#3b4247", 0.006); rounds(k, [0.5, 0.705], D - 0.215, 0.092, "#15181a"); shape([[0, 0.13], [0, 0.38], [0.5, 0.38], [0.84, 0.44], [0.86, 0.13]], "#15181a"); for (const x of [0.12, 0.26, 0.62, 0.76]) line([[x, 0.14], [x, 0.26]], "#4a5358", 0.014); pipes(k, [0.4, 0.51], 0.27, 0.045); plate(D - 0.3); });
+  },
+  /** A sharp beak over one black mouth, lamps that climb the fenders, a deep hollow from door to wheel, and one dark band with two round lamps. */
+  laferrari(k) {
+    const { box, shape, line, disc, headShape, crease, flanks, plate, bars, tail, T, D, front, back, side } = k;
+    k.band(0.1, 0.22, "#15181a"); crease([[1.2, 0.74], [0.1, 0.56], [-1.2, 0.86]], 2); flanks({ doors: [front - 0.47, back + 0.6], top: 0.94, handles: [], handleY: 0.7, low: 0.2, arch: 0.05 });
+    shape(side([[front - 0.62, 0.36], [back + 0.62, 0.68], [back + 0.47, 0.78], [back + 0.455, 0.22], [front - 0.55, 0.22]]), "#0f1214"); line(side([[front - 0.6, 0.33], [back + 0.64, 0.6], [back + 0.5, 0.7]]), "#4a5358", 0.01); shape(side([[front - 0.42, 0.62], [front - 0.55, 0.52], [front - 0.46, 0.4]]), "#15181a");
+    shape([[0, T - 0.2], [0.14, T - 0.13], [0.5, T - 0.06], [0.72, T - 0.1], [0.84, 0.26], [0.78, 0.15], [0, 0.15]], "#0d0f10"); shape([[0, T - 0.12], [0.1, T - 0.13], [0.16, 0.17], [0, 0.17]], "#2a2e31"); line([[0.12, T - 0.14], [0.17, 0.17]], "#59636a", 0.01); for (const y of [0.24, 0.32]) line([[0.2, y], [0.76, y + 0.02]], "#3b4247", 0.01); line([[0.02, 0.155], [0.8, 0.16]], "#8b9499", 0.01);
+    k.hood(() => { const eye = [[0.02, 0.62], [0.05, 0.72], [0.34, 0.9], [0.52, 0.92], [0.4, 0.82], [0.18, 0.65]]; shape(eye.map(([x, y]) => [x + (x - 0.25) * 0.08, y + (y - 0.77) * 0.12]), "#14171a"); headShape(eye); disc(0.12, 0.695, 0.042, "#39434a"); disc(0.12, 0.695, 0.029, "#fff"); line([[0.2, 0.71], [0.33, 0.81], [0.45, 0.885]], "#ffffff", 0.02); shape([[0.2, 0], [0.32, 0.36], [0.46, 0.46], [0.42, 0.2], [0.42, 0]], "#15181a"); shape([[0.235, 0], [0.31, 0.2], [0.42, 0.18], [0.42, 0]], "#2a2e31"); });
+    tail(() => { shape([[0, D - 0.125], [0.8, D - 0.13], [0.86, D - 0.2], [0.76, D - 0.34], [0, D - 0.32]], "#0f1214"); bars(0.5, D - 0.31, D - 0.14, 5, "#30363a", 0.006); rounds(k, [0.655], D - 0.225, 0.088, "#30363a"); shape([[0, 0.13], [0, 0.42], [0.44, 0.42], [0.62, 0.3], [0.86, 0.34], [0.86, 0.13]], "#15181a"); for (const x of [0.1, 0.24, 0.64, 0.76]) line([[x, 0.14], [x, 0.25]], "#4a5358", 0.014); pipes(k, [0.38, 0.5], 0.27, 0.046); plate(0.45); });
   },
 };
 /** Every car gets { draw } for the body; the bus also has its own windows. */

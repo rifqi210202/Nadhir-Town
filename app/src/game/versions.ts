@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.40", date: "2026-12-27", name: ["Dealer Ferrari", "Ferrari dealer"], changes: [
+    ["Tombol rumah di kanan layar sekarang membuka peta kunjungan: tetangga, teman, dan dealer Ferrari ada di sana.", "The house button on the right now opens a map with the places you can visit: neighbors, friends and the Ferrari dealer."],
+    ["Dealer memajang 5 Ferrari. Setiap Senin susunan dan warnanya berganti, dan dua di antaranya datang dengan pelek bonus.", "The dealer has 5 Ferraris on show. Every Monday the cars and their colors change, and two of them come with free rims."],
+    ["Sembilan mobil baru yang hanya dijual di dealer: 308 GTB, F355, Daytona, Testarossa, Purosangue, 458 Italia, 250 GTO, Enzo, dan LaFerrari.", "Nine new cars that only the dealer sells: 308 GTB, F355, Daytona, Testarossa, Purosangue, 458 Italia, 250 GTO, Enzo and LaFerrari."],
+    ["Semua orang boleh berkunjung dan melihat mobilnya dalam 3D. Untuk membeli, kamu butuh koin dan level yang cukup.", "Everybody can visit and look at the cars in 3D. To buy one you need the coins and the level."]] },
   { id: "1.39", date: "2026-12-27", name: ["Upgrade bagian mesin", "Engine part upgrades"], changes: [
     ["Mesin setiap mobil sekarang punya 8 bagian: filter udara, knalpot, radiator, ECU, injektor, turbo, noken as, dan piston. Masing-masing bisa naik sampai level 5.", "The engine of every car now has 8 parts: air filter, exhaust, radiator, ECU, injectors, turbo, camshaft and pistons. Each goes up to level 5."],
     ["Setiap level dibayar dengan koin, menambah HP, dan butuh waktu: 1, 2, 4, 8, lalu 12 jam. Mobilnya tetap bisa dipakai selama dikerjakan.", "Every level costs coins, adds HP and takes time: 1, 2, 4, 8 and then 12 hours. You can keep driving the car meanwhile."],

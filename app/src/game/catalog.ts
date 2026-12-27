@@ -44,8 +44,20 @@ export const eventCars: CarModel[] = [
   { id: "honda-nsx-2003", name: "Honda NSX", year: 2003, class: "sport", rarity: "legendary", price: 42000, level: 13, power: 585, top: 275, tank: 32, paint: "#f07c1c" },
   { id: "dodge-charger-1970", name: "Dodge Charger R/T", year: 1970, class: "muscle", rarity: "legendary", price: 47000, level: 14, power: 595, top: 225, tank: 35, paint: "#1b1d21" },
 ];
+/** Sold by the Ferrari dealer only, by price. Which five are there this week is in dealer.ts. */
+export const dealerCars: CarModel[] = [
+  { id: "ferrari-308-1975", name: "Ferrari 308 GTB", year: 1975, class: "classic", rarity: "epic", price: 25000, level: 9, power: 505, top: 252, tank: 38, paint: "#d8432b" },
+  { id: "ferrari-f355-1994", name: "Ferrari F355", year: 1994, class: "sport", rarity: "epic", price: 31000, level: 10, power: 542, top: 293, tank: 39, paint: "#f7c81a" },
+  { id: "ferrari-daytona-1968", name: "Ferrari 365 GTB/4 Daytona", year: 1968, class: "classic", rarity: "epic", price: 35000, level: 11, power: 555, top: 278, tank: 45, paint: "#274a9c" },
+  { id: "ferrari-testarossa-1984", name: "Ferrari Testarossa", year: 1984, class: "sport", rarity: "epic", price: 39000, level: 12, power: 570, top: 290, tank: 43, paint: "#f2f1ec" },
+  { id: "ferrari-purosangue-2022", name: "Ferrari Purosangue", year: 2022, class: "sport", rarity: "legendary", price: 46000, level: 13, power: 592, top: 310, tank: 41, paint: "#7c1a2b" },
+  { id: "ferrari-458-2009", name: "Ferrari 458 Italia", year: 2009, class: "sport", rarity: "legendary", price: 54000, level: 14, power: 610, top: 325, tank: 40, paint: "#d3121d" },
+  { id: "ferrari-250-gto-1962", name: "Ferrari 250 GTO", year: 1962, class: "classic", rarity: "legendary", price: 62000, level: 15, power: 625, top: 282, tank: 46, paint: "#b3141b" },
+  { id: "ferrari-enzo-2002", name: "Ferrari Enzo", year: 2002, class: "sport", rarity: "legendary", price: 72000, level: 16, power: 650, top: 350, tank: 44, paint: "#c9141c" },
+  { id: "ferrari-laferrari-2013", name: "Ferrari LaFerrari", year: 2013, class: "sport", rarity: "legendary", price: 85000, level: 17, power: 680, top: 352, tank: 42, paint: "#e8b90f" },
+];
 /** Every car there is. */
-export const allCars: CarModel[] = [...cars, ...eventCars];
+export const allCars: CarModel[] = [...cars, ...eventCars, ...dealerCars];
 export const STARTER_CAR = "toyota-veloz-2022";
 export const CAR_SIZE = { w: 3, d: 2 };
 
@@ -88,7 +100,8 @@ export const SHOW = { level: 3, prizes: [1200, 700, 400, 200, 100, 50], xp: [40,
 /** What a passenger adds when the car is what they wished for. */
 export const TIP = 0.5;
 /** Seats next to and behind the driver. */
-const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992": 6, "toyota-veloz-2022": 6, "toyota-fortuner-2016": 6, "honda-brio-2019": 4, "bmw-m3-e30": 4, "dodge-charger-1969": 4, "toyota-hilux-1988": 2, "mazda-rx7-1993": 1, "toyota-supra-1994": 1, "ferrari-f40-1987": 1, "lamborghini-countach-1985": 1 };
+const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992": 6, "toyota-veloz-2022": 6, "toyota-fortuner-2016": 6, "honda-brio-2019": 4, "bmw-m3-e30": 4, "dodge-charger-1969": 4, "toyota-hilux-1988": 2, "mazda-rx7-1993": 1, "toyota-supra-1994": 1, "ferrari-f40-1987": 1, "lamborghini-countach-1985": 1,
+  "ferrari-308-1975": 1, "ferrari-f355-1994": 1, "ferrari-daytona-1968": 1, "ferrari-testarossa-1984": 1, "ferrari-458-2009": 1, "ferrari-250-gto-1962": 1, "ferrari-enzo-2002": 1, "ferrari-laferrari-2013": 1 };
 export const seatsIn = (model: string) => seats[model] ?? 3;
 
 export type Item = { id: string; name: Text; kind: "bay" | "decor"; w: number; d: number; price: number; level: number; /** Costs gems instead of coins. The price is then only what it is worth when sold. */ gems?: number; /** Not for sale: it comes out of the mystery box or waits at the end of a map adventure or of the story. The price is what it is worth. */ gift?: "box" | "trail" | "season" | "story"; season?: "newyear" | "lebaran" | "merdeka"; /** What it costs during its event. */ tokens?: number };
@@ -235,8 +248,10 @@ export const tuneRush = (left: number) => Math.max(1, Math.ceil(left / HOUR)) * 
 export const tuned = (c: { engine?: number; tune?: Partial<Record<TuneId, number>> }) => (c.engine ?? 0) + Object.values(c.tune ?? {}).reduce((a, b) => a + b, 0) / TUNE.max;
 /** A finished part adds 10% power, so a level adds 2%. */
 export const powerAt = (model: string, stage = 0) => Math.round(carModel(model).power * (1 + 0.1 * stage));
-/** A finished part adds 5% to the top speed, up to five of them. The fastest car reaches 400 km/h. */
-export const topAt = (model: string, stage = 0) => Math.round(carModel(model).top * (1 + 0.05 * Math.min(5, stage)));
+/** The end of the biggest dial. */
+export const MAX_TOP = 400;
+/** A finished part adds 5% to the top speed, up to five of them. Cars that would go past the end of the dial gain less with each part. */
+export const topAt = (model: string, stage = 0) => { const { top } = carModel(model); return Math.round(top * (1 + (Math.min(1.25, MAX_TOP / top) - 1) * (Math.min(5, stage) / 5))); };
 /** The letter that sums up how strong a car is. It climbs with the engine. */
 export const grades = [["S", 700], ["A", 550], ["B", 400], ["C", 250], ["D", 0]] as const;
 export const gradeOf = (power: number) => grades.find(([, from]) => power >= from)![0];

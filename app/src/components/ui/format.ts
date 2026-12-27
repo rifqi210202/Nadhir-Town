@@ -15,3 +15,10 @@ export function formatTime(seconds: number, lang: Lang = "en") {
   if (m) return s % 60 ? `${m}${M} ${s % 60}${S}` : `${m}${M}`;
   return `${s}${S}`;
 }
+
+/** For long waits, in days and hours: 300000 -> "3 days 11h". Under a day it is formatTime, to the minute. */
+export function formatDays(seconds: number, lang: Lang = "en") {
+  const s = Math.max(0, Math.ceil(seconds / 60) * 60), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600);
+  if (!d) return formatTime(s, lang);
+  return `${d}${lang === "id" ? " hari" : d > 1 ? " days" : " day"}${h ? ` ${h}${units[lang][0]}` : ""}`;
+}

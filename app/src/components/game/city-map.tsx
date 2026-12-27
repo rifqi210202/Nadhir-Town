@@ -1,0 +1,83 @@
+"use client";
+import clsx from "clsx";
+import { Home, Lock, UserPlus } from "lucide-react";
+import { memo, type ReactNode } from "react";
+import { Avatar } from "@/components/ui/avatar";
+import { CarSprite } from "@/components/ui/car-sprite";
+import { formatDays } from "@/components/ui/format";
+import { DealerIcon } from "@/components/ui/game-icons";
+import { GameWindow } from "@/components/ui/game-window";
+import { DEALER, dealerNow } from "@/game/dealer";
+import { dayOf } from "@/game/engine";
+import { needHelp, neighbors } from "@/game/hood";
+import { useLang } from "@/game/i18n";
+import { depthSort, iso, points, SPRITE } from "@/game/iso";
+import { useGame, useNow } from "@/game/store";
+import { Area, box, can, Shape, Shop, Tree, type Part } from "./art";
+
+/** What always fits in the window. The ground goes on past it, for wider screens. */
+const VIEW = { x: -560, y: -200, w: 1120, h: 930 };
+/** The middle of every plot in tiles, and how high its pin floats. */
+const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 2.7], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1] };
+const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
+/** A garage as you see it from the air: walls, a flat roof with an edge, and a door. */
+const garage = (x: number, y: number, c: string, roof: string): Part[] => [box(x - 1.5, y - 1.5, 0, 3, 2.7, 1.5, c), box(x - 1.7, y - 1.7, 1.5, 3.4, 3.1, 0.22, roof), box(x - 0.9, y + 1.2, 0, 1.8, 0.06, 1.1, "#e6edf3"), box(x - 1.1, y + 1.2, 1.15, 2.2, 0.12, 0.28, roof), box(x + 1.5, y - 0.9, 0.5, 0.06, 1.2, 0.6, "#a5dcf5")];
+
+const Ground = memo(function Ground() {
+  const roads = [6, 13], R = 30, w = 1.5, dashes = Array.from({ length: 40 }, (_, i) => i * 1.5 - R / 2), D = at[DEALER], glass = "#bfe6f7";
+  return (
+    <svg aria-hidden viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 size-full overflow-visible">
+      <Area x={-R} y={-R} w={90} d={90} c="#8fce55" />
+      {roads.map((r) => <g key={r}><Area x={-R} y={r - 0.35} w={90} d={w + 0.7} c="#c3ccd4" /><Area x={r - 0.35} y={-R} w={w + 0.7} d={90} c="#c3ccd4" /></g>)}
+      {roads.map((r) => <g key={r}><Area x={-R} y={r} w={90} d={w} c="#59636e" /><Area x={r} y={-R} w={w} d={90} c="#59636e" /></g>)}
+      {roads.flatMap((r) => dashes.filter((d) => !roads.some((q) => d > q - 1.2 && d < q + w + 0.4)).flatMap((d) => [<Area key={`a${r}${d}`} x={d} y={r + w / 2 - 0.05} w={0.7} d={0.1} c="#ffd23f" />, <Area key={`b${r}${d}`} x={r + w / 2 - 0.05} y={d} w={0.1} d={0.7} c="#ffd23f" />]))}
+      {[[-3, 2], [-2.6, 9], [3, -3], [10, -3.4], [-4, 16], [17, -3]].map(([x, y]) => <Tree key={`${x}${y}`} x={x} y={y} k={0.9} />)}
+      {/* Wayan: a tall house in batik brown. Mei: an arcade. Tigor: a workshop with a chimney. */}
+      <Shop x={1.5} y={1.5} w={3} d={2.8} h={2.4} c="#c98b4e" roof="#7a4320" /><Tree x={5} y={1} k={0.7} /><Tree x={0.7} y={4.6} k={0.7} />
+      <Parts list={[box(8.6, 1.6, 0, 2.8, 2.6, 2.1, "#ff8fb8"), box(8.4, 1.4, 2.1, 3.2, 3, 0.24, "#6d3fdc"), box(9, 4.2, 0, 1.2, 0.06, 1.1, "#fff"), box(8.8, 4.2, 1.3, 2.4, 0.2, 0.5, "#ffd23f"), box(11.4, 2.2, 0.6, 0.06, 1.2, 0.8, "#dff3fd")]} /><Tree x={12.2} y={1.2} k={0.7} />
+      <Parts list={[...garage(17, 3, "#5aa7d8", "#2a5a80"), can(16.2, 2.2, 1.72, 0.22, 1, "#8d9aa4")]} /><Tree x={19.4} y={4.6} k={0.7} />
+      {/* Rina: a wooden house. You. Bu Sari: a mint house in a garden. */}
+      <Parts list={garage(3, 10, "#f6e0a8", "#a8693a")} /><Tree x={0.8} y={11.8} k={0.75} /><Tree x={5} y={8.4} k={0.6} />
+      <Area x={7.9} y={7.9} w={4.4} d={4.4} c="#d7e2ec" /><Parts list={garage(10, 10, "#d2705a", "#ffffff")} />
+      <Parts list={garage(17.2, 10, "#9fe0c0", "#247a62")} />{[[15.4, 8.4], [19.4, 8.8], [19.6, 11.8]].map(([x, y]) => <Tree key={x} x={x} y={y} k={0.65} />)}
+      {/* Bagas: a cabin with a tent. Friends: the post office, where garages arrive by file. */}
+      <Parts list={garage(3, 17, "#d6a05e", "#3f9a35")} />{[[0.7, 15.4], [0.4, 18.6], [5.2, 18.8]].map(([x, y]) => <Tree key={y} x={x} y={y} k={0.85} />)}
+      <Parts list={[box(8.6, 15.8, 0, 2.8, 2.6, 1.7, "#fff3d6"), box(8.4, 15.6, 1.7, 3.2, 3, 0.22, "#ff8a1f"), box(9.4, 18.4, 0, 1.1, 0.06, 1.1, "#7a4a28"), box(8.8, 18.42, 1.15, 2.4, 0.06, 0.4, "#1f6fc4"), can(12, 18.8, 0, 0.1, 0.7, "#59636e"), box(11.75, 18.6, 0.7, 0.5, 0.4, 0.4, "#e8402c")]} />
+      {/* The dealer: glass all round, a red roof, and a car on the square in front. */}
+      <Area x={D[0] - 2.8} y={D[1] - 2.8} w={6.4} d={6.4} c="#dfe7ee" /><Area x={D[0] - 2.6} y={D[1] - 2.6} w={6} d={6} c="#eef3f7" />
+      <Parts list={[box(D[0] - 2, D[1] - 2, 0, 4, 3, 0.12, "#8f9aa5"), box(D[0] - 1.9, D[1] - 1.9, 0.12, 3.8, 2.8, 1.9, glass), box(D[0] - 2.2, D[1] - 2.2, 2.02, 4.4, 3.4, 0.5, "#d3121d"), box(D[0] - 2, D[1] - 2, 2.52, 4, 3, 0.1, "#f4f7fa")]} />
+      {[0, 1, 2, 3].map((i) => { const x = D[0] - 1.9 + i * 1.267; return <g key={i}><polygon points={points([x - 0.05, D[1] + 0.9, 0.12], [x + 0.05, D[1] + 0.9, 0.12], [x + 0.05, D[1] + 0.9, 2.02], [x - 0.05, D[1] + 0.9, 2.02])} fill="#f4f7fa" /></g>; })}
+      <polygon points={points([D[0] - 1.5, D[1] + 0.9, 0.3], [D[0] - 0.9, D[1] + 0.9, 0.3], [D[0] - 0.3, D[1] + 0.9, 1.9], [D[0] - 0.9, D[1] + 0.9, 1.9])} fill="#fff" opacity={0.55} />
+      <polygon points={points([D[0] - 2.2, D[1] + 1.2, 2.16], [D[0] + 2.2, D[1] + 1.2, 2.16], [D[0] + 2.2, D[1] + 1.2, 2.24], [D[0] - 2.2, D[1] + 1.2, 2.24])} fill="#ffd23f" />
+    </svg>
+  );
+});
+
+/** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
+export function CityMap({ here, onClose, onVisit, onFriends }: { /** Where you are now. */ here?: string; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+  const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
+  const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
+  const pin = "absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
+  const tag = (text: ReactNode) => <span aria-hidden className="-mt-1 flex items-center gap-0.5 rounded-pill border-2 border-surface bg-hud px-1.5 text-xs leading-4 font-bold whitespace-nowrap text-on-hud md:px-2 md:text-sm md:leading-5 short:text-xs! short:leading-4!">{text}</span>;
+  const star = dealer.offers[dealer.offers.length - 1], car = iso(at[DEALER][0] + 0.2, at[DEALER][1] + 2.5), wide = (SPRITE.w / VIEW.w) * 78;
+  return (
+    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Peta kunjungan", "Places to visit")} size="xl">
+      <p className="mb-2 short:hidden">{t("Mau ke mana hari ini? Ketuk tempatnya untuk berkunjung.", "Where to today? Tap a place to visit it.")}</p>
+      <div className="overflow-hidden rounded-md border-3 border-hud"><div data-testid="town" className="relative mx-auto aspect-[1120/930]" style={{ width: "min(100%, max(21rem, 100dvh - 19rem) * 1.204)" }}>
+        <Ground />
+        <div aria-hidden className="pointer-events-none absolute" style={{ width: `${wide}%`, left: `${((car.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((car.y - VIEW.y) / VIEW.h) * 100}%`, transform: `translate(-50%, -${SPRITE.ground * 100 / 0.875}%)` }}><CarSprite model={star.model} paint={star.paint} rim={star.rim} view="front" /></div>
+        <p className={clsx(pin, "pointer-events-none")} style={put(at.home)}><span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><Home className="size-6" strokeWidth={2.75} /></span>{tag(t("Garasimu", "You"))}<span className="sr-only">{t("Garasimu", "Your garage")}</span></p>
+        {neighbors.map((n) => { const locked = state.level < n.level, wants = wanted.includes(n); return (
+          <button key={n.id} type="button" disabled={locked} aria-current={n.id === here ? "location" : undefined} onClick={() => onVisit(n.id)} style={put(at[n.id])} className={clsx("group", pin)}
+            aria-label={locked ? t(`${n.name}, terbuka di level ${n.level}`, `${n.name}, opens at level ${n.level}`) : wants ? t(`${n.name}, butuh bantuan`, `${n.name}, needs a hand`) : n.name}>
+            <span aria-hidden className={clsx(ball, "bg-sky", n.id === here ? "border-coins" : "border-surface")}><Avatar look={n.look} crop="face" className={clsx("size-full rounded-pill", locked && "opacity-50 grayscale")} />{wants && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>
+            {tag(locked ? <><Lock className="size-3" strokeWidth={3} />Lv {n.level}</> : n.name)}</button>); })}
+        <button type="button" onClick={onFriends} style={put(at.friends)} className={clsx("group", pin)} aria-label={state.pals.length ? t(`Teman, ${state.pals.length} garasi`, `Friends, ${state.pals.length} ${state.pals.length > 1 ? "garages" : "garage"}`) : t("Teman", "Friends")}>
+          <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-cta-top to-cta text-on-cta")}><UserPlus className="size-6" strokeWidth={2.75} /></span>{tag(t("Teman", "Friends"))}</button>
+        <button type="button" aria-current={here === DEALER ? "location" : undefined} onClick={() => onVisit(DEALER)} style={put(at[DEALER])} className={clsx("group z-10", pin)} aria-label={t("Dealer Ferrari", "Ferrari dealer")}>
+          <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent max-md:size-13! md:size-17! short:size-12!", here === DEALER ? "border-coins" : "border-surface")}><DealerIcon className="size-9 md:size-12 short:size-8!" /></span>{tag(t("Dealer Ferrari", "Ferrari dealer"))}</button>
+      </div></div>
+      <p className="mt-2 text-sm text-muted">{t(`Dealer Ferrari memajang 5 mobil. Susunannya ganti dalam ${formatDays((dealer.ends - now) / 1000, lang)}.`, `The Ferrari dealer has 5 cars on show. The line-up changes in ${formatDays((dealer.ends - now) / 1000, lang)}.`)}</p>
+    </GameWindow>
+  );
+}
