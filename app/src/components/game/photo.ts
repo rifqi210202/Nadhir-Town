@@ -1,4 +1,5 @@
-import { carLayers, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
+import { carLayers, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
+import { sheetBitmap } from "@/components/ui/sheet-bitmap";
 import { coat } from "@/components/ui/livery-paint";
 import { plateSheet } from "@/components/ui/plate-art";
 
@@ -12,24 +13,19 @@ export type PhotoShape = keyof typeof shapes;
 export type Frame = { x: number; y: number; w: number; h: number };
 export type PhotoLayer = { svg: SVGSVGElement; town?: true } | { car: CarLook; view: CarView; flip: boolean; at: Frame };
 
-const cache = new Map<string, Promise<HTMLImageElement>>();
 async function picture(url: string) { const img = new Image(); img.src = url; await img.decode(); return img; }
-/** Sheets are fetched first, so the canvas may always be saved, whatever address they come from. */
-function sheet(name: string) {
-  let p = cache.get(name);
-  if (!p) { p = fetch(carSheet(name)).then(async (r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return picture(URL.createObjectURL(await r.blob())); }); p.catch(() => cache.delete(name)); cache.set(name, p); }
-  return p;
-}
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; return { c, g }; };
 
 async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car: CarLook }>) {
   const { lift, arches, ground, body, over } = carLayers(l.car, l.view), w = Math.round(l.at.w), h = Math.round(l.at.h), up = (-lift / 100) * h, spare = canvas(w, h);
   const list: [CarLayer, number][] = [...(arches ? [[arches, up] as [CarLayer, number]] : []), ...ground.map((x): [CarLayer, number] => [x, 0]), ...[...body, ...over].map((x): [CarLayer, number] => [x, up])], last = list.length - over.length - 1;
   const spot = plateMatrix(l.car.model, l.view, l.flip), plate = spot && l.car.fit?.plate ? await plateSheet(l.car.fit.plate).catch(() => null) : null;
-  const images = await Promise.all(list.map(([x]) => sheet(x.sheet))), livery = l.car.fit?.livery, dressed = livery ? await coat({ model: l.car.model, paint: l.car.paint, livery, view: l.view, flip: l.flip }).catch(() => null) : null;
+  // No larger than this car needs, in steps of an eighth, so every picture on the sheet still starts on a whole pixel.
+  const k = Math.min(1, Math.ceil((w / W) * 8) / 8), sizes = new Map(list.map(([x]) => [x.sheet, x.size])), names = [...sizes.keys()], sheets = await Promise.all(names.map((n) => sheetBitmap(n, sizes.get(n)!, k)));
+  const images = list.map(([x]) => sheets[names.indexOf(x.sheet)]), livery = l.car.fit?.livery, dressed = livery ? await coat({ model: l.car.model, paint: l.car.paint, livery, view: l.view, flip: l.flip }).catch(() => null) : null;
   g.save(); g.translate(l.at.x + l.at.w / 2, l.at.y); if (l.flip) g.scale(-1, 1); g.translate(-l.at.w / 2, 0);
   list.forEach(([x, dy], i) => {
-    const img = images[i], s = spare.g, [left, top, wide, high] = x.only ?? [0, 0, W, H], put = () => s.drawImage(img, x.from[0] + left, x.from[1] + top, wide, high, (left / W) * w, (top / H) * h, (wide / W) * w, (high / H) * h);
+    const img = images[i], s = spare.g, [left, top, wide, high] = x.only ?? [0, 0, W, H], q = img.width / x.size[0], put = () => s.drawImage(img, (x.from[0] + left) * q, (x.from[1] + top) * q, wide * q, high * q, (left / W) * w, (top / H) * h, (wide / W) * w, (high / H) * h);
     s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, w, h);
     if (dressed && x.key === "paint") s.drawImage(dressed, 0, 0, w, h);
     else if (x.tint) { s.fillStyle = x.tint.color; s.fillRect(0, 0, w, h); if (x.tint.blend !== "flat") { s.globalCompositeOperation = x.tint.blend; put(); } s.globalCompositeOperation = "destination-in"; put(); } else put();
@@ -37,7 +33,7 @@ async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car
     g.drawImage(spare.c, 0, dy);
     if (plate && i === last) { g.save(); g.translate(0, up); g.scale(w / W, h / H); g.transform(...spot!); g.drawImage(plate, 0, 0, 1, 1); g.restore(); }
   });
-  g.restore();
+  g.restore(); sheets.forEach((b) => b.close());
 }
 
 type Words = { text: string; at: DOMMatrix; size: number; fill: string; font: string };

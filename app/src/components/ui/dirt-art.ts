@@ -1,18 +1,14 @@
 import { random } from "@/game/race";
-import { carLayers, carSheet, H, W, type CarLook, type CarView } from "./car-layers";
+import { sheetBitmap } from "./sheet-bitmap";
+import { carLayers, H, W, type CarLook, type CarView } from "./car-layers";
 
 /** Dust and mud on a car, in the browser. It is drawn over the finished picture, so it fits every car with every kit. */
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return { c, g: c.getContext("2d", { willReadFrequently: true })! }; };
 
-/** A sheet as a bitmap, `k` times its size. The browser unpacks it beside the page, which an image element does on the page itself: 50 ms per car in which nothing moves. */
-async function bitmap(name: string, [w, h]: readonly number[], k: number) {
-  const r = await fetch(carSheet(name)); if (!r.ok) throw new Error(`${name}: ${r.status}`); const file = await r.blob();
-  return createImageBitmap(file, { resizeWidth: w * k, resizeHeight: h * k, resizeQuality: "medium" }).catch(() => createImageBitmap(file));
-}
 /** The outline of the car as it stands there, filled with white: body, kit and wheels, but not the shadow under it. */
 export async function shapeOf(look: CarLook, view: CarView, k = 1): Promise<HTMLCanvasElement> {
   const { lift, ground, body, over } = carLayers(look, view), up = (-lift / 100) * H, { c, g } = canvas(W * k, H * k);
-  const list = [...ground.filter((x) => x.key !== "glow").map((x) => ({ x, dy: 0 })), ...[...body, ...over].filter((x) => x.key !== "film").map((x) => ({ x, dy: up }))], sizes = new Map(list.map(({ x }) => [x.sheet, x.size])), names = [...sizes.keys()], sheets = await Promise.all(names.map((n) => bitmap(n, sizes.get(n)!, k)));
+  const list = [...ground.filter((x) => x.key !== "glow").map((x) => ({ x, dy: 0 })), ...[...body, ...over].filter((x) => x.key !== "film").map((x) => ({ x, dy: up }))], sizes = new Map(list.map(({ x }) => [x.sheet, x.size])), names = [...sizes.keys()], sheets = await Promise.all(names.map((n) => sheetBitmap(n, sizes.get(n)!, k)));
   g.scale(k, k); list.forEach(({ x, dy }) => { const [left, top, wide, high] = x.only ?? [0, 0, W, H], b = sheets[names.indexOf(x.sheet)], q = b.width / x.size[0]; g.drawImage(b, (x.from[0] + left) * q, (x.from[1] + top) * q, wide * q, high * q, left, top + dy, wide, high); }); sheets.forEach((b) => b.close());
   // The shadow is see-through and the car is not.
   const all = g.getImageData(0, 0, c.width, c.height), d = all.data; for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.max(0, d[i + 3] - 170) * 3; } g.putImageData(all, 0, 0); return c;

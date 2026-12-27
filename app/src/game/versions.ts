@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.52", date: "2026-12-27", name: ["Kru balap", "A race crew"], changes: [
+    ["Karyawanmu sekarang bisa ikut balapan. Pilih lewat tombol Pilih kru di jendela Balapan: 1 orang mulai level 2, 2 orang mulai level 12, dan 3 orang mulai level 40.", "Your employees can now come along to races. Pick them with the Pick crew button in the Races window: 1 person from level 2, 2 from level 12 and 3 from level 40."],
+    ["Setiap orang punya tugas sendiri: start lebih mudah, oper gigi lebih longgar, koin atau XP lebih banyak, balapan tanpa bensin, atau mobil yang tidak ikut aus.", "Everybody has a duty: an easier start, more forgiving shifts, more coins or XP, a race without fuel, or a car that does not wear."],
+    ["Kru punya bintang sendiri untuk balapan, dan ada tiga misi baru.", "The crew earns its own stars for racing, and there are three new missions."],
+    ["Foto garasi yang berisi banyak mobil jadi lebih cepat.", "The photo of a garage full of cars is quicker."]] },
   { id: "1.51", date: "2026-12-27", name: ["Cuci mobil sendiri", "Wash your own cars"], changes: [
     ["Mobil sekarang jadi kotor karena dipakai: balapan, antar barang, dan jalan-jalan. Saat musim hujan dan salju lebih cepat kotor. Mobil kotor tetap sekuat biasanya.", "Cars now get dirty when they are used: races, deliveries and long trips. It goes faster in the rain and in the snow. A dirty car is as strong as ever."],
     ["Cuci sendiri: klik mobil yang kotor, tekan Cuci, gosok dengan spons, lalu semprot busanya. Makin kotor mobilnya, makin besar koin dan XP-nya.", "Wash it yourself: click a dirty car, press Wash, rub it with the sponge, then spray the foam away. The dirtier the car, the more coins and XP."],

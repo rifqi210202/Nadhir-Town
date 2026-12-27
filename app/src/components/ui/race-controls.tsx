@@ -12,6 +12,8 @@ type Props = {
   shiftAt: number;
   /** Middle and half width of the zone where the tires bite, on the same bar. Only before and during the launch. */
   bite?: { at: number; half: number };
+  /** Half width of the perfect zone around the shift line, when a race crew marks it. */
+  perfect?: number;
   /** Both in km/h: right now, and what the car reaches at best. */
   speed: number;
   top: number;
@@ -26,7 +28,7 @@ const copy: Record<RacePhase, readonly [string, string]> = { wait: ["Tunggu hija
 
 export const calls = { Perfect: ["Sempurna", "Perfect"], Good: ["Bagus", "Good"], Late: ["Telat", "Late"], "Too early": ["Terlalu cepat", "Too early"], bite: ["Ban menggigit!", "The tires bite!"], safe: ["Start aman", "Safe start"], slip: ["Ban selip!", "Wheelspin!"] } as const;
 
-export function RaceControls({ phase, gear, rpm, shiftAt, speed, top, bite, call, onAction, onLift }: Props) {
+export function RaceControls({ phase, gear, rpm, shiftAt, speed, top, bite, perfect, call, onAction, onLift }: Props) {
   const { t } = useLang();
   const green = phase === "go" || phase === "hold" || phase === "shift", aim = bite && phase !== "early" && phase !== "done";
   const over = bite && phase === "hold" ? (rpm > bite.at + bite.half ? "slip" : rpm >= bite.at - bite.half ? "bite" : null) : null;
@@ -49,6 +51,7 @@ export function RaceControls({ phase, gear, rpm, shiftAt, speed, top, bite, call
         <div className="absolute inset-y-0 left-0 bg-linear-to-r from-xp via-coins to-light-early" style={{ width: `${rpm * 100}%` }} />
         <div className={clsx("absolute inset-y-0 w-1.5 bg-surface shadow-[0_0_0_3px_var(--c-hud)]", aim && "opacity-45")} style={{ left: `${shiftAt * 100}%` }} />
         {aim && <div data-bite className="absolute inset-y-0 rounded-sm border-3 border-light-go bg-light-go/35 shadow-[0_0_0_2px_var(--c-hud)]" style={{ left: `${(bite.at - bite.half) * 100}%`, width: `${bite.half * 200}%` }} />}
+        {perfect && phase === "shift" && <div data-perfect className="absolute inset-y-0 rounded-sm border-3 border-light-go" style={{ left: `${(shiftAt - perfect) * 100}%`, width: `${perfect * 200}%` }} />}
       </div>
       {/* Acts on press, not release: reaction time is the game. Keys act on press too. A click with detail 0 is a screen reader. */}
       <button type="button" disabled={stopped}

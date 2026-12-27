@@ -18,10 +18,16 @@ export function course(seed: number) {
 }
 /** How far from the middle of the zone the tires still bite, and what a start is worth. A tap is always safe, so only who holds the pedal takes the risk. */
 export const BITE = { half: 0.045, gain: 40, slip: [15, 60] } as const;
+/** What a race crew makes easier, as a share: a wider zone at the start and more room around the shift lines. */
+export type Help = { start: number; shift: number };
+export const NO_HELP: Help = { start: 0, shift: 0 };
+export const biteHalf = (h: Help) => BITE.half * (1 + h.start);
+/** How far from the line a shift is still perfect. */
+export const perfectHalf = (h: Help) => 0.03 * (1 + h.shift);
 /** The start for the revs at which the pedal was let go. */
-export function startFor(rpm: number, biteAt: number): { start: Start; grip: number } {
-  const d = rpm - biteAt; if (d < -BITE.half) return { start: "safe", grip: 0 }; if (d <= BITE.half) return { start: "bite", grip: BITE.gain };
-  const [least, most] = BITE.slip; return { start: "slip", grip: -Math.round(least + (most - least) * Math.min(1, (d - BITE.half) / 0.2)) };
+export function startFor(rpm: number, biteAt: number, help = NO_HELP): { start: Start; grip: number } {
+  const d = rpm - biteAt, half = biteHalf(help); if (d < -half) return { start: "safe", grip: 0 }; if (d <= half) return { start: "bite", grip: BITE.gain };
+  const [least, most] = BITE.slip; return { start: "slip", grip: -Math.round(least + (most - least) * Math.min(1, (d - half) / 0.2)) };
 }
 /** When the announcer says one, two and three. "Go" is the green light itself. The pause before it is never the same, so the light still decides. */
 export function countAt(green: number): [number, number, number] {
@@ -40,23 +46,23 @@ export function speedAt(power: number, top: number, { launch, shifts }: RaceInpu
   return speed;
 }
 
-export function callFor(rpm: number, target: number): Call {
+export function callFor(rpm: number, target: number, help = NO_HELP): Call {
   const d = rpm - target;
-  return Math.abs(d) <= 0.03 ? "Perfect" : Math.abs(d) <= 0.1 ? "Good" : d < 0 ? "Too early" : "Late";
+  return Math.abs(d) <= perfectHalf(help) ? "Perfect" : Math.abs(d) <= 0.1 ? "Good" : d < 0 ? "Too early" : "Late";
 }
 
-export function judge(seed: number, power: number, rival: { power: number; skill: number }, inputs: RaceInputs): Verdict {
+export function judge(seed: number, power: number, rival: { power: number; skill: number }, inputs: RaceInputs, help = NO_HELP): Verdict {
   const { green, shiftAt, luck, biteAt } = course(seed), edge = (300 * power) / (power + rival.power);
   const rivalScore = Math.round(rival.skill * 850 + (300 - edge) + luck * 45);
   const reaction = Math.round(inputs.launch - green);
   if (reaction < 0) return { falseStart: true, reaction, calls: [], score: 0, rivalScore, won: false, perfect: 0, start: "safe", grip: 0 };
   // Who shifts without letting go first, lets go right then.
-  const { start, grip } = inputs.lift === undefined ? { start: "safe" as const, grip: 0 } : startFor(rpmAt(power, 1, Math.min(inputs.lift, inputs.shifts[0]) - inputs.launch), biteAt);
+  const { start, grip } = inputs.lift === undefined ? { start: "safe" as const, grip: 0 } : startFor(rpmAt(power, 1, Math.min(inputs.lift, inputs.shifts[0]) - inputs.launch), biteAt, help);
   let score = edge + grip + 250 * Math.max(0, 1 - Math.max(0, reaction - 100) / 700), from = inputs.launch;   // nobody reacts faster than 0.1 s
   const calls = shiftAt.map((target, g) => {
     const rpm = rpmAt(power, g + 1, inputs.shifts[g] - from); from = inputs.shifts[g];
-    score += 200 * Math.max(0, 1 - Math.max(0, Math.abs(rpm - target) - 0.015) / 0.25);
-    return callFor(rpm, target);
+    score += 200 * Math.max(0, 1 - Math.max(0, Math.abs(rpm - target) - 0.015 - 0.03 * help.shift) / 0.25);
+    return callFor(rpm, target, help);
   });
   score = Math.round(score);
   return { falseStart: false, reaction, calls, score, rivalScore, won: score > rivalScore, perfect: calls.filter((c) => c === "Perfect").length, start, grip };

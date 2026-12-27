@@ -15,13 +15,15 @@ import * as cat from "@/game/catalog";
 import { carPower, carStop, dayOf, inShop, tripOf, type Outcome, type State } from "@/game/engine";
 import { dareId, dareNow, dareRace, type DareId } from "@/game/dare";
 import { uid, useLang } from "@/game/i18n";
-import { BITE, countAt, callFor, course, gearMs, judge, rpmAt, seconds, speedAt, startFor, type Call, type RaceInputs, type Start } from "@/game/race";
+import { biteHalf, countAt, callFor, course, gearMs, judge, perfectHalf, rpmAt, seconds, speedAt, startFor, type Call, type RaceInputs, type Start } from "@/game/race";
 import { announce, bang, cheer, enterRace, leaveRace, play, revs, setMood, squeal } from "@/game/sound";
 import { chapters, racerOf, storyNow, storyRace, type StorySpot } from "@/game/story";
 import { useGame, useNow } from "@/game/store";
 import { BetTab } from "./bet-tab";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { DarePick, DareRow, Says } from "./dare";
+import { PitReport, PitRow, PitSide, PitWindow } from "./pit-crew";
+import { helpOf } from "@/game/pit";
 import { StoryGains, StoryNext, StoryPage } from "./story-page";
 import { TownMap } from "./town-map";
 import { TireSmoke } from "./tire-smoke";
@@ -37,6 +39,7 @@ const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {
   const { t } = useLang(), [car] = useState(() => state.cars.find((c) => c.id === race.car)!), power = carPower(car), top = cat.topAt(car.model, cat.tuned(car)), who = racerOf(state, race.rival), street = cat.streetOf(race.rival), scene = storyRace(state, race.rival), them = { power: cat.powerAt(who.car, who.engine), skill: who.skill };
+  const [help] = useState(() => helpOf(race.crew ?? [], state.pit.races)), half = biteHalf(help);
   const { green, shiftAt, biteAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, lift: null as number | null, start: "safe" as Start, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
   const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0, smoke: 0 as 0 | 1 | 2, foeSmoke: 0 as 0 | 1 | 2, tilt: 0 }), [call, setCall] = useState<Call | Start>();
@@ -76,10 +79,10 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
 
   const inputs = (): RaceInputs => { const r = g.current; return { launch: r.launch!, shifts: r.shifts, ...(r.lift !== null && { lift: r.lift }) }; };
   const holding = (now: number) => { const r = g.current; return r.launch !== null && r.launch >= green && r.lift === null && !r.end && now >= r.launch; };
-  const spinning = (now: number) => holding(now) && rpmAt(power, 1, now - g.current.launch!) > biteAt + BITE.half;
+  const spinning = (now: number) => holding(now) && rpmAt(power, 1, now - g.current.launch!) > biteAt + half;
   const lift = () => {
     const r = g.current, now = performance.now() - r.t0; if (!holding(now)) return;
-    r.lift = now; r.start = startFor(rpmAt(power, 1, now - r.launch!), biteAt).start; setCall(r.start); if (r.start === "bite") play("perfect");
+    r.lift = now; r.start = startFor(rpmAt(power, 1, now - r.launch!), biteAt, help).start; setCall(r.start); if (r.start === "bite") play("perfect");
   };
   // On the window, so letting go counts when the finger slid off the button or the game lost the screen.
   const letGo = useRef(lift); useEffect(() => { letGo.current = lift; });
@@ -90,11 +93,11 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   const press = () => {
     // The pedal appears where the start button was, so the second half of a double click is not a jumped start. Green is never this soon.
     const r = g.current, now = performance.now() - r.t0; if (r.end || now < 500) return;
-    const finish = () => { const v = judge(race.seed, power, them, inputs()), gap = Math.max(0.04, Math.min(0.3, Math.abs(v.score - v.rivalScore) / 1200)); r.end = { at: now, me: r.me, foe: r.foe, to: v.falseStart ? [0, 1] : v.won ? [1, 1 - gap] : [1 - gap, 1] }; };
+    const finish = () => { const v = judge(race.seed, power, them, inputs(), help), gap = Math.max(0.04, Math.min(0.3, Math.abs(v.score - v.rivalScore) / 1200)); r.end = { at: now, me: r.me, foe: r.foe, to: v.falseStart ? [0, 1] : v.won ? [1, 1 - gap] : [1 - gap, 1] }; };
     if (r.launch === null) { r.launch = now; if (now < green) finish(); return; }
     const last = r.shifts.at(-1) ?? r.launch; if (now - last < 200) return;   // a bounce, not a shift
     lift();
-    const gear = r.shifts.length; const how = callFor(rpmAt(power, gear + 1, now - last), shiftAt[gear]); setCall(how); bang(0); play(how === "Perfect" ? "perfect" : "shift"); r.shifts.push(now);
+    const gear = r.shifts.length; const how = callFor(rpmAt(power, gear + 1, now - last), shiftAt[gear], help); setCall(how); bang(0); play(how === "Perfect" ? "perfect" : "shift"); r.shifts.push(now);
     if (r.shifts.length === 3) finish();
   };
   const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit, smoke: 0 | 1 | 2 = 0, tilt = 0) => (
@@ -107,10 +110,12 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
     <div ref={start} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
       <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-[clamp(2.5rem,calc(100dvh-616px),5rem)] sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
         <RaceStreet climate={climate} shift={view.me} town={scene ? chapters[scene.chapter].place : streetTown(street?.spot.time)} />
-        {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit, view.foeSmoke)}{lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit, view.smoke, view.tilt)}
+        {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit, view.foeSmoke)}
+        {race.crew && <PitSide ids={race.crew} cheer={view.phase === "done" || (view.phase === "shift" && view.me < 0.3)} />}
+        {lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit, view.smoke, view.tilt)}
         <Weather climate={climate} race className="z-20" />
       </div>
-      <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} speed={view.speed} top={top} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} bite={view.phase === "wait" || view.phase === "go" || view.phase === "hold" ? { at: biteAt, half: BITE.half } : undefined} call={call} onAction={press} onLift={lift} />
+      <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} speed={view.speed} top={top} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} bite={view.phase === "wait" || view.phase === "go" || view.phase === "hold" ? { at: biteAt, half } : undefined} perfect={help.shift ? perfectHalf(help) : undefined} call={call} onAction={press} onLift={lift} />
       <p className="text-center text-sm text-muted short:text-xs [@media(max-height:20.5rem)]:hidden">{t("Tekan saat lampu hijau, tahan, lepas di kotak hijau, lalu oper gigi di garis putih. Bisa pakai spasi.", "Press on green, hold, let go in the green box, then shift on the white line. The space bar works too.")}</p></div>
     </div>
   );
@@ -135,12 +140,14 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
   const [tab, setTab] = useState(state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
   const waiting = dareNow(state, now), [level, setLevel] = useState<DareId>("medium");
   const own = free.find((c) => c.id === mine) ?? free[0], power = own ? carPower(own) : 0, stop = own ? carStop(state, own, now) : null, stuck = !own || !!stop, why = stop && say(stop, own);
+  const [picking, setPicking] = useState(false);
   const begin = (out: Outcome | null) => { if (out?.race) { setResult(null); setRace(out.race); } };
   const start = async (rival: string, practice: boolean, using = own?.id) => { if (!using) return; if (!story && !dare) setTab(cat.isBettor(rival) ? "bet" : cat.streetOf(rival) || practice ? "map" : "list"); const out = await act("openRace", { id: uid(), car: using, rival, practice, seed: newSeed() }, practice ? "practice" : rival); begin(out); };
   const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.verdict?.won ? (out.prize || out.bet || (out.story && !out.story.again) ? "prize" : "win") : "lose"); } };
   const close = (open: boolean) => { if (!open) onClose(); };
   useEffect(() => { setMood("race"); return () => setMood("garage"); }, []);
 
+  if (picking) return <PitWindow onBack={() => setPicking(false)} />;
   if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : t(`Lawan ${racerOf(state, race.rival).name}`, `Against ${racerOf(state, race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
   if (result?.out.bet) {
     const { won, car: x } = result.out.bet, v = result.out.verdict!, name = cat.carModel(x.model).name, who = cat.racer(result.race.rival).name;
@@ -151,6 +158,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         <p className={clsx("mt-3 rounded-md p-3 font-semibold", won ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{won ? t(`${name} milik ${who} sekarang jadi milikmu.`, `The ${name} of ${who} is now yours.`) : t(`${who} membawa pulang ${name} milikmu.`, `${who} takes your ${name} home.`)}{won && !x.place && ` ${t("Garasi penuh, jadi mobilnya ada di gudang.", "The garage is full, so it is in storage.")}`}</p>
         {!v.falseStart && <p className="mt-2 flex justify-between text-sm text-muted"><span>{t("Waktumu", "Your time")} {seconds(v.score).toFixed(2)} s</span><span>{who} {seconds(v.rivalScore).toFixed(2)} s</span></p>}
         <XpGain out={result.out} />
+        {result.out.pit && <PitReport pit={result.out.pit} />}
       </GameWindow>
     );
   }
@@ -165,6 +173,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         {out.story && <StoryGains race={storyRace(state, r.rival)!} got={out.story} />}
         {out.reward?.coins && !out.story && <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins} currency="coins" />{out.reward.credits && <Price amount={out.reward.credits} currency="credits" />}</p>}
         <XpGain out={out} />
+        {out.pit && <PitReport pit={out.pit} />}
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
             {[[t("Waktumu", "Your time"), `${time(v.score)} s`], [r.practice ? t("Pemandu", "Pacer") : racerOf(state, r.rival).name, `${time(v.rivalScore)} s`], [t("Reaksi", "Reaction"), `${(v.reaction / 1000).toFixed(2)} s`], [t("Ban saat start", "Tires at the start"), `${t(...startNames[v.start])}${v.grip ? `, ${v.grip > 0 ? "−" : "+"}${(Math.abs(v.grip) / 220).toFixed(2)} s` : ""}`],
@@ -188,6 +197,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         <Button variant="secondary" disabled={!own || !!inShop(own, now)} loading={pending === "practice"} onClick={() => start("sari", true)}>{t("Latihan", "Practice")}</Button>
       </div>
       {own && <CarCare car={own} onUse={setMine} />}</div>
+      <PitRow onPick={() => setPicking(true)} />
     </>
   );
   if (story) return <GameWindow open onOpenChange={close} size="xl" title={t("Mode cerita", "Story mode")} footer={state.story.seed && storyNow(state, chapter).next ? <StoryNext own={own} spot={chapter} stuck={stuck} why={why} onRace={(r) => { setChapter({ mode: r.mode, chapter: r.chapter }); start(r.id, false); }} /> : undefined}><StoryPage own={own} spot={chapter} onSpot={setChapter} stuck={stuck} onRace={(id) => start(id, false)}>{top}</StoryPage></GameWindow>;
@@ -240,7 +250,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
       <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted">{t("Menang memberi", "A win pays")} <Price amount={cat.RACE.coins} currency="coins" />, {t(`paling banyak ${cat.RACE.perDay} kali sehari per lawan.`, `up to ${cat.RACE.perDay} times a day per rival.`)}</p>
     </div>
   );
-  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /> }]} />;
+  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} onTab={setTab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <><PitRow onPick={() => setPicking(true)} /><BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /></> }]} />;
 }
 
 /** What the race did for your level. Every race pays XP, a win about four times as much. */

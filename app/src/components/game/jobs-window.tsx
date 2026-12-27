@@ -23,7 +23,7 @@ export function perkText(w: Worker, jobs: number, t: (a: string, b: string) => s
   const n = Math.round(gainOf(w, jobs) * 100);
   return w.perk === "speed" ? t(`${n}% lebih cepat`, `${n}% faster`) : w.perk === "pay" ? t(`Bayaran +${n}%`, `Pay +${n}%`) : w.perk === "xp" ? `XP +${n}%` : `${t("Tidak pernah hangus", "Never spoils")}${n ? t(`, bayaran +${n}%`, `, pay +${n}%`) : ""}`;
 }
-function Stars({ jobs }: { jobs: number }) {
+export function Stars({ jobs }: { jobs: number }) {
   const { t } = useLang(), n = starsFor(jobs);
   return <span role="img" aria-label={t(`${n} dari 3 bintang`, `${n} of 3 stars`)} className="inline-flex">{STARS.map((x, i) => <Star key={x} aria-hidden className={clsx("size-4", i < n ? "fill-coins text-cta-edge" : "text-line-input")} />)}</span>;
 }
@@ -143,7 +143,7 @@ function CrewList() {
   const hire = async (w: Worker) => { if (await act("hire", { worker: w.id }, w.id)) toast({ tone: "reward", title: t(`${w.name} bergabung`, `${w.name} joins you`), detail: t(...w.hello) }); };
   return (
     <>
-      <p className="mb-3 text-sm">{t("Karyawan dibayar sekali dan bekerja di luar jatah pekerja biasa. Makin sering bekerja, makin banyak bintangnya. Mereka tokoh buatan, bukan pemain lain.", "You pay an employee once, and they come on top of your regular workers. The more they work, the more stars they get. They are made-up characters, not other players.")}</p>
+      <p className="mb-3 text-sm">{t("Karyawan dibayar sekali dan bekerja di luar jatah pekerja biasa. Makin sering bekerja, makin banyak bintangnya. Mereka juga bisa ikut balapan sebagai kru, lewat jendela Balapan. Mereka tokoh buatan, bukan pemain lain.", "You pay an employee once, and they come on top of your regular workers. The more they work, the more stars they get. They can come along to races too, from the Races window. They are made-up characters, not other players.")}</p>
       <ul className="grid gap-3 md:grid-cols-2">{crew.map((w) => {
         const mine = w.id in state.crew, jobs = state.crew[w.id] ?? 0, next = STARS.find((n) => jobs < n), locked = state.level < w.level, Icon = perkIcon[w.perk];
         return (

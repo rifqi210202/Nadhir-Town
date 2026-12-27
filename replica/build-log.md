@@ -517,6 +517,18 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The garage photo, the 3D view and garages of friends show clean cars on purpose.
 - Not known yet: how it feels with a real finger on a real phone, and whether the pace of getting dirty is right.
 
+## A race crew (v1.52, screen S62)
+
+- The employees of the garage come along, no new people. So hiring somebody now pays twice, and there is a choice to make: whoever works in the bay cannot be at the race. Their racing stars are counted apart from the ones for jobs.
+- Every employee has one duty (`pit.ts`). All of them are small. The two that touch the race itself add at most 145 points out of about 1,150: a wider green box at the start and more room around the shift line. The strength of the cars and the rival stay as they were.
+- Two people with the same duty do not add up, the better one counts. Otherwise three tire keepers would make the start impossible to miss.
+- The free fuel and the wear that is spared come on a fixed turn ("1 in 6"), not by chance. That is easier to understand, and nobody has to show odds.
+- Who came along is written into the race when it opens (`race.crew`), and the engine works out the result with that. The browser only draws the wider zones.
+- In practice only the help with the pedal counts, so you train with the same zones as in a real race. Practice gives no stars.
+- The crew helps in every race: town, daily rivals, story, challenges, bosses and races for cars.
+- Found on the way: the photo of the largest garage held the page for a second per car on a slow machine, which made a test miss its click. Its sheets are now unpacked beside the page, no larger than needed and closed after use (`sheet-bitmap.ts`). On a machine slowed down four times the longest wait per car went from about 1,000 ms to 60, and the whole photo from 13 to 8.5 seconds. The picture is the same to the eye (0.2 of 255 on average).
+- Not known yet: whether real players find the help too small or too strong.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

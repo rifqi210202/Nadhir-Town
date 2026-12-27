@@ -13,11 +13,11 @@ import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State, quickBonus } from "./engine.ts";
+import { pitNow, marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State, quickBonus } from "./engine.ts";
 import { opensAt, rankOf, ranks } from "./levels.ts";
 import { forLoft, lofts, spotsOf, upstairs } from "./loft.ts";
 import { depthSort } from "./iso.ts";
-import { BITE, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
+import { BITE, callFor, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
 import { anyPlate, FREE_PLATE, isPlateText, plates, plateWord, readPlate, regionOf, regions, tidyPlate } from "./plates.ts";
 import { canWash, dirtLevel, isWet, WASH, washPay } from "./wash.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
@@ -31,6 +31,7 @@ import { dayGift, giftCar, giftCars, monthGift } from "./login.ts";
 import { carFacts } from "./car-facts.ts";
 import { questNow, questsOn, questsWait, weekly, weeklyPool } from "./quest.ts";
 import { collect, EID, SEASON, seasonNow, seasonOn, seasons, seasonsAhead, seasonWaits, TOKENS } from "./season.ts";
+import { helpOf, NO_PIT, pitGain, posts } from "./pit.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
 import { earners, full, isEarner, tillSum, tillWait } from "./till.ts";
 import { GOALS as TIMES, levelNames, mastery, masteryGain, MASTERY_MAX, masteryOf, PRIZES } from "./mastery.ts";
@@ -120,6 +121,31 @@ test("race: a clean run beats every rival it can reach, a false start loses", ()
     assert.ok(v.won && v.perfect === 3, `${r.id} ${seed} ${v.score} ${v.rivalScore}`);
   }
   assert.equal(judge(1, 200, { power: 200, skill: 0 }, { launch: course(1).green - 1, shifts: [] }).won, false);
+});
+test("race crew: every duty does its own small thing, and it is written down", () => {
+  const all = Object.fromEntries(crew.map((w) => [w.id, 0])), s0: State = { ...game({ level: 40, coins: 9000 }), tutorial: TUTORIAL_DONE, crew: all }, car = s0.cars[0].id, power = carPower(s0.cars[0]);
+  assert.deepEqual(crew.filter((w) => !posts[w.id]), []); assert.equal(Object.keys(posts).length, crew.length);
+  refuses("level", () => run({ ...s0, level: 11 }, "pickPit", { team: ["agus", "kevin"] }, T)); refuses("level", () => run(s0, "pickPit", { team: ["agus", "agus"] }, T)); refuses("gone", () => run({ ...s0, crew: {} }, "pickPit", { team: ["agus"] }, T));
+  const go = (st: State, team: string[], inputs = perfectRun(7, power), practice = false) => { const open = run(run(ready(st), "pickPit", { team }, T).state, "openRace", { id: "r", car, rival: "sari", practice, seed: 7 }, T); return { open: open.state, end: run(open.state, "finishRace", { id: "r", inputs }, T) }; };
+  const plain = go(s0, []); assert.equal(plain.end.pit, undefined); assert.equal(plain.open.race!.crew, undefined);
+  // Coins and XP on top, and a race more for everybody who was there.
+  const paid = go(s0, ["dewi", "fitri"]).end; assert.deepEqual([paid.reward!.coins, paid.reward!.xp], [Math.round(cat.RACE.coins * 1.05), Math.round(cat.RACE.xp * 1.1)]); assert.equal(paid.state.coins, plain.end.state.coins + paid.pit!.coins); assert.equal(paid.state.xp, plain.end.state.xp + paid.pit!.xp);
+  assert.deepEqual(paid.state.pit.races, { dewi: 1, fitri: 1 }); assert.equal(paid.state.counts.pit_raced, 1); assert.deepEqual(paid.state.crew, all, "the stars of the garage are counted apart");
+  const lap = go(s0, ["fitri"], undefined, true).end; assert.equal(lap.pit, undefined); assert.deepEqual(lap.state.pit.races, {});
+  // Fuel: the sixth race is free, and with three stars the third.
+  let s = s0; const burnt = [1, 2, 3, 4, 5, 6, 7].map(() => { const r = go(s, ["rojali"]), used = tank(ready(s).cars[0]).amount - tank(r.open.cars[0]).amount; assert.equal(!!r.end.pit!.free, used === 0); assert.equal(!!r.open.race!.free, used === 0); assert.ok(r.open.cars[0].dirt); s = r.end.state; return used; });
+  assert.deepEqual(burnt, [2, 2, 2, 2, 2, 0, 2]); assert.equal(pitGain("rojali", 100), 3); assert.equal(pitGain("harun", 100), 2);
+  // Tires and gears: what just missed is good with help, and never the other way round.
+  const { biteAt, shiftAt } = course(7), wide = { start: 0.5, shift: 0.5 }; assert.equal(startFor(biteAt + 0.06, biteAt).start, "slip"); assert.equal(startFor(biteAt + 0.06, biteAt, wide).start, "bite"); assert.equal(callFor(shiftAt[0] + 0.04, shiftAt[0]), "Good"); assert.equal(callFor(shiftAt[0] + 0.04, shiftAt[0], wide), "Perfect");
+  for (let seed = 1; seed < 40; seed++) for (const off of [-300, -120, 0, 120, 300]) { const p = perfectRun(seed, 200), inputs = { ...p, lift: p.launch + 500 + off, shifts: p.shifts.map((x) => x + off / 3) }, foe = { power: 200, skill: 0.5 }, a = judge(seed, 200, foe, inputs), b = judge(seed, 200, foe, inputs, { start: 0.7, shift: 0.5 }); assert.ok(b.score >= a.score && b.score - a.score <= 145 && b.rivalScore === a.rivalScore, `${seed} ${off}`); }
+  assert.equal(helpOf(["agus", "togar"], {}).start, 0.4, "the better of two counts"); assert.equal(helpOf(["agus", "togar"], { agus: 100 }).start, 0.5);
+  // A mechanic takes the wear of one hard race in five.
+  const strong = { ...s0, cars: [{ ...s0.cars[0], model: "fiat-500-1957" }] }, boss = cat.rivals.find((r) => cat.powerAt(r.car, r.engine) > cat.carModel("fiat-500-1957").power * 1.1)!; let m: State = run(strong, "pickPit", { team: ["harun"] }, T).state;
+  const seen = [1, 2, 3, 4, 5].map(() => { const o = run(run(ready(m), "openRace", { id: "h", car, rival: boss.id, practice: false, seed: 7 }, T).state, "finishRace", { id: "h", inputs: { launch: 9000, shifts: [12000, 15000, 18000] } }, T); m = o.state; return [!!o.strain, o.pit!.spared, o.state.cars[0].care?.oil?.races ?? 0]; });
+  assert.deepEqual(seen.map((x) => x.slice(0, 2)), [[true, false], [true, false], [true, false], [true, false], [false, true]]); assert.deepEqual(seen.map((x) => x[2]), [1, 1, 1, 1, 0]);
+  // At work means not at the race, and old saves have no crew.
+  const b = s0.items.find((x) => x.item === "bay")!.id, work = run(s0, "startJob", { id: "j", job: "rinse", bay: b, crew: "agus" }, T).state; assert.deepEqual(pitNow({ ...work, pit: { ...work.pit, team: ["agus", "kevin"] } }, T), ["kevin"]);
+  const old = JSON.parse(JSON.stringify(s0)); delete old.pit; assert.deepEqual(upgradeSave(old, T).pit, NO_PIT); assert.ok(readBackup(makeBackup(paid.state, T), T)); assert.equal(readBackup(makeBackup({ ...paid.state, pit: { ...paid.state.pit, team: ["nobody"] } }, T), T)?.state.pit.team.length ?? 0, 0);
 });
 test("race: pays coins at most ten times a day per rival, results count once", () => {
   let s = game(); const car = s.cars[0].id, power = cat.carModel(s.cars[0].model).power;
