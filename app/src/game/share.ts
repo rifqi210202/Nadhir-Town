@@ -2,6 +2,7 @@
 // Whatever a friend sends is checked field by field and copied piece by piece, so nothing unknown gets in.
 import * as cat from "./catalog.ts";
 import { livery, readOwn } from "./livery.ts";
+import { readPlate } from "./plates.ts";
 import { conflicts, type OwnedCar, type OwnedItem, type Place, type State } from "./engine.ts";
 
 const MARK = "garasi-gembul", HELP = "Ini garasi dari game Garasi Gembul. Cara membuka: buka gamenya, tekan tombol rumah, lalu Teman, lalu Buka file teman. | This is a garage from the game Garasi Gembul. To open it: start the game, press the house button, then Friends, then Open a friend's file.";
@@ -31,7 +32,7 @@ export function cleanPal(g: Pal): Pal {
   const pal: Pal = { id: g.id, name: g.name, level: whole(g.level, 1, cat.MAX_LEVEL), made: g.made, avatar: { skin, face, hair, hairColor, beard, top, bottom, shoes, hat, glasses }, lot, room: { floor: g.room.floor, wall: g.room.wall },
     cars: g.cars.map((c) => {
       cat.carModel(c.model); need(typeof c.paint === "string" && /^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); const fit: cat.Fit = {};
-      for (const [slot, id] of Object.entries(c.fit ?? {})) { if (slot === "livery") livery(id); else need(cat.part(id).slot === slot); fit[slot as cat.Slot] = id; }
+      for (const [slot, id] of Object.entries(c.fit ?? {})) { if (slot === "livery") livery(id); else if (slot === "plate") readPlate(id); else need(cat.part(id).slot === slot); fit[slot as cat.Slot] = id; }
       return { model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(Object.keys(fit).length && { fit }), ...(c.engine && { engine: whole(+(c.engine * 10).toFixed(6), 0, cat.tunes.length * 10) / 10 }), at: spot(c.at) };
     }), items: g.items.map((i) => { cat.item(i.item); return { item: i.item, at: spot(i.at) }; }) };
   need(conflicts(palGarage(pal)).size === 0); return pal;

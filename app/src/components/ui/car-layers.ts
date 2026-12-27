@@ -1,10 +1,11 @@
 import { filmOf, liftOf, neons } from "./car-look";
+import plates from "./car-plates.json";
 import places from "./car-sheets.json";
 
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */
 export type CarView = "show" | "front" | "rear" | "side";
 /** Parts from the shop, one per slot. Missing or "standard" means what the car came with. */
-export type CarFit = { body?: string; lights?: string; tires?: string; suspension?: string; glass?: string; /** Covers the paint, see livery-paint.ts. */ livery?: string };
+export type CarFit = { body?: string; lights?: string; tires?: string; suspension?: string; glass?: string; /** Covers the paint, see livery-paint.ts. */ livery?: string; /** What the number plate says, see plate-art.ts. */ plate?: string };
 export type CarLook = { model: string; paint: string; /** A set from the shop. Leave it out for the rims the car came with. */ rim?: string; fit?: CarFit };
 
 /** Every picture of a car is this big. */
@@ -35,13 +36,20 @@ export function carPart(model: string, part: string, n: number): Pick<CarLayer, 
 }
 /** The car itself has two sheets of three rows: paint, the rest of the body, and what stays on the ground. "show" stands alone, so the shop loads little; these three share the other one. */
 const turns: CarView[] = ["front", "rear", "side"];
+/** Where the plates of a car are, written by scripts/cars/render.mjs. On the car in metres: how far in front, how high, width and height. In a picture: the upper left corner, then the way to the right and the way down. */
+export type PlateSpots = Partial<Record<"nose" | "tail" | "show" | "front" | "rear", number[]>>;
+export const plateSpots = (model: string) => (plates as Record<string, PlateSpots>)[model];
+/** From a drawing of a plate, one by one, to its place in the picture, for SVG and canvas. In a picture that is shown mirrored the letters still read from left to right. */
+export function plateMatrix(model: string, view: CarView, flip?: boolean): [number, number, number, number, number, number] | null {
+  const p = view !== "side" && plateSpots(model)[view]; if (!p) return null; const [x, y, ax, ay, bx, by] = p; return flip ? [-ax, -ay, bx, by, x + ax, y + ay] : [ax, ay, bx, by, x, y];
+}
 /** One metre up, as a share of the height of the picture, for the angle of each view. */
 const metre: Record<CarView, number> = { show: 33.7, front: 30, rear: 30, side: 34.4 };
 
 /**
  * A car from public/cars, from the ground up: glow, wheels with shop tires and rims, then the body, which the suspension moves up by `lift` percent:
  * grey paint tinted here, glass and trim, window film, lights and the body kit. The body has holes where the wheels show.
- * A kit has two layers, its paint and the rest. The page and the garage photo both draw from this list.
+ * A kit has two layers, its paint and the rest. Between `body` and `over` comes the number plate. The page and the garage photo both draw from this list.
  */
 export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarView) {
   const turned = view !== "show", neon = neons[fit.lights ?? ""], film = filmOf(fit.glass), lift = liftOf(fit.suspension) * metre[view];
@@ -56,8 +64,10 @@ export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarVie
   const body: CarLayer[] = [
     { key: "paint", ...base(0), tint: { color: paint, blend: "multiply" } }, { key: "trim", ...base(1) },
     ...part("film", film && "glass", { tint: { color: film!, blend: "hard-light" } }),
+  ];
+  const over: CarLayer[] = [
     ...part("lights", neon ? "led" : fit.lights),
     ...part("kit-paint", added(fit.body) ? `${fit.body}-paint` : undefined, { tint: { color: paint, blend: "multiply" } }), ...part("kit", fit.body),
   ];
-  return { lift, arches, ground, body };
+  return { lift, arches, ground, body, over };
 }

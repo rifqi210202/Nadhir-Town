@@ -54,6 +54,7 @@ export function JobsWindow({ bay, onClose }: { bay: string; onClose: () => void 
         <p className="wide text-xl">{formatTime(left, lang)}</p>
         <p className="mt-3 flex items-center gap-2">{t("Bayaran", "Pay")} <Price amount={run.coins} currency="coins" /> <span className="text-sm text-muted">+{run.xp} XP</span></p>
         <p className="mt-2 text-sm text-muted">{who?.perk === "care" ? t(`${who.name} menyimpan bayarannya, jadi tidak akan hangus.`, `${who.name} keeps the pay for you, so it never spoils.`) : t(`Ambil dalam ${formatTime((run.expiresAt - run.endsAt) / 1000, lang)} setelah selesai. Lewat dari itu, bayarannya hangus.`, `Collect within ${formatTime((run.expiresAt - run.endsAt) / 1000, lang)} after it finishes. After that the pay is lost.`)}</p>
+        <p className="mt-2 flex items-start gap-1.5 text-sm"><Zap aria-hidden className="mt-0.5 size-4 shrink-0 fill-coins text-cta-edge" /><span>{t(`Bonus cepat: ambil dalam ${formatTime(cat.quickFor(cat.job(run.job).ms) / 1000, lang)} setelah selesai untuk tambahan ${cat.quickPay(run.coins)} koin.`, `Quick bonus: collect within ${formatTime(cat.quickFor(cat.job(run.job).ms) / 1000, lang)} after it finishes for ${cat.quickPay(run.coins)} extra coins.`)}</span></p>
       </GameWindow>
     );
   }

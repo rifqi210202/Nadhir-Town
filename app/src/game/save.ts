@@ -4,6 +4,7 @@ import { isEarner } from "./till.ts";
 import * as cat from "./catalog.ts";
 import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
+import { FREE_PLATE, plateStyle, readPlate } from "./plates.ts";
 import { checkLivery, isPicture, isPrint, livery, PRINTS } from "./livery.ts";
 import { isKind, JUNK } from "./junkyard.ts";
 import { lofts, spotOf } from "./loft.ts";
@@ -25,7 +26,7 @@ const record = (x: unknown): x is Record<string, unknown> => typeof x === "objec
 const counts = (x: unknown) => { need(record(x)); Object.values(x).forEach(count); };
 const place = (p: Place | null) => need(p === null || (Number.isInteger(p.x) && Number.isInteger(p.y) && [0, 90, 180, 270].includes(p.turn)));
 
-const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) if (slot === "livery") checkLivery(p); else need(cat.part(p).slot === slot); };
+const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) if (slot === "livery") checkLivery(p); else if (slot === "plate") readPlate(p); else need(cat.part(p).slot === slot); };
 /** Throws on anything the game could not have written itself. The lookups in the catalog throw on unknown ids. */
 function check(s: State) {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(s.name)); [s.coins, s.credits, s.xp, s.lot, s.tutorial].forEach(count);
@@ -58,7 +59,7 @@ function check(s: State) {
   need(record(s.dare)); [s.dare.seed, s.dare.n, s.dare.done].forEach(count); need(s.dare.seed > 0); time(s.dare.at); words([s.dare.day]);
   need(record(s.expo) && Number.isInteger(s.expo.said) && s.expo.said >= -1); if (s.expo.entry) { const x = s.expo.entry; count(x.n); count(x.level); need(x.level >= 1); look(x.car); }
   need(record(s.market)); for (const [id, p] of Object.entries(s.market)) { cat.carModel(id); need(record(p) && Number.isInteger(p.by) && Math.abs(p.by) <= 40); count(p.tick); }
-  words(s.liveries); s.liveries.forEach(livery); need(Array.isArray(s.prints) && s.prints.length <= PRINTS && s.prints.every(isPrint) && new Set(s.prints.map((p) => p.id)).size === s.prints.length);
+  words(s.plates); s.plates.forEach(plateStyle); need(!s.plates.includes(FREE_PLATE) && new Set(s.plates).size === s.plates.length); words(s.liveries); s.liveries.forEach(livery); need(Array.isArray(s.prints) && s.prints.length <= PRINTS && s.prints.every(isPrint) && new Set(s.prints.map((p) => p.id)).size === s.prints.length);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel);
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }
   need(record(s.till)); for (const [id, at] of Object.entries(s.till)) { need(isEarner(id)); time(at); } counts(s.skill); Object.keys(s.skill).forEach(cat.job); counts(s.crew); words([s.rode.day, ...s.rode.ids]); s.trips.forEach((x) => x.ride?.forEach(guest)); need(s.runs.every((r) => r.crew === undefined || r.crew in s.crew));

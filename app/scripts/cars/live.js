@@ -30,7 +30,7 @@ function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = 
 export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9 }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
   const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); table.add(ring());
-  let model = "", stand = null, turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
+  let model = "", stand = null, boards = [], turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
   detail.value = 700; layer.value = 9; ghost.value = 0;
 
   const draw = () => {
@@ -52,12 +52,23 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
   const watch = new ResizeObserver(stir); watch.observe(canvas);
   const lost = (e) => { e.preventDefault(); }, back = () => stir(); canvas.addEventListener("webglcontextlost", lost); canvas.addEventListener("webglcontextrestored", back);
 
+  const unplate = () => { for (const m of boards) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } boards = []; };
+
   return {
+    /** Hangs a number plate on both ends, or takes them off. The places are in car-plates.json. @param {HTMLCanvasElement | null} picture @param {{ nose?: number[]; tail?: number[] }} [spots] */
+    plate(picture, spots = {}) {
+      unplate(); if (picture && stand) for (const [end, side] of [["nose", 1], ["tail", -1]]) if (spots[end]) {
+        const [x, y, wide, high] = spots[end], map = new THREE.CanvasTexture(picture); map.anisotropy = 8;
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshBasicMaterial({ map, transparent: true })), back = new THREE.Mesh(new THREE.BoxGeometry(0.03, high * 0.94, wide * 0.98), new THREE.MeshBasicMaterial({ color: 0x2b3036 }));
+        face.position.set(x + side * 0.012, y, 0); face.rotation.y = (side * Math.PI) / 2; back.position.set(x - side * 0.006, y, 0); for (const m of [back, face]) { stand.up.add(m); boards.push(m); }
+      }
+      stir();
+    },
     /** @param {{ model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
     show(look) {
       const c = cars[look.model];
       if (look.model !== model) {
-        if (stand) { table.remove(stand.all); drop(stand.all); } model = look.model; live.skinned.value = 0;
+        if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = look.model; live.skinned.value = 0;
         const car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
         for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); table.add(all); stand = { all, up, kits, pods, glow };
       }
@@ -81,6 +92,6 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     zoom(x) { zoom = Math.min(near, Math.max(far, zoom * x)); stir(); return zoom; },
     /** The whole car again, seen from the front corner. */
     home() { zoom = 1; goal = null; turn = 0; tilt = 9; speed = 0; stir(); },
-    dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); drop(table); live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = 0; renderer.dispose(); },
+    dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); unplate(); drop(table); live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = 0; renderer.dispose(); },
   };
 }

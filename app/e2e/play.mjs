@@ -21,7 +21,7 @@ async function start({ ctx, page, errors, check, shot, save, patch, menu, button
   await button("Lapak 1: mulai kerja").waitFor(); await shot("S05"); await fits("garage");
   await button("Lapak 1: mulai kerja").click(); await shot("S06"); await button("Mulai Cuci kilat").click(); await page.getByText("Pekerja sedang sibuk").waitFor(); await shot("S04-working");
   const before = await save(); await button(/Lapak 1: ambil bayaran/).click({ timeout: 12000 }); await page.getByText("Klik mobilmu").waitFor(); let s = await save();
-  check(s.coins === before.coins + 35 && s.xp === 8 && s.runs.length === 0, "a finished job pays 35 coins and 8 XP");
+  check(s.coins === before.coins + 35 + 4 && s.xp === 8 && s.runs.length === 0, "a finished job pays 35 coins and 8 XP, and 4 coins for collecting quickly");
   await button("Toyota Veloz", true).click(); await shot("S07"); await button("Cat", true).click(); await page.getByLabel("Laut").check({ force: true }); await shot("S09"); await button("Cat mobil").click(); await page.getByText("coba Latihan").waitFor();
   check((await save()).cars[0].paint === "#2b6a8c" && (await save()).coins === s.coins, "the first coat of paint is free and stays"); await shot("S04-painted");
   await menu("Balapan"); await shot("S12"); await button("Latihan").click(); await page.getByText("Tunggu hijau").waitFor();

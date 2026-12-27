@@ -26,8 +26,8 @@ const messages: Record<ErrorCode, Text> = {
   fuel: ["Bensin mobil ini belum cukup", "This car does not have enough fuel"], shop: ["Mobil ini masih di pom bensin atau bengkel", "This car is still at the pump or in the workshop"], care: ["Mobil ini perlu servis dulu", "This car needs service first"], engine_max: ["Bagian ini sudah MAX", "This part is at its best"], tuning: ["Mesin mobil ini masih dikerjakan", "The engine of this car is still being worked on"],
 };
 /** What an action sounds like when it pays or costs nothing. */
-const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize" };
-type Gain = Reward & { key: number };
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize", fitPlate: "work" };
+type Gain = Reward & { key: number; /** The part of the coins that was for being quick. */ quick?: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;
   /** Runs an action. Shows the reason and returns null when it is refused. `tag` marks the button that waits. */
@@ -58,7 +58,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
       setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel") play("drive");
       if (!out.prize && !out.chest && !out.verdict && !out.race) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
-        setGain({ ...out.reward, key: Date.now() });
+        setGain({ ...out.reward, key: Date.now(), quick: out.quick });
         // Several levels at once are one message.
         const up = out.reward.levels, level = up.at(-1), paid = up.map(levelReward), coins = formatAmount(paid.reduce((n, x) => n + x.coins, 0), lang), gems = paid.reduce((n, x) => n + (x.credits ?? 0), 0), cars = state.cars.filter((c) => up.some((l) => c.id === `level-${l}`)).map((c) => carModel(c.model).name).join(", ");
         if (level) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${coins} koin${gems ? ` dan ${gems} gems` : ""}${cars ? `, ditambah mobil ${cars}` : ""}. Tangki semua mobil diisi penuh.`, `Reward: ${coins} coins${gems ? ` and ${gems} gems` : ""}${cars ? `, plus a car: ${cars}` : ""}. The tank is full again.`) });

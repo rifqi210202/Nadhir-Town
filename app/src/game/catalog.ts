@@ -78,6 +78,10 @@ export const jobs: Job[] = [
 ];
 /** Uncollected work is lost after the job's own length again, but never sooner than ten minutes. */
 export const graceFor = (ms: number) => Math.max(ms, 10 * MIN);
+/** Whoever collects soon after the work is done gets a bit more: a tenth of the pay, within a tenth of the time the job took. */
+export const QUICK = { share: 0.1, least: 2 * MIN, most: 30 * MIN } as const;
+export const quickFor = (ms: number) => Math.min(QUICK.most, Math.max(QUICK.least, ms / 10));
+export const quickPay = (coins: number) => Math.max(1, Math.round(coins * QUICK.share));
 export const RUSH_CREDITS = 2;
 /** Finishing a job at once costs more when a lot of time is left, or a day of work would go for two gems. */
 export const rushJob = (left: number) => Math.max(RUSH_CREDITS, Math.ceil(left / (4 * HOUR)));
@@ -220,7 +224,7 @@ export const rims: Rim[] = [
 
 /** Parts that change the look. They fit every car, each car wears one per slot, and like rims they are bought once per car. */
 export type Slot = "body" | "lights" | "tires" | "suspension" | "glass";
-export type Fit = Partial<Record<Slot | "livery", string>>;
+export type Fit = Partial<Record<Slot | "livery" | "plate", string>>;
 export type Part = { id: string; slot: Slot; name: Text; price: number; level: number };
 export const parts: Part[] = [
   { id: "lip", slot: "body", name: ["Bibir Rendah", "Low Lip"], price: 800, level: 1 },
@@ -493,7 +497,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -505,6 +509,7 @@ export const missions: Mission[] = [
   { id: "full-crew", title: ["Ajak semua karyawan", "Hire every employee"], event: "crew_hired", target: 6, coins: 5000, credits: 3 },
   { id: "winner", title: ["Menang 3 balapan", "Win 3 races"], event: "race_won", target: 3, coins: 600 },
   { id: "second-car", title: ["Beli satu mobil", "Buy a car"], event: "car_bought", target: 1, coins: 500 },
+  { id: "first-plate", title: ["Pasang pelat nomormu sendiri", "Put on a number plate of your own"], event: "plate_on", target: 1, coins: 200 },
   { id: "first-livery", title: ["Pasang livery di mobilmu", "Put a livery on your car"], event: "livery_on", target: 1, coins: 300 },
   { id: "fresh-rims", title: ["Pasang pelek baru", "Fit new rims"], event: "rim_bought", target: 1, coins: 300 },
   { id: "fresh-part", title: ["Beli satu part mobil", "Buy a car part"], event: "part_bought", target: 1, coins: 300 },
@@ -536,6 +541,8 @@ export const missions: Mission[] = [
   { id: "story-ten", title: ["Tamatkan 10 bab cerita", "Finish 10 story chapters"], event: "story_chapter", target: 10, coins: 3000, credits: 2 },
   { id: "story-all", title: ["Tamatkan 30 bab cerita", "Finish 30 story chapters"], event: "story_chapter", target: 30, coins: 10000, credits: 5 },
   { id: "story-sixty", title: ["Tamatkan 60 bab cerita", "Finish 60 story chapters"], event: "story_chapter", target: 60, coins: 20000, credits: 10 },
+  { id: "quick-ten", title: ["Ambil 10 bayaran dengan cepat", "Collect 10 jobs quickly"], event: "quick_collected", target: 10, coins: 600 },
+  { id: "quick-many", title: ["Ambil 60 bayaran dengan cepat", "Collect 60 jobs quickly"], event: "quick_collected", target: 60, coins: 2500, credits: 2 },
   { id: "first-wreck", title: ["Perbaiki satu mobil rongsokan", "Restore a wreck"], event: "car_restored", target: 1, coins: 1000, credits: 1 },
   { id: "wreck-five", title: ["Perbaiki 5 mobil rongsokan", "Restore 5 wrecks"], event: "car_restored", target: 5, coins: 6000, credits: 3 },
   { id: "legend", title: ["Taklukkan kelima tempat", "Clear all five places"], event: "spot_cleared", target: 5, coins: 6000, credits: 3 },

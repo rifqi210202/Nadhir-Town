@@ -1,5 +1,6 @@
-import { carLayers, carSheet, H, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
+import { carLayers, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
 import { coat } from "@/components/ui/livery-paint";
+import { plateSheet } from "@/components/ui/plate-art";
 
 /** Draws the garage photo on a canvas, in the browser. Drawings come from SVG elements on the page, cars from their sheets. */
 export type Mood = "day" | "dusk" | "night";
@@ -22,8 +23,9 @@ function sheet(name: string) {
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; return { c, g }; };
 
 async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car: CarLook }>) {
-  const { lift, arches, ground, body } = carLayers(l.car, l.view), w = Math.round(l.at.w), h = Math.round(l.at.h), up = (-lift / 100) * h, spare = canvas(w, h);
-  const list: [CarLayer, number][] = [...(arches ? [[arches, up] as [CarLayer, number]] : []), ...ground.map((x): [CarLayer, number] => [x, 0]), ...body.map((x): [CarLayer, number] => [x, up])];
+  const { lift, arches, ground, body, over } = carLayers(l.car, l.view), w = Math.round(l.at.w), h = Math.round(l.at.h), up = (-lift / 100) * h, spare = canvas(w, h);
+  const list: [CarLayer, number][] = [...(arches ? [[arches, up] as [CarLayer, number]] : []), ...ground.map((x): [CarLayer, number] => [x, 0]), ...[...body, ...over].map((x): [CarLayer, number] => [x, up])], last = list.length - over.length - 1;
+  const spot = plateMatrix(l.car.model, l.view, l.flip), plate = spot && l.car.fit?.plate ? await plateSheet(l.car.fit.plate).catch(() => null) : null;
   const images = await Promise.all(list.map(([x]) => sheet(x.sheet))), livery = l.car.fit?.livery, dressed = livery ? await coat({ model: l.car.model, paint: l.car.paint, livery, view: l.view, flip: l.flip }).catch(() => null) : null;
   g.save(); g.translate(l.at.x + l.at.w / 2, l.at.y); if (l.flip) g.scale(-1, 1); g.translate(-l.at.w / 2, 0);
   list.forEach(([x, dy], i) => {
@@ -33,6 +35,7 @@ async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car
     else if (x.tint) { s.fillStyle = x.tint.color; s.fillRect(0, 0, w, h); if (x.tint.blend !== "flat") { s.globalCompositeOperation = x.tint.blend; put(); } s.globalCompositeOperation = "destination-in"; put(); } else put();
     if (x.dark) { s.globalCompositeOperation = "source-atop"; s.fillStyle = "rgb(0 0 0 / .85)"; s.fillRect(0, 0, w, h); }
     g.drawImage(spare.c, 0, dy);
+    if (plate && i === last) { g.save(); g.translate(0, up); g.scale(w / W, h / H); g.transform(...spot!); g.drawImage(plate, 0, 0, 1, 1); g.restore(); }
   });
   g.restore();
 }

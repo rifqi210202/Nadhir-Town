@@ -3,11 +3,12 @@ import clsx from "clsx";
 import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useLang } from "@/game/i18n";
-import type { CarLook } from "./car-layers";
+import { plateSpots, type CarLook } from "./car-layers";
 import { filmOf, liftOf, neons } from "./car-look";
 import { CarSprite } from "./car-sprite";
 import { TurnIcon } from "./game-icons";
 import { liverySheet } from "./livery-paint";
+import { plateSheet } from "./plate-art";
 
 type Viewer = Awaited<ReturnType<typeof import("../../../scripts/cars/live.js")["createViewer"]>>;
 const zoomKey = "grid size-11 place-items-center rounded-pill hover:brightness-110 disabled:opacity-45";
@@ -27,17 +28,18 @@ export function Car3D({ look, name, inspect, faded }: { look: CarLook; name: str
   const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
   /** The livery comes a moment later. An answer for a car that is no longer shown is dropped. */
   const dress = (v: Viewer, look: CarLook) => { const word = look.fit?.livery, still = () => viewer.current === v && latest.current.model === look.model && latest.current.fit?.livery === word; if (!word) { v.dress(null); return; } liverySheet(look.model, word, 2).then((c) => { if (still()) { v.dress(c); setDressed(word); } }, (e) => { console.warn(e); if (still()) v.dress(null); }); };
+  const hang = (v: Viewer, look: CarLook) => { const word = look.fit?.plate, still = () => viewer.current === v && latest.current.model === look.model && latest.current.fit?.plate === word; if (!word || word === "standard") { v.plate(null); return; } plateSheet(word).then((c) => { if (still()) v.plate(c, plateSpots(look.model)); }, (e) => console.warn(e)); };
   useEffect(() => {
     let off = false; const el = canvas.current!, wheel = (e: WheelEvent) => { if (!viewer.current) return; e.preventDefault(); setNear(viewer.current.zoom(Math.exp(-e.deltaY / 600))); };
     import("../../../scripts/cars/live.js").then(({ createViewer }) => createViewer(el, setAngle, inspect ? REACH : undefined)).then((v) => {
-      if (off) return v.dispose(); viewer.current = v; show(v, latest.current); dress(v, latest.current); setStatus("ready");
+      if (off) return v.dispose(); viewer.current = v; show(v, latest.current); dress(v, latest.current); hang(v, latest.current); setStatus("ready");
     }).catch((e) => { console.warn(e); if (!off) setStatus("none"); });
     el.addEventListener("wheel", wheel, { passive: false });
     return () => { off = true; el.removeEventListener("wheel", wheel); viewer.current?.dispose(); viewer.current = null; };
   }, [inspect]);
   // Compared by content, because the state is a new object after every action.
   const key = JSON.stringify(look);
-  useEffect(() => { latest.current = JSON.parse(key); if (viewer.current) { show(viewer.current, latest.current); dress(viewer.current, latest.current); } }, [key]);
+  useEffect(() => { latest.current = JSON.parse(key); if (viewer.current) { show(viewer.current, latest.current); dress(viewer.current, latest.current); hang(viewer.current, latest.current); } }, [key]);
   // The next car in the gallery starts as a whole car again.
   useEffect(() => { if (inspect && viewer.current) { viewer.current.home(); setNear(1); } }, [inspect, look.model]);
   const spread = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };

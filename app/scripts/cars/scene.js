@@ -125,3 +125,27 @@ window.renderSkin = async (slug) => {
   return { url, span: spanOf(c).map((v) => Math.round(v * 1000) / 1000) };
 };
 window.slugs = Object.keys(cars);
+
+/**
+ * Where the number plates are: on the car itself, in metres, and in the pictures. Every car has an empty plate drawn on its panels, which is found by its color.
+ * Both ends of a body are flat, so a plate is a flat board just in front of it. For a picture it is a slanted box: the corner at the upper left, and the way to the corners at the right and at the bottom.
+ */
+/** Cars with panels of their own but no plate drawn on one end, and how high one hangs there. Without such panels the shader draws it, see bodyFragment in build.js. */
+const bare = { "toyota-veloz-2022": { nose: 0.5 }, "suzuki-jimny-2018": { tail: 0.3 }, "mazda-rx7-1993": { nose: 0.3 }, "ferrari-f40-1987": { nose: 0.3 }, "ferrari-250-gto-1962": { nose: 0.3 }, "ferrari-laferrari-2013": { nose: 0.3 } };
+window.findPlates = (slug) => {
+  const c = cars[slug], ink = build(c).children[0].material.uniforms.ink?.value?.image, S = ink ? ink.height / 1.4 : 0, x = ink?.getContext("2d"), out = {};
+  const run = (u) => {   // from the ground up, the first piece of that color as high as a plate
+    const d = x.getImageData(Math.round(u * S), 0, 1, ink.height).data; let from = -1;
+    for (let i = ink.height - 1; i >= 0; i--) { const on = Math.abs(d[i * 4] - 241) + Math.abs(d[i * 4 + 1] - 240) + Math.abs(d[i * 4 + 2] - 232) < 6; if (on && from < 0) from = i; if (!on && from >= 0) { const high = (from - i) / S; if (high > 0.08 && high < 0.14) return [1.4 - from / S, 1.4 - i / S]; from = -1; } }
+    return null;
+  };
+  const L = ink ? ink.width / S : 0, own = c.panels ? bare[slug] ?? {} : { nose: c.sill + 0.15, tail: c.sill + 0.32 }, spot = { nose: ink && run(0.03), tail: ink && run(L - 0.03) }; for (const [end, y] of Object.entries(own)) spot[end] = [y - 0.0475, y + 0.0475];
+  for (const [end, at] of Object.entries(spot)) if (at) { const y = (at[0] + at[1]) / 2, high = 0.14, wide = 0.45, dir = end === "nose" ? 1 : -1; out[end] = [dir * (Math.abs(c.ends[dir > 0 ? 1 : 0]) + 0.014), y, wide, high].map((v) => Math.round(v * 1000) / 1000); }
+  for (const [view, end] of [["show", "nose"], ["front", "nose"], ["rear", "tail"]]) if (out[end]) {
+    const cam = camera(views[view]), [px, y, wide, high] = out[end], side = end === "nose" ? 1 : -1, turn = new THREE.Matrix4().makeRotationY(views[view].turn);
+    // Seen from in front of the plate, its left end is at +z on the nose and at -z on the tail.
+    const at = (l, t) => { const p = new THREE.Vector3(px, y + t * high / 2, side * l * wide / 2).applyMatrix4(turn).project(cam); return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H]; };
+    const a = at(1, 1), b = at(-1, 1), d = at(1, -1); out[view] = [...a, b[0] - a[0], b[1] - a[1], d[0] - a[0], d[1] - a[1]].map((v) => Math.round(v * 10) / 10);
+  }
+  return out;
+};

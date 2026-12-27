@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.50", date: "2026-12-27", name: ["Pelat nomor dan bonus cepat", "Number plates and the quick bonus"], changes: [
+    ["Pasang pelat nomormu sendiri di semua mobil: tulis sampai 10 huruf dan angka, atau biarkan game memilih. Tulisannya gratis. Ada 12 model pelat, dari putih biasa sampai batik kawung, neon, dan emas.", "Put a number plate of your own on every car: write up to 10 letters and digits, or let the game pick. The letters are free. There are 12 looks, from plain white to kawung batik, neon and gold."],
+    ["Bonus cepat: ambil bayaran begitu pekerjaan selesai untuk tambahan 10% koin. Tombol di lapak menunjukkan bonusnya dan berapa lama lagi.", "The quick bonus: collect as soon as a job is done for 10% more coins. The button on the bay shows the bonus and how long it lasts."],
+    ["Tiga misi baru: satu untuk pelat nomor pertamamu, dua untuk bayaran yang diambil cepat.", "Three new missions: one for your first number plate, two for collecting quickly."],
+    ["Diperbaiki: mobil teman yang memakai livery sekarang bisa dibuka partnya saat berkunjung.", "Fixed: a friend's car that wears a livery can now be opened to see its parts during a visit."]] },
   { id: "1.49", date: "2026-12-27", name: ["Tempat rongsokan", "The junkyard"], changes: [
     ["Tempat baru di peta kunjungan mulai level 6: tempat rongsokan Bang Jupri. Gali tumpukannya untuk mencari suku cadang, lima kali gratis setiap hari.", "A new place on the map with places to visit, from level 6: the junkyard of Bang Jupri. Dig in the heaps for parts, five times a day for free."],
     ["Setiap tiga hari ada tiga mobil rongsokan yang bisa dibeli murah. Pasang suku cadangnya, lihat karatnya hilang sedikit demi sedikit, lalu cat dengan warna pilihanmu.", "Every three days there are three wrecks to buy for little. Put the parts on, watch the rust go away bit by bit, and paint the car in a color you like."],

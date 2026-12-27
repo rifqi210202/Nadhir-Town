@@ -11,7 +11,7 @@ import { Price } from "@/components/ui/currency";
 import { Field } from "@/components/ui/field";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { useWindowKeys } from "@/components/ui/game-window";
-import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, EngineIcon, GemIcon, GlassIcon, LampIcon, ListIcon, LiveryIcon, PaintIcon, PaletteIcon, PowerIcon, SpringIcon, TireIcon, WheelIcon, WorkshopIcon } from "@/components/ui/game-icons";
+import { BodyIcon, BookIcon, CarIcon, CoinIcon, ColorWheelIcon, CrateIcon, EngineIcon, GemIcon, GlassIcon, LampIcon, ListIcon, LiveryIcon, PlateIcon, PaintIcon, PaletteIcon, PowerIcon, SpringIcon, TireIcon, WheelIcon, WorkshopIcon } from "@/components/ui/game-icons";
 import { LevelGauge } from "@/components/ui/level-gauge";
 import { carFacts, drives, seats } from "@/game/car-facts";
 import { RarityBadge } from "@/components/ui/rarity-badge";
@@ -21,6 +21,7 @@ import { careDue, carPower, carStop, carWorth, salePrice, tank, tripOf, type Own
 import { useLang, type Text } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { liveries } from "@/game/livery";
+import { readPlate } from "@/game/plates";
 import { useStopText } from "./car-care";
 import { EngineWork, Pips, tuneIcons } from "./engine-parts";
 import { liveryName, wordFor } from "./livery";
@@ -41,7 +42,7 @@ const grid = "grid grid-cols-4 gap-x-2 gap-y-2 md:grid-cols-[repeat(auto-fill,96
 const inner = "grid h-11 w-full max-w-13 place-items-center rounded-t-md -outline-offset-3 hover:brightness-110 data-[state=active]:bg-surface";
 
 /** S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. */
-export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onOpen: (id: string) => void }) {
+export function MyCars({ car, onClose, onOpen, onLivery, onPlate }: { car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onPlate: (id: string) => void; onOpen: (id: string) => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = cat.tuned(own);
   const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | "livery" | null>(null), [draft, setDraft] = useState<string | null>(null);
   const reset = () => { setTrial(null); setMixing(null); setDraft(null); };
@@ -94,7 +95,9 @@ export function MyCars({ car, onClose, onOpen, onLivery }: { car?: string; onClo
       <div key={way} className="min-w-0"><button type="button" onClick={() => setMixing(way)} className={clsx(tile, "gloss-plain hover:border-accent")}><Icon className="size-11 md:size-13" /><span className="text-xs leading-3.5 font-bold text-accent">{t(...name)}</span></button>
         <div className="flex min-h-9 items-center justify-center text-sm font-bold">{free ? <span className="text-success">{t("Gratis", "Free")}</span> : <Price amount={cat.PAINT.coins} currency="coins" className="text-sm" />}</div></div>))}
       <div className="min-w-0"><button type="button" onClick={() => setMixing("livery")} className={clsx(tile, "gloss-plain hover:border-accent")}><LiveryIcon className="size-11 md:size-13" /><span className="text-xs leading-3.5 font-bold text-accent">Livery</span></button>
-        <div className="flex min-h-9 items-center justify-center text-center text-xs leading-3.5 font-bold text-muted">{dressed !== none ? t(...liveryName(state, dressed)) : t(`${liveries.length} pilihan`, `${liveries.length} designs`)}</div></div></div>
+        <div className="flex min-h-9 items-center justify-center text-center text-xs leading-3.5 font-bold text-muted">{dressed !== none ? t(...liveryName(state, dressed)) : t(`${liveries.length} pilihan`, `${liveries.length} designs`)}</div></div>
+      <div className="min-w-0"><button type="button" onClick={() => onPlate(own.id)} className={clsx(tile, "gloss-plain hover:border-accent")}><PlateIcon className="size-11 md:size-13" /><span className="text-xs leading-3.5 font-bold text-accent">{t("Pelat nomor", "Number plate")}</span></button>
+        <div className="flex min-h-9 items-center justify-center text-center text-xs leading-3.5 font-bold text-muted">{own.fit?.plate ? readPlate(own.fit.plate).text : t("Belum ada", "None yet")}</div></div></div>
   ) : (
     <div className="flex flex-wrap items-start gap-3">
       <button type="button" onClick={reset} aria-label={t("Kembali", "Back")} className="gloss-plain grid size-11 shrink-0 place-items-center rounded-md"><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>

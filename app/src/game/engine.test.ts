@@ -13,11 +13,12 @@ import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
-import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State } from "./engine.ts";
+import { marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State, quickBonus } from "./engine.ts";
 import { opensAt, rankOf, ranks } from "./levels.ts";
 import { forLoft, lofts, spotsOf, upstairs } from "./loft.ts";
 import { depthSort } from "./iso.ts";
 import { BITE, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
+import { anyPlate, FREE_PLATE, isPlateText, plates, plateWord, readPlate, regionOf, regions, tidyPlate } from "./plates.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
 import { makeBackup, readBackup } from "./save.ts";
 import { GOALS, leagueNow, leaguePlace, leagueReady, prizeFor, rivalsAt, weekEnd, weekOf } from "./league.ts";
@@ -47,7 +48,7 @@ const ready2 = (s: State): State => ({ ...s, cars: s.cars.map(({ fuel: _f, ...c 
 const gas = (s: State, at = 0) => tank(s.cars[at]).amount;
 const refuses = (code: string, f: () => unknown) => assert.throws(f, (e) => e instanceof GameError && e.code === code);
 const bay = (s: State) => s.items[0].id;
-const rinse = cat.job("rinse");
+const rinse = cat.job("rinse"), QUICK = cat.quickPay(rinse.coins);
 
 test("a job costs coins, pays once, and a repeated click changes nothing", () => {
   const s0 = game(), input = { id: "r1", job: "rinse", bay: bay(s0) };
@@ -56,7 +57,7 @@ test("a job costs coins, pays once, and a repeated click changes nothing", () =>
   assert.deepEqual(run(s, "startJob", input, T).state, s);
   refuses("not_ready", () => run(s, "collect", { run: "r1" }, T + rinse.ms - 1));
   s = run(s, "collect", { run: "r1" }, T + rinse.ms).state;
-  assert.equal(s.coins, s0.coins - rinse.cost + rinse.coins); assert.equal(s.xp, rinse.xp);
+  assert.equal(s.coins, s0.coins - rinse.cost + rinse.coins + QUICK); assert.equal(s.xp, rinse.xp);
   assert.deepEqual(run(s, "collect", { run: "r1" }, T + rinse.ms).state, s);
   assert.equal(s0.runs.length, 0, "the original state is never changed");
 });
@@ -362,7 +363,7 @@ test("a backup brings back the whole garage, whatever is going on in it", () => 
   s = upgradeSave(s, T); s.cars[2].fuel = 1; play("refuel", { car: s.cars[2].id, from: "pump" }); play("service", { car: s.cars[3].id, parts: ["oil", "filter"] });
   const back = readBackup(makeBackup(s, T), T + 5000);
   assert.deepEqual(back, { state: s, made: T }); assert.deepEqual(readBackup(makeBackup(newGame("baru", id), T), T)?.state.name, "baru");
-  assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins, "a job goes on after restoring");
+  assert.equal(run(back!.state, "collect", { run: "r1" }, T + rinse.ms).reward?.coins, rinse.coins + QUICK, "a job goes on after restoring");
 });
 test("a backup drops a race left halfway and fills in what an older save lacks", () => {
   const s0 = game(), s = run(s0, "openRace", { id: "x", car: s0.cars[0].id, rival: cat.rivals[0].id, practice: true, seed: 1 }, T).state, old = JSON.parse(makeBackup(s, T)); assert.ok(old.save.race);
@@ -850,7 +851,7 @@ test("five seasons of three days follow each other, and each one raises the pay 
   const s = game({ level: 9, coins: 5000 }), work = (id: ClimateId) => run(s, "startJob", { id: "r", job: "rinse", bay: bay(s) }, day(id)).state.runs[0].coins; assert.equal(work("rain"), Math.round(rinse.coins * 1.25)); assert.equal(work("dry"), rinse.coins);
   const send = (id: ClimateId) => run(s, "startDelivery", { id: "t", delivery: "pizza", car: s.cars[0].id }, day(id)).state.trips[0].coins; assert.equal(send("autumn"), seasonPay(day("autumn"), "delivery", "pizza", 70)); assert.equal(send("autumn"), 88); assert.equal(send("rain"), 70);
   const ride = (id: ClimateId) => { const g = guestsOn(dayOf(day(id)))[0], t = cat.tours[0], out = run(s, "startTour", { id: "t", tour: t.id, car: s.cars[0].id, guests: [g.id] }, day(id)).state.trips[0].coins; return out / fareOf(t, g, s.cars[0]); }; assert.ok(Math.abs(ride("spring") - 1.25) < 0.01); assert.equal(ride("snow"), 1);
-  const begun = run(s, "startJob", { id: "r", job: "rinse", bay: bay(s) }, day("rain")).state; assert.equal(run(begun, "collect", { run: "r" }, day("rain") + rinse.ms).reward?.coins, 44, "the pay is fixed when the work begins");
+  const begun = run(s, "startJob", { id: "r", job: "rinse", bay: bay(s) }, day("rain")).state; assert.equal(run(begun, "collect", { run: "r" }, day("rain") + rinse.ms).reward?.coins, 44 + cat.quickPay(44), "the pay is fixed when the work begins");
 });
 
 test("mastery: a job done often pays a bonus once, and more from then on", () => {
@@ -858,8 +859,8 @@ test("mastery: a job done often pays a bonus once, and more from then on", () =>
   for (const j of cat.jobs) { const g = TIMES[j.id]; assert.equal(g.length, MASTERY_MAX); g.forEach((n, i) => assert.ok(n > (g[i - 1] ?? 0))); assert.equal(masteryOf(j.id, g[0] - 1), 0); assert.equal(masteryOf(j.id, g[4] + 999), MASTERY_MAX); }
   cat.jobs.forEach((j, i) => { if (i) assert.ok(TIMES[j.id][4] < TIMES[cat.jobs[i - 1].id][4], "longer jobs need fewer"); });
   const once = (s: State, id: string, late = 0) => { const a = run(s, "startJob", { id, job: "rinse", bay: bay(s) }, T).state; return { pay: a.runs[0], ...run(a, "collect", { run: id }, a.runs[0].endsAt + late) }; };
-  const s = game({ coins: 1000, skill: { rinse: 8 } }), nine = once(s, "a"); assert.equal(nine.state.skill.rinse, 9); assert.equal(nine.mastery, undefined); assert.equal(nine.reward?.coins, rinse.coins);
-  const ten = once(nine.state, "b"); assert.deepEqual(ten.mastery, { job: "rinse", level: 1 }); assert.equal(ten.reward?.coins, rinse.coins + PRIZES[0].coins); assert.equal(ten.state.coins, nine.state.coins - rinse.cost + rinse.coins + PRIZES[0].coins);
+  const s = game({ coins: 1000, skill: { rinse: 8 } }), nine = once(s, "a"); assert.equal(nine.state.skill.rinse, 9); assert.equal(nine.mastery, undefined); assert.equal(nine.reward?.coins, rinse.coins + QUICK);
+  const ten = once(nine.state, "b"); assert.deepEqual(ten.mastery, { job: "rinse", level: 1 }); assert.equal(ten.reward?.coins, rinse.coins + QUICK + PRIZES[0].coins); assert.equal(ten.state.coins, nine.state.coins - rinse.cost + rinse.coins + QUICK + PRIZES[0].coins);
   assert.deepEqual(run(ten.state, "collect", { run: "b" }, T + rinse.ms).state, ten.state, "a second click pays nothing");
   const more = once(ten.state, "c"); assert.equal(more.mastery, undefined); assert.equal(more.pay.coins, Math.round(rinse.coins * 1.03)); assert.equal(more.pay.xp, Math.round(rinse.xp * 1.1));
   const lost = once(s, "d", 86_400_000); assert.equal(lost.state.skill.rinse, 8, "a spoiled job does not count"); assert.equal(lost.reward, undefined);
@@ -931,7 +932,7 @@ test("a hundred levels: old saves go on where they stopped, seven levels give a 
   // Someone who was stuck at 30 with experience to spare gets all of it at the next XP.
   const job = cat.job("rinse"), work = (s: State, id = `r${s.level}`) => run({ ...s, runs: [{ id, job: "rinse", bay: "b", startedAt: T, endsAt: T, expiresAt: T + 9, coins: job.coins, xp: job.xp }] }, "collect", { run: id }, T);
   const stuck = game({ level: 30, xp: cat.xpFor(41), coins: 0, credits: 0 }), a = work(stuck); assert.deepEqual(a.reward?.levels, [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41]); assert.equal(a.state.level, 41); assert.equal(a.state.credits, 10);
-  assert.equal(a.state.coins, job.coins + a.reward!.levels.reduce((n, l) => n + pay(l), 0)); assert.equal(a.state.cars.length, stuck.cars.length + 1); assert.equal(a.state.cars.at(-1)!.id, "level-40"); assert.equal(a.state.cars.at(-1)!.model, "honda-nsx-2003"); assert.ok(readBackup(makeBackup(a.state, T), T));
+  assert.equal(a.state.coins, job.coins + QUICK + a.reward!.levels.reduce((n, l) => n + pay(l), 0)); assert.equal(a.state.cars.length, stuck.cars.length + 1); assert.equal(a.state.cars.at(-1)!.id, "level-40"); assert.equal(a.state.cars.at(-1)!.model, "honda-nsx-2003"); assert.ok(readBackup(makeBackup(a.state, T), T));
   const last = work({ ...a.state, level: 49, xp: cat.xpFor(50) - 1 }); assert.equal(last.state.level, 50); assert.equal(last.state.cars.at(-1)!.model, "ferrari-laferrari-2013"); assert.equal(cat.xpFor(50), 122500, "nobody at 50 loses anything");
   const over = work({ ...last.state, credits: 0, xp: 9e6 }); assert.equal(over.state.level, 100); assert.equal(over.state.credits, 100); assert.deepEqual(over.state.cars.slice(last.state.cars.length).map((c) => c.id), ["level-60", "level-70", "level-80", "level-90", "level-100"]); assert.equal(new Set(over.state.cars.slice(-7).map((c) => c.model)).size, 7, "seven different cars"); assert.equal(over.state.cars.at(-1)!.paint, "#e3a81c", "the last one is gold");
   assert.ok(readBackup(makeBackup(over.state, T), T)); const again = work(over.state, "again"); assert.equal(again.state.level, 100); assert.equal(again.state.cars.length, over.state.cars.length, "the last car comes once");
@@ -989,4 +990,31 @@ test("junkyard: a wreck looks better with every step", () => {
   const w = wreckAt(3, 1), all = kinds.flatMap((k) => Array.from({ length: w.need[k.id]! }, () => k.id)), got: Record<string, number> = {}, looks = [wreckLook({ ...w, got })];
   for (const k of all) { got[k] = (got[k] ?? 0) + 1; looks.push(wreckLook({ ...w, got })); }
   assert.deepEqual([...new Set(looks.map((l) => l.fit.livery))], ["rust-3", "rust-2", "rust-1", "rust-0"]); assert.deepEqual([looks[0].fit.glass, looks[0].fit.suspension, looks.at(-1)!.fit.glass, looks.at(-1)!.fit.suspension], ["dirt", "flat", undefined, undefined]); assert.equal(looks.at(-1)!.paint, cat.carModel(w.model).paint);
+});
+
+test("the quick bonus: a tenth more for whoever collects soon, by the length of the job", () => {
+  assert.deepEqual([60_000, 15 * 60_000, 3_600_000, 4 * 3_600_000, 86_400_000].map((ms) => cat.quickFor(ms) / 60_000), [2, 2, 6, 24, 30]);
+  for (const j of cat.jobs) { assert.ok(cat.quickFor(j.ms) < cat.graceFor(j.ms), j.id); assert.ok(cat.quickPay(j.coins) >= 1); }
+  const s0 = game({ level: 5, coins: 1000 }), s = run(s0, "startJob", { id: "r", job: "tune", bay: bay(s0) }, T).state, r = s.runs[0], j = cat.job("tune"), last = r.endsAt + cat.quickFor(j.ms);
+  assert.equal(quickBonus(r, r.endsAt - 1), null); assert.deepEqual(quickBonus(r, r.endsAt), { coins: 120, until: last }); assert.equal(quickBonus(r, last), null);
+  const at = (now: number) => run(s, "collect", { run: "r" }, now), quick = at(last - 1), slow = at(last);
+  assert.equal(quick.quick, 120); assert.equal(quick.reward?.coins, r.coins + 120); assert.equal(quick.reward?.xp, r.xp, "no extra XP"); assert.equal(quick.state.counts.quick_collected, 1);
+  assert.equal(slow.quick, undefined); assert.equal(slow.reward?.coins, r.coins); assert.equal(slow.state.counts.quick_collected, undefined); assert.deepEqual(run(quick.state, "collect", { run: "r" }, last - 1).state, quick.state);
+  const rushed = run({ ...s, credits: 9 }, "finishNow", { run: "r" }, T + 5).state; assert.equal(run(rushed, "collect", { run: "r" }, T + 6).quick, 120, "work that was rushed counts too");
+});
+test("number plates: free letters, a look is paid once, and nothing else gets on a car", () => {
+  assert.equal(new Set(plates.map((p) => p.id)).size, plates.length); assert.ok(plates.every((p, i) => (i === 0) === (!p.coins && !p.credits) && !(p.coins && p.credits)));
+  assert.equal(tidyPlate(" b  1234 gg!"), "B 1234 GG"); assert.equal(tidyPlate("b 12"), "B 12"); assert.equal(tidyPlate("b "), "B "); assert.equal(tidyPlate("ABCDEFGHIJKLM").length, 10);
+  for (const x of ["", " ", "b 1", "B  1", " B1", "B1 ", "ABCDEFGHIJK", "É1", "<b>", null]) assert.ok(!isPlateText(x), String(x)); assert.ok(isPlateText("GG"));
+  assert.equal(regionOf("B 1234 GG"), "Jakarta"); assert.equal(regionOf("DK8"), "Bali"); assert.equal(regionOf("GARASI"), null); assert.equal(regionOf("X 1"), null);
+  let seed = 1; const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 500; i++) { const x = anyPlate(roll); assert.ok(isPlateText(x) && regionOf(x)! in Object.fromEntries(Object.values(regions).map((r) => [r, 1])), x); }
+  const base = game({ level: 5, coins: 5000, credits: 9 }), s = { ...base, cars: [...base.cars, { ...structuredClone(base.cars[0]), id: "second", place: null }] } as State, car = s.cars[0].id, on = (st: State, plate: string, c = car) => run(st, "fitPlate", { car: c, plate }, T).state;
+  const a = on(s, "white:B 1 GG"); assert.deepEqual([a.coins, a.credits, a.plates, a.cars[0].fit?.plate, a.counts.plate_on], [s.coins, s.credits, [], "white:B 1 GG", 1]); assert.deepEqual(on(a, "white:B 1 GG"), a);
+  const b = on(a, "black:B 1 GG"); assert.equal(b.coins, a.coins - 400); assert.deepEqual(b.plates, ["black"]); assert.equal(on(b, "black:L 7 UV", "second").coins, b.coins, "the second car gets the look for free"); assert.equal(on(b, "black:NEW").coins, b.coins);
+  const g = on(b, "kawung:B 1 GG"); assert.deepEqual([g.credits, g.coins], [4, b.coins]); const off = on(g, "standard"); assert.equal(off.cars[0].fit?.plate, undefined); assert.deepEqual(off.plates, ["black", "kawung"]);
+  refuses("level", () => on(s, "gold:GG")); refuses("coins", () => on({ ...s, coins: 100 }, "black:GG")); refuses("credits", () => on({ ...s, credits: 1 }, "kawung:GG")); for (const bad of ["nope:GG", "white:", "white:gg", "white", "GG", "white:<b>"]) assert.throws(() => on(s, bad), bad);
+  assert.equal(plateWord(FREE_PLATE, "GG"), "white:GG"); assert.equal(readPlate("neon:A 1").text, "A 1");
+  assert.deepEqual(readBackup(makeBackup(g, T), T)?.state.cars[0].fit, g.cars[0].fit); for (const fit of [{ plate: "nope:GG" }, { plate: "white:gg" }, { plate: 5 }]) assert.equal(readBackup(makeBackup({ ...a, cars: [{ ...a.cars[0], fit: fit as never }] }, T), T), null); for (const list of [["nope"], ["white"], ["black", "black"]]) assert.equal(readBackup(makeBackup({ ...a, plates: list }, T), T), null);
+  const old = JSON.parse(JSON.stringify(s)); delete old.plates; assert.deepEqual(upgradeSave(old, T).plates, []);
+  const seen = readVisit(makeVisit({ ...g, card: "card-1234" }, T)); assert.ok(seen && seen !== "backup"); assert.equal(seen.cars[0].fit?.plate, "kawung:B 1 GG"); assert.equal(carWorth(g.cars[0]), carWorth(s.cars[0]), "a plate adds nothing to the price");
 });

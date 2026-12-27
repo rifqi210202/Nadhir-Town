@@ -9,7 +9,7 @@ import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, WrenchIcon } from "@/component
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import * as cat from "@/game/catalog";
-import { carStop, footprint, isBay, lotSize, runStatus, sideways, type Place, type State } from "@/game/engine";
+import { carStop, footprint, isBay, lotSize, quickBonus, runStatus, sideways, type Place, type State } from "@/game/engine";
 import { markAt, type Chore, type ChoreId } from "@/game/hood";
 import { useLang } from "@/game/i18n";
 import { worker } from "@/game/people";
@@ -117,8 +117,8 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
   const bays = state.items.filter((i) => isBay(i) && i.place);
   const bayState = (id: string): BayState => {
     const run = state.runs.find((r) => r.bay === id); if (!run) return { status: "idle" };
-    const status = runStatus(run, now), job = t(...cat.job(run.job).name);
-    return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : { status, job };
+    const status = runStatus(run, now), job = t(...cat.job(run.job).name), quick = quickBonus(run, now);
+    return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : status === "ready" && quick ? { status, job, quick: { coins: quick.coins, share: (quick.until - now) / (quick.until - run.endsAt) } } : { status, job };
   };
   const season = seasonOn(now)?.season.id, climate = other ?? climateNow(now).climate.id, room = { n, next: plot?.size, grid: !!edit, name: state.name, floor: state.room.floor, wall: state.room.wall, season, climate };
   // Cars that can not go out: at the pump, in the workshop, or waiting for either.

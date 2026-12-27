@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Plus } from "lucide-react";
+import { Plus, Zap } from "lucide-react";
 import { kinds } from "./currency";
 import { formatAmount } from "./format";
 import { useLang } from "@/game/i18n";
@@ -12,6 +12,8 @@ type Props = {
   max?: number;
   /** The amount just earned. Give the component a new key to replay the pop. */
   gain?: number;
+  /** The part of it that was for collecting quickly. */
+  quick?: number;
   low?: boolean;
   /** Says something else than full or low. */
   note?: string;
@@ -21,7 +23,7 @@ type Props = {
   onPress?: () => void;
 };
 
-export function HudCounter({ kind, value, max, gain, low, note, name, onPress }: Props) {
+export function HudCounter({ kind, value, max, gain, quick, low, note, name, onPress }: Props) {
   const { Icon, label, hud } = kinds[kind];
   const { lang, t } = useLang();
   const Shell = onPress ? "button" : "div";
@@ -42,7 +44,7 @@ export function HudCounter({ kind, value, max, gain, low, note, name, onPress }:
         )}
       </div>
       {onPress && <Plus aria-hidden className="-mr-1.5 size-5 rounded-pill bg-tile-valid p-0.5" strokeWidth={4} />}
-      {gain ? <span className={clsx("anim-rise pointer-events-none absolute top-full right-1 mt-1 rounded-pill border-2 border-surface bg-hud px-2 text-sm font-semibold", hud)}>+{formatAmount(gain, lang)}</span> : null}
+      {gain ? <span className={clsx("anim-rise pointer-events-none absolute top-full right-1 mt-1 rounded-pill border-2 border-surface bg-hud px-2 text-sm font-semibold", hud)}>+{formatAmount(gain, lang)}{quick ? <span className="flex items-center gap-0.5 whitespace-nowrap text-on-hud"><Zap aria-hidden className="size-3.5 fill-current" />{t(`Cepat +${formatAmount(quick, lang)}`, `Quick +${formatAmount(quick, lang)}`)}</span> : null}</span> : null}
     </Shell>
   );
 }

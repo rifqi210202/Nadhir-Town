@@ -490,6 +490,19 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - Played by the rules 300 times each: with only the five free searches a cheap wreck takes about 2 days, a dear one 4. With the paid ones too it is 1 and 2 days. A first version asked for 7 parts for a car of 900 coins, which took more than 3 days, so cheap cars lack less now.
 - Not known yet: how that pace feels to a player.
 
+## Number plates and the quick bonus (v1.50, screen S60)
+
+- A plate is one word in `fit.plate`, `"<look>:<letters>"`, the way a livery is. `plates.ts` reads and refuses such words: only capitals, digits and single spaces, ten at most. That is also what keeps a friend's file from bringing anything else in.
+- The letters are always free. A look is bought once and then fits every car (`State.plates`), so changing cars never costs twice. Plates add nothing to the value of a car.
+- `render.mjs plates` measures where the plate goes on all 39 cars and writes `car-plates.json`: on the car in metres for the 3D view, and as corners in the pictures. No new pictures of cars were needed, so the number of files stays the same.
+- Cars that already had an empty white plate drawn on them get the new one right over it. The others get a place on the bumper. The plates are larger than real ones, because at true size nobody could read them in the garage.
+- `plate-art.ts` is one drawing used three times: in the page, in the garage photo and in 3D. In a mirrored picture the plate is mirrored back, so the letters can always be read. It lies under kits and lights, so a bull bar is in front of it. From the side, in a race, there is no plate to see.
+- The hint "a car from Jakarta" follows from the letters in front of the number. The list of regions leaves out some rare codes.
+- Quick bonus: a tenth of the pay, for a tenth of the time the job took, 2 minutes at least and 30 at most (`QUICK`). It is always shorter than the time before the work spoils. Rushing a job with gems counts too. There is no extra XP, so levels go as fast as before.
+- Fixed on the way: opening the car of a friend that wears a livery stopped the visit, because the window looked for the livery among the parts.
+- "Take it off" first appeared where "Buy and put on" had been, so the second half of a double click took the new plate off again. It is on the other side now.
+- Not known yet: whether ten percent is enough to be nice and not so much that people feel they have to be on time.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

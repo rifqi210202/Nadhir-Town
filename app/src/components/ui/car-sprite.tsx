@@ -1,7 +1,8 @@
 "use client";
 import clsx from "clsx";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { carLayers, carPart, carSheet, H, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
+import { plateSrc, readySrc } from "./plate-art";
+import { carLayers, carPart, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
 import { rimSheets, tireSheets } from "./car-look";
 import { coat, coatKey, type Coat } from "./livery-paint";
 
@@ -35,14 +36,22 @@ function LiveryPaint({ look, plain }: { look: Coat; plain: CarLayer }) {
   return <>{!done && <Layer {...plain} />}<canvas ref={box} data-livery={done === key ? "ready" : "loading"} className={clsx("absolute inset-0 size-full", !done && "invisible")} /></>;
 }
 
+/** The number plate, front or back. It is drawn once for all cars that carry the same. */
+function Plate({ word, at }: { word: string; at: number[] }) {
+  const [src, setSrc] = useState(() => readySrc(word));
+  useEffect(() => { let off = false; plateSrc(word).then((x) => { if (!off) setSrc(x); }, (e) => console.warn(e)); return () => { off = true; }; }, [word]);
+  return src ? <svg viewBox={`0 0 ${W} ${H}`} data-plate={word} className="absolute inset-0 size-full"><image href={src} width="1" height="1" preserveAspectRatio="none" transform={`matrix(${at.join(" ")})`} /></svg> : null;
+}
+
 /** A car on the page. What it is made of is in car-layers.ts. */
 export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small }: Props) {
-  const { lift, arches: under, ground, body } = carLayers({ model, paint, rim, fit }, view), shift = lift ? `translateY(${-lift}%)` : undefined;
+  const { lift, arches: under, ground, body, over } = carLayers({ model, paint, rim, fit }, view), plate = added(fit?.plate) && plateMatrix(model, view, flip), shift = lift ? `translateY(${-lift}%)` : undefined;
   return (
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}>
       {(under ? [under] : []).map(({ key, ...x }) => <Layer key={key} {...x} shift={shift} />)}
       {ground.map(({ key, ...x }) => <Layer key={key} {...x} />)}
-      <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => (key === "paint" && added(fit?.livery) ? <LiveryPaint key={key} plain={{ key, ...x }} look={{ model, paint, livery: fit!.livery!, view, flip, small }} /> : <Layer key={key} {...x} />))}</div>
+      <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => (key === "paint" && added(fit?.livery) ? <LiveryPaint key={key} plain={{ key, ...x }} look={{ model, paint, livery: fit!.livery!, view, flip, small }} /> : <Layer key={key} {...x} />))}
+        {plate && <Plate word={fit!.plate!} at={plate} />}{over.map(({ key, ...x }) => <Layer key={key} {...x} />)}</div>
     </div>
   );
 }
