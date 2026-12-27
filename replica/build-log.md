@@ -389,6 +389,14 @@ The owner asked for one car dealer, Ferrari, that sells nothing but Ferraris: fi
 - Known: the week starts Monday 00:00 UTC, 07:00 in Jakarta, the same as the league.
 - Not known yet: whether the prices feel right for someone who reached level 9 by playing.
 
+## Rarity in the gallery (v1.41, screen S53)
+
+The gallery was sorted by category from the start, but with small labels and cards that all looked alike, so the owner asked to tell the categories apart.
+
+- Each category has one color for its edge, the light behind the car, its stars and its button (`rarityCard` in `rarity-badge.tsx`). All colors are tokens the game already had.
+- One to five stars and the word say the same as the color, for people who cannot tell the colors apart.
+- The buttons filter by category and work together with unlocked and locked. A locked car keeps the color of its category, with a dashed edge.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

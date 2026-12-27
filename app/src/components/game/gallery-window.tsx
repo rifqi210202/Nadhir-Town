@@ -7,7 +7,7 @@ import { Car3D, pale } from "@/components/ui/car-3d";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import { GameWindow } from "@/components/ui/game-window";
-import { RarityBadge } from "@/components/ui/rarity-badge";
+import { RarityBadge, rarityCard, RarityStars } from "@/components/ui/rarity-badge";
 import { carFacts, drives, seats } from "@/game/car-facts";
 import * as cat from "@/game/catalog";
 import { dealerNow, isDealers } from "@/game/dealer";
@@ -24,28 +24,32 @@ type Show = "all" | "open" | "locked";
 
 /** S53. Every car of the game on one wall. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it. */
 export function GalleryWindow({ onClose, onMine, onShop, onGacha, onDealer }: { onClose: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
-  const { state } = useGame(), { t } = useLang(), [show, setShow] = useState<Show>("all"), [pick, setPick] = useState<string | null>(null), last = useRef<string | null>(null), list = useRef<HTMLDivElement>(null);
+  const { state } = useGame(), { t } = useLang(), [show, setShow] = useState<Show>("all"), [kind, setKind] = useState<cat.Rarity | "all">("all"), [pick, setPick] = useState<string | null>(null), last = useRef<string | null>(null), list = useRef<HTMLDivElement>(null);
   const isOpen = (id: string) => state.known.includes(id), open = order.filter((c) => isOpen(c.id)).length;
+  const here = order.filter((c) => kind === "all" || c.rarity === kind), openHere = here.filter((c) => isOpen(c.id)).length, shown = (c: cat.CarModel) => show === "all" || isOpen(c.id) === (show === "open");
   // Back on the wall, the car you looked at is where you left it.
   useEffect(() => { if (pick) { last.current = pick; return; } if (last.current) list.current?.querySelector<HTMLElement>(`[data-car="${last.current}"]`)?.focus(); }, [pick]);
   if (pick) return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><Exhibit id={pick} onPick={setPick} onBack={() => setPick(null)} onMine={onMine} onShop={onShop} onGacha={onGacha} onDealer={onDealer} /></GameWindow>;
-  const choices: [Show, string, number][] = [["all", t("Semua", "All"), order.length], ["open", t("Terbuka", "Unlocked"), open], ["locked", t("Terkunci", "Locked"), order.length - open]];
+  const choices: [Show, string, number][] = [["all", t("Semua", "All"), here.length], ["open", t("Terbuka", "Unlocked"), openHere], ["locked", t("Terkunci", "Locked"), here.length - openHere]];
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl">
       <div ref={list}>
         <p className="mb-2">{t(`${open} dari ${order.length} mobil terbuka. Mobil terbuka begitu pernah jadi milikmu. Ketuk mobil untuk melihatnya dari segala arah.`, `${open} of ${order.length} cars unlocked. A car unlocks once it has been yours. Tap a car to see it from all sides.`)}</p>
+        <fieldset className="mb-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6"><legend className="sr-only">{t("Kategori", "Category")}</legend>{[null, ...wall].map((r) => (
+          <label key={r?.id ?? "all"} className={clsx("flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-md border-2 bg-surface px-1 text-center text-sm leading-4 font-bold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent", r ? [rarityCard[r.id].edge, rarityCard[r.id].chip] : "border-hud has-checked:bg-hud has-checked:text-on-hud")}>
+            <input type="radio" name="gallery-kind" className="sr-only" checked={kind === (r?.id ?? "all")} onChange={() => setKind(r?.id ?? "all")} />{r ? <RarityStars rarity={r.id} className={clsx("mb-0.5", kind !== r.id && rarityCard[r.id].ink)} /> : null}<span>{r ? t(...r.name) : t("Semua kategori", "All categories")}</span>{r && <span className="text-xs tabular-nums"><span className="sr-only">, </span>{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}<span className="sr-only"> {t("terbuka", "unlocked")}</span></span>}</label>))}</fieldset>
         <fieldset className="mb-3 flex flex-wrap gap-2"><legend className="sr-only">{t("Tampilkan", "Show")}</legend>{choices.map(([id, name, n]) => (
           <label key={id} className="flex h-11 cursor-pointer items-center rounded-pill border-2 border-line-input bg-surface px-3 text-sm sm:px-4 font-bold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="radio" name="gallery-show" className="sr-only" checked={show === id} onChange={() => setShow(id)} />{name} ({n})</label>))}</fieldset>
-        {wall.map((r) => { const cars = r.cars.filter((c) => show === "all" || isOpen(c.id) === (show === "open")); if (!cars.length) return null; return (
-          <section key={r.id} aria-label={t(...r.name)} className="mb-3 rounded-md border-2 border-line bg-surface-sunken p-2">
-            <p className="mb-2 flex items-center justify-between"><RarityBadge rarity={r.id} /><b className="text-sm tabular-nums">{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}</b></p>
+        {wall.map((r) => { const cars = kind === "all" || kind === r.id ? r.cars.filter(shown) : [], look = rarityCard[r.id]; if (!cars.length) return null; return (
+          <section key={r.id} aria-label={t(...r.name)} className={clsx("mb-3 rounded-md border-3 bg-surface-sunken p-2", look.edge)}>
+            <p className="mb-2 flex items-center justify-between"><RarityBadge rarity={r.id} className="px-3! text-base! leading-7!" /><b className="text-sm tabular-nums">{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}</b></p>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(140px,45%),1fr))] gap-2">{cars.map((c) => { const has = isOpen(c.id); return (
-              <li key={c.id}><button type="button" data-car={c.id} onClick={() => setPick(c.id)} className={clsx("relative flex h-full w-full flex-col items-center rounded-md border-2 px-1.5 pb-2 text-center hover:border-accent", has ? "border-line bg-surface shadow-card" : "border-dashed border-line-input bg-surface-sunken")}>
-                <CarSprite model={c.id} paint={c.paint} className={clsx("w-full max-w-40", !has && pale)} />
+              <li key={c.id}><button type="button" data-car={c.id} onClick={() => setPick(c.id)} className={clsx("relative flex h-full w-full flex-col items-center overflow-hidden rounded-md border-3 bg-surface pb-2 text-center hover:brightness-105", look.edge, has ? "shadow-card" : "border-dashed")}>
+                <span aria-hidden className={clsx("mb-1.5 flex w-full justify-center bg-linear-to-b", look.glow)}><CarSprite model={c.id} paint={c.paint} className={clsx("w-full max-w-40", !has && pale)} /></span>
                 {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
-                <span className={clsx("text-sm leading-4 font-bold", !has && "text-muted")}>{c.name}</span><span className="text-xs text-muted">{c.year}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
+                <RarityStars rarity={r.id} className={clsx("mb-1", look.ink)} /><span className={clsx("px-1.5 text-sm leading-4 font-bold", !has && "text-muted")}>{c.name}</span><span className="text-xs text-muted">{c.year}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
           </section>); })}
-        {!order.some((c) => show === "all" || isOpen(c.id) === (show === "open")) && <p className="py-8 text-center text-muted">{t("Semua mobil sudah terbuka. Hebat!", "Every car is unlocked. Well done!")}</p>}
+        {!here.some(shown) && <p className="py-8 text-center text-muted">{show === "open" ? t("Belum ada mobil yang terbuka di sini.", "No car is unlocked here yet.") : t("Semua mobil di sini sudah terbuka. Hebat!", "Every car here is unlocked. Well done!")}</p>}
       </div>
     </GameWindow>
   );
@@ -66,7 +70,7 @@ function Exhibit({ id, onPick, onBack, onMine, onShop, onGacha, onDealer }: { id
       <div ref={top} className="mb-2 flex items-center justify-between gap-2"><button type="button" onClick={onBack} className="gloss-plain flex h-11 items-center gap-1 rounded-md pr-3 pl-1.5 font-bold text-accent"><ChevronLeft aria-hidden className="size-6" strokeWidth={3} />{t("Semua mobil", "All cars")}</button><p className="text-sm font-bold tabular-nums">{at + 1} <span aria-hidden>/</span><span className="sr-only">{t("dari", "of")}</span> {order.length}</p></div>
       <div className="grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]">
         <div className="min-w-0 md:sticky md:top-0 md:self-start short:sticky short:top-0 short:self-start">
-          <div data-testid="exhibit" data-locked={!open || undefined} className="showroom-floor [container-type:size] relative h-[min(46dvh,22rem)] overflow-hidden rounded-lg border-4 border-hud md:h-[min(50dvh,27rem)] short:h-[calc(100dvh-8.75rem)]">
+          <div data-testid="exhibit" data-locked={!open || undefined} className={clsx("showroom-floor [container-type:size] relative h-[min(46dvh,22rem)] overflow-hidden rounded-lg border-4 md:h-[min(50dvh,27rem)] short:h-[calc(100dvh-8.75rem)]", rarityCard[m.rarity].edge)}>
             <Car3D inspect faded={!open} look={{ model: id, paint: m.paint }} name={m.name} />
             <p className={clsx("pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 rounded-pill px-2.5 text-sm leading-7 font-bold", open ? "bg-success text-on-success" : "bg-hud text-on-hud")}>{open ? <Check aria-hidden className="size-4" strokeWidth={3.5} /> : <Lock aria-hidden className="size-4" strokeWidth={3} />}{status}</p>
             <button type="button" aria-label={t("Mobil sebelumnya", "Previous car")} onClick={() => go(-1)} className={clsx(arrow, "left-2")}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>

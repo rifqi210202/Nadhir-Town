@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.41", date: "2026-12-27", name: ["Kelangkaan mobil di galeri", "Rarity in the gallery"], changes: [
+    ["Setiap kategori di galeri punya warna dan bintang sendiri: Common abu-abu 1 bintang, Uncommon hijau 2, Rare biru 3, Epic ungu 4, dan Legendary emas 5.", "Every category in the gallery has its own color and stars: Common gray with 1 star, Uncommon green with 2, Rare blue with 3, Epic purple with 4 and Legendary gold with 5."],
+    ["Tombol baru di atas galeri menampilkan satu kategori saja, lengkap dengan jumlah mobil yang sudah terbuka.", "New buttons above the gallery show a single category, with how many of its cars you unlocked."]] },
   { id: "1.40", date: "2026-12-27", name: ["Dealer Ferrari", "Ferrari dealer"], changes: [
     ["Tombol rumah di kanan layar sekarang membuka peta kunjungan: tetangga, teman, dan dealer Ferrari ada di sana.", "The house button on the right now opens a map with the places you can visit: neighbors, friends and the Ferrari dealer."],
     ["Dealer memajang 5 Ferrari. Setiap Senin susunan dan warnanya berganti, dan dua di antaranya datang dengan pelek bonus.", "The dealer has 5 Ferraris on show. Every Monday the cars and their colors change, and two of them come with free rims."],
