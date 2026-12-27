@@ -31,6 +31,8 @@ import { Souvenir } from "./trail-window";
 import { climateNow } from "@/game/climate";
 import { RaceStreet, streetTown } from "./race-street";
 import { Weather } from "./weather";
+import { PrixTab, usePrix } from "./prix";
+import { XpGain } from "./xp-gain";
 
 const startNames: Record<Start, [string, string]> = { bite: ["Menggigit", "They bit"], safe: ["Aman", "Safe"], slip: ["Selip", "They spun"] };
 type Open = NonNullable<State["race"]>;
@@ -137,7 +139,7 @@ const LockedAt = ({ level }: { level: number }) => <p className="inline-flex shr
 export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: { car?: string; /** Answers the challenger who is waiting. */ dare?: boolean; onDare?: () => void; /** Opens the story instead of the town. */ story?: boolean; /** Someone who blocks the road on the map adventure. */ boss?: string; onBack?: () => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000);
   const free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), say = useStopText(), [mine, setMine] = useState(() => car ?? (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
-  const [tab, setTab] = useState(state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
+  const [tab, setTab] = useState(state.prix.open ? "prix" : state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
   const waiting = dareNow(state, now), [level, setLevel] = useState<DareId>("medium");
   const own = free.find((c) => c.id === mine) ?? free[0], power = own ? carPower(own) : 0, stop = own ? carStop(state, own, now) : null, stuck = !own || !!stop, why = stop && say(stop, own);
   const [picking, setPicking] = useState(false);
@@ -147,7 +149,10 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
   const close = (open: boolean) => { if (!open) onClose(); };
   useEffect(() => { setMood("race"); return () => setMood("garage"); }, []);
 
+  const prix = usePrix({ onClose, onTab: () => setTab("prix") });
+
   if (picking) return <PitWindow onBack={() => setPicking(false)} />;
+  if (prix.window) return prix.window;
   if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : t(`Lawan ${racerOf(state, race.rival).name}`, `Against ${racerOf(state, race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
   if (result?.out.bet) {
     const { won, car: x } = result.out.bet, v = result.out.verdict!, name = cat.carModel(x.model).name, who = cat.racer(result.race.rival).name;
@@ -157,7 +162,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         <CarStage tall model={x.model} paint={x.paint} rim={x.rim} fit={x.fit} label={name} className={clsx("mt-3 rounded-md", !won && "opacity-60 grayscale")} carClass="max-w-72" />
         <p className={clsx("mt-3 rounded-md p-3 font-semibold", won ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{won ? t(`${name} milik ${who} sekarang jadi milikmu.`, `The ${name} of ${who} is now yours.`) : t(`${who} membawa pulang ${name} milikmu.`, `${who} takes your ${name} home.`)}{won && !x.place && ` ${t("Garasi penuh, jadi mobilnya ada di gudang.", "The garage is full, so it is in storage.")}`}</p>
         {!v.falseStart && <p className="mt-2 flex justify-between text-sm text-muted"><span>{t("Waktumu", "Your time")} {seconds(v.score).toFixed(2)} s</span><span>{who} {seconds(v.rivalScore).toFixed(2)} s</span></p>}
-        <XpGain out={result.out} />
+        <XpGain out={result.out} won={won} />
         {result.out.pit && <PitReport pit={result.out.pit} />}
       </GameWindow>
     );
@@ -172,7 +177,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         {/* What it paid comes first, the numbers after it. */}
         {out.story && <StoryGains race={storyRace(state, r.rival)!} got={out.story} />}
         {out.reward?.coins && !out.story && <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins} currency="coins" />{out.reward.credits && <Price amount={out.reward.credits} currency="credits" />}</p>}
-        <XpGain out={out} />
+        <XpGain out={out} won={v.won} />
         {out.pit && <PitReport pit={out.pit} />}
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
@@ -250,19 +255,5 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
       <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted">{t("Menang memberi", "A win pays")} <Price amount={cat.RACE.coins} currency="coins" />, {t(`paling banyak ${cat.RACE.perDay} kali sehari per lawan.`, `up to ${cat.RACE.perDay} times a day per rival.`)}</p>
     </div>
   );
-  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} onTab={setTab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <><PitRow onPick={() => setPicking(true)} /><BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /></> }]} />;
-}
-
-/** What the race did for your level. Every race pays XP, a win about four times as much. */
-function XpGain({ out }: { out: Outcome }) {
-  const { state } = useGame(), { t } = useLang(), xp = out.reward?.xp, won = out.verdict!.won; if (!xp) return null;
-  const top = state.level >= cat.MAX_LEVEL, from = cat.xpFor(state.level), need = cat.xpFor(state.level + 1) - from, have = Math.max(0, state.xp - from), up = out.reward!.levels.length > 0;
-  return (
-    <section aria-label="XP" className="mt-3 rounded-md bg-accent-soft p-3">
-      <div className="flex items-center gap-3"><p className={clsx("wide anim-pop rounded-pill px-3 leading-8 whitespace-nowrap", won ? "gloss-cta text-lg text-on-cta" : "bg-hud text-base text-on-hud")}>+{xp} XP</p>
-        <p className="text-sm leading-4.5 font-semibold">{up ? t(`Kamu naik ke level ${state.level}!`, `You reached level ${state.level}!`) : won ? t("Pengalaman besar untuk kemenanganmu.", "A big step up for the win.") : t("Kalah pun tetap belajar. Menang memberi sekitar empat kali lipat.", "You learn from losing too. A win gives about four times as much.")}</p></div>
-      {!top && <><div aria-hidden className="mt-2 h-3.5 overflow-hidden rounded-pill border-2 border-hud bg-hud"><div className="h-full rounded-pill bg-xp" style={{ width: `${(100 * have) / need}%` }} /></div>
-        <p className="mt-1 flex justify-between text-sm"><span className="font-bold">Level {state.level}</span><span>{t(`${need - have} XP lagi ke level ${state.level + 1}`, `${need - have} XP to level ${state.level + 1}`)}</span></p></>}
-    </section>
-  );
+  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} onTab={setTab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "prix", label: t("Grand Prix tim", "Team Grand Prix"), content: <PrixTab onGo={prix.go} onCrew={() => setPicking(true)} pick={prix.pick} onPick={prix.setPick} /> }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <><PitRow onPick={() => setPicking(true)} /><BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /></> }]} />;
 }

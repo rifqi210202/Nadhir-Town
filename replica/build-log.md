@@ -571,6 +571,19 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - People are made up and the game says so. The convoy uses the backgrounds of the story towns, so there is no new picture file.
 - Not known yet: how fast fame grows in real play, and whether three meets a week is the right number.
 
+## Team Grand Prix (v1.56, screen S71)
+
+- The idea of a team race comes from another car game. Rules, teams, cups, words and drawings are ours. The point is that cars which stand idle become useful.
+- Six cups for 2, 3, 3, 4, 5 and 6 cars. Three teams each, a little weaker, even and a little stronger than the mark of the cup. The cars of a rival team are searched for in the catalog so that their sum lands near that mark, which keeps the cups fair when a car is added later.
+- Teams, tracks and cups follow from the week, like the league, so everybody meets the same ones. Twelve made-up teams take turns, and the game says that they are made up.
+- Power decides most. In 600 races with equal teams, no push wins under a quarter, a good push in every lap over 60%, and a perfect one nearly all. With 12% less power even perfect pushes hardly ever win.
+- `startPrix` writes down the looks and the strength of the team, so the cars are free again at once and no car is locked. A race that was closed goes on from the start with the same luck and without more fuel. That also means a race that goes badly can be closed and run again. It was left like that: what is at stake is a little fuel, and nobody else is harmed.
+- A race that was started before Monday still pays when it is finished later, but counts for no cup.
+- No wear on the cars and no practice here. Only a drag race wears them. The race crew comes along: tire keepers widen the zone of the push.
+- The first win of a cup pays gems, later ones only coins, so gems stay rare: 18 in all.
+- The scene uses the towns of the story, so there is no new picture file. The cups are drawn in code.
+- Not known yet: whether three laps of about five seconds feel right on a phone, and how fast players of level 14 and up have four or more strong cars.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

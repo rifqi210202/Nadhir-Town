@@ -20,6 +20,7 @@ const messages: Record<ErrorCode, Text> = {
   not_ready: ["Belum selesai", "Not finished yet"], gone: ["Ini sudah tidak ada", "This is no longer there"], busy: ["Sedang dipakai, tunggu dulu", "It is in use right now"], last_car: ["Sisakan satu mobil", "Keep at least one car"], price: ["Harga pasar baru saja berubah. Cek harga barunya.", "The market price just changed. Check the new one."], prints: ["Tempat livery buatanmu penuh. Hapus satu dulu.", "There is no room for more of your own liveries. Remove one first."], spin: ["Ambil dulu mobil dari Mystery Box", "Take the car from the Mystery Box first"],
   yard: ["Mobil rongsokan ini sudah tidak ada. Lihat yang baru.", "This wreck is gone. Have a look at the new ones."], parts: ["Suku cadangnya belum cukup", "You do not have enough parts yet"], projects: ["Bengkel rongsokan penuh. Selesaikan satu mobil dulu.", "The workshop corner is full. Finish a car first."],
   outbid: ["Keduluan! Harganya sudah naik.", "Somebody was quicker. The price went up."], sale: ["Selesaikan dulu lelang yang sedang berjalan", "Finish the sale that is going on first"], sales: ["Jatah lelang mobilmu hari ini sudah habis", "You cannot bring more cars to the auction today"],
+  team: ["Jumlah mobil di tim belum pas", "The team does not have the right number of cars"],
   meet: ["Ikut kopdarnya dulu, baru mengobrol", "Join the meet first, then talk to people"],
   dealer: ["Mobil di dealer baru saja berganti. Lihat susunan barunya.", "The dealer just changed the cars. Have a look at the new ones."],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
@@ -28,7 +29,7 @@ const messages: Record<ErrorCode, Text> = {
   fuel: ["Bensin mobil ini belum cukup", "This car does not have enough fuel"], shop: ["Mobil ini masih di pom bensin atau bengkel", "This car is still at the pump or in the workshop"], care: ["Mobil ini perlu servis dulu", "This car needs service first"], engine_max: ["Bagian ini sudah MAX", "This part is at its best"], tuning: ["Mesin mobil ini masih dikerjakan", "The engine of this car is still being worked on"],
 };
 /** What an action sounds like when it pays or costs nothing. */
-const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize", fitPlate: "work", joinMeet: "drive", dropMail: "tap", readLetter: "tap" };
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize", fitPlate: "work", joinMeet: "drive", startPrix: "drive", dropMail: "tap", readLetter: "tap" };
 type Gain = Reward & { key: number; /** The part of the coins that was for being quick. */ quick?: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;
@@ -58,7 +59,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     try {
       const { state, ...out } = await api.act(action, input);
       setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel") play("drive");
-      if (!out.prize && !out.chest && !out.verdict && !out.race) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
+      if (!out.prize && !out.chest && !out.verdict && !out.race && !out.prix) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now(), quick: out.quick });
         // Several levels at once are one message.

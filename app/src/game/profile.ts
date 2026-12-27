@@ -86,6 +86,8 @@ export const titles: Title[] = [
   { id: "guts", name: ["Nyali Baja", "Nerves of Steel"], rarity: "rare", how: ["Menang 5 taruhan mobil", "Win 5 races for cars"], target: 5, of: n("bet_won") },
   { id: "hero", name: ["Tokoh Utama", "Main Character"], rarity: "rare", how: ["Tamatkan 10 bab cerita", "Finish 10 story chapters"], target: 10, of: n("story_chapter") },
   { id: "regular", name: ["Anak Kopdar", "Meet Regular"], rarity: "uncommon", how: ["Ikut 10 kopdar atau Sunmori", "Join 10 car meets"], target: 10, of: n("meet_joined") },
+  { id: "leader", name: ["Kapten Tim", "Team Captain"], rarity: "uncommon", how: ["Menang 15 balapan Grand Prix", "Win 15 Grand Prix races"], target: 15, of: n("prix_won") },
+  { id: "cups", name: ["Lemari Piala", "Trophy Cabinet"], rarity: "epic", how: ["Rebut 25 piala Grand Prix", "Win 25 Grand Prix cups"], target: 25, of: n("prix_cup") },
   { id: "known", name: ["Kenal Semua Orang", "Knows Everybody"], rarity: "rare", how: [`Kenal ${members.length} orang di kopdar`, `Know ${members.length} people from the meets`], target: members.length, of: (s) => Object.keys(s.kopdar.friends).length },
   { id: "famous", name: ["Selebritas Kota", "City Celebrity"], rarity: "epic", how: [`Kumpulkan ${ranks[5].at} ketenaran`, `Collect ${ranks[5].at} fame`], target: ranks[5].at, of: (s) => s.kopdar.fame },
   { id: "loyal", name: ["Setia Garasi", "Garage Loyal"], rarity: "rare", how: ["Ambil bonus harian 30 kali", "Take the daily bonus 30 times"], target: 30, of: (s) => s.daily.days },

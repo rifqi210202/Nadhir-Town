@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.56", date: "2026-12-27", name: ["Grand Prix tim", "Team Grand Prix"], changes: [
+    ["Balapan punya tab baru: Grand Prix tim. Bentuk tim dari 2 sampai 6 mobilmu, lalu adu total tenaganya dengan tim lawan. Mobil yang selama ini menganggur jadi berguna.", "Races have a new tab: Team Grand Prix. Make a team of 2 to 6 of your own cars and put their power against another team. Cars that stood idle are useful now."],
+    ["Ada enam piala dari level 3 sampai 25. Kalahkan tiga tim untuk merebut satu piala. Setiap Senin semua piala, tim lawan, dan lintasannya berganti.", "There are six cups, from level 3 to 25. Beat three teams to win one. Every Monday the cups, the teams and the tracks change."],
+    ["Setiap lintasan cocok untuk satu jenis mobil, yang dapat tenaga tambahan 10%. Di setiap putaran kamu boleh mendorong timmu satu kali: tekan saat jarumnya di bagian hijau.", "Every track suits one kind of car, which gets 10% more power. Once a lap you may push your team: press while the needle is on the green part."],
+    ["Balapan yang terputus bisa dilanjutkan tanpa bensin lagi. Ada juga 3 misi dan 2 gelar baru.", "A race that was cut off can go on without more fuel. There are also 3 new missions and 2 new titles."]] },
   { id: "1.55", date: "2026-12-27", name: ["Kopdar, Sunmori, dan kotak surat", "Car meets, Sunmori and the mailbox"], changes: [
     ["Bangunan baru di peta kunjungan mulai level 3: kedai Kopi Gembul. Setiap Sabtu ada kopdar bertema, setiap Minggu ada Sunmori, dan satu hari kerja acak setiap minggu juga ada kopdar.", "A new building on the map with places to visit, from level 3: the coffee shop Kopi Gembul. There is a meet with a theme every Saturday, a Sunmori every Sunday, and one more meet on a random weekday each week."],
     ["Undangannya muncul di garasi. Ikut atau tidak, terserah kamu. Di hari Sunmori kamu konvoi dulu bersama rombongan, lengkap dengan klakson.", "The invitation appears in your garage. Join or not, it is up to you. On a Sunmori you first ride in a convoy, with your own horn."],

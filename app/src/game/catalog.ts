@@ -499,7 +499,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -510,6 +510,9 @@ export const missions: Mission[] = [
   { id: "first-hire", title: ["Ajak satu karyawan", "Hire an employee"], event: "crew_hired", target: 1, coins: 400 },
   { id: "full-crew", title: ["Ajak semua karyawan", "Hire every employee"], event: "crew_hired", target: 6, coins: 5000, credits: 3 },
   { id: "winner", title: ["Menang 3 balapan", "Win 3 races"], event: "race_won", target: 3, coins: 600 },
+  { id: "team-race", title: ["Menang satu balapan Grand Prix", "Win a Grand Prix race"], event: "prix_won", target: 1, coins: 500 },
+  { id: "team-cup", title: ["Rebut satu piala Grand Prix", "Win a Grand Prix cup"], event: "prix_cup", target: 1, coins: 1200, credits: 1 },
+  { id: "team-champ", title: ["Rebut 10 piala Grand Prix", "Win 10 Grand Prix cups"], event: "prix_cup", target: 10, coins: 6000, credits: 3 },
   { id: "second-car", title: ["Beli satu mobil", "Buy a car"], event: "car_bought", target: 1, coins: 500 },
   { id: "first-plate", title: ["Pasang pelat nomormu sendiri", "Put on a number plate of your own"], event: "plate_on", target: 1, coins: 200 },
   { id: "first-wash", title: ["Cuci mobilmu sendiri", "Wash your own car"], event: "car_washed", target: 1, coins: 200 },

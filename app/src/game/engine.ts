@@ -18,6 +18,7 @@ import { questNow, weekly } from "./quest.ts";
 import { FREE_PLATE, readPlate } from "./plates.ts";
 import { canWash, mud, WASH, washPay } from "./wash.ts";
 import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
+import { cup, judgePrix, NO_PRIX, PRIX, prixNow, prixPay, rivalAt, trackFor, worthOf, type Prix, type PrixVerdict } from "./prix.ts";
 import { arrival, bondOf, contacts, entryAt, guestsAt, KOPDAR, meetNow, NO_CLUB, rankOf, type Club, type Topic } from "./kopdar.ts";
 import { circleLetter, due, holds, MAIL, NO_MAIL, post, rankLetter, type Mail } from "./mail.ts";
 import { gacha, pullCar, type Pay } from "./gacha.ts";
@@ -120,6 +121,7 @@ export type State = {
   /** Challenges: the number they are drawn from, which one is next and from when (0 is not planned yet), and how many were raced on a day. */
   dare: { seed: number; n: number; at: number; day: string; done: number };
   /** The car meets: the last invitation you answered, the one you are at, how known you are, and who you know. */ kopdar: Club;
+  /** The team Grand Prix: this week's wins, all cups so far, and a race that is still on. */ prix: Prix;
   /** The mailbox, newest letter first. */ mail: Mail;
   /** What the profile page shows. */ profile: Profile;
   /** What was spent, and the gifts that were taken for it. */ vip: Vip;
@@ -127,7 +129,7 @@ export type State = {
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; /** What a talk at the coffee shop brought. `bond` is set when you got closer. */ talk?: { good: boolean; fame: number; fresh: boolean; bond?: number; all?: true }; /** How many of the coins were for collecting quickly. */ quick?: number; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** What a search in the junkyard brought. */ dug?: Dug; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
+export type Outcome = { reward?: Reward; /** What a talk at the coffee shop brought. `bond` is set when you got closer. */ talk?: { good: boolean; fame: number; fresh: boolean; bond?: number; all?: true }; /** How many of the coins were for collecting quickly. */ quick?: number; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** A finished team race. `cup` is set when it brought the cup, `first` when it was the first one of its kind. */ prix?: PrixVerdict & { id: string; stage: number; cup?: true; first?: true }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** What a search in the junkyard brought. */ dug?: Dug; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
   /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean };
   /** The race crew that was there, and what they added. It is already in the reward. `spared` means the strain did no harm. */ pit?: { crew: string[]; coins: number; xp: number; free: boolean; spared: boolean };
   /** The car that came out of the gacha, how many of that model you had before, and whether it went to storage. */ gacha?: { model: string; had: number; stored: boolean };
@@ -136,7 +138,7 @@ export type Outcome = { reward?: Reward; /** What a talk at the coffee shop brou
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet";
+export type ErrorCode = "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -216,7 +218,7 @@ export function upgradeSave(s: State, now: number): State {
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
   // VIP came with version 1.54. What stands in an older garage was paid for once, so it counts, up to a point.
   s.vip ??= { ...structuredClone(NO_VIP), spent: Math.min(VIP.old, s.cars.slice(1).reduce((sum, c) => sum + carWorth(c), 0) + cat.lots.slice(1, s.lot + 1).reduce((sum, l) => sum + l.price, 0)) };
-  s.profile ??= structuredClone(NEW_PROFILE); s.kopdar ??= structuredClone(NO_CLUB); s.mail ??= structuredClone(NO_MAIL);
+  s.profile ??= structuredClone(NEW_PROFILE); s.kopdar ??= structuredClone(NO_CLUB); s.prix ??= structuredClone(NO_PRIX); s.mail ??= structuredClone(NO_MAIL);
   return s;
 }
 /** Is this floor or wall yours? The plain ones always are. */
@@ -316,7 +318,7 @@ const wear = (c: OwnedCar, now: number) => { c.care ??= {}; for (const k of cat.
 export function newGame(name: string, id: () => string): State {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(name), "name"); const first = id();
   return {
-    version: 1, name, profile: structuredClone(NEW_PROFILE), vip: structuredClone(NO_VIP), kopdar: structuredClone(NO_CLUB), mail: structuredClone(NO_MAIL), coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
+    version: 1, name, profile: structuredClone(NEW_PROFILE), vip: structuredClone(NO_VIP), kopdar: structuredClone(NO_CLUB), prix: structuredClone(NO_PRIX), mail: structuredClone(NO_MAIL), coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
     runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
@@ -409,6 +411,14 @@ function raceResult(s: State, r: NonNullable<State["race"]>, i: { inputs: RaceIn
     }
     const won = (s.wins.by[who.id] = (s.wins.by[who.id] ?? 0) + 1); happened(s, "race_won", now);
     return won > cat.RACE.perDay ? { ...how, capped: true, reward: earn(s, { xp: cat.RACE.xp }) } : { ...how, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
+}
+/** Every race counts for the stars of who was there, and the prize people add their share to what it paid. */
+function shareOut(s: State, out: Outcome, crew: string[], free: boolean, now: number): Outcome {
+  if (!crew.length) return out; const help = helpOf(crew, s.pit.races);
+  const extra = { coins: Math.round((out.reward?.coins ?? 0) * help.coins), xp: Math.round((out.reward?.xp ?? 0) * help.xp) }, more = earn(s, extra);
+  for (const id of crew) s.pit.races[id] = (s.pit.races[id] ?? 0) + 1;
+  if (help.fuel) s.pit.turns.fuel = free ? 0 : s.pit.turns.fuel + 1; happened(s, "pit_raced", now);
+  return { ...out, pit: { ...extra, crew, free, spared: !!out.pit?.spared }, ...(out.reward && { reward: { ...out.reward, ...(extra.coins && { coins: out.reward.coins! + extra.coins }), xp: (out.reward.xp ?? 0) + extra.xp, levels: [...out.reward.levels, ...more.levels] } }) };
 }
 const withPit = (crew: string[], free: boolean) => ({ ...(crew.length && { crew }), ...(free && { free: true as const }) });
 
@@ -725,12 +735,27 @@ export const actions = {
   },
   forfeitBet(s: State, i: { id: string }, now: number): Outcome { need(s.bet.open?.id === i.id, "gone"); s.race = null; return settle(s, false, now); },
   finishRace(s: State, i: { id: string; inputs: RaceInputs }, now: number): Outcome {
-    const r = s.race; need(r && r.id === i.id, "race"); const crew = r.practice ? [] : (r.crew ?? []), help = helpOf(crew, s.pit.races), out = raceResult(s, r, i, now, crew); if (!crew.length) return out;
-    // Every race counts for the stars of who was there, and the prize people add their share to what it paid.
-    const extra = { coins: Math.round((out.reward?.coins ?? 0) * help.coins), xp: Math.round((out.reward?.xp ?? 0) * help.xp) }, more = earn(s, extra);
-    for (const id of crew) s.pit.races[id] = (s.pit.races[id] ?? 0) + 1;
-    if (help.fuel) s.pit.turns.fuel = r.free ? 0 : s.pit.turns.fuel + 1; happened(s, "pit_raced", now);
-    return { ...out, pit: { ...extra, crew, free: !!r.free, spared: !!out.pit?.spared }, ...(out.reward && { reward: { ...out.reward, ...(extra.coins && { coins: out.reward.coins! + extra.coins }), xp: (out.reward.xp ?? 0) + extra.xp, levels: [...out.reward.levels, ...more.levels] } }) };
+    const r = s.race; need(r && r.id === i.id, "race"); const crew = r.practice ? [] : (r.crew ?? []); return shareOut(s, raceResult(s, r, i, now, crew), crew, !!r.free, now);
+  },
+  /** Every car of the team burns the fuel of a race. What they are and how strong is written down, so they are free again at once and a race that was cut off can go on. */
+  startPrix(s: State, i: { id: string; cup: string; cars: string[]; seed: number }, now: number): Outcome {
+    if (s.prix.open?.id === i.id) return {};
+    const c = cup(i.cup); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= c.level, "level"); need(!s.prix.open, "race"); s.prix = prixNow(s.prix, now);
+    const stage = s.prix.won[c.id] ?? 0, { week } = s.prix, track = trackFor(c.id, week); need(stage < PRIX.races, "claimed"); need(i.cars.length === c.cars && new Set(i.cars).size === c.cars, "team");
+    const crew = pitNow(s, now), free = pitSaves(s, crew, "fuel"), team = i.cars.map((id) => freeCar(s, id, now)); team.forEach((x) => drive(s, x, cat.FUEL.perRace, now, free));
+    s.prix.open = { id: i.id, week, cup: c.id, stage, seed: i.seed, cars: structuredClone(team.map((x) => ({ model: x.model, paint: x.paint, ...(x.rim && { rim: x.rim }), ...(x.fit && { fit: x.fit }) }))),
+      power: team.reduce((n, x) => n + worthOf(x.model, carPower(x), track), 0), foe: rivalAt(c.id, week, stage).strength, top: Math.max(...team.map((x) => cat.topAt(x.model, cat.tuned(x)))), ...withPit(crew, free) }; return {};
+  },
+  /** Runs the race again from the three moments the player pressed. `null` is a lap without a push. */
+  finishPrix(s: State, i: { id: string; pushes: (number | null)[] }, now: number): Outcome {
+    const o = s.prix.open; need(o && o.id === i.id, "race"); need(i.pushes.length === PRIX.laps && i.pushes.every((x) => x === null || (Number.isFinite(x) && x >= 0 && x <= PRIX.lapMs)), "race");
+    const c = cup(o.cup), crew = o.crew ?? [], v = judgePrix(o, i.pushes, helpOf(crew, s.pit.races).start), how = { ...v, id: c.id, stage: o.stage }; s.prix = { ...prixNow(s.prix, now), open: null };
+    happened(s, "race_run", now); if (!v.won) return shareOut(s, { prix: how, reward: earn(s, { xp: cat.lossXp(c.xp) }) }, crew, !!o.free, now);
+    happened(s, "race_won", now); happened(s, "prix_won", now);
+    // A race that went on over the weekend still pays, but the new week starts at the first team.
+    const counts = o.week === s.prix.week && o.stage === (s.prix.won[c.id] ?? 0), done = counts && o.stage === PRIX.races - 1, first = done && !s.prix.cups[c.id]; if (counts) s.prix.won[c.id] = o.stage + 1;
+    if (done) { s.prix.cups[c.id] = (s.prix.cups[c.id] ?? 0) + 1; happened(s, "prix_cup", now); }
+    return shareOut(s, { prix: { ...how, ...(done && { cup: true as const }), ...(first && { first: true as const }) }, reward: earn(s, { coins: prixPay(c, o.stage) + (done ? c.bonus : 0), xp: c.xp * (done ? 2 : 1), ...(first && { credits: c.credits }) }) }, crew, !!o.free, now);
   },
   claimMission(s: State, i: { mission: string }): Outcome {
     const m = cat.missions.find((x) => x.id === i.mission); need(m, "gone"); need(!s.claimed.includes(m.id), "claimed");

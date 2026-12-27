@@ -7,6 +7,7 @@ import { neighbor } from "./hood.ts";
 import { cleanPal } from "./share.ts";
 import { FREE_PLATE, plateStyle, readPlate } from "./plates.ts";
 import { member } from "./kopdar.ts";
+import { cup, PRIX } from "./prix.ts";
 import { isLetter, MAIL } from "./mail.ts";
 import { WASH } from "./wash.ts";
 import { frame, pictureIds, readPhoto, title } from "./profile.ts";
@@ -73,6 +74,8 @@ function check(s: State) {
   need(record(s.vip)); count(s.vip.spent); words([s.vip.day]); need(Array.isArray(s.vip.taken) && s.vip.taken.every((l) => Number.isInteger(l) && l >= 1 && l <= MAX_VIP) && new Set(s.vip.taken).size === s.vip.taken.length);
   { const p = s.profile; need(record(p)); words([p.photo, p.face, p.frame, p.title, p.car]); words(p.frames); words(p.seen); count(p.renamed); frame(p.frame); p.frames.forEach(frame); if (p.title) title(p.title); p.seen.forEach(title); need((p.face === "" || isPictureId(p.face)) && !s.prints.some((x) => x.id === p.face)); }
   { const k = s.kopdar; need(record(k) && Number.isInteger(k.said) && k.said >= -1); count(k.fame); counts(k.friends); Object.entries(k.friends).forEach(([id, n]) => { member(id); need(n > 0); }); if (k.entry) { count(k.entry.n); look(k.entry.car); words(k.entry.talked); k.entry.talked.forEach(member); need(k.entry.talked.every((id) => id in k.friends)); } }
+  { const p = s.prix; need(record(p)); count(p.week); [p.won, p.cups].forEach((x) => { counts(x); Object.keys(x).forEach(cup); }); need(Object.values(p.won).every((n) => n <= PRIX.races));
+    if (p.open) { const o = p.open; words([o.id]); [o.week, o.stage, o.seed, o.power, o.foe, o.top].forEach(count); need(o.stage < PRIX.races && o.power > 0 && o.foe > 0 && o.top > 0 && Array.isArray(o.cars) && o.cars.length === cup(o.cup).cars); o.cars.forEach(look); if (o.crew !== undefined) { words(o.crew); need(o.crew.every((id) => id in s.crew)); } } }
   need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel);
   need(record(s.spin)); words([s.spin.last]); if (s.spin.open) { const o = s.spin.open; words([o.id]); need(o.model in spinBox(o.box).cars && !s.cars.some((c) => c.id === o.id)); count(o.turns); }

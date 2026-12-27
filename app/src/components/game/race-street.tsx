@@ -4,13 +4,13 @@ import type { PlaceId } from "@/game/story";
 /** Pictures by scripts/towns: the long view of a town, and its street with the crowd, which repeats. */
 export type RaceTown = PlaceId | "home" | "home-dusk" | "home-night";
 export const streetTown = (time: "day" | "dusk" | "night" = "day"): RaceTown => time === "day" ? "home" : `home-${time}`;
-const picture = (name: string) => `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}story/${name}.webp)`;
+export const picture = (name: string) => `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}story/${name}.webp)`;
 /** The road is the lower 60 percent. The street picture has 480 lines of road and above that 132 of crowd, the finish 240 of its board. */
 const ROAD = 60, tall = (above: number) => `${(ROAD * (480 + above)) / 480}%`;
 
 /** Two layers. The town behind slides a little as the car drives, the street with the crowd stays, and that gives the depth. */
 /** The town and the road take on the colors of the season. The pictures themselves stay the same. */
-const tone: Record<ClimateId, { back: string; road?: string; wash: string }> = {
+export const tone: Record<ClimateId, { back: string; road?: string; wash: string }> = {
   rain: { back: "saturate(.8) brightness(.86)", road: "brightness(.84) contrast(1.06)", wash: "linear-gradient(rgb(40 80 130 / .22), transparent 40%, rgb(150 200 235 / .2) 70%, rgb(150 200 235 / .3))" },
   dry: { back: "sepia(.4) saturate(1.45) brightness(1.06)", road: "sepia(.18) brightness(1.06)", wash: "radial-gradient(circle at 14% 0, rgb(255 244 180 / .75), rgb(255 220 110 / .24) 24%, transparent 58%)" },
   autumn: { back: "sepia(.5) saturate(1.8) hue-rotate(-14deg)", wash: "linear-gradient(rgb(255 150 50 / .16), transparent 60%)" },

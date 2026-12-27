@@ -60,11 +60,15 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
       </EmptyState>
     ) : null;
   useWindowKeys(open, onOpenChange);
+  // When a window gets smaller at a press, the second half of a double click lands beside it. That is no wish to close it.
+  const inside = useRef({ x: 0, y: 0, at: -1e9 }), again = (x: number, y: number) => performance.now() - inside.current.at < 500 && Math.hypot(x - inside.current.x, y - inside.current.y) < 24;
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="anim-fade fixed inset-0 z-40 bg-hud/55" />
         <Dialog.Content aria-describedby={undefined}
+          onPointerDownCapture={(e) => { inside.current = { x: e.clientX, y: e.clientY, at: performance.now() }; }}
+          onPointerDownOutside={(e) => { const p = e.detail.originalEvent; if (again(p.clientX, p.clientY)) e.preventDefault(); }}
           onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null; }}
           onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}
           className={clsx(

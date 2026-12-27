@@ -70,7 +70,7 @@ body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto;
 @keyframes ride-road { to { transform: translateX(-180cqh); } }
 @keyframes ride-car { 50% { transform: translateY(-1.8%) rotate(-.5deg); } }
 @keyframes ride-beep { from { opacity: 0; transform: scale(.4); } 60% { opacity: 1; } to { opacity: 0; transform: translateY(-40%); } }
-@utility ride-road { position: absolute; bottom: 0; left: 0; width: 460cqh; height: 76.500cqh; background-size: 180cqh 100%; background-repeat: repeat-x; animation: ride-road 2.1s linear infinite; will-change: transform; &.is-still { animation: none; } }
+@utility ride-road { position: absolute; bottom: 0; left: 0; width: 460cqh; height: 76.500cqh; background-size: 180cqh 100%; background-repeat: repeat-x; animation: ride-road 2.1s linear infinite; will-change: transform; &.is-still { animation: none; } &.is-paused { animation-play-state: paused; } }
 @utility ride-car { animation: ride-car .42s ease-in-out infinite; &.is-still { animation: none; } }
 @utility anim-ride-beep { animation: ride-beep 1.1s ease-out both; }
 @utility anim-pop { animation: pop var(--m-base) var(--m-ease); }
