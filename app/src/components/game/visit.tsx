@@ -25,6 +25,7 @@ import { useGame, useNow } from "@/game/store";
 import { palGarage, type Pal } from "@/game/share";
 import { BidWindow, HallPanel, LotWindow, OWN, OwnSaleWindow } from "./auction-hall";
 import { cityStamp } from "@/game/passport";
+import { BizWindow } from "./biz-window";
 import { CityMap } from "./city-map";
 import { DealerCar, DealerPanel } from "./dealer";
 import { FriendsWindow, holds, sentOn } from "./friends-window";
@@ -35,7 +36,7 @@ import { Scene } from "./scene";
 /** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop. */
 export function VisitGarage({ start, onHome }: { /** Where to go first. */ start?: string; onHome: () => void }) {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), day = dayOf(now), waiting = needHelp(state, day), first = (waiting[0] ?? openTo(state)[0]).id;
-  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [model, setModel] = useState<string | null>(null);
+  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [model, setModel] = useState<string | null>(null);
   // Another week, other cars. A card that is open for one that left closes by itself.
   const { week, ends } = dealerNow(now), sale = useMemo(() => { const x = dealerNow(ends - 1); return { ...x, room: showroom(x.offers) }; }, [ends]), offer = sale.offers.find((o) => o.model === model);
   const yard = yardNow(state, now), [found, setFound] = useState<Dug | null>(null), [rack, setRack] = useState(false), [wreck, setWreck] = useState<string | null>(null), [heap, setHeap] = useState<string>(), dig = useDig(setFound), wrecks = JSON.stringify(yard.wrecks);
@@ -97,7 +98,8 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
       {cafe && join && <MeetWindow onClose={() => setJoin(false)} onArrive={() => setJoin(false)} />}
       {cafe && entry && chatter && <TalkWindow key={chatter.m.id} guest={chatter} next={guestsAt(meet!).find((g) => g !== chatter && g.m.id !== chatter.m.id && !entry.talked.includes(g.m.id))?.m.id} onNext={setTalk} onClose={() => setTalk(null)} />}
       {circle && <CircleWindow state={state} onClose={() => setCircle(false)} />}
-      {map && <CityMap here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
+      {shops && <BizWindow onClose={() => setShops(false)} />}
+      {map && <CityMap onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
       {friends && <FriendsWindow onClose={() => setFriends(false)} onVisit={(id) => { go(id); setFriends(false); }} />}
     </main>
   );

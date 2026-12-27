@@ -6,8 +6,9 @@ import { Avatar } from "@/components/ui/avatar";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { formatDays } from "@/components/ui/format";
 import { Button } from "@/components/ui/button";
-import { CoffeeIcon, DealerIcon, GavelIcon, JunkIcon, PassportIcon } from "@/components/ui/game-icons";
+import { BizIcon, CoffeeIcon, DealerIcon, GavelIcon, JunkIcon, PassportIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
+import { BIZ, townCalls } from "@/game/biz";
 import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
 import { dayOf } from "@/game/engine";
@@ -23,7 +24,7 @@ import { Area, box, can, Shape, Shop, Tree, type Part } from "./art";
 /** What always fits in the window. The ground goes on past it, for wider screens. */
 const VIEW = { x: -560, y: -200, w: 1120, h: 1010 };
 /** The middle of every plot in tiles, and how high its pin floats. */
-const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 2.7], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6], [HALL]: [23.6, 10.8, 3.5], [CAFE]: [17.7, 25, 3.3] };
+const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 2.7], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6], [HALL]: [23.6, 10.8, 3.5], [CAFE]: [17.7, 25, 3.3], biz: [24.9, 19, 3.2] };
 const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
 /** A garage as you see it from the air: walls, a flat roof with an edge, and a door. */
 const garage = (x: number, y: number, c: string, roof: string): Part[] => [box(x - 1.5, y - 1.5, 0, 3, 2.7, 1.5, c), box(x - 1.7, y - 1.7, 1.5, 3.4, 3.1, 0.22, roof), box(x - 0.9, y + 1.2, 0, 1.8, 0.06, 1.1, "#e6edf3"), box(x - 1.1, y + 1.2, 1.15, 2.2, 0.12, 0.28, roof), box(x + 1.5, y - 0.9, 0.5, 0.06, 1.2, 0.6, "#a5dcf5")];
@@ -69,6 +70,9 @@ const Ground = memo(function Ground() {
         can(C[0] + 1.6, C[1] + 2.2, 0, 0.07, 0.5, "#26333f"), can(C[0] + 1.6, C[1] + 2.2, 0.5, 0.42, 0.07, "#d9974f"), can(C[0] + 1.6, C[1] + 2.2, 0.57, 0.04, 0.8, "#26333f"), can(C[0] + 1.6, C[1] + 2.2, 1.2, 0.72, 0.3, "#ffc823", 0.1),
         can(C[0], C[1] - 0.6, 2.04, 0.95, 0.1, "#ffc823"), can(C[0], C[1] - 0.6, 2.14, 0.5, 0.75, "#ffffff", 1.45), can(C[0], C[1] - 0.6, 2.87, 0.6, 0.04, "#8f5128")]} />
       {[[C[0] - 3.4, C[1] + 1.8], [C[0] + 3, C[1] + 2.8]].map(([x, y]) => <Tree key={x} x={x} y={y} k={0.6} />)}
+      {/* The business town: three little shops in a row. */}
+      <Area x={at.biz[0] - 2.7} y={at.biz[1] - 2} w={5.6} d={4.6} c="#c3ccd4" /><Area x={at.biz[0] - 2.55} y={at.biz[1] - 1.85} w={5.3} d={4.3} c="#d3dae0" />
+      <Parts list={([["#35a5e0", "#1f6fc4", 1.5], ["#ffb3c8", "#8a4a2a", 2.3], ["#ffd98a", "#c8431a", 1.7]] as const).flatMap(([c, roof, h], i) => { const x = at.biz[0] - 2.3 + i * 1.65, y = at.biz[1] - 1.5; return [box(x, y, 0, 1.45, 2, h, c), box(x - 0.06, y - 0.06, h, 1.57, 2.12, 0.16, roof), box(x + 0.2, y + 2, 0, 0.45, 0.04, 0.8, "#5e3820"), box(x + 0.78, y + 2, 0.35, 0.5, 0.04, 0.5, "#dff3fd"), ...Array.from({ length: 4 }, (_, k) => box(x + k * 0.3625, y + 2.04, 0.95, 0.3625, 0.4, 0.1, k % 2 ? "#ffffff" : roof))]; })} />
       {/* The dealer: glass all round, a red roof, and a car on the square in front. */}
       <Area x={D[0] - 2.8} y={D[1] - 2.8} w={6.4} d={6.4} c="#dfe7ee" /><Area x={D[0] - 2.6} y={D[1] - 2.6} w={6} d={6} c="#eef3f7" />
       <Parts list={[box(D[0] - 2, D[1] - 2, 0, 4, 3, 0.12, "#8f9aa5"), box(D[0] - 1.9, D[1] - 1.9, 0.12, 3.8, 2.8, 1.9, glass), box(D[0] - 2.2, D[1] - 2.2, 2.02, 4.4, 3.4, 0.5, "#d3121d"), box(D[0] - 2, D[1] - 2, 2.52, 4, 3, 0.1, "#f4f7fa")]} />
@@ -80,7 +84,7 @@ const Ground = memo(function Ground() {
 });
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
-export function CityMap({ here, onClose, onVisit, onFriends, onPassport }: { /** Where you are now. */ here?: string; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz }: { onBiz: () => void; /** Where you are now. */ here?: string; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const pin = "absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
@@ -109,6 +113,9 @@ export function CityMap({ here, onClose, onVisit, onFriends, onPassport }: { /**
         {(() => { const low = state.level < KOPDAR.level, calls = cafeCalls(state, now); return (
           <button type="button" disabled={low} aria-current={here === CAFE ? "location" : undefined} onClick={() => onVisit(CAFE)} style={put(at[CAFE])} className={clsx("group z-20", pin)} aria-label={low ? t(`Kedai kopi, terbuka di level ${KOPDAR.level}`, `Coffee shop, opens at level ${KOPDAR.level}`) : calls ? t("Kedai kopi, hari ini ada kopdar", "Coffee shop, there is a meet today") : t("Kedai kopi", "Coffee shop")}>
             <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent", here === CAFE ? "border-coins" : "border-surface")}><CoffeeIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {KOPDAR.level}</> : CAFE_NAME)}</button>); })()}
+        {(() => { const low = state.level < BIZ.level, calls = townCalls(state, now); return (
+          <button type="button" disabled={low} onClick={onBiz} style={put(at.biz)} className={clsx("group z-10", pin)} aria-label={low ? t(`Kota usaha, terbuka di level ${BIZ.level}`, `Business town, opens at level ${BIZ.level}`) : calls ? t("Kota usaha, ada yang menunggu", "Business town, something is waiting") : t("Kota usaha", "Business town")}>
+            <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><BizIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {BIZ.level}</> : t("Kota usaha", "Your shops"))}</button>); })()}
         <button type="button" aria-current={here === DEALER ? "location" : undefined} onClick={() => onVisit(DEALER)} style={put(at[DEALER])} className={clsx("group z-10", pin)} aria-label={t("Dealer Ferrari", "Ferrari dealer")}>
           <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent max-md:size-13! md:size-17! short:size-12!", here === DEALER ? "border-coins" : "border-surface")}><DealerIcon className="size-9 md:size-12 short:size-8!" /></span>{tag(t("Dealer Ferrari", "Ferrari dealer"))}</button>
       </div></div>

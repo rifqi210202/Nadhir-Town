@@ -499,7 +499,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -519,6 +519,10 @@ export const missions: Mission[] = [
   { id: "pot-try", title: ["Ikut balapan taruhan koin", "Enter a coin race"], event: "pot_entered", target: 1, coins: 300 },
   { id: "pot-win", title: ["Bawa pulang satu patungan koin", "Take home the pot of a coin race"], event: "pot_won", target: 1, coins: 600 },
   { id: "pot-ten", title: ["Menangkan 10 balapan taruhan koin", "Win 10 coin races"], event: "pot_won", target: 10, coins: 5000, credits: 2 },
+  { id: "biz-first", title: ["Bangun usaha pertamamu di kota", "Build your first business in town"], event: "biz_built", target: 1, coins: 400 },
+  { id: "biz-five", title: ["Punya 5 usaha", "Own 5 businesses"], event: "biz_built", target: 5, coins: 4000, credits: 1 },
+  { id: "biz-grow", title: ["Tingkatkan usahamu 10 kali", "Upgrade your businesses 10 times"], event: "biz_grown", target: 10, coins: 6000, credits: 2 },
+  { id: "biz-collect", title: ["Ambil koin dari usaha 50 kali", "Collect from businesses 50 times"], event: "biz_collected", target: 50, coins: 5000, credits: 1 },
   { id: "stamp-five", title: ["Beri 5 cap di paspormu", "Put 5 stamps in your passport"], event: "stamp_made", target: 5, coins: 300 },
   { id: "stamp-many", title: ["Beri 25 cap di paspormu", "Put 25 stamps in your passport"], event: "stamp_made", target: 25, coins: 2500, credits: 1 },
   { id: "stamp-page", title: ["Penuhi 3 halaman paspor", "Fill 3 pages of the passport"], event: "passport_page", target: 3, coins: 4000, credits: 2 },

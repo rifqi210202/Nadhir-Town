@@ -60,7 +60,7 @@ APK dibuat di folder baru bernama `apk`, di samping `app`. Kalau file di `app` h
 
 **React Native dengan Expo (prebuild), TypeScript, dan mesin JavaScript Hermes.**
 
-Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 115 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
+Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 116 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
 
 Kalau pemilik meminta 100% Kotlin, pakai Jetpack Compose. Terjemahkan juga `engine.test.ts`, dan pastikan `random()` di `race.ts` menghasilkan angka yang sama persis.
 
@@ -117,7 +117,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 
 Semua file `.tsx` di `app/src/components` menjadi komponen native. Jangan mengarang tampilan baru: jalankan versi web dan tiru.
 
-Hampir setiap layar punya nomor (S01 sampai S80) di komentar di atas komponennya, misalnya `/** S46.`. Daftarnya ada di `.claude/skills/garasi-gembul-apk/references/layar.md`. Untuk mendapat gambar acuan semua layar di ukuran HP dan desktop:
+Hampir setiap layar punya nomor (S01 sampai S82) di komentar di atas komponennya, misalnya `/** S46.`. Daftarnya ada di `.claude/skills/garasi-gembul-apk/references/layar.md`. Untuk mendapat gambar acuan semua layar di ukuran HP dan desktop:
 
 ```bash
 cd app && npm install && npm run build
@@ -195,7 +195,7 @@ Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan dan tunjukkan hasil
 1. **Pondasi.** Proyek, layar pembuka, nama pemain, simpanan, garasi dengan satu mobil yang bisa digeser dan diperbesar, bilah atas dan menu bawah.
 2. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, Tata garasi, misi, bonus harian, tutorial.
 3. **Balapan.** Semua jenis balapan, speedometer, suara mesin, hitungan "one, two, three, go", XP.
-4. **Fitur lain.** Mode cerita, petualangan, acara, pasar mobil, Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan.
+4. **Fitur lain.** Mode cerita, petualangan, acara, pasar mobil, Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan, kota usaha.
 5. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari galeri, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman.
 6. **Rasa Android.** Getar halus saat menekan tombol dan oper gigi, serta notifikasi saat peti emas siap atau pekerjaan selesai. Minta izin dulu, sediakan tombol mati di Atur, dan jadwalkan di HP tanpa server.
 

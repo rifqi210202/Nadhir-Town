@@ -654,6 +654,17 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - All stamps are drawn in `stamps.tsx` in one ink with their own small glyphs. The emblem on the cover is a compass, not the coat of arms of a country.
 - The button in the garage is called "Paspor", not "Paspor petualangan", because the adventure map has that word already.
 
+## Business town (v1.63, screens S81 and S82)
+
+- Ten kinds of business, one of each, on twelve plots in three rows. The rules are in `biz.ts`, the drawings in `biz-art.tsx`, both our own.
+- A business fills up once and then waits, so nobody has to come back at a fixed hour and nothing is lost. One press collects from every full one.
+- All ten kinds make one ring in which everyone has two friends. A friend next door adds 15%, so the layout is a puzzle that can be changed for free. On the grid the whole ring fits, so every business can have both friends.
+- One finished business is busy each day and earns 50% more. It follows from the date and from what the player owns; nothing is saved for it.
+- While the builders work the clock stands still: `at` moves on by the time they need. A full business is collected first when it is upgraded, so no coins are lost.
+- At level 1 every business pays itself back in 3 to 25 days with three collections a day. A unit test keeps it that way.
+- The map is drawn row by row, so cars of the player pass behind the buildings. With reduced motion there are no cars.
+- On a phone held upright the map is wider than the window and scrolls sideways to the plot that is picked.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

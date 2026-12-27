@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.63", date: "2026-12-28", name: ["Kota usaha", "Business town"], changes: [
+    ["Bangun kotamu sendiri lewat tombol toko di kiri bawah layar atau dari peta kunjungan. Ada 10 usaha: dari cuci mobil dan warung bakso sampai hotel dan museum mobil.", "Build a town of your own with the shop button at the bottom left of the screen or from the town map. There are 10 businesses, from a car wash and a meatball stall to a hotel and a car museum."],
+    ["Setiap usaha mengumpulkan koin sampai penuh, lalu menunggu kamu ambil. Sekali tekan mengambil semua yang penuh. Pom bensin juga memberi bensin dan museum memberi gems.", "Every business gathers coins until it is full and then waits for you. One press collects from all the full ones. The gas station also gives fuel and the museum gives gems."],
+    ["Setiap usaha punya dua teman. Kalau bersebelahan, hasilnya naik 15% untuk setiap teman, jadi susunannya seperti teka-teki kecil. Memindahkan usaha gratis.", "Every business has two friends. Side by side they earn 15% more for each friend, so the layout is a small puzzle. Moving a business is free."],
+    ["Tingkatkan usaha sampai tingkat 5 dan lihat bangunannya ikut tumbuh. Setiap hari ada satu usaha yang ramai dan memberi 50% lebih banyak.", "Upgrade a business up to level 5 and watch the building grow. Every day one of them is busy and earns 50% more."],
+    ["Mobil yang kamu pajang di garasi ikut lewat di jalan kotamu. Ada juga 5 hadiah kota, 4 misi, dan 2 gelar baru.", "Cars on show in your garage drive through the streets of your town. There are also 5 town gifts, 4 missions and 2 new titles."]] },
   { id: "1.62", date: "2026-12-27", name: ["Paspor petualangan", "Adventure passport"], changes: [
     ["Tombol buku merah di kanan layar membuka paspormu. Setiap tempat yang pernah kamu datangi mendapat cap dengan gambar dan tanggalnya sendiri.", "The red book on the right of the screen opens your passport. Every place you have been to gets a stamp with a picture and date of its own."],
     ["Ada 48 tempat di 6 halaman: 20 kota cerita, 3 jalan-jalan jauh, 11 tempat di kotamu, 9 bagian peta petualangan, dan 5 jalanan balap.", "There are 48 places on 6 pages: 20 towns of the story, 3 long trips, 11 places in your own town, 9 parts of the adventure maps and 5 race streets."],

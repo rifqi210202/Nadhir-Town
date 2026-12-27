@@ -32,7 +32,7 @@ const messages: Record<ErrorCode, Text> = {
   fuel: ["Bensin mobil ini belum cukup", "This car does not have enough fuel"], shop: ["Mobil ini masih di pom bensin atau bengkel", "This car is still at the pump or in the workshop"], care: ["Mobil ini perlu servis dulu", "This car needs service first"], engine_max: ["Bagian ini sudah MAX", "This part is at its best"], tuning: ["Mesin mobil ini masih dikerjakan", "The engine of this car is still being worked on"],
 };
 /** What an action sounds like when it pays or costs nothing. */
-const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize", fitPlate: "work", joinMeet: "drive", startPrix: "drive", dropMail: "tap", readLetter: "tap" };
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize", fitPlate: "work", joinMeet: "drive", startPrix: "drive", buildBiz: "work", growBiz: "work", moveBiz: "work", dropMail: "tap", readLetter: "tap" };
 type Gain = Reward & { key: number; /** The part of the coins that was for being quick. */ quick?: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;

@@ -40,6 +40,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/game/sets.ts` | Koleksi mobil: mobil mana yang sekelompok dan hadiahnya. Mobil baru ikut sendiri lewat merek, negara, tahun, atau letak mesin. Setiap mobil harus punya minimal satu koleksi (diuji) |
 | `src/game/album.ts`, `album-shelf.ts` | Album foto: halaman hadiah dan foto mana yang mengisinya. File fotonya di IndexedDB (`garage-album`), bukan di simpanan |
 | `src/game/passport.ts`, `stamps.tsx` | Paspor petualangan: 48 tempat, kapan dianggap dikunjungi, dan gambar capnya. Tempat baru di game sebaiknya juga dapat cap di sini |
+| `src/game/biz.ts`, `biz-art.tsx`, `biz-window.tsx` | Kota usaha: 10 usaha, 12 petak, teman bersebelahan, dan gambar bangunannya di 5 tingkat. Usaha baru harus masuk ke `kinds`, ke lingkaran teman `ring`, dan ke `looks` di `biz-art.tsx` |
 | `src/game/tires.ts` | Main ganti ban: langkah, urutan baut, waktu medali, dan hadiahnya. Semua tekanan lewat `press` |
 | `src/game/trail.ts` | Petualangan peta: peta dan hadiah dihitung dari jam, tanpa server |
 | `src/game/story.ts` | Mode cerita: bab, tokoh, lawan, dan hadiah. Tambah bab hanya di akhir, sepuluh sekaligus (`journeys`). Urutan undiannya jangan diubah, karena perjalanan pemain ikut berubah |
