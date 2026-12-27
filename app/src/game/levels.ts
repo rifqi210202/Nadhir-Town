@@ -11,7 +11,8 @@ type Text = readonly [string, string];
 /** Ten levels each. */
 export const ranks: { from: number; to: number; name: Text }[] = [
   { from: 1, to: 10, name: ["Montir Pemula", "Rookie Mechanic"] }, { from: 11, to: 20, name: ["Juragan Bengkel", "Workshop Boss"] }, { from: 21, to: 30, name: ["Raja Modifikasi", "Tuning King"] },
-  { from: 31, to: 40, name: ["Master Garasi", "Garage Master"] }, { from: 41, to: cat.MAX_LEVEL, name: ["Legenda Kota", "City Legend"] },
+  { from: 31, to: 40, name: ["Master Garasi", "Garage Master"] }, { from: 41, to: 50, name: ["Legenda Kota", "City Legend"] }, { from: 51, to: 60, name: ["Bintang Drag", "Drag Star"] }, { from: 61, to: 70, name: ["Jagoan Nusantara", "Archipelago Ace"] },
+  { from: 71, to: 80, name: ["Kolektor Elite", "Elite Collector"] }, { from: 81, to: 90, name: ["Sultan Garasi", "Garage Sultan"] }, { from: 91, to: cat.MAX_LEVEL, name: ["Legenda Abadi", "Eternal Legend"] },
 ];
 export const rankOf = (level: number) => ranks.find((r) => level <= r.to) ?? ranks.at(-1)!;
 

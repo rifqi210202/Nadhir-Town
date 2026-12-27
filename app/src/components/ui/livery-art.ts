@@ -140,4 +140,22 @@ export const art: Record<string, Art> = {
     const q = 0.34, at = (i: number, j: number): [number, number] => { const k = random((i + 40) * 97 + j + 40); return [(i + k() * 0.7) * q, (j + k() * 0.7) * q]; };
     for (let i = -11; i < 11; i++) for (let j = -9; j < 9; j++) for (const t of [[at(i, j), at(i + 1, j), at(i, j + 1)], [at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]]) { const v = r(); poly(g, v < 0.5 ? `rgb(255 255 255 / ${(0.5 - v) * 0.95})` : `rgb(60 30 160 / ${(v - 0.5) * 0.42})`, ...t); }
   } },
+  lightning: { fold: (g, s) => {
+    const f = g.createLinearGradient(s.a, 0, s.b, 0); f.addColorStop(0, "#0a1440"); f.addColorStop(0.6, "#1b3fa8"); f.addColorStop(1, "#4b2bb8"); fill(g, f); const r = random(61);
+    const bolt = (y: number, w: number) => { const up: [number, number][] = [[s.b + 0.3, y]], down: [number, number][] = []; for (let x = s.b, k = 0; x > s.a - 0.2; x -= 0.22 + r() * 0.16, k++) { const at = y + (k % 2 ? 0.09 : -0.09) + (r() - 0.5) * 0.07, wide = w * (1 - (s.b - x) / (s.b - s.a + 0.5)); up.push([x, at - wide]); down.unshift([x + 0.05, at + wide]); } return [...up, ...down]; };
+    for (const [y, w] of [[0.3, 0.035], [s.w + 0.14, 0.05], [s.w + 0.4, 0.03], [s.w - 0.18, 0.022]] as const) { const b = bolt(y, w); g.save(); g.shadowColor = "#6fe3ff"; g.shadowBlur = 26; poly(g, "#5fd4ff", ...b); g.restore(); g.save(); g.lineJoin = "round"; g.strokeStyle = "#5fd4ff"; g.lineWidth = 0.022; g.beginPath(); b.forEach(([x, q], i) => (i ? g.lineTo(x, q) : g.moveTo(x, q))); g.closePath(); g.stroke(); g.restore(); poly(g, "#ffffff", ...b); }
+  } },
+  songket: { fold: (g) => {
+    fill(g, "#7a0f2b"); const q = 0.3, gold = "#f2c14e", pale = "#ffe9a8", rhomb = (x: number, y: number, w: number, h: number, c: string) => poly(g, c, [x - w, y], [x, y - h], [x + w, y], [x, y + h]);
+    for (let j = -1; j < 10; j++) for (let i = -10; i < 11; i++) { const x = (i + (j % 2 ? 0.5 : 0)) * q, y = j * q * 0.62; rhomb(x, y, q * 0.46, q * 0.56, gold); rhomb(x, y, q * 0.39, q * 0.47, "#7a0f2b"); rhomb(x, y, q * 0.27, q * 0.32, gold); rhomb(x, y, q * 0.17, q * 0.2, "#a3173a"); disc(g, x, y, q * 0.07, pale); for (const m of [-1, 1]) disc(g, x + m * q * 0.33, y, q * 0.03, pale); }
+  } },
+  lava: { plane: (g) => {
+    const r = random(303), q = 0.36, f = g.createRadialGradient(0, 0, 0.2, 0, 0, 2.6); f.addColorStop(0, "#ffe04a"); f.addColorStop(0.5, "#ff7a1a"); f.addColorStop(1, "#e0260f"); fill(g, f);
+    const at = (i: number, j: number): [number, number] => { const k = random((i + 40) * 89 + j * 3 + 50); return [(i + (j % 2 ? 0.5 : 0) + (k() - 0.5) * 0.55) * q, (j + (k() - 0.5) * 0.55) * q * 0.86]; };
+    for (let j = -9; j < 9; j++) for (let i = -10; i < 10; i++) { const c = at(i, j), odd = j % 2 ? 1 : 0, near = [at(i + 1, j), at(i + odd, j + 1), at(i - 1 + odd, j + 1), at(i - 1, j), at(i - 1 + odd, j - 1), at(i + odd, j - 1)]; const pts = near.map((p, k) => { const n = near[(k + 1) % 6], m: [number, number] = [(c[0] + p[0] + n[0]) / 3, (c[1] + p[1] + n[1]) / 3]; return [c[0] + (m[0] - c[0]) * 0.84, c[1] + (m[1] - c[1]) * 0.84] as [number, number]; }); poly(g, r() < 0.5 ? "#231a1c" : "#33262a", ...pts); }
+  } },
+  gold: { plane: (g) => {
+    const f = g.createLinearGradient(-2.4, -0.8, 2.4, 0.8), c = ["#a86f08", "#ffd75a", "#fff6cf", "#f0b429", "#c98a10", "#ffe27a"]; for (let i = 0; i <= 18; i++) f.addColorStop(i / 18, c[i % 6]); fill(g, f);
+    const r = random(19); g.lineCap = "round"; for (let i = 0; i < 90; i++) { const x = r() * 5 - 2.5, y = r() * 4 - 2, l = 0.2 + r() * 0.5; g.strokeStyle = r() < 0.5 ? "rgb(255 255 255 / .3)" : "rgb(120 72 0 / .16)"; g.lineWidth = 0.004 + r() * 0.01; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + l * 0.33); g.stroke(); }
+  } },
 };

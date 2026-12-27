@@ -21,6 +21,7 @@ const tops: Record<ClothId<"top">, Top> = {
   montir: { color: "#2c5f9e", long: true, print: <path d="M50 190H150" stroke="#ff9d2e" strokeWidth="10" />, over: <><Collar c="#234d82" /><path d="M100 150V211" {...bare} /><path d="M100 153V208" fill="none" stroke="#dbe3ea" strokeWidth="2" strokeDasharray="3 3" /><rect x="110" y="161" width="24" height="12" rx="3" fill="#fff" {...thin} /><path d="M115 167H129" stroke="#e8402c" strokeWidth="3" /></> },
   leather: { color: "#33383f", long: true, print: <path d="M62 150C58 170 60 190 62 208" fill="none" stroke="#7d8894" strokeWidth="4" strokeLinecap="round" />, over: <><path d="M84 134 96 211H112L116 134Z" fill="#fbf7ee" {...thin} /><path d="M84 132 72 142 78 154 72 160 95 200Z" fill="#454c55" {...thin} /><path d="M116 132 128 142 122 154 128 160 111 200Z" fill="#454c55" {...thin} /><path d="M126 184 136 180" stroke="#c9d3dc" strokeWidth="3" strokeLinecap="round" /></> },
   racesuit: { color: "#e8322a", sleeve: "#e8322a", long: true, print: <><path d="M50 166H150V186H50Z" fill="#fff" />{Array.from({ length: 20 }, (_, i) => (i % 2 ? <rect key={i} x={50 + i * 5} y="166" width="5" height="10" fill="#1c222a" /> : <rect key={i} x={50 + i * 5} y="176" width="5" height="10" fill="#1c222a" />))}</>, over: <><path d="M84 133C88 145 112 145 116 133L114 127H86Z" fill="#1c222a" {...thin} /><path d="M100 143V211" {...bare} /><circle cx="122" cy="155" r="6" fill="#ffd23f" {...thin} /></> },
+  goldsuit: { color: "#e6ab1f", sleeve: "#e6ab1f", long: true, print: <><path d="M50 166H150V186H50Z" fill="#fff6d8" />{Array.from({ length: 20 }, (_, i) => (i % 2 ? <rect key={i} x={50 + i * 5} y="166" width="5" height="10" fill="#1c222a" /> : <rect key={i} x={50 + i * 5} y="176" width="5" height="10" fill="#1c222a" />))}</>, over: <><path d="M84 133C88 145 112 145 116 133L114 127H86Z" fill="#1c222a" {...thin} /><path d="M100 143V211" {...bare} /><circle cx="122" cy="155" r="6" fill="#e8322a" {...thin} /></> },
 };
 
 const leg = (hem: number, out = 0) => `M58 206H142L${140 + out} ${hem}H${105 - out / 2}L100 ${Math.min(228, hem - 4)} ${95 + out / 2} ${hem}H${60 - out}Z`;
@@ -57,7 +58,7 @@ const hairs: Record<Look["hair"], { back?: string; top?: (c: string) => ReactNod
   bald: {},
 };
 const Temples = ({ c }: { c: string }) => <Both><path d="M51 92C50 80 52 68 56 60L68 60C62 70 58 78 57 92Z" fill={c} {...thin} /></Both>;
-const covers = new Set<Look["hat"]>(["cap", "beanie", "peci", "helmet", "hijab"]);
+const covers = new Set<Look["hat"]>(["cap", "beanie", "peci", "helmet", "goldhelmet", "hijab"]);
 
 const eye = (x: number) => <g key={x}><ellipse cx={x} cy="93" rx="6" ry="8" fill={INK} /><circle cx={x + 2} cy="89.500" r="2.400" fill="#fff" /></g>;
 const SMILE = <path d="M86 112C92 121 108 121 114 112" {...bare} strokeWidth={3.5} />;
@@ -95,6 +96,7 @@ const hats: Record<ClothId<"hat">, ReactNode> = {
   hijab: <><path d="M100 18C154 18 168 64 158 108C154 130 160 146 150 158C134 176 66 176 50 158C40 146 46 130 42 108C32 64 46 18 100 18ZM100 50C70 50 57 70 57 94C57 122 78 135 100 135C122 135 143 122 143 94C143 70 130 50 100 50Z" fillRule="evenodd" fill="#f08bb0" {...line} /><path d="M62 128C76 150 110 158 146 146M54 140C70 158 96 166 120 164" fill="none" stroke="#b8517a" strokeWidth="4" strokeLinecap="round" /><path d="M66 42C74 33 86 29 98 29" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".5" /></>,
   headphones: <><path d="M47 86C34 4 166 4 153 86" fill="none" stroke={INK} strokeWidth="15" strokeLinecap="round" /><path d="M47 84C36 10 164 10 153 84" fill="none" stroke="#ff8a1f" strokeWidth="7" strokeLinecap="round" /><Both><rect x="32" y="74" width="22" height="38" rx="10" fill="#23272e" {...line} /><path d="M38 84V100" stroke="#ff8a1f" strokeWidth="5" strokeLinecap="round" /></Both></>,
   helmet: <><path d="M100 12C156 12 164 56 160 100C158 128 142 142 100 142C58 142 42 128 40 100C36 56 44 12 100 12ZM58 72C54 84 54 100 58 112C74 118 126 118 142 112C146 100 146 84 142 72C124 66 76 66 58 72Z" fillRule="evenodd" fill="#fbfdff" {...line} /><path d="M88 14H112V66C104 65 96 65 88 66Z" fill="#e8322a" {...thin} /><path d="M56 60C78 50 122 50 144 60L142 72C124 66 76 66 58 72Z" fill="#2b3037" {...thin} /><path d="M82 128H118" stroke="#2b3037" strokeWidth="6" strokeLinecap="round" /><path d="M56 40C60 32 66 27 74 24" fill="none" stroke="#a9c6de" strokeWidth="5" strokeLinecap="round" /></>,
+  goldhelmet: <><path d="M100 12C156 12 164 56 160 100C158 128 142 142 100 142C58 142 42 128 40 100C36 56 44 12 100 12ZM58 72C54 84 54 100 58 112C74 118 126 118 142 112C146 100 146 84 142 72C124 66 76 66 58 72Z" fillRule="evenodd" fill="#f0b723" {...line} /><path d="M88 14H112V66C104 65 96 65 88 66Z" fill="#fffaf0" {...thin} /><path d="M56 60C78 50 122 50 144 60L142 72C124 66 76 66 58 72Z" fill="#2b3037" {...thin} /><path d="M82 128H118" stroke="#2b3037" strokeWidth="6" strokeLinecap="round" /><path d="M56 40C60 32 66 27 74 24" fill="none" stroke="#fff3c4" strokeWidth="5" strokeLinecap="round" /></>,
   crown: <><path d="M60 50 52 10 78 28 100 2 122 28 148 10 140 50C116 42 84 42 60 50Z" fill="#ffc21f" {...line} /><path d="M62 44C86 36 114 36 138 44" fill="none" stroke="#fff3c4" strokeWidth="4" /><circle cx="100" cy="30" r="5.500" fill="#e8322a" {...thin} /><circle cx="76" cy="35" r="4" fill="#2f8fe0" {...thin} /><circle cx="124" cy="35" r="4" fill="#2f8fe0" {...thin} /></>,
 };
 
@@ -104,7 +106,7 @@ export type AvatarCrop = keyof typeof crops;
 
 /** The player. Decorative unless it gets a label. */
 export const Avatar = memo(function Avatar({ look, crop = "full", label, className }: { look: Look; crop?: AvatarCrop; label?: string; className?: string }) {
-  const id = useId(), top = tops[look.top], hair = hairs[look.hair], c = look.hairColor, veil = look.hat === "hijab" || look.hat === "helmet", arm = top.long ? LONG : SHORT;
+  const id = useId(), top = tops[look.top], hair = hairs[look.hair], c = look.hairColor, veil = look.hat === "hijab" || look.hat === "helmet" || look.hat === "goldhelmet", arm = top.long ? LONG : SHORT;
   return (
     <svg viewBox={crops[crop]} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={className}>
       <clipPath id={id}><path d={TORSO} /></clipPath>

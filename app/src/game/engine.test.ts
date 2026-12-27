@@ -353,7 +353,7 @@ test("every car can be bought at its own level and has all its pictures", () => 
   }
 });
 test("a backup brings back the whole garage, whatever is going on in it", () => {
-  let s = game({ coins: 2000000, credits: 500, level: 50, xp: 150000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
+  let s = game({ coins: 9000000, credits: 500, level: 100, xp: 400000 }); const car = s.cars[0].id, play = <K extends Parameters<typeof run>[1]>(k: K, i: Parameters<typeof run<K>>[2], at = T) => { s = run(s, k, i, at).state; };
   play("startJob", { id: "r1", job: "rinse", bay: bay(s) }); play("fitRim", { car, rim: cat.rims[0].id }); for (const p of cat.parts) play("fitPart", { car, slot: p.slot, part: p.id }); play("tuneUp", { car, part: "intake", to: 1 });
   for (const m of cat.cars) play("buyCar", { id: `b-${m.id}`, model: m.id }); for (const i of cat.items.filter((x) => !x.gift)) play("buyItem", { id: `i-${i.id}`, item: i.id }); play("expand", { to: 1 });
   play("startDelivery", { id: "t1", delivery: cat.deliveries[0].id, car }); play("decorate", { room: { floor: "planks", wall: "kawung" } }); play("dress", { look: { ...cat.DEFAULT_LOOK, top: "stripe" } }); play("startTour", { id: "t2", tour: "bandung", car: "b-vw-kombi-1965", guests: [guestsOn(dayOf(T))[0].id] }); play("enterShow", { day: dayOf(T), car: "b-mini-cooper-1965" }); play("claimDaily", {}); play("snap", {}); play("openBox", { id: "box1", seed: 1, free: true }); play("hire", { worker: "agus" });
@@ -372,7 +372,7 @@ test("a file that is not a sound backup is refused", () => {
   assert.ok(bad(() => {}), "the file itself is fine");
   for (const text of ["", "halo", "null", "[]", "42", "{}", JSON.stringify(good.save), makeBackup(game(), T).slice(0, -9)]) assert.equal(readBackup(text, T), null, text.slice(0, 20));
   const changes: ((f: any) => void)[] = [
-    (f) => { f.game = "lain"; }, (f) => { f.save = null; }, (f) => { f.save.version = 2; }, (f) => { f.save.name = "<b>"; }, (f) => { f.save.coins = -1; }, (f) => { f.save.coins = "99"; }, (f) => { f.save.level = 51; }, (f) => { f.save.lot = 9; },
+    (f) => { f.game = "lain"; }, (f) => { f.save = null; }, (f) => { f.save.version = 2; }, (f) => { f.save.name = "<b>"; }, (f) => { f.save.coins = -1; }, (f) => { f.save.coins = "99"; }, (f) => { f.save.level = 101; }, (f) => { f.save.lot = 9; },
     (f) => { f.save.cars = []; }, (f) => { delete f.save.cars; }, (f) => { f.save.cars[0].model = "x"; }, (f) => { f.save.cars[0].paint = "url(x)"; }, (f) => { f.save.cars[0].place = { x: 1 }; }, (f) => { f.save.cars[0].fit = { glass: cat.parts.find((p) => p.slot === "body")!.id }; }, (f) => { f.save.cars[0].tune = { turbo: 9 }; }, (f) => { f.save.cars.push(f.save.cars[0]); },
     (f) => { f.save.items[0].item = "x"; }, (f) => { f.save.runs = [{}]; }, (f) => { f.save.counts = { race_won: "1" }; }, (f) => { f.save.chains = { start: null }; }, (f) => { f.save.can = "9"; }, (f) => { f.save.cars[0].fuel = -1; }, (f) => { f.save.cars[0].care = { oil: { at: 0 } }; }, (f) => { f.save.cars[0].shop = { what: "x", startedAt: 0, endsAt: 1 }; }, (f) => { f.save.today = {}; }, (f) => { f.save.claimed = [1]; }];
   for (const c of changes) assert.equal(bad(c), null, String(c));
@@ -433,7 +433,7 @@ test("the tunes have eight notes in every bar", () => {
   for (const t of Object.values(tunes)) { assert.equal(t.melody.length, t.chords.length * 8); for (const x of t.melody) assert.ok(x === "." || /^[A-G][3-6]$/.test(x), x); }
 });
 test("gems are rare: every fifth level, one for a full day, and never for coins", () => {
-  for (let l = 2; l <= cat.MAX_LEVEL; l++) assert.equal(cat.levelReward(l).credits, l % 5 ? undefined : l > 30 ? 5 : 2);
+  for (let l = 2; l <= cat.MAX_LEVEL; l++) assert.equal(cat.levelReward(l).credits, l % 5 ? undefined : l > 50 ? 10 : l > 30 ? 5 : 2);
   const m = cat.items.filter((x) => x.gems); assert.ok(m.length >= 4); let s = game({ level: 30, coins: 0, credits: m[0].gems! });
   const t = run(s, "buyItem", { id: "g", item: m[0].id }, T).state; assert.equal(t.credits, 0); assert.equal(t.coins, 0); assert.ok(t.items.at(-1)!.place); refuses("credits", () => run(t, "buyItem", { id: "g2", item: m[0].id }, T)); refuses("level", () => run(game({ level: 1, credits: 99 }), "buyItem", { id: "g3", item: m[0].id }, T));
   for (const x of m) assert.ok(x.price / 2 < x.gems! * cat.GEMS.coins, "buying with gems and selling never beats the swap");
@@ -765,7 +765,7 @@ test("the Ferrari dealer: five Ferraris, other ones every week, for the price on
   refuses("dealer", () => run(rich, "dealerBuy", { ...ask, model: pairs.flat().find((x) => !lineup(week).some((y) => y.model === x))! }, T)); const late = Date.UTC(2027, 0, 5), then = lineup(weekOf(late) - 1)[0]; refuses("dealer", () => run(rich, "dealerBuy", { id: "d3", model: then.model, paint: then.paint }, late));
 });
 test("liveries: paid once for the whole garage, coins for simple ones and gems for rare ones", () => {
-  assert.equal(new Set(liveries.map((l) => l.id)).size, liveries.length); for (const l of liveries) assert.ok(!l.coins !== !l.credits && l.level >= 1 && l.level <= 10, l.id);
+  assert.equal(new Set(liveries.map((l) => l.id)).size, liveries.length); for (const l of liveries) assert.ok(!l.coins !== !l.credits && l.level >= 1 && l.level <= cat.MAX_LEVEL, l.id);
   const base = game({ level: 5, coins: 20000, credits: 60 }), s = { ...base, cars: [...base.cars, { ...structuredClone(base.cars[0]), id: "second", place: null }] } as State, car = s.cars[0].id, on = (st: State, livery: string, c = car) => run(st, "fitLivery", { car: c, livery }, T).state;
   const a = on(s, "stripes"); assert.equal(a.coins, s.coins - 600); assert.equal(a.credits, s.credits); assert.equal(a.cars[0].fit?.livery, "stripes"); assert.equal(a.counts.livery_on, 1); assert.deepEqual(on(a, "stripes"), a); const both = on(a, "stripes", "second"); assert.equal(both.coins, a.coins, "the second car wears it for free");
   const g = on(a, "kawung"); assert.equal(g.credits, a.credits - livery("kawung").credits!); assert.equal(g.coins, a.coins); const off = on(g, "standard"); assert.equal(off.cars[0].fit?.livery, undefined); assert.equal(on(off, "kawung").credits, off.credits, "still yours after taking it off");
@@ -868,7 +868,7 @@ test("mastery: a job done often pays a bonus once, and more from then on", () =>
 });
 
 test("things that earn coins fill up once, one of each kind, and wait", () => {
-  assert.equal(earners.length, 12); for (const e of earners) { assert.ok(e.earns.coins > 0 && e.earns.ms >= 3_600_000 && e.earns.ms <= 8 * 3_600_000); assert.ok(e.price >= e.earns.coins * 10, `${e.id} has to earn its price back slowly`); }
+  assert.equal(earners.length, 14); for (const e of earners) { assert.ok(e.earns.coins > 0 && e.earns.ms >= 3_600_000 && e.earns.ms <= 8 * 3_600_000); assert.ok(e.price >= e.earns.coins * 10, `${e.id} has to earn its price back slowly`); }
   assert.ok(!isEarner("cone")); const H = 3_600_000, drinks = earners.find((e) => e.id === "drinks")!, D = drinks.earns;
   let s = run(game({ level: 6, xp: 1500, coins: 9000 }), "buyItem", { id: "d1", item: "drinks" }, T).state; assert.deepEqual(s.till, { drinks: T }); assert.equal(tillWait(s, drinks, T + H), H);
   assert.deepEqual(run(s, "emptyTill", {}, T + H).state, s, "nothing is full, nothing happens"); assert.equal(full(s, T + D.ms - 1).length, 0);
@@ -924,16 +924,18 @@ test("the second floor: built in steps, filled from anywhere, and never in the w
   const look = run(s, "decorateLoft", { room: { floor: "concrete", wall: "brick" } }, T).state; assert.equal(look.room.floor, s.room.floor); assert.equal(look.loft.room.floor, "concrete"); assert.equal(look.coins, s.coins - 500); assert.equal(run(look, "decorate", { room: { floor: "concrete", wall: "brick" } }, T).state.coins, look.coins, "bought once, good for both");
 });
 
-test("fifty levels: old saves go on where they stopped, two levels give a car, and something opens on the way", () => {
-  assert.equal(cat.MAX_LEVEL, 50); const pay = (l: number) => cat.levelReward(l).coins; for (let l = 2; l <= 50; l++) assert.ok(pay(l) > pay(l - 1)); assert.deepEqual([1, 25, 30, 34, 35, 45, 50].map(cat.workersAt), [2, 8, 8, 8, 9, 10, 10]);
+test("a hundred levels: old saves go on where they stopped, seven levels give a car, and something opens on the way", () => {
+  assert.equal(cat.MAX_LEVEL, 100); const pay = (l: number) => cat.levelReward(l).coins; for (let l = 2; l <= 100; l++) { assert.ok(pay(l) > pay(l - 1)); assert.ok(cat.xpFor(l + 1) - cat.xpFor(l) > cat.xpFor(l) - cat.xpFor(l - 1), `level ${l} asks for more than the one before`); } assert.deepEqual([1, 25, 30, 34, 35, 45, 50, 60, 80, 100].map(cat.workersAt), [2, 8, 8, 8, 9, 10, 10, 11, 12, 12]);
   // Someone who was stuck at 30 with experience to spare gets all of it at the next XP.
   const job = cat.job("rinse"), work = (s: State, id = `r${s.level}`) => run({ ...s, runs: [{ id, job: "rinse", bay: "b", startedAt: T, endsAt: T, expiresAt: T + 9, coins: job.coins, xp: job.xp }] }, "collect", { run: id }, T);
   const stuck = game({ level: 30, xp: cat.xpFor(41), coins: 0, credits: 0 }), a = work(stuck); assert.deepEqual(a.reward?.levels, [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41]); assert.equal(a.state.level, 41); assert.equal(a.state.credits, 10);
   assert.equal(a.state.coins, job.coins + a.reward!.levels.reduce((n, l) => n + pay(l), 0)); assert.equal(a.state.cars.length, stuck.cars.length + 1); assert.equal(a.state.cars.at(-1)!.id, "level-40"); assert.equal(a.state.cars.at(-1)!.model, "honda-nsx-2003"); assert.ok(readBackup(makeBackup(a.state, T), T));
-  const last = work({ ...a.state, level: 49, xp: cat.xpFor(50) - 1 }); assert.equal(last.state.level, 50); assert.equal(last.state.cars.at(-1)!.model, "ferrari-laferrari-2013"); const over = work({ ...last.state, xp: 9e6 }); assert.equal(over.state.level, 50); assert.equal(over.state.cars.length, last.state.cars.length, "the last car comes once");
+  const last = work({ ...a.state, level: 49, xp: cat.xpFor(50) - 1 }); assert.equal(last.state.level, 50); assert.equal(last.state.cars.at(-1)!.model, "ferrari-laferrari-2013"); assert.equal(cat.xpFor(50), 122500, "nobody at 50 loses anything");
+  const over = work({ ...last.state, credits: 0, xp: 9e6 }); assert.equal(over.state.level, 100); assert.equal(over.state.credits, 100); assert.deepEqual(over.state.cars.slice(last.state.cars.length).map((c) => c.id), ["level-60", "level-70", "level-80", "level-90", "level-100"]); assert.equal(new Set(over.state.cars.slice(-7).map((c) => c.model)).size, 7, "seven different cars"); assert.equal(over.state.cars.at(-1)!.paint, "#e3a81c", "the last one is gold");
+  assert.ok(readBackup(makeBackup(over.state, T), T)); const again = work(over.state, "again"); assert.equal(again.state.level, 100); assert.equal(again.state.cars.length, over.state.cars.length, "the last car comes once");
   assert.equal(cat.levelCar(40, [{ model: "honda-nsx-2003" }]), "lamborghini-countach-1985"); assert.equal(cat.levelCar(40, cat.allCars.map((c) => ({ model: c.id }))), "honda-nsx-2003"); assert.equal(cat.levelCar(41, []), undefined); for (const id of Object.values(cat.levelCars).flat()) cat.carModel(id);
   // The list of levels.
-  assert.equal(ranks[0].from, 1); ranks.forEach((r, i) => assert.equal(r.to + 1, ranks[i + 1]?.from ?? cat.MAX_LEVEL + 1)); assert.equal(rankOf(10), ranks[0]); assert.equal(rankOf(11), ranks[1]); assert.equal(rankOf(50), ranks[4]);
-  const all = Array.from({ length: 50 }, (_, i) => opensAt(i + 1)), shown = all.flatMap((x) => x.shown), empty = all.map((x, i) => (x.shown.length || x.other.length || cat.levelCars[i + 1] ? 0 : 1)); assert.equal(shown.length, cat.cars.length + cat.dealerCars.length + cat.items.filter((x) => !x.gift).length + cat.roomStyles.filter((x) => x.price).length);
+  assert.equal(ranks[0].from, 1); ranks.forEach((r, i) => assert.equal(r.to + 1, ranks[i + 1]?.from ?? cat.MAX_LEVEL + 1)); assert.equal(rankOf(10), ranks[0]); assert.equal(rankOf(11), ranks[1]); assert.equal(rankOf(50), ranks[4]); assert.equal(rankOf(51), ranks[5]); assert.equal(rankOf(100), ranks[9]);
+  const all = Array.from({ length: 100 }, (_, i) => opensAt(i + 1)), shown = all.flatMap((x) => x.shown), empty = all.map((x, i) => (x.shown.length || x.other.length || cat.levelCars[i + 1] ? 0 : 1)); assert.equal(shown.length, cat.cars.length + cat.dealerCars.length + cat.items.filter((x) => !x.gift).length + cat.roomStyles.filter((x) => x.price).length);
   assert.ok(!empty.join("").includes("111"), "never three levels in a row with coins only"); assert.ok(opensAt(35).other.some((x) => x.names.some((n) => n[1] === "up to 25 cars"))); assert.ok(opensAt(22).other.some((x) => x.what[1] === "Land"));
 });

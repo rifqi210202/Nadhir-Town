@@ -6,20 +6,20 @@ Password recovery,account,must,yes,skip,no accounts so nothing to recover
 Guided tutorial (first job then paint then practice race then avatar then missions),onboarding,must,yes,yes,"six steps with pointer and skip, avatar step included"
 Isometric garage view with placed cars and objects,garage,must,yes,yes,"drag to look around, zoom, keyboard reachable"
 Edit Garage shop and placement,garage,must,yes,yes,"bays, storage, decor, expansion, rotate, sell, 10 floors and 9 walls"
-"Functional items: things in the garage that earn coins by themselves",garage,should,yes,yes,"S56; twelve kinds, 35 to 1,100 coins every 1 to 8 hours, only one of each kind earns; full until collected, one press takes everything; numbers and drawings are ours"
+"Functional items: things in the garage that earn coins by themselves",garage,should,yes,yes,"S56; fourteen kinds, 35 to 2,200 coins every 1 to 8 hours, only one of each kind earns; full until collected, one press takes everything; numbers and drawings are ours"
 Lot expansions,garage,must,yes,partial,"ours: one plot of 10x10, then the plot next door is for sale at a sign, seven times, up to 32x32; theirs reach 40x40; the extra floor is a line of its own"
-Second floor,garage,should,yes,yes,"S57, owner request; a showroom of fixed stands for 4, 9, 16 or 25 cars plus 4 to 10 things; coins and a level; Edit, the photo and visits stay on the first floor, as the owner asked"
+Second floor,garage,should,yes,yes,"S57, owner request; a showroom of fixed stands for 4 to 49 cars plus 4 to 14 things; coins and a level; Edit, the photo and visits stay on the first floor, as the owner asked"
 Work bay jobs: pick start wait collect,jobs,must,yes,yes,twelve jobs from 1 min to 24 h; pictures of their own and a filter by length
 "Job mastery: a job done often pays a bonus, then more coins and XP",jobs,should,yes,yes,"S06; five levels per job, 2 to 300 times; 200 to 5,000 coins once per level and 1 gem on the last; +3% pay and +10% XP per level; theirs pays 5,000 coins at 200 car washes"
 Uncollected jobs spoil,jobs,must,yes,yes,"ours: after the job length again, never under 10 min"
 Finish a job instantly for credits,jobs,should,yes,yes,"ours: 2 gems, one more for every 4 hours left over 8"
 Worker cap that grows with level,jobs,must,yes,yes,"2 at level 1 to 8 at level 25, then 9 at 35 and 10 at 45"
-Hire neighbors as workers,jobs,should,yes,partial,"ours: six computer employees with skills and stars, paid once; real neighbors need accounts"
+Hire neighbors as workers,jobs,should,yes,partial,"ours: eight computer employees with skills and stars, paid once; real neighbors need accounts"
 Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; cost 1 to 4 fuel instead of coins; car is away; never spoils; engine parts cut the time
 Car tasks: road trip with neighbor passengers,jobs,should,yes,partial,"theirs: 24 h costs 250 coins and pays per passenger; ours: three destinations, six computer passengers a day, a tip when the car fits their wish; real neighbors need accounts"
 Car shop with classes and level locks,cars,must,yes,yes,4 classes and level locks; 20 cars
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
-XP and levels with rewards,economy,must,yes,yes,"50 levels in five ranks; S58 lists every level with its prize and what opens there; double coins above 30, a car at 40 and 50; a new level also fills the tank"
+XP and levels with rewards,economy,must,yes,yes,"100 levels in ten ranks; S58 lists every level with its prize and what opens there; double coins above 30 and triple above 50, a car at 40 and every tenth level after; a new level also fills the tank"
 Fuel per car,economy,should,yes,yes,"owner request: every car has a tank of its own and does not refill by itself; 20 models with 20 different tank sizes from 8 to 27; a race costs 2; 20 coins and 2 min per unit at the pump; 2 gems skip the wait; prizes fill a jerrycan; full on level up"
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
 Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,yes,"rims, tires, body kits, lights and window film: six designs each; suspension: five heights; live preview on all cars, front and back"

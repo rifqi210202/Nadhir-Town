@@ -467,6 +467,14 @@ The owner asked for a second floor, but Edit, the garage photo and visits had to
 - `levels.ts` reads what opens at a level from the lists themselves. New content shows up in the window by itself.
 - The 50 levels are five ranks with a name. A rank is only a name, it changes nothing.
 
+## A hundred levels (v1.48, screen S58)
+
+- `MAX_LEVEL` is 100. Up to 50 the XP is what it was, so nobody loses a level. Above 50 every level asks for only 20 XP more than the last one (before it was 100), or the end would be out of reach: level 100 takes 397,000 XP in all, a little over three times level 50.
+- Prizes grow in three steps (`tier`): normal, double above 30, triple above 50. Gems are 2, 5 and 10.
+- Something opens at least every third level, as before: nine items, seven floors and walls, four liveries, two clothes, two employees, two more steps of the second floor (36 and 49 cars) and two workers.
+- Seven levels give a car. A player who has none of them gets seven different ones. The car of level 100 is gold (`levelPaint`).
+- Ten tabs do not fit on a phone, so the level window has arrows now, and shows the rank of the ten levels.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

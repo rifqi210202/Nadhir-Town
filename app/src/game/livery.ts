@@ -24,6 +24,10 @@ export const liveries: Livery[] = [
   { id: "scales", name: ["Sisik Naga", "Dragon Scales"], level: 7, credits: 20 },
   { id: "galaxy", name: ["Galaksi", "Galaxy"], level: 8, credits: 25 },
   { id: "holo", name: ["Hologram", "Hologram"], level: 10, credits: 35 },
+  { id: "lightning", name: ["Petir", "Lightning"], level: 51, coins: 45000 },
+  { id: "songket", name: ["Songket Emas", "Golden Songket"], level: 63, credits: 45 },
+  { id: "lava", name: ["Lava Pijar", "Glowing Lava"], level: 77, credits: 55 },
+  { id: "gold", name: ["Emas Murni", "Pure Gold"], level: 88, credits: 80 },
 ];
 export const livery = (id: string) => { const l = liveries.find((x) => x.id === id); if (!l) throw new Error(`unknown livery ${id}`); return l; };
 

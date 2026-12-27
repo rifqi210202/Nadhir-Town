@@ -217,11 +217,11 @@ function LevelBar({ level, value, max, popped, onPress }: { level: number; value
     <Shell {...(onPress && { type: "button", onClick: onPress })} className={clsx(onPress && "pointer-events-auto hover:brightness-110", "gloss-blue on-hud relative flex h-11 items-center rounded-pill border-2 border-surface pr-3 pl-12 text-on-hud shadow-pop")}>
       <div className={clsx("absolute -top-1.5 -left-1 grid size-13 place-items-center", popped && "anim-pop")}>
         <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0"><path d="m24 2 6.6 13.6 15 2.1-10.9 10.5 2.6 14.8L24 36 10.7 43l2.6-14.8L2.400 17.7l15-2.1Z" className="fill-coins stroke-cta-edge" strokeWidth="2.5" strokeLinejoin="round" /></svg>
-        <p className="wide relative pt-1 text-base text-on-cta"><span className="sr-only">Level </span>{level}</p>
+        <p className={clsx("wide relative pt-1 text-on-cta", level > 99 ? "text-sm" : "text-base")}><span className="sr-only">Level </span>{level}</p>
       </div>
       <div className="relative h-5 w-18 overflow-hidden rounded-pill border border-hud bg-hud sm:w-28">
         <div aria-hidden className="absolute inset-y-0 left-0 bg-tile-valid" style={{ width: `${max ? Math.min(100, (value / max) * 100) : 100}%` }} />
-        <p className="relative text-center text-sm leading-[18px] font-bold whitespace-nowrap"><span className="sr-only">XP: </span>{max ? <>{formatAmount(have, lang)}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</> : t("Penuh", "Full")}</p>
+        <p className={clsx("relative text-center leading-[18px] font-bold whitespace-nowrap", max && max > 999 ? "text-xs tracking-tight sm:text-sm sm:tracking-normal" : "text-sm")}><span className="sr-only">XP: </span>{max ? <>{formatAmount(have, lang)}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</> : t("Penuh", "Full")}</p>
       </div>
     </Shell>
   );
