@@ -397,6 +397,19 @@ The gallery was sorted by category from the start, but with small labels and car
 - One to five stars and the word say the same as the color, for people who cannot tell the colors apart.
 - The buttons filter by category and work together with unlocked and locked. A locked car keeps the color of its category, with a dashed edge.
 
+## Job mastery (v1.42, screen S06)
+
+The guide of the reference game says a job done often gains mastery: 200 car washes pay 5,000 coins, and each wash gives a little more XP after that. Ours had nothing like it. The numbers and names here are our own.
+
+- `mastery.ts` holds the goals, the prizes and the gain. The save only counts finished jobs per kind in `skill`; the level is always worked out from that, so the two cannot disagree.
+- Goals differ per job: 300 quick rinses or 80 panel repairs for the top level. A night-long job done 300 times would take months.
+- The share of mastery is added to the share of an employee, not multiplied: at most +15% from mastery and +35% from the best employee, before the season.
+- Pay is fixed when a job starts, as before. A new level counts from the next start.
+- A prize is paid together with the job that earns it, so there is nothing to claim or forget. Spoiled jobs do not count.
+- Older saves start at zero. They only knew the total of all jobs, not which ones.
+- Six gems in total for the top of all six jobs, so gems stay rare.
+- Not known yet: whether the goals feel right over weeks of play.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

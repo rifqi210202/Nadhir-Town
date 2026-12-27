@@ -8,6 +8,7 @@ Isometric garage view with placed cars and objects,garage,must,yes,yes,"drag to 
 Edit Garage shop and placement,garage,must,yes,yes,"bays, storage, decor, expansion, rotate, sell, 10 floors and 9 walls"
 Lot expansions,garage,must,yes,partial,"ours: one plot of 10x10, then the plot next door is for sale at a sign, seven times, up to 32x32; theirs reach 40x40 and extra floors"
 Work bay jobs: pick start wait collect,jobs,must,yes,yes,six jobs from 1 min to 8 h
+"Job mastery: a job done often pays a bonus, then more coins and XP",jobs,should,yes,yes,"S06; five levels per job, 3 to 300 times; 200 to 5,000 coins once per level and 1 gem on the last; +3% pay and +10% XP per level; theirs pays 5,000 coins at 200 car washes"
 Uncollected jobs spoil,jobs,must,yes,yes,"ours: after the job length again, never under 10 min"
 Finish a job instantly for credits,jobs,should,yes,yes,ours: 2 credits
 Worker cap that grows with level,jobs,must,yes,yes,2 at level 1 to 8 at level 25

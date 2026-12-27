@@ -17,6 +17,7 @@ import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
 import { gacha, pullCar, type Pay } from "./gacha.ts";
 import { spinBox, spinCar, type SpinBoxId, type Spun } from "./spin.ts";
 import { collect, SEASON, seasonNow, seasonOn } from "./season.ts";
+import { mastery, masteryOf, PRIZES } from "./mastery.ts";
 import { crew, fareOf, guest, guestsOn, jobWith, worker, type Seen } from "./people.ts";
 import { GOALS, leagueNow, POINTS, prizeFor } from "./league.ts";
 import { judgeCar, placeIn, showOn, total } from "./show.ts";
@@ -72,6 +73,8 @@ export type State = {
   trail: { season: number; picks: number[] };
   /** Employees you hired, with the jobs each one has finished. */
   crew: Record<string, number>;
+  /** Mastery: how often you finished each job. A missing job counts as never. */
+  skill: Record<string, number>;
   /** Passengers who already went on a trip today. */
   rode: { day: string; ids: string[] };
   /** The last car show: the car as the judges saw it, and the level that decided who else came. */
@@ -96,7 +99,7 @@ export type State = {
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
+export type Outcome = { reward?: Reward; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
   /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean };
   /** The car that came out of the gacha, how many of that model you had before, and whether it went to storage. */ gacha?: { model: string; had: number; stored: boolean };
   /** What a story race paid. `again` means it was won before, `instead` are the coins for something you had already. */ story?: { again?: true; prize: Prize; instead?: number; stored?: boolean; chapter?: boolean } };
@@ -170,7 +173,7 @@ export function upgradeSave(s: State, now: number): State {
   s.daily = { day: s.daily.day, days: s.daily.days ?? (s.daily as unknown as { streak?: number }).streak ?? 0 };
   s.season ??= { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 };
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
-  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
+  s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; meet(s); s.skill ??= {}; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.hood ??= { day: "", done: {}, friends: {} };
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -262,7 +265,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 } }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, known: [cat.STARTER_CAR], skill: {}, chest: { at: 0, last: "" }, liveries: [], prints: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -322,7 +325,7 @@ export const actions = {
     need(s.level >= j.level, "level"); const who = i.crew ? worker(i.crew) : undefined;
     if (who) { need(who.id in s.crew, "gone"); need(!crewBusy(s, who.id, now), "crew"); } else need(workersBusy(s, now) < cat.workersAt(s.level), "workers");
     pay(s, { coins: -j.cost });
-    const x = jobWith(j, who, who && s.crew[who.id]), ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : x.ms;
+    const x = jobWith(j, who, who && s.crew[who.id], mastery(s.skill, j.id).level), ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : x.ms;
     s.runs.push({ id: i.id, job: j.id, bay: i.bay, startedAt: now, endsAt: now + ms, expiresAt: now + ms + (x.safe ? 100 * 365 * 86_400_000 : cat.graceFor(j.ms)), coins: seasonPay(now, "job", j.id, x.coins), xp: x.xp, ...(who && { crew: who.id }) });
     happened(s, "job_started", now); return {};
   },
@@ -334,7 +337,8 @@ export const actions = {
     s.runs = s.runs.filter((x) => x !== r); s.lastCollected = [r.id, ...s.lastCollected].slice(0, 20);
     if (status === "spoiled") return {};
     if (r.crew) s.crew[r.crew]++;
-    const reward = earn(s, { coins: r.coins, xp: r.xp }); happened(s, "job_collected", now); return { reward };
+    const had = mastery(s.skill, r.job), level = masteryOf(r.job, s.skill[r.job] = had.done + 1), up = level > had.level, prize: { coins: number; credits?: number } = up ? PRIZES[level - 1] : { coins: 0 };
+    const reward = earn(s, { coins: r.coins + prize.coins, xp: r.xp, ...(prize.credits && { credits: prize.credits }) }); happened(s, "job_collected", now); return { reward, ...(up && { mastery: { job: r.job, level } }) };
   },
   /** Employees are paid once and stay. */
   hire(s: State, i: { worker: string }, now: number): Outcome {

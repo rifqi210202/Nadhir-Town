@@ -12,6 +12,7 @@ import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
 import { crewBusy, runStatus, workersBusy } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
+import { levelNames, mastery, masteryGain, MASTERY_MAX, PRIZES } from "@/game/mastery";
 import { crew, gainOf, jobWith, STARS, starsFor, worker, type Perk, type Worker } from "@/game/people";
 import { useGame, useNow } from "@/game/store";
 import { seasonPay } from "@/game/climate";
@@ -25,6 +26,12 @@ export function perkText(w: Worker, jobs: number, t: (a: string, b: string) => s
 function Stars({ jobs }: { jobs: number }) {
   const { t } = useLang(), n = starsFor(jobs);
   return <span role="img" aria-label={t(`${n} dari 3 bintang`, `${n} of 3 stars`)} className="inline-flex">{STARS.map((x, i) => <Star key={x} aria-hidden className={clsx("size-4", i < n ? "fill-coins text-cta-edge" : "text-line-input")} />)}</span>;
+}
+
+/** One bar for every level of mastery, filled as far as you got. */
+function Levels({ level, className }: { level: number; className?: string }) {
+  const { t } = useLang();
+  return <span role="img" aria-label={t(`Keahlian tingkat ${level} dari ${MASTERY_MAX}`, `Mastery level ${level} of ${MASTERY_MAX}`)} className={clsx("inline-flex shrink-0 gap-0.5", className)}>{PRIZES.map((_, i) => <span key={i} className={clsx("h-2.5 w-3 rounded-sm border", i < level ? "border-cta-edge bg-coins" : "border-line-input bg-surface-sunken")} />)}</span>;
 }
 
 /** S06. Pick a job and who does it, or look at the one that is running. */
@@ -49,6 +56,7 @@ export function JobsWindow({ bay, onClose }: { bay: string; onClose: () => void 
     <GameWindow open onOpenChange={change} title={t("Pilih pekerjaan", "Pick a job")} tabs={[
       { value: "jobs", label: t("Pekerjaan", "Jobs"), content: <JobList bay={bay} blocked={!!run} onClose={onClose} /> },
       { value: "crew", label: t(`Karyawan (${hired} dari ${crew.length})`, `Employees (${hired} of ${crew.length})`), content: <CrewList /> },
+      { value: "skill", label: t("Keahlian", "Mastery"), content: <SkillList /> },
     ]} />
   );
 }
@@ -75,13 +83,14 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
       {full && <p role="status" className="mb-2 rounded-md bg-warning-soft p-3 text-sm text-warning">{who ? t(`${who.name} masih sibuk. Pilih orang lain dulu.`, `${who.name} is still busy. Pick somebody else.`) : t("Semua pekerja sibuk. Tunggu satu selesai, ajak karyawan, atau naik level.", "All workers are busy. Wait for one to finish, hire somebody, or level up.")}</p>}
       <ul>
         {cat.jobs.map((j) => {
-          const locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name), x = jobWith(j, who, who && state.crew[who.id]), better = "font-bold text-success";
+          const locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name), m = mastery(state.skill, j.id), x = jobWith(j, who, who && state.crew[who.id], m.level), better = "font-bold text-success";
           return (
             <li key={j.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
               <WrenchIcon className={clsx("size-9 shrink-0", locked && "opacity-40 grayscale")} />
               <div className="min-w-0 grow">
                 <p className="font-semibold">{name}</p>
                 <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className={clsx("inline-flex items-center gap-1", x.ms < j.ms && better)}><Clock aria-hidden className="size-4" />{formatTime(x.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span className={clsx(x.xp > j.xp && better)}>+{x.xp} XP</span><SeasonBonus now={now} kind="job" id={j.id} /></p>
+                {!locked && <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted"><Levels level={m.level} /><span className="whitespace-nowrap">{m.goal ? `${formatAmount(m.done, lang)}/${formatAmount(m.goal, lang)}` : t(...levelNames[m.level])}</span></p>}
               </div>
               <Price amount={seasonPay(now, "job", j.id, x.coins)} currency="coins" />
               {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p>
@@ -90,6 +99,30 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
           );
         })}
       </ul>
+    </>
+  );
+}
+
+/** How good you are at each job, what that is worth, and what the next level brings. */
+function SkillList() {
+  const { state } = useGame(), { lang, t } = useLang(), top = masteryGain(MASTERY_MAX), share = (n: number) => `+${Math.round(n * 100)}%`;
+  return (
+    <>
+      <p className="mb-3 text-sm">{t(`Makin sering sebuah pekerjaan diselesaikan, makin ahli kamu. Setiap tingkat memberi bonus koin satu kali, lalu bayaran dan XP pekerjaan itu naik seterusnya, sampai ${share(top.coins)} dan ${share(top.xp)}. Yang hangus tidak dihitung.`, `The more often you finish a job, the better you get at it. Every level pays a bonus once, and from then on that job pays more coins and XP, up to ${share(top.coins)} and ${share(top.xp)}. Spoiled jobs do not count.`)}</p>
+      <ul className="grid gap-3 md:grid-cols-2">{cat.jobs.map((j) => {
+        const { done, level, goal } = mastery(state.skill, j.id), now = masteryGain(level), locked = state.level < j.level, prize = PRIZES[level], name = t(...j.name);
+        return (
+          <li key={j.id} data-skill={j.id} className={clsx("flex items-center gap-3 rounded-md border-2 p-3 shadow-card", level ? "border-accent bg-accent-soft" : "border-line")}>
+            <WrenchIcon className={clsx("size-12 shrink-0", locked && "opacity-40 grayscale")} />
+            <div className="min-w-0 grow">
+              <p className="flex flex-wrap items-center justify-between gap-x-2 leading-5 font-bold">{name}<Levels level={level} /></p>
+              <p className="mt-0.5 text-sm font-semibold">{t(...levelNames[level])}{level > 0 && <span className="text-success"> · {t("bayaran", "pay")} {share(now.coins)}, XP {share(now.xp)}</span>}</p>
+              {locked ? <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p> : goal ? <>
+                <div role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={goal} aria-valuenow={done} className="mt-1.5 h-3 overflow-hidden rounded-pill border border-line-input bg-surface-sunken"><div className="h-full rounded-pill bg-tile-valid" style={{ width: `${(done / goal) * 100}%` }} /></div>
+                <p className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-sm text-muted"><span>{t(`${formatAmount(done, lang)} dari ${formatAmount(goal, lang)} kali`, `${formatAmount(done, lang)} of ${formatAmount(goal, lang)} times`)}</span><span className="inline-flex items-center gap-1.5"><span className="sr-only">{t("Bonus berikutnya", "Next bonus")}</span><Price amount={prize.coins} currency="coins" className="text-sm" />{"credits" in prize && <Price amount={prize.credits} currency="credits" className="text-sm" />}</span></p>
+              </> : <p className="mt-1 text-sm text-muted">{t(`${formatAmount(done, lang)} kali, sudah tingkat tertinggi`, `${formatAmount(done, lang)} times, the highest level`)}</p>}
+            </div>
+          </li>); })}</ul>
     </>
   );
 }

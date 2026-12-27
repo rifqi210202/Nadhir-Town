@@ -26,6 +26,7 @@ import { carFacts } from "./car-facts.ts";
 import { questNow, questsOn, questsWait, weekly, weeklyPool } from "./quest.ts";
 import { collect, EID, SEASON, seasonNow, seasonOn, seasons, seasonsAhead, seasonWaits, TOKENS } from "./season.ts";
 import { crew, fareOf, gainOf, guests, guestsOn, jobWith, STARS, worker } from "./people.ts";
+import { GOALS as TIMES, levelNames, mastery, masteryGain, MASTERY_MAX, masteryOf, PRIZES } from "./mastery.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
 import { seasonOf, trailNow, trailOf } from "./trail.ts";
@@ -845,4 +846,20 @@ test("five seasons of three days follow each other, and each one raises the pay 
   const send = (id: ClimateId) => run(s, "startDelivery", { id: "t", delivery: "pizza", car: s.cars[0].id }, day(id)).state.trips[0].coins; assert.equal(send("autumn"), seasonPay(day("autumn"), "delivery", "pizza", 70)); assert.equal(send("autumn"), 88); assert.equal(send("rain"), 70);
   const ride = (id: ClimateId) => { const g = guestsOn(dayOf(day(id)))[0], t = cat.tours[0], out = run(s, "startTour", { id: "t", tour: t.id, car: s.cars[0].id, guests: [g.id] }, day(id)).state.trips[0].coins; return out / fareOf(t, g, s.cars[0]); }; assert.ok(Math.abs(ride("spring") - 1.25) < 0.01); assert.equal(ride("snow"), 1);
   const begun = run(s, "startJob", { id: "r", job: "rinse", bay: bay(s) }, day("rain")).state; assert.equal(run(begun, "collect", { run: "r" }, day("rain") + rinse.ms).reward?.coins, 44, "the pay is fixed when the work begins");
+});
+
+test("mastery: a job done often pays a bonus once, and more from then on", () => {
+  assert.deepEqual(Object.keys(TIMES), cat.jobs.map((j) => j.id)); assert.equal(levelNames.length, MASTERY_MAX + 1);
+  for (const j of cat.jobs) { const g = TIMES[j.id]; assert.equal(g.length, MASTERY_MAX); g.forEach((n, i) => assert.ok(n > (g[i - 1] ?? 0))); assert.equal(masteryOf(j.id, g[0] - 1), 0); assert.equal(masteryOf(j.id, g[4] + 999), MASTERY_MAX); }
+  cat.jobs.forEach((j, i) => { if (i) assert.ok(TIMES[j.id][4] < TIMES[cat.jobs[i - 1].id][4], "longer jobs need fewer"); });
+  const once = (s: State, id: string, late = 0) => { const a = run(s, "startJob", { id, job: "rinse", bay: bay(s) }, T).state; return { pay: a.runs[0], ...run(a, "collect", { run: id }, a.runs[0].endsAt + late) }; };
+  const s = game({ coins: 1000, skill: { rinse: 8 } }), nine = once(s, "a"); assert.equal(nine.state.skill.rinse, 9); assert.equal(nine.mastery, undefined); assert.equal(nine.reward?.coins, rinse.coins);
+  const ten = once(nine.state, "b"); assert.deepEqual(ten.mastery, { job: "rinse", level: 1 }); assert.equal(ten.reward?.coins, rinse.coins + PRIZES[0].coins); assert.equal(ten.state.coins, nine.state.coins - rinse.cost + rinse.coins + PRIZES[0].coins);
+  assert.deepEqual(run(ten.state, "collect", { run: "b" }, T + rinse.ms).state, ten.state, "a second click pays nothing");
+  const more = once(ten.state, "c"); assert.equal(more.mastery, undefined); assert.equal(more.pay.coins, Math.round(rinse.coins * 1.03)); assert.equal(more.pay.xp, Math.round(rinse.xp * 1.1));
+  const lost = once(s, "d", 86_400_000); assert.equal(lost.state.skill.rinse, 8, "a spoiled job does not count"); assert.equal(lost.reward, undefined);
+  const last = once(game({ coins: 1000, credits: 2, skill: { rinse: 299 } }), "e"); assert.equal(last.mastery?.level, 5); assert.equal(last.state.credits, 3); assert.equal(mastery(last.state.skill, "rinse").goal, undefined);
+  const w = worker("dewi"), j = cat.job("polish"), g = masteryGain(5); assert.equal(jobWith(j, w, 999, 5).coins, Math.round(j.coins * (1 + gainOf(w, 999) + g.coins)), "shares add up"); assert.equal(jobWith(j, undefined, 0, 5).ms, j.ms);
+  const { skill: _, ...old } = game(); assert.deepEqual(upgradeSave(structuredClone(old) as State, T).skill, {});
+  assert.deepEqual(readBackup(makeBackup(last.state, T), T)?.state.skill, last.state.skill); for (const bad of [{ flying: 1 }, { rinse: -1 }, { rinse: 1.5 }]) assert.equal(readBackup(makeBackup({ ...last.state, skill: bad } as unknown as State, T), T), null);
 });

@@ -1,5 +1,6 @@
 // The people in the game. All of them are made up and played by the computer.
 import { carModel, DEFAULT_LOOK, powerAt, seatsIn, TIP, tuned, type Fit, type Job, type Look, type Tour } from "./catalog.ts";
+import { masteryGain } from "./mastery.ts";
 import { random } from "./race.ts";
 type Text = readonly [string, string];
 const look = (l: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ...l });
@@ -21,11 +22,12 @@ export const STARS = [10, 40, 100];
 export const starsFor = (jobs: number) => STARS.filter((n) => jobs >= n).length;
 /** `gain` of this employee with that many jobs done. For `care` it is extra pay, because the pay already waits forever. */
 export const gainOf = (w: Worker, jobs: number) => w.gain + w.star * starsFor(jobs);
-/** How a job turns out in these hands. */
-export function jobWith(j: Job, w?: Worker, jobs = 0) {
-  if (!w) return { ms: j.ms, coins: j.coins, xp: j.xp, safe: false };
+/** How a job turns out in these hands. `level` is your mastery of the job, and its share is added to that of the employee. */
+export function jobWith(j: Job, w?: Worker, jobs = 0, level = 0) {
+  const m = masteryGain(level), more = (n: number, share: number) => Math.round(n * (1 + share));
+  if (!w) return { ms: j.ms, coins: more(j.coins, m.coins), xp: more(j.xp, m.xp), safe: false };
   const g = gainOf(w, jobs);
-  return { ms: w.perk === "speed" ? Math.round((j.ms * (1 - g)) / 1000) * 1000 : j.ms, coins: w.perk === "pay" || w.perk === "care" ? Math.round(j.coins * (1 + g)) : j.coins, xp: w.perk === "xp" ? Math.round(j.xp * (1 + g)) : j.xp, safe: w.perk === "care" };
+  return { ms: w.perk === "speed" ? Math.round((j.ms * (1 - g)) / 1000) * 1000 : j.ms, coins: more(j.coins, m.coins + (w.perk === "pay" || w.perk === "care" ? g : 0)), xp: more(j.xp, m.xp + (w.perk === "xp" ? g : 0)), safe: w.perk === "care" };
 }
 
 /** A car as a passenger sees it. */

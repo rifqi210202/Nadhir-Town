@@ -16,6 +16,7 @@ import * as cat from "@/game/catalog";
 import { boxFree, carWorth, conflicts, dayOf, freeSpot, runStatus, salePrice, carStop, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
 import { dareNow } from "@/game/dare";
 import { gacha } from "@/game/gacha";
+import { levelNames, PRIZES } from "@/game/mastery";
 import { needHelp } from "@/game/hood";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
@@ -66,7 +67,7 @@ type Open = { w: "livery"; car: string; from?: "mine" } | { w: "mine"; car?: str
 
 /** S04, the home of the game. */
 export function Garage() {
-  const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(), toast = useToast(), sound = useSoundChoice(), loud = sound.music || sound.effects;
+  const { state, act, gain } = useGame(), { lang, t } = useLang(), now = useNow(), toast = useToast(), sound = useSoundChoice(), loud = sound.music || sound.effects;
   const [open, setOpen] = useState<Open>(null), [editing, setEditing] = useState(false), [visiting, setVisiting] = useState<string | null>(null), [peek, setPeek] = useState<ClimateId | null>(null), close = () => setOpen(null);
   const step = state.tutorial, learning = step < TUTORIAL_DONE, ready = claimable(state, now), bonus = !learning && dailyReady(state, now), wanted = needHelp(state, dayOf(now)).length > 0;
 
@@ -89,7 +90,9 @@ export function Garage() {
     const run = state.runs.find((r) => r.bay === bay);
     if (!run || runStatus(run, now) === "working") return setOpen({ w: "jobs", bay });
     const spoiled = runStatus(run, now) === "spoiled";
-    if ((await act("collect", { run: run.id }, run.id)) && spoiled) toast({ tone: "error", title: t("Pekerjaan hangus", "That job spoiled"), detail: t("Terlalu lama dibiarkan, jadi tidak ada bayaran.", "It waited too long, so it pays nothing.") });
+    const out = await act("collect", { run: run.id }, run.id);
+    if (out?.mastery) { const { job, level } = out.mastery, prize = PRIZES[level - 1], name = cat.job(job).name; toast({ tone: "level", title: t(`${name[0]}: keahlian tingkat ${level}`, `${name[1]}: mastery level ${level}`), detail: t(`Kamu sekarang ${levelNames[level][0]}. Bonus ${formatAmount(prize.coins, lang)} koin${"credits" in prize ? ` dan ${prize.credits} gems` : ""}, dan bayarannya naik.`, `You are now ${levelNames[level][1]}. Bonus of ${formatAmount(prize.coins, lang)} coins${"credits" in prize ? ` and ${prize.credits} gem` : ""}, and it pays more from now on.`) }); }
+    if (out && spoiled) toast({ tone: "error", title: t("Pekerjaan hangus", "That job spoiled"), detail: t("Terlalu lama dibiarkan, jadi tidak ada bayaran.", "It waited too long, so it pays nothing.") });
   };
   const trip = async (car: string) => { const x = tripOf(state, car); if (x && now >= x.endsAt) await act("collectDelivery", { trip: x.id }, x.id); else setOpen({ w: "car", car }); };
   const running = state.runs.some((r) => runStatus(r, now) !== "spoiled");

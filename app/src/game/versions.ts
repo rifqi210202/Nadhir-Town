@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.42", date: "2026-12-27", name: ["Keahlian kerja", "Job mastery"], changes: [
+    ["Setiap pekerjaan di lapak servis punya 5 tingkat keahlian. Makin sering diselesaikan, makin tinggi tingkatnya.", "Every job in the work bay has 5 levels of mastery. The more often you finish it, the higher you get."],
+    ["Naik tingkat memberi bonus 200 sampai 5.000 koin, dan tingkat tertinggi menambah 1 gems.", "A new level pays a bonus of 200 to 5,000 coins, and the highest one adds 1 gem."],
+    ["Setiap tingkat menaikkan bayaran pekerjaan itu 3% dan XP-nya 10%, untuk seterusnya.", "Every level raises the pay of that job by 3% and its XP by 10%, for good."],
+    ["Tab Keahlian di jendela lapak menampilkan kemajuanmu. Hitungannya mulai dari versi ini.", "The Mastery tab in the bay window shows how far you are. Counting starts with this version."]] },
   { id: "1.41", date: "2026-12-27", name: ["Kelangkaan mobil di galeri", "Rarity in the gallery"], changes: [
     ["Setiap kategori di galeri punya warna dan bintang sendiri: Common abu-abu 1 bintang, Uncommon hijau 2, Rare biru 3, Epic ungu 4, dan Legendary emas 5.", "Every category in the gallery has its own color and stars: Common gray with 1 star, Uncommon green with 2, Rare blue with 3, Epic purple with 4 and Legendary gold with 5."],
     ["Tombol baru di atas galeri menampilkan satu kategori saja, lengkap dengan jumlah mobil yang sudah terbuka.", "New buttons above the gallery show a single category, with how many of its cars you unlocked."]] },
