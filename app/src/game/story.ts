@@ -1,6 +1,7 @@
 // Story mode: two journeys of ten towns and ten champions, three difficulties. The words are written here. The races between them are
 // drawn from one number that belongs to the player, so every garage gets its own road and it never changes midway.
 // Changing how the draws are made would change the road of everybody who is on their way, so add, don't reorder.
+import { champRace } from "./champ.ts";
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
 import { dareRace } from "./dare.ts";
@@ -166,7 +167,7 @@ export function storyRace(s: Has, id: string): StoryRace | null {
   return roadOf(s.story.seed, mode as ModeId).races[Number(at)] ?? null;
 }
 /** Anyone you can race, the people of the story and the challengers included. */
-export const racerOf = (s: Pick<State, "story" | "dare">, id: string) => storyRace(s, id)?.rival ?? dareRace(s, id)?.rival ?? cat.racer(id);
+export const racerOf = (s: Pick<State, "story" | "dare">, id: string) => champRace(id)?.rival ?? storyRace(s, id)?.rival ?? dareRace(s, id)?.rival ?? cat.racer(id);
 /** Where the player is on one difficulty. `here` is null once it is finished. */
 export function storyAt(s: Has, id: ModeId) {
   const road = roadOf(s.story.seed, id), done = Math.min(s.story.done[id], road.races.length), here = road.races[done] ?? null;

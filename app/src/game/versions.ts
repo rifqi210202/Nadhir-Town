@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.57", date: "2026-12-27", name: ["Kejuaraan balap", "Championships"], changes: [
+    ["Balapan punya tab baru: Kejuaraan. Satu musim berisi lima seri di lima kota, melawan tujuh pembalap yang sama. Setiap seri memberi poin, dan poin terbanyak jadi juara umum.", "Races have a new tab: Championship. A season has five races in five towns, against the same seven drivers. Every race gives points, and the most points win the season."],
+    ["Ada empat kelas dengan batas tenaga: 250, 400, 600, dan 900 HP. Jadi mobil kecilmu juga bisa juara, asal tidak melebihi batas kelasnya.", "There are four classes with a power limit: 250, 400, 600 and 900 HP. So your small cars can win too, as long as they stay under the limit."],
+    ["Tiga besar naik podium dan membawa pulang medali emas, perak, atau perunggu. Musim baru dengan lawan dan kota baru dibuka setiap Senin. Musim yang sudah berjalan boleh diselesaikan kapan saja.", "The first three stand on the podium and take home a gold, silver or bronze medal. A new season with new rivals and towns opens every Monday. A season that has begun can be finished at any time."],
+    ["Ada juga 3 misi dan 2 gelar baru.", "There are also 3 new missions and 2 new titles."]] },
   { id: "1.56", date: "2026-12-27", name: ["Grand Prix tim", "Team Grand Prix"], changes: [
     ["Balapan punya tab baru: Grand Prix tim. Bentuk tim dari 2 sampai 6 mobilmu, lalu adu total tenaganya dengan tim lawan. Mobil yang selama ini menganggur jadi berguna.", "Races have a new tab: Team Grand Prix. Make a team of 2 to 6 of your own cars and put their power against another team. Cars that stood idle are useful now."],
     ["Ada enam piala dari level 3 sampai 25. Kalahkan tiga tim untuk merebut satu piala. Setiap Senin semua piala, tim lawan, dan lintasannya berganti.", "There are six cups, from level 3 to 25. Beat three teams to win one. Every Monday the cups, the teams and the tracks change."],

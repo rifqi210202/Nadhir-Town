@@ -584,6 +584,20 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The scene uses the towns of the story, so there is no new picture file. The cups are drawn in code.
 - Not known yet: whether three laps of about five seconds feel right on a phone, and how fast players of level 14 and up have four or more strong cars.
 
+## Championships (v1.57, screen S72)
+
+- A season is five drag races in five towns of the story against the same seven drivers. The race itself is the one that was there, so the speedometer, the sounds, the crew and the wear of hard races all work as before.
+- Eight drivers do not fit on a drag strip. Two drive at a time and the clock decides over all eight, and the game says so. The driver beside you is the one closest to you in the table, so what you see is the duel that matters. The times of the other six come from their car, their skill and some luck.
+- Every class has a power limit instead of a minimum. That makes small and untuned cars useful, which no other race did. Rivals have 75% to 100% of the limit.
+- The rivals are people from the coffee shop, so the faces are known. Who drives, with which car and where follows from the week and the class. The save only holds the times of the player and of the driver beside them.
+- A season that has begun never expires. A finished one makes room for the next on Monday.
+- Measured with fixed scores: 750 points in every race win the first class about one time in three and come around sixth in the last one, 950 win nearly always except in the last class, where it is six in ten. A clean run is about 850 to 950.
+- XP follows the place: the first gets four times as much as the last. A jumped start gets no points and no coins.
+- The first gold of a class pays gems, 15 in all. Later ones pay coins only.
+- A race that is closed halfway was not driven: it can be started again, but takes new fuel, as with all drag races.
+- Medals and the podium are drawn in code, so there is no new picture file.
+- Not known yet: how hard the classes feel for real people, and whether they keep a car under a limit on purpose.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

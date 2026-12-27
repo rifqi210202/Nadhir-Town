@@ -28,13 +28,13 @@ export function useStopText() {
 export const nextCar = (cars: OwnedCar[], ready: (c: OwnedCar) => boolean) => cars.filter(ready).sort((a, b) => carPower(b) - carPower(a))[0] as OwnedCar | undefined;
 
 /** One of your cars from a list that tells how each of them is doing. */
-export function CarSelect({ value, onChange, units, placed }: { value?: string; onChange: (id: string) => void; units?: number; placed?: boolean }) {
+export function CarSelect({ value, onChange, units, placed, max }: { value?: string; onChange: (id: string) => void; units?: number; placed?: boolean; /** The most power a car may have. */ max?: number }) {
   const { state } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText();
   return (
     <label className="min-w-0 grow"><span className="mb-1 block text-sm font-semibold">{t("Mobilmu", "Your car")}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-3">{!value && <option>{t("Semua mobil sedang keluar", "Every car is out")}</option>}
-        {state.cars.map((c, i) => { const stop = carStop(state, c, now, units), away = stop === "trip" || stop === "bet" || (placed && !c.place), f = tank(c); return (
-          <option key={c.id} value={c.id} disabled={away}>{i + 1}. {nameOf(c)}, {placed && !c.place ? (upstairs(state, c.id) ? t("di lantai 2", "on the second floor") : t("di gudang", "in storage")) : away ? say(stop!).toLowerCase() : `${t(`tenaga ${carPower(c)} HP`, `${carPower(c)} HP`)}${inShop(c, now) ? "" : t(`, bensin ${f.amount} dari ${f.cap}`, `, fuel ${f.amount} of ${f.cap}`)}${stop ? `, ${say(stop, c).toLowerCase()}` : ""}`}</option>); })}</select></label>
+        {state.cars.map((c, i) => { const stop = carStop(state, c, now, units), away = stop === "trip" || stop === "bet" || (placed && !c.place) || (!!max && carPower(c) > max), f = tank(c); return (
+          <option key={c.id} value={c.id} disabled={away}>{i + 1}. {nameOf(c)}, {placed && !c.place ? (upstairs(state, c.id) ? t("di lantai 2", "on the second floor") : t("di gudang", "in storage")) : max && carPower(c) > max ? t(`tenaga ${carPower(c)} HP, terlalu kuat`, `${carPower(c)} HP, too strong`) : away ? say(stop!).toLowerCase() : `${t(`tenaga ${carPower(c)} HP`, `${carPower(c)} HP`)}${inShop(c, now) ? "" : t(`, bensin ${f.amount} dari ${f.cap}`, `, fuel ${f.amount} of ${f.cap}`)}${stop ? `, ${say(stop, c).toLowerCase()}` : ""}`}</option>); })}</select></label>
   );
 }
 

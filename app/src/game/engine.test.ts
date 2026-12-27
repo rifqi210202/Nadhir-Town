@@ -18,6 +18,7 @@ import { MAX_VIP, spentOn, VIP, vipGifts, vipLevel, vipNow, vipPay, vips } from 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cat from "./catalog.ts";
+import { CHAMP, champId, champRace, leagues, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, seasonOf as champSeason, sideOf, tableOf, type Run } from "./champ.ts";
 import { cup, cups, judgePrix, needleAt, NO_PRIX, plan, PRIX, prixNow, prixPay, pushFor, rivalAt, teams, trackFor, worthOf, ZONE } from "./prix.ts";
 import { pitNow, marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type State, quickBonus } from "./engine.ts";
 import { opensAt, rankOf, ranks } from "./levels.ts";
@@ -1148,7 +1149,7 @@ test("the profile: frames are bought once, titles are earned, and a name follows
   const data = "data:image/jpeg;base64,AAAA", file = readBackup(makeBackup(own, T, { "face-1234567": data }), T); assert.deepEqual(file?.pictures, { "face-1234567": data }); assert.deepEqual(file?.state.profile, own.profile);
   // Titles.
   assert.deepEqual(myTitles(game()).map((x) => x.id), ["newcomer"]); refuses("not_ready", () => run(g, "setProfile", { title: "drag" }, T)); const w = { ...g, counts: { race_won: 60 } }; assert.deepEqual(newTitles(w).map((x) => x.id), ["rookie", "asphalt", "boss"]); const seen = run(w, "seeTitles", {}, T).state; assert.equal(newTitles(seen).length, 0); assert.equal(run(seen, "setProfile", { title: "asphalt" }, T).state.profile.title, "asphalt"); assert.equal(run(seen, "setProfile", { title: "" }, T).state.profile.title, "");
-  const all = { ...g, level: 100, daily: { day: "", days: 99 }, vip: { ...g.vip, spent: 9e9 }, kopdar: { ...g.kopdar, fame: 5000, friends: Object.fromEntries(members.map((m) => [m.id, 9])) }, known: cat.allCars.map((c) => c.id), hood: { ...g.hood, friends: Object.fromEntries(neighbors.map((n) => [n.id, 99])) }, counts: new Proxy({}, { get: () => 9999 }) } as State; for (const x of titles) assert.ok(hasTitle(all, x), `${x.id} can be reached`);
+  const all = { ...g, level: 100, daily: { day: "", days: 99 }, champ: { runs: {}, medals: Object.fromEntries(leagues.map((l) => [l.id, [1, 0, 0]])) }, vip: { ...g.vip, spent: 9e9 }, kopdar: { ...g.kopdar, fame: 5000, friends: Object.fromEntries(members.map((m) => [m.id, 9])) }, known: cat.allCars.map((c) => c.id), hood: { ...g.hood, friends: Object.fromEntries(neighbors.map((n) => [n.id, 99])) }, counts: new Proxy({}, { get: () => 9999 }) } as State; for (const x of titles) assert.ok(hasTitle(all, x), `${x.id} can be reached`);
   // The car on the page, also after it is sold.
   const two = run({ ...g, coins: 900000 }, "buyCar", { id: "b", model: "ford-mustang-1967" }, T).state; assert.equal(mainCar(two).id, "b", "the strongest one"); const set = run(two, "setProfile", { car: two.cars[0].id }, T).state; assert.equal(mainCar(set).id, two.cars[0].id); assert.equal(mainCar(run(set, "sellCar", { car: two.cars[0].id }, T).state).id, "b"); refuses("gone", () => run(g, "setProfile", { car: "x" }, T));
   // A new name.
@@ -1215,6 +1216,33 @@ test("a Grand Prix cup: fuel once per car, three teams, one cup a week, and a ra
   // Losing costs the fuel and nothing else.
   const weak = game({ level: 7, xp: cat.xpFor(7), cars: ["a", "b"].map((id) => ({ ...strong(id), model: "vw-beetle-1967" })) }), lost = run(start({ ...weak, prix: { week: W, won: { village: 2 }, cups: {}, open: null } }, "w"), "finishPrix", { id: "w", pushes: none }, SAT); assert.equal(lost.prix?.won, false); assert.equal(lost.state.coins, weak.coins); assert.equal(lost.reward?.xp, cat.lossXp(c.xp)); assert.equal(lost.state.prix.won.village, 2); assert.equal(PRIX.races, 3);
   assert.deepEqual(upgradeSave({ ...weak, prix: undefined } as unknown as State, SAT).prix, NO_PRIX);
+});
+test("championships: seven known drivers under the limit, five towns, and points by the clock", () => {
+  assert.deepEqual(leagues.map((l) => l.max), [250, 400, 600, 900]);
+  for (const l of leagues) { const seen = new Set<string>(); for (let w = 2900; w < 2950; w++) {
+    const { drivers, stops } = champSeason(l.id, w); assert.equal(new Set(drivers.map((d) => d.m.id)).size, 7); assert.equal(new Set(drivers.map((d) => d.car)).size, 7); assert.equal(new Set(stops).size, CHAMP.rounds);
+    for (const d of drivers) { seen.add(d.m.id); assert.equal(d.power, cat.powerAt(d.car, d.engine)); assert.ok(d.power <= l.max && d.power > l.max * 0.75, `${l.id} ${d.car} ${d.power}`); }
+    const run: Run = { week: w, rounds: [] }, first = sideOf(l.id, run); assert.equal(first, drivers[0], "the favorite first"); const x = champRace(champId(l.id, run))!; assert.equal(x.driver, first); assert.deepEqual([x.league.id, x.week, x.round, x.rival.car], [l.id, w, 0, first.car]);
+    for (let k = 0; k < 5; k++) { const side = sideOf(l.id, run); run.rounds.push({ score: k === 3 ? null : 700 + k * 40, side: side.m.id, sideScore: 720 }); const o = orderOf(l.id, run, k), me = o[placeOf(o)]; assert.equal(o.length, 8); assert.equal(o.reduce((n, y) => n + y.points, 0), k === 3 ? 38 : 39); if (k === 3) assert.deepEqual([placeOf(o), me.points], [7, 0]); else assert.equal(me.points, CHAMP.points[placeOf(o)]); assert.ok(o.every((y, i) => !i || (o[i - 1].score ?? -1) >= (y.score ?? -1))); }
+    const table = tableOf(l.id, run); assert.equal(table.reduce((n, p) => n + p.points, 0), 39 * 4 + 38); assert.ok(table.every((p, i) => !i || table[i - 1].points >= p.points)); assert.ok(over(run));
+  } assert.equal(seen.size, 20); }
+  // A better driver ends higher, and the higher classes are harder.
+  const end = (id: string, score: number) => { let n = 0; for (let w = 2900; w < 2940; w++) { const run: Run = { week: w, rounds: [] }; for (let k = 0; k < 5; k++) { const d = sideOf(id, run); run.rounds.push({ score, side: d.m.id, sideScore: Math.round(d.skill * 850 + 150) }); } n += placeOf(tableOf(id, run)); } return n / 40; };
+  assert.ok(leagues.every((l) => end(l.id, 600) > end(l.id, 800) && end(l.id, 1000) < 0.6)); assert.ok(end("small", 780) < 1.5 && end("master", 780) > 3);
+  for (const id of ["champ:x:1:0:nino", "champ:small:1:9:nino", "champ:small:-1:0:nino", "champ:small:1:0:nobody", "sari"]) assert.equal(champRace(id), null); assert.ok(roundPay(leagues[0], 0).xp >= 4 * roundPay(leagues[0], 7).xp); assert.equal(roundPay(leagues[0], 3).coins, 0);
+});
+test("a championship season: the limit holds, every race counts once, and the last one gives the medal", () => {
+  const mk = (id: string, model: string) => ({ id, model, paint: "#2456a8", place: null, care: structuredClone(game().cars[0].care) }), g = game({ level: 5, xp: cat.xpFor(5) + 5, cars: [mk("a", "suzuki-jimny-2018"), mk("b", "toyota-ae86")] }), W = weekOf(SAT), l = leagues[0], at = (s: State, now = SAT) => champId("small", runNow(s, "small", now));
+  const open = (s: State, id: string, car = "a", rival = at(s), now = SAT) => run(s, "openRace", { id, car, rival, practice: false, seed: 7 }, now).state, fresh = (s: State): State => ({ ...s, cars: s.cars.map((c) => ({ ...c, fuel: undefined, care: structuredClone(g.cars[0].care) })) });
+  refuses("power", () => open(g, "x", "b")); refuses("level", () => open({ ...g, level: 3 }, "x")); refuses("tutorial", () => open({ ...g, tutorial: 0 }, "x")); refuses("ended", () => open(g, "x", "a", at(g).replace(":0:", ":1:"))); refuses("ended", () => open(g, "x", "a", at(g), SAT + 7 * 86_400_000)); refuses("ended", () => run(g, "openRace", { id: "x", car: "a", rival: at(g), practice: true, seed: 7 }, SAT));
+  let s = g; for (let k = 0; k < 5; k++) {
+    const rival = at(s), o = open(fresh(s), `r${k}`), out = run(o, "finishRace", { id: `r${k}`, inputs: perfectRun(7, 245) }, SAT); assert.equal(fuelOf(fresh(s), 0) - fuelOf(o, 0), cat.FUEL.perRace); refuses("race", () => run(out.state, "finishRace", { id: `r${k}`, inputs: perfectRun(7, 245) }, SAT)); refuses("ended", () => open(fresh(out.state), "again", "a", rival));
+    assert.equal(out.champ!.place, 0); assert.equal(out.state.champ.runs.small.rounds.length, k + 1); assert.equal(!!out.champ!.end, k === 4); assert.equal(out.reward?.coins, l.round[0] + (k === 4 ? l.prize[0] : 0)); assert.equal(out.reward?.credits, k === 4 ? l.credits : undefined); s = out.state; assert.ok(readBackup(makeBackup(s, SAT), SAT));
+  }
+  assert.deepEqual([s.champ.medals.small, s.counts.champ_won, s.counts.champ_podium, s.counts.champ_race], [[1, 0, 0], 1, 1, 5]); refuses("ended", () => open(fresh(s), "six")); assert.equal(runNow(s, "small", SAT + 7 * 86_400_000).rounds.length, 0);
+  // A season that has begun goes on after Monday, and a jumped start is last without points or coins.
+  const early = run(open(g, "e"), "finishRace", { id: "e", inputs: { launch: 5, shifts: [] } }, SAT); assert.deepEqual([early.champ!.place, early.reward?.coins, early.state.champ.runs.small.rounds[0].score], [7, undefined, null]); assert.equal(early.state.coins, g.coins); const later = SAT + 9 * 86_400_000; assert.equal(runNow(early.state, "small", later).week, W); assert.ok(open(fresh(early.state), "f", "a", at(early.state, later), later).race);
+  const bad = structuredClone(s); bad.champ.runs.small.rounds[0].side = "nobody"; assert.equal(readBackup(makeBackup(bad, SAT), SAT), null); assert.equal(readBackup(makeBackup({ ...s, champ: { runs: {}, medals: { x: [1, 0, 0] } } }, SAT), SAT), null); assert.deepEqual(upgradeSave({ ...g, champ: undefined } as unknown as State, SAT).champ, NO_CHAMP);
 });
 test("the mailbox: letters come by day, gifts are taken once, and a full box makes room", () => {
   const g = game({ mail: structuredClone(NO_MAIL), level: 5, xp: cat.xpFor(5) }), box = mailbox(g, SAT); assert.deepEqual(box.map((l) => l.kind), ["meet", "expo", "welcome"], "the welcome lies at the bottom"); assert.equal(waiting(box), 3); assert.deepEqual(due({ ...g, level: 1 }, SAT).map((l) => l.kind), ["welcome"]); assert.deepEqual(run({ ...g, tutorial: 0 }, "refuseMeet", { n: 0 }, SAT).state.mail, NO_MAIL, "not while learning");

@@ -1,5 +1,6 @@
 // The profile page: frames, photos, titles, and the car that stands next to them. Plain lists and functions, drawn by portrait.tsx and profile-page.tsx.
 import * as cat from "./catalog.ts";
+import { leagues } from "./champ.ts";
 import type { State } from "./engine.ts";
 import { carPower } from "./engine.ts";
 import { members, ranks } from "./kopdar.ts";
@@ -88,6 +89,8 @@ export const titles: Title[] = [
   { id: "regular", name: ["Anak Kopdar", "Meet Regular"], rarity: "uncommon", how: ["Ikut 10 kopdar atau Sunmori", "Join 10 car meets"], target: 10, of: n("meet_joined") },
   { id: "leader", name: ["Kapten Tim", "Team Captain"], rarity: "uncommon", how: ["Menang 15 balapan Grand Prix", "Win 15 Grand Prix races"], target: 15, of: n("prix_won") },
   { id: "cups", name: ["Lemari Piala", "Trophy Cabinet"], rarity: "epic", how: ["Rebut 25 piala Grand Prix", "Win 25 Grand Prix cups"], target: 25, of: n("prix_cup") },
+  { id: "season", name: ["Juara Musim", "Season Champion"], rarity: "rare", how: ["Juara umum kejuaraan 3 kali", "Win 3 championships"], target: 3, of: n("champ_won") },
+  { id: "classes", name: ["Juara Semua Kelas", "Champion of All Classes"], rarity: "epic", how: ["Medali emas di keempat kejuaraan", "Gold in all four championships"], target: leagues.length, of: (s) => Object.values(s.champ.medals).filter((m) => m[0] > 0).length },
   { id: "known", name: ["Kenal Semua Orang", "Knows Everybody"], rarity: "rare", how: [`Kenal ${members.length} orang di kopdar`, `Know ${members.length} people from the meets`], target: members.length, of: (s) => Object.keys(s.kopdar.friends).length },
   { id: "famous", name: ["Selebritas Kota", "City Celebrity"], rarity: "epic", how: [`Kumpulkan ${ranks[5].at} ketenaran`, `Collect ${ranks[5].at} fame`], target: ranks[5].at, of: (s) => s.kopdar.fame },
   { id: "loyal", name: ["Setia Garasi", "Garage Loyal"], rarity: "rare", how: ["Ambil bonus harian 30 kali", "Take the daily bonus 30 times"], target: 30, of: (s) => s.daily.days },
