@@ -993,6 +993,7 @@ The owner asked for an online taxi with an office on the map, and passengers "at
 - **Every order is possible.** `chauffeur` drives with the four keys of the player. 599 of 600 orders came out at 5.0, and all of them within the time.
 - **Fares.** Paid by distance, so looking for other orders brings nothing. The rating decides the tip, not the fare. Rush hours follow the clock of the device, like day and night in the garage. A ride that starts in the rush hour is paid for it.
 - **The browser test drives a real ride.** `byTheClock` holds the clock of the page still between the keys, so the ride comes out the same on a slow machine.
+- **One older check changed.** "The wheels turn on the oval" compared two moments 0.2 seconds apart and failed once at phone size. It now waits until the wheels have turned, and still fails when they never do. The market check sold two cars about 0.6 seconds apart, which the game takes for a double tap on a fast machine, so it now waits a little longer. Clicks that build a 3D place may take 40 seconds instead of 6, because the test machine has no graphics card.
 - **Not known yet:** what a person earns in ten minutes. With no limit a day the fares may turn out too high or too low next to other work.
 
 ## Known limits
