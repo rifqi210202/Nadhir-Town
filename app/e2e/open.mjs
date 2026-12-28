@@ -11,6 +11,8 @@ const DAY = 86_400_000, shift = (day) => Date.parse(day) + (Date.now() % DAY) - 
 export async function open(browser, shots, kind, options, url) {
   const ctx = await browser.newContext({ ...options, locale: "id-ID" }), page = await ctx.newPage(), errors = [];
   await page.addInitScript(([quiet]) => { const real = Date, go = () => Number(sessionStorage.getItem("test-shift") ?? quiet), now = () => real.now() + go(); window.Date = class extends real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }; }, [shift(QUIET)]);
+  // The garage follows the clock, and the picture of a test should not. A test about the time of day chooses for itself.
+  await page.addInitScript(() => { try { if (!localStorage.getItem("garage-sky")) localStorage.setItem("garage-sky", "day"); } catch {} });
   const on = async (day) => { await page.evaluate((x) => sessionStorage.setItem("test-shift", x), String(shift(day))); };
   page.setDefaultTimeout(6000);
   page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

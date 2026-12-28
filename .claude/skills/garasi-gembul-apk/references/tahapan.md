@@ -42,6 +42,8 @@ Balapan oval (S117 sampai S120, v1.78) memakai `oval.ts` apa adanya, dengan cara
 
 Lapak khusus (S121, v1.79) hanya butuh `bays.ts` dan tab keempat di jendela pekerjaan. Kerjakan bersama jendela pekerjaan. Lapak dikenali lewat `kind === "bay"`, bukan lewat id-nya.
 
+Siang dan malam (v1.81, S122) memakai `daytime.ts`: jam lokal HP, atau pilihan pemain yang disimpan terpisah dari simpanan game. Warnanya ada di `veils` pada `climate-looks.ts`.
+
 Misi harian dan mingguan (v1.80) memakai `tasks.ts` dan `quest.ts` apa adanya. Isinya sampai 15 baris, jadi pakai daftar yang bisa digulir, bukan kolom tetap.
 
 Kado untuk tetangga (v1.73) memakai `gifts.ts` apa adanya. Layarnya hanya mengirim `sendGift` dan menampilkan hasilnya (`given`). Gambar kado, kertas, dan kotaknya ada di `gift-art.tsx` sebagai SVG, jadi bisa dipindah ke `react-native-svg` hampir tanpa perubahan; `pattern` untuk kertas kado didukung di sana. Gerakan tutup kotak (`gift-lid`) dan isi yang naik (`gift-up`) ada di `globals.css` dan perlu ditulis ulang dengan Reanimated. Surat balasannya muncul sendiri lewat `mailbox()`.

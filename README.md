@@ -65,6 +65,10 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Siang dan malam
+
+Garasi mengikuti jam perangkatmu: pagi mulai pukul 05.00, siang 07.00, senja 17.00, dan malam 19.00. Saat gelap, lampu jalan dan jendela kota menyala. Kalau lebih suka selalu siang atau selalu malam, tekan gambar musim di atas garasi lalu pilih di bagian **Siang dan malam**. Ini hanya mengubah tampilan, bukan hadiah.
+
 ## Misi harian dan mingguan
 
 1. Pilih **Misi**. Tab **Harian** berisi 15 misi baru setiap hari, dan tab **Mingguan** sampai 15 misi yang lebih besar.

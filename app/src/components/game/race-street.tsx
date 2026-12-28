@@ -22,7 +22,7 @@ export const RaceStreet = ({ town, shift, climate }: { town: RaceTown; shift: nu
     <div className="absolute top-0 -right-[12%] left-0 bg-cover bg-[50%_30%] will-change-transform" style={{ bottom: `${ROAD}%`, backgroundImage: picture(`${town}-back`), filter: tone[climate].back, transform: `translateX(${-shift * 10}%)` }} />
     <div className="absolute inset-x-0 bottom-0 bg-road" style={{ height: `${ROAD}%` }} />
     <div className="absolute inset-x-0 bottom-0 bg-size-[auto_100%] bg-center bg-repeat-x" style={{ height: tall(132), backgroundImage: picture(`${town}-road`), filter: tone[climate].road }} />
-    <div className="absolute inset-0" style={{ background: tone[climate].wash }} />
+    <div className="absolute inset-0" style={{ background: climate === "dry" && town.endsWith("-night") ? undefined : tone[climate].wash }} />
     <div className="absolute right-0 bottom-0 aspect-[210/720] bg-size-[100%_100%]" style={{ height: tall(240), backgroundImage: picture("finish") }} />
   </div>
 );

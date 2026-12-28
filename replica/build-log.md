@@ -867,6 +867,17 @@ The owner asked for as many daily and weekly missions as possible.
 - **Gems stay rare:** one more a day and four more a week than before, for whoever does twelve.
 - **An old mistake:** "Help a neighbor 3 times" counted houses, not chores. With one neighbor open at level 1 it could not be done. Every chore counts now.
 
+## Day and night (v1.81, 2026-12-28)
+
+The garage has four parts of the day: morning from 5, day from 7, dusk from 17 and night from 19, by the clock of the player's device. In the window of the seasons the player can also keep one of them.
+
+- **Only the look.** A device clock can be changed, so no coin, job or mission depends on it.
+- **The choice is not in the save.** It belongs to the device, like the sound and the language, so an old backup changes nothing.
+- **No blending on the screen.** One veil lies over the ground, and shops and trees mix that color into their own. Lit windows stay bright, and a phone has nothing extra to compute while petals or rain fall.
+- **The garage keeps its lights on.** Cars, items and buttons look the same at every hour, so nothing is harder to read at night.
+- **Where it shows:** the garage, the upper floor, visits, races in the own town, and the mood the camera starts with. The visiting map, the town of businesses and other places stay in daylight.
+- **Tests play in daylight** (`open.mjs` sets it), so their pictures do not depend on the hour. The S122 block tests the rest.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

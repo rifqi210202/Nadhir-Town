@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.81", date: "2026-12-28", name: ["Siang dan malam", "Day and night"], changes: [
+    ["Garasimu sekarang punya pagi, siang, senja, dan malam, mengikuti jam perangkatmu.", "Your garage has morning, day, dusk and night now, by the clock of your device."],
+    ["Saat gelap, lampu jalan dan jendela kota menyala, bintang terlihat dari jendela garasi, dan kunang-kunang keluar kalau tidak hujan atau bersalju.", "When it is dark the street lamps and the windows of the town light up, stars show in the garage windows, and fireflies come out unless it rains or snows."],
+    ["Lebih suka selalu siang atau selalu malam? Tekan gambar musim di atas garasi dan pilih sendiri.", "Do you prefer it always day or always night? Press the season above the garage and choose."],
+    ["Lantai atas, garasi tetangga, dan balapan di kotamu ikut suasana yang sama. Kamera juga langsung memilih suasana yang cocok.", "The upper floor, the garages of neighbors and races in your own town share the same light. The camera starts with the matching mood too."]] },
   { id: "1.80", date: "2026-12-28", name: ["Misi jauh lebih banyak", "Many more missions"], changes: [
     ["Sekarang ada 15 misi setiap hari dan sampai 15 misi setiap minggu, dulu 5. Isinya diambil dari lebih dari 200 jenis dan disesuaikan dengan level kamu.", "There are 15 missions a day and up to 15 a week now, up from 5. They come from more than 200 kinds and fit your level."],
     ["Misinya juga tentang drift, oval, kuis, bioskop, garasi impian, kado, rongsokan, peti emas, lapak khusus, dan masih banyak lagi.", "They also ask for drifting, ovals, the quiz, the drive-in, dream cars, gifts, the scrap heaps, the gold chest, special bays and much more."],

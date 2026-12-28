@@ -19,18 +19,18 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S09 | `PaintWindow` | `game/windows.tsx:88` | paint only. The preview is free; paying happens on the check button |
 | S10 | `EditGarage` | `game/garage.tsx:279` | Moves are a draft until Save. Buying and selling happen at once |
 | S10 | `RoomWindow` | `game/room-window.tsx:17` | the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor |
-| S12 | `RaceWindow` | `game/race.tsx:148` | : the town map, the list of rivals, the race and its result |
-| S13 | `Track` | `game/race.tsx:51` | Shows the race and records four moments. It decides nothing: the engine replays the moments |
-| S13 | `RaceWindow` | `game/race.tsx:148` | : the town map, the list of rivals, the race and its result |
-| S14 | `RaceWindow` | `game/race.tsx:148` | : the town map, the list of rivals, the race and its result |
+| S12 | `RaceWindow` | `game/race.tsx:150` | : the town map, the list of rivals, the race and its result |
+| S13 | `Track` | `game/race.tsx:52` | Shows the race and records four moments. It decides nothing: the engine replays the moments |
+| S13 | `RaceWindow` | `game/race.tsx:150` | : the town map, the list of rivals, the race and its result |
+| S14 | `RaceWindow` | `game/race.tsx:150` | : the town map, the list of rivals, the race and its result |
 | S15 | `MissionsWindow` | `game/missions.tsx:27` | Opens on the tab that has something to collect |
 | S19 | `AvatarWindow` | `game/avatar-window.tsx:19` | Trying things on is free. One button pays for whatever is new and saves the whole look |
 | S20 | `SurpriseBox` | `game/box-window.tsx:31` | a tab of the Mystery Box window. The prize is drawn by the rules; this only opens the lid. Every chance is on the page before you pay |
 | S21 | `TrailWindow` | `game/trail-window.tsx:30` | A new map every two weeks. The prizes are always shown before you choose a road |
 | S22 | `LoginBoard` | `game/login-window.tsx:20` | The gift of today on top, then the week and the month it belongs to |
 | S24 | `Guide` | `game/landing.tsx:82` | the guide half. Numbers come from the catalog, so they cannot go stale |
-| S24 | `Versions` | `game/landing.tsx:169` | the other half: what is new, newest first |
-| S26 | `PhotoWindow` | `game/photo-window.tsx:174` | The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere |
+| S24 | `Versions` | `game/landing.tsx:170` | the other half: what is new, newest first |
+| S26 | `PhotoWindow` | `game/photo-window.tsx:175` | The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere |
 | S29 | `TourWindow` | `game/tour-window.tsx:21` | Where to go, and who comes along |
 | S30 | `CarShow` | `game/events-window.tsx:50` | Before you enter: the wishes of the day and your points. After: the whole field |
 | S31 | `League` | `game/league.tsx:16` |  |
@@ -49,12 +49,12 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S44 | `LiveryWindow` | `game/livery.tsx:40` | Ready-made liveries on one tab, pictures from the device on the other. Trying on is free |
 | S45 | `MusicWindow` | `game/music-window.tsx:20` | The player's own songs in place of the tunes of the game |
 | S46 | `ChestWindow` | `game/chest-window.tsx:61` | The rules draw the bonus; this only lifts the lid. Every chance is on the page |
-| S47 | `ClimateWindow` | `game/climate-window.tsx:34` | The five seasons, what each one does, and a look at the garage in any of them |
+| S47 | `ClimateWindow` | `game/climate-window.tsx:50` | The five seasons, what each one does, and a look at the garage in any of them |
 | S52 | `GachaWindow` | `game/gacha-window.tsx:61` | The gacha: a pack of shadows on a night road, and one of them drives forward and is yours. The rules draw the car when you pay, so skipping the show changes nothing |
 | S53 | `GalleryWindow` | `game/gallery-window.tsx:29` | Every car of the game on one wall, and on the second tab the sets they belong to. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it |
 | S54 | `CityMap` | `game/city-map.tsx:94` | The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture |
 | S56 | `TillWindow` | `game/till-window.tsx:31` | Everything that earns coins by itself: what is full, how long the rest takes, and what you could add |
-| S57 | `LoftScene` | `game/loft.tsx:26` | the second floor. Look around, press a place to fill it |
+| S57 | `LoftScene` | `game/loft.tsx:27` | the second floor. Look around, press a place to fill it |
 | S58 | `LevelWindow` | `game/level-window.tsx:30` | Every level with its prize and what opens there, ten at a time |
 | S60 | `PlateWindow` | `game/plate-window.tsx:19` | What the plate says and how it looks. The letters are free, a look is bought once for the whole garage |
 | S61 | `WashWindow` | `game/wash-window.tsx:120` | Wash a dirty car by hand: soap, then water. The coins come when it is clean |
@@ -123,7 +123,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | File | KB | Aksi | Isi |
 |---|---|---|---|
 | `game/album.tsx` | 19 | ownPhoto, claimPage | What the photo is of, in the language of now. |
-| `game/art.tsx` | 75 |  | Garage furniture, built from boxes and round parts so it can turn. All of it is ours. |
+| `game/art.tsx` | 78 |  | Garage furniture, built from boxes and round parts so it can turn. All of it is ours. |
 | `game/auction-hall.tsx` | 33 | auctionJoin, auctionBid, auctionEnd, auctionCollect, auctionSell | What is open in the hall: a lot by its id, or your own car. |
 | `game/avatar-window.tsx` | 8 | dress | S19. Trying things on is free. One button pays for whatever is new and saves the whole look. |
 | `game/backup.tsx` | 6 |  | Hands the save to the player as a file. |
@@ -139,8 +139,8 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/cinema-lot.tsx` | 11 |  | The drive-in at night: a big screen, lanes of cars in front of it, the snack stand on the right and the projector at the back. |
 | `game/cinema-window.tsx` | 30 | startShow, growCinema, endShow | S96 to S99. The drive-in: choose a film, park the audience, bring the snacks, and count the stars. A show that is open goes on where it was. |
 | `game/city-map.tsx` | 24 |  | S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. |
-| `game/climate-looks.ts` | 2 |  | The colors a season gives the town. `leaves` go from the dark side of a tree to its light spot, and the trees take turns with the sets. |
-| `game/climate-window.tsx` | 8 |  | S47. The five seasons, what each one does, and a look at the garage in any of them. |
+| `game/climate-looks.ts` | 3 |  | The colors a season gives the town. `leaves` go from the dark side of a tree to its light spot, and the trees take turns with the sets. |
+| `game/climate-window.tsx` | 11 |  | Which light the garage is in. By itself it follows the clock of this device. |
 | `game/dare.tsx` | 5 | refuseDare | S40. A challenger rings. |
 | `game/dealer.tsx` | 9 | dealerBuy | Without the brand, for under a small picture. Every car here has the same one. |
 | `game/delivery.tsx` | 3 | startDelivery | Pick an errand for one of your cars. |
@@ -165,12 +165,12 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/junkyard.tsx` | 23 | junkDig, junkSell, junkBuy, junkDone, junkFit, junkSwap | One search, from a heap in the yard or from a button. |
 | `game/kopdar.tsx` | 26 | refuseMeet, joinMeet, talk | Fame points, always with the same picture. |
 | `game/land-window.tsx` | 4 | expand | The plot next to the garage: what it is, what it costs, and the button that buys it. Shown from the sign on the land and from Edit. |
-| `game/landing.tsx` | 71 |  | S01. |
+| `game/landing.tsx` | 72 |  | S01. |
 | `game/league.tsx` | 6 | claimLeague, claimGoal | S31. |
 | `game/level-window.tsx` | 7 |  | S58. Every level with its prize and what opens there, ten at a time. |
 | `game/livery-file.ts` | 3 |  |  |
 | `game/livery.tsx` | 18 | fitLivery, addPrint, dropPrint | What a livery is called: ours by its name, the player's by the name of the file. |
-| `game/loft-room.tsx` | 6 |  | Drawings of the second floor: the room on top of the garage building, and the round stands in it. |
+| `game/loft-room.tsx` | 7 |  | Drawings of the second floor: the room on top of the garage building, and the round stands in it. |
 | `game/loft-window.tsx` | 10 | buildLoft, showUp, turnUp | Builds the second floor, or makes it bigger. |
 | `game/loft.tsx` | 10 |  | What a place is called, in both languages. |
 | `game/login-window.tsx` | 9 | claimDaily | S22. The gift of today on top, then the week and the month it belongs to. |
@@ -186,7 +186,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/parts.tsx` | 6 | fitRim, fitPart | S09, everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on. |
 | `game/passport-window.tsx` | 14 | stamp, claimStamps | S80. The adventure passport: who you are on the left, a page of stamps on the right. You press the stamps yourself. |
 | `game/photo-file.ts` | 3 |  | Makes a square photo out of a PNG or JPG from the device. It stays in this browser. Throws "kind" when it is no such picture and "big" when it is far too large to open safely. |
-| `game/photo-window.tsx` | 24 | snap | S26. The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere. |
+| `game/photo-window.tsx` | 25 | snap | S26. The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere. |
 | `game/photo.ts` | 12 |  | Draws the garage photo on a canvas, in the browser. Drawings come from SVG elements on the page, cars from their sheets. |
 | `game/pit-crew.tsx` | 11 | pickPit, hire | Who comes along, in one line above the rivals. Nothing to see before the tutorial is over. |
 | `game/plate-window.tsx` | 7 | fitPlate | S60. What the plate says and how it looks. The letters are free, a look is bought once for the whole garage. |
@@ -199,7 +199,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/quiz-art.tsx` | 5 |  | The studio of the quiz: red curtains, a big screen in a frame of bulbs, and spotlights. Everything is drawn here, no picture files. |
 | `game/quiz-window.tsx` | 24 | startQuiz, answerQuiz, helpQuiz | S100. The quiz among the events: how many pay today, what there is to win, and the cars you know. |
 | `game/race-street.tsx` | 3 |  | Pictures by scripts/towns: the long view of a town, and its street with the crowd, which repeats. |
-| `game/race.tsx` | 33 | openRace, finishRace, refuseDare, openPot, racePot, resumePot, openBet, resumeBet | S12, S13 and S14: the town map, the list of rivals, the race and its result. |
+| `game/race.tsx` | 34 | openRace, finishRace, refuseDare, openPot, racePot, resumePot, openBet, resumeBet | S12, S13 and S14: the town map, the list of rivals, the race and its result. |
 | `game/room-styles.tsx` | 26 |  | Height of the back walls, in tiles. |
 | `game/room-window.tsx` | 5 |  | S10, the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor. |
 | `game/scene.tsx` | 32 |  | Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). |

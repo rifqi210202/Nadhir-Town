@@ -4,11 +4,12 @@ import { OnBoard } from "./sticker-art";
 import type * as cat from "@/game/catalog";
 import { Festive } from "./festive";
 import type { ClimateId } from "@/game/climate";
+import type { DayPart } from "@/game/daytime";
 import type { SeasonId } from "@/game/season";
 import { random } from "@/game/race";
-import { lookOf } from "./climate-looks";
+import { lampsOn, lookOf, veiled, veils } from "./climate-looks";
 import { floors, WALL, walls } from "./room-styles";
-import { memo, type ReactNode } from "react";
+import { memo, useId, type ReactNode } from "react";
 import { specialOf } from "@/game/bays";
 import { item as itemOf } from "@/game/catalog";
 import { depthSort, iso, points, TILE, type Solid } from "@/game/iso";
@@ -215,23 +216,24 @@ export const Area = ({ x, y, w, d, c }: { x: number; y: number; w: number; d: nu
 const cell = (x: number, y: number, k = 1) => { const a = iso(x, y), b = iso(x + k, y), c = iso(x + k, y + k), d = iso(x, y + k); return `M${a.x} ${a.y}L${b.x} ${b.y}L${c.x} ${c.y}L${d.x} ${d.y}Z`; };
 const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 
-export function Tree({ x, y, k = 1, climate, i = 0 }: { x: number; y: number; k?: number; climate?: ClimateId; /** Which of the colors of the season it wears. */ i?: number }) {
-  const p = iso(x, y), sets = lookOf(climate).leaves, [c1, c2, c3, c4, c5] = sets[i % sets.length], snow = climate === "snow";
-  return <g transform={`translate(${p.x} ${p.y}) scale(${k})`}><ellipse cx={6} cy={2} rx={34} ry={14} fill="#12283c" opacity={0.2} /><path d="M-6 0V-34h12V0Q0 5-6 0Z" fill="#8a5a33" /><path d="M1-34h5V0Q4 3 1 3Z" fill="#6d4526" />
+export function Tree({ x, y, k = 1, climate, i = 0, sky }: { x: number; y: number; k?: number; climate?: ClimateId; /** Which of the colors of the season it wears. */ i?: number; sky?: DayPart }) {
+  const p = iso(x, y), sets = lookOf(climate).leaves, dye = (c: string) => veiled(c, sky), [c1, c2, c3, c4, c5] = sets[i % sets.length].map(dye), snow = climate === "snow";
+  return <g transform={`translate(${p.x} ${p.y}) scale(${k})`}><ellipse cx={6} cy={2} rx={34} ry={14} fill="#12283c" opacity={0.2} /><path d="M-6 0V-34h12V0Q0 5-6 0Z" fill={dye("#8a5a33")} /><path d="M1-34h5V0Q4 3 1 3Z" fill={dye("#6d4526")} />
     <circle cx={-15} cy={-46} r={20} fill={c2} /><circle cx={15} cy={-44} r={21} fill={c1} /><circle cx={0} cy={-66} r={24} fill={c3} />
     {snow ? <path d="M-24-66A24 24 0 0 1 24-66Q17-61 11-67 4-59-3-66-11-58-15-65-20-60-24-66ZM-35-48A20 20 0 0 1-20-65Q-16-58-21-52-28-44-35-48ZM35-49A21 21 0 0 0 22-63Q15-57 22-51 29-43 35-49Z" fill={c5} />
       : <><circle cx={-7} cy={-74} r={12} fill={c5} /><circle cx={-20} cy={-52} r={8} fill={c4} /></>}
-    {climate === "spring" && i % 3 !== 1 && [[-22, -40], [8, -52], [20, -48], [-4, -58], [10, -74], [-12, -34]].map(([a, b]) => <circle key={a} cx={a} cy={b} r={3.2} fill="#fff" opacity={0.85} />)}</g>;
+    {climate === "spring" && i % 3 !== 1 && [[-22, -40], [8, -52], [20, -48], [-4, -58], [10, -74], [-12, -34]].map(([a, b]) => <circle key={a} cx={a} cy={b} r={3.2} fill={dye("#fff")} opacity={0.85} />)}</g>;
 }
-export function Shop({ x, y, w, d, h, c, roof, snow }: { x: number; y: number; w: number; d: number; h: number; c: string; roof: string; /** Snow lies on the roof. */ snow?: boolean }) {
+export function Shop({ x, y, w, d, h, c: paint, roof: top, snow, sky }: { x: number; y: number; w: number; d: number; h: number; c: string; roof: string; /** Snow lies on the roof. */ snow?: boolean; sky?: DayPart }) {
+  const dye = (q: string) => veiled(q, sky), c = dye(paint), roof = dye(top), lit = lampsOn(sky), pane = (u: number, z: number, q: string) => (lit && (Math.round((u * 5 + z * 7 + x * 3 + y) * 10) % 10 + 10) % 10 < (sky === "night" ? 7 : 4) ? "#ffd873" : dye(q));
   const s = 0.55, cols = (k: number) => Array.from({ length: Math.floor((k - 0.4) / 1.2) }, (_, i) => 0.4 + i * 1.2), rows = Array.from({ length: Math.floor((h - 0.9) / 1.2) }, (_, i) => 1.1 + i * 1.2);
   return <g>
-    <Shape p={box(x, y, 0, w, d, h, c)} /><Shape p={box(x - 0.12, y - 0.12, h, w + 0.24, d + 0.24, 0.28, roof)} />{snow && <Shape p={box(x - 0.16, y - 0.16, h + 0.16, w + 0.32, d + 0.32, 0.3, "#f6fbff")} />}
-    {rows.flatMap((z) => [...cols(w).map((u) => <polygon key={`a${u}${z}`} points={points([x + u, y + d, z], [x + u + s, y + d, z], [x + u + s, y + d, z + 0.7], [x + u, y + d, z + 0.7])} fill="#dff3fd" />), ...cols(d).map((u) => <polygon key={`b${u}${z}`} points={points([x + w, y + u, z], [x + w, y + u + s, z], [x + w, y + u + s, z + 0.7], [x + w, y + u, z + 0.7])} fill="#a8d2e8" />)])}
-    <polygon points={points([x + 0.2, y + d, 0.72], [x + w - 0.2, y + d, 0.72], [x + w - 0.2, y + d + 0.5, 0.5], [x + 0.2, y + d + 0.5, 0.5])} style={{ fill: snow ? "#eaf3fb" : roof }} />
+    <Shape p={box(x, y, 0, w, d, h, c)} /><Shape p={box(x - 0.12, y - 0.12, h, w + 0.24, d + 0.24, 0.28, roof)} />{snow && <Shape p={box(x - 0.16, y - 0.16, h + 0.16, w + 0.32, d + 0.32, 0.3, dye("#f6fbff"))} />}
+    {rows.flatMap((z) => [...cols(w).map((u) => <polygon key={`a${u}${z}`} points={points([x + u, y + d, z], [x + u + s, y + d, z], [x + u + s, y + d, z + 0.7], [x + u, y + d, z + 0.7])} fill={pane(u, z, "#dff3fd")} />), ...cols(d).map((u) => <polygon key={`b${u}${z}`} points={points([x + w, y + u, z], [x + w, y + u + s, z], [x + w, y + u + s, z + 0.7], [x + w, y + u, z + 0.7])} fill={pane(u + 3, z, "#a8d2e8")} />)])}
+    <polygon points={points([x + 0.2, y + d, 0.72], [x + w - 0.2, y + d, 0.72], [x + w - 0.2, y + d + 0.5, 0.5], [x + 0.2, y + d + 0.5, 0.5])} style={{ fill: snow ? dye("#eaf3fb") : roof }} />
   </g>;
 }
-function Lamp({ x, y }: { x: number; y: number }) { const p = iso(x, y); return <g transform={`translate(${p.x} ${p.y})`}><ellipse rx={9} ry={4} fill="#12283c" opacity={0.25} /><path d="M0 0V-96q0-10 12-10h8" fill="none" stroke="#35506b" strokeWidth={4} /><path d="M15-109h16l-3 8H18Z" fill="#35506b" /><ellipse cx={23} cy={-100} rx={7} ry={3} fill="#fff2b0" /></g>; }
+function Lamp({ x, y, glow }: { x: number; y: number; /** The light it throws, while it is dark. */ glow?: string }) { const p = iso(x, y); return <g transform={`translate(${p.x} ${p.y})`}>{glow && <ellipse cx={23} rx={125} ry={62} fill={glow} />}<ellipse rx={9} ry={4} fill="#12283c" opacity={0.25} /><path d="M0 0V-96q0-10 12-10h8" fill="none" stroke="#35506b" strokeWidth={4} /><path d="M15-109h16l-3 8H18Z" fill="#35506b" /><ellipse cx={23} cy={-100} rx={7} ry={3} fill="#fff2b0" />{glow && <><path d="M17-99-34 6Q23 32 80 6L29-99Z" fill="#ffe9a0" opacity={0.13} /><circle cx={23} cy={-98} r={34} fill={glow} /></>}</g>; }
 
 /** What a season leaves on the ground: puddles, dry patches, leaves, snow or petals. The spots are always the same, so nothing jumps around. */
 function OnGround({ climate, n, a, b }: { climate: ClimateId; n: number; a: number; b: number }) {
@@ -256,8 +258,8 @@ function Snowman({ x, y }: { x: number; y: number }) {
 }
 
 /** The street corner the garage stands on. */
-export const Town = memo(function Town({ n, gate = n, climate }: { climate?: ClimateId; n: number; /** How big the garage itself is, when there is still land to buy around it. */ gate?: number }) {
-  const R = Math.max(40, n + 26), a = n + 2.6, b = a + 4.2, mid = (a + b) / 2, look = lookOf(climate), snow = climate === "snow";
+export const Town = memo(function Town({ n, gate = n, climate, sky, children }: { climate?: ClimateId; sky?: DayPart; /** More ground, under the veil of the night. */ children?: ReactNode; n: number; /** How big the garage itself is, when there is still land to buy around it. */ gate?: number }) {
+  const R = Math.max(40, n + 26), a = n + 2.6, b = a + 4.2, mid = (a + b) / 2, look = lookOf(climate), snow = climate === "snow", id = useId(), warm = lampsOn(sky) ? `url(#${id})` : undefined, mid2 = iso(gate / 2, gate / 2);
   const mown = []; for (let x = -R; x < R + n; x += 4) for (let y = -R; y < R + n; y += 4) if (((x + y) / 4) % 2 === 0) mown.push(cell(x, y, 4));
   const dashes = []; for (let u = -R; u < R + n; u += 2) if (u < a - 1 || u > b) dashes.push(quad(u, mid - 0.07, 1.1, 0.14), quad(mid - 0.07, u, 0.14, 1.1));
   const zebra = [0, 1, 2, 3, 4, 5].flatMap((i) => [quad(a - 1.5, a + 0.35 + i * 0.62, 1.1, 0.34), quad(a + 0.35 + i * 0.62, a - 1.5, 0.34, 1.1)]);
@@ -273,13 +275,17 @@ export const Town = memo(function Town({ n, gate = n, climate }: { climate?: Cli
       <Area x={-R} y={a} w={R + a} d={0.12} c="#8f9aa5" /><Area x={a} y={-R} w={0.12} d={R + a} c="#8f9aa5" />
       {dashes.map((p) => <polygon key={p} points={p} fill="#ffd23f" />)}{zebra.map((p) => <polygon key={p} points={p} fill="#f4f7fa" />)}
       <Area x={gate / 2 - 2} y={n} w={4} d={a - n} c="#aab5bf" /><Area x={n} y={gate / 2 - 2} w={a - n} d={4} c="#aab5bf" />
-      {climate && <OnGround climate={climate} n={n} a={a} b={b} />}
-      <Shop x={-9} y={-9} w={5} d={5} h={4.2} c="#ffb45e" roof="#c9482f" snow={snow} /><Shop x={-10} y={-1.5} w={4.5} d={5} h={3} c="#79c7e8" roof="#1557a3" snow={snow} /><Shop x={-1.5} y={-10} w={5} d={4.5} h={3.4} c="#ff9d8a" roof="#8f2f56" snow={snow} />
-      <Shop x={-10} y={5.5} w={4.5} d={4.5} h={4.2} c="#f6e0a8" roof="#3c8a34" snow={snow} /><Shop x={5.5} y={-10} w={4.5} d={4.5} h={4.6} c="#b9a3f0" roof="#4a3796" snow={snow} /><Shop x={12} y={-10} w={5} d={4.5} h={2.8} c="#ffe08a" roof="#c9482f" snow={snow} /><Shop x={-10} y={12} w={4.5} d={5} h={2.8} c="#9fe0c0" roof="#1557a3" snow={snow} />
-      {far.map((u, i) => <g key={u}><Shop x={-10} y={u} w={4.5} d={5} h={3 + (i % 3) * 0.8} c={["#ffb45e", "#b9a3f0", "#79c7e8"][i % 3]} roof={["#8f2f56", "#c9482f", "#3c8a34"][i % 3]} snow={snow} /><Shop x={u} y={-10} w={5} d={4.5} h={4.2 - (i % 3) * 0.6} c={["#9fe0c0", "#ff9d8a", "#f6e0a8"][i % 3]} roof={["#1557a3", "#4a3796", "#c9482f"][i % 3]} snow={snow} /></g>)}
-      {trees.sort((p, q) => p[0] + p[1] - q[0] - q[1]).map(([x, y, k], i) => <Tree key={`${x},${y}`} x={x} y={y} k={k} climate={climate} i={i} />)}
+      {climate && <OnGround climate={climate} n={n} a={a} b={b} />}{children}
+      {sky && sky !== "day" && <rect x={-9000} y={-9000} width={18000} height={18000} fill={veils[sky].c} opacity={veils[sky].a} />}
+      {/* The garage has its lights on, and they fall on everything around it. */}
+      {warm && <><defs><radialGradient id={id}><stop offset="0" stopColor="#ffe08a" stopOpacity={0.75} /><stop offset="0.5" stopColor="#ffc65c" stopOpacity={0.32} /><stop offset="1" stopColor="#ffb347" stopOpacity={0} /></radialGradient></defs><ellipse cx={mid2.x} cy={mid2.y} rx={gate * TILE * 1.75} ry={gate * TILE * 1.05} fill={warm} /></>}
+      <Shop x={-9} y={-9} w={5} d={5} h={4.2} c="#ffb45e" roof="#c9482f" snow={snow} sky={sky} /><Shop x={-10} y={-1.5} w={4.5} d={5} h={3} c="#79c7e8" roof="#1557a3" snow={snow} sky={sky} /><Shop x={-1.5} y={-10} w={5} d={4.5} h={3.4} c="#ff9d8a" roof="#8f2f56" snow={snow} sky={sky} />
+      <Shop x={-10} y={5.5} w={4.5} d={4.5} h={4.2} c="#f6e0a8" roof="#3c8a34" snow={snow} sky={sky} /><Shop x={5.5} y={-10} w={4.5} d={4.5} h={4.6} c="#b9a3f0" roof="#4a3796" snow={snow} sky={sky} /><Shop x={12} y={-10} w={5} d={4.5} h={2.8} c="#ffe08a" roof="#c9482f" snow={snow} sky={sky} /><Shop x={-10} y={12} w={4.5} d={5} h={2.8} c="#9fe0c0" roof="#1557a3" snow={snow} sky={sky} />
+      {far.map((u, i) => <g key={u}><Shop x={-10} y={u} w={4.5} d={5} h={3 + (i % 3) * 0.8} c={["#ffb45e", "#b9a3f0", "#79c7e8"][i % 3]} roof={["#8f2f56", "#c9482f", "#3c8a34"][i % 3]} snow={snow} sky={sky} /><Shop x={u} y={-10} w={5} d={4.5} h={4.2 - (i % 3) * 0.6} c={["#9fe0c0", "#ff9d8a", "#f6e0a8"][i % 3]} roof={["#1557a3", "#4a3796", "#c9482f"][i % 3]} snow={snow} sky={sky} /></g>)}
+      {trees.sort((p, q) => p[0] + p[1] - q[0] - q[1]).map(([x, y, k], i) => <Tree key={`${x},${y}`} x={x} y={y} k={k} climate={climate} i={i} sky={sky} />)}
       {snow && <Snowman x={b + 2.3} y={b + 0.5} />}
-      <Lamp x={-2} y={a - 0.4} /><Lamp x={a - 0.4} y={-2} />
+      {sky === "night" && climate !== "rain" && climate !== "snow" && Array.from({ length: 26 }, (_, i) => { const r = random(i * 31 + 7), p = iso(r() < 0.5 ? b + 2 + r() * 8 : -4 - r() * 2, r() * (b + 8) - 2); return <g key={i} transform={`translate(${p.x} ${p.y - 12 - r() * 30})`} fill="#e9ff7a"><circle r={6} opacity={0.25} /><circle r={2.2} /></g>; })}
+      <Lamp x={-2} y={a - 0.4} glow={warm} /><Lamp x={a - 0.4} y={-2} glow={warm} />
     </g>
   );
 });
@@ -307,13 +313,13 @@ export function LandPicture({ n, next, floor, wall, className }: { n: number; ne
 
 /** Writing on a wall, in pixels, leaning with it. */
 const Lettering = ({ u, z, size, children, fill }: { u: number; z: number; size: number; children: string; fill: string }) => <text transform={`translate(${u} ${z}) scale(${1 / TILE} ${-1 / 39})`} textAnchor="middle" fontSize={size} fill={fill} style={{ fontFamily: '"Lilita One", sans-serif' }}>{children}</text>;
-const Window = ({ u, dark }: { u: number; dark?: boolean }) => <g><path d={rect(u, 1.4, 1.7, 1.25)} fill="#fff" /><path d={rect(u + 0.1, 1.5, 0.7, 1.05) + rect(u + 0.9, 1.5, 0.7, 1.05)} fill={dark ? "#7cc3e6" : "#a5dcf5"} /><path d={`M${u + 0.2} 1.6l.25 .8h.2l-.25-.8ZM${u + 1} 1.6l.25 .8h.2l-.25-.8Z`} fill="#fff" opacity={0.7} /></g>;
+const Window = ({ u, dark, sky = "day" }: { u: number; dark?: boolean; sky?: DayPart }) => sky !== "day" ? <g><path d={rect(u, 1.4, 1.7, 1.25)} fill="#fff" /><path d={rect(u + 0.1, 1.5, 0.7, 1.05) + rect(u + 0.9, 1.5, 0.7, 1.05)} fill={{ dawn: "#ffc9a3", dusk: "#c4577c", night: "#1c2a66" }[sky]} />{sky === "night" ? <path d={rect(u + 0.25, 2.2, 0.06, 0.07) + rect(u + 0.6, 1.9, 0.05, 0.06) + rect(u + 1.05, 2.05, 0.05, 0.06) + rect(u + 1.35, 2.3, 0.07, 0.08) + rect(u + 1.3, 1.75, 0.04, 0.05)} fill="#fff6c9" /> : <path d={rect(u + 0.1, 1.5, 0.7, 0.35) + rect(u + 0.9, 1.5, 0.7, 0.35)} fill="#ffdf8f" opacity={0.75} />}</g> : <g><path d={rect(u, 1.4, 1.7, 1.25)} fill="#fff" /><path d={rect(u + 0.1, 1.5, 0.7, 1.05) + rect(u + 0.9, 1.5, 0.7, 1.05)} fill={dark ? "#7cc3e6" : "#a5dcf5"} /><path d={`M${u + 0.2} 1.6l.25 .8h.2l-.25-.8ZM${u + 1} 1.6l.25 .8h.2l-.25-.8Z`} fill="#fff" opacity={0.7} /></g>;
 
 /** Where the name sign hangs on the right wall. */
 export const signSpan = (n: number, name: string): [number, number] => { const wide = Math.min(8, Math.max(5, name.length * 0.42 + 2)), mid = n / 2 + 1.2; return [mid - wide / 2 - 0.12, mid + wide / 2 + 0.12]; };
 
 /** The floor and the two back walls, standing on their own. Small ones have no roller door. */
-export const Shell = memo(function Shell({ n, floor, wall, name, door: stuck, children }: { /** Stickers on the roller door. */ door?: Stuck[]; n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
+export const Shell = memo(function Shell({ n, floor, wall, name, door: stuck, sky, children }: { sky?: DayPart; /** Stickers on the roller door. */ door?: Stuck[]; n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
   const door = n / 2 - 2, [from, to] = signSpan(n, name ?? ""), sign = to - from - 0.24, mid = (from + to) / 2, dealer = (wall as string) === "dealer", yard = (wall as string) === "scrap", hall = (wall as string) === "hall", cafe = (wall as string) === "cafe", floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
   return (
     <g>
@@ -325,13 +331,13 @@ export const Shell = memo(function Shell({ n, floor, wall, name, door: stuck, ch
         {walls[wall](n, false)}
         {dealer && <><path d={rect(1, 0.22, n - 2, 2.02)} fill="#1d2126" /><path d={Array.from({ length: 5 }, (_, i) => rect(1.1 + (i * (n - 2.1)) / 5, 0.32, (n - 2.1) / 5 - 0.1, 1.82)).join("")} fill="#bfe6f7" /><path d={Array.from({ length: 5 }, (_, i) => { const u = 1.25 + (i * (n - 2.1)) / 5; return `M${u} 0.32h0.45l0.75 1.82h-0.45Z`; }).join("")} fill="#fff" opacity={0.6} /></>}
         {n >= 10 && !dealer && !yard && !hall && !cafe && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />{!!stuck?.length && <g transform={`translate(${door} 2.3) scale(.01 -.01)`}><OnBoard list={stuck} /></g>}
-          {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : []), ...(n >= 20 ? [5, n - 6.8] : []), ...(n >= 28 ? [7.1, n - 8.9] : [])].map((u) => <Window key={u} u={u} />)}</>}
+          {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : []), ...(n >= 20 ? [5, n - 6.8] : []), ...(n >= 28 ? [7.1, n - 8.9] : [])].map((u) => <Window key={u} u={u} sky={sky} />)}</>}
       </g>
       <g transform={`matrix(${TILE} ${TILE / 2} 0 -39 0 0)`}>
         {walls[wall](n, true)}
         {name && <><path d={rect(mid - sign / 2 - 0.12, 1.42, sign + 0.24, 1.32)} fill="#ffd23f" /><path d={rect(mid - sign / 2, 1.5, sign, 1.16)} fill="#0c3c74" />
           <Lettering u={mid} z={2.24} size={13} fill="#ffd23f">{dealer ? "DEALER" : yard ? "BANG JUPRI" : hall ? "PAK SUTAN" : cafe ? "KEDAI" : "GARASI"}</Lettering><Lettering u={mid} z={1.66} size={Math.min(24, (sign * 32 * 1.7) / Math.max(4, name.length))} fill="#ffffff">{name}</Lettering></>}
-        {n >= 12 && !dealer && !yard && !hall && !cafe && [n - 2.2, ...(n >= 20 ? [n - 4.3, 0.9] : []), ...(n >= 24 ? [3, n - 6.4] : []), ...(n >= 28 ? [5.1, n - 8.5] : [])].map((u) => <Window key={u} u={u} dark />)}
+        {n >= 12 && !dealer && !yard && !hall && !cafe && [n - 2.2, ...(n >= 20 ? [n - 4.3, 0.9] : []), ...(n >= 24 ? [3, n - 6.4] : []), ...(n >= 28 ? [5.1, n - 8.5] : [])].map((u) => <Window key={u} u={u} dark sky={sky} />)}
       </g>
       <polygon points={points([0, 0, WALL], [n, 0, WALL], [n, -0.3, WALL], [-0.3, -0.3, WALL], [-0.3, n, WALL], [0, n, WALL])} fill={yard ? "#a5643a" : "#fff"} />
       <polygon points={points([0, n, 0], [-0.3, n, 0], [-0.3, n, WALL], [0, n, WALL])} fill={yard ? "#8a5230" : "#dbe6ef"} /><polygon points={points([n, 0, 0], [n, -0.3, 0], [n, -0.3, WALL], [n, 0, WALL])} fill={yard ? "#6e4024" : "#b9c9d6"} />
@@ -349,7 +355,7 @@ export function Mess({ kind }: { kind: "oil" | "leaves" }) {
   return <g stroke="#5c3209" strokeWidth="1.5" strokeLinejoin="round">{([[-22, 0, 20, "#e8892a"], [-8, -7, -30, "#d9541e"], [6, -3, 60, "#f0b429"], [20, 1, -10, "#e8892a"], [-12, 7, 80, "#f0b429"], [4, 8, 10, "#c8431a"], [16, -8, 130, "#d9541e"]] as const).map(([x, y, a, c], i) => <path key={i} transform={`translate(${x} ${y}) scale(1 .7) rotate(${a})`} d="M-10 0C-5-8 5-8 11 0 5 8-5 8-10 0ZM-10 0H6" fill={c} />)}</g>;
 }
 /** The street with the garage on it. */
-export const Room = memo(function Room({ n, next, grid, name, floor, wall, season, climate, part, door }: { door?: Stuck[]; climate?: ClimateId; /** Only the street, or only the garage, for when the weather passes between them. */ part?: "street" | "garage"; season?: SeasonId; n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
+export const Room = memo(function Room({ n, next, grid, name, floor, wall, season, climate, part, door, sky }: { sky?: DayPart; door?: Stuck[]; climate?: ClimateId; /** Only the street, or only the garage, for when the weather passes between them. */ part?: "street" | "garage"; season?: SeasonId; n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
   const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
-  return <g>{part !== "garage" && <><Town n={next ?? n} gate={n} climate={climate} />{next && <Land n={n} next={next} climate={climate} />}</>}{part !== "street" && <><Shell n={n} floor={floor} wall={wall} name={name} door={door}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell>{season && <Festive n={n} edge={next} season={season} name={name} />}</>}</g>;
+  return <g>{part !== "garage" && <Town n={next ?? n} gate={n} climate={climate} sky={sky}>{next && <Land n={n} next={next} climate={climate} />}</Town>}{part !== "street" && <><Shell n={n} floor={floor} wall={wall} name={name} door={door} sky={sky}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell>{season && <Festive n={n} edge={next} season={season} name={name} />}</>}</g>;
 });

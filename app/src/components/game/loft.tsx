@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { FloorsIcon } from "@/components/ui/game-icons";
 import * as cat from "@/game/catalog";
 import { climateNow, type ClimateId } from "@/game/climate";
+import { useDayPart } from "@/game/daytime";
 import { footprint, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { iso, TILE } from "@/game/iso";
 import { lofts, spotsOf, type Spot } from "@/game/loft";
 import { ItemArt, Room, WALL_PX } from "./art";
-import { lookOf } from "./climate-looks";
+import { lookOf, veiled } from "./climate-looks";
 import { BELOW, LIFT, LoftRoom, Rail, Stand } from "./loft-room";
 import { dirtLevel } from "@/game/wash";
 import { GroundCar } from "./scene";
@@ -25,7 +26,7 @@ const down = BELOW * 39;
 
 /** S57, the second floor. Look around, press a place to fill it. */
 export function LoftScene({ state, now, climate: other, tools, onSpot, onRoom, onGrow }: { state: State; now: number; climate?: ClimateId; tools?: ReactNode; onSpot: (id: string) => void; onRoom: () => void; onGrow: () => void }) {
-  const { t } = useLang(), { size, spots, room } = state.loft, n = lofts[size - 1].n, list = spotsOf(size), climate = other ?? climateNow(now).climate.id, frame = useRef<HTMLDivElement>(null);
+  const sky = useDayPart(now), { t } = useLang(), { size, spots, room } = state.loft, n = lofts[size - 1].n, list = spotsOf(size), climate = other ?? climateNow(now).climate.id, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   const short = box.h < 480 && box.w > box.h, pad = short ? { top: 40, bottom: 58 } : { top: 70, bottom: box.w < 640 ? 190 : 165 }, high = n * TILE + WALL_PX + down, fit = Math.min(1.5, (box.w - 16) / (n * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3, 1.6 / fit);
@@ -47,13 +48,13 @@ export function LoftScene({ state, now, climate: other, tools, onSpot, onRoom, o
   const lift = (e: PointerEvent) => { fingers.current.delete(e.pointerId); };
   const cars = list.filter((x) => x.kind === "car"), shown = cars.filter((x) => spots[x.id]).length, at = { transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` };
   return (
-    <div ref={frame} data-loft className="absolute inset-0 touch-none overflow-clip bg-scene-ground select-none" style={{ backgroundColor: lookOf(climate).ground }} onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift} onWheel={(e) => scaleBy(e.deltaY < 0 ? 1.12 : 1 / 1.12)}
+    <div ref={frame} data-loft className="absolute inset-0 touch-none overflow-clip bg-scene-ground select-none" style={{ backgroundColor: veiled(lookOf(climate).ground, sky) }} onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift} onWheel={(e) => scaleBy(e.deltaY < 0 ? 1.12 : 1 / 1.12)}
       onClickCapture={(e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}>
       {/* The same street as downstairs, one floor lower. */}
-      {box.w > 0 && <div className="absolute origin-top-left" style={at}><svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><g transform={`translate(0 ${down})`}><Room n={n} grid={false} name="" floor={room.floor} wall={room.wall} climate={climate} part="street" /></g></svg></div>}
-      <Weather climate={climate} />
+      {box.w > 0 && <div className="absolute origin-top-left" style={at}><svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><g transform={`translate(0 ${down})`}><Room n={n} grid={false} name="" floor={room.floor} wall={room.wall} climate={climate} sky={sky} part="street" /></g></svg></div>}
+      <Weather climate={climate} sky={sky} />
       {box.w > 0 && <div className="absolute origin-top-left" style={at}>
-        <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><LoftRoom n={n} room={room} />{list.map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><Stand kind={x.kind} empty={!spots[x.id]} /></g>; })}</svg>
+        <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><LoftRoom n={n} room={room} sky={sky} />{list.map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><Stand kind={x.kind} empty={!spots[x.id]} /></g>; })}</svg>
         {[...list].sort((a, b) => a.x + a.y - b.x - b.y).map((x, i) => {
           const p = iso(x.x, x.y), on = spots[x.id], car = on && x.kind === "car" ? state.cars.find((c) => c.id === on.id) : undefined, own = on && x.kind === "item" ? state.items.find((c) => c.id === on.id) : undefined, name = car ? cat.carModel(car.model).name : own ? t(...cat.item(own.item).name) : null, big = x.kind === "car";
           const size = own && footprint(cat.item(own.item), { x: 0, y: 0, turn: on.turn }), foot = size && corner(x, size.w, size.d), base = foot && iso(foot.x, foot.y);

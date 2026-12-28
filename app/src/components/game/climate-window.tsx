@@ -1,11 +1,12 @@
 "use client";
 import clsx from "clsx";
-import { CalendarDays, Eye } from "lucide-react";
+import { CalendarDays, Clock, Eye, Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatTime } from "@/components/ui/format";
 import { CoinIcon, FlowerIcon, LeafIcon, RainIcon, SnowIcon, SunIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { CLIMATE, climateNow, climateOf, climates, climatesAhead, inSeason, type ClimateId } from "@/game/climate";
+import { chooseSky, dayParts, useDayPart, useSky, type DayPart, type SkyChoice } from "@/game/daytime";
 import { useLang } from "@/game/i18n";
 import { iso } from "@/game/iso";
 import { useNow } from "@/game/store";
@@ -31,6 +32,21 @@ function Picture({ climate, className }: { climate: ClimateId; className?: strin
   );
 }
 
+const dayIcon = { dawn: Sunrise, day: Sun, dusk: Sunset, night: Moon } satisfies Record<DayPart, unknown>;
+/** Which light the garage is in. By itself it follows the clock of this device. */
+export function SkyChoices() {
+  const { t } = useLang(), now = useNow(1000), choice = useSky(), part = useDayPart(now), name = t(...dayParts.find((p) => p.id === part)!.name), at = (h: number) => `${String(h).padStart(2, "0")}.00`;
+  const all: { id: SkyChoice; label: string; Icon: typeof Moon }[] = [{ id: "auto", label: t("Ikut jam", "Automatic"), Icon: Clock }, ...dayParts.map((p) => ({ id: p.id, label: t(...p.name), Icon: dayIcon[p.id] }))];
+  return (
+    <fieldset className="mt-4"><legend className="wide mb-1.5 text-lg">{t("Siang dan malam", "Day and night")}</legend>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{all.map(({ id, label, Icon }) => (
+        <label key={id} className={clsx("flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 p-1.5 text-center text-sm font-bold has-focus-visible:outline-3 has-focus-visible:outline-accent", choice === id ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent")}>
+          <input type="radio" name="sky" className="sr-only" checked={choice === id} onChange={() => chooseSky(id)} /><Icon aria-hidden className="size-6 text-accent" strokeWidth={2.5} />{label}</label>))}</div>
+      <p className="mt-2 text-sm text-muted">{choice === "auto" ? t(`Sekarang ${name.toLowerCase()} di garasimu, mengikuti jam perangkat ini. Senja mulai pukul ${at(dayParts[2].from)} dan malam pukul ${at(dayParts[3].from)}.`, `It is ${name.toLowerCase()} in your garage now, by the clock of this device. Dusk begins at ${dayParts[2].from}:00 and night at ${dayParts[3].from}:00.`) : t(`Garasimu selalu ${name.toLowerCase()} sampai kamu memilih Ikut jam.`, `It stays ${name.toLowerCase()} in your garage until you choose Automatic.`)} {t("Ini hanya mengubah tampilan, bukan hadiah.", "This only changes the look, never the rewards.")}</p>
+    </fieldset>
+  );
+}
+
 /** S47. The five seasons, what each one does, and a look at the garage in any of them. */
 export function ClimateWindow({ onClose, onLook }: { onClose: () => void; onLook: (id: ClimateId) => void }) {
   const { lang, t } = useLang(), now = useNow(1000), [first, ...rest] = climatesAhead(now), left = first.end - now, days = Math.floor(left / 86_400_000);
@@ -39,12 +55,13 @@ export function ClimateWindow({ onClose, onLook }: { onClose: () => void; onLook
   const look = (id: ClimateId) => <Button size="sm" variant="secondary" aria-label={t(`Lihat garasi di ${climateOf(id).name[0].toLowerCase()}`, `See the garage in ${climateOf(id).name[1].toLowerCase()}`)} onClick={() => onLook(id)}><Eye aria-hidden className="size-4" />{t("Lihat", "Look")}</Button>;
   const Icon = climateIcon[first.climate.id];
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Musim", "Seasons")}>
+    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Musim dan waktu", "Season and time")}>
       <section aria-label={t("Musim sekarang", "The season now")} className="overflow-hidden rounded-lg border-3 border-accent shadow-card sm:flex">
         <Picture climate={first.climate.id} className="block h-36 w-full sm:h-auto sm:min-h-44 sm:w-1/2" />
         <div className="grow basis-0 space-y-1.5 bg-accent-soft p-3 sm:p-4"><p className="text-sm font-bold text-muted">{t("Sekarang", "Now")}</p><h3 className="wide flex items-center gap-2 text-2xl text-accent"><Icon className="size-9 shrink-0" />{t(...first.climate.name)}</h3><p>{t(...first.climate.hello)}</p><Pays id={first.climate.id} />
           <p className="flex items-center gap-1.5 text-sm text-muted"><CalendarDays aria-hidden className="size-4 shrink-0" />{t(`Berganti dalam ${days ? `${days} hari ` : ""}${formatTime(Math.ceil((left % 86_400_000) / 60_000) * 60, lang)}`, `Changes in ${days ? `${days} ${days === 1 ? "day" : "days"} ` : ""}${formatTime(Math.ceil((left % 86_400_000) / 60_000) * 60, lang)}`)}</p></div>
       </section>
+      <SkyChoices />
       <h3 className="wide mt-4 mb-2 text-lg">{t("Musim berikutnya", "Coming up")}</h3>
       <ul className="grid gap-3 sm:grid-cols-2">{rest.map(({ climate, start }) => { const Icon = climateIcon[climate.id]; return (
         <li key={climate.id} className="flex flex-col overflow-hidden rounded-md border-2 border-line shadow-card"><Picture climate={climate.id} className="block h-28 w-full" />
@@ -56,8 +73,8 @@ export function ClimateWindow({ onClose, onLook }: { onClose: () => void; onLook
 
 /** The season on the garage screen. */
 export function ClimatePill({ onPress }: { onPress: () => void }) {
-  const { t } = useLang(), { climate } = climateNow(useNow(1000)), Icon = climateIcon[climate.id];
-  return <button type="button" onClick={onPress} aria-label={t(`Musim: ${climate.name[0]}`, `Season: ${climate.name[1]}`)} title={t(...climate.name)} className="gloss-blue on-hud pointer-events-auto flex h-11 items-center gap-1.5 rounded-pill border-2 border-surface px-1.5 font-bold text-on-hud shadow-pop hover:brightness-110 lg:pr-3.5"><Icon className="size-8" /><span className="hidden lg:inline">{t(...climate.name)}</span></button>;
+  const { t } = useLang(), now = useNow(1000), { climate } = climateNow(now), Icon = climateIcon[climate.id], part = useDayPart(now), Sky = dayIcon[part], time = t(...dayParts.find((p) => p.id === part)!.name).toLowerCase();
+  return <button type="button" onClick={onPress} aria-label={t(`Musim: ${climate.name[0]}, ${time}`, `Season: ${climate.name[1]}, ${time}`)} title={`${t(...climate.name)}, ${time}`} className="gloss-blue on-hud pointer-events-auto flex h-11 items-center gap-1.5 rounded-pill border-2 border-surface px-1.5 font-bold text-on-hud shadow-pop hover:brightness-110 lg:pr-3.5"><span className="relative"><Icon className="size-8" />{part !== "day" && <span aria-hidden className="absolute -right-1.5 -bottom-1 grid size-5 place-items-center rounded-pill border-2 border-surface bg-hud"><Sky className="size-3" strokeWidth={3.5} /></span>}</span><span className="hidden lg:inline">{t(...climate.name)}</span></button>;
 }
 /** While you look at the garage in another season: pick one, or go back to today. */
 export function ClimatePeek({ id, onPick, onDone }: { id: ClimateId; onPick: (id: ClimateId) => void; onDone: () => void }) {

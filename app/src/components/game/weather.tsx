@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import { memo, useId, type ReactNode } from "react";
 import type { ClimateId } from "@/game/climate";
+import type { DayPart } from "@/game/daytime";
 import { random } from "@/game/race";
 
 /** Steps a second. Both layers step at the same moments, so the screen is drawn once for the two: at 60 a second it kept a processor without a graphics card busy all the time. */
@@ -31,10 +32,10 @@ const light: Record<ClimateId, string> = {
 };
 
 /** Kept as it is between renders: a race renders 60 times a second and nothing here changes with it. */
-export const Weather = memo(function Weather({ climate, race, className }: { climate: ClimateId; /** Over a race: only the near layer, and no light of its own. */ race?: boolean; className?: string }) {
+export const Weather = memo(function Weather({ climate, race, sky = "day", className }: { sky?: DayPart; climate: ClimateId; /** Over a race: only the near layer, and no light of its own. */ race?: boolean; className?: string }) {
   const id = useId(), k = kinds[climate];
   return (
-    <div aria-hidden data-weather={climate} className={clsx("pointer-events-none absolute inset-0 overflow-hidden", className)} style={race ? undefined : { background: light[climate] }}>
+    <div aria-hidden data-weather={climate} className={clsx("pointer-events-none absolute inset-0 overflow-hidden", className)} style={race || sky !== "day" ? undefined : { background: light[climate] }}>
       {/* A far layer that is smaller and slower, and a near one. */}
       {([[0.62, 1.5, 11], [1, 1, 4]] as const).slice(race ? 1 : 0).map(([scale, slow, seed]) => { const step = TILE * scale, steps = Math.round(k.secs * slow * FPS); return (
         <div key={seed} className="absolute -inset-[45%]" style={{ rotate: `${k.tilt * (climate === "snow" && scale < 1 ? -1 : 1)}deg` }}>

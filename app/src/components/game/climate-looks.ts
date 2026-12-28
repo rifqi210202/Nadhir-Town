@@ -1,4 +1,5 @@
 import type { ClimateId } from "@/game/climate";
+import type { DayPart } from "@/game/daytime";
 
 /** The colors a season gives the town. `leaves` go from the dark side of a tree to its light spot, and the trees take turns with the sets. */
 export type ClimateLook = { ground: string; mown: string; road: string; walk: string; slab: string; dirt: string; dirtLight: string; leaves: [string, string, string, string, string][] };
@@ -13,3 +14,10 @@ export const looks: Record<ClimateId, ClimateLook> = {
   spring: { ...plain, ground: "#86d35c", mown: "#94de6b", leaves: [["#d9629b", "#ea7bb0", "#f695c3", "#ffb6d7", "#ffd6e8"], ["#4a9f2f", "#5cb53c", "#70c84c", "#8cd968", "#a8e688"], ["#e9a9c8", "#f3bfd8", "#fbd3e5", "#ffe6f1", "#ffffff"]] },
 };
 export const lookOf = (id?: ClimateId) => (id ? looks[id] : plain);
+
+/** The veil that lies over the street, and how much of it. Colors are mixed by hand, so nothing has to be blended on the screen. */
+export const veils: Record<Exclude<DayPart, "day">, { c: string; a: number }> = { dawn: { c: "#ffb48c", a: 0.24 }, dusk: { c: "#8a3a63", a: 0.4 }, night: { c: "#0e1a4a", a: 0.66 } };
+const rgb = (c: string) => { const h = c.length === 4 ? [...c.slice(1)].map((x) => x + x).join("") : c.slice(1); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+/** A color of the street as it looks in this part of the day. */
+export const veiled = (c: string, part: DayPart = "day") => { if (part === "day") return c; const v = veils[part], b = rgb(v.c); return `#${rgb(c).map((x, i) => Math.round(x + (b[i] - x) * v.a).toString(16).padStart(2, "0")).join("")}`; };
+export const lampsOn = (part?: DayPart) => part === "dusk" || part === "night";

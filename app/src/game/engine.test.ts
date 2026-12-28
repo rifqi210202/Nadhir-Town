@@ -38,6 +38,7 @@ import { filled, NO_ALBUM, page, pages, pagesReady, pageState, photoIn, photoMoo
 import { carSet, carSets, setCount, setsOf, setsReady, setState } from "./sets.ts";
 import { refitPrice, specials } from "./bays.ts";
 import { dayTasks, TASKS, tasksOn, weekTasks, type Task } from "./tasks.ts";
+import { chooseSky, dayParts, lightOf, partAt, skyChoice } from "./daytime.ts";
 import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
 import { CHAMP, champId, champRace, leagues, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, seasonOf as champSeason, sideOf, tableOf, type Run } from "./champ.ts";
@@ -1731,4 +1732,9 @@ test("the big mission pool: fifteen a day, nothing twice, nothing closed, and ev
   // One chore counts right away, a house only when it is finished
   const h = game({ level: 1 }), chores = choresOn(neighbors[0], day); let x = run(h, "help", { neighbor: neighbors[0].id, chore: chores[0].id }, T).state; assert.deepEqual([x.counts.chore_done, x.counts.neighbor_helped ?? 0], [1, 0]); for (const c of chores.slice(1)) x = run(x, "help", { neighbor: neighbors[0].id, chore: c.id }, T).state; assert.deepEqual([x.counts.chore_done, x.counts.neighbor_helped], [chores.length, 1]);
   assert.equal(readBackup(makeBackup(a.state, T), T)?.state.today.level, 4);
+});
+
+test("day and night: every hour has its part, and a choice is kept without a browser too", () => {
+  assert.deepEqual(Array.from({ length: 24 }, (_, h) => partAt(h)[1]).join(""), "iiiii" + "aa" + "a".repeat(10) + "uu" + "iiiii"); assert.deepEqual([4, 5, 6, 7, 16, 17, 18, 19, 23, 0].map(partAt), ["night", "dawn", "dawn", "day", "day", "dusk", "dusk", "night", "night", "night"]);
+  assert.deepEqual(dayParts.map((p) => lightOf(p.id)), ["dusk", "day", "dusk", "night"]); assert.equal(skyChoice(), "auto"); chooseSky("night"); assert.equal(skyChoice(), "night"); chooseSky("auto");
 });

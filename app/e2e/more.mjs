@@ -562,6 +562,15 @@ export async function more({ on, url, ctx, page, errors, check, shot, save, patc
         await menu("Balapan"); await button(/^Latihan/).first().click(); await page.getByText("Tunggu hijau").waitFor(); check((await dialog.locator("[data-weather]").getAttribute("data-weather")) === "snow", "the race has the weather too"); await shot("S13-salju"); await drive(); await page.getByText("Reaksi", { exact: true }).waitFor({ timeout: 12000 }); await close(); } }
     check(seen.join() === Object.keys(days).join(), `the seasons follow the calendar: ${seen.join(", ")}`); await on("2027-02-06"); await patch((s) => { s.daily.day = "2027-02-06"; }); }
 
+  // S122 day and night: by the clock, or the one you like, and it stays that way
+  { const pill = () => button(/^Musim:/).getAttribute("aria-label"), ground = () => page.locator("main > div").first().evaluate((x) => getComputedStyle(x).backgroundColor), sky = () => page.evaluate(() => localStorage.getItem("garage-sky"));
+    const day = await ground(); await button(/^Musim:/).click(); await radio("Malam"); await dialog.getByText("Garasimu selalu malam").waitFor(); await fits("day and night"); await shot("S122"); await close(); await dialog.waitFor({ state: "detached" }); const night = await ground();
+    check(night !== day && /, malam$/.test(await pill()) && (await sky()) === "night", "the garage can always be in the night"); await page.reload(); await page.getByRole("navigation").waitFor(); check((await ground()) === night, "and it still is after opening the game again"); await shot("S122-malam");
+    await button(/^Foto garasi/).click(); check(await dialog.getByRole("radio", { name: "Malam" }).isChecked(), "the camera starts with the same mood"); await close(); await menu("Tata"); await shot("S122-tata"); await button("Batal").click();
+    const seen = new Set([day, night]); for (const [name, x] of [["Pagi", "dawn"], ["Senja", "dusk"]]) { await button(/^Musim:/).click(); await radio(name); await close(); await dialog.waitFor({ state: "detached" }); seen.add(await ground()); await shot(`S122-${x}`); } check(seen.size === 4, "morning, day, dusk and night all look different");
+    await button(/^Musim:/).click(); await radio("Ikut jam"); await dialog.getByText("mengikuti jam perangkat ini").waitFor(); await close(); const hour = await page.evaluate(() => new Date().getHours()), want = hour < 5 || hour >= 19 ? "malam" : hour < 7 ? "pagi" : hour < 17 ? "siang" : "senja"; check((await pill()).endsWith(`, ${want}`), `by itself it follows the clock: ${want} at ${hour}`);
+    await button(/^Musim:/).click(); await radio("Siang"); await close(); await dialog.waitFor({ state: "detached" }); }
+
   // S24 what is new
   await menu("Atur"); await dialog.getByRole("link", { name: "Riwayat versi" }).click(); await page.getByRole("heading", { name: "Riwayat versi" }).waitFor(); check((await page.getByRole("listitem").filter({ has: page.getByRole("heading") }).count()) >= 6, "the version history opens from Settings"); await fits("version history"); await shot("S24-versi");
 

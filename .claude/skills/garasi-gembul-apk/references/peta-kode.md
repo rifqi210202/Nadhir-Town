@@ -2,7 +2,7 @@
 
 <!-- Dibuat oleh scripts/peta.mjs. Jangan diedit, jalankan skripnya lagi. -->
 
-Semua di `app/src/game`. 62 modul dipakai langsung oleh APK lewat `@game/<nama>`, 8 modul butuh versi Android. Nomor baris menunjuk ke `engine.ts`.
+Semua di `app/src/game`. 62 modul dipakai langsung oleh APK lewat `@game/<nama>`, 9 modul butuh versi Android. Nomor baris menunjuk ke `engine.ts`.
 
 ## Butuh versi Android
 
@@ -10,6 +10,7 @@ Semua di `app/src/game`. 62 modul dipakai langsung oleh APK lewat `@game/<nama>`
 |---|---|---|
 | `album-shelf.ts` | `photos`, `shrink` | The photos of the album. They are too large for the save, so they live in a database of this browser, next to it. They never leave the device. |
 | `api.ts` | `api`, `newSeed` | The data layer. The save lives in this browser and there are no accounts, which is the owner's choice. A player could edit it. Every call is async and named after a route in architecture.md, so a … |
+| `daytime.ts` | `dayParts`, `partAt`, `lightOf`, `skyChoice`, `chooseSky`, `useSky`, `useDayPart` | Day and night in the garage. It follows the clock of the player's own device and only changes how things look, so nobody has to stay up for a reward. |
 | `i18n.tsx` | `useLang`, `useT`, `LangProvider`, `uid` |  |
 | `pictures.ts` | `pictures` | The pictures players use as a livery. They live next to the save in this browser, each under its own key, so the save itself stays small. |
 | `screen.ts` | `useScreen`, `toggleFull`, `turnScreen` |  |
@@ -137,7 +138,7 @@ Semua di `app/src/game`. 62 modul dipakai langsung oleh APK lewat `@game/<nama>`
   Ekspor: TIRES, treads, tireClasses, tireClass, planOf, crosswise, newStop, nextBolt, press, pressesOf, NO_TIRES, totalOf, medalOf, tirePay, tiresLeft. Tipe: Tread, TireClass, Step, Stop, Hand, TireResult, Tires
 - **`trail.ts`** (10 KB). The map adventure. The map, its roads and its prizes all follow from the season number, and the season follows from the clock, so everybody has the same map at the same time without a server.
   Ekspor: seasonOf, blocks, block, crosses, CLEAR, needleAt, greens, isHit, GOODS, boughtKey, goodsAt, trailOf, trailNow. Tipe: Stop, Trail, BlockId, Block, GoodId, Good, Pack
-- **`versions.ts`** (75 KB). 
+- **`versions.ts`** (76 KB). 
   Ekspor: versions. Tipe: Version
 - **`vip.ts`** (3 KB). VIP: a rank for what you spend in the game. Only coins and gems count, there is no real money anywhere.
   Ekspor: VIP, NO_VIP, vips, MAX_VIP, vipLevel, vipNow, vipPay, vipGifts, spentOn. Tipe: Vip, VipLevel
