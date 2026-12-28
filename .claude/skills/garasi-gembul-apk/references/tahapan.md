@@ -30,6 +30,8 @@ Sponsor (v1.69) memakai `sponsor.ts` apa adanya. Yang perlu digambar ulang: stik
 
 Bioskop drive-in (v1.70) memakai `cinema.ts` apa adanya. Yang perlu digambar ulang: lahan malam (`cinema-lot.tsx`, bentuk isometrik dari `box` dan `can`), dan 8 adegan film (`film-art.tsx`, SVG 320 x 180). Di APK, ubah adegannya jadi komponen `react-native-svg` dan gerakkan bagian-bagiannya dengan Reanimated; layar miringnya memakai matriks yang sama. Jam film hanya berjalan saat aplikasi terlihat: hentikan lewat `AppState`. Petak parkir di web adalah tombol yang dipotong `clip-path`; di APK hitung petak dari titik sentuh.
 
+Kuis Gembul (v1.71) memakai `quiz.ts` apa adanya. Yang perlu digambar ulang: studio TV (`quiz-art.tsx`, satu SVG ditambah titik lampu) dan 9 jenis soal di `Shown` (`quiz-window.tsx`). Di APK, bayangan mobil bisa dibuat dengan `tintColor` hitam di atas gambar mobil, dan potongan gambar dengan `transform: scale` di dalam kotak `overflow: hidden`. Suara mesin memakai pemutar yang sama dengan balapan (`listen`); kalau efek suara mati, mulai kuis dengan `sound: false` supaya tidak ada soal suara. Jam soal harus berhenti saat aplikasi ke latar belakang (`AppState`).
+
 Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
 
 Pulihkan didahulukan di tahap 1, supaya progres dari web bisa langsung dipakai untuk menguji layar lain.

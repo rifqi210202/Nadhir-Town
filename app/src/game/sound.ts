@@ -19,7 +19,7 @@ function get() {
 export const useSoundChoice = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, get, () => start);
 export function chooseSound(c: Partial<SoundChoice>) {
   choice = { ...get(), ...c }; try { localStorage.setItem(KEY, JSON.stringify(choice)); } catch {}
-  if (!choice.effects) silence(); wake(); tell();
+  if (!choice.effects) { silence(); hush(); } wake(); tell();
 }
 
 /** Call from a click. Safe to call often, and quiet when the browser says no. */
@@ -32,10 +32,10 @@ export function wake() {
       const make = (v: number) => { const g = ctx!.createGain(); g.gain.value = v; g.connect(all); return g; }; bus = { music: make(0), song: make(0), effects: make(1.3), track: make(0.6) }; readTrack();
     }
     if ((music || fx) && !document.hidden) ctx.resume().catch(() => {}); else ctx.suspend().catch(() => {});
-    const song = music ? songs?.find((s) => s.id === choice.song) : undefined, ours = music && !choice.song && !racing;   // while the songs are still being read, neither plays
-    bus!.music.gain.setTargetAtTime(ours ? 0.7 : 0, ctx.currentTime, racing ? 0.02 : 0.15); bus!.song.gain.setTargetAtTime(song && !racing ? loudness(choice.volume) : 0, ctx.currentTime, 0.05);
+    const song = music ? songs?.find((s) => s.id === choice.song) : undefined, quiet = !!racing || !!ear, ours = music && !choice.song && !quiet;   // while the songs are still being read, neither plays
+    bus!.music.gain.setTargetAtTime(ours ? 0.7 : 0, ctx.currentTime, quiet ? 0.02 : 0.15); bus!.song.gain.setTargetAtTime(song && !quiet ? loudness(choice.volume) : 0, ctx.currentTime, 0.05);
     if (ours && !timer) { next = 0; timer = setInterval(plan, 200); } else if (!ours && timer) { clearInterval(timer); timer = undefined; }
-    if (song && !racing && !document.hidden) spin(song); else tape?.el.pause();
+    if (song && !quiet && !document.hidden) spin(song); else tape?.el.pause();
   } catch { ctx = null; }
 }
 /** Ears hear a doubling, not an addition, so the slider follows a square. A finished song measures about -12 dB and our own tunes -30, so at 60 a song is a little louder than they are and the coins still come through. */
@@ -128,11 +128,26 @@ export function cheer() { cast("cheer", 0.26); if (racing?.hum && ctx) racing.hu
 function silence() { if (!racing) return; racing.cars.forEach((x) => x.stop()); racing.cars = []; racing.tires?.stop(); racing.tires = null; if (racing.crowd && ctx) { racing.hum!.gain.setTargetAtTime(0, ctx.currentTime, 0.5); racing.crowd.stop(ctx.currentTime + 2.5); } racing.crowd = racing.hum = null; }
 export function leaveRace() { if (!racing) return; silence(); racing = null; if (playing) wake(); }
 
+// One engine on its own, for the quiz: it idles, gets two taps on the gas and one long pull. The music waits so long.
+let ear: { motor: Running; tick: ReturnType<typeof setInterval> } | null = null;
+export const LISTEN = 4200;
+/** From a place in time (0 to 1) to the rev bar. */
+const gas = (k: number) => 0.15 + 0.5 * Math.max(0, 1 - Math.abs(k - 0.2) / 0.08) + 0.6 * Math.max(0, 1 - Math.abs(k - 0.4) / 0.09) + 0.85 * (k < 0.52 ? 0 : k < 0.85 ? (k - 0.52) / 0.33 : Math.max(0, 1 - (k - 0.85) / 0.15));
+export function hush() { if (!ear) return; clearInterval(ear.tick); ear.motor.stop(); ear = null; if (playing) wake(); }
+/** False when nothing can be heard now. */
+export function listen(model: string): boolean {
+  hush(); wake(); if (!heard()) return false;
+  try {
+    const motor = startMotor(ctx!, bus!.track, motors[model], 1.4, 0), from = ctx!.currentTime; let last = 0.15;
+    ear = { motor, tick: setInterval(() => { const k = ((ctx!.currentTime - from) * 1000) / LISTEN; if (k >= 1) return hush(); const rev = Math.min(1, gas(k)); motor.set(rev, rev > last ? 0.9 : 0.15, 0.5); last = rev; }, 40) }; motor.set(0.15, 0.3, 0.5); wake(); return true;
+  } catch { ear = null; return false; }
+}
+
 /** Sound belongs to the garage. Returns the way to leave it. */
 export function enterGame() {
   playing = true; readSongs();
   const onPress = (e: Event) => { wake(); if (e.type === "click" && (e.target as Element | null)?.closest?.("button, a, label, select, [role=tab]")) play("tap"); };
   const onHide = () => { if (ctx) wake(); };
   document.addEventListener("click", onPress, true); document.addEventListener("keydown", onPress, true); document.addEventListener("visibilitychange", onHide);
-  return () => { playing = false; document.removeEventListener("click", onPress, true); document.removeEventListener("keydown", onPress, true); document.removeEventListener("visibilitychange", onHide); leaveRace(); tape?.el.pause(); clearInterval(timer); timer = undefined; ctx?.suspend().catch(() => {}); };
+  return () => { playing = false; document.removeEventListener("click", onPress, true); document.removeEventListener("keydown", onPress, true); document.removeEventListener("visibilitychange", onHide); leaveRace(); hush(); tape?.el.pause(); clearInterval(timer); timer = undefined; ctx?.suspend().catch(() => {}); };
 }

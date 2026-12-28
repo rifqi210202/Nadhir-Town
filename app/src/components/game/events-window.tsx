@@ -20,13 +20,14 @@ import { ExpoHall } from "./expo";
 import { League } from "./league";
 import { LoginBoard } from "./login-window";
 import { SeasonTab } from "./season-tab";
+import { QuizTab } from "./quiz-window";
 import { TiresTab } from "./tires";
 
 const DAY = 86_400_000;
 export const eventsWait = (s: State, now: number) => (s.level >= cat.SHOW.level && s.show.day !== dayOf(now)) || leagueReady(s, now) > 0 || seasonWaits(s, now) > 0 || !!expoCall(s, now);
 
 /** Everything that comes back by the calendar. */
-export function EventsWindow({ tab, car, onClose, onCar, onTires }: { tab?: "season" | "expo" | "tires"; /** The car of the last tire change. */ car?: string; onTires: (cls: string, car: string) => void; onClose: () => void; onCar: (id: string) => void }) {
+export function EventsWindow({ tab, car, onClose, onCar, onTires, onQuiz }: { onQuiz: () => void; tab?: "season" | "expo" | "tires" | "quiz"; /** The car of the last tire change. */ car?: string; onTires: (cls: string, car: string) => void; onClose: () => void; onCar: (id: string) => void }) {
   const { state } = useGame(), { t } = useLang(), now = useNow(1000), n = leagueReady(state, now), k = seasonWaits(state, now), shown = state.show.day === dayOf(now) || state.level < cat.SHOW.level;
   const [first] = useState(() => tab ?? (expoCall(state, now) ? "expo" : k ? "season" : n && shown ? "league" : "show"));
   return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Acara", "Events")} defaultTab={first} tabs={[
@@ -34,6 +35,7 @@ export function EventsWindow({ tab, car, onClose, onCar, onTires }: { tab?: "sea
     { value: "season", label: `${t(...(seasonOn(now)?.season.name ?? ["Musiman", "Seasonal"]))}${k ? ` (${k})` : ""}`, content: <SeasonTab /> },
     { value: "show", label: t("Kontes mobil", "Car show"), content: <CarShow /> },
     { value: "tires", label: t("Ganti ban", "Tire change"), content: <TiresTab first={car} onPlay={onTires} /> },
+    { value: "quiz", label: t("Kuis", "Quiz"), content: <QuizTab onPlay={onQuiz} /> },
     { value: "league", label: `${t("Liga mingguan", "Weekly league")}${n ? ` (${n})` : ""}`, content: <League /> },
     { value: "login", label: t("Bonus harian", "Daily bonus"), content: <LoginBoard onCar={onCar} /> },
   ]} />;

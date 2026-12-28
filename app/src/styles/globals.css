@@ -203,3 +203,16 @@ body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto;
 }
 @utility film-off { & .film-smoke, & .film-rush { opacity: .8; } }
 @utility film-poster { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 0.7rem; border: 4px solid #ffc823; background: #0c1c40; box-shadow: 0 0 0 2px #7a3f00, 0 5px 0 1px #7a3f00, 0 9px 12px rgb(0 0 0 / .3); }
+
+/* The quiz studio: bulbs that take turns, a speaker that throbs, and paper that falls. */
+@keyframes quiz-bulb { 50% { background: #fff6c8; box-shadow: 0 0 8px 2px #fff3a0; } }
+@keyframes quiz-throb { 50% { transform: scale(1.09); } }
+@keyframes quiz-wave { 50% { opacity: .35; } }
+@keyframes quiz-fall { from { transform: translateY(-12%) rotate(0); } to { transform: translateY(1200%) rotate(540deg); } }
+.quiz-bulbs > i { background: #ffd34d; box-shadow: inset 0 -1px 1px rgb(120 60 0 / .5); animation: quiz-bulb 1.4s ease-in-out infinite; }
+.quiz-bulbs > i:nth-child(odd) { animation-delay: -.7s; }
+.quiz-party > i { animation-duration: .5s; }
+.quiz-throb { animation: quiz-throb .16s linear infinite; }
+.quiz-wave { animation: quiz-wave .32s linear infinite; }
+.quiz-confetti > i { position: absolute; top: 0; width: 3%; height: 8%; border-radius: 1px; animation: quiz-fall 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .quiz-bulbs > i, .quiz-throb, .quiz-wave { animation: none; } .quiz-confetti { display: none; } }

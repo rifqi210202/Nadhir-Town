@@ -25,6 +25,7 @@ const messages: Record<ErrorCode, Text> = {
   power: ["Tenaga mobil ini melebihi batas kelasnya", "This car is over the power limit of the class"],
   team: ["Jumlah mobil di tim belum pas", "The team does not have the right number of cars"],
   cinema_day: ["Bioskop tutup sampai besok", "The cinema is closed until tomorrow"],
+  quiz_open: ["Selesaikan dulu kuis yang sedang jalan", "Finish the quiz that is on first"],
   cinema_open: ["Selesaikan dulu film yang sedang jalan", "Finish the show that is on first"],
   sponsors: ["Semua tempat kontrak sudah terisi", "All your contract places are taken"],
   sponsor_car: ["Mobil ini sudah memakai stiker sponsor lain", "This car already carries another sponsor"],

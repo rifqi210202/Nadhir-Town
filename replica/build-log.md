@@ -745,6 +745,20 @@ The owner picked this one from the same list. We only know that the reference ha
 - The pins of Wayan and the auction hall stuck out of the map on narrow phones. They moved a little, and all 13 places are whole at 360 pixels.
 - The amounts are a guess that was only calculated.
 
+## Car quiz (v1.71)
+
+The owner picked this one from the list of ideas. The rules, the questions and the studio are our own.
+
+- **Rules** are in `quiz.ts`. A quiz is only a seed. The ten questions, the wrong answers, which two fall away and what a friend says follow from it, so `engine.ts` checks every answer itself and the save only holds the answers given.
+- **Everything asked is already in the game**: pictures, `car-facts.ts`, `motors.ts`, year and top speed. A new car is asked about by itself. Stories that name their own car are left out (`tellable`).
+- **Questions have to be fair.** For a sound the four engines differ in kind or number of cylinders. The oldest car is at least 4 years older than the others, the fastest at least 15 km/h faster. Two versions of the same car never stand side by side. A unit test goes over 800 quizzes; it found one with the same engine text twice, because two cars of different voice shared a description.
+- The first five questions take wrong cars from other classes, the last five from the same class.
+- With the effects off there are no sound questions, decided when the quiz starts. `listen()` in `sound.ts` plays one engine alone for 4 seconds with two taps and a long pull, and the music waits like in a race.
+- **A quiz that was left goes on** at the same question, with the used helps still used. The clock of that question starts again, so somebody could look the answer up in the gallery. In a game without other players that harms nobody.
+- The clock only counts while the page is seen. New buttons do not listen for a moment, since they come where the last ones were.
+- At first the avatar on the score screen pushed the score out of the picture, and the button to hear the engine again covered the speaker.
+- The amounts are a guess that was only calculated. No new picture files.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

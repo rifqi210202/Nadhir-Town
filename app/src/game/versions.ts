@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.71", date: "2026-12-28", name: ["Kuis berhadiah", "Quiz show"], changes: [
+    ["Mulai level 3 ada Kuis Gembul. Buka Acara, lalu Kuis: 10 soal tentang mobil di game ini, dan tiga kuis setiap hari berhadiah koin.", "From level 3 there is the Garage Quiz. Open Events, then Quiz: 10 questions about the cars in this game, and three quizzes every day pay coins."],
+    ["Tebak mobil dari bayangan, ekor, potongan gambar, suara mesin, atau ceritanya. Ada juga soal negara asal, mesin, mobil tertua, dan mobil terkencang.", "Guess a car from its shadow, its tail, a piece of the picture, its engine sound or its story. There are also questions about countries, engines, the oldest and the fastest car."],
+    ["Dua bantuan di setiap kuis: Buang 2 jawaban salah, atau Telepon teman yang tidak selalu benar.", "Two helps in every quiz: drop 2 wrong answers, or call a friend who is not always right."],
+    ["Semua benar memberi 1 gem setiap hari. Mobil yang pernah kamu jawab benar tercatat, dan mengenal 10, 20, 30, dan 40 mobil juga memberi gems.", "Ten out of ten brings 1 gem every day. Cars you got right are kept in a list, and knowing 10, 20, 30 and 40 cars brings gems too."],
+    ["Tiga misi baru dan dua gelar baru: Kutu Buku Mobil dan Profesor Mobil.", "Three new missions and two new titles: Car Bookworm and Professor of Cars."]] },
   { id: "1.70", date: "2026-12-28", name: ["Bioskop drive-in", "Drive-in cinema"], changes: [
     ["Mulai level 7 ada bioskop drive-in di peta kunjungan. Pilih film, dan tetangga serta teman kopdar datang menonton dengan mobilnya.", "From level 7 there is a drive-in cinema on the map of places to visit. Choose a film, and neighbors and friends from the coffee meet come to watch in their cars."],
     ["Parkirkan mobil mereka. Mobil yang tinggi menutupi layar untuk mobil di belakangnya, dan sebagian penonton punya keinginan khusus. Tukang parkir siap membantu.", "Park their cars. A tall car hides the screen from the cars behind it, and some guests have a special wish. The parking man is there to help."],
