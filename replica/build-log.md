@@ -890,6 +890,17 @@ From level 4 the car market has a counter where people from the coffee meets ask
 - **Cars upstairs.** They could not go anywhere before, so the second floor always drew them. Now an empty stand with the time left shows, and a press collects.
 - **Seen only in the picture:** the car in the list of rented cars was drawn over the text next to it. Every check had passed, so there is a check for it now.
 
+## Tow truck (v1.83, 2026-12-28)
+
+From level 5 there is a yard for a tow truck on the map of places to visit. People from the coffee meets call when their car broke down: plan the way there, hook the car up, and bring it to the garage.
+
+- **Two different puzzles on one map.** Narrow alleys are quick on the way there but too tight with a car behind. The generator only keeps maps where the way home takes at least 3 minutes more, so it is never the same way back.
+- **The target is on the screen.** The star asks for at most 2 minutes over the quickest way per leg, and that number shows while planning. The quickest way home itself shows only afterwards.
+- **The engine judges.** `finishTow` gets the crossings and the times of the two presses, and checks every street again (`judgeTow`). The map follows from `seed` and the number of the call, so the save only holds the truck, the stars and the next call.
+- **Nothing to lose.** Closing the window halfway starts the same call again. A bad hook still holds, and saying no costs nothing.
+- **Pay:** at level 5 between 405 and 690 coins for about a minute, at most 6 a day. The first truck costs 1,500 coins and pays back in three jobs.
+- **No fuel of your own.** The truck is not one of the cars, so it works when every car is out or empty.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

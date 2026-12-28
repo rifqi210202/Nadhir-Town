@@ -65,6 +65,17 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Mobil derek
+
+Jemput mobil orang yang mogok, mulai level 5:
+
+1. Buka **Peta kunjungan**, tekan **Derek**, lalu beli truknya (1.500 koin).
+2. Kalau ada yang menelepon, tekan **Jemput**. Tekan titik kuning satu per satu untuk membuat jalan ke mobilnya. Angka di jalan adalah lamanya dalam menit, dan jalan bergaris merah putih ditutup.
+3. Kaitkan dua rantai: tekan saat jarumnya di bagian hijau.
+4. Cari jalan pulang. Gang sempit tidak muat lagi, karena ada mobil di belakangmu.
+
+Jalan yang cepat dan rantai yang pas memberi sampai 3 bintang. Panggilan baru datang setiap 20 menit, paling banyak 6 sehari.
+
 ## Sewakan mobil
 
 Mobil yang menganggur bisa menghasilkan koin, mulai level 4:

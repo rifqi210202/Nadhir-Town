@@ -40,6 +40,7 @@ import { refitPrice, specials } from "./bays.ts";
 import { dayTasks, TASKS, tasksOn, weekTasks, type Task } from "./tasks.ts";
 import { chooseSky, dayParts, lightOf, partAt, skyChoice } from "./daytime.ts";
 import { asksAt, boardAt, fame, fameOf, isLease, quote, RENT, rentals, rentBack, slotsAt as rentSlots, terms, wishes, type Ask } from "./rent.ts";
+import { callNow, callOf, cityFor, hooked, judgeTow, minutes, TOW, towCalls, towPay, towRanks, trucks } from "./tow.ts";
 import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
 import { CHAMP, champId, champRace, leagues, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, seasonOf as champSeason, sideOf, tableOf, type Run } from "./champ.ts";
@@ -1759,4 +1760,21 @@ test("renting out: any car can go, the pay is what was shown, and it always come
   // Saves: kept, repaired when old, refused when made up
   assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.trips, s.trips); const old = structuredClone(g) as Partial<State>; delete old.rent; assert.deepEqual(readBackup(makeBackup(old as State, T), T)?.state.rent, { stars: 0, n: 0, done: [] });
   for (const bad of [{ ...x, rent: { ...x.rent, stars: 9 } }, { ...x, rent: { ...x.rent, who: "nobody" } }, { ...x, rent: undefined }, { ...x, delivery: "pizza" }]) assert.equal(readBackup(makeBackup({ ...s, trips: [bad] } as State, T), T), null); assert.equal(isLease(x.rent), true);
+});
+
+test("tow truck: every map can be driven, the engine judges the way, and calls come one by one", () => {
+  for (let n = 0; n < 600; n++) { const c = cityFor(n * 31 + 1), a = minutes(c, c.out, "out"), b = minutes(c, c.home, "home"); assert.deepEqual([a, b], c.best); assert.equal(c.out[0], c.base); assert.equal(c.out.at(-1), c.car); assert.equal(c.home[0], c.car); assert.equal(c.home.at(-1), c.base); assert.equal(new Set(c.out).size, c.out.length); assert.ok(b! - a! >= 3, "the way home is another one"); assert.equal(c.streets.length, 40); }
+  const g = game({ level: 5, coins: 2000, credits: 0, tutorial: TUTORIAL_DONE }); assert.equal(g.tow.truck, 0); assert.equal(callNow(g, T), null); assert.equal(towCalls(g, T), false); refuses("level", () => run({ ...g, level: 4 }, "buyTow", { to: 1 }, T)); refuses("coins", () => run({ ...g, coins: 1499 }, "buyTow", { to: 1 }, T)); refuses("gone", () => run(g, "buyTow", { to: 2 }, T));
+  const s = run(g, "buyTow", { to: 1 }, T).state; assert.deepEqual([s.coins, s.tow.truck], [500, 1]); assert.deepEqual(run(s, "buyTow", { to: 1 }, T).state, s, "a second press buys nothing"); refuses("level", () => run({ ...s, coins: 1e6 }, "buyTow", { to: 2 }, T));
+  const call = callNow(s, T)!; assert.deepEqual(call, callOf(s.tow)); const at = (green: number, i: 0 | 1) => { for (let ms = 0; ms < 3000; ms++) if (hooked(ms, i, green, 1)) return ms; throw new Error("never"); }, hits = [at(call.green[0], 0), at(call.green[1], 1)], miss = [0, 0], good = { n: call.n, out: call.city.out, home: call.city.home, hits };
+  const end = run(s, "finishTow", good, T); assert.deepEqual([end.tow?.stars, end.tow?.quick, end.tow?.firm, end.tow?.mine === end.tow?.best], [3, true, true, true]); assert.equal(end.reward?.coins, towPay(s, 3).coins); assert.deepEqual([end.state.counts.tow_done, end.state.counts.tow_perfect, end.state.tow.jobs, end.state.tow.stars], [1, 1, 1, 3]); assert.equal(callNow(end.state, T), null); assert.equal(callNow(end.state, T + TOW.next)?.n, call.n + 1); assert.deepEqual(run(end.state, "finishTow", good, T).state, end.state, "it pays once");
+  assert.equal(judgeTow(call, 1, { ...good, hits: miss })?.stars, 2); assert.ok(towPay(s, 1).coins < towPay(s, 2).coins && towPay({ ...s, tow: { ...s.tow, truck: 3 } }, 1).coins > towPay(s, 1).coins);
+  // No jumping over blocks, no closed street, no alley with a car behind, and really there and back
+  const { city } = call, shut = city.streets.find((x) => x.kind === "closed")!, alley = city.streets.find((x) => x.kind === "alley")!; assert.equal(minutes(city, [shut.a, shut.b], "out"), null); assert.equal(minutes(city, [alley.a, alley.b], "out"), alley.min); assert.equal(minutes(city, [alley.b, alley.a], "home"), null); assert.equal(minutes(city, [city.base, city.car], "out"), null);
+  for (const bad of [{ out: [city.base] }, { home: city.out }, { out: city.home }, { hits: [1] }, { home: [...city.home].reverse() }]) refuses("race", () => run(s, "finishTow", { ...good, ...bad }, T)); refuses("ended", () => run(s, "finishTow", { ...good, n: call.n + 1 }, T));
+  // Saying no costs nothing, a day has an end, and a new title pays once
+  const no = run(s, "skipTow", { n: call.n }, T).state; assert.deepEqual([no.tow.n, no.tow.at - T, no.tow.stars], [call.n + 1, TOW.away, 0]);
+  const last = run({ ...s, tow: { ...s.tow, day: dayOf(T), done: TOW.perDay - 1, stars: towRanks[1].at - 1, jobs: 6 } }, "finishTow", good, T); assert.equal(callNow(last.state, T + TOW.next), null); assert.ok(callNow(last.state, last.state.tow.at) && dayOf(last.state.tow.at) !== dayOf(T)); assert.equal(last.tow?.rank, 1); assert.equal(last.reward?.credits, towRanks[1].credits);
+  assert.ok(trucks.every((x, i) => !i || (x.price > trucks[i - 1].price && x.pay > trucks[i - 1].pay && x.wide > trucks[i - 1].wide && x.level > trucks[i - 1].level)));
+  assert.deepEqual(readBackup(makeBackup(end.state, T), T)?.state.tow, end.state.tow); const old = structuredClone(g) as Partial<State>; delete old.tow; assert.equal(readBackup(makeBackup(old as State, T), T)?.state.tow.truck, 0); for (const bad of [{ truck: 9 }, { stars: 50 }, { seed: 0 }]) assert.equal(readBackup(makeBackup({ ...s, tow: { ...s.tow, ...bad } }, T), T), null);
 });

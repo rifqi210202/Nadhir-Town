@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.83", date: "2026-12-28", name: ["Mobil derek", "Tow truck"], changes: [
+    ["Mobil orang mogok di kota, dan sekarang kamu bisa menjemputnya. Pangkalan derek ada di Peta kunjungan, mulai level 5.", "Cars break down in town, and now you can pick them up. The yard of the tow truck is on the map of Places to visit, from level 5."],
+    ["Cari jalan tercepat lewat macet, jalan yang ditutup, dan gang sempit. Pulangnya harus lewat jalan lain, karena gang tidak muat kalau ada mobil di belakang.", "Find the quickest way past traffic jams, closed streets and narrow alleys. The way home is another one, because an alley is too tight with a car behind you."],
+    ["Kaitkan dua rantai saat jarumnya di hijau. Jalan yang cepat dan rantai yang pas memberi sampai 3 bintang.", "Hook two chains while the needle is in the green. A quick way and good chains earn up to 3 stars."],
+    ["Ada tiga truk derek, lima sebutan dengan hadiah gems, dan misi menderek yang baru.", "There are three tow trucks, five titles with gems, and new towing missions."]] },
   { id: "1.82", date: "2026-12-28", name: ["Sewakan mobilmu", "Rent out your cars"], changes: [
     ["Mobil yang menganggur bisa disewakan. Buka Pasar mobil, tab Sewakan, mulai level 4. Mobil dari gudang dan lantai 2 juga boleh.", "Cars that stand still can be rented out. Open the Car market, tab Rent out, from level 4. Cars from storage and from the second floor may go too."],
     ["Ada empat orang di loket, dan setiap 4 jam datang orang baru. Mereka menyewa 2, 6, 12, atau 24 jam.", "Four people wait at the counter, and new ones come every 4 hours. They rent for 2, 6, 12 or 24 hours."],
