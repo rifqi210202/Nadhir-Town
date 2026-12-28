@@ -30,6 +30,7 @@ function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = 
 export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9 }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
   const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); const circle = ring(); table.add(circle);
+  const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   let model = "", stand = null, boards = [], turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
   detail.value = 700; layer.value = 9; ghost.value = 0;
 
@@ -95,6 +96,15 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     photo(w, h) {
       const c = document.createElement("canvas"); c.width = w; c.height = h; const on = circle.visible; circle.visible = false; paint(w, h, 1);
       c.getContext("2d").drawImage(canvas, 0, 0); circle.visible = on; if (!draw()) dirty = true; return c;   // copied at once, because the browser clears it after this turn
+    },
+    /**
+     * The car from above, as it stands on a ground that is twice as wide as deep, like the garage. `yaw` is where its nose points: 0 to the right, 90 to the viewer.
+     * A meter is `size / 6.4` wide, and the middle of the car stands at 62% of the height. @param {number} yaw @param {number} size @returns {HTMLCanvasElement}
+     */
+    above(yaw, size) {
+      const c = document.createElement("canvas"); c.width = c.height = size; const half = 3.2, lean = Math.PI / 6, on = circle.visible; circle.visible = false; if (canvas.width !== size || canvas.height !== size) renderer.setSize(size, size, false);
+      flat.left = -half; flat.right = half; flat.top = half * 1.24; flat.bottom = -half * 0.76; eye.set(0, Math.sin(lean), Math.cos(lean)); flat.position.copy(eye).multiplyScalar(20); flat.lookAt(0, 0, 0); flat.updateProjectionMatrix();
+      table.rotation.y = -THREE.MathUtils.degToRad(yaw); renderer.render(scene, flat); c.getContext("2d").drawImage(canvas, 0, 0); circle.visible = on; dirty = true; return c;
     },
     /** Shows or hides the line on the floor. */
     circle(on) { circle.visible = on; stir(); },

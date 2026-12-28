@@ -759,6 +759,21 @@ The owner picked this one from the list of ideas. The rules, the questions and t
 - At first the avatar on the score screen pushed the score out of the picture, and the button to hear the engine again covered the speaker.
 - The amounts are a guess that was only calculated. No new picture files.
 
+## Drift races (v1.72)
+
+The owner picked this one from the list of ideas. The rules, the courses and all drawings are our own.
+
+- **Rules** are in `drift.ts`. The car drives by itself and the player holds one pedal: down swings the tail out, up lets the tires grip. Everything runs in 60 fixed steps a second. The window only sends the steps at which the pedal moved, and `engine.ts` drives the whole run again, so no score comes from the screen.
+- **The three others are real runs.** `botMoves` looks now and then, aims beside the middle of the zone and is late at corners, all of that less when the driver is better. They drive the same course by the same rules, in cars about as strong as yours.
+- **Power matters little on purpose** (a bit more speed). What helps is the driven axle: rear-wheel drive has a wider green zone, front-wheel drive a narrower one. It comes from `car-facts.ts`.
+- **Points fall toward the edge of the zone.** In the first version all good drivers scored the same. Holding the pedal the whole time spins at almost every corner and stays below the first star.
+- **Courses** are pieces of road (straights and bends). A search on this computer looked for compact ones that never come near themselves, and a unit test checks it for all five.
+- **The picture** is one canvas (`drift-scene.ts`), drawn by code, at the angle of the garage. Your own car, with its parts, livery and plate, is photographed from 48 directions with the 3D model before the start, which took 3 to 8 seconds in the test browser that has no graphics card. Without 3D the four usual pictures of the car are used.
+- The car is drawn about twice as large as the road says. At its true size it was too small to see how it leans. Tall things do not stand where they would hide the road behind them.
+- At first the pedal was below the edge of the window on a desktop and on a phone, and the angle ran out of its panel on a low screen.
+- One paid race costs fuel like the others. A run that is closed is lost, with its fuel, like the usual races.
+- The balance comes from simulated drivers, not from people. No new picture files.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

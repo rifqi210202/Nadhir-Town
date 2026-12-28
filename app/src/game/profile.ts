@@ -3,6 +3,7 @@ import { pages } from "./album.ts";
 import { BIZ, kinds, stars } from "./biz.ts";
 import { dreams, framed } from "./dream.ts";
 import { films } from "./cinema.ts";
+import { tracks } from "./drift.ts";
 import { brands, SPONSOR, trustOf } from "./sponsor.ts";
 import { shops, stickers } from "./stickers.ts";
 import { bestFriends, celebs } from "./celeb.ts";
@@ -109,6 +110,8 @@ export const titles: Title[] = [
   { id: "archipelago", name: ["Penjelajah Nusantara", "Archipelago Explorer"], rarity: "legendary", how: [`Kumpulkan semua ${places.length} cap di paspor`, `Collect all ${places.length} stamps in the passport`], target: places.length, of: (s) => stamped(s) },
   { id: "stickers", name: ["Tukang Tempel", "Sticker Fan"], rarity: "uncommon", how: ["Kumpulkan 12 stiker", "Collect 12 stickers"], target: 12, of: (s) => s.stickers.own.length },
   { id: "allstickers", name: ["Raja Stiker", "Sticker Champion"], rarity: "epic", how: [`Kumpulkan semua ${stickers.length} stiker dari ${shops.length} toko`, `Collect all ${stickers.length} stickers from ${shops.length} shops`], target: stickers.length, of: (s) => s.stickers.own.length },
+  { id: "sideways", name: ["Jagoan Miring", "Sideways Ace"], rarity: "rare", how: ["Menangkan 10 balapan drift", "Win 10 drift races"], target: 10, of: n("drift_won") },
+  { id: "driftking", name: ["Raja Drift", "Drift King"], rarity: "legendary", how: [`Raih 3 bintang di semua ${tracks.length} lintasan drift`, `Earn 3 stars on all ${tracks.length} drift courses`], target: tracks.length, of: (s) => Object.values(s.drift.stars).filter((x) => x === 3).length },
   { id: "bookworm", name: ["Kutu Buku Mobil", "Car Bookworm"], rarity: "uncommon", how: ["Jawab 60 soal kuis dengan benar", "Answer 60 quiz questions right"], target: 60, of: n("quiz_right") },
   { id: "professor", name: ["Profesor Mobil", "Professor of Cars"], rarity: "epic", how: [`Kenali semua ${cat.allCars.length} mobil di kuis`, `Know all ${cat.allCars.length} cars in the quiz`], target: cat.allCars.length, of: (s) => s.quiz.known.length },
   { id: "projectionist", name: ["Juru Putar Film", "Projectionist"], rarity: "uncommon", how: ["Putar 25 film di bioskop drive-in", "Show 25 films at the drive-in"], target: 25, of: n("show_done") },

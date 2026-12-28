@@ -8,7 +8,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 
 | Layar | Komponen | File | Isi |
 |---|---|---|---|
-| S01 | `Landing` | `game/landing.tsx:51` |  |
+| S01 | `Landing` | `game/landing.tsx:52` |  |
 | S02 | `Start` | `game/play.tsx:31` | The game has no accounts by choice: a name is all it asks, and the save stays in this browser |
 | S04 | `Garage` | `game/garage.tsx:96` | the home of the game |
 | S06 | `JobsWindow` | `game/jobs-window.tsx:43` | Pick a job and who does it, or look at the one that is running |
@@ -19,17 +19,17 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S09 | `PaintWindow` | `game/windows.tsx:88` | paint only. The preview is free; paying happens on the check button |
 | S10 | `EditGarage` | `game/garage.tsx:275` | Moves are a draft until Save. Buying and selling happen at once |
 | S10 | `RoomWindow` | `game/room-window.tsx:17` | the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor |
-| S12 | `RaceWindow` | `game/race.tsx:143` | : the town map, the list of rivals, the race and its result |
-| S13 | `Track` | `game/race.tsx:46` | Shows the race and records four moments. It decides nothing: the engine replays the moments |
-| S13 | `RaceWindow` | `game/race.tsx:143` | : the town map, the list of rivals, the race and its result |
-| S14 | `RaceWindow` | `game/race.tsx:143` | : the town map, the list of rivals, the race and its result |
+| S12 | `RaceWindow` | `game/race.tsx:144` | : the town map, the list of rivals, the race and its result |
+| S13 | `Track` | `game/race.tsx:47` | Shows the race and records four moments. It decides nothing: the engine replays the moments |
+| S13 | `RaceWindow` | `game/race.tsx:144` | : the town map, the list of rivals, the race and its result |
+| S14 | `RaceWindow` | `game/race.tsx:144` | : the town map, the list of rivals, the race and its result |
 | S15 | `MissionsWindow` | `game/missions.tsx:27` | Opens on the tab that has something to collect |
 | S19 | `AvatarWindow` | `game/avatar-window.tsx:19` | Trying things on is free. One button pays for whatever is new and saves the whole look |
 | S20 | `SurpriseBox` | `game/box-window.tsx:31` | a tab of the Mystery Box window. The prize is drawn by the rules; this only opens the lid. Every chance is on the page before you pay |
 | S21 | `TrailWindow` | `game/trail-window.tsx:29` | A new map every two weeks. The prizes are always shown before you choose a road |
 | S22 | `LoginBoard` | `game/login-window.tsx:20` | The gift of today on top, then the week and the month it belongs to |
-| S24 | `Guide` | `game/landing.tsx:75` | the guide half. Numbers come from the catalog, so they cannot go stale |
-| S24 | `Versions` | `game/landing.tsx:156` | the other half: what is new, newest first |
+| S24 | `Guide` | `game/landing.tsx:76` | the guide half. Numbers come from the catalog, so they cannot go stale |
+| S24 | `Versions` | `game/landing.tsx:158` | the other half: what is new, newest first |
 | S26 | `PhotoWindow` | `game/photo-window.tsx:174` | The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere |
 | S29 | `TourWindow` | `game/tour-window.tsx:21` | Where to go, and who comes along |
 | S30 | `CarShow` | `game/events-window.tsx:50` | Before you enter: the wishes of the day and your points. After: the whole field |
@@ -101,6 +101,9 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S100 | `QuizTab` | `game/quiz-window.tsx:22` | The quiz among the events: how many pay today, what there is to win, and the cars you know |
 | S101 | `QuizWindow` | `game/quiz-window.tsx:56` | to S103. A question with a clock, the answer with a word about the car, and the score at the end. A quiz that was left goes on with the next question. Keys 1 to 4 answer |
 | S103 | `Score` | `game/quiz-window.tsx:107` |  |
+| S104 | `DriftTab` | `game/drift-window.tsx:38` | The five courses, with your car on top |
+| S105 | `DriftRun` | `game/drift-window.tsx:60` | The run itself. It writes down when the pedal went down and up, and the engine drives it again from that |
+| S106 | `DriftResult` | `game/drift-window.tsx:120` | The four drivers in order, your corners, and what it paid |
 
 ## Semua file tampilan
 
@@ -131,6 +134,9 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/dealer.tsx` | 9 | dealerBuy | Without the brand, for under a small picture. Every car here has the same one. |
 | `game/delivery.tsx` | 3 | startDelivery | Pick an errand for one of your cars. |
 | `game/dream-window.tsx` | 23 | openDream, showDream, hintDream, leaveDream, peekDream, dressDream | S87. The wall with the dream cars of all neighbors. |
+| `game/drift-cars.ts` | 3 |  | A car from above in every direction. `shots[0]` points to the right on the screen, and the next ones turn clockwise. `wide` is how many meters of the car model a picture shows, `ground` … |
+| `game/drift-scene.ts` | 26 |  | The drift course on a canvas, seen from above like the garage. Everything here is drawn by code: the road, the towns beside it, the marks of the tires and the smoke. |
+| `game/drift-window.tsx` | 27 | startDrift, finishDrift | The course as a small map. |
 | `game/engine-parts.tsx` | 8 | tuneRush, tuneDone, tuneUp | The level of a part as five lamps. The one that is being worked on blinks. |
 | `game/events-window.tsx` | 11 | enterShow | Everything that comes back by the calendar. |
 | `game/expo.tsx` | 17 | refuseExpo, claimExpo, enterExpo | S41. The committee writes: the hall opens, or the winners are known. |
@@ -145,7 +151,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/junkyard.tsx` | 23 | junkDig, junkSell, junkBuy, junkDone, junkFit, junkSwap | One search, from a heap in the yard or from a button. |
 | `game/kopdar.tsx` | 26 | refuseMeet, joinMeet, talk | Fame points, always with the same picture. |
 | `game/land-window.tsx` | 4 | expand | The plot next to the garage: what it is, what it costs, and the button that buys it. Shown from the sign on the land and from Edit. |
-| `game/landing.tsx` | 63 |  | S01. |
+| `game/landing.tsx` | 64 |  | S01. |
 | `game/league.tsx` | 6 | claimLeague, claimGoal | S31. |
 | `game/level-window.tsx` | 7 |  | S58. Every level with its prize and what opens there, ten at a time. |
 | `game/livery-file.ts` | 3 |  |  |

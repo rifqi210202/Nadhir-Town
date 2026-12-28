@@ -32,6 +32,8 @@ Bioskop drive-in (v1.70) memakai `cinema.ts` apa adanya. Yang perlu digambar ula
 
 Kuis Gembul (v1.71) memakai `quiz.ts` apa adanya. Yang perlu digambar ulang: studio TV (`quiz-art.tsx`, satu SVG ditambah titik lampu) dan 9 jenis soal di `Shown` (`quiz-window.tsx`). Di APK, bayangan mobil bisa dibuat dengan `tintColor` hitam di atas gambar mobil, dan potongan gambar dengan `transform: scale` di dalam kotak `overflow: hidden`. Suara mesin memakai pemutar yang sama dengan balapan (`listen`); kalau efek suara mati, mulai kuis dengan `sound: false` supaya tidak ada soal suara. Jam soal harus berhenti saat aplikasi ke latar belakang (`AppState`).
 
+Balapan drift (v1.72) memakai `drift.ts` apa adanya: panggil `step` 60 kali per detik dari jam, catat `tick` setiap pedal berubah, lalu kirim daftarnya ke `finishDrift`. Jangan menghitung nilai sendiri di layar. Yang perlu digambar ulang adalah `drift-scene.ts` (canvas 2D); di APK pakai Skia, urutan gambarnya bisa ditiru satu per satu: tanah, jalan, bekas ban, cincin sudut, benda dari belakang ke depan dengan mobil di antaranya, lalu asap. Mobil dari 48 arah dibuat oleh `above` di `live.js`; kalau 3D belum ada, mulai dengan 4 gambar mobil seperti `corners` di `drift-cars.ts`. Pedal harus lepas sendiri saat aplikasi ke latar belakang.
+
 Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
 
 Pulihkan didahulukan di tahap 1, supaya progres dari web bisa langsung dipakai untuk menguji layar lain.

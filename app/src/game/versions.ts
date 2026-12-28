@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.72", date: "2026-12-28", name: ["Balapan drift", "Drift races"], changes: [
+    ["Mulai level 4 ada balapan drift. Buka Balapan, lalu Drift: mobilmu sendiri meluncur menyamping di lintasan penuh tikungan, lengkap dengan asap dan bekas ban.", "From level 4 there are drift races. Open Races, then Drift: your own car slides sideways around a course full of corners, with smoke and tire marks."],
+    ["Satu pedal saja: tahan untuk menambah miring, lepas untuk mengurangi. Jaga jarumnya di zona hijau, dan jangan sampai melintir.", "Just one pedal: hold to lean more, let go to lean less. Keep the needle in the green zone, and do not spin out."],
+    ["Lima lintasan: Parkiran Mal, Kelok Kebun Teh, Dermaga Malam, Kelok Hutan Pinus, dan Stadion Drift. Tiga lawan menjalani lintasan yang sama denganmu.", "Five courses: Mall Parking, Tea Garden Bends, Night Docks, Pine Forest Hairpins and the Drift Stadium. Three others drive the same course as you."],
+    ["Lima balapan drift setiap hari berhadiah koin, dan 3 bintang pertama di setiap lintasan memberi gems.", "Five drift races every day pay coins, and your first 3 stars on every course bring gems."],
+    ["Tiga misi baru dan dua gelar baru: Jagoan Miring dan Raja Drift.", "Three new missions and two new titles: Sideways Ace and Drift King."]] },
   { id: "1.71", date: "2026-12-28", name: ["Kuis berhadiah", "Quiz show"], changes: [
     ["Mulai level 3 ada Kuis Gembul. Buka Acara, lalu Kuis: 10 soal tentang mobil di game ini, dan tiga kuis setiap hari berhadiah koin.", "From level 3 there is the Garage Quiz. Open Events, then Quiz: 10 questions about the cars in this game, and three quizzes every day pay coins."],
     ["Tebak mobil dari bayangan, ekor, potongan gambar, suara mesin, atau ceritanya. Ada juga soal negara asal, mesin, mobil tertua, dan mobil terkencang.", "Guess a car from its shadow, its tail, a piece of the picture, its engine sound or its story. There are also questions about countries, engines, the oldest and the fastest car."],

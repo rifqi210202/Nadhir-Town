@@ -33,6 +33,7 @@ import { climateNow } from "@/game/climate";
 import { RaceStreet, streetTown } from "./race-street";
 import { Weather } from "./weather";
 import { PrixTab, usePrix } from "./prix";
+import { DriftTab, useDrift } from "./drift-window";
 import { ChampResult, ChampTab } from "./champ";
 import { champRace } from "@/game/champ";
 import { PotResult, PotTab } from "./pot";
@@ -158,9 +159,12 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
   const [series, setSeries] = useState<string | null>(null);
   const prix = usePrix({ onClose, onTab: () => setTab("prix") });
 
+  const drift = useDrift({ onClose, onTab: () => setTab("drift") });
+
   if (sponsors) return <SponsorWindow onBack={() => setSponsors(false)} />;
   if (picking) return <PitWindow onBack={() => setPicking(false)} />;
   if (prix.window) return prix.window;
+  if (drift.window) return drift.window;
   if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : potRace(race.rival) ? (potRace(race.rival)!.stage ? t(`Final, lawan ${racerOf(state, race.rival).name}`, `Final, against ${racerOf(state, race.rival).name}`) : t(`Semifinal, lawan ${racerOf(state, race.rival).name}`, `Semifinal, against ${racerOf(state, race.rival).name}`)) : champRace(race.rival) ? t(`Seri ${champRace(race.rival)!.round + 1}, lawan ${racerOf(state, race.rival).name}`, `Race ${champRace(race.rival)!.round + 1}, against ${racerOf(state, race.rival).name}`) : t(`Lawan ${racerOf(state, race.rival).name}`, `Against ${racerOf(state, race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
   if (result?.out.pot) return <PotResult out={result.out} onClose={onClose} onNext={() => { setTable(null); setTab("pot"); setResult(null); }} />;
   if (result?.out.champ) return <ChampResult out={result.out} onClose={onClose} onNext={() => { if (result.out.champ!.end) setSeries(null); setTab("champ"); setResult(null); }} />;
@@ -267,5 +271,5 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
       <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted">{t("Menang memberi", "A win pays")} <Price amount={cat.RACE.coins} currency="coins" />, {t(`paling banyak ${cat.RACE.perDay} kali sehari per lawan.`, `up to ${cat.RACE.perDay} times a day per rival.`)}</p>
     </div>
   );
-  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} onTab={setTab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "prix", label: t("Grand Prix tim", "Team Grand Prix"), content: <PrixTab onGo={prix.go} onCrew={() => setPicking(true)} pick={prix.pick} onPick={prix.setPick} /> }, { value: "champ", label: t("Kejuaraan", "Championship"), content: <ChampTab pick={series} onPick={setSeries} onCrew={() => setPicking(true)} onRace={(rival, c) => start(rival, false, c)} /> }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "pot", label: t("Taruhan koin", "Race for coins"), content: <PotTab pick={table} onPick={setTable} onCrew={() => { setTab("pot"); setPicking(true); }} onEnter={async (x, c) => begin(await act("openPot", { id: uid(), table: x, car: c, seed: newSeed() }, "pot"))} onRace={async (c) => begin(await act("racePot", { id: uid(), car: c, seed: newSeed() }, "pot"))} onResume={async () => begin(await act("resumePot", { id: state.pot.open!.run!.id }, "resume-pot"))} /> }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <><PitRow onPick={() => setPicking(true)} /><BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /></> }]} />;
+  return <GameWindow open onOpenChange={close} size="xl" title={t("Balapan", "Races")} defaultTab={tab} onTab={setTab} tabs={[{ value: "map", label: t("Peta kota", "Town map"), content: map }, { value: "drift", label: "Drift", content: <DriftTab onGo={drift.go} onSponsors={() => { setTab("drift"); setSponsors(true); }} /> }, { value: "prix", label: t("Grand Prix tim", "Team Grand Prix"), content: <PrixTab onGo={prix.go} onCrew={() => setPicking(true)} pick={prix.pick} onPick={prix.setPick} /> }, { value: "champ", label: t("Kejuaraan", "Championship"), content: <ChampTab pick={series} onPick={setSeries} onCrew={() => setPicking(true)} onRace={(rival, c) => start(rival, false, c)} /> }, { value: "list", label: t("Lawan harian", "Daily rivals"), content: list }, { value: "pot", label: t("Taruhan koin", "Race for coins"), content: <PotTab pick={table} onPick={setTable} onCrew={() => { setTab("pot"); setPicking(true); }} onEnter={async (x, c) => begin(await act("openPot", { id: uid(), table: x, car: c, seed: newSeed() }, "pot"))} onRace={async (c) => begin(await act("racePot", { id: uid(), car: c, seed: newSeed() }, "pot"))} onResume={async () => begin(await act("resumePot", { id: state.pot.open!.run!.id }, "resume-pot"))} /> }, { value: "bet", label: t("Taruhan mobil", "Race for cars"), content: <><PitRow onPick={() => setPicking(true)} /><BetTab onPractice={(rival, c) => start(rival, true, c)} onBet={async (rival, c) => begin(await act("openBet", { id: uid(), car: c, rival, seed: newSeed() }, "bet"))} onResume={async () => begin(await act("resumeBet", { id: state.bet.open!.id }, "resume"))} /></> }]} />;
 }

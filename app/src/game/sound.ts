@@ -113,10 +113,10 @@ function fillStands() {
   g.gain.value = 0; g.gain.setTargetAtTime(0.13, ctx!.currentTime, 0.15); s.connect(g).connect(bus!.track); s.start(0, Math.random() * 3); racing.crowd = s; racing.hum = g;
 }
 export type Racer = { model: string; engine: number };
-/** The music stops at once and comes back where it was with `leaveRace`. */
-export function enterRace(me: Racer, foe: Racer) {
+/** The music stops at once and comes back where it was with `leaveRace`. On a drift course you drive alone. */
+export function enterRace(me: Racer, foe?: Racer) {
   leaveRace(); racing = { crowd: null, hum: null, cars: [], tires: null }; wake(); if (!ctx || !get().effects) return; readTrack(); fillStands();
-  try { racing.cars = [startMotor(ctx, bus!.track, motors[me.model], 1.25, me.engine), startMotor(ctx, bus!.track, motors[foe.model], 0.8, foe.engine)]; racing.tires = startSqueal(ctx, bus!.track); } catch {}
+  try { racing.cars = [startMotor(ctx, bus!.track, motors[me.model], 1.25, me.engine), ...(foe ? [startMotor(ctx, bus!.track, motors[foe.model], 0.8, foe.engine)] : [])]; racing.tires = startSqueal(ctx, bus!.track); } catch {}
 }
 /** Every picture of the race: the rev bar, how hard it pulls and the place on the road, for both cars. */
 export const revs = (...cars: [rev: number, load: number, place: number][]) => cars.forEach((x, i) => racing?.cars[i]?.set(...x));

@@ -16,7 +16,8 @@ export type PhotoLayer = { svg: SVGSVGElement; town?: true } | { car: CarLook; v
 async function picture(url: string) { const img = new Image(); img.src = url; await img.decode(); return img; }
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; return { c, g }; };
 
-async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car: CarLook }>) {
+/** One car from its sheets. */
+export async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car: CarLook }>) {
   const { lift, arches, ground, body, over } = carLayers(l.car, l.view), w = Math.round(l.at.w), h = Math.round(l.at.h), up = (-lift / 100) * h, spare = canvas(w, h);
   const list: [CarLayer, number][] = [...(arches ? [[arches, up] as [CarLayer, number]] : []), ...ground.map((x): [CarLayer, number] => [x, 0]), ...[...body, ...over].map((x): [CarLayer, number] => [x, up])], last = list.length - over.length - 1;
   const spot = plateMatrix(l.car.model, l.view, l.flip), plate = spot && l.car.fit?.plate ? await plateSheet(l.car.fit.plate).catch(() => null) : null;
