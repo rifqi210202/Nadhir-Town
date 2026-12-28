@@ -956,6 +956,19 @@ The owner asked for wheels that turn realistically in every kind of race. Only t
 - **Not turning:** the front wheels do not steer, and cars that only roll through town or stand in a list keep still pictures.
 
 
+## Power test (v1.89, 2026-12-29)
+
+The owner asked for the dyno I had offered, and it had to be in 3D. Upgrading an engine only changed a number until now; this shows what the money bought.
+
+- **The chart is honest.** `dyno.ts` gives every engine a pull over its revs, by its kind: a diesel is strong low down, a turbo wakes up late, a rotary likes it high. The top of the power line is exactly `carPower`, and torque follows from power and revs with the real formula. The shapes are made up, not measured from the real cars.
+- **One number is sent.** `finishDyno` gets how long the gas was held, in sixtieths of a second, and drives the pull again. Letting go too soon to say anything is no test and costs nothing.
+- **Green box.** It starts past the top of every engine, so a good test always shows all of the power. It lasts a third of a second to a second and a half. Two stars still pay.
+- **Before and after.** Each car keeps its last sheet and the one of the engine before it. The dashed line is drawn from the stage of that engine. The same engine tested twice keeps the old comparison.
+- **Power and torque have a panel each.** Two scales on one chart would make them look as if they cross somewhere that means something. The colors were checked for color-blind players, and the chart can be read by pointing, with the arrow keys and as a table.
+- **The workshop is live 3D** (`scripts/dyno/live.js`): the player's own car with its paint, livery and plate. The wheels that the real car drives stand on rollers, the others are blocked. The screen on the wall is a canvas. No new picture files. A slow device gets fewer dots.
+- **Fixed prizes.** Three paid tests a day and seven marks that pay once, so testing the same car all day earns nothing.
+
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

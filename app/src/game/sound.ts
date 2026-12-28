@@ -114,8 +114,8 @@ function fillStands() {
 }
 export type Racer = { model: string; engine: number };
 /** The music stops at once and comes back where it was with `leaveRace`. On a drift course you drive alone. */
-export function enterRace(me: Racer, foe?: Racer) {
-  leaveRace(); racing = { crowd: null, hum: null, cars: [], tires: null }; wake(); if (!ctx || !get().effects) return; readTrack(); fillStands();
+export function enterRace(me: Racer, foe?: Racer, /** In a workshop nobody cheers. */ quiet = false) {
+  leaveRace(); racing = { crowd: null, hum: null, cars: [], tires: null }; wake(); if (!ctx || !get().effects) return; if (!quiet) { readTrack(); fillStands(); }
   try { racing.cars = [startMotor(ctx, bus!.track, motors[me.model], 1.25, me.engine), ...(foe ? [startMotor(ctx, bus!.track, motors[foe.model], 0.8, foe.engine)] : [])]; racing.tires = startSqueal(ctx, bus!.track); } catch {}
 }
 /** Every picture of the race: the rev bar, how hard it pulls and the place on the road, for both cars. */

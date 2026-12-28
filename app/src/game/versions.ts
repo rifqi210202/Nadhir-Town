@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.89", date: "2026-12-29", name: ["Uji tenaga", "Power test"], changes: [
+    ["Mobilmu naik ke atas rol di bengkel uji 3D. Tahan gasnya, dan roda penggeraknya berputar di atas rol sementara grafik tenaganya digambar di layar besar. Buka Acara, tab Uji tenaga, mulai level 5.", "Your car goes on the rollers in a 3D test workshop. Hold the gas, and its driven wheels turn on the rollers while the big screen draws the power chart. Open Events, tab Power test, from level 5."],
+    ["Lepas gasnya di kotak hijau untuk tiga bintang. Kalau terlalu lama, mesinnya kena pembatas putaran dan knalpotnya meletup.", "Let go of the gas in the green box for three stars. Hold it too long, and the engine hits its limiter and the exhaust pops."],
+    ["Hasilnya grafik tenaga dan torsi. Uji lagi setelah upgrade mesin, dan garis putus-putus menunjukkan tenaga sebelumnya.", "The result is a chart of power and torque. Test again after an engine upgrade, and a dashed line shows how it was before."],
+    ["Tangga tenaga dari 200 sampai 950 HP. Setiap anak tangga membayar koin sekali, dan yang tinggi juga gems.", "A power ladder from 200 to 950 HP. Every step pays coins once, and the high ones gems too."],
+    ["Menguji gratis dan tidak memakai bensin. Tiga uji yang bagus setiap hari dibayar koin.", "Testing is free and uses no fuel. Three good tests a day pay coins."],
+    ["Dua misi baru, tugas harian dan mingguan baru, dan gelar Penjinak Badai.", "Two new missions, new daily and weekly tasks, and the title Storm Tamer."]] },
   { id: "1.88", date: "2026-12-28", name: ["Roda berputar", "Turning wheels"], changes: [
     ["Roda semua mobil berputar di semua balapan: balapan kota, cerita, teman, kejuaraan, taruhan, Grand Prix tim, drift, oval, dan drag jarak.", "The wheels of every car turn in every race: town, story, friends, championship, bets, team Grand Prix, drift, oval and distance drag."],
     ["Putarannya mengikuti laju mobil. Pelan saat berangkat, dan jari-jari peleknya kabur saat kencang.", "They follow the speed of the car. Slow at the start, and the spokes blur when it goes fast."],

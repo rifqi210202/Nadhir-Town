@@ -5,3 +5,4 @@ const load = () => (wait ??= new Promise<Live>((done, fail) => { const s = docum
 export const createViewer = async (...a: Parameters<Live["createViewer"]>) => (await load()).createViewer(...a);
 export const createBench = async (...a: Parameters<Live["createBench"]>) => (await load()).createBench(...a);
 export const createStrip = async (...a: Parameters<Live["createStrip"]>) => (await load()).createStrip(...a);
+export const createDyno = async (...a: Parameters<Live["createDyno"]>) => (await load()).createDyno(...a);

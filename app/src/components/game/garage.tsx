@@ -47,6 +47,7 @@ import { GalleryWindow } from "./gallery-window";
 import { EventsWindow, eventsWait } from "./events-window";
 import { GemsWindow } from "./gems-window";
 import { CareWindow, nextCar } from "./car-care";
+import { DynoWindow } from "./dyno-window";
 import { EngineWindow, useTuneDone } from "./engine-parts";
 import { JobsWindow } from "./jobs-window";
 import { MarketWindow } from "./market-window";
@@ -99,7 +100,7 @@ import { ProfilePage, profileCalls } from "./profile-page";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "tow" } | { w: "fireworks"; n: number } | { w: "bench"; kind?: string; n: number } | { w: "quiz" | "quiztab" | "benchtab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; rent?: boolean; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
+type Open = { w: "dyno" | "dynotab"; car: string; n: number } | { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "tow" } | { w: "fireworks"; n: number } | { w: "bench"; kind?: string; n: number } | { w: "quiz" | "quiztab" | "benchtab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; rent?: boolean; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -211,7 +212,7 @@ export function Garage() {
       {open?.w === "delivery" && <DeliveryWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} onCar={(car) => setOpen({ w: "delivery", car })} />}
       {open?.w === "tour" && <TourWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} onGone={close} onCar={(car) => setOpen({ w: "tour", car })} />}
       {open?.w === "part" && <PartWindow key={open.kind} kind={open.kind} car={open.car} onClose={() => back({ w: "car", car: open.car })} />}
-      {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
+      {open?.w === "engine" && <EngineWindow car={open.car} onDyno={() => setOpen({ w: "dynotab", car: open.car, n: 0 })} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={() => back(null)} />}
       {open?.w === "story" && <RaceWindow story onClose={close} />}
       {open?.w === "race" && <RaceWindow car={open.car} pal={open.pal} onDare={() => setOpen({ w: "dare" })} onClose={close} />}
@@ -230,8 +231,9 @@ export function Garage() {
       {open?.w === "quiz" && <QuizWindow onClose={() => setOpen({ w: "quiztab" })} onAgain={() => setOpen({ w: "quiztab" })} />}
       {open?.w === "fireworks" && <FireworksWindow key={open.n} onClose={() => setOpen({ w: "season" })} onAgain={() => setOpen({ w: "fireworks", n: open.n + 1 })} />}
       {open?.w === "bench" && <BenchWindow key={open.n} kind={open.kind} onClose={() => setOpen({ w: "benchtab" })} onAgain={() => setOpen({ ...open, n: open.n + 1 })} />}
+      {open?.w === "dyno" && <DynoWindow key={open.n} car={open.car} onClose={() => setOpen({ ...open, w: "dynotab" })} onAgain={() => setOpen({ ...open, n: open.n + 1 })} onEngine={() => setOpen({ w: "engine", car: open.car })} />}
       {open?.w === "tires" && <TireWindow key={open.n} cls={open.cls} car={open.car} onClose={() => setOpen({ w: "tirestab", car: open.car })} onAgain={() => setOpen({ ...open, n: open.n + 1 })} />}
-      {(open?.w === "events" || open?.w === "season" || open?.w === "expo" || open?.w === "tirestab" || open?.w === "quiztab" || open?.w === "benchtab") && <EventsWindow onShow={() => setOpen({ w: "fireworks", n: 0 })} onBench={(kind) => setOpen({ w: "bench", kind, n: 0 })} tab={open.w === "events" ? undefined : open.w === "benchtab" ? "bench" : open.w === "tirestab" ? "tires" : open.w === "quiztab" ? "quiz" : open.w} onQuiz={() => setOpen({ w: "quiz" })} car={open.w === "tirestab" ? open.car : undefined} onTires={(cls, car) => setOpen({ w: "tires", cls, car, n: 0 })} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
+      {(open?.w === "events" || open?.w === "season" || open?.w === "expo" || open?.w === "tirestab" || open?.w === "quiztab" || open?.w === "benchtab" || open?.w === "dynotab") && <EventsWindow onDyno={(car) => setOpen({ w: "dyno", car, n: 0 })} onEngine={(car) => setOpen({ w: "engine", car })} onShow={() => setOpen({ w: "fireworks", n: 0 })} onBench={(kind) => setOpen({ w: "bench", kind, n: 0 })} tab={open.w === "events" ? undefined : open.w === "benchtab" ? "bench" : open.w === "dynotab" ? "dyno" : open.w === "tirestab" ? "tires" : open.w === "quiztab" ? "quiz" : open.w} onQuiz={() => setOpen({ w: "quiz" })} car={open.w === "tirestab" || open.w === "dynotab" ? open.car : undefined} onTires={(cls, car) => setOpen({ w: "tires", cls, car, n: 0 })} onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "care" && <CareWindow car={open.car} onClose={close} />}
       {open?.w === "climate" && <ClimateWindow onClose={close} onLook={(id) => { setPeek(id); close(); }} />}
       {open?.w === "loft" && <LoftWindow onClose={close} onBuilt={() => { setUp(true); close(); }} />}

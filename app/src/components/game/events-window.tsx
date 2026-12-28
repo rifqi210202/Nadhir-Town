@@ -25,12 +25,13 @@ import { benchNow } from "@/game/bench";
 import { BenchTab } from "./bench-window";
 import { QuizTab } from "./quiz-window";
 import { TiresTab } from "./tires";
+import { DynoTab } from "./dyno-window";
 
 const DAY = 86_400_000;
 export const eventsWait = (s: State, now: number) => (s.level >= cat.SHOW.level && s.show.day !== dayOf(now)) || leagueReady(s, now) > 0 || seasonWaits(s, now) + partyWaits(s, seasonNow(s, now), now) > 0 || !!expoCall(s, now) || !!benchNow(s, now);
 
 /** Everything that comes back by the calendar. */
-export function EventsWindow({ tab, car, onClose, onCar, onTires, onQuiz, onBench, onShow }: { onShow: () => void; onQuiz: () => void; onBench: (kind?: string) => void; tab?: "season" | "expo" | "tires" | "quiz" | "bench"; /** The car of the last tire change. */ car?: string; onTires: (cls: string, car: string) => void; onClose: () => void; onCar: (id: string) => void }) {
+export function EventsWindow({ tab, car, onClose, onCar, onTires, onQuiz, onBench, onShow, onDyno, onEngine }: { onDyno: (car: string) => void; onEngine: (car: string) => void; onShow: () => void; onQuiz: () => void; onBench: (kind?: string) => void; tab?: "season" | "expo" | "tires" | "quiz" | "bench" | "dyno"; /** The car of the last tire change or power test. */ car?: string; onTires: (cls: string, car: string) => void; onClose: () => void; onCar: (id: string) => void }) {
   const { state } = useGame(), { t } = useLang(), now = useNow(1000), n = leagueReady(state, now), k = seasonWaits(state, now) + partyWaits(state, seasonNow(state, now), now), shown = state.show.day === dayOf(now) || state.level < cat.SHOW.level;
   const [first] = useState(() => tab ?? (expoCall(state, now) ? "expo" : k ? "season" : n && shown ? "league" : "show"));
   return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Acara", "Events")} defaultTab={first} tabs={[
@@ -38,6 +39,7 @@ export function EventsWindow({ tab, car, onClose, onCar, onTires, onQuiz, onBenc
     { value: "season", label: `${t(...(seasonOn(now)?.season.name ?? ["Musiman", "Seasonal"]))}${k ? ` (${k})` : ""}`, content: <SeasonTab onShow={onShow} /> },
     { value: "show", label: t("Kontes mobil", "Car show"), content: <CarShow /> },
     { value: "bench", label: `${t("Rakit mesin", "Engine bench")}${benchNow(state, now) ? " (1)" : ""}`, content: <BenchTab onPlay={onBench} /> },
+    { value: "dyno", label: t("Uji tenaga", "Power test"), content: <DynoTab first={car} onGo={onDyno} onEngine={onEngine} /> },
     { value: "tires", label: t("Ganti ban", "Tire change"), content: <TiresTab first={car} onPlay={onTires} /> },
     { value: "quiz", label: t("Kuis", "Quiz"), content: <QuizTab onPlay={onQuiz} /> },
     { value: "league", label: `${t("Liga mingguan", "Weekly league")}${n ? ` (${n})` : ""}`, content: <League /> },

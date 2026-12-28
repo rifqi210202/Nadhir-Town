@@ -65,6 +65,17 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Uji tenaga
+
+Mobilmu naik ke atas rol di bengkel uji 3D, lalu grafik tenaganya muncul. Terbuka di level 5.
+
+1. Buka **Acara**, tab **Uji tenaga**, atau tekan **Uji tenaga** di jendela Mesin. Pilih mobil dan tekan **Naik ke rol**.
+2. **Tahan gas**, lalu **lepas di kotak hijau** untuk tiga bintang. Papan ketik: spasi. Geser gambarnya untuk melihat mobil dari sisi lain.
+3. Lihat grafik tenaga (HP) dan torsi (Nm). Sentuh grafiknya untuk membaca angkanya.
+4. Upgrade mesinnya, lalu **uji lagi**. Garis putus-putus adalah tenaga sebelum upgrade.
+
+Menguji gratis dan tidak memakai bensin. Tiga uji yang bagus setiap hari dibayar koin, dan tangga tenaga dari 200 sampai 950 HP membayar hadiah sekali.
+
 ## Roda berputar
 
 Di semua balapan, roda mobil berputar mengikuti lajunya. Jari-jari peleknya kabur saat kencang, dan roda belakang selip lebih dulu saat gas ditahan di garis start atau saat mobil meluncur di balapan drift. Pelek dan ban dari toko ikut berputar.

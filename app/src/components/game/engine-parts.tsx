@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
-import { CamIcon, ChipIcon, ExhaustIcon, FilterIcon, InjectorIcon, PistonIcon, RadiatorIcon, TurboIcon } from "@/components/ui/game-icons";
+import { CamIcon, ChipIcon, DynoIcon, ExhaustIcon, FilterIcon, InjectorIcon, PistonIcon, RadiatorIcon, TurboIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
+import { DYNO } from "@/game/dyno";
 import { carPower, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
@@ -50,7 +51,7 @@ export function useTuneDone(wait: boolean) {
 }
 
 /** S09, performance. Eight parts with five levels each. Every level costs coins and takes hours. */
-export function EngineWindow({ car, onClose }: { car: string; onClose: () => void }) {
+export function EngineWindow({ car, onClose, onDyno }: { car: string; onClose: () => void; /** To the dyno, to see what an upgrade brought. */ onDyno: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), own = state.cars.find((c) => c.id === car);
   if (!own) return null;
   const name = cat.carModel(own.model).name, stage = cat.tuned(own), now = carPower(own), most = cat.powerAt(own.model, cat.tunes.length), gain = cat.powerAt(own.model, stage + 1 / cat.TUNE.max) - now;
@@ -61,6 +62,7 @@ export function EngineWindow({ car, onClose }: { car: string; onClose: () => voi
           <CarStage model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={name} className="rounded-md" carClass="max-w-52 md:max-w-none" />
           <p role="status" className="mt-3 flex flex-wrap items-baseline gap-x-2"><span className="text-muted">{t("Tenaga", "Power")}</span><span className="wide text-xl whitespace-nowrap">{now} HP</span><span className="ml-auto text-sm text-muted">{stage < cat.tunes.length ? t(`maksimal ${most} HP`, `up to ${most} HP`) : "MAX"}</span></p>
           <div aria-hidden className="mt-1 h-4 overflow-hidden rounded-pill border-2 border-line-input bg-surface-sunken"><div className="h-full bg-accent" style={{ width: `${(now / most) * 100}%` }} /></div>
+          {state.level >= DYNO.level && <Button variant="secondary" className="mt-3 w-full" onClick={onDyno}><DynoIcon className="size-7" />{t("Uji tenaga", "Power test")}</Button>}
           <p className="mt-2 text-sm text-muted">{t(`Satu bagian dikerjakan dalam satu waktu per mobil, dan mobilnya tetap bisa dipakai. Tidak mau menunggu? ${cat.TUNE.gems} gems untuk setiap jam yang tersisa.`, `One part at a time per car, and you can keep driving it. No time to wait? ${cat.TUNE.gems} gems for every hour that is left.`)}</p>
         </div>
         <div>

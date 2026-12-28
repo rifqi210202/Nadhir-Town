@@ -40,6 +40,7 @@ const kinds: Kind[] = [
   { event: "drift_won", say: (n) => [`Menangkan ${n} balapan drift`, `Win ${many(n, "drift race")}`], day: [[1, 240, 5], [2, 360, 12]], week: [[4, 1500, 5], [8, 2500, 12]] },
   { event: "drift_perfect", say: (n) => [`Ngedrift sempurna di ${n} tikungan`, `Drift perfectly through ${many(n, "bend")}`], day: [[3, 170, 4], [6, 280, 9]], week: [[20, 1400, 5], [40, 2400, 12]] },
   { event: "strip_run", say: (n) => [`Ikut ${n} drag jarak`, `Run ${many(n, "distance drag race")}`], day: [[1, 160, 3], [3, 300, 4]], week: [[8, 1500, 3], [15, 2600, 8]] },
+  { event: "dyno_run", say: (n) => [`Uji tenaga ${n} kali`, `Run ${many(n, "power test")}`], day: [[1, 150, 5], [3, 320, 6]], week: [[7, 1400, 5], [15, 2500, 10]] },
   { event: "oval_run", say: (n) => [`Ikut ${n} balapan oval`, `Run ${many(n, "oval race")}`], day: [[1, 160, 6], [2, 270, 8]], week: [[6, 1500, 6], [12, 2600, 12]] },
   { event: "oval_podium", say: (n) => [`Masuk 3 besar di oval ${n} kali`, `Finish in the top 3 on an oval ${times(n)}`], day: [[1, 240, 6], [2, 380, 12]], week: [[4, 1700, 6], [8, 2800, 12]] },
   { event: "pit_perfect", say: (n) => [`Pit stop sempurna ${n} kali`, `Make ${many(n, "perfect pit stop")}`], day: [[1, 280, 8]], week: [[3, 1700, 8]] },

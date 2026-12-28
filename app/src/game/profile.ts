@@ -1,5 +1,6 @@
 // The profile page: frames, photos, titles, and the car that stands next to them. Plain lists and functions, drawn by portrait.tsx and profile-page.tsx.
 import { rungs, strips } from "./strip.ts";
+import { marks } from "./dyno.ts";
 import { specials } from "./bays.ts";
 import { pages } from "./album.ts";
 import { BIZ, kinds, stars } from "./biz.ts";
@@ -123,6 +124,7 @@ export const titles: Title[] = [
   { id: "beloved", name: ["Kesayangan Warga", "Darling of the Block"], rarity: "legendary", how: [`Kumpulkan ${BOWS.length} pita dari semua ${neighbors.length} tetangga`, `Collect all ${BOWS.length} bows from each of the ${neighbors.length} neighbors`], target: neighbors.length, of: (s) => Object.values(s.gifts.points).filter((p) => bowsFor(p) === BOWS.length).length },
   { id: "sideways", name: ["Jagoan Miring", "Sideways Ace"], rarity: "rare", how: ["Menangkan 10 balapan drift", "Win 10 drift races"], target: 10, of: n("drift_won") },
   { id: "leftturn", name: ["Raja Belok Kiri", "King of Left Turns"], rarity: "rare", how: ["Menangkan 10 balapan oval", "Win 10 oval races"], target: 10, of: n("oval_won") },
+  { id: "powerhouse", name: ["Penjinak Badai", "Storm Tamer"], rarity: "epic", how: [`Tunjukkan ${marks.at(-1)!.hp} HP di uji tenaga`, `Show ${marks.at(-1)!.hp} HP on the dyno`], target: marks.at(-1)!.hp, of: (s) => s.dyno.top },
   { id: "dragking", name: ["Raja Drag", "Drag King"], rarity: "legendary", how: [`Kalahkan semua ${strips.length * rungs.length} lawan drag jarak`, `Beat all ${strips.length * rungs.length} rivals of the distance races`], target: strips.length * rungs.length, of: (s) => Object.values(s.strip.won).reduce((a, b) => a + b, 0) },
   { id: "ovalking", name: ["Penguasa Oval", "Master of the Ovals"], rarity: "legendary", how: [`Juara 1 di semua ${ovals.length} oval`, `Finish first on all ${ovals.length} ovals`], target: ovals.length, of: (s) => Object.values(s.oval.best).filter((x) => x === 1).length },
   { id: "driftking", name: ["Raja Drift", "Drift King"], rarity: "legendary", how: [`Raih 3 bintang di semua ${tracks.length} lintasan drift`, `Earn 3 stars on all ${tracks.length} drift courses`], target: tracks.length, of: (s) => Object.values(s.drift.stars).filter((x) => x === 3).length },
