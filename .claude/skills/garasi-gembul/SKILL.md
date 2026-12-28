@@ -110,7 +110,7 @@ Lalu:
 1. Lihat sendiri hasilnya lewat tangkapan layar di lebar 1440 dan 390 piksel. Uji otomatis tidak tahu apakah gambarnya jelek.
 2. Kalau mengubah warna, jalankan `npm run contrast`.
 3. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 2 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 9. Dengan 43 mobil ada 493 file, jadi hanya muat dua mobil lagi. Sebelum mobil ke-46, gabungkan dulu beberapa lembar gambar.
-4. Tulis yang baru untuk pemain di `app/src/game/versions.ts` (halaman Riwayat versi). Perbarui baris terkait di `replica/features.csv` dan tambahkan catatan singkat di `replica/build-log.md`, sebelum bagian "Known limits".
+4. Tulis yang baru untuk pemain di `app/src/game/versions.ts` (halaman Riwayat versi). Tulis fitur barunya juga di `README.md`, di "Urutan pengerjaan" pada `README-APK.md` dan `README-WINDOWS.md`, dan di `references/tahapan.md` skill APK, karena pemilik ingin keempatnya selalu ikut diperbarui. Perbarui baris terkait di `replica/features.csv` dan tambahkan catatan singkat di `replica/build-log.md`, sebelum bagian "Known limits".
 5. Segarkan peta kode untuk APK: `node .claude/skills/garasi-gembul-apk/scripts/peta.mjs` dari folder utama.
 6. Commit dan push ke `main`, karena pemilik bekerja langsung di sana dan sesi cloud bisa terhapus. Kalau sesi ini tidak boleh push ke `main`, push ke branch lain dan sebutkan nama branch-nya.
 

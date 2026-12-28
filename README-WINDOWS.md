@@ -169,6 +169,7 @@ Yang sering berbeda antara JavaScript dan Rust:
 | angka biasa | `f64` saat menghitung, baru dibulatkan di tempat yang sama |
 | urutan isi objek | `serde_json` dengan fitur `preserve_order` |
 | `toISOString().slice(0, 10)` | tanggal UTC, bukan jam setempat |
+| `getHours()` di `daytime.ts` | jam setempat, bukan UTC. Hanya untuk siang dan malam di garasi |
 | kolom yang tidak ada | `Option`, dan jangan ditulis saat kosong |
 
 ### Simpanan
@@ -177,10 +178,11 @@ Yang sering berbeda antara JavaScript dan Rust:
 - Letaknya di folder data pengguna (`directories::ProjectDirs`), bukan di samping `.exe`.
 - Tulis ke file sementara dulu, baru ganti nama. Simpan satu salinan sebelumnya, supaya progres selamat kalau listrik mati.
 - Menghapus game tidak menghapus progres, kecuali pemain memilihnya.
+- Pilihan bahasa, suara, dan siang malam milik perangkat. Simpan terpisah, jangan masuk ke simpanan game.
 
 ### Tampilan
 
-Jangan mengarang tampilan baru: jalankan versi web dan tiru. Hampir setiap layar punya nomor (S02 sampai S46) di komentar di atas komponennya. Untuk mendapat gambar acuan semua layar:
+Jangan mengarang tampilan baru: jalankan versi web dan tiru. Hampir setiap layar punya nomor (S02 sampai S122) di komentar di atas komponennya. Untuk mendapat gambar acuan semua layar:
 
 ```bash
 cd app && npm install && npm run build
@@ -244,7 +246,7 @@ Setiap tahap menghasilkan `.exe` yang bisa dicoba. Selesaikan dan tunjukkan hasi
 
 1. **Pondasi.** Ekspor data, jendela, nama pemain, simpanan, garasi dengan satu mobil, bilah atas dan menu bawah.
 2. **Aturan.** Semua isi `app/src/game` dalam Rust, dengan uji kesamaan yang lulus.
-3. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, Tata garasi, misi, bonus harian, tutorial.
+3. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, lapak khusus (`bays.ts`), Tata garasi, misi harian dan mingguan sampai 15 baris (`tasks.ts`, `quest.ts`), siang dan malam (`daytime.ts`, warnanya di `climate-looks.ts`), bonus harian, tutorial.
 4. **Balapan.** Semua jenis balapan termasuk drift (`drift.ts`, gambarnya di `drift-scene.ts`) dan oval dengan pit stop (`oval.ts`, gambarnya di `oval-scene.ts`), speedometer, suara mesin, hitungan "one, two, three, go", XP.
 5. **Fitur lain.** Mode cerita, petualangan dengan rintangan dan tokonya, acara, pasar mobil, Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan, kota usaha, sponsor, bioskop drive-in, kuis mobil, kado untuk tetangga, halaman statistik dan rekor, tamu istimewa, garasi impian tetangga, toko oleh-oleh dan stiker, galeri mobil dan hadiah koleksi, main ganti ban, dealer Ferrari, tempat rongsokan, lelang, kopdar, kotak surat, profil dan VIP, lantai 2.
 6. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari komputer, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman, balapan lawan teman di dalam game.
