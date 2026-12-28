@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatTime } from "@/components/ui/format";
-import { BizIcon, BookIcon, CameraIcon, CarIcon, CinemaIcon, CoffeeIcon, CrateIcon, EngineIcon, FlagIcon, GalleryIcon, GavelIcon, GiftIcon, JunkIcon, ListIcon, MapIcon, NeighborIcon, PaintIcon, ParcelIcon, PlateIcon, SpongeIcon, StarIcon, TireIcon, TrophyIcon, TurnIcon, WrenchIcon, StoryIcon } from "@/components/ui/game-icons";
+import { BizIcon, RentIcon, BookIcon, CameraIcon, CarIcon, CinemaIcon, CoffeeIcon, CrateIcon, EngineIcon, FlagIcon, GalleryIcon, GavelIcon, GiftIcon, JunkIcon, ListIcon, MapIcon, NeighborIcon, PaintIcon, ParcelIcon, PlateIcon, SpongeIcon, StarIcon, TireIcon, TrophyIcon, TurnIcon, WrenchIcon, StoryIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { Mechanic } from "@/components/ui/mechanic";
 import { ProgressRow } from "@/components/ui/progress-row";
@@ -43,7 +43,7 @@ const Prize = ({ pay }: { pay: Pay }) => <span className="flex flex-wrap gap-x-2
 const icons: Partial<Record<cat.EventName, typeof GiftIcon>> = { job_collected: WrenchIcon, job_started: WrenchIcon, delivery_done: ParcelIcon, story_won: StoryIcon, story_chapter: StoryIcon, race_won: FlagIcon, race_run: FlagIcon, street_won: MapIcon, perfect_shift: EngineIcon, neighbor_helped: NeighborIcon, photo_taken: CameraIcon, box_opened: GiftIcon, tour_done: CarIcon, show_joined: TrophyIcon, daily_done: ListIcon,
   quick_collected: WrenchIcon, special_job: WrenchIcon, tires_changed: TireIcon, tires_gold: TireIcon, pit_perfect: TireIcon, celeb_ride: StarIcon, celeb_perfect: StarIcon, duel_run: FlagIcon, duel_won: FlagIcon, pot_entered: FlagIcon, oval_run: FlagIcon, oval_podium: TrophyIcon, prix_won: TrophyIcon, champ_race: TrophyIcon, pit_raced: FlagIcon,
   drift_run: TurnIcon, drift_won: TurnIcon, drift_perfect: TurnIcon, car_washed: SpongeIcon, car_painted: PaintIcon, plate_on: PlateIcon, item_bought: CrateIcon, car_photo: CameraIcon, chest_opened: CrateIcon, junk_dug: JunkIcon, chore_done: NeighborIcon, meet_joined: CoffeeIcon, dream_done: GalleryIcon, dream_perfect: GalleryIcon, dream_memory: GalleryIcon,
-  biz_collected: BizIcon, quiz_done: BookIcon, quiz_right: BookIcon, show_done: CinemaIcon, show_full: CinemaIcon, snack_sold: CinemaIcon, auction_won: GavelIcon };
+  biz_collected: BizIcon, quiz_done: BookIcon, quiz_right: BookIcon, show_done: CinemaIcon, show_full: CinemaIcon, snack_sold: CinemaIcon, auction_won: GavelIcon, car_rented: RentIcon };
 /** Missions with a deadline, and the extras for finishing several of them. What can be collected comes first, then what is still open. */
 function Board({ title, left, list, full, goals, tag, onClaim, onAll }: { title: string; left: string; full: number; list: { m: cat.Mission; n: number; done: boolean; claimed: boolean; pay: Pay }[]; goals: { id: string; at: number; pay: Pay; done: boolean; claimed: boolean }[]; /** Before the id, to know which button waits. */ tag: string; onClaim: (id: string) => void; onAll: () => void }) {
   const { pending } = useGame(), { t } = useLang(), rank = (x: { done: boolean; claimed: boolean }) => (x.claimed ? 2 : x.done ? 0 : 1), ready = [...list, ...goals].filter((x) => x.done && !x.claimed).length;

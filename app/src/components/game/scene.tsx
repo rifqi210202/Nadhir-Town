@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
-import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, SpongeIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, RentIcon, SpongeIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import { pagesReady } from "@/game/album";
@@ -208,7 +208,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             const c = iso(x.x + x.w / 2, x.y + x.d / 2), out = now < trip.endsAt, job = t(...cat.delivery(trip.delivery).name);
             return (
               <div key={trip.id} className="absolute w-max" style={{ left: c.x, top: c.y - (out ? -10 : 66), zIndex: 1001, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
-                <BayMarker bay={x.name} icon={trip.ride ? MapIcon : ParcelIcon} state={out ? { status: "working", job, secondsLeft: (trip.endsAt - now) / 1000, duration: (trip.endsAt - trip.startedAt) / 1000 } : { status: "ready", job }} onPress={() => onTrip?.(x.id)} />
+                <BayMarker bay={x.name} icon={trip.rent ? RentIcon : trip.ride ? MapIcon : ParcelIcon} state={out ? { status: "working", job, secondsLeft: (trip.endsAt - now) / 1000, duration: (trip.endsAt - trip.startedAt) / 1000 } : { status: "ready", job }} onPress={() => onTrip?.(x.id)} />
               </div>
             );
           })}

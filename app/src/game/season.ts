@@ -22,7 +22,7 @@ export const seasons: Record<SeasonId, Season> = {
     { id: "round", title: ["Keliling kampung: selesaikan 6 antaran", "Around the village: finish 6 deliveries"], event: "delivery_done", target: 6 }] },
 };
 /** Tokens for the things you do anyway, up to `perDay`. The gift and the tasks come on top. */
-export const TOKENS: Partial<Record<cat.EventName, number>> = { job_collected: 1, delivery_done: 2, race_won: 2, neighbor_helped: 3, show_joined: 3, tour_done: 5 };
+export const TOKENS: Partial<Record<cat.EventName, number>> = { job_collected: 1, delivery_done: 2, car_rented: 2, race_won: 2, neighbor_helped: 3, show_joined: 3, tour_done: 5 };
 export const SEASON = { perDay: 40, gift: 10, task: 30, /** What a token left over is worth in coins. */ rest: 20 };
 
 /** The first day of Syawal by the Umm al-Qura calendar. The official day can be one later, and the event is long enough for both. */

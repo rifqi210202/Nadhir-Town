@@ -3,11 +3,12 @@ import clsx from "clsx";
 import { House, Minus, PaintRoller, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { FloorsIcon } from "@/components/ui/game-icons";
+import { formatTime } from "@/components/ui/format";
+import { FloorsIcon, ParcelIcon, RentIcon } from "@/components/ui/game-icons";
 import * as cat from "@/game/catalog";
 import { climateNow, type ClimateId } from "@/game/climate";
 import { useDayPart } from "@/game/daytime";
-import { footprint, type State } from "@/game/engine";
+import { footprint, tripOf, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { iso, TILE } from "@/game/iso";
 import { lofts, spotsOf, type Spot } from "@/game/loft";
@@ -26,7 +27,7 @@ const down = BELOW * 39;
 
 /** S57, the second floor. Look around, press a place to fill it. */
 export function LoftScene({ state, now, climate: other, tools, onSpot, onRoom, onGrow }: { state: State; now: number; climate?: ClimateId; tools?: ReactNode; onSpot: (id: string) => void; onRoom: () => void; onGrow: () => void }) {
-  const sky = useDayPart(now), { t } = useLang(), { size, spots, room } = state.loft, n = lofts[size - 1].n, list = spotsOf(size), climate = other ?? climateNow(now).climate.id, frame = useRef<HTMLDivElement>(null);
+  const sky = useDayPart(now), { t, lang } = useLang(), { size, spots, room } = state.loft, n = lofts[size - 1].n, list = spotsOf(size), climate = other ?? climateNow(now).climate.id, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   const short = box.h < 480 && box.w > box.h, pad = short ? { top: 40, bottom: 58 } : { top: 70, bottom: box.w < 640 ? 190 : 165 }, high = n * TILE + WALL_PX + down, fit = Math.min(1.5, (box.w - 16) / (n * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3, 1.6 / fit);
@@ -56,15 +57,16 @@ export function LoftScene({ state, now, climate: other, tools, onSpot, onRoom, o
       {box.w > 0 && <div className="absolute origin-top-left" style={at}>
         <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible"><LoftRoom n={n} room={room} sky={sky} />{list.map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><Stand kind={x.kind} empty={!spots[x.id]} /></g>; })}</svg>
         {[...list].sort((a, b) => a.x + a.y - b.x - b.y).map((x, i) => {
-          const p = iso(x.x, x.y), on = spots[x.id], car = on && x.kind === "car" ? state.cars.find((c) => c.id === on.id) : undefined, own = on && x.kind === "item" ? state.items.find((c) => c.id === on.id) : undefined, name = car ? cat.carModel(car.model).name : own ? t(...cat.item(own.item).name) : null, big = x.kind === "car";
+          const p = iso(x.x, x.y), on = spots[x.id], car = on && x.kind === "car" ? state.cars.find((c) => c.id === on.id) : undefined, own = on && x.kind === "item" ? state.items.find((c) => c.id === on.id) : undefined, name = car ? cat.carModel(car.model).name : own ? t(...cat.item(own.item).name) : null, big = x.kind === "car", gone = car && tripOf(state, car.id), home = gone && now >= gone.endsAt;
           const size = own && footprint(cat.item(own.item), { x: 0, y: 0, turn: on.turn }), foot = size && corner(x, size.w, size.d), base = foot && iso(foot.x, foot.y);
           return (
             <div key={x.id} data-spot={x.id} className="group absolute top-0 left-0" style={{ zIndex: i + 1 }}>
-              {car && <div className="pointer-events-none absolute" style={{ left: p.x, top: p.y - LIFT }}><GroundCar model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} dirt={dirtLevel(car)} turn={on.turn} /></div>}
+              {car && !gone && <div className="pointer-events-none absolute" style={{ left: p.x, top: p.y - LIFT }}><GroundCar model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} dirt={dirtLevel(car)} turn={on.turn} /></div>}
               {own && base && <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ left: base.x, top: base.y - LIFT }}><ItemArt item={own.item} turn={on.turn} /></svg>}
-              <button type="button" aria-label={`${t(...spotName(x))}, ${name ?? t("kosong", "empty")}`} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(p)} onClick={(e) => { e.stopPropagation(); onSpot(x.id); }}
+              <button type="button" aria-label={`${t(...spotName(x))}, ${name ?? t("kosong", "empty")}${gone ? `, ${home ? t("mobil kembali, ambil bayaran", "the car is back, collect the pay") : t("sedang keluar", "out on the road")}` : ""}`} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(p)} onClick={(e) => { e.stopPropagation(); onSpot(x.id); }}
                 className="absolute rounded-pill outline-offset-0 focus-visible:outline-4 focus-visible:outline-accent" style={big ? { left: p.x - 72, top: p.y - (name ? 66 : 36), width: 144, height: name ? 98 : 72 } : { left: p.x - 48, top: p.y - (name ? 62 : 26), width: 96, height: name ? 84 : 52 }}>
                 {!name && <span aria-hidden className="absolute top-1/2 left-1/2" style={{ transform: `translate(-50%,-50%) scale(${Math.min(1.7, 1 / s)})` }}><span className={clsx("gloss-cta grid place-items-center rounded-pill border-2 border-surface text-on-cta shadow-pop group-hover:brightness-105", big ? "size-10" : "size-7")}><Plus className={big ? "size-6" : "size-4"} strokeWidth={3.5} /></span></span>}
+                {gone && <span aria-hidden className="absolute top-1/2 left-1/2 w-max" style={{ transform: `translate(-50%,-50%) scale(${Math.min(1.7, 1 / s)})` }}><span className={clsx("flex items-center gap-1 rounded-pill border-2 px-2.5 py-1 text-sm font-bold shadow-pop group-hover:brightness-105", home ? "gloss-cta border-surface text-on-cta" : "border-accent bg-surface")}>{gone.rent ? <RentIcon className="size-6" /> : <ParcelIcon className="size-6" />}{home ? t("Ambil", "Collect") : formatTime((gone.endsAt - now) / 1000, lang)}</span></span>}
               </button>
             </div>);
         })}

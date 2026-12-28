@@ -13,7 +13,9 @@ import * as cat from "@/game/catalog";
 import { carPower, carWorth, inShop, marketPays, salePrice, tripOf, type OwnedCar } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { asks, collectors, demand, forGems, heat, history, levels, MARKET, newsOf, offers, tickOf } from "@/game/market";
+import { rentBack } from "@/game/rent";
 import { useGame, useNow } from "@/game/store";
+import { RentPick, RentTab } from "./rent-window";
 import { classNames } from "./windows";
 
 type Pay = { coins: number; credits: number };
@@ -58,15 +60,16 @@ function PriceChart({ points, currency, name, base }: { points: { tick: number; 
 }
 
 /** S42. Buy and sell cars at prices that follow the demand. Buying and selling always happen on the page with the price of the week. */
-export function MarketWindow({ car, onClose }: { /** Opens on this car of yours. */ car?: string; onClose: () => void }) {
+export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of yours. */ car?: string; /** Opens the counter for rentals. With a car, that one is picked. */ rent?: boolean; onClose: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), now = useNow(), tick = tickOf(now), news = newsOf(tick);
-  const [tab, setTab] = useState(car ? "sell" : "coins"), [view, setView] = useState<{ model: string } | { car: string } | null>(car ? { car } : null);
+  const [tab, setTab] = useState(rent ? "rent" : car ? "sell" : "coins"), [ask, setAsk] = useState<string | null>(null), [view, setView] = useState<{ model: string } | { car: string } | null>(car && !rent ? { car } : null);
   const own = view && "car" in view ? state.cars.find((c) => c.id === view.car) : undefined, model = view ? ("model" in view ? view.model : own?.model) : undefined;
   const week = useMemo(() => (model ? history(state.market, model, tick) : []), [state.market, model, tick]);
   const want = (m: string) => demand(state.market, m, tick), before = (m: string) => demand({}, m, tick - MARKET.day), extras = (c: OwnedCar) => carWorth(c) - cat.carModel(c.model).price;
   /** Why this one cannot be sold now. */
   const stuck = (c: OwnedCar) => (state.cars.length <= (state.bet.open ? 2 : 1) ? t("Sisakan satu mobil", "Keep at least one car") : tripOf(state, c.id) ? t("Sedang di jalan", "Out on the road") : state.bet.open?.car === c.id ? t("Sedang dipertaruhkan", "At stake in a bet") : inShop(c, now) ? t("Sedang di bengkel", "In the workshop") : null);
 
+  if (ask) return <RentPick ask={ask} car={rent ? car : undefined} onBack={() => setAsk(null)} onClose={onClose} />;
   if (view && model) {
     const m = cat.carModel(model), d = want(model), gems = own ? !!own.gems : forGems(model), currency: Currency = gems ? "credits" : "coins", price = asks(model, d), pays = own ? marketPays(state, own, now) : null, quick = own ? salePrice(carWorth(own)) : 0, back = () => setView(null);
     const locked = state.level < m.level, missing = price - state[currency], no = own ? stuck(own) : null, x = own ? extras(own) : 0;
@@ -118,5 +121,6 @@ export function MarketWindow({ car, onClose }: { /** Opens on this car of yours.
     { value: "coins", label: t("Pakai koin", "For coins"), content: stall(cat.cars.filter((m) => !collectors.includes(m.id)), false) },
     { value: "gems", label: t("Pakai gems", "For gems"), content: stall(cat.cars.filter((m) => collectors.includes(m.id)), true) },
     { value: "sell", label: t(`Jual mobilku (${state.cars.length})`, `Sell mine (${state.cars.length})`), content: mine },
+    { value: "rent", label: rentBack(state, now) ? t("Sewakan (ambil)", "Rent out (collect)") : t("Sewakan", "Rent out"), content: <RentTab onPick={setAsk} /> },
   ]} defaultTab={tab} onTab={setTab} />;
 }

@@ -1,4 +1,5 @@
 // What every level brings: its prize, and everything in the game that opens there. Nothing is written down twice, it is all read from the lists.
+import { RENT } from "./rent.ts";
 import { tracks } from "./drift.ts";
 import { GIFT, gifts } from "./gifts.ts";
 import { QUIZ } from "./quiz.ts";
@@ -46,6 +47,7 @@ export function opensAt(level: number): Opened {
     { what: ["Pekerja", "Workers"], names: level > 1 && hands > cat.workersAt(level - 1) ? [[`jadi ${hands} orang`, `now ${hands}`]] : [] },
     { what: ["Pekerjaan", "Jobs"], names: names(cat.jobs) }, { what: ["Karyawan", "Employees"], names: crew.filter((x) => x.level === level).map((x) => same(x.name)) },
     { what: ["Kru balap", "Race crew"], names: PIT_LEVELS.includes(level) ? [[`bisa ${placesAt(level)} orang`, placesAt(level) === 1 ? "1 person" : `up to ${placesAt(level)} people`]] : [] },
+    { what: ["Sewa mobil", "Car rental"], names: level === RENT.level ? [["Buka", "Open"]] : (RENT.slots as readonly number[]).includes(level) ? [["Satu mobil lagi", "One more car"]] : [] },
     { what: ["Antar barang", "Deliveries"], names: names(cat.deliveries) }, { what: ["Jalan-jalan", "Long trips"], names: names(cat.tours) },
     { what: ["Mode cerita", "Story mode"], names: names(modes) }, { what: ["Tempat balap", "Racing places"], names: names(cat.spots) }, { what: ["Grand Prix tim", "Team Grand Prix"], names: names(cups) }, { what: ["Kejuaraan balap", "Championships"], names: names(leagues) }, { what: ["Taruhan koin", "Coin races"], names: names(tables) }, { what: ["Lawan", "Rivals"], names: cat.rivals.filter((x) => x.level === level).map((x) => same(x.name)) }, { what: ["Tetangga", "Neighbors"], names: neighbors.filter((x) => x.level === level).map((x) => same(x.name)) },
     { what: ["Misi berantai", "Mission chains"], names: names(cat.chains) }, { what: ["Mystery Box", "Mystery Box"], names: names(spinBoxes) },

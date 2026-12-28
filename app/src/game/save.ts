@@ -1,5 +1,6 @@
 // Backups: the save as a file the player keeps. Plain functions, so the tests can run them.
 // A file can come from anywhere, so it is checked field by field before the game opens it.
+import { isLease } from "./rent.ts";
 import { isBuddy, isDuels } from "./duel.ts";
 import { isEarner } from "./till.ts";
 import { isSpan, isStart, readLot } from "./auction.ts";
@@ -70,7 +71,8 @@ function check(s: State) {
   }
   for (const i of s.items) { cat.item(i.item); need(!cat.yardThings.some((x) => x.id === i.item)); place(i.place); }
   for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
-  for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); }
+  for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); need((x.delivery === cat.rental.id) === (x.rent !== undefined) && (x.rent === undefined || isLease(x.rent))); }
+  [s.rent.stars, s.rent.n].forEach(count); words(s.rent.done);
   [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);
   [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.days); count(s.can); if (s.today.level !== undefined) { count(s.today.level); need(s.today.level >= 1); }
   words([s.show.day]); [s.show.level, s.show.place].forEach(count); if (s.show.car) look(s.show.car);

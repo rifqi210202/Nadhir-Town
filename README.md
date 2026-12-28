@@ -65,6 +65,16 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Sewakan mobil
+
+Mobil yang menganggur bisa menghasilkan koin, mulai level 4:
+
+1. Buka **Pasar mobil** (tombol kios di kanan layar), tab **Sewakan**. Bisa juga klik satu mobil lalu **Sewakan**.
+2. Pilih orang yang mau menyewa, lalu mobilnya. Mobil dari gudang dan lantai 2 juga boleh. Yang sesuai keinginan mereka dibayar 40% lebih banyak, dan mobil bersih 10% lebih banyak.
+3. Selama 2, 6, 12, atau 24 jam mobil itu tidak bisa dipakai. Setelah kembali, tombol kios mendapat titik merah dan bayarannya bisa diambil kapan saja.
+
+Mobilnya selalu pulang, hanya sedikit kotor dan bensinnya berkurang. Makin banyak bintang dari penyewa, makin besar semua bayarannya. Level 8, 13, 20, dan 28 menambah satu mobil yang bisa disewa bersamaan.
+
 ## Siang dan malam
 
 Garasi mengikuti jam perangkatmu: pagi mulai pukul 05.00, siang 07.00, senja 17.00, dan malam 19.00. Saat gelap, lampu jalan dan jendela kota menyala. Kalau lebih suka selalu siang atau selalu malam, tekan gambar musim di atas garasi lalu pilih di bagian **Siang dan malam**. Ini hanya mengubah tampilan, bukan hadiah.

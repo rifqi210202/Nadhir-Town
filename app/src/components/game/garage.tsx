@@ -60,6 +60,8 @@ import { RoundTool, Scene } from "./scene";
 import { LoftScene } from "./loft";
 import { LoftWindow, SpotWindow } from "./loft-window";
 import { FloorsIcon } from "@/components/ui/game-icons";
+import { rentBack } from "@/game/rent";
+import { useCollect } from "./rent-window";
 import { TourWindow } from "./tour-window";
 import { TrailWindow } from "./trail-window";
 import { Avatar } from "@/components/ui/avatar";
@@ -93,7 +95,7 @@ import { ProfilePage, profileCalls } from "./profile-page";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "quiz" | "quiztab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
+type Open = { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "quiz" | "quiztab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; rent?: boolean; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -126,7 +128,8 @@ export function Garage() {
     if (out?.mastery) { const { job, level } = out.mastery, prize = PRIZES[level - 1], name = cat.job(job).name; toast({ tone: "level", title: t(`${name[0]}: keahlian tingkat ${level}`, `${name[1]}: mastery level ${level}`), detail: t(`Kamu sekarang ${levelNames[level][0]}. Bonus ${formatAmount(prize.coins, lang)} koin${"credits" in prize ? ` dan ${prize.credits} gems` : ""}, dan bayarannya naik.`, `You are now ${levelNames[level][1]}. Bonus of ${formatAmount(prize.coins, lang)} coins${"credits" in prize ? ` and ${prize.credits} gem` : ""}, and it pays more from now on.`) }); }
     if (out && spoiled) toast({ tone: "error", title: t("Pekerjaan hangus", "That job spoiled"), detail: t("Terlalu lama dibiarkan, jadi tidak ada bayaran.", "It waited too long, so it pays nothing.") });
   };
-  const trip = async (car: string) => { const x = tripOf(state, car); if (x && now >= x.endsAt) await act("collectDelivery", { trip: x.id }, x.id); else setOpen({ w: "car", car }); };
+  const rented = rentBack(state, now), collect = useCollect();
+  const trip = async (car: string) => { const x = tripOf(state, car); if (x && now >= x.endsAt) await collect(x); else setOpen({ w: "car", car }); };
   const running = state.runs.some((r) => runStatus(r, now) !== "spoiled");
   const hints = [
     t("Buka lapak servis, lalu pilih satu pekerjaan.", "Open the work bay and pick a job."),
@@ -144,7 +147,7 @@ export function Garage() {
         <RoundTool label={state.story.seed ? t("Mode cerita", "Story mode") : t("Mode cerita, belum dimulai", "Story mode, not started yet")} dot={!state.story.seed} onPress={() => setOpen({ w: "story" })}><StoryIcon className="size-8" /></RoundTool>
         <RoundTool label={eventsWait(state, now) ? t("Acara, ada yang menunggu", "Events, something is waiting") : t("Acara", "Events")} dot={eventsWait(state, now)} onPress={() => setOpen({ w: "events" })}><TrophyIcon className="size-8" /></RoundTool>
         <RoundTool label={setsReady(state) ? t("Galeri mobil, ada hadiah koleksi", "Car gallery, a set reward is waiting") : t("Galeri mobil", "Car gallery")} dot={setsReady(state) > 0} onPress={() => setOpen({ w: "gallery" })}><GalleryIcon className="size-8" /></RoundTool>
-        <RoundTool label={t("Pasar mobil", "Car market")} onPress={() => setOpen({ w: "market" })}><MarketIcon className="size-8" /></RoundTool>
+        <RoundTool label={rented ? t("Pasar mobil, ada mobil sewaan yang kembali", "Car market, a rented car is back") : t("Pasar mobil", "Car market")} dot={rented > 0} onPress={() => setOpen({ w: "market", rent: rented > 0 })}><MarketIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < AUCTION.level ? t(`Lelang mobil, terbuka di level ${AUCTION.level}`, `Car auction, opens at level ${AUCTION.level}`) : hallCalls(state, now) ? t("Lelang mobil, hasilnya sudah ada", "Car auction, a result is waiting") : t("Lelang mobil", "Car auction")} dot={hallCalls(state, now)} onPress={() => { if (state.level < AUCTION.level) return toast({ tone: "error", title: t(`Balai lelang terbuka di level ${AUCTION.level}`, `The auction hall opens at level ${AUCTION.level}`) }); setUp(false); setVisiting(HALL); }}><GavelIcon className="size-8" /></RoundTool>
         <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : yardCalls(state, now) ? t("Peta kunjungan, ada pencarian gratis di tempat rongsokan", "Places to visit, free searches at the junkyard") : cafeCalls(state, now) ? t("Peta kunjungan, hari ini ada kopdar", "Places to visit, there is a meet today") : dreams ? t("Peta kunjungan, ada mobil impian tetangga", "Places to visit, a neighbor has a dream car") : t("Peta kunjungan", "Places to visit")} dot={dreams || wanted || yardCalls(state, now) || cafeCalls(state, now)} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>
         <RoundTool label={calls ? t("Paspor, ada yang menunggu", "Passport, something is waiting") : t("Paspor", "Passport")} dot={calls > 0} onPress={() => setOpen({ w: "passport" })}><PassportIcon className="size-8" /></RoundTool>
@@ -153,7 +156,7 @@ export function Garage() {
   return (
     <main className="relative h-dvh overflow-hidden">
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
-      {up ? <LoftScene climate={peek ?? undefined} state={state} now={now} tools={tools} onSpot={(spot) => setOpen({ w: "spot", spot })} onRoom={() => setOpen({ w: "loftroom" })} onGrow={() => setOpen({ w: "loft" })} />
+      {up ? <LoftScene climate={peek ?? undefined} state={state} now={now} tools={tools} onSpot={(spot) => { const on = state.loft.spots[spot]; if (on && tripOf(state, on.id)) trip(on.id); else setOpen({ w: "spot", spot }); }} onRoom={() => setOpen({ w: "loftroom" })} onGrow={() => setOpen({ w: "loft" })} />
         : <Scene climate={peek ?? undefined} state={state} now={now} onBay={press} onCar={(car) => setOpen({ w: "car", car })} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={() => setOpen({ w: "photo" })} onTill={() => act("emptyTill", {}, "till")} onDoor={learning ? undefined : () => setOpen({ w: "stickers", tab: "stick" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={tools} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-2 short:pt-2 short:pr-42 short:pl-[max(0.5rem,var(--sl))]">
         {!learning && (() => { const c = profileCalls(state, now), waits = c.vip || c.titles > 0; return <button type="button" aria-label={waits ? t(`Profil ${state.name}, ada yang baru`, `Profile of ${state.name}, something new`) : t(`Profil ${state.name}`, `Profile of ${state.name}`)} onClick={() => setOpen({ w: "profile" })} className="pointer-events-auto relative -my-1 shrink-0 rounded-md drop-shadow-[0_3px_0_rgb(8_38_74/.5)] hover:brightness-110"><Portrait who={state} className="size-13" />{waits && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-3.5 rounded-pill border-2 border-surface bg-danger" />}</button>; })()}
@@ -196,7 +199,7 @@ export function Garage() {
       {open?.w === "mail" && <MailWindow onGift={(who) => setOpen({ w: "gifts", who })} onClose={close} onMeet={() => setOpen({ w: "meet" })} onExpo={() => setOpen({ w: "expo" })} onCafe={() => { setOpen(null); setUp(false); setVisiting(CAFE); }} />}
       {open?.w === "dare" && <RaceWindow dare onClose={close} />}
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
-      {open?.w === "car" && <CarWindow car={open.car} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onLivery={() => setOpen({ w: "livery", car: open.car })} onPlate={() => setOpen({ w: "plate", car: open.car })} onWash={() => setOpen({ w: "wash", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} onCare={() => setOpen({ w: "care", car: open.car })} onMarket={() => setOpen({ w: "market", car: open.car })} />}
+      {open?.w === "car" && <CarWindow car={open.car} onRent={() => setOpen({ w: "market", car: open.car, rent: true })} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onLivery={() => setOpen({ w: "livery", car: open.car })} onPlate={() => setOpen({ w: "plate", car: open.car })} onWash={() => setOpen({ w: "wash", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} onCare={() => setOpen({ w: "care", car: open.car })} onMarket={() => setOpen({ w: "market", car: open.car })} />}
       {open?.w === "mine" && <MyCars car={open.car} onClose={close} onOpen={(car) => setOpen({ w: "car", car })} onLivery={(car) => setOpen({ w: "livery", car, from: "mine" })} onPlate={(car) => setOpen({ w: "plate", car, from: "mine" })} />}
       {open?.w === "livery" && <LiveryWindow car={open.car} own={open.from === "mine"} onClose={() => back({ w: open.from ?? "car", car: open.car })} />}
       {open?.w === "plate" && <PlateWindow car={open.car} onClose={() => back({ w: open.from ?? "car", car: open.car })} />}
@@ -209,7 +212,7 @@ export function Garage() {
       {open?.w === "story" && <RaceWindow story onClose={close} />}
       {open?.w === "race" && <RaceWindow car={open.car} pal={open.pal} onDare={() => setOpen({ w: "dare" })} onClose={close} />}
       {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} onMarket={() => setOpen({ w: "market" })} />}
-      {open?.w === "market" && <MarketWindow car={open.car} onClose={close} />}
+      {open?.w === "market" && <MarketWindow car={open.car} rent={open.rent} onClose={close} />}
       {open?.w === "missions" && <MissionsWindow onClose={close} />}
       {open?.w === "daily" && <LoginWindow onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
       {open?.w === "avatar" && <AvatarWindow onClose={close} />}

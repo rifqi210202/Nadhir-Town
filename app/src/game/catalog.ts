@@ -104,6 +104,9 @@ export const deliveries: Delivery[] = [
 /** A stronger engine is quicker there and back: 5% for every finished part, up to 25%. */
 export const deliveryMs = (d: Delivery, stage = 0) => Math.round((d.ms * (1 - 0.05 * Math.min(5, stage))) / 1000) * 1000;
 
+/** A car that is rented out is away like on an errand. What it pays and how long it takes comes from rent.ts. */
+export const rental: Delivery = { id: "rent", name: ["Disewa", "Rented out"], ms: 0, fuel: 0, coins: 0, xp: 0, level: 4 };
+
 /** Long trips with passengers. `fare` is per person, and `cost` is for snacks and tolls. */
 export type Tour = Delivery & { cost: number; fare: number };
 export const tours: Tour[] = [
@@ -517,7 +520,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "chore_done" | "chest_opened" | "junk_dug" | "bay_special" | "special_job" | "oval_run" | "oval_won" | "oval_podium" | "pit_perfect" | "duel_run" | "duel_won" | "block_cleared" | "trail_shop" | "gift_sent" | "gift_loved" | "gift_bow" | "drift_run" | "drift_won" | "drift_perfect" | "quiz_done" | "quiz_right" | "quiz_perfect" | "show_done" | "show_full" | "snack_sold" | "sponsor_signed" | "sponsor_paid" | "sponsor_done" | "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "car_rented" | "chore_done" | "chest_opened" | "junk_dug" | "bay_special" | "special_job" | "oval_run" | "oval_won" | "oval_podium" | "pit_perfect" | "duel_run" | "duel_won" | "block_cleared" | "trail_shop" | "gift_sent" | "gift_loved" | "gift_bow" | "drift_run" | "drift_won" | "drift_perfect" | "quiz_done" | "quiz_right" | "quiz_perfect" | "show_done" | "show_full" | "snack_sold" | "sponsor_signed" | "sponsor_paid" | "sponsor_done" | "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -563,6 +566,8 @@ export const missions: Mission[] = [
   { id: "dream-first", title: ["Wujudkan satu mobil impian", "Build a dream car"], event: "dream_done", target: 1, coins: 500 },
   { id: "dream-perfect", title: ["Dapat 3 bintang untuk 6 mobil impian", "Get 3 stars for 6 dream cars"], event: "dream_perfect", target: 6, coins: 3000, credits: 2 },
   { id: "dream-memory", title: ["Wujudkan 5 mobil impian dari ingatan", "Build 5 dream cars from memory"], event: "dream_memory", target: 5, coins: 4000, credits: 2 },
+  { id: "rent-first", title: ["Sewakan satu mobil", "Rent out a car"], event: "car_rented", target: 1, coins: 400 },
+  { id: "rent-many", title: ["Sewakan mobil 25 kali", "Rent out a car 25 times"], event: "car_rented", target: 25, coins: 6000, credits: 2 },
   { id: "celeb-first", title: ["Antar satu tamu istimewa", "Drive a special guest"], event: "celeb_ride", target: 1, coins: 500 },
   { id: "celeb-perfect", title: ["Dapat 3 bintang dari 5 tamu istimewa", "Get 3 stars from 5 special guests"], event: "celeb_perfect", target: 5, coins: 3000, credits: 2 },
   { id: "celeb-many", title: ["Antar 30 tamu istimewa", "Drive 30 special guests"], event: "celeb_ride", target: 30, coins: 8000, credits: 3 },
@@ -713,7 +718,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find(allCars, "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
+export const carModel = find(allCars, "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
 export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...bettors], "racer"), bettor = find(bettors, "bettor");
 export const isBettor = (id: string) => bettors.some((b) => b.id === id);

@@ -878,6 +878,18 @@ The garage has four parts of the day: morning from 5, day from 7, dusk from 17 a
 - **Where it shows:** the garage, the upper floor, visits, races in the own town, and the mood the camera starts with. The visiting map, the town of businesses and other places stay in daylight.
 - **Tests play in daylight** (`open.mjs` sets it), so their pictures do not depend on the hour. The S122 block tests the rest.
 
+## Renting out cars (v1.82, 2026-12-28)
+
+From level 4 the car market has a counter where people from the coffee meets ask for a car for 2, 6, 12 or 24 hours. A car that fits their wish pays 40% more, a clean one 10% more, and together that makes one to three stars.
+
+- **A rented car is an errand.** It is stored as a trip with an extra `rent`, so every rule for cars that are away (races, selling, moving, bets) already held. `cat.rental` is an errand that is never offered in the list of deliveries.
+- **Little in the save.** Who asks follows from the calendar (`asksAt`), so only the stars, the number of customers and the people already served are kept.
+- **The price is the one on the screen.** `rentOut` gets the coins the player saw. If the car got dirty meanwhile, nothing happens and the new price shows.
+- **No risk.** The car is never lost or damaged and the pay never spoils. It costs fuel, dirt and the time without the car. A player with one free car is warned first.
+- **Pay by the root of the value.** An expensive car earns more per hour, but not so much more that cheap cars are useless. Longer rentals pay less per hour, because they ask for less attention.
+- **Cars upstairs.** They could not go anywhere before, so the second floor always drew them. Now an empty stand with the time left shows, and a press collects.
+- **Seen only in the picture:** the car in the list of rented cars was drawn over the text next to it. Every check had passed, so there is a check for it now.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

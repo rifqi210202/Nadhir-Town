@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.82", date: "2026-12-28", name: ["Sewakan mobilmu", "Rent out your cars"], changes: [
+    ["Mobil yang menganggur bisa disewakan. Buka Pasar mobil, tab Sewakan, mulai level 4. Mobil dari gudang dan lantai 2 juga boleh.", "Cars that stand still can be rented out. Open the Car market, tab Rent out, from level 4. Cars from storage and from the second floor may go too."],
+    ["Ada empat orang di loket, dan setiap 4 jam datang orang baru. Mereka menyewa 2, 6, 12, atau 24 jam.", "Four people wait at the counter, and new ones come every 4 hours. They rent for 2, 6, 12 or 24 hours."],
+    ["Mobil yang sesuai keinginan penyewa dibayar 40% lebih banyak, dan mobil bersih 10% lebih banyak. Penyewa yang puas memberi sampai 3 bintang.", "The car a customer dreams of pays 40% more, and a clean one 10% more. A happy customer gives up to 3 stars."],
+    ["Makin banyak bintang, makin terkenal rentalmu, dan semua penyewa membayar lebih. Mobilnya selalu kembali, dan bayarannya menunggu.", "More stars make your rental better known, and then everybody pays more. The car always comes back, and the pay waits for you."]] },
   { id: "1.81", date: "2026-12-28", name: ["Siang dan malam", "Day and night"], changes: [
     ["Garasimu sekarang punya pagi, siang, senja, dan malam, mengikuti jam perangkatmu.", "Your garage has morning, day, dusk and night now, by the clock of your device."],
     ["Saat gelap, lampu jalan dan jendela kota menyala, bintang terlihat dari jendela garasi, dan kunang-kunang keluar kalau tidak hujan atau bersalju.", "When it is dark the street lamps and the windows of the town light up, stars show in the garage windows, and fireflies come out unless it rains or snows."],

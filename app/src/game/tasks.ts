@@ -21,6 +21,7 @@ const kinds: Kind[] = [
   // On the road
   { event: "delivery_done", say: (n) => [`Antar ${n} barang`, `Make ${n === 1 ? "a delivery" : `${n} deliveries`}`], day: [[1, 90, 1], [3, 200, 3], [5, 320, 9]], week: [[15, 1500, 4], [25, 2300, 10]] },
   { event: "tour_done", say: (n) => [`Selesaikan ${n} jalan-jalan`, `Finish ${many(n, "long trip")}`], day: [[1, 220, 3], [2, 360, 9]], week: [[5, 2000, 6], [8, 3000, 12]] },
+  { event: "car_rented", say: (n) => [`Sewakan mobil ${n} kali`, `Rent out a car ${times(n)}`], day: [[1, 200, 5], [2, 330, 9]], week: [[5, 1500, 5], [10, 2600, 12]] },
   { event: "celeb_ride", say: (n) => [`Antar ${n} tamu istimewa`, `Drive ${many(n, "special guest")}`], day: [[1, 220, 6], [2, 340, 10]], week: [[5, 1500, 6], [10, 2600, 12]] },
   { event: "celeb_perfect", say: (n) => [`Dapat 3 bintang dari tamu istimewa ${n} kali`, `Get 3 stars from a special guest ${times(n)}`], day: [[1, 300, 8]], week: [[3, 1600, 8]] },
   // Races

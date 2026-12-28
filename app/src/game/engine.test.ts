@@ -39,6 +39,7 @@ import { carSet, carSets, setCount, setsOf, setsReady, setState } from "./sets.t
 import { refitPrice, specials } from "./bays.ts";
 import { dayTasks, TASKS, tasksOn, weekTasks, type Task } from "./tasks.ts";
 import { chooseSky, dayParts, lightOf, partAt, skyChoice } from "./daytime.ts";
+import { asksAt, boardAt, fame, fameOf, isLease, quote, RENT, rentals, rentBack, slotsAt as rentSlots, terms, wishes, type Ask } from "./rent.ts";
 import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
 import { CHAMP, champId, champRace, leagues, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, seasonOf as champSeason, sideOf, tableOf, type Run } from "./champ.ts";
@@ -1737,4 +1738,25 @@ test("the big mission pool: fifteen a day, nothing twice, nothing closed, and ev
 test("day and night: every hour has its part, and a choice is kept without a browser too", () => {
   assert.deepEqual(Array.from({ length: 24 }, (_, h) => partAt(h)[1]).join(""), "iiiii" + "aa" + "a".repeat(10) + "uu" + "iiiii"); assert.deepEqual([4, 5, 6, 7, 16, 17, 18, 19, 23, 0].map(partAt), ["night", "dawn", "dawn", "day", "day", "dusk", "dusk", "night", "night", "night"]);
   assert.deepEqual(dayParts.map((p) => lightOf(p.id)), ["dusk", "day", "dusk", "night"]); assert.equal(skyChoice(), "auto"); chooseSky("night"); assert.equal(skyChoice(), "night"); chooseSky("auto");
+});
+
+test("renting out: any car can go, the pay is what was shown, and it always comes back", () => {
+  // Four different people with four wishes and four lengths, and everything comes by
+  const seen = new Set<string>(); for (let k = 0; k < 400; k++) { const l = asksAt(boardAt(T) + k); assert.equal(l.length, RENT.people); for (const f of [(a: Ask) => a.who, (a: Ask) => a.wish.id, (a: Ask) => String(a.term.hours)]) assert.equal(new Set(l.map(f)).size, l.length); l.forEach((a) => seen.add(a.wish.id).add(a.who)); } assert.equal(seen.size, wishes.length + 20);
+  for (const w of wishes) assert.ok(cat.cars.some((c) => w.fits(c.id)), w.id); assert.deepEqual([1, 4, 8, 28].map(rentSlots), [0, 1, 2, 5]); assert.ok(terms.every((x, i) => !i || (x.times > terms[i - 1].times && x.times / x.hours < terms[i - 1].times / terms[i - 1].hours)));
+  const base = game({ level: 8, coins: 0, tutorial: TUTORIAL_DONE }), car = (id: string, model: string, dirt = 0) => ({ ...base.cars[0], id, model, dirt, place: null, fuel: undefined, care: undefined }), g = { ...base, cars: [base.cars[0], car("b", "honda-brio-2019"), car("c", "toyota-ae86", 60)] } as State;
+  const ask = asksAt(boardAt(T))[0], q = quote(g, ask, g.cars[1]), go = (s: State, i: Partial<{ id: string; ask: string; car: string; coins: number }> = {}, at = T) => run(s, "rentOut", { id: "r1", ask: ask.key, car: "b", coins: q.coins, ...i }, at).state;
+  assert.ok(quote(g, ask, { ...g.cars[1], dirt: 90 }).coins < q.coins && quote(g, ask, { ...g.cars[1], dirt: 90 }).stars === q.stars - 1);
+  refuses("level", () => go({ ...g, level: 3 })); refuses("tutorial", () => go({ ...g, tutorial: 1 })); refuses("price", () => go(g, { coins: q.coins + 5 })); refuses("ended", () => go(g, {}, T + RENT.tick)); refuses("gone", () => go(g, { car: "nope" }));
+  const s = go(g), x = rentals(s)[0]; assert.equal(s.coins, 0); assert.deepEqual([x.car, x.delivery, x.endsAt - T, x.rent.stars], ["b", "rent", ask.term.hours * HOUR, q.stars]); assert.equal(tank(s.cars[1]).amount, tank(g.cars[1]).amount - ask.term.fuel); assert.ok((s.cars[1].dirt ?? 0) > 0); assert.deepEqual(go(s), s, "a second press changes nothing");
+  // Away is away: no race, no sale, no second customer
+  refuses("claimed", () => go(s, { id: "r2", car: "c" })); refuses("busy", () => run(s, "sellCar", { car: "b" }, T)); const next = asksAt(boardAt(T))[1], other = (y: State, id: string, c: number) => run(y, "rentOut", { id, ask: next.key, car: y.cars[c].id, coins: quote(y, next, y.cars[c]).coins }, T).state;
+  refuses("busy", () => other(s, "r2", 1)); refuses("max", () => other({ ...s, level: 4 }, "r2", 2)); assert.equal(rentals(other(s, "r2", 2)).length, 2);
+  refuses("not_ready", () => run(s, "collectDelivery", { trip: "r1" }, x.endsAt - 1)); assert.deepEqual([rentBack(s, x.endsAt - 1), rentBack(s, x.endsAt)], [0, 1]);
+  // The pay waits for weeks, and the stars make the rental better known
+  const end = run({ ...s, rent: { ...s.rent, stars: fame[1].at - 1 } }, "collectDelivery", { trip: "r1" }, x.endsAt + 30 * 86_400_000); assert.equal(end.reward?.coins, q.coins); assert.deepEqual([end.rent?.who, end.rent?.stars, end.rent?.fame], [ask.who, q.stars, 1]); assert.deepEqual([end.state.counts.car_rented, end.state.counts.delivery_done ?? 0, end.state.trips.length, end.state.rent.n], [1, 0, 0, 1]);
+  assert.equal(fameOf(end.state.rent.stars), 1); assert.ok(quote(end.state, ask, g.cars[1]).coins > q.coins); assert.ok(run(end.state, "sellCar", { car: "b" }, x.endsAt + 30 * 86_400_000).state.cars.length === 2);
+  // Saves: kept, repaired when old, refused when made up
+  assert.deepEqual(readBackup(makeBackup(s, T), T)?.state.trips, s.trips); const old = structuredClone(g) as Partial<State>; delete old.rent; assert.deepEqual(readBackup(makeBackup(old as State, T), T)?.state.rent, { stars: 0, n: 0, done: [] });
+  for (const bad of [{ ...x, rent: { ...x.rent, stars: 9 } }, { ...x, rent: { ...x.rent, who: "nobody" } }, { ...x, rent: undefined }, { ...x, delivery: "pizza" }]) assert.equal(readBackup(makeBackup({ ...s, trips: [bad] } as State, T), T), null); assert.equal(isLease(x.rent), true);
 });
