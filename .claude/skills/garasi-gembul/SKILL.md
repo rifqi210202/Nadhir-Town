@@ -29,6 +29,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 - **Tanpa login, simpan lokal.** Pemain hanya mengisi nama, dan progres disimpan di browsernya. Jangan menambah akun atau server tanpa bertanya. Fitur yang butuh pemain lain (tetangga, papan peringkat, pesan) ikut ditunda.
 - **Teman ada di dalam game.** Balapan lawan teman memakai tetangga dan kenalan kopdar. Versi 1.76 memakai mobil dari file garasi teman, dan pemilik meminta "temannya yang ada di gamenya saja, lokal". Untuk fitur sosial berikutnya, pakai tokoh di dalam game.
 - **Dua mata uang: koin dan gems.** Gems langka dan lebih susah dikumpulkan. Di kode dan simpanan namanya `credits`. Lahan dibeli dengan koin dan tetap butuh level.
+- **Nama tempat dan acara balap dikarang sendiri.** Sirkuit seperti Daytona atau Indianapolis dan ajang seperti NASCAR milik orang lain, jadi jangan dipakai.
 - **Tanpa uang sungguhan.** Hadiah acak harus menampilkan peluangnya.
 
 ## Peta kode (di folder `app`)
@@ -80,6 +81,8 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 - **Progres lama harus tetap terbuka.** Pemain menyimpan game di browser dengan kunci `garage-save-v1`. Jangan menghapus atau mengganti `id` yang sudah ada di katalog, karena simpanan yang memakainya akan dianggap rusak. Kalau menambah kolom di `State`, beri nilai awal di `newGame` dan juga di `upgradeSave`, lalu periksa isinya di `check` dalam `save.ts` supaya file cadangan lama tetap bisa dipulihkan.
 - **Uang dan hadiah hanya berubah di `engine.ts`.** Tampilan tidak menghitung sendiri. Dengan begitu aturan yang sama bisa dipindah ke server, dan klik ganda tidak membayar dua kali.
 - **Beri `tag` berbeda pada `act(action, input, tag)`** untuk tombol yang berbeda. Aksi dengan tag sama dalam 0,6 detik dianggap klik ganda dan diabaikan.
+- **Permainan yang ditahan dan ditekan bersamaan harus tahan dua jari.** Catat `pointerId` yang menekan pedal, dan lepaskan pedalnya hanya kalau jari itu yang terangkat (contoh: `gas` di `oval-window.tsx`). Tanpa itu, menekan tombol lain ikut melepas gas.
+- **Balapan yang dihitung ulang tidak boleh memakai `Math.random` atau jam.** Semua undian berasal dari `seed`, dan setiap tokoh punya undiannya sendiri. Kalau hasil di layar dan di mesin game berbeda, periksa ini dulu.
 - **Warna lewat token.** Komponen memakai kelas seperti `bg-surface` dan `text-muted`. Warna baru ditambahkan di `replica/design/tokens.json`, lalu `npm run tokens`. File gambar seperti `art.tsx`, `room-styles.tsx`, dan `photo.ts` boleh punya warna sendiri.
 
 ## Sebelum bilang selesai
