@@ -98,7 +98,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 - **Aturan** di `app/src/game`: semua file kecuali tujuh di tabel berikut. Daftar lengkap dengan isinya ada di `.claude/skills/garasi-gembul-apk/references/peta-kode.md`.
 - **Rumus suara**: `motors.ts` dan `synth.ts`. Keduanya menerima konteks audio dari luar.
 - **Letak gambar mobil** di `app/src/components/ui`: `car-look.ts`, `car-layers.ts`, `car-sheets.json`, `car-skins.json`, `car-nets.json`. `car-layers.ts` memberi nama lembarnya, dan `assets.ts` memberi gambarnya.
-- **Aset** di `app/public`: 354 gambar mobil (71 MB), latar kota (4 MB), dan 3 file suara.
+- **Aset** di `app/public`: 390 gambar mobil (78 MB), latar kota (4 MB), dan 3 file suara.
 - **Warna dan ukuran** di `replica/design/tokens.json`. Buat skrip yang mengubahnya menjadi `tokens.ts`.
 
 ### Buat versi Androidnya (memakai fitur browser)
@@ -178,7 +178,7 @@ Tambahkan juga `"@game/*": ["../app/src/game/*"]` pada `paths` di `apk/tsconfig.
 1. **Uang dan hadiah hanya berubah di `engine.ts`.** Layar tidak menghitung sendiri. Semua lewat `run(state, action, input, now)`.
 2. **Bentuk simpanan tidak boleh berubah.** Pemain memindahkan progres dari web ke APK dengan **Cadangkan** di web, lalu **Pulihkan** di APK. Pakai `makeBackup` dan `readBackup` dari `save.ts`, dan jangan mengganti `id` di katalog.
 3. **Waktu balapan.** `judge()` menerima waktu dalam milidetik sejak layar start tampil. Catat saat jari menyentuh (`onPressIn`), bukan saat dilepas, dan pakai jam yang sama untuk lampu, jarum, dan pedal. Jeda sedikit saja membuat balapan terasa tidak adil.
-4. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan dari `carLayers()`. Cat memakai mode campur `multiply` atau `hard-light` yang dipotong mengikuti bentuk gambarnya. Skia punya keduanya. Bandingkan 20 mobil dengan versi web, berdampingan.
+4. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan dari `carLayers()`. Cat memakai mode campur `multiply` atau `hard-light` yang dipotong mengikuti bentuk gambarnya. Skia punya keduanya. Bandingkan ke-43 mobil dengan versi web, berdampingan.
 5. **Memori.** Satu lembar gambar mobil besar kalau dibuka penuh. Muat hanya yang terlihat, dan pakai ukuran kecil di daftar.
 6. **Gambar di Metro** harus didaftarkan dengan `require` yang tetap. Buat `assets.ts` dengan skrip, jangan ditulis tangan.
 7. **Mobil 3D.** Modelnya dibuat kode di `app/scripts/cars` (`live.js`, `build.js`, `models.js`, `panels.js`) dan memakai canvas browser untuk detail serta shader khusus. Canvas tidak ada di React Native, jadi buat teksturnya lebih dulu di komputer. Kalau 3D gagal di sebuah HP, tampilkan gambar biasa.

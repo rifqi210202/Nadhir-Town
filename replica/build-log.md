@@ -699,6 +699,16 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The neighbors have the first three stickers of their own shop on their doors.
 - The stickers have no letters. The photo code draws texts apart from the picture, without turning them. There are no brands and no emblem of a car maker, also not in the shop of the Ferrari dealer.
 
+## Four family cars of today (v1.67)
+
+- The owner sent photos of an Alphard, a Fortuner, a Mobilio and a CR-V. The shapes and faces are our own drawings after those photos, without logos and without letters. The Fortuner of 2016 stays in the game, the new one is called Fortuner GR.
+- Prices follow the list: Mobilio 2,900 (common), CR-V 10,500 (uncommon), Fortuner GR 13,000 (rare), Alphard 24,000 (epic). A dearer shop car is never in a lower category, and a higher category never has more shop cars than the one below it.
+- The roads of the story do not use the new cars (`later` in `story.ts`), so players who are on their way keep the same rivals. The junkyard, the auction, the show and the market do use them, so what they offer shifted once.
+- Two shelves of the auction house got another stride, because the old one would have skipped some cars forever.
+- The shape code learned upright tail lamps beside the window, lamps that stay off the hood and the tailgate, silver rails, an antenna fin, black mirrors, side windows drawn by hand and three wheel designs.
+- The Toyota and four-wheel-drive sets grew. A set that was complete but not collected can become incomplete again; collected rewards stay.
+- An artifact of the preview now has 493 of at most 512 files, so there is room for two more cars before sheets must be shared.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

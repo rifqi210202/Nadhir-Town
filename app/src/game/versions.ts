@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.67", date: "2026-12-28", name: ["Empat mobil keluarga baru", "Four new family cars"], changes: [
+    ["Ada 4 mobil baru di toko: Honda Mobilio RS, Honda CR-V 2026, Toyota Fortuner GR 2026, dan Toyota Alphard 2026. Sekarang semuanya ada 43 mobil.", "There are 4 new cars in the shop: Honda Mobilio RS, Honda CR-V 2026, Toyota Fortuner GR 2026 and Toyota Alphard 2026. That makes 43 cars in all."],
+    ["Mobilnya bisa dimodifikasi penuh: pelek, ban, bodi, lampu, cat, pelat, dan livery buatanmu sendiri. Setiap mobil punya suara mesin dan isi tangki sendiri.", "You can change everything on them: rims, tires, body, lights, paint, plate and your own livery. Each has its own engine sound and tank."],
+    ["Koleksi baru: Keluarga Masa Kini. Kumpulkan keempatnya untuk mendapat koin, gems, dan XP.", "A new set: Families of Today. Collect all four for coins, gems and XP."],
+    ["Koleksi Keluarga Toyota dan Empat Roda Bertenaga ikut bertambah. Hadiah yang sudah kamu ambil tetap milikmu.", "The Toyota and four-wheel-drive sets have grown too. Rewards you have collected stay yours."]] },
   { id: "1.66", date: "2026-12-28", name: ["Toko oleh-oleh dan stiker", "Souvenir shops and stickers"], changes: [
     ["Setiap tempat di peta sekarang punya toko oleh-oleh dengan 4 stiker sendiri. Ada 10 toko dan 40 stiker. Tekan tombol tas saat berkunjung.", "Every place on the map now has a souvenir shop with 4 stickers of its own. There are 10 shops and 40 stickers. Press the bag button on a visit."],
     ["Tempel stikernya di pintu garasi atau kotak perkakas. Geser, besarkan, dan putar sesukamu. Ketuk pintu garasimu untuk mulai.", "Stick them on your garage door or your toolbox. Drag, resize and turn them as you like. Tap your garage door to start."],

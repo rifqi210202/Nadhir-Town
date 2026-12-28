@@ -151,7 +151,8 @@ void emit(vec3 col, float solid, float shade, float shine){
 }`;
 
 const bodyFragment = common + `
-uniform sampler2D lamps, over, overLamps; uniform vec4 frameTop; uniform float topped; uniform vec3 tint;   // over: what is drawn from above, on the hood and the tail
+uniform sampler2D lamps, over, overLamps; uniform vec4 frameTop; uniform float topped, neat; uniform vec3 tint;   // neat keeps lamps that reach the corners off the lid and the hood between them
+   // over: what is drawn from above, on the hood and the tail
 uniform vec2 ends, wheels, doors, bed; uniform float sill, wheelR, halfW, lamp, stripe, belt, grille, tail, twoTone;
 void paintOver(inout vec3 c, inout float s, vec3 k, float a){ c = mix(c, k, a); s = max(s, a); }
 void main(){
@@ -161,7 +162,7 @@ void main(){
   float front = step(ends.y - .2, p.x), rear = step(p.x, ends.x + .2);
   float dark = 0., lit = 0., brake = 0., hot = 0.;
   if (drawn > .5) {
-    vec2 at = (vec2(u, y) - frame.xy) / frame.zw; float on = 1. - smoothstep(.72, .9, b.y);
+    vec2 at = (vec2(u, y) - frame.xy) / frame.zw; float on = (1. - smoothstep(.72, .9, b.y)) * (1. - neat * smoothstep(.115, .15, min(u, frame.z - u) - az) * smoothstep(.04, .12, b.y) * (1. - smoothstep(.25, .5, abs(b.z))));
     vec4 k = texture2D(ink, at) * on; c = k.rgb * (L * .45 + .6) / max(k.a, 1e-3); s = k.a;
     L *= mix(1., texture2D(shade, at).r * 2., on);
     vec4 e = texture2D(lamps, at); lit = e.r * on; brake = e.g * on; hot = e.b;
@@ -236,7 +237,7 @@ void main(){
 }`;
 
 const cabinFragment = common + `
-uniform vec2 glass, low; uniform vec4 pillars; uniform float belt, whiteRoof;
+uniform vec2 glass, low; uniform vec4 pillars, tower; uniform float belt, whiteRoof;   // tower: brake lamps that climb the back of the cabin, from, to, how wide, and where they end at the side
 void main(){
   vec3 m = N(); float L = light(m), T = vInfo.x, W = vInfo.y, az = abs(p.z);
   float side = step(.62, abs(normalize(o).z)), g = 0.;
@@ -262,6 +263,12 @@ void main(){
   float pane = g; if (drawn > .5 && side > .5) { float l = dot(col, vec3(.3, .59, .11)); pane = solid * smoothstep(.08, .095, l) * (1. - smoothstep(.4, .45, l)); }
   float grey = .4 + .12 * smoothstep(-.1, .95, r.y) + (side > .5 ? .13 : .07) * streak;
   if (layer == 6) { gl_FragColor = vec4(vec3(grey), pane); return; }
+  float red = 0.;
+  if (tower.y > 0. && p.x < glass.x + .05) {
+    float up = (p.y - tower.x) / (tower.y - tower.x), wide = tower.z * (1. - .55 * clamp(up, 0., 1.)), d = max(max(W - wide - az, p.y - tower.y), p.x - tower.w + .1 * up); d = max(d, tower.x - p.y);
+    if (side < .5 || p.x < tower.w) { float edge = aa(d - .012); red = aa(d); col = mix(col, vec3(.09, .05, .055), edge); col = mix(col, mix(vec3(.62, .05, .05), vec3(1., .3, .24), smoothstep(-.5, .9, az * 3. - 1.7 + up * .3)), red); solid = max(solid, edge); }
+  }
+  if (layer == 4) { gl_FragColor = vec4(1., .2, .16, red); return; }
   emit(col, solid, L, gloss(m) * (1. - solid));
   if (layer == 9) gl_FragColor.rgb = mix(gl_FragColor.rgb, grey < .5 ? 2. * grey * film.rgb : 1. - 2. * (1. - grey) * (1. - film.rgb), pane * film.a);
 }`;
@@ -316,7 +323,10 @@ void main(){
   if (n < 1.) k = mix(metal, metal * .62, aa(abs(d - rim * .62) - .012));
   else { float sp = abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n * d; k = mix(k, metal, aa(sp - (n < 6. ? .046 : style > 3.5 ? .012 + .02 * smoothstep(R * .2, R * .75, d) : .02))); }
   k = mix(k, style > 3.5 ? vec3(.12) : metal * 1.08, aa(rim * (style > 3.5 ? .93 : .9) - d)); k = mix(k, metal, aa(d - rim * .22)); k = mix(k, vec3(.3), aa(abs(d - rim * .22) - .005));
-  if (style > 4.5) k = design(6, d / rim, a, L);                          // crossed wires, as on the racing cars of the sixties
+  if (style > 5.5) {                                                      // twin spokes: 6 five pairs cut bright on black, 7 the same all black, 8 six pairs
+    float r = d / rim, m5 = style > 7.5 ? 1.0471976 : 1.2566371, t = abs(mod(a + 1.5708, m5) - m5 * .5), pair = abs(t - .1 - .13 * r) * d; bool night = style > 6.5 && style < 7.5; vec3 cutFace = night ? vec3(.27, .28, .3) * (L + .5) : metal;
+    k = vec3(.075, .08, .085); k = mix(k, vec3(.2, .205, .215) * (L + .3), aa(t * d - (.1 + .13 * r) * d)); k = mix(k, cutFace, aa(pair - .017 - .012 * r)); k = mix(k, night ? cutFace * .8 : metal * .75, aa(.945 - r)); k = mix(k, night ? cutFace : vec3(.17), aa(r - .24)); k = mix(k, metal * (night ? .5 : .9), aa(abs(r - .15) - .012));
+  } else if (style > 4.5) k = design(6, d / rim, a, L);                          // crossed wires, as on the racing cars of the sixties
   c = mix(c, k, aa(d - rim) * face);
   if (layer == 2) { gl_FragColor = vec4(design(kit, d / rim, a, L), aa(d - rim) * face * seen); return; }
   if (layer == 3) { gl_FragColor = tireDesign(kit, d / R, a, L, face, p.z / .17); gl_FragColor.a *= max(seen, 1. - face); return; }
@@ -346,7 +356,7 @@ function drawnPanels(c) {
   const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, 0.9);
   const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top), above = {}, high = (id) => (above[id] ??= sheet(c.ends[0], 0, c.ends[1] - c.ends[0], 1.1));
   if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, ends: c.ends, high: (id) => high(id).g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
-  art.drawCabin?.(cab.g, c.scaleX, { belt: c.cabin.belt, roof: Math.max(...c.cabin.roof.map((q) => q[1])) });
+  art.drawCabin?.(cab.g, c.scaleX, { tall: c.tall, belt: c.cabin.belt, roof: Math.max(...c.cabin.roof.map((q) => q[1])) });
   return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame, ...(above.ink ? { topped: 1, over: above.ink.texture(), overLamps: high("lamps").texture(), frameTop: above.ink.frame } : { topped: 0 }) }, cabin: art.drawCabin ? { drawn: 1, ink: cab.texture(), frame: cab.frame } : {} };
 }
 
@@ -430,9 +440,9 @@ export function build(c) {
   const art = drawnPanels(c), size = spanOf(c), dress = { dressed: 1, span: new THREE.Vector4(...size.slice(0, 4)), wide: size[4] };
   const g = new THREE.Group(), k = c.cabin, xs = k.roof.map((q) => q[0]);
   const P = [...k.pillars, 9, 9, 9, 9].slice(0, 4);
-  const body = { ends: c.ends, wheels: c.wheels, doors: [k.pillars.at(-1) ?? k.glass[0] + 0.02, Math.min(k.glass[1] + 0.34, c.wheels[1] - c.wheelR - 0.12)], bed: c.bed ?? [1, -1], sill: c.sill, wheelR: c.wheelR, halfW: c.half, lamp: { round: 0, square: 1, wide: 2 }[c.lamp], grille: { none: 0, bars: 1, oval: 2, deep: 3, intake: 4 }[c.grille], tail: { round: 0, square: 1, bar: 2, quad: 3, triple: 4 }[c.tail], twoTone: c.twoTone, stripe: c.stripe, belt: k.belt, ...art.body };
+  const body = { ends: c.ends, wheels: c.wheels, doors: [k.pillars.at(-1) ?? k.glass[0] + 0.02, Math.min(k.glass[1] + 0.34, c.wheels[1] - c.wheelR - 0.12)], bed: c.bed ?? [1, -1], sill: c.sill, wheelR: c.wheelR, halfW: c.half, lamp: { round: 0, square: 1, wide: 2 }[c.lamp], grille: { none: 0, bars: 1, oval: 2, deep: 3, intake: 4 }[c.grille], tail: { round: 0, square: 1, bar: 2, quad: 3, triple: 4 }[c.tail], twoTone: c.twoTone, stripe: c.stripe, neat: c.neat ? 1 : 0, belt: k.belt, ...art.body };
   g.add(new THREE.Mesh(bodyGeometry(c), mat(bodyFragment, { ...body, ...dress })));
-  const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
+  const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, tower: c.tower ? new THREE.Vector4(c.tower[0] * c.tall, c.tower[1] * c.tall, c.tower[2], k.roof[0][0] + 0.13) : new THREE.Vector4(), belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
   g.add(new THREE.Mesh(cabinGeometry(c), cab));
   const plain = mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", dress);
   const inside = new THREE.Mesh(new THREE.BoxGeometry(c.ends[1] - c.ends[0] - 0.3, c.bed ? 0.28 : 0.5, (c.half - c.tire - 0.02) * 2), mat(common + "void main(){ emit(vec3(.05, .055, .06), 1., .1, 0.); }", {}));
@@ -459,13 +469,14 @@ export function build(c) {
       g.add(place(cut([[-0.15, 0], [0.12, 0], [0.18, 0.13], [0.1, 0.15], [-0.15, 0.08]], 0.4, 0.018), steel, x, y + 0.16, -0.2)); for (const z of [-0.12, 0, 0.12]) g.add(place(softBox(0.03, 0.075, 0.095, 0.012), solid("0.75", "0.12", "0.09", ".3"), x + 0.155, y + 0.232, z)); }
   }
   if (c.rails) {
-    const dark = mat(common + "void main(){ emit(vec3(.2, .21, .22) * (light(N()) + .4), 1., .2, 0.); }", {}), roof = curve(k.roof), from = k.glass[0] + 0.12, to = k.glass[1] - 0.02;
+    const dark = c.rails === 2 ? colored(0.72, 0.75, 0.78, 0.6) : mat(common + "void main(){ emit(vec3(.2, .21, .22) * (light(N()) + .4), 1., .2, 0.); }", {}), roof = curve(k.roof), from = k.glass[0] + 0.12, to = k.glass[1] - 0.02;
     for (const s of [-1, 1]) {
       const path = new THREE.CatmullRomCurve3(range(0, 1, 12).map((t) => { const x = from + (to - from) * t; return new THREE.Vector3(x, roof(x) + 0.03 * Math.min(1, 6 * Math.min(t, 1 - t)), s * (k.half * k.tumble - 0.1)); }));
       g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.016, 10), dark));
     }
   }
-  for (const s of [-1, 1]) { const mirror = new THREE.Mesh(mirrorShape, plain); mirror.position.set(k.glass[1] + 0.2, k.belt + 0.1, s * (cabinHalf(c, plan(c))(k.glass[1] + 0.2) + 0.08)); g.add(mirror);
+  if (c.fin) { const roof = curve(k.roof), x = k.glass[0] + 0.24, y = roof(x) + c.crown; g.add(place(cut([[-0.07, -0.03], [0.1, -0.03], [0.06, 0.012], [-0.045, 0.062], [-0.07, 0.05]], 0.034, 0.01), plain, x, y, -0.017)); }
+  for (const s of [-1, 1]) { const mirror = new THREE.Mesh(mirrorShape, c.mirrors ? colored(0.1, 0.105, 0.115, 0.5) : plain); mirror.position.set(k.glass[1] + 0.2, k.belt + 0.1, s * (cabinHalf(c, plan(c))(k.glass[1] + 0.2) + 0.08)); g.add(mirror);
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.1), mat(common + "void main(){ emit(vec3(.1, .105, .11) * (light(N()) + .4), 1., .2, 0.); }", {})); foot.position.copy(mirror.position).add(new THREE.Vector3(0, -0.065, -s * 0.05)); g.add(foot); }
   const R = c.wheelR, h = c.tire / 2, tire = new THREE.LatheGeometry([[0, -h + 0.03], [R * 0.8, -h + 0.03], [R * 0.85, -h], [R * 0.95, -h], [R, -h + 0.04], [R, h - 0.04], [R * 0.95, h], [R * 0.85, h], [R * 0.8, h - 0.03], [0, h - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 64);
   tire.rotateX(Math.PI / 2);

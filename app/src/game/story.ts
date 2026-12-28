@@ -126,6 +126,8 @@ export type Road = { mode: Mode; races: StoryRace[]; /** The races of each chapt
 
 const names = ["Acil", "Beni", "Cahyo", "Dina", "Endang", "Fajar", "Gita", "Hendra", "Indah", "Jaka", "Kiki", "Lukman", "Maya", "Nando", "Oki", "Putri", "Qori", "Reno", "Sekar", "Tomi", "Umi", "Vina", "Wati", "Yayan", "Zaki", "Bu Ratna", "Pak Gatot", "Bang Kribo", "Mbak Asri", "Kak Melly"];
 const paints = ["#e02d2d", "#1557a3", "#3f9a35", "#e8a317", "#f1f2f2", "#26333f", "#d96a9c", "#4a3796", "#1f9fb0", "#d9601a", "#c0c4c8", "#a9d8c0"];
+/** Cars that came after the roads of the story were drawn. They stay off them, or players who are on their way would get another road. */
+const later = ["honda-mobilio-rs-2017", "toyota-fortuner-2026", "honda-cr-v-2026", "toyota-alphard-2026"], riders = cat.cars.filter((c) => !later.includes(c.id));
 const TOP = cat.engine.length, roads = new Map<string, Road>();
 
 /** All races of one difficulty for this player. */
@@ -137,7 +139,7 @@ export function roadOf(seed: number, id: ModeId): Road {
   const shelf = { cloth: ids(cat.clothes), rim: ids(cat.rims), part: ids(cat.parts) }, turn = (list: string[], n: number) => list[n % list.length];
   /** A car that can reach this power, with the engine that gets closest. */
   const ride = (power: number) => {
-    const fits = cat.cars.filter((c) => c.power <= power + 15 && cat.powerAt(c.id, TOP) >= power - 15).slice(-6), car = fits[below(fits.length)] ?? cat.cars.at(-1)!;
+    const fits = riders.filter((c) => c.power <= power + 15 && cat.powerAt(c.id, TOP) >= power - 15).slice(-6), car = fits[below(fits.length)] ?? riders.at(-1)!;
     let engine = 0; while (engine < TOP && Math.abs(cat.powerAt(car.id, engine + 1) - power) < Math.abs(cat.powerAt(car.id, engine) - power)) engine++;
     return { car: car.id, ...(engine && { engine }) };
   };

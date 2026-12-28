@@ -31,9 +31,9 @@ Progres dari versi web bisa dipindah: tekan **Cadangkan** di web, lalu **Pulihka
 | Bagian | Ukuran | Dari mana angkanya |
 |---|---|---|
 | Program Rust | sekitar 2 sampai 4 MB | perkiraan. Program percobaan yang sudah bisa menggambar mobil, membaca MP3, dan membunyikan suara berukuran 1,1 MB |
-| Gambar mobil dan kota | 39,5 MB | diukur, mutu asli |
+| Gambar mobil dan kota | 82 MB | diukur, mutu asli, 43 mobil |
 | Suara dan font | kurang dari 2 MB | perkiraan |
-| **Jumlah** | **sekitar 45 MB** | |
+| **Jumlah** | **sekitar 88 MB** | |
 
 Hematnya datang dari Rust: tidak ada browser yang ikut dibungkus. Aplikasi yang membungkus browser, misalnya dengan Electron, biasanya menambah lebih dari 100 MB sebelum gamenya sendiri dihitung.
 
@@ -217,7 +217,7 @@ Gambar dan suara dimasukkan ke dalam `.exe` saat dibangun, langsung dari `app/pu
 
 ## Bagian yang paling mudah salah
 
-1. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan, lihat `carLayers()` di `car-layers.ts`. Cat memakai mode `multiply`, kaca film `hard-light`, dan neon `flat`. Ketiganya mencampur warna dengan gambar lapisan itu sendiri, jadi cukup satu shader pendek. Bandingkan ke-20 mobil dengan versi web, berdampingan.
+1. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan, lihat `carLayers()` di `car-layers.ts`. Cat memakai mode `multiply`, kaca film `hard-light`, dan neon `flat`. Ketiganya mencampur warna dengan gambar lapisan itu sendiri, jadi cukup satu shader pendek. Bandingkan ke-43 mobil dengan versi web, berdampingan.
 2. **Memori.** File WebP kecil menjadi besar setelah dibuka: satu lembar body kit memakan sekitar 17 MB. Buka hanya yang terlihat, dan lepaskan yang lama tidak dipakai.
 3. **Membuka gambar jangan di jalur utama.** Satu gambar butuh sekitar 30 milidetik, cukup untuk membuat game tersendat. Kerjakan di thread lain.
 4. **Peta livery (`*-skin.webp`) berisi angka, bukan foto.** Matikan penghalusan tekstur (`FilterMode::Nearest`). Cara membacanya ada di `livery-paint.ts`.

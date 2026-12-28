@@ -37,7 +37,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
 | `src/game/dealer.ts` | Dealer Ferrari: mobil mana yang dipajang minggu ini |
 | `src/game/engine.ts` | Semua aturan, berupa fungsi murni `(state, input, now)` |
-| `src/game/sets.ts` | Koleksi mobil: mobil mana yang sekelompok dan hadiahnya. Mobil baru ikut sendiri lewat merek, negara, tahun, atau letak mesin. Setiap mobil harus punya minimal satu koleksi (diuji) |
+| `src/game/sets.ts` | Koleksi mobil: mobil mana yang sekelompok dan hadiahnya. Mobil baru ikut sendiri lewat merek, negara, tahun, atau letak mesin. Setiap mobil harus punya minimal satu koleksi (diuji), dan gambar koleksi baru ada di `set-badge.tsx` |
 | `src/game/album.ts`, `album-shelf.ts` | Album foto: halaman hadiah dan foto mana yang mengisinya. File fotonya di IndexedDB (`garage-album`), bukan di simpanan |
 | `src/game/passport.ts`, `stamps.tsx` | Paspor petualangan: 48 tempat, kapan dianggap dikunjungi, dan gambar capnya. Tempat baru di game sebaiknya juga dapat cap di sini |
 | `src/game/biz.ts`, `biz-art.tsx`, `biz-window.tsx` | Kota usaha: 10 usaha, 12 petak, teman bersebelahan, dan gambar bangunannya di 5 tingkat. Usaha baru harus masuk ke `kinds`, ke lingkaran teman `ring`, dan ke `looks` di `biz-art.tsx` |
@@ -87,7 +87,7 @@ Lalu:
 
 1. Lihat sendiri hasilnya lewat tangkapan layar di lebar 1440 dan 390 piksel. Uji otomatis tidak tahu apakah gambarnya jelek.
 2. Kalau mengubah warna, jalankan `npm run contrast`.
-3. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 2 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 9. Dengan 39 mobil ada 457 file, jadi masih muat enam mobil lagi.
+3. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 2 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 9. Dengan 43 mobil ada 493 file, jadi hanya muat dua mobil lagi. Sebelum mobil ke-46, gabungkan dulu beberapa lembar gambar.
 4. Tulis yang baru untuk pemain di `app/src/game/versions.ts` (halaman Riwayat versi). Perbarui baris terkait di `replica/features.csv` dan tambahkan catatan singkat di `replica/build-log.md`, sebelum bagian "Known limits".
 5. Segarkan peta kode untuk APK: `node .claude/skills/garasi-gembul-apk/scripts/peta.mjs` dari folder utama.
 6. Commit dan push ke `main`, karena pemilik bekerja langsung di sana dan sesi cloud bisa terhapus. Kalau sesi ini tidak boleh push ke `main`, push ke branch lain dan sebutkan nama branch-nya.

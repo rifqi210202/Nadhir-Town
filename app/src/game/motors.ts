@@ -13,6 +13,8 @@ export const motors: Record<string, Motor> = {
   "dodge-charger-1969": { cylinders: 8, red: 5200, pipe: 90, rough: 0.35, kind: "v8" }, "porsche-911-1973": { cylinders: 6, red: 7200, pipe: 240, rough: 0.3, kind: "boxer" },
   "nissan-skyline-r34": { cylinders: 6, red: 8000, pipe: 160, rough: 0.15, turbo: true }, "toyota-supra-1994": { cylinders: 6, red: 7200, pipe: 140, rough: 0.15, turbo: true },
   "ferrari-f40-1987": { cylinders: 8, red: 7800, pipe: 200, rough: 0.12, turbo: true }, "lamborghini-countach-1985": { cylinders: 12, red: 7500, pipe: 180, rough: 0.12 },
+  "honda-mobilio-rs-2017": { cylinders: 4, red: 6800, pipe: 255, rough: 0.12 }, "toyota-fortuner-2026": { cylinders: 4, red: 4400, pipe: 112, rough: 0.16, kind: "diesel", turbo: true },
+  "honda-cr-v-2026": { cylinders: 4, red: 6100, pipe: 190, rough: 0.07 }, "toyota-alphard-2026": { cylinders: 4, red: 6000, pipe: 150, rough: 0.06 },
   // The cars of the gacha.
   "ford-focus-2000": { cylinders: 4, red: 6750, pipe: 200, rough: 0.16 }, "nissan-240sx-1995": { cylinders: 4, red: 6900, pipe: 185, rough: 0.28, turbo: true },
   "bmw-540i-2001": { cylinders: 8, red: 6200, pipe: 130, rough: 0.14, kind: "v8" }, "buick-grand-national-1987": { cylinders: 6, red: 5000, pipe: 105, rough: 0.32, turbo: true },

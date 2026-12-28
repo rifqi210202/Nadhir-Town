@@ -17,15 +17,19 @@ export const cars: CarModel[] = [
   { id: "honda-brio-2019", name: "Honda Brio", year: 2019, class: "street", rarity: "common", price: 2200, level: 2, power: 205, top: 165, tank: 10, paint: "#e8a317" },
   { id: "fiat-500-1957", name: "Fiat 500", year: 1957, class: "classic", rarity: "common", price: 2400, level: 3, power: 215, top: 95, tank: 8, paint: "#8fc9d9" },
   { id: "toyota-hilux-1988", name: "Toyota Hilux", year: 1988, class: "street", rarity: "common", price: 2600, level: 2, power: 210, top: 150, tank: 17, paint: "#e8a317" },
+  { id: "honda-mobilio-rs-2017", name: "Honda Mobilio RS", year: 2017, class: "street", rarity: "common", price: 2900, level: 2, power: 220, top: 170, tank: 47, paint: "#f4f5f4" },
   { id: "toyota-veloz-2022", name: "Toyota Veloz", year: 2022, class: "street", rarity: "uncommon", price: 3200, level: 2, power: 230, top: 175, tank: 14, paint: "#f1f2f2" },
   { id: "suzuki-jimny-2018", name: "Suzuki Jimny", year: 2018, class: "street", rarity: "uncommon", price: 4000, level: 3, power: 245, top: 155, tank: 12, paint: "#cfd63a" },
   { id: "toyota-ae86", name: "Toyota Corolla AE86", year: 1985, class: "sport", rarity: "uncommon", price: 5200, level: 4, power: 290, top: 195, tank: 16, paint: "#f4f2ea" },
   { id: "bmw-m3-e30", name: "BMW M3 E30", year: 1988, class: "sport", rarity: "uncommon", price: 8500, level: 5, power: 345, top: 235, tank: 18, paint: "#c33a28" },
+  { id: "honda-cr-v-2026", name: "Honda CR-V", year: 2026, class: "street", rarity: "uncommon", price: 10500, level: 6, power: 370, top: 188, tank: 48, paint: "#3d5a8a" },
   { id: "toyota-fortuner-2016", name: "Toyota Fortuner", year: 2016, class: "street", rarity: "rare", price: 11000, level: 6, power: 380, top: 180, tank: 24, paint: "#f1f2f2" },
+  { id: "toyota-fortuner-2026", name: "Toyota Fortuner GR", year: 2026, class: "street", rarity: "rare", price: 13000, level: 7, power: 395, top: 183, tank: 50, paint: "#f3f4f4" },
   { id: "ford-mustang-1967", name: "Ford Mustang", year: 1967, class: "muscle", rarity: "rare", price: 14000, level: 7, power: 410, top: 190, tank: 19, paint: "#2f5d43" },
   { id: "mazda-rx7-1993", name: "Mazda RX-7", year: 1993, class: "sport", rarity: "rare", price: 17500, level: 8, power: 450, top: 250, tank: 23, paint: "#c8202a" },
   { id: "dodge-charger-1969", name: "Dodge Charger", year: 1969, class: "muscle", rarity: "rare", price: 19000, level: 8, power: 465, top: 215, tank: 22, paint: "#d9601a" },
   { id: "porsche-911-1973", name: "Porsche 911", year: 1973, class: "classic", rarity: "epic", price: 22000, level: 9, power: 485, top: 230, tank: 25, paint: "#3f9a35" },
+  { id: "toyota-alphard-2026", name: "Toyota Alphard", year: 2026, class: "street", rarity: "epic", price: 24000, level: 9, power: 500, top: 178, tank: 49, paint: "#212429" },
   { id: "nissan-skyline-r34", name: "Nissan Skyline GT-R R34", year: 1999, class: "sport", rarity: "epic", price: 26000, level: 10, power: 520, top: 265, tank: 20, paint: "#2456a8" },
   { id: "toyota-supra-1994", name: "Toyota Supra", year: 1994, class: "sport", rarity: "epic", price: 32000, level: 11, power: 545, top: 280, tank: 21, paint: "#e8742a" },
   { id: "ferrari-f40-1987", name: "Ferrari F40", year: 1987, class: "sport", rarity: "legendary", price: 40000, level: 13, power: 575, top: 320, tank: 26, paint: "#d3202a" },
@@ -112,7 +116,7 @@ export const SHOW = { level: 3, prizes: [1200, 700, 400, 200, 100, 50], xp: [40,
 /** What a passenger adds when the car is what they wished for. */
 export const TIP = 0.5;
 /** Seats next to and behind the driver. */
-const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992": 6, "toyota-veloz-2022": 6, "toyota-fortuner-2016": 6, "honda-brio-2019": 4, "bmw-m3-e30": 4, "dodge-charger-1969": 4, "toyota-hilux-1988": 2, "mazda-rx7-1993": 1, "toyota-supra-1994": 1, "ferrari-f40-1987": 1, "lamborghini-countach-1985": 1,
+const seats: Record<string, number> = { "vw-kombi-1965": 7, "toyota-kijang-1992": 6, "toyota-veloz-2022": 6, "toyota-fortuner-2016": 6, "honda-mobilio-rs-2017": 6, "toyota-fortuner-2026": 6, "toyota-alphard-2026": 6, "honda-cr-v-2026": 4, "honda-brio-2019": 4, "bmw-m3-e30": 4, "dodge-charger-1969": 4, "toyota-hilux-1988": 2, "mazda-rx7-1993": 1, "toyota-supra-1994": 1, "ferrari-f40-1987": 1, "lamborghini-countach-1985": 1,
   "ferrari-308-1975": 1, "ferrari-f355-1994": 1, "ferrari-daytona-1968": 1, "ferrari-testarossa-1984": 1, "ferrari-458-2009": 1, "ferrari-250-gto-1962": 1, "ferrari-enzo-2002": 1, "ferrari-laferrari-2013": 1 };
 export const seatsIn = (model: string) => seats[model] ?? 3;
 

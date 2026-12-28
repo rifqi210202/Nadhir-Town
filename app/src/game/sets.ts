@@ -21,6 +21,7 @@ const listed = (...ids: string[]) => (c: CarModel) => ids.includes(c.id), decade
 export const carSets: CarSet[] = [
   make("tiny", ["Si Mungil", "The Little Ones"], ["Mobil kecil yang gampang diparkir di mana saja.", "Small cars that fit into any parking space."], 1, listed("vw-beetle-1967", "mini-cooper-1965", "fiat-500-1957", "honda-brio-2019")),
   make("family", ["Mobil Keluarga", "Family Cars"], ["Muat satu keluarga, lengkap dengan bekal piknik.", "Room for the whole family, picnic included."], 2, listed("toyota-kijang-1992", "vw-kombi-1965", "toyota-veloz-2022", "toyota-fortuner-2016")),
+  make("today", ["Keluarga Masa Kini", "Families of Today"], ["Mobil keluarga yang sering kamu lihat di jalan sekarang.", "The family cars you see on the road right now."], 3, listed("honda-mobilio-rs-2017", "toyota-fortuner-2026", "honda-cr-v-2026", "toyota-alphard-2026")),
   make("toyota", ["Keluarga Toyota", "The Toyota Family"], ["Semua mobil Toyota di game ini.", "Every Toyota in the game."], 3, (c) => c.id.startsWith("toyota-")),
   make("german", ["Jagoan Jerman", "German Champions"], ["Semua mobil dari Jerman.", "Every car from Germany."], 3, (c) => carFacts[c.id].from[1] === "Germany"),
   make("grip", ["Empat Roda Bertenaga", "All Four Wheels"], ["Tenaganya bisa disalurkan ke keempat roda.", "They can drive all four wheels."], 4, (c) => ["all", "both"].includes(carFacts[c.id].drive)),

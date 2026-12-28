@@ -29,8 +29,8 @@ Isi ukuran mobil **asli** dalam meter. Fungsi `chubby()` yang membuatnya gembul,
 - `glass` ujung belakang dan depan kaca samping, `pillars` posisi tiang di antaranya.
 - `corner` dan `round` seberapa membulat, `flare` lebar fender, `sill` tinggi bagian bawah.
 - `tall` dan `squash` untuk mengatur tinggi dan pendeknya hasil akhir kalau bentuknya belum pas.
-- `spoiler: 1` sayap biasa, `spoiler: 2` sayap melingkar seperti F40, `rails: 1` rel atap, `bed` bak terbuka.
-- `rim` memilih pelek bawaan (0 sampai 5, 5 adalah jari-jari kawat), `panels` nama gambar mukanya di langkah 4.
+- `spoiler: 1` sayap biasa, `spoiler: 2` sayap melingkar seperti F40, `rails: 1` rel atap hitam, `rails: 2` rel perak, `bed` bak terbuka.
+- `rim` memilih pelek bawaan (0 sampai 8: 5 jari-jari kawat, 6 lima jari kembar perak di atas hitam, 7 sama tapi hitam semua, 8 enam pasang jari), `panels` nama gambar mukanya di langkah 4.
 
 Paling cepat: salin mobil yang bentuknya mirip. SUV dari Fortuner, hatchback dari Brio, sedan sport dari E30, mobil rendah dari Supra atau F40.
 
@@ -79,7 +79,7 @@ Isi satu entri di `src/game/car-facts.ts`: asal merek, mesin, letak mesin, pengg
 
 ## 8. Sesuaikan uji
 
-`e2e/play.mjs` menghitung jumlah mobil di toko. Naikkan angkanya, lalu jalankan semua pemeriksaan di `SKILL.md`.
+`e2e/play.mjs` dan `e2e/more.mjs` menghitung mobil di toko, `e2e/people.mjs` menghitung mobil di galeri dan setiap kategori. Naikkan angkanya, lalu jalankan semua pemeriksaan di `SKILL.md`.
 
 ## Mobil dealer Ferrari
 
@@ -90,3 +90,18 @@ Mobil yang hanya dijual dealer masuk ke `dealerCars` di `catalog.ts`, lalu ke `p
 Mobil yang hanya keluar dari gacha masuk ke `eventCars` di `catalog.ts`, bukan `cars`, supaya toko, pasar, dan jalur cerita tidak berubah. Peluangnya ditulis di `src/game/gacha.ts`: totalnya harus 100%, mobil yang lebih mahal harus lebih kecil peluangnya, dan harga tarikan harus sedikit di atas nilai jual rata-ratanya. Uji di `engine.test.ts` menghitung semuanya.
 
 Bentuk tambahan di `models.js`: `lip` (`roof`, `deck`, `tail`) untuk spoiler kecil, dan `hood` (`bulge`, `scoop`, `blower`) untuk kap. Gambar lampu jangan melewati tepi atas hidung atau ekor, karena akan melebar jadi garis di seluruh bodi.
+
+Untuk mobil keluarga modern (contoh: `honda-cr-v-2026` dan `toyota-alphard-2026`):
+
+- `neat: 1` menjaga gambar lampu tidak menetes ke kap dan pintu belakang. Pakai untuk mobil yang lampunya sampai ke sudut.
+- `tower: [tinggi bawah, tinggi atas, lebar]` lampu rem tegak di samping kaca belakang, dalam meter.
+- `fin: 1` antena kecil di atap, `mirrors: 1` spion hitam.
+- `windows({ frame, panes, trims })` di `panels.js` menggambar bingkai, kaca, dan garis krom samping dengan titik-titik sendiri. Pasang sebagai `panels.<nama>.drawCabin`.
+
+## Yang ikut berubah kalau mobil toko bertambah
+
+- **Cerita:** masukkan id mobil baru ke `later` di `src/game/story.ts`. Kalau tidak, lawan di jalur cerita berubah untuk pemain yang sedang di tengah jalan, dan ujinya gagal.
+- **Kategori:** jumlah mobil toko di kategori yang lebih tinggi tidak boleh lebih banyak dari kategori di bawahnya.
+- **Lelang dan rongsokan:** `strides` di `auction.ts` tidak boleh membagi habis panjang raknya, atau ada mobil yang tidak pernah muncul.
+- **Tangki:** angka 8 sampai 50 sudah terpakai semua, jadi berikutnya 51.
+- **Koleksi:** `src/game/sets.ts`, dan tandanya di `set-badge.tsx`.

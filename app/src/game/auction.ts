@@ -71,7 +71,7 @@ function standing(sale: Sale, all: { bids: Bid[]; endsAt: number }, openedAt: nu
 
 /** A car of somebody else. Cars come two levels before they are in the shop, but not before the hall opens. */
 export type Lot = Sale & { id: string; model: string; paint: string; coat: Text; rim?: string; fit?: cat.Fit; level: number; value: number; /** What it would cost new with all that is on it. */ fresh: number; story: Text };
-const shelves = [cat.cars.filter((m) => m.price < 2500), cat.cars.filter((m) => m.price >= 2500 && m.price < 10_000), cat.cars.filter((m) => m.price >= 10_000 && m.price < 25_000), cat.cars.filter((m) => m.price >= 25_000)], strides = [5, 3, 2, 3];
+const shelves = [cat.cars.filter((m) => m.price < 2500), cat.cars.filter((m) => m.price >= 2500 && m.price < 10_000), cat.cars.filter((m) => m.price >= 10_000 && m.price < 25_000), cat.cars.filter((m) => m.price >= 25_000)], strides = [5, 5, 3, 3];   // a stride may not divide its shelf, or some cars never come by
 export const LOTS = shelves.length;
 const stories: Text[] = [
   ["Satu pemilik sejak baru, hanya dipakai hari Minggu.", "One owner since it was new, and only driven on Sundays."], ["Dijual karena garasinya sudah penuh.", "For sale because the garage is full."],
