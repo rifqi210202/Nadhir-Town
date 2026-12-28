@@ -120,22 +120,23 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
 
 /** S121. What this bay is, and what it could be: it changes where it stands, so no free floor is needed. */
 function BayList({ bay, blocked }: { bay: string; blocked: boolean }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), toast = useToast(), kind = state.items.find((i) => i.id === bay)?.item ?? "bay", now = cat.item(kind);
-  const change = async (id: string) => { if (await act("refitBay", { bay, to: id }, `refit-${id}`)) toast({ tone: "reward", title: t(`Lapakmu sekarang ${cat.item(id).name[0]}`, `Your bay is now a ${cat.item(id).name[1].toLowerCase()}`), detail: t(`Pekerjaan yang cocok selesai ${BAY_FASTER * 100}% lebih cepat.`, `The jobs it is made for take ${BAY_FASTER * 100}% less time.`) }); };
+  const { state, act, pending } = useGame(), { t } = useLang(), toast = useToast(), kind = state.items.find((i) => i.id === bay)?.item ?? "bay", now = cat.item(kind), [sure, setSure] = useState<{ id: string; at: number } | null>(null);
+  // A special bay was paid for, so changing it again asks first. The second half of a double tap does not count as a yes.
+  const change = async (id: string) => { if (specialOf(kind) && sure?.id !== id) return setSure({ id, at: Date.now() }); if (sure && Date.now() - sure.at < 700) return; setSure(null); if (await act("refitBay", { bay, to: id }, `refit-${id}`)) toast({ tone: "reward", title: t(`Lapakmu sekarang ${cat.item(id).name[0]}`, `Your bay is now a ${cat.item(id).name[1].toLowerCase()}`), detail: t(`Pekerjaan yang cocok selesai ${BAY_FASTER * 100}% lebih cepat.`, `The jobs it is made for take ${BAY_FASTER * 100}% less time.`) }); };
   return (
     <>
       <p className="mb-3 text-sm">{t(`Ubah lapak ini supaya pekerjaan yang cocok selesai ${BAY_FASTER * 100}% lebih cepat. Bayarannya sama, tempatnya tetap, dan pekerjaan lain masih bisa dikerjakan. Harganya sudah dipotong setengah harga ${now.name[0].toLowerCase()} yang lama.`, `Change this bay and the jobs it is made for take ${BAY_FASTER * 100}% less time. The pay is the same, it stays where it is, and all other jobs still work. Half the price of the old ${now.name[1].toLowerCase()} is already taken off.`)}</p>
       {blocked && <p role="status" className="mb-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t("Ambil dulu bayaran di lapak ini.", "Collect the pay in this bay first.")}</p>}
-      <ul className="grid gap-3 sm:grid-cols-2">{specials.map(({ id }) => {
+      <ul className="grid grid-cols-2 gap-2 sm:gap-3">{specials.map(({ id }) => {
         const m = cat.item(id), here = id === kind, locked = state.level < m.level, price = refitPrice(kind, id), short = state.coins < price;
         return (
           <li key={id} data-refit={id} data-here={here || undefined} className={clsx("flex flex-col overflow-hidden rounded-md border-2 shadow-card", here ? "border-success bg-success-soft" : "border-line")}>
             <div className={clsx(locked && "opacity-60")}><ItemPicture item={id} /></div>
-            <div className="flex grow flex-col gap-2 p-3">
-              <p className="font-bold">{t(...m.name)}</p><p className="grow text-sm">{t(jobNames(id, 0), jobNames(id, 1))}</p>
+            <div className="flex grow flex-col gap-2 p-2 sm:p-3">
+              <p className="font-bold">{t(...m.name)}</p><p className="grow text-sm">{sure?.id === id ? <b role="status">{t(`${now.name[0]} akan hilang. Tetap ubah?`, `Your ${now.name[1].toLowerCase()} will be gone. Change it anyway?`)}</b> : t(jobNames(id, 0), jobNames(id, 1))}</p>
               {here ? <p className="flex h-11 items-center gap-1.5 font-bold text-success"><Check aria-hidden className="size-5" />{t("Lapakmu sekarang", "This is your bay")}</p>
                 : locked ? <p className="flex h-11 items-center gap-1.5 font-semibold text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${m.level}`, `Opens at level ${m.level}`)}</p>
-                : <Button variant="secondary" disabled={short || blocked} loading={pending === `refit-${id}`} aria-label={short ? t(`${m.name[0]}, koin kurang`, `${m.name[1]}, not enough coins`) : t(`Ubah jadi ${m.name[0]}`, `Change to ${m.name[1]}`)} onClick={() => change(id)}>{t("Ubah", "Change")} <Price amount={price} currency="coins" /></Button>}
+                : <Button variant="secondary" className="max-sm:px-1! max-sm:text-sm" disabled={short || blocked} loading={pending === `refit-${id}`} aria-label={short ? t(`${m.name[0]}, koin kurang`, `${m.name[1]}, not enough coins`) : t(`Ubah jadi ${m.name[0]}`, `Change to ${m.name[1]}`)} onClick={() => change(id)}>{sure?.id === id ? t("Ya, ubah", "Yes, change") : t("Ubah", "Change")} <Price amount={price} currency="coins" /></Button>}
             </div>
           </li>
         );
