@@ -78,6 +78,9 @@ body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto;
 /* A car that drives through the business town. The box is as big as the map, so the way is a share of it. */
 @keyframes drive-by { from { transform: none; } to { transform: translate(var(--dx), var(--dy)); } }
 @utility anim-drive-by { animation: drive-by var(--t) linear infinite; animation-delay: var(--wait); will-change: transform; }
+/* The cloth that comes off a dream car. */
+@keyframes cloth { 0% { transform: none; opacity: 1; } 30% { transform: scale(1.04, .94); opacity: 1; } 100% { transform: translate(55%, -70%) rotate(24deg) scale(.7); opacity: 0; } }
+@utility anim-cloth { animation: cloth .8s ease-in both; }
 /* A ride with a special guest: up to the business, a short stop, and on to the red carpet. */
 @keyframes celeb-car { 0% { transform: none; animation-timing-function: ease-out; } 32%, 46% { transform: translate(var(--px), var(--py)); animation-timing-function: ease-in-out; } 100% { transform: translate(var(--ex), var(--ey)); } }
 @keyframes get-in { 0%, 88% { opacity: 1; } 100% { opacity: 0; translate: 30% 25%; scale: .6; } }

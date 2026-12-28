@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatTime } from "@/components/ui/format";
-import { CoffeeIcon, DealerIcon, GavelIcon, JunkIcon } from "@/components/ui/game-icons";
+import { CoffeeIcon, DealerIcon, GavelIcon, JunkIcon, PaletteIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { HudCounter } from "@/components/ui/hud-counter";
 import { useToast } from "@/components/ui/toast";
@@ -26,6 +26,8 @@ import { palGarage, type Pal } from "@/game/share";
 import { BidWindow, HallPanel, LotWindow, OWN, OwnSaleWindow } from "./auction-hall";
 import { cityStamp } from "@/game/passport";
 import { BizWindow } from "./biz-window";
+import { DreamWindow } from "./dream-window";
+import { dreamsOf, DREAM, nextDream } from "@/game/dream";
 import { CityMap } from "./city-map";
 import { DealerCar, DealerPanel } from "./dealer";
 import { FriendsWindow, holds, sentOn } from "./friends-window";
@@ -36,7 +38,7 @@ import { Scene } from "./scene";
 /** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop. */
 export function VisitGarage({ start, onHome }: { /** Where to go first. */ start?: string; onHome: () => void }) {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), day = dayOf(now), waiting = needHelp(state, day), first = (waiting[0] ?? openTo(state)[0]).id;
-  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [model, setModel] = useState<string | null>(null);
+  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [dreaming, setDreaming] = useState(""), [model, setModel] = useState<string | null>(null);
   // Another week, other cars. A card that is open for one that left closes by itself.
   const { week, ends } = dealerNow(now), sale = useMemo(() => { const x = dealerNow(ends - 1); return { ...x, room: showroom(x.offers) }; }, [ends]), offer = sale.offers.find((o) => o.model === model);
   const yard = yardNow(state, now), [found, setFound] = useState<Dug | null>(null), [rack, setRack] = useState(false), [wreck, setWreck] = useState<string | null>(null), [heap, setHeap] = useState<string>(), dig = useDig(setFound), wrecks = JSON.stringify(yard.wrecks);
@@ -65,7 +67,7 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
         <HudCounter key={gain?.coins ? gain.key : 0} kind="coins" value={state.coins} gain={gain?.coins} />
       </header>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center short:items-start">
-        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : sales ? <HallPanel hall={hall} now={now} className={clsx(panel, "short:w-88!")} onPick={setBidOn} /> : cafe ? <CafePanel meet={meet} now={now} className={clsx(panel, "short:w-88!")} onJoin={() => setJoin(true)} onTalk={setTalk} onCircle={() => setCircle(true)} /> : host ? <HostPanel host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
+        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : sales ? <HallPanel hall={hall} now={now} className={clsx(panel, "short:w-88!")} onPick={setBidOn} /> : cafe ? <CafePanel meet={meet} now={now} className={clsx(panel, "short:w-88!")} onJoin={() => setJoin(true)} onTalk={setTalk} onCircle={() => setCircle(true)} /> : host ? <HostPanel onDream={() => setDreaming(at)} host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
         <nav aria-label={t("Tetangga", "Neighbors")} className="on-hud gloss-blue pointer-events-auto w-full overflow-x-auto border-t-4 border-surface pt-1.5 pb-[calc(6px+var(--sb))] short:border-t-3 short:pt-1 short:pr-[var(--sr)] short:pb-[max(2px,var(--sb))] short:pl-[var(--sl)] text-on-hud [scrollbar-width:none]"><div ref={row} className="mx-auto flex w-max">
           <button type="button" onClick={() => setMap(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><MapPin aria-hidden className="size-6" strokeWidth={2.5} /></span><span className={label}>{t("Peta", "Map")}</span></button>
           <button type="button" aria-current={dealer ? "page" : undefined} aria-label={t("Dealer Ferrari", "Ferrari dealer")} onClick={() => go(DEALER)} className={cell}><span className={clsx(face, "grid place-items-center", dealer ? "border-coins" : "border-surface")}><DealerIcon className="size-8 short:size-6" /></span><span className={label}>Ferrari</span></button>
@@ -99,14 +101,15 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
       {cafe && entry && chatter && <TalkWindow key={chatter.m.id} guest={chatter} next={guestsAt(meet!).find((g) => g !== chatter && g.m.id !== chatter.m.id && !entry.talked.includes(g.m.id))?.m.id} onNext={setTalk} onClose={() => setTalk(null)} />}
       {circle && <CircleWindow state={state} onClose={() => setCircle(false)} />}
       {shops && <BizWindow onClose={() => setShops(false)} />}
-      {map && <CityMap onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
+      {dreaming && <DreamWindow who={dreaming} onClose={() => setDreaming("")} />}
+      {map && <CityMap onDream={() => { setMap(false); setDreaming(at); }} onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
       {friends && <FriendsWindow onClose={() => setFriends(false)} onVisit={(id) => { go(id); setFriends(false); }} />}
     </main>
   );
 }
 const panel = "pointer-events-auto mx-2 mb-2 w-[calc(100%-16px)] max-w-150 rounded-lg border-4 border-accent bg-surface p-2.5 shadow-pop short:ml-[max(0.5rem,var(--sl))] short:w-76 short:border-3 short:p-2";
 
-function HostPanel({ host, chores, helped, now, next, onNext }: { host: Neighbor; chores: Chore[]; helped: string[]; now: number; next?: string; onNext: (id: string) => void }) {
+function HostPanel({ host, chores, helped, now, next, onNext, onDream }: { onDream: () => void; host: Neighbor; chores: Chore[]; helped: string[]; now: number; next?: string; onNext: (id: string) => void }) {
   const { state } = useGame(), { lang, t } = useLang(), done = helped.length >= CHORES, days = state.hood.friends[host.id] ?? 0, hearts = heartsFor(days), gift = HEARTS[hearts], left = formatTime(Math.ceil(((Math.floor(now / 86_400_000) + 1) * 86_400_000 - now) / 60000) * 60, lang);
   return (
         <section aria-label={host.name} className={panel}>
@@ -114,6 +117,7 @@ function HostPanel({ host, chores, helped, now, next, onNext }: { host: Neighbor
             <Avatar look={host.look} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />
             <div className="min-w-0 grow"><p className="flex flex-wrap items-center gap-x-2"><b>{host.name}</b><span role="img" aria-label={t(`${hearts} dari ${HEARTS.length} hati`, `${hearts} of ${HEARTS.length} hearts`)} className="flex">{HEARTS.map((h, i) => <Heart key={h.days} aria-hidden className={clsx("size-5", i < hearts ? "fill-danger text-danger" : "text-line-input")} strokeWidth={2.5} />)}</span></p>
               <p role="status" className="text-sm leading-5">{t(...(done ? host.thanks : host.hello))}</p></div>
+            {state.level >= DREAM.level && <Button size="sm" variant="secondary" className="relative size-11 shrink-0 px-0!" aria-label={t(`Mobil impian ${host.name}, ${dreamsOf(host.id).filter((d) => state.dream.wall[d.id]).length} dari 4 jadi`, `Dream cars of ${host.name}, ${dreamsOf(host.id).filter((d) => state.dream.wall[d.id]).length} of 4 done`)} onClick={onDream}><PaletteIcon className="size-7" />{nextDream(state, host.id) && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</Button>}
             {done && next && <Button size="sm" onClick={() => onNext(next)}>{t("Lanjut", "Next")}<ArrowRight aria-hidden className="size-4" strokeWidth={3} /></Button>}
           </div>
           <ul aria-label={t("Bantuan hari ini", "Chores for today")} className="mt-2 grid grid-cols-3 gap-1.5">{chores.map((c) => { const ok = helped.includes(c.id); return (

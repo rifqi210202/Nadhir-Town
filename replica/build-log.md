@@ -676,6 +676,17 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The coins are paid before the ride starts. The ride is only a picture, so closing the window costs nothing. "Skip" sits where "Drive" was and ignores the first 0.7 seconds, so a double tap does not skip.
 - At most five rides a day, 40 minutes apart; ten minutes after a no.
 
+## Dream cars (v1.65, screens S87 to S89)
+
+- Each of the six neighbors has four dreams. They come one after the other and get harder: later cars come in with more wrong parts. Dreams on the wall can be made again for half the pay.
+- The parts belong to the neighbor, so changing the car costs nothing. The only thing that counts is a good eye.
+- Everything right is three stars, one or two mistakes cost one each. A car with three or more mistakes is not taken and not paid, and you simply go on. With a hint it is two stars at most.
+- In the memory game the picture closes after 12 seconds, with two peeks of 6 seconds. It pays 50% more. The time is saved, so closing the window does not open the picture again.
+- Light smoke glass looks the same as standard glass in a picture, so it is not offered here. Mud tires and tires with letters are hard to spot when nobody asked for them, so a car never comes in with them. This was measured by comparing pictures of every choice on every dream car.
+- Both cars turn together: front, back, side.
+- Three cars a day. The dot on the town map shows only when a car stands in the garage or when nobody was helped today and a new dream is waiting.
+- "Show it" takes the place of "Take the car" and ignores the first 0.7 seconds. The buttons of the last screen appear only when the cloth is off.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

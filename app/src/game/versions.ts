@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.65", date: "2026-12-28", name: ["Garasi impian tetangga", "Dream cars of the neighbors"], changes: [
+    ["Tetangga sekarang menitipkan mobil bersama gambar mobil impiannya. Ubah mobilnya sampai sama dengan gambar. Ada 24 impian dari 6 tetangga.", "Neighbors now leave a car with a picture of their dream car. Change the car until it looks the same. There are 24 dreams from 6 neighbors."],
+    ["Kamu mengatur 7 bagian: cat, pelek, ban, tinggi, bodi, lampu, dan kaca. Semuanya gratis, karena part-nya milik tetangga.", "You set 7 parts: paint, rims, tires, height, body, lights and glass. It is all free, because the parts belong to the neighbor."],
+    ["Persis sama memberi 3 bintang. Kalau bingung, minta petunjuk. Dengan petunjuk, paling banyak 2 bintang.", "An exact match earns 3 stars. Ask for a hint when you are stuck. With a hint you get 2 stars at most."],
+    ["Mau lebih sulit? Main dari ingatan: gambarnya tertutup setelah 12 detik, dan bayarannya 50% lebih banyak.", "Want it harder? Play from memory: the picture closes after 12 seconds and the pay is 50% higher."],
+    ["Mobil yang jadi dipajang di dinding impian. Empat impian dari satu tetangga memberi hadiah koin dan gems. Buka lewat peta kunjungan atau saat berkunjung. Ada juga 3 misi dan 2 gelar baru.", "Finished cars hang on the dream wall. All four dreams of one neighbor bring a gift of coins and gems. Open it from the town map or on a visit. There are also 3 new missions and 2 new titles."]] },
   { id: "1.64", date: "2026-12-28", name: ["Tamu istimewa", "Special guests"], changes: [
     ["Orang terkenal sekarang mampir ke kota usahamu dan minta diantar. Ada 10 tamu, dari penyanyi rok sampai astronaut. Semuanya tokoh buatan kami.", "Famous people now visit your business town and ask for a ride. There are 10 guests, from a rock singer to an astronaut. We made all of them up."],
     ["Setiap tamu minta mobil tertentu, misalnya mobil merah, mobil dari Jepang, atau mobil langka. Mobil yang cocok memberi 1 bintang. Permintaan tambahan dan mobil yang bersih masing-masing menambah 1 bintang lagi.", "Every guest wants a certain car, such as a red one, one from Japan or a rare one. The right car earns 1 star. The extra wish and a clean car add 1 star each."],

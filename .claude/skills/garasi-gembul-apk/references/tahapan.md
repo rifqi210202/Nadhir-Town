@@ -8,7 +8,7 @@ Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan satu, tunjukkan, ba
 | 2. Inti | pekerjaan, toko, cat, part, mesin, pelat nomor, livery bawaan, Tata garasi, misi, bonus harian, tutorial, level, bensin dan servis | S06-S10, S15, S22, S39, S58, S60 |
 | 3. Balapan | drag, semua lawannya, speedometer, suara, Taruhan, Kejuaraan, Grand Prix, kru balap | S12-S14, S32, S40, S62, S71-S73 |
 | 4. Kota dan acara | cerita, petualangan, pasar, lelang, dealer, rongsokan, kopi darat, Mystery Box, gacha, peti emas, pameran, main ganti ban, musim, tetangga, lantai 2, surat | S20, S21, S29-S31, S33, S35, S37, S41-S43, S46, S47, S52, S54, S56, S57, S61, S63, S64, S66-S70, S75, S76 |
-| 5. Milik pemain | profil, avatar, galeri dan My Own Cars 3D, livery dari foto, lagu MP3, foto dan album, paspor petualangan, kota usaha, tamu istimewa, kirim garasi ke teman | S19, S24, S26, S34, S36, S44, S45, S53, S65, S74, S77-S86 |
+| 5. Milik pemain | profil, avatar, galeri dan My Own Cars 3D, livery dari foto, lagu MP3, foto dan album, paspor petualangan, kota usaha, tamu istimewa, garasi impian, kirim garasi ke teman | S19, S24, S26, S34, S36, S44, S45, S53, S65, S74, S77-S89 |
 | 6. Rasa Android | getar halus, notifikasi (minta izin dulu, bisa dimatikan di Atur, dijadwalkan di HP tanpa server) | |
 
 Main ganti ban (S76): aturannya sudah lengkap di `press` (`app/src/game/tires.ts`), jadi layar Android hanya menggambar. Hitung tekanan saat jari turun (`onPressIn`), bukan saat diangkat, dan izinkan dua jari sekaligus. Roda, baut, dan rem digambar dengan SVG di `tire-art.tsx`.
@@ -20,6 +20,8 @@ Paspor petualangan (S80): aturannya di `app/src/game/passport.ts` dan jalan apa 
 Kota usaha (S81, S82): aturannya di `app/src/game/biz.ts` dan jalan apa adanya. Bangunannya di `biz-art.tsx` hanya kotak dan silinder dari `art.tsx`, jadi kalau `art.tsx` sudah pindah ke `react-native-svg`, bangunan ini ikut jadi. Petanya digambar per deret supaya mobil bisa lewat di belakang bangunan; di HP peta lebih lebar dari layar dan digeser ke samping. Mobil yang lewat memakai animasi CSS `drive-by`; di APK pakai Reanimated, dan matikan kalau pemain memilih mengurangi gerakan.
 
 Tamu istimewa (S83 sampai S86): aturannya di `app/src/game/celeb.ts` dan jalan apa adanya: 10 tamu, daftar permintaan, bintang, bayaran, dan persahabatan. Kartunya memakai `Notice` yang sama dengan tantangan. Adegan mengantar di `celeb-ride.tsx` adalah satu gambar SVG diam, orang-orangnya, dan satu mobil yang bergeser; di Android pakai `react-native-reanimated` dengan jeda yang sama (4,2 detik, berhenti di 32% sampai 46%). Hadiah sudah dibayar sebelum adegan mulai, jadi menutup aplikasi di tengah jalan tidak merugikan pemain. Tombol "Lewati" harus mengabaikan ketukan dalam 0,7 detik pertama, karena letaknya sama dengan tombol "Antar". Kalau pemain mematikan animasi, langsung tampilkan hasilnya.
+
+Garasi impian tetangga (S87 sampai S89): aturannya di `app/src/game/dream.ts` dan jalan apa adanya: 24 impian, 7 bagian, bintang, petunjuk, dan main dari ingatan. Layarnya di `dream-window.tsx`. Kedua mobil digambar dengan `CarSprite` yang sama seperti di toko part, jadi selesaikan itu dulu. Gambar impian dan mobil titipan harus tetap terlihat saat pilihan digulir. Sisa waktu mengintip dihitung dari `until` di simpanan, bukan dari timer layar. Kain di S89 adalah satu gambar SVG yang digeser dengan `react-native-reanimated`.
 
 Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
 

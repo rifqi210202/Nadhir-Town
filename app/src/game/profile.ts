@@ -1,6 +1,7 @@
 // The profile page: frames, photos, titles, and the car that stands next to them. Plain lists and functions, drawn by portrait.tsx and profile-page.tsx.
 import { pages } from "./album.ts";
 import { BIZ, kinds, stars } from "./biz.ts";
+import { dreams, framed } from "./dream.ts";
 import { bestFriends, celebs } from "./celeb.ts";
 import { places, stamped } from "./passport.ts";
 import * as cat from "./catalog.ts";
@@ -103,6 +104,8 @@ export const titles: Title[] = [
   { id: "pit-chief", name: ["Kepala Pit", "Pit Chief"], rarity: "epic", how: [`Medali emas ganti ban di ketiga kelas`, `Gold in all three classes of the tire change`], target: tireClasses.length, of: (s) => s.tires.gold.length },
   { id: "traveler", name: ["Tukang Jalan", "Road Tripper"], rarity: "uncommon", how: ["Kumpulkan 15 cap di paspor", "Collect 15 stamps in the passport"], target: 15, of: (s) => stamped(s) },
   { id: "archipelago", name: ["Penjelajah Nusantara", "Archipelago Explorer"], rarity: "legendary", how: [`Kumpulkan semua ${places.length} cap di paspor`, `Collect all ${places.length} stamps in the passport`], target: places.length, of: (s) => stamped(s) },
+  { id: "dreamer", name: ["Perancang Impian", "Dream Designer"], rarity: "rare", how: ["Wujudkan 10 mobil impian tetangga", "Build 10 dream cars for the neighbors"], target: 10, of: (s) => framed(s) },
+  { id: "dreammaker", name: ["Tangan Ajaib", "Magic Hands"], rarity: "legendary", how: [`Dapat 3 bintang untuk semua ${dreams.length} mobil impian`, `Get 3 stars for all ${dreams.length} dream cars`], target: dreams.length, of: (s) => framed(s, 3) },
   { id: "chauffeur", name: ["Sopir Bintang", "Driver to the Stars"], rarity: "rare", how: [`Antar semua ${celebs.length} tamu istimewa`, `Drive all ${celebs.length} special guests`], target: celebs.length, of: (s) => Object.keys(s.celeb.book).length },
   { id: "starfriend", name: ["Sahabat Para Bintang", "Friend of the Famous"], rarity: "legendary", how: [`Jadi sahabat semua ${celebs.length} tamu istimewa`, `Become best friends with all ${celebs.length} special guests`], target: celebs.length, of: bestFriends },
   { id: "founder", name: ["Pengusaha Muda", "Young Entrepreneur"], rarity: "rare", how: ["Punya 5 usaha di kota usaha", "Own 5 businesses in the business town"], target: 5, of: (s) => Object.keys(s.business.plots).length },
