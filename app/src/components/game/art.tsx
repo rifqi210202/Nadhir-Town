@@ -1,4 +1,6 @@
 // Garage furniture, built from boxes and round parts so it can turn. All of it is ours.
+import type { Stuck } from "@/game/stickers";
+import { OnBoard } from "./sticker-art";
 import type * as cat from "@/game/catalog";
 import { Festive } from "./festive";
 import type { ClimateId } from "@/game/climate";
@@ -284,7 +286,7 @@ const Window = ({ u, dark }: { u: number; dark?: boolean }) => <g><path d={rect(
 export const signSpan = (n: number, name: string): [number, number] => { const wide = Math.min(8, Math.max(5, name.length * 0.42 + 2)), mid = n / 2 + 1.2; return [mid - wide / 2 - 0.12, mid + wide / 2 + 0.12]; };
 
 /** The floor and the two back walls, standing on their own. Small ones have no roller door. */
-export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
+export const Shell = memo(function Shell({ n, floor, wall, name, door: stuck, children }: { /** Stickers on the roller door. */ door?: Stuck[]; n: number; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall">; name?: string; children?: ReactNode }) {
   const door = n / 2 - 2, [from, to] = signSpan(n, name ?? ""), sign = to - from - 0.24, mid = (from + to) / 2, dealer = (wall as string) === "dealer", yard = (wall as string) === "scrap", hall = (wall as string) === "hall", cafe = (wall as string) === "cafe", floorAt = `matrix(${TILE} ${TILE / 2} ${-TILE} ${TILE / 2} 0 0)`;
   return (
     <g>
@@ -295,7 +297,7 @@ export const Shell = memo(function Shell({ n, floor, wall, name, children }: { n
       <g transform={`matrix(${TILE} ${-TILE / 2} 0 -39 ${-TILE * n} ${(TILE / 2) * n})`}>
         {walls[wall](n, false)}
         {dealer && <><path d={rect(1, 0.22, n - 2, 2.02)} fill="#1d2126" /><path d={Array.from({ length: 5 }, (_, i) => rect(1.1 + (i * (n - 2.1)) / 5, 0.32, (n - 2.1) / 5 - 0.1, 1.82)).join("")} fill="#bfe6f7" /><path d={Array.from({ length: 5 }, (_, i) => { const u = 1.25 + (i * (n - 2.1)) / 5; return `M${u} 0.32h0.45l0.75 1.82h-0.45Z`; }).join("")} fill="#fff" opacity={0.6} /></>}
-        {n >= 10 && !dealer && !yard && !hall && !cafe && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />
+        {n >= 10 && !dealer && !yard && !hall && !cafe && <><path d={rect(door - 0.15, 0, 4.3, 2.45)} fill="#ffd23f" /><path d={rect(door, 0, 4, 2.3)} fill="#c3d0dc" /><path d={Array.from({ length: 9 }, (_, i) => rect(door, 0.1 + i * 0.25, 4, 0.18)).join("")} fill="#e6edf3" /><path d={rect(door + 1.7, 0.16, 0.6, 0.09)} fill="#12283c" />{!!stuck?.length && <g transform={`translate(${door} 2.3) scale(.01 -.01)`}><OnBoard list={stuck} /></g>}
           {[0.8, ...(n >= 14 ? [2.9] : []), n - 2.6, ...(n >= 14 ? [n - 4.7] : []), ...(n >= 20 ? [5, n - 6.8] : []), ...(n >= 28 ? [7.1, n - 8.9] : [])].map((u) => <Window key={u} u={u} />)}</>}
       </g>
       <g transform={`matrix(${TILE} ${TILE / 2} 0 -39 0 0)`}>
@@ -320,7 +322,7 @@ export function Mess({ kind }: { kind: "oil" | "leaves" }) {
   return <g stroke="#5c3209" strokeWidth="1.5" strokeLinejoin="round">{([[-22, 0, 20, "#e8892a"], [-8, -7, -30, "#d9541e"], [6, -3, 60, "#f0b429"], [20, 1, -10, "#e8892a"], [-12, 7, 80, "#f0b429"], [4, 8, 10, "#c8431a"], [16, -8, 130, "#d9541e"]] as const).map(([x, y, a, c], i) => <path key={i} transform={`translate(${x} ${y}) scale(1 .7) rotate(${a})`} d="M-10 0C-5-8 5-8 11 0 5 8-5 8-10 0ZM-10 0H6" fill={c} />)}</g>;
 }
 /** The street with the garage on it. */
-export const Room = memo(function Room({ n, next, grid, name, floor, wall, season, climate, part }: { climate?: ClimateId; /** Only the street, or only the garage, for when the weather passes between them. */ part?: "street" | "garage"; season?: SeasonId; n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
+export const Room = memo(function Room({ n, next, grid, name, floor, wall, season, climate, part, door }: { door?: Stuck[]; climate?: ClimateId; /** Only the street, or only the garage, for when the weather passes between them. */ part?: "street" | "garage"; season?: SeasonId; n: number; /** The size after the next plot, while there is one for sale. */ next?: number; grid: boolean; name: string; floor: cat.RoomStyleId<"floor">; wall: cat.RoomStyleId<"wall"> }) {
   const lines = Array.from({ length: n + 1 }, (_, i) => { const [a, b, c, d] = [iso(i, 0), iso(i, n), iso(0, i), iso(n, i)]; return `M${a.x} ${a.y}L${b.x} ${b.y}M${c.x} ${c.y}L${d.x} ${d.y}`; }).join("");
-  return <g>{part !== "garage" && <><Town n={next ?? n} gate={n} climate={climate} />{next && <Land n={n} next={next} climate={climate} />}</>}{part !== "street" && <><Shell n={n} floor={floor} wall={wall} name={name}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell>{season && <Festive n={n} edge={next} season={season} name={name} />}</>}</g>;
+  return <g>{part !== "garage" && <><Town n={next ?? n} gate={n} climate={climate} />{next && <Land n={n} next={next} climate={climate} />}</>}{part !== "street" && <><Shell n={n} floor={floor} wall={wall} name={name} door={door}>{grid && <path d={lines} fill="none" stroke={["showroom", "epoxy", "finish"].includes(floor) ? "#fff" : "#1557a3"} strokeWidth={1.2} opacity={0.45} />}</Shell>{season && <Festive n={n} edge={next} season={season} name={name} />}</>}</g>;
 });

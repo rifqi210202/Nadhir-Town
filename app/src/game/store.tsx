@@ -24,6 +24,7 @@ const messages: Record<ErrorCode, Text> = {
   pot_day: [`Balapan taruhan koin paling banyak ${POT.perDay} kali sehari`, `At most ${POT.perDay} coin races a day`], pot_open: ["Selesaikan dulu taruhan koinmu yang masih berjalan", "Finish the coin race you are in first"],
   power: ["Tenaga mobil ini melebihi batas kelasnya", "This car is over the power limit of the class"],
   team: ["Jumlah mobil di tim belum pas", "The team does not have the right number of cars"],
+  sticker_others: ["Kumpulkan dulu tiga stiker lain dari toko ini", "Get the other three stickers of this shop first"],
   dream_day: ["Hari ini sudah cukup. Tetangga datang lagi besok", "That is enough for today. The neighbors come back tomorrow"],
   dream_open: ["Selesaikan dulu mobil yang masih kamu kerjakan", "Finish the car you are working on first"],
   wish: ["Mobil ini belum sesuai permintaan tamunya", "This car is not what the guest asked for"],
@@ -35,7 +36,7 @@ const messages: Record<ErrorCode, Text> = {
   fuel: ["Bensin mobil ini belum cukup", "This car does not have enough fuel"], shop: ["Mobil ini masih di pom bensin atau bengkel", "This car is still at the pump or in the workshop"], care: ["Mobil ini perlu servis dulu", "This car needs service first"], engine_max: ["Bagian ini sudah MAX", "This part is at its best"], tuning: ["Mesin mobil ini masih dikerjakan", "The engine of this car is still being worked on"],
 };
 /** What an action sounds like when it pays or costs nothing. */
-const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize", fitPlate: "work", joinMeet: "drive", startPrix: "drive", buildBiz: "work", growBiz: "work", moveBiz: "work", waveCeleb: "tap", openDream: "drive", dressDream: "bolt", peekDream: "tap", hintDream: "tap", leaveDream: "tap", dropMail: "tap", readLetter: "tap" };
+const sounds: Partial<Record<keyof Actions, Effect>> = { startJob: "work", startDelivery: "drive", startTour: "drive", snap: "snap", saveLayout: "work", seasonGift: "coins", seasonTask: "coins", seasonItem: "buy", claimDaily: "level", tuneUp: "work", tuneRush: "level", tuneDone: "level", junkDig: "shake", junkFit: "work", junkDone: "prize", fitPlate: "work", joinMeet: "drive", startPrix: "drive", buildBiz: "work", growBiz: "work", moveBiz: "work", waveCeleb: "tap", openDream: "drive", dressDream: "bolt", peekDream: "tap", hintDream: "tap", leaveDream: "tap", stickBoard: "stamp", buySticker: "buy", dropMail: "tap", readLetter: "tap" };
 type Gain = Reward & { key: number; /** The part of the coins that was for being quick. */ quick?: number };
 type Store = {
   state: State; gain: Gain | null; pending: string | null;

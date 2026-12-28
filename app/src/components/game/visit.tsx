@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatTime } from "@/components/ui/format";
-import { CoffeeIcon, DealerIcon, GavelIcon, JunkIcon, PaletteIcon } from "@/components/ui/game-icons";
+import { CoffeeIcon, DealerIcon, GavelIcon, JunkIcon, PaletteIcon, BagIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { HudCounter } from "@/components/ui/hud-counter";
 import { useToast } from "@/components/ui/toast";
@@ -27,18 +27,20 @@ import { BidWindow, HallPanel, LotWindow, OWN, OwnSaleWindow } from "./auction-h
 import { cityStamp } from "@/game/passport";
 import { BizWindow } from "./biz-window";
 import { DreamWindow } from "./dream-window";
+import { StickerWindow } from "./sticker-window";
+import { doorOf, hasShop } from "@/game/stickers";
 import { dreamsOf, DREAM, nextDream } from "@/game/dream";
 import { CityMap } from "./city-map";
 import { DealerCar, DealerPanel } from "./dealer";
 import { FriendsWindow, holds, sentOn } from "./friends-window";
 import { FoundWindow, RackWindow, useDig, WreckWindow, YardPanel } from "./junkyard";
 import { CafePanel, CircleWindow, MeetWindow, TalkWindow } from "./kopdar";
-import { Scene } from "./scene";
+import { RoundTool, Scene } from "./scene";
 
 /** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop. */
-export function VisitGarage({ start, onHome }: { /** Where to go first. */ start?: string; onHome: () => void }) {
+export function VisitGarage({ start, shopping, onHome }: { /** Walks straight into the souvenir shop. */ shopping?: boolean; /** Where to go first. */ start?: string; onHome: () => void }) {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), day = dayOf(now), waiting = needHelp(state, day), first = (waiting[0] ?? openTo(state)[0]).id;
-  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [dreaming, setDreaming] = useState(""), [model, setModel] = useState<string | null>(null);
+  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [dreaming, setDreaming] = useState(""), [selling, setSelling] = useState<"shop" | "all" | null>(shopping ? "shop" : null), [model, setModel] = useState<string | null>(null);
   // Another week, other cars. A card that is open for one that left closes by itself.
   const { week, ends } = dealerNow(now), sale = useMemo(() => { const x = dealerNow(ends - 1); return { ...x, room: showroom(x.offers) }; }, [ends]), offer = sale.offers.find((o) => o.model === model);
   const yard = yardNow(state, now), [found, setFound] = useState<Dug | null>(null), [rack, setRack] = useState(false), [wreck, setWreck] = useState<string | null>(null), [heap, setHeap] = useState<string>(), dig = useDig(setFound), wrecks = JSON.stringify(yard.wrecks);
@@ -60,7 +62,7 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
   const wide = "w-[calc(100vw/6.5)]", cell = clsx("flex shrink-0 flex-col items-center gap-0.5 text-sm font-bold -outline-offset-2 md:w-22", wide), face = "size-11 short:size-9 rounded-pill border-3 bg-sky", label = "lettering max-w-full truncate px-0.5";
   return (
     <main className="relative h-dvh overflow-hidden">
-      <Scene key={dealer ? `${at}${week}` : sales ? `${at}${hall.session}` : cafe ? `${at}${meet?.n}` : at} state={{ ...state, ...garage, runs: [], trips: [] }} now={now} onBay={() => {}} onCar={(id) => (dealer ? setModel(id) : junk ? setWreck(id) : sales ? setBidOn(id === state.auction.mine?.car.id ? OWN : id) : setSeen(garage.cars.find((c) => c.id === id)!))} visit={{ guest: state.avatar, last, chores: chores.filter((c) => !helped.includes(c.id) || c.id === last).map((c) => ({ ...c, done: helped.includes(c.id) })), tip: host?.tip ?? 0, onChore: help, ...(cafe && meet && { people: guestsAt(meet).map(({ m }, i) => { const done = !!entry?.talked.includes(m.id); return { id: m.id, look: m.look, at: standsAt(i), label: done ? t(`${m.name}, sudah mengobrol`, `${m.name}, you already talked`) : t(`${m.name}, ajak mengobrol`, `${m.name}, have a talk`), open: !!entry && !done, done }; }), onPerson: (id: string) => (entry ? setTalk(id) : setJoin(true)) }), ...(junk && { dig: { on: HEAPS.map(([, x, y]) => scrap.items.find((i) => i.place!.x === x && i.place!.y === y)!.id), label: dig.left.free ? t("Cari di tumpukan ini, gratis", "Search this heap, free") : t(`Cari di tumpukan ini, ${JUNK.coins} koin`, `Search this heap, ${JUNK.coins} coins`), off: dig.over || dig.short, last: heap, onDig: (id: string) => { setHeap(id); dig.dig(); } } }) }} />
+      <Scene key={dealer ? `${at}${week}` : sales ? `${at}${hall.session}` : cafe ? `${at}${meet?.n}` : at} state={{ ...state, ...garage, runs: [], trips: [] }} now={now} onBay={() => {}} onCar={(id) => (dealer ? setModel(id) : junk ? setWreck(id) : sales ? setBidOn(id === state.auction.mine?.car.id ? OWN : id) : setSeen(garage.cars.find((c) => c.id === id)!))} tools={hasShop(at) && <RoundTool label={t("Toko oleh-oleh", "Souvenir shop")} onPress={() => setSelling("shop")}><BagIcon className="size-8" /></RoundTool>} visit={{ door: pal ? pal.door : host ? doorOf(host.id) : undefined, guest: state.avatar, last, chores: chores.filter((c) => !helped.includes(c.id) || c.id === last).map((c) => ({ ...c, done: helped.includes(c.id) })), tip: host?.tip ?? 0, onChore: help, ...(cafe && meet && { people: guestsAt(meet).map(({ m }, i) => { const done = !!entry?.talked.includes(m.id); return { id: m.id, look: m.look, at: standsAt(i), label: done ? t(`${m.name}, sudah mengobrol`, `${m.name}, you already talked`) : t(`${m.name}, ajak mengobrol`, `${m.name}, have a talk`), open: !!entry && !done, done }; }), onPerson: (id: string) => (entry ? setTalk(id) : setJoin(true)) }), ...(junk && { dig: { on: HEAPS.map(([, x, y]) => scrap.items.find((i) => i.place!.x === x && i.place!.y === y)!.id), label: dig.left.free ? t("Cari di tumpukan ini, gratis", "Search this heap, free") : t(`Cari di tumpukan ini, ${JUNK.coins} koin`, `Search this heap, ${JUNK.coins} coins`), off: dig.over || dig.short, last: heap, onDig: (id: string) => { setHeap(id); dig.dig(); } } }) }} />
       <header className="on-hud gloss-blue top-bar">
         <Button size="sm" variant="secondary" onClick={onHome}><House aria-hidden className="size-4" />{t("Pulang", "Go home")}</Button>
         <h1 className="wide lettering grow truncate text-lg">{dealer ? t("Dealer Ferrari", "Ferrari dealer") : junk ? t("Rongsokan", "Junkyard") : sales ? t("Balai Lelang", "Auction hall") : cafe ? CAFE_NAME : t(`Garasi ${garage.name}`, `${garage.name}'s garage`)}</h1>
@@ -102,7 +104,8 @@ export function VisitGarage({ start, onHome }: { /** Where to go first. */ start
       {circle && <CircleWindow state={state} onClose={() => setCircle(false)} />}
       {shops && <BizWindow onClose={() => setShops(false)} />}
       {dreaming && <DreamWindow who={dreaming} onClose={() => setDreaming("")} />}
-      {map && <CityMap onDream={() => { setMap(false); setDreaming(at); }} onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
+      {selling && <StickerWindow key={`${selling}${at}`} shop={selling === "shop" && hasShop(at) ? at : undefined} here={at} onGo={(id) => { go(id); setSelling("shop"); }} onClose={() => setSelling(null)} />}
+      {map && <CityMap onStickers={() => { setMap(false); setSelling("all"); }} onDream={() => { setMap(false); setDreaming(at); }} onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
       {friends && <FriendsWindow onClose={() => setFriends(false)} onVisit={(id) => { go(id); setFriends(false); }} />}
     </main>
   );

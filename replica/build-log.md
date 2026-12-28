@@ -687,6 +687,18 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - Three cars a day. The dot on the town map shows only when a car stands in the garage or when nobody was helped today and a new dream is waiting.
 - "Show it" takes the place of "Take the car" and ignores the first 0.7 seconds. The buttons of the last screen appear only when the cloth is off.
 
+## Souvenir shops and stickers (v1.66, screens S90 to S92)
+
+- Ten places on the town map have a shop with four stickers that are sold nowhere else. A shop opens with its place, so the levels come from the passport list. The album in S91 leads straight to a shop.
+- A sticker is a design: once bought it can be used as often as you like. A board holds 14, so a save stays small.
+- Three stickers of a shop cost coins. The shiny one costs gems and opens after the other three. All four bring 800 coins, 1 gem and 30 XP, which is always less than they cost. A unit test keeps it that way.
+- One coin sticker a day is half price, the same one for everybody. It follows from the date. The price is sent along with the purchase, so a price that changes at midnight is refused instead of paid by surprise.
+- Places on a board are whole percents of its size, so a door looks the same in the window, in the garage, in photos and in the file for a friend. Old files of friends have no door and still open.
+- What you do on a board is saved a quarter of a second after the last change and when the window closes. There is no save button.
+- The garage door in the scene is a button. It lies under the cars, so a car in front of it still opens the car.
+- The neighbors have the first three stickers of their own shop on their doors.
+- The stickers have no letters. The photo code draws texts apart from the picture, without turning them. There are no brands and no emblem of a car maker, also not in the shop of the Ferrari dealer.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

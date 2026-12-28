@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.66", date: "2026-12-28", name: ["Toko oleh-oleh dan stiker", "Souvenir shops and stickers"], changes: [
+    ["Setiap tempat di peta sekarang punya toko oleh-oleh dengan 4 stiker sendiri. Ada 10 toko dan 40 stiker. Tekan tombol tas saat berkunjung.", "Every place on the map now has a souvenir shop with 4 stickers of its own. There are 10 shops and 40 stickers. Press the bag button on a visit."],
+    ["Tempel stikernya di pintu garasi atau kotak perkakas. Geser, besarkan, dan putar sesukamu. Ketuk pintu garasimu untuk mulai.", "Stick them on your garage door or your toolbox. Drag, resize and turn them as you like. Tap your garage door to start."],
+    ["Pintu garasimu ikut terlihat di foto garasi, dan teman yang membuka file garasimu juga melihatnya.", "Your garage door shows up in garage photos, and friends who open your garage file see it too."],
+    ["Setiap hari ada satu stiker setengah harga. Stiker kilau dibayar dengan gems dan terbuka setelah 3 stiker lain dari toko itu kamu punya.", "Every day one sticker is half price. Shiny stickers cost gems and open once you have the other 3 of that shop."],
+    ["Toko yang lengkap memberi hadiah koin dan gems. Ada juga 3 misi dan 2 gelar baru.", "A complete shop brings a gift of coins and gems. There are also 3 new missions and 2 new titles."]] },
   { id: "1.65", date: "2026-12-28", name: ["Garasi impian tetangga", "Dream cars of the neighbors"], changes: [
     ["Tetangga sekarang menitipkan mobil bersama gambar mobil impiannya. Ubah mobilnya sampai sama dengan gambar. Ada 24 impian dari 6 tetangga.", "Neighbors now leave a car with a picture of their dream car. Change the car until it looks the same. There are 24 dreams from 6 neighbors."],
     ["Kamu mengatur 7 bagian: cat, pelek, ban, tinggi, bodi, lampu, dan kaca. Semuanya gratis, karena part-nya milik tetangga.", "You set 7 parts: paint, rims, tires, height, body, lights and glass. It is all free, because the parts belong to the neighbor."],

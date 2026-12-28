@@ -18,6 +18,7 @@ import { formatAmount } from "@/components/ui/format";
 import { depthSort, iso, points, SPRITE, TILE } from "@/game/iso";
 import { climateNow, type ClimateId } from "@/game/climate";
 import { seasonOn } from "@/game/season";
+import type { Stuck } from "@/game/stickers";
 import { useStopText } from "./car-care";
 import { lookOf } from "./climate-looks";
 import { Weather } from "./weather";
@@ -45,12 +46,12 @@ export function RoundTool({ label, onPress, dot, children }: { label: string; on
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
 /** Somebody else's garage: the owner and you on the driveway, and the chores on the things they are about. */
-export type VisitProps = { guest: cat.Look; chores: (Chore & { done: boolean })[]; /** People you can walk up to, on their feet in the room. */ people?: { id: string; look: cat.Look; at: { x: number; y: number }; label: string; /** A talk is waiting. */ open: boolean; done: boolean }[]; onPerson?: (id: string) => void; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void; /** Things to search, by id. A sign with a magnifying glass hangs over each. */ dig?: { on: string[]; label: string; off?: boolean; /** The one you searched last. You stand next to it. */ last?: string; onDig: (id: string) => void } };
+export type VisitProps = { /** Stickers on their garage door. */ door?: Stuck[]; guest: cat.Look; chores: (Chore & { done: boolean })[]; /** People you can walk up to, on their feet in the room. */ people?: { id: string; look: cat.Look; at: { x: number; y: number }; label: string; /** A talk is waiting. */ open: boolean; done: boolean }[]; onPerson?: (id: string) => void; /** The chore you did last. You stand next to it. */ last?: string; tip: number; onChore: (id: string) => void; /** Things to search, by id. A sign with a magnifying glass hangs over each. */ dig?: { on: string[]; label: string; off?: boolean; /** The one you searched last. You stand next to it. */ last?: string; onDig: (id: string) => void } };
 const choreIcons: Record<ChoreId, typeof Brush> = { wash: Sparkles, water: Droplets, air: CircleDot, sort: Wrench, mop: SprayCan, sweep: Brush };
-type Props = { /** Shows another season than the one of now. */ climate?: ClimateId; visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** Takes the coins out of the things that earn them. */ onTill?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
+type Props = { /** Shows another season than the one of now. */ climate?: ClimateId; visit?: VisitProps; state: State; now: number; onBay: (id: string) => void; onCar: (id: string) => void; onTrip?: (car: string) => void; onAvatar?: () => void; onPhoto?: () => void; onLand?: () => void; /** Opens the stickers on the garage door. */ onDoor?: () => void; /** Takes the coins out of the things that earn them. */ onTill?: () => void; /** More round buttons, under the camera. */ tools?: ReactNode; edit?: EditProps; point?: "bay" | "car" | null; children?: ReactNode };
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { dirt?: number; model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
-export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, onTill, tools, edit, point, visit, climate: other }: Props) {
+export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, onTill, onDoor, tools, edit, point, visit, climate: other }: Props) {
   const { lang, t } = useLang(), say = useStopText(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
@@ -122,7 +123,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
     const status = runStatus(run, now), job = t(...cat.job(run.job).name), quick = quickBonus(run, now);
     return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : status === "ready" && quick ? { status, job, quick: { coins: quick.coins, share: (quick.until - now) / (quick.until - run.endsAt) } } : { status, job };
   };
-  const season = seasonOn(now)?.season.id, climate = other ?? climateNow(now).climate.id, room = { n, next: plot?.size, grid: !!edit, name: state.name, floor: state.room.floor, wall: state.room.wall, season, climate };
+  const season = seasonOn(now)?.season.id, climate = other ?? climateNow(now).climate.id, room = { n, next: plot?.size, grid: !!edit, name: state.name, floor: state.room.floor, wall: state.room.wall, season, climate, door: visit ? visit.door : state.stickers.door };
   // Cars that can not go out: at the pump, in the workshop, or waiting for either.
   const own = (id: string) => state.cars.find((c) => c.id === id), stops = new Map(edit || visit ? [] : state.cars.map((c) => [c.id, carStop(state, c, now)] as const)), ill = (id: string) => { const x = stops.get(id); return x === "care" || x === "fuel" ? x : null; };
   const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
@@ -148,6 +149,9 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             ))}
           </svg>
           {season === "newyear" && !edit && <Fireworks n={n} />}
+          {onDoor && !edit && !visit && (() => { const left = -TILE * (n / 2 + 2), top = TILE * (n / 4 - 1) - 2.3 * 39, W = 4 * TILE, H = 2 * TILE + 2.3 * 39, high = 2.3 * 39; return (
+            <button type="button" aria-label={t("Pintu garasi, tempel stiker", "Garage door, put stickers on it")} title={t("Tempel stiker", "Stickers")} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal({ x: left + W / 2, y: top + H / 2 })} onClick={(e) => { e.stopPropagation(); onDoor(); }}
+              className="absolute outline-none hover:bg-white/20 focus-visible:bg-accent/40" style={{ left, top, width: W, height: H, clipPath: `polygon(0 ${2 * TILE}px, ${W}px 0, ${W}px ${high}px, 0 ${H}px)` }} />); })()}
           {things.map((x) => {
             const at = iso(x.x, x.y), mid = iso(x.x + x.w / 2, x.y + x.d / 2), bay = x.item === "bay", run = bay && state.runs.find((r) => r.bay === x.id), guest = run && customer(run.id);
             const tall = x.car ? 58 : bay ? 14 : 44, corners = [iso(x.x, x.y), iso(x.x + x.w, x.y), iso(x.x + x.w, x.y + x.d), iso(x.x, x.y + x.d)];
@@ -238,7 +242,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
         ))}
       </div>
       {/* On a short screen the buttons continue in a second column, away from the menu. */}
-      <div className="absolute top-[calc(14rem+var(--st))] right-3 z-10 flex max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:top-2 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5">
+      <div className={clsx(visit ? "top-[calc(8rem+var(--st))] short:top-48" : "top-[calc(14rem+var(--st))] short:top-2", "absolute right-3 z-10 flex max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5")}>
         {onPhoto && <RoundTool label={pagesReady(state) ? t("Foto garasi, ada hadiah album", "Garage photo, an album reward is waiting") : t("Foto garasi", "Garage photo")} dot={pagesReady(state) > 0} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );
