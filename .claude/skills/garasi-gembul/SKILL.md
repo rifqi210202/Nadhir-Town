@@ -89,10 +89,13 @@ Dari folder `app`, dengan game sedang berjalan untuk `e2e`:
 npm test            # aturan game
 npm run typecheck
 npm run build
-npm run e2e -- http://localhost:3000   # sekitar 1 sampai 2 menit, perlu Playwright
+npm run e2e -- http://localhost:3000   # perlu Playwright. Di sesi cloud bisa lebih dari 15 menit, jadi jalankan di latar
+PART=people npm run e2e -- http://localhost:3000   # satu bagian saja: more, people, tune, start, keepUp, atau music
 ```
 
 Setelah `npm run build`, hentikan dulu `next-server` yang lama, baru jalankan `npm start`. Server lama menyajikan file yang sudah tidak ada, dan semua uji gagal dengan pesan "Ada yang macet".
+
+Kegagalan baru dicetak di akhir, setelah semua bagian selesai. Untuk langkah uji yang baru ditulis, jalankan bagiannya saja dulu, baru uji penuh.
 
 Lalu:
 

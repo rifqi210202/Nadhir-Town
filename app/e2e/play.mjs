@@ -136,7 +136,8 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
 // Five parts of the game, each on both sizes and with a save of its own. As many run side by side as the machine has cores: with more at once a slow machine misses the times that are measured. The long ones go first. The music comes after them: it listens to real sound, and races are driven in real time, so fewer windows at once is better.
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
 const lanes = Number(process.env.LANES) || Math.max(2, cpus().length);
-for (const parts of [[more, people, tune, start, keepUp], [music]]) {
+// PART=people plays only that part.
+for (const parts of [[more, people, tune, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
   const queue = parts.flatMap((part) => sizes.map((size) => [part, size])), runs = [], run = async (part, [kind, options]) => {
     const helpers = await open(part === people ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
     if (part !== more && part !== music) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
