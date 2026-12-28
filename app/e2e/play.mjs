@@ -1,6 +1,8 @@
 // Plays the game in a real browser, once on a desktop window and once as a phone.
 // Start the app first, then: node e2e/play.mjs http://localhost:4111 [folder for screenshots]
 // For the one-page preview set GUIDE=#how-to-play.
+import { dailyMore, dailyPool } from "../src/game/catalog.ts";
+import { dayTasks } from "../src/game/tasks.ts";
 import { writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { cpus } from "node:os";
@@ -8,6 +10,8 @@ import { music } from "./music.mjs";
 import { more } from "./more.mjs";
 import { people } from "./people.mjs";
 import { chromium, devices, GL, open, score } from "./open.mjs";
+/** Whatever a daily mission can ask for, so a new kind is never forgotten here. */
+const everyEvent = [...new Set([...dailyPool, ...dailyMore, ...dayTasks.flat()].map((m) => m.event))];
 const [url = "http://localhost:3000", shots] = process.argv.slice(2);
 const [browser, browser3d] = await Promise.all([chromium.launch(), chromium.launch(GL)]);   // 3D in software holds up every page of its browser, so it gets one of its own
 /** KEEP=1 writes the garages that the later parts start from. Needed only when an earlier part changes on purpose. */
@@ -92,7 +96,7 @@ async function tune({ ctx, page, errors, check, shot, save, patch, menu, button,
   await patch((s) => { s.today = { day: new Date().toISOString().slice(0, 10), counts: Object.fromEntries(["job_collected", "delivery_done", "race_won", "street_won", "perfect_shift", "race_run", "neighbor_helped", "chore_done", "job_started", "photo_taken", "box_opened"].map((e) => [e, 9])), claimed: [] }; }); await menu(/Misi/); await shot("S15-today"); const b0 = await save(), today = page.getByRole("region", { name: "Misi harian" });
   await button("Ambil hadiah 3 misi selesai").dblclick(); await page.waitForTimeout(150); check((await save()).coins === b0.coins + 200, "three daily missions pay 200 extra, once"); for (let i = 0; i < 5; i++) { await today.getByRole("listitem").filter({ hasNotText: "misi selesai" }).getByRole("button", { name: /Ambil hadiah/ }).first().click(); await page.waitForTimeout(120); }
   s = await save(); check(s.credits === b0.credits && s.counts.daily_done === 5 && s.today.claimed.length === 6 && (await today.getByRole("progressbar", { name: "Misi selesai" }).getAttribute("aria-valuemax")) === "15", "fifteen daily missions, and five are claimed"); await button("Ambil hadiah 5 misi selesai").click(); await page.waitForTimeout(150); check((await save()).credits === b0.credits + 1, "five missions pay one gem");
-  await patch((s) => { s.level = 30; s.xp = 43_600; s.season.old = 0; s.today = { day: new Date().toISOString().slice(0, 10), level: 30, counts: {}, claimed: [] }; for (const e of ["job_collected", "job_started", "quick_collected", "special_job", "tires_changed", "tires_gold", "delivery_done", "tour_done", "celeb_ride", "celeb_perfect", "race_run", "race_won", "perfect_shift", "street_won", "duel_run", "duel_won", "pot_entered", "drift_run", "drift_won", "drift_perfect", "oval_run", "oval_podium", "pit_perfect", "pit_raced", "car_washed", "car_painted", "plate_on", "item_bought", "photo_taken", "car_photo", "chest_opened", "junk_dug", "chore_done", "neighbor_helped", "gift_sent", "gift_loved", "dream_done", "dream_perfect", "dream_memory", "biz_collected", "box_opened", "show_joined", "quiz_done", "quiz_right", "show_done", "show_full", "snack_sold"]) s.today.counts[e] = 20; });
+  await patch((s, a) => { s.level = 30; s.xp = 43_600; s.season.old = 0; s.today = { day: new Date().toISOString().slice(0, 10), level: 30, counts: {}, claimed: [] }; for (const e of a) s.today.counts[e] = 20; }, everyEvent);
   await menu(/Misi/); await shot("S15-semua"); const b1 = await save(); await button("Ambil semua hadiah (19)").dblclick(); await page.waitForTimeout(500); s = await save(); check(s.today.claimed.length === 19 && s.credits === b1.credits + 2 && s.counts.daily_done === b1.counts.daily_done + 15, "one press claims all fifteen and the four extras, once"); await patch((s, b) => { s.level = b.level; s.xp = b.xp; s.coins = b.coins; s.credits = b.credits + 1; s.counts = b.counts; s.items = b.items; s.cars = b.cars; }, b0);
   // F07 edit the garage by keyboard, by drag, and buy an item
   await menu("Tata"); await shot("S10"); const cone = async () => (await save()).items.find((i) => i.item === "cone");
