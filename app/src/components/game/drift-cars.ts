@@ -10,7 +10,8 @@ const FRAMES = 48;
 
 /** Your own car with everything that is on it, photographed around with the 3D model. It pauses now and then, so the page stays awake. */
 async function round(look: CarLook, size: number, off: () => boolean): Promise<Turntable> {
-  const { createViewer } = await import("../../../scripts/cars/live.js"), v = createViewer(document.createElement("canvas")), fit = look.fit ?? {}, word = coatOf(fit);
+  // The one-page version loads the 3D part later and gives a promise, so this waits for it.
+  const { createViewer } = await import("../../../scripts/cars/live.js"), v = await createViewer(document.createElement("canvas")), fit = look.fit ?? {}, word = coatOf(fit);
   try {
     v.show({ model: look.model, paint: look.paint, rim: look.rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
     const [skin, board] = await Promise.all([word ? liverySheet(look.model, word, 1).catch(() => null) : null, fit.plate && fit.plate !== "standard" ? plateSheet(fit.plate).catch(() => null) : null]); v.dress(skin); if (board) v.plate(board, plateSpots(look.model));

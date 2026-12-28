@@ -771,6 +771,7 @@ The owner picked this one from the list of ideas. The rules, the courses and all
 - **The picture** is one canvas (`drift-scene.ts`), drawn by code, at the angle of the garage. Your own car, with its parts, livery and plate, is photographed from 48 directions with the 3D model before the start, which took 3 to 8 seconds in the test browser that has no graphics card. Without 3D the four usual pictures of the car are used.
 - The car is drawn about twice as large as the road says. At its true size it was too small to see how it leans. Tall things do not stand where they would hide the road behind them.
 - At first the pedal was below the edge of the window on a desktop and on a phone, and the angle ran out of its panel on a low screen.
+- In the one-page version `createViewer` gives a promise (`scripts/preview/car-3d.ts`). It was not awaited at first, so that version showed the four spare pictures. The usual tests do not play that version, so look at it too after a change to the 3D part.
 - One paid race costs fuel like the others. A run that is closed is lost, with its fuel, like the usual races.
 - The balance comes from simulated drivers, not from people. No new picture files.
 
