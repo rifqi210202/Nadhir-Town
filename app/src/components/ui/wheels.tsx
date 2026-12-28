@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { H, W, type CarLook, type CarView } from "./car-layers";
 import places from "./car-wheels.json";
 import { blur, seen, wheelArt, type Roll, type WheelArt } from "./wheel-art";
@@ -14,10 +14,11 @@ const PER_METER = W / 3.3, CLOSE = 0.74;   // a close-up is 0.74 m wide, see clo
 export function Wheels({ look, view, roll }: { look: CarLook; view: CarView; roll: RefObject<Roll> }) {
   const box = useRef<HTMLDivElement>(null), [art, setArt] = useState<WheelArt | null>(null), { model, rim, fit } = look, at = (places as Record<string, Partial<Record<CarView, number[]>>>)[model]?.[view];
   useEffect(() => { let off = false; void wheelArt(model, rim, fit?.tires).then((x) => { if (!off) setArt(x); }); return () => { off = true; }; }, [model, rim, fit?.tires]);
-  useEffect(() => {
+  // Before the first picture, so a wheel never shows empty or in another place.
+  useLayoutEffect(() => {
     if (!art || !at) return; const wheels = [...box.current!.querySelectorAll<HTMLElement>("[data-wheel]")], turn = wheels.map((_, i) => i * 0.4), R = Math.hypot(at[4], at[5]) / PER_METER;
     for (const w of wheels) [art.sharp, art.smear].forEach((c, k) => { const g = (w.children[k] as HTMLCanvasElement).getContext("2d")!; g.clearRect(0, 0, 192, 192); g.drawImage(c, 0, 0); });
-    return join((dt) => { const { v, slip } = roll.current; wheels.forEach((el, i) => { const w = (i ? v : Math.max(v, slip)) / R; turn[i] = (turn[i] + seen(w) * dt) % (2 * Math.PI); el.style.transform = `rotate(${turn[i].toFixed(3)}rad)`; (el.children[1] as HTMLElement).style.opacity = blur(w).toFixed(2); }); });
+    const step = (dt: number) => { const { v, slip } = roll.current; wheels.forEach((el, i) => { const w = (i ? v : Math.max(v, slip)) / R; turn[i] = (turn[i] + seen(w) * dt) % (2 * Math.PI); el.style.transform = `rotate(${turn[i].toFixed(3)}rad)`; (el.children[1] as HTMLElement).style.opacity = blur(w).toFixed(2); }); }; step(0); return join(step);
   }, [art, at, roll]);
   if (!art || !at) return null;
   // From the middle of a wheel: one radius to the nose, and one down.
