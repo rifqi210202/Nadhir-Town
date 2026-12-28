@@ -9,14 +9,14 @@ export type Turntable = { shots: HTMLCanvasElement[]; wide: number; ground: numb
 const FRAMES = 48;
 
 /** Your own car with everything that is on it, photographed around with the 3D model. It pauses now and then, so the page stays awake. */
-async function round(look: CarLook, size: number, off: () => boolean): Promise<Turntable> {
-  // The one-page version loads the 3D part later and gives a promise, so this waits for it.
-  const { createViewer } = await import("../../../scripts/cars/live.js"), v = await createViewer(document.createElement("canvas")), fit = look.fit ?? {}, word = coatOf(fit);
-  try {
-    v.show({ model: look.model, paint: look.paint, rim: look.rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
-    const [skin, board] = await Promise.all([word ? liverySheet(look.model, word, 1).catch(() => null) : null, fit.plate && fit.plate !== "standard" ? plateSheet(fit.plate).catch(() => null) : null]); v.dress(skin); if (board) v.plate(board, plateSpots(look.model));
-    const shots: HTMLCanvasElement[] = []; for (let i = 0; i < FRAMES; i++) { if (off()) throw new Error("closed"); shots.push(v.above((i * 360) / FRAMES, size)); if (i % 6 === 5) await new Promise((r) => setTimeout(r)); } return { shots, wide: 6.4, ground: 0.62, solid: true };
-  } finally { v.dispose(); }
+async function round(look: CarLook, size: number, off: () => boolean): Promise<Turntable> { const v = await viewer(); try { return await shoot(v, look, size, FRAMES, off); } finally { v.dispose(); } }
+// The one-page version loads the 3D part later and gives a promise, so this waits for it.
+const viewer = async () => { const { createViewer } = await import("../../../scripts/cars/live.js"); return await createViewer(document.createElement("canvas")); };
+async function shoot(v: Awaited<ReturnType<typeof viewer>>, look: CarLook, size: number, frames: number, off: () => boolean): Promise<Turntable> {
+  const fit = look.fit ?? {}, word = coatOf(fit);
+  v.show({ model: look.model, paint: look.paint, rim: look.rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
+  const [skin, board] = await Promise.all([word ? liverySheet(look.model, word, 1).catch(() => null) : null, fit.plate && fit.plate !== "standard" ? plateSheet(fit.plate).catch(() => null) : null]); v.dress(skin); if (board) v.plate(board, plateSpots(look.model));
+  const shots: HTMLCanvasElement[] = []; for (let i = 0; i < frames; i++) { if (off()) throw new Error("closed"); shots.push(v.above((i * 360) / frames, size)); if (i % 6 === 5) await new Promise((r) => setTimeout(r)); } return { shots, wide: 6.4, ground: 0.62, solid: true };
 }
 /** Without 3D there are four pictures, one for each corner. */
 async function corners(look: CarLook, size: number): Promise<Turntable> {
@@ -24,5 +24,11 @@ async function corners(look: CarLook, size: number): Promise<Turntable> {
   return { shots: await Promise.all([one("front", false), one("front", true), one("rear", true), one("rear", false)]), wide: 3.3, ground: 0.616, solid: false };
 }
 export const turntable = (look: CarLook, size: number, off: () => boolean): Promise<Turntable> => round(look, size, off).catch((e) => { if (!off()) console.warn(e); return corners(look, size); });
+/** Many cars at once with one 3D view: yours in full, the others in fewer pictures. A slow device takes fewer still, so nobody waits long. `onCar` hears of every car that is ready. */
+export async function turntables(looks: CarLook[], size: number, off: () => boolean, onCar: (n: number) => void): Promise<Turntable[]> {
+  const v = await viewer().catch(() => null), out: Turntable[] = [];
+  let few = FRAMES / 2; const from = performance.now();
+  try { for (const [i, look] of looks.entries()) { if (i === 1) few = Math.min(few, Math.max(8, 4 * Math.floor(6000 / ((performance.now() - from) / FRAMES) / (looks.length - 1) / 4))); if (off()) throw new Error("closed"); out.push(await (v ? shoot(v, look, i ? Math.round(size * 0.8) : size, i ? few : FRAMES, off) : Promise.reject(new Error("no 3D"))).catch((e) => { if (off()) throw e; return corners(look, size); })); onCar(i + 1); } return out; } finally { v?.dispose(); }
+}
 /** The picture for a car whose nose points this way, in radians. */
 export function shotAt(x: Turntable, yaw: number) { const n = x.shots.length, k = (yaw / (2 * Math.PI)) * n - (x.solid ? 0 : 0.5); return x.shots[((Math.round(k) % n) + n) % n]; }

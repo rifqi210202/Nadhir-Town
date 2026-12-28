@@ -837,6 +837,17 @@ The owner looked at 1.76 and wrote that the friends should be the ones inside th
 - **The file is as it was before 1.76.** It holds no driving style any more, and a file from 1.76 still opens without it. Scores against file friends are dropped when a save opens, the rest stays.
 - **From a visit**: the card of a neighbor's car, and of somebody you know at the meet, has a race button. The card of a car from a file does not.
 
+## Oval races and pit stops (v1.78, 2026-12-28)
+
+The last big thing of the 2010 game that was missing: a field of cars on an oval, and a stop at the pits. The tracks are made up, because Daytona and the like belong to others.
+
+- **One pedal, two lane buttons, one pit button.** The car follows its lane by itself. The gauge shows the speed that holds in the next bend, so a beginner can drive by it.
+- **The tank lasts 83% of a race**, so everybody stops once, at the end of any lap but the last. When to stop is a choice; that you stop is not.
+- **All eight run by the same rules in one simulation**, and the engine drives it again from what was pressed. A test driver of the computer sets the difficulty: on the first oval a fair driver wins, on the last one only a good one does.
+- **Two mistakes worth remembering.** The computer drivers first shared one stream of random numbers with the test driver, so a replay went another way than the race. Each has its own now. And a finger on a lane button let go of the gas, because every pointer that went up counted; now only the one that pressed does.
+- **Reduced motion:** transitions were cut to 1 ms, and a needle that moves every frame then always showed its old place. They are 0 now, which also mends the needle of the drift races.
+- **Getting ready takes a moment**, because eight cars are photographed in 3D: 13 seconds on a machine without a graphics card, against 5 for a drift race. Not measured on a real phone.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

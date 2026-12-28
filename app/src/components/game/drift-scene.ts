@@ -3,16 +3,16 @@ import { DRIFT, STEP, type Course, type Look, type Run } from "@/game/drift";
 import { random } from "@/game/race";
 import { shotAt, type Turntable } from "./drift-cars";
 
-type G = CanvasRenderingContext2D;
+export type G = CanvasRenderingContext2D;
 type Theme = { ground: string; tile: string; road: string; edge: string; line: string; curb: [string, string]; night?: string; smoke: string };
-const themes: Record<Look, Theme> = {
+export const themes: Record<Look, Theme> = {
   mall: { ground: "#a9b6c6", tile: "#b4c0cf", road: "#5a6472", edge: "#f4f7fa", line: "#ffffff", curb: ["#e8402c", "#ffffff"], smoke: "255,255,255" },
   tea: { ground: "#7ccf4e", tile: "#89da59", road: "#59616b", edge: "#e9dfbf", line: "#ffffff", curb: ["#e8402c", "#ffffff"], smoke: "255,255,255" },
   docks: { ground: "#6d7da0", tile: "#7787aa", road: "#3f4860", edge: "#ffd23f", line: "#ffe680", curb: ["#ffc823", "#20283c"], night: "rgb(14 20 74 / .4)", smoke: "214,226,255" },
   forest: { ground: "#4fa455", tile: "#59af5e", road: "#535a62", edge: "#d5dadf", line: "#ffffff", curb: ["#e8402c", "#ffffff"], smoke: "255,255,255" },
   stadium: { ground: "#e0a45c", tile: "#e8af69", road: "#4b4f5a", edge: "#ffffff", line: "#ffffff", curb: ["#1f6fd1", "#ffffff"], night: "rgb(50 16 60 / .2)", smoke: "255,244,236" },
 };
-const INK = "#1b2a40", RISE = 0.87;
+export const INK = "#1b2a40", RISE = 0.87;
 
 /** A box that stands on its corner, in pixels: two sides and the top. `w` runs down to the right, `d` down to the left. */
 function box(g: G, x: number, y: number, w: number, d: number, h: number, [top, left, right]: [string, string, string], line = 2) {
@@ -22,14 +22,14 @@ function box(g: G, x: number, y: number, w: number, d: number, h: number, [top, 
   return { left: (u: number, z: number) => p(u - 0.5, 0.5, z * h), right: (u: number, z: number) => p(0.5, 0.5 - u, z * h) };
 }
 const ball = (g: G, x: number, y: number, r: number, light: string, dark: string) => { const f = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r); f.addColorStop(0, light); f.addColorStop(1, dark); g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); };
-const shade = (g: G, x: number, y: number, r: number) => { g.fillStyle = "rgb(10 24 50 / .24)"; g.beginPath(); g.ellipse(x, y, r, r / 2, 0, 0, 7); g.fill(); };
+export const shade = (g: G, x: number, y: number, r: number) => { g.fillStyle = "rgb(10 24 50 / .24)"; g.beginPath(); g.ellipse(x, y, r, r / 2, 0, 0, 7); g.fill(); };
 
 /** Things beside the road. `r` is the room they need and `s` pixels for a meter. They stand on 0, 0. */
 type Thing = { r: number; tall: number; draw: (g: G, s: number, k: number) => void };
 const skins = ["#f1c08e", "#c98a55", "#8a5430", "#e0a878"], shirts = ["#e8402c", "#ffc823", "#1f8fe0", "#38b24a", "#ff6fa8", "#ffffff", "#7a4bd0"];
-const person = (g: G, x: number, y: number, s: number, k: number) => { g.strokeStyle = INK; g.lineWidth = Math.max(1, s * 0.09); g.fillStyle = "#33415f"; g.beginPath(); g.roundRect(x - s * 0.24, y - s * 0.75, s * 0.48, s * 0.75, s * 0.1); g.fill(); g.stroke(); g.fillStyle = shirts[(k * 5 + 2) % shirts.length]; g.beginPath(); g.roundRect(x - s * 0.36, y - s * 1.5, s * 0.72, s * 0.9, s * 0.25); g.fill(); g.stroke(); ball(g, x, y - s * 1.85, s * 0.48, skins[k % skins.length], skins[k % skins.length]); g.fillStyle = ["#2a2422", "#5a3516", "#111"][k % 3]; g.beginPath(); g.arc(x, y - s * 1.98, s * 0.47, Math.PI, 0); g.fill(); };
+export const person = (g: G, x: number, y: number, s: number, k: number) => { g.strokeStyle = INK; g.lineWidth = Math.max(1, s * 0.09); g.fillStyle = "#33415f"; g.beginPath(); g.roundRect(x - s * 0.24, y - s * 0.75, s * 0.48, s * 0.75, s * 0.1); g.fill(); g.stroke(); g.fillStyle = shirts[(k * 5 + 2) % shirts.length]; g.beginPath(); g.roundRect(x - s * 0.36, y - s * 1.5, s * 0.72, s * 0.9, s * 0.25); g.fill(); g.stroke(); ball(g, x, y - s * 1.85, s * 0.48, skins[k % skins.length], skins[k % skins.length]); g.fillStyle = ["#2a2422", "#5a3516", "#111"][k % 3]; g.beginPath(); g.arc(x, y - s * 1.98, s * 0.47, Math.PI, 0); g.fill(); };
 const steel: [string, string, string][] = [["#ff8a70", "#d9402b", "#a82a1a"], ["#7cc4ff", "#2a7fd0", "#1c5b9c"], ["#ffd76a", "#e8a015", "#b37608"], ["#8be09a", "#2f9e4d", "#1f7437"], ["#f3f6fa", "#c3cedb", "#97a5b6"]];
-const things = {
+export const things = {
   crowd: { r: 2.6, tall: 3, draw: (g, s, k) => { shade(g, 0, 0, s * 2.6); for (let i = 0; i < 7; i++) person(g, ((i % 4) - 1.5) * s * 1.05 + (i > 3 ? s * 0.5 : 0), (i > 3 ? 0.55 : -0.35) * s, s, k * 3 + i); } },
   tires: { r: 1.3, tall: 2, draw: (g, s, k) => { shade(g, 0, 0, s * 1.2); g.strokeStyle = "#0b111c"; g.lineWidth = s * 0.1; for (let i = 0; i < 3; i++) { const y = -s * (0.25 + i * 0.5); g.fillStyle = i === 1 ? (k % 2 ? "#e8402c" : "#f4f7fa") : "#2a3240"; g.beginPath(); g.ellipse(0, y, s * 0.8, s * 0.42, 0, 0, 7); g.fill(); g.stroke(); } g.fillStyle = "#0b111c"; g.beginPath(); g.ellipse(0, -s * 1.3, s * 0.36, s * 0.18, 0, 0, 7); g.fill(); } },
   tree: { r: 2.4, tall: 6.5, draw: (g, s, k) => { shade(g, 0, 0, s * 2.1); g.strokeStyle = "#1f5a24"; g.lineWidth = s * 0.14; g.fillStyle = "#8a5a2c"; g.fillRect(-s * 0.3, -s * 2, s * 0.6, s * 2); const c = k % 2 ? ["#b6ee6e", "#3f9a35"] : ["#8fe07a", "#2a8038"]; ball(g, -s * 0.9, -s * 2.7, s * 1.25, c[0], c[1]); ball(g, s * 1, -s * 2.8, s * 1.2, c[0], c[1]); ball(g, 0, -s * 4, s * 1.6, c[0], c[1]); } },
@@ -46,9 +46,9 @@ const things = {
   tower: { r: 2, tall: 15, draw: (g, s) => { shade(g, 0, 0, s * 1.4); g.strokeStyle = INK; g.lineWidth = s * 0.7; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * 12); g.stroke(); g.strokeStyle = "#a9b7c8"; g.lineWidth = s * 0.4; g.stroke(); g.fillStyle = "#33415f"; g.strokeStyle = INK; g.lineWidth = s * 0.14; g.beginPath(); g.roundRect(-s * 2, -s * 14.5, s * 4, s * 2.6, s * 0.3); g.fill(); g.stroke(); for (let i = 0; i < 6; i++) ball(g, (-1.3 + (i % 3) * 1.3) * s, (-13.8 + Math.floor(i / 3) * 1.2) * s, s * 0.5, "#ffffff", "#ffe27a"); } },
   parked: { r: 3.6, tall: 3.8, draw: () => {} },
 } satisfies Record<string, Thing>;
-type Kind = keyof typeof things;
+export type Kind = keyof typeof things;
 /** What stands beside the road, how often, and how far from it at least. */
-const around: Record<Look, [Kind, number, number][]> = {
+export const around: Record<Look, [Kind, number, number][]> = {
   mall: [["shop", 1.3, 10], ["stall", 6, 3], ["parked", 5, 2], ["tree", 5, 1.5], ["lamp", 2, 1], ["crowd", 2, 1]], tea: [["bushes", 13, 1.5], ["tree", 5, 2], ["hut", 1.2, 5], ["crowd", 1.4, 1]],
   docks: [["crate", 10, 2], ["crane", 0.7, 6], ["lamp", 3, 1], ["crowd", 1.4, 1]], forest: [["pine", 18, 1.5], ["rock", 4, 1.5], ["hut", 0.5, 6], ["crowd", 1.2, 1]], stadium: [["stand", 5, 3], ["tower", 1.2, 4], ["tree", 2, 8], ["lamp", 1, 1], ["crowd", 3, 1]] };
 export type Placed = { kind: Kind; x: number; y: number; k: number };

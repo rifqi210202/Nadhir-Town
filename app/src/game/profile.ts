@@ -4,6 +4,7 @@ import { BIZ, kinds, stars } from "./biz.ts";
 import { dreams, framed } from "./dream.ts";
 import { films } from "./cinema.ts";
 import { tracks } from "./drift.ts";
+import { ovals } from "./oval.ts";
 import { BOWS, bowsFor } from "./gifts.ts";
 import { brands, SPONSOR, trustOf } from "./sponsor.ts";
 import { shops, stickers } from "./stickers.ts";
@@ -118,6 +119,8 @@ export const titles: Title[] = [
   { id: "giver", name: ["Si Murah Hati", "Generous Heart"], rarity: "rare", how: ["Kirim 40 kado ke tetangga", "Send the neighbors 40 gifts"], target: 40, of: n("gift_sent") },
   { id: "beloved", name: ["Kesayangan Warga", "Darling of the Block"], rarity: "legendary", how: [`Kumpulkan ${BOWS.length} pita dari semua ${neighbors.length} tetangga`, `Collect all ${BOWS.length} bows from each of the ${neighbors.length} neighbors`], target: neighbors.length, of: (s) => Object.values(s.gifts.points).filter((p) => bowsFor(p) === BOWS.length).length },
   { id: "sideways", name: ["Jagoan Miring", "Sideways Ace"], rarity: "rare", how: ["Menangkan 10 balapan drift", "Win 10 drift races"], target: 10, of: n("drift_won") },
+  { id: "leftturn", name: ["Raja Belok Kiri", "King of Left Turns"], rarity: "rare", how: ["Menangkan 10 balapan oval", "Win 10 oval races"], target: 10, of: n("oval_won") },
+  { id: "ovalking", name: ["Penguasa Oval", "Master of the Ovals"], rarity: "legendary", how: [`Juara 1 di semua ${ovals.length} oval`, `Finish first on all ${ovals.length} ovals`], target: ovals.length, of: (s) => Object.values(s.oval.best).filter((x) => x === 1).length },
   { id: "driftking", name: ["Raja Drift", "Drift King"], rarity: "legendary", how: [`Raih 3 bintang di semua ${tracks.length} lintasan drift`, `Earn 3 stars on all ${tracks.length} drift courses`], target: tracks.length, of: (s) => Object.values(s.drift.stars).filter((x) => x === 3).length },
   { id: "bookworm", name: ["Kutu Buku Mobil", "Car Bookworm"], rarity: "uncommon", how: ["Jawab 60 soal kuis dengan benar", "Answer 60 quiz questions right"], target: 60, of: n("quiz_right") },
   { id: "professor", name: ["Profesor Mobil", "Professor of Cars"], rarity: "epic", how: [`Kenali semua ${cat.allCars.length} mobil di kuis`, `Know all ${cat.allCars.length} cars in the quiz`], target: cat.allCars.length, of: (s) => s.quiz.known.length },

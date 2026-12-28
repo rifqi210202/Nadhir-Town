@@ -108,7 +108,7 @@ body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto;
 @utility anim-call { animation: call .7s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
   .anim-falling { animation: none !important; will-change: auto !important; }
 }
 
