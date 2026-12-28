@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.91", date: "2026-12-29", name: ["Taxi online", "Online taxi"], changes: [
+    ["Kantor taxi online berdiri di Peta kunjungan, mulai level 3. Kamu bisa menarik penumpang kapan saja, sebanyak yang kamu mau.", "The online taxi office opened on the map of Places to visit, from level 3. Drive passengers at any time, as many as you like."],
+    ["Kamu menyetir mobilmu sendiri di kota 3D, dengan lampu merah, mobil lain, dan peta mini yang menunjukkan jalan.", "You drive your own car through a 3D town with red lights, other cars, and a little map that shows the way."],
+    ["Pilih satu dari tiga order. Ada penumpang yang buru-buru dan ada yang minta santai, dan tip mereka dua kali lipat.", "Pick one of three orders. Some passengers are in a hurry and some want it easy, and they tip twice as much."],
+    ["Penumpang memberi rating sampai 5,0. Menabrak, menerobos lampu merah, naik trotoar, dan terlambat menurunkannya.", "Passengers rate you up to 5.0. Crashes, red lights, sidewalks and being late bring it down."],
+    ["Tarif naik di jam sibuk dan malam hari. Ada bonus untuk 3, 6, dan 10 penumpang sehari, dan lima pangkat mitra dengan tarif yang makin tinggi.", "Fares go up in the rush hour and at night. There are prizes for 3, 6 and 10 passengers a day, and five partner ranks with better and better fares."],
+    ["Ada juga 3 misi, 2 gelar, dan tugas harian baru.", "There are also 3 new missions, 2 titles, and new daily tasks."]] },
   { id: "1.90", date: "2026-12-29", name: ["Sekolah mengemudi", "Driving school"], changes: [
     ["Ada gedung baru di Peta kunjungan: Sekolah mengemudi, mulai level 2. Kamu menyetir mobilmu sendiri di lapangan latihan 3D.", "There is a new building on the map of Places to visit: the driving school, from level 2. You drive your own car on a 3D training ground."],
     ["Dua belas pelajaran: zig-zag, rem mendadak, parkir maju, mundur, dan paralel, rambu dan lampu merah, putar balik, angka delapan, sampai ujian akhir.", "Twelve lessons: slalom, emergency stop, parking forwards, in reverse and parallel, signs and red lights, turning around, a figure eight, and the final exam."],

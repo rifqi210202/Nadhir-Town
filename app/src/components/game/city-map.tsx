@@ -11,8 +11,9 @@ import { GameWindow } from "@/components/ui/game-window";
 import { BIZ } from "@/game/biz";
 import { CINEMA, cinemaCalls } from "@/game/cinema";
 import { SCHOOL, schoolCalls } from "@/game/school";
+import { TAXI } from "@/game/taxi";
 import { TOW, towCalls } from "@/game/tow";
-import { SchoolIcon, TowIcon } from "@/components/ui/game-icons";
+import { TaxiIcon, SchoolIcon, TowIcon } from "@/components/ui/game-icons";
 import { townWaits } from "@/game/celeb";
 import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
@@ -31,7 +32,7 @@ import { Area, box, can, Shape, Shop, Tree, type Part } from "./art";
 /** What always fits in the window. The ground goes on past it, for wider screens. */
 const VIEW = { x: -560, y: -325, w: 1120, h: 1135 };
 /** The middle of every plot in tiles, and how high its pin floats. */
-const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 1.9], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6], [HALL]: [23.7, 11.4, 3.3], [CAFE]: [17.7, 25, 3.3], biz: [24.9, 19, 3.2], cinema: [9.4, -2.9, 2.3], tow: [-2.9, 9.4, 1.9], school: [3.2, -4.4, 2.7] };
+const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 1.9], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6], [HALL]: [23.7, 11.4, 3.3], [CAFE]: [17.7, 25, 3.3], biz: [24.9, 19, 3.2], cinema: [9.4, -2.9, 2.3], tow: [-2.9, 9.4, 1.9], school: [3.2, -4.4, 2.7], taxi: [-4.4, 3.2, 2.7] };
 const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
 /** A garage as you see it from the air: walls, a flat roof with an edge, and a door. */
 const garage = (x: number, y: number, c: string, roof: string): Part[] => [box(x - 1.5, y - 1.5, 0, 3, 2.7, 1.5, c), box(x - 1.7, y - 1.7, 1.5, 3.4, 3.1, 0.22, roof), box(x - 0.9, y + 1.2, 0, 1.8, 0.06, 1.1, "#e6edf3"), box(x - 1.1, y + 1.2, 1.15, 2.2, 0.12, 0.28, roof), box(x + 1.5, y - 0.9, 0.5, 0.06, 1.2, 0.6, "#a5dcf5")];
@@ -44,11 +45,15 @@ const Ground = memo(function Ground() {
       {roads.map((r) => <g key={r}><Area x={-R} y={r - 0.35} w={90} d={w + 0.7} c="#c3ccd4" /><Area x={r - 0.35} y={-R} w={w + 0.7} d={90} c="#c3ccd4" /></g>)}
       {roads.map((r) => <g key={r}><Area x={-R} y={r} w={90} d={w} c="#59636e" /><Area x={r} y={-R} w={w} d={90} c="#59636e" /></g>)}
       {roads.flatMap((r) => dashes.filter((d) => !roads.some((q) => d > q - 1.2 && d < q + w + 0.4)).flatMap((d) => [<Area key={`a${r}${d}`} x={d} y={r + w / 2 - 0.05} w={0.7} d={0.1} c="#ffd23f" />, <Area key={`b${r}${d}`} x={r + w / 2 - 0.05} y={d} w={0.1} d={0.7} c="#ffd23f" />]))}
-      {[[-3, 2], [-1.6, -4], [13.4, -6.5], [-4, 16], [17, -3]].map(([x, y]) => <Tree key={`${x}${y}`} x={x} y={y} k={0.9} />)}
+      {[[-3.4, -3.4], [-1.6, -4], [13.4, -6.5], [-4, 16], [17, -3]].map(([x, y]) => <Tree key={`${x}${y}`} x={x} y={y} k={0.9} />)}
       {/* The drive-in: a white screen on posts, a dark lot and a few cars that wait for the evening. */}
       <Area x={7.9} y={-6.4} w={4.8} d={6.2} c="#6b7690" /><Area x={8.050} y={-6.250} w={4.5} d={5.9} c="#4a5570" />{[0, 1, 2, 3].map((i) => <Area key={i} x={8.4 + i * 1.25} y={-4.2} w={0.08} d={3.4} c="#e8eefc" />)}
       <Parts list={[box(8.8, -6.1, 0, 0.2, 0.2, 1.1, "#4d5d7a"), box(11.6, -6.1, 0, 0.2, 0.2, 1.1, "#4d5d7a"), box(8.3, -5.95, 1, 4, 0.16, 2.250, "#ffc823")]} /><polygon points={points([8.5, -5.79, 1.150], [12.1, -5.79, 1.150], [12.1, -5.79, 3.1], [8.5, -5.79, 3.1])} fill="#dff3ff" /><polygon points={points([9.8, -5.79, 1.6], [11, -5.79, 2.1], [9.8, -5.79, 2.7])} fill="#e8402c" />
       <Parts list={([[8.7, -3.9, "#e8402c"], [9.95, -3.9, "#ffc823"], [11.2, -3.9, "#35a5e0"], [8.7, -2.1, "#7cc84a"], [11.2, -2.1, "#ff8fb8"]] as const).flatMap(([x, y, c]) => [box(x, y, 0.06, 0.75, 1.35, 0.32, c), box(x + 0.08, y + 0.3, 0.38, 0.59, 0.7, 0.24, "#2b3742"), box(x + 0.08, y + 0.3, 0.62, 0.59, 0.7, 0.05, c)])} />
+      {/* The office of the online taxi: a green building with a big phone on its roof, and three taxis in front. */}
+      <Area x={-6.6} y={0.1} w={6.4} d={5.7} c="#e9edf1" /><Area x={-6.45} y={0.25} w={6.1} d={5.4} c="#7d8894" />{[0.9, 2.2, 3.5, 4.8].map((y) => <Area key={y} x={-2.7} y={y} w={2.1} d={0.08} c="#ffffff" />)}
+      <Parts list={[box(-6.2, 0.7, 0, 2.6, 4.4, 1.7, "#eafff3"), box(-6.35, 0.55, 1.7, 2.9, 4.7, 0.24, "#12915a"), box(-3.6, 2.4, 0, 0.06, 1, 1.15, "#8fd6f5"), box(-3.6, 2.15, 1.2, 0.4, 1.5, 0.12, "#ffd23f"), ...[0.95, 1.65, 3.7, 4.4].map((y) => box(-3.6, y, 0.55, 0.04, 0.5, 0.65, "#8fd6f5")), ...[-5.8, -5, -4.2].map((x) => box(x, 5.1, 0.55, 0.5, 0.04, 0.65, "#8fd6f5")), box(-5.5, 2.3, 1.94, 0.24, 1.2, 1.7, "#26333f"), box(-5.26, 2.4, 2.1, 0.03, 1, 1.38, "#dffbe9"), box(-5.23, 2.55, 2.5, 0.03, 0.7, 0.36, "#22b573"), box(-5.23, 2.7, 2.86, 0.03, 0.4, 0.2, "#22b573"),
+        ...([[1.15, "#22b573"], [2.45, "#ffc21a"], [3.75, "#22b573"]] as const).flatMap(([y, c]) => [box(-2.5, y, 0.08, 1.6, 0.8, 0.34, c), box(-2.2, y + 0.08, 0.42, 0.8, 0.64, 0.26, "#2b3742"), box(-2.2, y + 0.08, 0.68, 0.8, 0.64, 0.05, c), box(-1.88, y + 0.2, 0.73, 0.16, 0.4, 0.16, "#ffffff")])]} />
       {/* The driving school: a yellow building with a blue roof, a sign, a practice ground with cones, and the yellow car. */}
       <Area x={0.1} y={-6.6} w={5.7} d={6.4} c="#e9edf1" /><Area x={0.25} y={-6.45} w={5.4} d={6.1} c="#7d8894" /><Area x={0.7} y={-3.1} w={4.5} d={0.1} c="#ffffff" />{[1.2, 2.2, 3.2, 4.2].map((x) => <Area key={x} x={x} y={-1.55} w={0.5} d={0.1} c="#ffd23f" />)}<Area x={4.3} y={-1.3} w={1.1} d={0.08} c="#ffffff" /><Area x={4.3} y={-2.9} w={0.08} d={1.6} c="#ffffff" />
       <Parts list={[box(0.7, -6.2, 0, 4.4, 2.4, 1.7, "#ffd36b"), box(0.55, -6.35, 1.7, 4.7, 2.7, 0.24, "#1767c4"), box(2.4, -3.8, 0, 1, 0.06, 1.15, "#e8f6ff"), box(2.15, -3.8, 1.2, 1.5, 0.4, 0.12, "#e8443a"), ...[0.95, 1.65, 3.7, 4.4].map((x) => box(x, -3.8, 0.55, 0.5, 0.04, 0.65, "#8fd6f5")), ...[-5.8, -4.8].map((y) => box(5.1, y, 0.55, 0.04, 0.6, 0.65, "#8fd6f5")), box(1.5, -4, 1.94, 2.8, 0.14, 0.75, "#0b4c9e"), box(1.65, -3.86, 2.1, 2.5, 0.02, 0.4, "#ffd23f"),
@@ -102,7 +107,7 @@ const Ground = memo(function Ground() {
 });
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
-export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onGifts }: { onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onGifts }: { onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const pin = "absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
@@ -134,6 +139,9 @@ export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz, 
         {(() => { const low = state.level < CINEMA.level, calls = cinemaCalls(state, dayOf(now)); return (
           <button type="button" disabled={low} onClick={onCinema} style={put(at.cinema)} className={clsx("group", pin)} aria-label={low ? t(`Bioskop drive-in, terbuka di level ${CINEMA.level}`, `Drive-in cinema, opens at level ${CINEMA.level}`) : calls ? t("Bioskop drive-in, penonton sudah menunggu", "Drive-in cinema, the audience is waiting") : t("Bioskop drive-in", "Drive-in cinema")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><CinemaIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {CINEMA.level}</> : t("Bioskop", "Cinema"))}</button>); })()}
+        {(() => { const low = state.level < TAXI.level, calls = !state.taxi.rides && !low; return (
+          <button type="button" disabled={low} onClick={onTaxi} style={put(at.taxi)} className={clsx("group", pin)} aria-label={low ? t(`Kantor taxi online, terbuka di level ${TAXI.level}`, `Online taxi office, opens at level ${TAXI.level}`) : t("Kantor taxi online", "Online taxi office")}>
+            <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><TaxiIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {TAXI.level}</> : "Taxi")}</button>); })()}
         {(() => { const low = state.level < SCHOOL.level, calls = schoolCalls(state); return (
           <button type="button" disabled={low} onClick={onSchool} style={put(at.school)} className={clsx("group", pin)} aria-label={low ? t(`Sekolah mengemudi, terbuka di level ${SCHOOL.level}`, `Driving school, opens at level ${SCHOOL.level}`) : calls ? t("Sekolah mengemudi, ada pelajaran baru", "Driving school, a new lesson waits") : t("Sekolah mengemudi", "Driving school")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><SchoolIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {SCHOOL.level}</> : t("Sekolah", "School"))}</button>); })()}

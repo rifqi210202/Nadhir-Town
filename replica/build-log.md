@@ -983,6 +983,18 @@ The owner picked it from a list of buildings I had offered, on the map and in 3D
 - **The map got taller**, from 1010 to 1135, because the school stands behind the other houses. The rest of the map is drawn about 11% smaller on a wide screen.
 - **Not known yet:** how hard it is for a person. The times and prizes are a first guess, and nobody has driven it on a real phone.
 
+## Online taxi (v1.91, 2026-12-29)
+
+The owner asked for an online taxi with an office on the map, and passengers "at any time". So there is no limit a day, no waiting and no fuel.
+
+- **A town to drive in.** `taxi.ts` has a grid of 6 by 5 junctions with 16 places. Unlike a lesson you may drive anywhere. The navigator finds the shortest way without turning around, and thinks again at every junction.
+- **The whole ride is done again** from the keys, like a driving lesson. The lights follow the clock of the ride, and the other cars follow simple rules, so the engine sees the same traffic as the player.
+- **Traffic that cannot lock up.** Every other car drives around its own blocks, always to the left, and no two share a street side. They stop for you, for red lights, and before a junction when you are coming. That last rule took a careful computer driver from 92% to more than 99% of rides without a mistake.
+- **Every order is possible.** `chauffeur` drives with the four keys of the player. 599 of 600 orders came out at 5.0, and all of them within the time.
+- **Fares.** Paid by distance, so looking for other orders brings nothing. The rating decides the tip, not the fare. Rush hours follow the clock of the device, like day and night in the garage. A ride that starts in the rush hour is paid for it.
+- **The browser test drives a real ride.** `byTheClock` holds the clock of the page still between the keys, so the ride comes out the same on a slow machine.
+- **Not known yet:** what a person earns in ten minutes. With no limit a day the fares may turn out too high or too low next to other work.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

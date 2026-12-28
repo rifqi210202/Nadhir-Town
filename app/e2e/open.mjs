@@ -44,3 +44,12 @@ export async function open(browser, shots, kind, options, url) {
   };
   return { kind, on, url, resume, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio };
 }
+
+/** Drives a written list of keys (pairs of a tick and the keys from then on) in a window that runs 60 steps a second. The clock of the page stands still in between, so a slow machine drives it just the same. `until` stops early at that tick. */
+export const byTheClock = (page, moves, until = Infinity) => page.evaluate(async ([moves, until]) => {
+  const names = [[1, "ArrowUp"], [2, "ArrowDown"], [4, "ArrowLeft"], [8, "ArrowRight"]], real = Performance.prototype.now, start = real.call(performance); let now = start, held = 0; performance.now = () => now;
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r())), key = (type, k) => window.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true, cancelable: true })); await frame(); await frame();
+  const go = async (tick) => { const to = start + ((tick + 0.5) * 1000) / 60; while (to - now > 240) { now += 200; await frame(); } now = to; };
+  for (let i = 0; i < moves.length && moves[i] < until; i += 2) { if (i) await go(moves[i]); for (const [bit, k] of names) if (held & bit && !(moves[i + 1] & bit)) key("keyup", k); for (const [bit, k] of names) if (!(held & bit) && moves[i + 1] & bit) key("keydown", k); held = moves[i + 1]; }
+  if (until < 1e9) { await go(until); await frame(); await frame(); return; } for (let i = 0; i < 20; i++) { now += 200; await frame(); } const gap = now - real.call(performance); performance.now = () => real.call(performance) + gap;
+}, [moves, Number.isFinite(until) ? until : 1e9]).then(() => {});

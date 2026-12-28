@@ -80,7 +80,7 @@ function Hall({ car, onCar, onGo }: { car: string; onCar: (id: string) => void; 
   );
 }
 
-const dress = async (c: OwnedCar) => { const f = c.fit ?? {}, coat = coatOf(f), [skin, plate] = await Promise.all([coat ? liverySheet(c.model, coat, 1).catch(() => null) : null, f.plate && f.plate !== "standard" ? plateSheet(f.plate).catch(() => null) : null]); return { look: { model: c.model, paint: c.paint, rim: c.rim, body: f.body, lights: f.lights, tires: f.tires, lift: liftOf(f.suspension), film: filmOf(f.glass), neon: neons[f.lights ?? ""] }, skin, plate, spots: plateSpots(c.model) }; };
+export const dress = async (c: OwnedCar) => { const f = c.fit ?? {}, coat = coatOf(f), [skin, plate] = await Promise.all([coat ? liverySheet(c.model, coat, 1).catch(() => null) : null, f.plate && f.plate !== "standard" ? plateSheet(f.plate).catch(() => null) : null]); return { look: { model: c.model, paint: c.paint, rim: c.rim, body: f.body, lights: f.lights, tires: f.tires, lift: liftOf(f.suspension), film: filmOf(f.glass), neon: neons[f.lights ?? ""] }, skin, plate, spots: plateSpots(c.model) }; };
 /** What to do now, in a few words. */
 function order(x: Lesson, r: Run): Text {
   const s = x.steps[Math.min(r.step, x.steps.length - 1)];

@@ -88,7 +88,7 @@ export const pointsOf = (x: Lesson, r: Pick<Run, "faults" | "tick">) => Math.max
 export const starsFor = (points: number) => SCHOOL.stars.filter((s) => points >= s).length;
 
 /** Do these two boxes touch? Each is a middle, a heading and half its length and width. */
-function touch(ax: number, az: number, ah: number, al: number, aw: number, bx: number, bz: number, bh: number, bl: number, bw: number) {
+export function touch(ax: number, az: number, ah: number, al: number, aw: number, bx: number, bz: number, bh: number, bl: number, bw: number) {
   const dx = bx - ax, dz = bz - az; if (Math.hypot(dx, dz) > Math.hypot(al, aw) + Math.hypot(bl, bw)) return false;
   for (const a of [ah, ah + Math.PI / 2, bh, bh + Math.PI / 2]) { const c = Math.cos(a), s = Math.sin(a), reach = (h: number, l: number, w: number) => Math.abs(Math.cos(h) * c + Math.sin(h) * s) * l + Math.abs(-Math.sin(h) * c + Math.cos(h) * s) * w; if (Math.abs(dx * c + dz * s) > reach(ah, al, aw) + reach(bh, bl, bw)) return false; }
   return true;
@@ -98,9 +98,9 @@ const L = SCHOOL.long / 2, W = SCHOOL.wide / 2, turnTo = (a: number) => Math.ata
 const past = (s: Step, x: number, z: number) => { const c = Math.cos(rad(s.h)), n = Math.sin(rad(s.h)); return { on: (x - s.at[0]) * c + (z - s.at[1]) * n, off: Math.abs(-(x - s.at[0]) * n + (z - s.at[1]) * c) }; };
 export const FAST = 40 / SCHOOL.kmh, ROOM = 7.5;
 
-/** One sixtieth of a second. */
-export function step(x: Lesson, r: Run) {
-  if (r.over) return; r.tick++; const gas = r.keys & GAS, brake = r.keys & BRAKE, side = (r.keys & RIGHT ? 1 : 0) - (r.keys & LEFT ? 1 : 0), dt = 1 / SCHOOL.hz, was = { x: r.x, z: r.z, h: r.h }, before = middle(r), fast = Math.abs(r.v);
+/** One sixtieth of a second of driving, with nothing in the way. The taxi drives like this too. */
+export function roll(r: Pick<Run, "x" | "z" | "h" | "v" | "steer" | "keys" | "rev">) {
+  const gas = r.keys & GAS, brake = r.keys & BRAKE, side = (r.keys & RIGHT ? 1 : 0) - (r.keys & LEFT ? 1 : 0), dt = 1 / SCHOOL.hz, fast = Math.abs(r.v);
   // The faster it goes, the less the wheels turn.
   const most = SCHOOL.steer / (1 + (fast / 6.5) ** 2), aim = side * most, pace = (side ? 1.9 : 2.6) * dt; r.steer += Math.max(-pace, Math.min(pace, aim - r.steer));
   if (brake && !r.rev) { r.v = r.v > 0 ? Math.max(0, r.v - 10.5 * dt) : Math.min(0, r.v + 10.5 * dt); }
@@ -108,6 +108,10 @@ export function step(x: Lesson, r: Run) {
   else if (gas) r.v = r.v < 0 ? Math.min(0, r.v + 10.5 * dt) : Math.min(SCHOOL.top, r.v + 4.6 * (1 - 0.8 * (r.v / SCHOOL.top) ** 2) * dt);
   else r.v = r.v > 0 ? Math.max(0, r.v - (1.1 + r.v * 0.12) * dt) : Math.min(0, r.v + 2.4 * dt);
   const a = (r.v * Math.tan(r.steer) * dt) / SCHOOL.base; r.x += Math.cos(r.h + a / 2) * r.v * dt; r.z += Math.sin(r.h + a / 2) * r.v * dt; r.h += a;
+}
+/** One sixtieth of a second. */
+export function step(x: Lesson, r: Run) {
+  if (r.over) return; r.tick++; const was = { x: r.x, z: r.z, h: r.h }, before = middle(r); roll(r);
   let m = middle(r); const fault = (id: FaultId) => { r.faults.push({ id, tick: r.tick }); };
   for (const s of x.solids) if (touch(m.x, m.z, r.h, L, W, s.at[0], s.at[1], rad(s.h ?? 0), s.l / 2, s.w / 2)) { const hard = Math.abs(r.v) > 0.25 && r.tick - r.bump > 40; r.x = was.x; r.z = was.z; r.h = was.h; r.v = 0; m = before; if (hard) { r.bump = r.tick; fault("crash"); } break; }
   const c = Math.cos(r.h), n = Math.sin(r.h);
@@ -124,7 +128,7 @@ export function step(x: Lesson, r: Run) {
   if (!r.over && pointsOf(x, r) < SCHOOL.pass) r.over = "points"; if (!r.over && r.tick >= SCHOOL.most) r.over = "time";
 }
 /** Other keys from now on. Pressing the brake while the car stands still drives it backwards. */
-export function press(r: Run, keys: number) { if (keys & BRAKE && !(r.keys & BRAKE)) r.rev = r.v < 0.12; r.keys = keys; }
+export function press(r: Pick<Run, "keys" | "rev" | "v">, keys: number) { if (keys & BRAKE && !(r.keys & BRAKE)) r.rev = r.v < 0.12; r.keys = keys; }
 
 /** Drives a lesson again from its keys: pairs of a tick and the keys from then on. Null when the game could not have written it. */
 export function replay(x: Lesson, moves: unknown): Run | null {
