@@ -856,6 +856,17 @@ The last big thing of the 2010 game that was missing: a field of cars on an oval
 - **Nothing new in the save.** A run knows its bay, and a busy bay can be neither sold nor changed, so the bay is still the same when the pay is collected.
 - **The equipment stands along the two back edges only.** The car is drawn over the bay, so anything in front would end up under it. A turned bay keeps its equipment at the back.
 
+## Many more missions (v1.80, 2026-12-28)
+
+The owner asked for as many daily and weekly missions as possible.
+
+- **Fifteen at a time, from a pool of 213.** 109 for a day and 104 for a week. The first five of a day and a week are the same as before, so nobody loses a mission in the middle of a day. The other ten come from `tasks.ts`: 48 kinds of things to do, most of them in two or three sizes, never two sizes of one thing at once.
+- **The last extra asks for 12 of 15.** Some missions need a good car, a race crew or a bit of luck. Three can be skipped.
+- **Only things that can be repeated.** Nothing about expanding the lot, collecting stickers or story chapters, because those run out. Sizes stay below the daily limits, such as three quizzes or five free searches in the scrap heaps.
+- **The level is taken when the day begins.** Otherwise a level gained at noon would swap missions that were half done.
+- **Gems stay rare:** one more a day and four more a week than before, for whoever does twelve.
+- **An old mistake:** "Help a neighbor 3 times" counted houses, not chores. With one neighbor open at level 1 it could not be done. Every chore counts now.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

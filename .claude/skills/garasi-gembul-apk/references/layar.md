@@ -8,7 +8,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 
 | Layar | Komponen | File | Isi |
 |---|---|---|---|
-| S01 | `Landing` | `game/landing.tsx:57` |  |
+| S01 | `Landing` | `game/landing.tsx:58` |  |
 | S02 | `Start` | `game/play.tsx:31` | The game has no accounts by choice: a name is all it asks, and the save stays in this browser |
 | S04 | `Garage` | `game/garage.tsx:98` | the home of the game |
 | S06 | `JobsWindow` | `game/jobs-window.tsx:46` | Pick a job and who does it, or look at the one that is running |
@@ -28,8 +28,8 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S20 | `SurpriseBox` | `game/box-window.tsx:31` | a tab of the Mystery Box window. The prize is drawn by the rules; this only opens the lid. Every chance is on the page before you pay |
 | S21 | `TrailWindow` | `game/trail-window.tsx:30` | A new map every two weeks. The prizes are always shown before you choose a road |
 | S22 | `LoginBoard` | `game/login-window.tsx:20` | The gift of today on top, then the week and the month it belongs to |
-| S24 | `Guide` | `game/landing.tsx:81` | the guide half. Numbers come from the catalog, so they cannot go stale |
-| S24 | `Versions` | `game/landing.tsx:168` | the other half: what is new, newest first |
+| S24 | `Guide` | `game/landing.tsx:82` | the guide half. Numbers come from the catalog, so they cannot go stale |
+| S24 | `Versions` | `game/landing.tsx:169` | the other half: what is new, newest first |
 | S26 | `PhotoWindow` | `game/photo-window.tsx:174` | The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere |
 | S29 | `TourWindow` | `game/tour-window.tsx:21` | Where to go, and who comes along |
 | S30 | `CarShow` | `game/events-window.tsx:50` | Before you enter: the wishes of the day and your points. After: the whole field |
@@ -176,7 +176,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/login-window.tsx` | 9 | claimDaily | S22. The gift of today on top, then the week and the month it belongs to. |
 | `game/mail-window.tsx` | 7 | readLetter, dropMail, takeMail | The mailbox beside the garage. The dot is there while something is unread or still has a gift in it. |
 | `game/market-window.tsx` | 17 | marketBuy, marketSell | S42. Buy and sell cars at prices that follow the demand. Buying and selling always happen on the page with the price of the week. |
-| `game/missions.tsx` | 12 | claimToday, claimWeekLeft, claimWeek, claimChain, claimMission | S15. Opens on the tab that has something to collect. |
+| `game/missions.tsx` | 14 | claimToday, claimAllToday, claimWeekLeft, claimWeek, claimAllWeek, claimChain, claimMission | S15. Opens on the tab that has something to collect. |
 | `game/music-window.tsx` | 7 |  | S45. The player's own songs in place of the tunes of the game. |
 | `game/my-cars.tsx` | 29 | fitRim, fitPart, tuneUp, paint, fitLivery | S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. |
 | `game/mystery-window.tsx` | 16 | spinAgain, spin, claimSpin | S43. The machine, and then the car on a stage in its own color. A car that was not taken yet waits here, also after closing the game. |

@@ -42,6 +42,8 @@ Balapan oval (S117 sampai S120, v1.78) memakai `oval.ts` apa adanya, dengan cara
 
 Lapak khusus (S121, v1.79) hanya butuh `bays.ts` dan tab keempat di jendela pekerjaan. Kerjakan bersama jendela pekerjaan. Lapak dikenali lewat `kind === "bay"`, bukan lewat id-nya.
 
+Misi harian dan mingguan (v1.80) memakai `tasks.ts` dan `quest.ts` apa adanya. Isinya sampai 15 baris, jadi pakai daftar yang bisa digulir, bukan kolom tetap.
+
 Kado untuk tetangga (v1.73) memakai `gifts.ts` apa adanya. Layarnya hanya mengirim `sendGift` dan menampilkan hasilnya (`given`). Gambar kado, kertas, dan kotaknya ada di `gift-art.tsx` sebagai SVG, jadi bisa dipindah ke `react-native-svg` hampir tanpa perubahan; `pattern` untuk kertas kado didukung di sana. Gerakan tutup kotak (`gift-lid`) dan isi yang naik (`gift-up`) ada di `globals.css` dan perlu ditulis ulang dengan Reanimated. Surat balasannya muncul sendiri lewat `mailbox()`.
 
 Halaman statistik (v1.74) memakai `stats.ts` apa adanya. Pencatatnya (`tally`) berjalan di dalam `run()`, jadi aplikasi tidak perlu mencatat apa pun sendiri. `stats-window.tsx` hanya menampilkan `state.stats` dan `state.counts`. Grafiknya kolom biasa dari `View` tanpa pustaka grafik; sentuhan memilih hari dari posisi jari, dan tabelnya bisa jadi `FlatList`. `Intl.DateTimeFormat` dengan `timeZone: "UTC"` perlu diperiksa di Hermes. Rekor yang pecah datang dari `out.records` dan muncul di `xp-gain.tsx`.

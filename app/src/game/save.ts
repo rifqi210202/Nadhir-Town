@@ -72,7 +72,7 @@ function check(s: State) {
   for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
   for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); }
   [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);
-  [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.days); count(s.can);
+  [s.counts, s.wins.by, s.street, s.today.counts].forEach(counts); count(s.daily.days); count(s.can); if (s.today.level !== undefined) { count(s.today.level); need(s.today.level >= 1); }
   words([s.show.day]); [s.show.level, s.show.place].forEach(count); if (s.show.car) look(s.show.car);
   [s.league.week, s.league.points, ...s.league.claimed].forEach(count); s.league.prizes.forEach((p) => [p.week, p.points, p.place].forEach(count));
   count(s.bet.week); need(record(s.bet.done)); for (const [id, how] of Object.entries(s.bet.done)) { cat.bettor(id); need(how === "won" || how === "lost"); }

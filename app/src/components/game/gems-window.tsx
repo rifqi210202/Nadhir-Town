@@ -26,8 +26,8 @@ export function GemsWindow({ onClose }: { onClose: () => void }) {
   const ways: [string, string][] = [
     ...(next <= cat.MAX_LEVEL ? [[t(`Capai level ${next}`, `Reach level ${next}`), `+${cat.levelReward(next).credits}`] as [string, string]] : []),
     [t("Bonus harian, hari ke-2, 4, dan 6 tiap minggu", "The daily bonus on days 2, 4 and 6 of the week"), cat.range(Array.from({ length: WEEK }, (_, i) => dayGift(i + 1).credits ?? []).flat())],
-    [t("Selesaikan kelima misi harian", "Finish all five daily missions"), `+${cat.DAILY_ALL.credits}`],
-    [t("Selesaikan kelima misi mingguan", "Finish all five weekly missions"), `+${WEEK_GOALS[1].pay.credits}`],
+    ...cat.DAILY_GOALS.filter((g) => g.pay.credits).map((g) => [t(`Selesaikan ${g.at} misi harian`, `Finish ${g.at} daily missions`), `+${g.pay.credits}`] as [string, string]),
+    ...WEEK_GOALS.filter((g) => g.pay.credits).map((g) => [t(`Selesaikan ${g.at} misi mingguan`, `Finish ${g.at} weekly missions`), `+${g.pay.credits}`] as [string, string]),
     [t("Kalahkan bos terakhir petualangan", "Beat the last boss of an adventure"), `+${cat.TRAIL.gems}`],
     [t("Taklukkan satu tempat di peta kota", "Clear a place on the town map"), cat.range(cat.spots.map((s) => s.credits))],
     [t("Pajang mobil di pameran", "Show a car at the exhibition"), cat.range(EXPO.prizes)],

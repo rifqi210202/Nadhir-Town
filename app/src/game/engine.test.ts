@@ -37,6 +37,7 @@ import { crosswise, medalOf, newStop, nextBolt, NO_TIRES, planOf, press, presses
 import { filled, NO_ALBUM, page, pages, pagesReady, pageState, photoIn, photoMoods, photoPlaces, slotKeys, type Shot } from "./album.ts";
 import { carSet, carSets, setCount, setsOf, setsReady, setState } from "./sets.ts";
 import { refitPrice, specials } from "./bays.ts";
+import { dayTasks, TASKS, tasksOn, weekTasks, type Task } from "./tasks.ts";
 import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
 import { CHAMP, champId, champRace, leagues, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, seasonOf as champSeason, sideOf, tableOf, type Run } from "./champ.ts";
@@ -369,11 +370,11 @@ test("daily missions: five a day, counted for that day only, paid once, with ext
   s = run(s, "claimToday", { mission: "three" }, T).state; const b = run(s, "claimToday", { mission: "all" }, T); assert.equal(b.state.credits, g + 1); refuses("claimed", () => run(b.state, "claimToday", { mission: "all" }, T)); assert.equal(b.state.counts.daily_done, 5, "the extras are not missions");
   refuses("not_ready", () => run(b.state, "claimToday", { mission: cat.missionsOn(dayOf(T + D))[0].id }, T + D)); assert.equal(dailyMissions(b.state, T + D).list.every((x) => x.n === 0 && !x.claimed), true);
 });
-test("weekly missions: five a week for your level, paid once, and forgotten rewards are kept", () => {
+test("weekly missions: up to fifteen a week for your level, paid once, and forgotten rewards are kept", () => {
   const D = 86_400_000, W = 7 * D, week = weekOf(T), seen = new Set<string>();
-  for (let w = week; w < week + 200; w++) for (const level of [1, 2, 3, 30]) { const l = questsOn(w, level); assert.equal(new Set(l.map((q) => q.id)).size, 5); assert.ok(l.every((q) => q.level <= level) && l[0].event === "daily_done"); l.forEach((q) => seen.add(q.id)); }
+  for (let w = week; w < week + 200; w++) for (const level of [1, 2, 3, 30]) { const l = questsOn(w, level); assert.equal(new Set(l.map((q) => q.event)).size, l.length); assert.ok(level === 1 ? l.length >= 12 : l.length === TASKS); assert.ok(l.every((q) => q.level <= level) && l[0].event === "daily_done"); l.slice(0, 5).forEach((q) => seen.add(q.id)); }
   assert.equal(seen.size, weeklyPool.length + 1, "each one comes up"); assert.ok(weeklyPool.filter((q) => q.level === 1).length >= 4);
-  let s = game({ level: 1, coins: 0, credits: 0 }); const list = questsOn(week, 1); refuses("not_ready", () => run(s, "claimWeek", { week, mission: list[1].id }, T)); assert.equal(questsWait(s, T), 0);
+  let s = game({ level: 1, coins: 0, credits: 0 }); const list = questsOn(week, 1).slice(0, 5); refuses("not_ready", () => run(s, "claimWeek", { week, mission: list[1].id }, T)); assert.equal(questsWait(s, T), 0);
   // Progress comes from playing, and only from this week
   const job = run({ ...s, coins: 500 }, "startJob", { id: "r", job: "rinse", bay: bay(s) }, T).state, paid = run(job, "collect", { run: "r" }, T + rinse.ms).state; assert.equal(paid.quest.counts.job_collected, 1); assert.equal(paid.quest.week, week); assert.deepEqual(questNow(paid, T + W).counts, {});
   const counts = (n: number) => Object.fromEntries(list.slice(0, n).map((q) => [q.event, q.target])), at = (n: number, claimed: string[] = []) => ({ ...s, quest: { week, level: 1, counts: counts(n), claimed, left: { coins: 0, credits: 0 } } });
@@ -381,7 +382,7 @@ test("weekly missions: five a week for your level, paid once, and forgotten rewa
   const sum = list.reduce((a, q) => a + q.coins, 0) + 4500, half = run(at(5), "claimWeek", { week, mission: "all" }, T).state; assert.deepEqual([half.coins, half.credits], [3000, 3]); refuses("claimed", () => run(half, "claimWeek", { week, mission: "all" }, T));
   s = at(5); for (const m of [...list.map((q) => q.id), "three", "all"]) s = run(s, "claimWeek", { week, mission: m }, T).state; assert.deepEqual([s.coins, s.credits], [sum, 3]); assert.equal(questsWait(s, T), 0); assert.deepEqual(questNow(s, T + W).left, { coins: 0, credits: 0 });
   // A level gained during the week changes neither the missions nor the pay
-  assert.deepEqual(weekly({ ...at(1), level: 9 }, T).list.map((q) => [q.m.id, q.pay.coins]), list.map((q) => [q.id, q.coins])); assert.ok(weekly({ ...at(1), level: 9 }, T + W).list[0].pay.coins > list[0].coins);
+  assert.deepEqual(weekly({ ...at(1), level: 9 }, T).list.slice(0, 5).map((q) => [q.m.id, q.pay.coins]), list.map((q) => [q.id, q.coins])); assert.ok(weekly({ ...at(1), level: 9 }, T + W).list[0].pay.coins > list[0].coins);
   // Whoever forgets gets it later, once, also after several weeks
   const late = T + 3 * W; refuses("ended", () => run(half, "claimWeek", { week, mission: "three" }, late)); assert.equal(questsWait(half, late), 1); const got = run(half, "claimWeekLeft", {}, late); assert.deepEqual([got.state.coins, got.state.credits], [sum, 3]); refuses("claimed", () => run(got.state, "claimWeekLeft", {}, late)); refuses("claimed", () => run(half, "claimWeekLeft", {}, T));
   assert.deepEqual(readBackup(makeBackup(half, T), T)?.state.quest, half.quest); const old = JSON.parse(JSON.stringify(half)); delete old.quest; assert.equal(upgradeSave(old, T).quest.week, 0);
@@ -1713,4 +1714,21 @@ test("special bays: every job has one, only the time changes, and a bay is chang
   const crewed = run({ ...s, crew: { agus: 0 } }, "startJob", { id: "p", job: "polish", bay: b, crew: "agus" }, T).state.runs[0]; assert.ok(crewed.endsAt - T <= polish.ms * 0.75);
   const paid = run(fast, "collect", { run: "p" }, r.endsAt).state; assert.equal(paid.counts.special_job, 1); assert.equal(paid.counts.bay_special, 1);
   assert.ok(refitPrice("bay_seat", "bay_tire") === 0 && refitPrice("bay", "bay_tire") === 2000);
+});
+
+test("the big mission pool: fifteen a day, nothing twice, nothing closed, and everything claimed in one go", () => {
+  const D = 86_400_000, all = [...dayTasks.flat(), ...weekTasks.flat()], old = [...cat.dailyPool, ...cat.dailyMore, ...weeklyPool]; assert.equal(new Set([...all, ...old].map((m) => m.id)).size, all.length + old.length); assert.ok(dayTasks.flat().length + 10 > 100 && weekTasks.flat().length > 90);
+  for (const m of all) { assert.ok(m.title[0] !== m.title[1] && !/undefined|NaN/.test(m.title.join()) && m.coins > 0 && m.target > 0, m.id); }
+  for (const sizes of [...dayTasks, ...weekTasks]) for (let k = 1; k < sizes.length; k++) assert.ok(sizes[k].target > sizes[k - 1].target && sizes[k].coins > sizes[k - 1].coins && sizes[k].level >= sizes[k - 1].level, sizes[k].id);
+  const seen = new Set<string>(); for (let d = 0; d < 700; d++) { const day = dayOf(T + d * D); for (const level of [1, 3, 8, 30]) { const l = tasksOn(day, level); assert.equal(l.length, TASKS); assert.equal(new Set(l.map((m) => m.event)).size, TASKS); assert.deepEqual(l.slice(0, 5), cat.missionsOn(day)); for (const m of l.slice(5) as Task[]) { assert.ok(m.level <= level, m.id); seen.add(m.id); } } }
+  for (let w = 0; w < 700; w++) for (const q of questsOn(2000 + w, 30).slice(5)) seen.add(q.id); assert.equal(seen.size, all.length, "each one comes up");
+  // The level the day began with counts, so a level gained at noon changes nothing
+  const day = dayOf(T), list = tasksOn(day, 4), counts = Object.fromEntries(list.map((m) => [m.event, m.target])), s = game({ level: 9, coins: 0, credits: 0, today: { day, level: 4, counts, claimed: [list[0].id] } }); assert.deepEqual(dailyMissions(s, T).list.map((x) => x.m.id), list.map((m) => m.id));
+  const a = run(s, "claimAllToday", {}, T); assert.equal(a.state.coins, list.slice(1).reduce((n, m) => n + cat.dailyMissionCoins(m, 9), 0) + 200 + 300 + 600 + 1200); assert.equal(a.state.credits, 2); assert.equal(a.state.counts.daily_done, 14); assert.equal(a.state.today.claimed.length, 19); refuses("claimed", () => run(a.state, "claimAllToday", {}, T)); refuses("claimed", () => run(a.state, "claimToday", { mission: "eight" }, T));
+  assert.equal(run(game({ level: 7 }), "openChest", { id: "c", seed: 1 }, T).state.today.level, 7);
+  const week = weekOf(T), q = questsOn(week, 4), w = game({ level: 4, coins: 0, credits: 0, quest: { week, level: 4, counts: Object.fromEntries(q.map((m) => [m.event, m.target])), claimed: [], left: { coins: 0, credits: 0 } } }); refuses("ended", () => run(w, "claimAllWeek", { week: week - 1 }, T));
+  const b = run(w, "claimAllWeek", { week }, T); assert.equal(b.state.credits, 7); assert.equal(questsWait(b.state, T), 0); assert.equal(b.state.coins, weekly(w, T).wait.reduce((n, x) => n + x.pay.coins, 0)); refuses("claimed", () => run(b.state, "claimAllWeek", { week }, T));
+  // One chore counts right away, a house only when it is finished
+  const h = game({ level: 1 }), chores = choresOn(neighbors[0], day); let x = run(h, "help", { neighbor: neighbors[0].id, chore: chores[0].id }, T).state; assert.deepEqual([x.counts.chore_done, x.counts.neighbor_helped ?? 0], [1, 0]); for (const c of chores.slice(1)) x = run(x, "help", { neighbor: neighbors[0].id, chore: c.id }, T).state; assert.deepEqual([x.counts.chore_done, x.counts.neighbor_helped], [chores.length, 1]);
+  assert.equal(readBackup(makeBackup(a.state, T), T)?.state.today.level, 4);
 });

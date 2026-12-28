@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.80", date: "2026-12-28", name: ["Misi jauh lebih banyak", "Many more missions"], changes: [
+    ["Sekarang ada 15 misi setiap hari dan sampai 15 misi setiap minggu, dulu 5. Isinya diambil dari lebih dari 200 jenis dan disesuaikan dengan level kamu.", "There are 15 missions a day and up to 15 a week now, up from 5. They come from more than 200 kinds and fit your level."],
+    ["Misinya juga tentang drift, oval, kuis, bioskop, garasi impian, kado, rongsokan, peti emas, lapak khusus, dan masih banyak lagi.", "They also ask for drifting, ovals, the quiz, the drive-in, dream cars, gifts, the scrap heaps, the gold chest, special bays and much more."],
+    ["Hadiah tambahan baru setelah 8 dan 12 misi, dengan gems. Tiga misi yang tidak kamu suka boleh dilewati.", "New extras after 8 and 12 missions, with gems. You can skip three missions you do not like."],
+    ["Tombol Ambil semua hadiah mengambil semuanya sekali tekan.", "The Claim all rewards button collects everything with one press."],
+    ["Misi membantu tetangga sekarang menghitung setiap tugas. Dulu harus membereskan satu rumah penuh, dan di level awal misinya tidak bisa selesai.", "The missions about helping neighbors count every chore now. It used to take a whole house, and at low levels they could not be finished."]] },
   { id: "1.79", date: "2026-12-28", name: ["Lapak khusus", "Special work bays"], changes: [
     ["Empat lapak khusus: ban, cat, mesin, dan interior. Pekerjaan yang cocok selesai 25% lebih cepat dengan bayaran yang sama.", "Four special bays: tires, paint, engines and interiors. The jobs they are made for take 25% less time for the same pay."],
     ["Ubah lapak yang sudah ada lewat tab Lapak di jendela pekerjaan, tanpa perlu tempat baru. Atau beli yang baru lewat Tata.", "Change the bay you have in the Bay tab of the job window, without any new space. Or buy a new one under Edit."],

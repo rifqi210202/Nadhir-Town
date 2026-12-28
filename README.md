@@ -65,6 +65,12 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Misi harian dan mingguan
+
+1. Pilih **Misi**. Tab **Harian** berisi 15 misi baru setiap hari, dan tab **Mingguan** sampai 15 misi yang lebih besar.
+2. Misinya diambil dari lebih dari 200 jenis dan disesuaikan dengan level kamu.
+3. Ada hadiah tambahan setelah 3, 5, 8, dan 12 misi, jadi tiga misi boleh dilewati. Tombol **Ambil semua hadiah** mengambil semuanya sekaligus.
+
 ## Lapak khusus
 
 1. Klik lapak yang kosong, lalu buka tab **Lapak**.

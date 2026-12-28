@@ -17,6 +17,7 @@ import { dealerNow } from "./dealer.ts";
 import { AUCTION, isSpan, isStart, liveNow, lotCar, mineNow, readLot, sessionOf, slotsLeft, valueOf, yours, YOU, type Live, type Mine, type SpanId, type StartId } from "./auction.ts";
 import { dig, finds, isKind, JUNK, kinds, lacks, progress, searches, spareCount, spares, yardNow, type Count, type Dug, type PartKind, type Project } from "./junkyard.ts";
 import { questNow, weekly } from "./quest.ts";
+import { tasksOn } from "./tasks.ts";
 import { FREE_PLATE, readPlate } from "./plates.ts";
 import { canWash, mud, WASH, washPay } from "./wash.ts";
 import { isPrint, livery, PRINTS, readOwn, type Print } from "./livery.ts";
@@ -79,7 +80,7 @@ export type State = {
   /** How many racers you have beaten at each place on the map, 0 to 3. */
   street: Record<string, number>;
   /** What happened today, for the daily missions. */
-  today: { day: string; counts: Partial<Record<cat.EventName, number>>; claimed: string[] };
+  today: { day: string; /** The level the day began with. It decides which missions there are. Missing in older saves. */ level?: number; counts: Partial<Record<cat.EventName, number>>; claimed: string[] };
   /** The weekly missions: the level the week began with, what happened since, and rewards of older weeks. */
   quest: { week: number; level: number; counts: Partial<Record<cat.EventName, number>>; claimed: string[]; left: { coins: number; credits: number } };
   /** Where each story is. from is the count when this step opened. A missing entry is the first step, counted from zero. */
@@ -292,11 +293,12 @@ export function chainState(s: Pick<State, "chains" | "counts" | "level">, c: cat
 /** What this look still costs: the clothes in it that were never bought. */
 export const notOwned = (s: Pick<State, "wardrobe">, look: cat.Look) => cat.clothSlots.flatMap((slot) => cat.clothes.filter((c) => c.id === look[slot] && c.price > 0 && !s.wardrobe.includes(c.id)));
 export const tripOf = (s: Pick<State, "trips">, car: string) => s.trips.find((x) => x.car === car);
+const paySum = (list: { coins: number; credits?: number }[]) => { const coins = list.reduce((n, p) => n + p.coins, 0), credits = list.reduce((n, p) => n + (p.credits ?? 0), 0); return { coins, ...(credits && { credits }) }; };
 /** Today's missions with their progress. Yesterday's numbers count for nothing. */
 export function dailyMissions(s: Pick<State, "today" | "level">, now: number) {
-  const day = dayOf(now), t: Pick<State["today"], "counts" | "claimed"> = s.today.day === day ? s.today : { counts: {}, claimed: [] };
-  const list = cat.missionsOn(day).map((m) => { const n = Math.min(m.target, t.counts[m.event] ?? 0); return { m, n, done: n >= m.target, claimed: t.claimed.includes(m.id), pay: { coins: cat.dailyMissionCoins(m, s.level) } }; }), full = list.filter((x) => x.done).length;
-  return { list, full, goals: cat.DAILY_GOALS.map((g) => ({ ...g, done: full >= g.at, claimed: t.claimed.includes(g.id) })), endsAt: (Math.floor(now / 86_400_000) + 1) * 86_400_000 };
+  const day = dayOf(now), t: Pick<State["today"], "counts" | "claimed" | "level"> = s.today.day === day ? s.today : { counts: {}, claimed: [] };
+  const list = tasksOn(day, t.level ?? s.level).map((m) => { const n = Math.min(m.target, t.counts[m.event] ?? 0); return { m, n, done: n >= m.target, claimed: t.claimed.includes(m.id), pay: { coins: cat.dailyMissionCoins(m, s.level) } }; }), full = list.filter((x) => x.done).length;
+  return { list, full, goals: cat.DAILY_GOALS.filter((g) => g.at <= list.length).map((g) => ({ ...g, done: full >= g.at, claimed: t.claimed.includes(g.id) })), endsAt: (Math.floor(now / 86_400_000) + 1) * 86_400_000 };
 }
 
 type Box = { x: number; y: number; w: number; d: number };
@@ -348,7 +350,7 @@ const takenAway = (s: State, ripe: ReturnType<typeof full>) => tillSum(ripe.filt
 export const tutorialSteps = ["job_started", "job_collected", "car_painted", "race_run", "avatar_saved", "claim"] as const;
 export const TUTORIAL_DONE = tutorialSteps.length;
 const advance = (s: State, what: string) => { if (tutorialSteps[s.tutorial] === what) s.tutorial++; };
-const rollDay = (s: State, now: number) => { const day = dayOf(now); if (s.today.day !== day) s.today = { day, counts: {}, claimed: [] }; };
+const rollDay = (s: State, now: number) => { const day = dayOf(now); if (s.today.day !== day) s.today = { day, level: s.level, counts: {}, claimed: [] }; };
 const happened = (s: State, event: cat.EventName, now: number, times = 1) => {
   if (!times) return;
   rollDay(s, now); s.counts[event] = (s.counts[event] ?? 0) + times; s.today.counts[event] = (s.today.counts[event] ?? 0) + times; advance(s, event);
@@ -583,7 +585,7 @@ export const actions = {
   junkDig(s: State, i: { id: string; seed: number; free: boolean }, now: number): Outcome {
     if (s.junk.last === i.id) return {};
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= JUNK.level, "level"); const left = searches(s, now); need(left.free || left.more > 0, "claimed"); need(left.free || !i.free, "claimed");
-    if (!left.free) pay(s, { coins: -JUNK.coins }); s.junk = { ...s.junk, day: dayOf(now), n: left.n + 1, last: i.id };
+    if (!left.free) pay(s, { coins: -JUNK.coins }); s.junk = { ...s.junk, day: dayOf(now), n: left.n + 1, last: i.id }; happened(s, "junk_dug", now);
     const dug = dig(i.seed), f = finds.find((x) => x.id === dug.id)!; if (dug.kind) s.junk.parts[dug.kind] = (s.junk.parts[dug.kind] ?? 0) + f.parts!; if (dug.item) give(s, i.id, dug.item); s.can += f.fuel ?? 0;
     return { dug, reward: earn(s, { coins: f.coins, credits: f.credits, xp: JUNK.xp }) };
   },
@@ -834,7 +836,7 @@ export const actions = {
   help(s: State, i: { neighbor: string; chore: string }, now: number): Outcome {
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); const n = neighbors.find((x) => x.id === i.neighbor); need(n, "gone"); need(s.level >= n.level, "level");
     const day = dayOf(now); need(choresOn(n, day).some((c) => c.id === i.chore), "gone"); if (s.hood.day !== day) s.hood = { ...s.hood, day, done: {} };
-    const done = helpedAt(s, n.id, day); need(!done.includes(i.chore), "claimed"); s.hood.done[n.id] = [...done, i.chore];
+    const done = helpedAt(s, n.id, day); need(!done.includes(i.chore), "claimed"); s.hood.done[n.id] = [...done, i.chore]; happened(s, "chore_done", now);
     if (done.length + 1 < CHORES) return { reward: earn(s, { coins: n.tip, xp: 2 }) };
     const days = (s.hood.friends[n.id] ?? 0) + 1, at = HEARTS.findIndex((h) => h.days === days), gift = HEARTS[at]; s.hood.friends[n.id] = days; happened(s, "neighbor_helped", now);
     return { ...(gift && { heart: at + 1 }), reward: earn(s, { coins: n.tip + (gift?.coins ?? 0), credits: gift?.credits, xp: 2 }) };
@@ -1043,10 +1045,19 @@ export const actions = {
     s.trips = s.trips.filter((y) => y !== x); s.lastCollected = [x.id, ...s.lastCollected].slice(0, 20);
     const reward = earn(s, { coins: x.coins, xp: x.xp }); happened(s, x.ride ? "tour_done" : "delivery_done", now); if (x.ride) arrive(s, `trip:${x.delivery}`); return { reward };
   },
-  /** One of today's missions, or the extra for finishing three or all of them. */
+  /** One of today's missions, or an extra for finishing several of them. */
   claimToday(s: State, i: { mission: string }, now: number): Outcome {
     rollDay(s, now); const d = dailyMissions(s, now), goal = d.goals.find((g) => g.id === i.mission), one = d.list.find((x) => x.m.id === i.mission), x = goal ?? one; need(!s.today.claimed.includes(i.mission), "claimed"); need(x, "gone"); need(x.done, "not_ready");
     s.today.claimed.push(i.mission); if (one) { happened(s, "daily_done", now); advance(s, "claim"); } return { reward: earn(s, x.pay) };
+  },
+  /** Everything of today that is finished, in one go. */
+  claimAllToday(s: State, _: object, now: number): Outcome {
+    rollDay(s, now); const d = dailyMissions(s, now), ready = (x: { done: boolean; claimed: boolean }) => x.done && !x.claimed, list = d.list.filter(ready), goals = d.goals.filter(ready); need(list.length + goals.length, "claimed");
+    s.today.claimed.push(...list.map((x) => x.m.id), ...goals.map((g) => g.id)); if (list.length) { happened(s, "daily_done", now, list.length); advance(s, "claim"); } return { reward: earn(s, paySum([...list, ...goals].map((x) => x.pay))) };
+  },
+  claimAllWeek(s: State, i: { week: number }, now: number): Outcome {
+    s.quest = questNow(s, now); need(s.quest.week === i.week, "ended"); const list = weekly(s, now).wait; need(list.length, "claimed");
+    s.quest.claimed.push(...list.map((x) => x.id)); return { reward: earn(s, paySum(list.map((x) => x.pay))) };
   },
   /** The same for the week. `week` is the one the player saw. */
   claimWeek(s: State, i: { week: number; mission: string }, now: number): Outcome {
@@ -1262,7 +1273,7 @@ export const actions = {
   /** `free` is what the player saw on the button, so nobody pays by surprise around midnight. */
   openChest(s: State, i: { id: string; seed: number }, now: number): Outcome {
     if (s.chest.last === i.id) return {};
-    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(chestWait(s, now) === 0, "not_ready"); s.chest = { at: now, last: i.id };
+    need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(chestWait(s, now) === 0, "not_ready"); s.chest = { at: now, last: i.id }; happened(s, "chest_opened", now);
     const b = drawBonus(i.seed), coins = cat.chestCoins(s.level); s.can += b.fuel ?? 0;
     return { chest: { bonus: b.id }, reward: earn(s, { coins: coins * (1 + (b.times ?? 0)), credits: b.credits, xp: cat.CHEST.xp }) };
   },

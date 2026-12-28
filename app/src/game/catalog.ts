@@ -517,7 +517,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "bay_special" | "special_job" | "oval_run" | "oval_won" | "oval_podium" | "pit_perfect" | "duel_run" | "duel_won" | "block_cleared" | "trail_shop" | "gift_sent" | "gift_loved" | "gift_bow" | "drift_run" | "drift_won" | "drift_perfect" | "quiz_done" | "quiz_right" | "quiz_perfect" | "show_done" | "show_full" | "snack_sold" | "sponsor_signed" | "sponsor_paid" | "sponsor_done" | "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "chore_done" | "chest_opened" | "junk_dug" | "bay_special" | "special_job" | "oval_run" | "oval_won" | "oval_podium" | "pit_perfect" | "duel_run" | "duel_won" | "block_cleared" | "trail_shop" | "gift_sent" | "gift_loved" | "gift_bow" | "drift_run" | "drift_won" | "drift_perfect" | "quiz_done" | "quiz_right" | "quiz_perfect" | "show_done" | "show_full" | "snack_sold" | "sponsor_signed" | "sponsor_paid" | "sponsor_done" | "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -693,16 +693,17 @@ export const dailyPool: Mission[] = [
 ];
 /** Two of these join them. Kept apart, so that the three of a day never change when something is added here. */
 export const dailyMore: Mission[] = [
-  { id: "e-help", title: ["Bantu tetangga 3 kali", "Help a neighbor 3 times"], event: "neighbor_helped", target: 3, coins: 150 },
+  { id: "e-help", title: ["Kerjakan 3 tugas di rumah tetangga", "Do 3 chores for the neighbors"], event: "chore_done", target: 3, coins: 150 },
   { id: "e-start", title: ["Mulai 4 pekerjaan", "Start 4 jobs"], event: "job_started", target: 4, coins: 120 },
   { id: "e-photo", title: ["Foto garasimu", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 80 },
   { id: "e-box", title: ["Buka satu kotak kejutan", "Open a surprise box"], event: "box_opened", target: 1, coins: 80 },
 ];
 export const DAILY_ALL = { coins: 300, credits: 1 };
-/** On top of the missions themselves, for finishing this many. */
-export const DAILY_GOALS: { id: string; at: number; pay: { coins: number; credits?: number } }[] = [{ id: "three", at: 3, pay: { coins: 200 } }, { id: "all", at: 5, pay: DAILY_ALL }];
+/** On top of the missions themselves, for finishing this many. "all" is from the time when a day had five, and saves know it by that name. */
+export const DAILY_GOALS: { id: string; at: number; pay: { coins: number; credits?: number } }[] = [{ id: "three", at: 3, pay: { coins: 200 } }, { id: "all", at: 5, pay: DAILY_ALL }, { id: "eight", at: 8, pay: { coins: 600 } }, { id: "twelve", at: 12, pay: { coins: 1200, credits: 1 } }];
 /** Daily pay grows a little with the level. */
 export const dailyMissionCoins = (m: Mission, level: number) => m.coins + 20 * (level - 1);
+/** The first five of a day. The rest comes from tasks.ts. */
 export function missionsOn(day: string): Mission[] {
   let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   const out: Mission[] = [];
