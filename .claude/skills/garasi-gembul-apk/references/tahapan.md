@@ -42,7 +42,7 @@ Balapan oval (S117 sampai S120, v1.78) memakai `oval.ts` apa adanya, dengan cara
 
 Lapak khusus (S121, v1.79) hanya butuh `bays.ts` dan tab keempat di jendela pekerjaan. Kerjakan bersama jendela pekerjaan. Lapak dikenali lewat `kind === "bay"`, bukan lewat id-nya.
 
-Mobil derek (v1.83, S124) memakai `tow.ts` apa adanya: `callNow` memberi peta, `nextTo` titik yang bisa ditekan, `minutes` lamanya, lalu kirim kedua jalan dan dua tekanan ke `finishTow`. Truk, jalan, dan rumahnya digambar dengan kode di `tow-window.tsx`, jadi bisa ditiru dengan SVG atau Skia. Titik di peta minimal 44 dp, dan tekanan rantai dihitung saat jari menyentuh, bukan saat diangkat.
+Mobil derek (v1.83, S124) memakai `tow.ts` apa adanya: `callNow` memberi peta, `nextTo` titik yang bisa ditekan, `minutes` lamanya, lalu kirim kedua jalan dan dua tekanan ke `finishTow`. Truk dan jalan rayanya adalah gambar 3D jadi di `public/tow/trucks.webp` dan `street.webp`; letak dan rumus menaruh mobil di belakangnya ada di `ui/tow-art.tsx` (mobil memakai sudut `front`, dan moncongnya terangkat dengan `skewY`). Peta jalannya digambar dengan kode di `tow-window.tsx`, jadi bisa ditiru dengan SVG atau Skia. Titik di peta minimal 44 dp, dan tekanan rantai dihitung saat jari menyentuh, bukan saat diangkat.
 
 Sewa mobil (v1.82, S123) memakai `rent.ts` apa adanya dan menumpang di jendela pasar mobil. Mobil yang disewa disimpan sebagai `trip` dengan kolom `rent`, jadi kerjakan setelah antar barang. Penandanya harus muncul di dua tempat: di atas mobil di garasi dan di tempat mobil lantai 2. Cocok untuk notifikasi "mobil sudah kembali".
 

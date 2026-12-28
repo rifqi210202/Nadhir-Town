@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.84", date: "2026-12-28", name: ["Mobil derek 3D", "A tow truck in 3D"], changes: [
+    ["Ketiga truk derek sekarang model 3D dengan wajahnya masing-masing, difoto dari sudut yang sama dengan mobil yang mogok.", "All three tow trucks are 3D models now, each with a face of its own, seen from the same corner as the car that broke down."],
+    ["Di jalan, mobilnya mundur ke pengait lalu moncongnya terangkat. Jalan, rumah, dan pohonnya juga 3D.", "On the road the car rolls up to the hook and its nose goes up. The street, houses and trees are 3D too."]] },
   { id: "1.83", date: "2026-12-28", name: ["Mobil derek", "Tow truck"], changes: [
     ["Mobil orang mogok di kota, dan sekarang kamu bisa menjemputnya. Pangkalan derek ada di Peta kunjungan, mulai level 5.", "Cars break down in town, and now you can pick them up. The yard of the tow truck is on the map of Places to visit, from level 5."],
     ["Cari jalan tercepat lewat macet, jalan yang ditutup, dan gang sempit. Pulangnya harus lewat jalan lain, karena gang tidak muat kalau ada mobil di belakang.", "Find the quickest way past traffic jams, closed streets and narrow alleys. The way home is another one, because an alley is too tight with a car behind you."],

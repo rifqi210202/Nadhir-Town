@@ -111,7 +111,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 | `pictures.ts` | gambar livery pemain | simpan sebagai file di folder app |
 | `songs.ts` | lagu MP3 pemain | salin file ke folder app, paling banyak 20 lagu |
 | `sound.ts` | musik, balapan, efek | berhenti saat app ke latar belakang |
-| `tow.ts` | mobil derek | apa adanya. Peta jalannya dihitung dari `seed`, layar hanya menggambar |
+| `tow.ts` | mobil derek | apa adanya. Peta jalannya dihitung dari `seed`, layar hanya menggambar. Truknya gambar 3D di `public/tow/*.webp` |
 | `rent.ts` | sewa mobil | apa adanya. Mobil yang disewa adalah `trip` biasa dengan tambahan `rent` |
 | `daytime.ts` | siang dan malam di garasi | ganti `localStorage` saja. Memakai jam setempat di HP, dan pilihannya disimpan terpisah dari simpanan game |
 | `screen.ts` | layar penuh dan putar | tidak perlu, Android yang mengurus |

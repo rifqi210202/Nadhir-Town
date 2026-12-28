@@ -901,6 +901,14 @@ From level 5 there is a yard for a tow truck on the map of places to visit. Peop
 - **Pay:** at level 5 between 405 and 690 coins for about a minute, at most 6 a day. The first truck costs 1,500 coins and pays back in three jobs.
 - **No fuel of your own.** The truck is not one of the cars, so it works when every car is out or empty.
 
+## The tow truck in 3D (v1.84, 2026-12-28)
+
+The owner rejected the flat drawing: neither the truck nor the car behind it looked 3D. The three trucks are models now, in `scripts/tow/scene.js`, and so is the street.
+
+- **One camera for everything.** The trucks are photographed like the `front` pictures of the cars (45 degrees, 30 degrees from above, no perspective). So any car, with everything fitted to it, stands behind the truck at the right size without a new picture.
+- **The nose goes up with a skew.** Without perspective, turning a car around its rear wheels is nearly a skew upwards in the picture. That needs no second set of car pictures.
+- **Two files more** for the page (a sheet with 3 trucks, hook free and hook tight, and the street).
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

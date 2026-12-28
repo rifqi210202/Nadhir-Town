@@ -116,7 +116,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S120 | `OvalResult` | `game/oval-window.tsx:139` | All eight in order, your stop, and what it paid |
 | S121 | `BayList` | `game/jobs-window.tsx:121` | What this bay is, and what it could be: it changes where it stands, so no free floor is needed |
 | S123 | `RentPick` | `game/rent-window.tsx:73` | Which car goes to this customer, and what that pays |
-| S124 | `TowWindow` | `game/tow-window.tsx:100` | Calls from people whose car broke down, from the first ring until the car is in your garage |
+| S124 | `TowWindow` | `game/tow-window.tsx:74` | Calls from people whose car broke down, from the first ring until the car is in your garage |
 
 ## Semua file tampilan
 
@@ -221,7 +221,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/tire-smoke.tsx` | 1 |  | Smoke from the back tires, in the box of a car seen from the side, so it grows with the car. 0 is none, 1 is a start and 2 is a wheelspin. |
 | `game/tires.tsx` | 22 | changeTires | S75. The three classes, your best times, and the car you want to work on. |
 | `game/tour-window.tsx` | 7 | startTour | S29. Where to go, and who comes along. |
-| `game/tow-window.tsx` | 28 | finishTow, skipTow, buyTow | The tow truck from the side, looking right. The hook hangs at the back, on the left. |
+| `game/tow-window.tsx` | 24 | finishTow, skipTow, buyTow | S124. Calls from people whose car broke down, from the first ring until the car is in your garage. |
 | `game/town-map.tsx` | 8 |  | The town. Each pin is a real button; the drawing under it is only a picture. |
 | `game/town-view.tsx` | 2 |  | The home town as a flat street seen from the side: sky, sun, houses and road, for the first page and the start. The road starts at `road` percent from the top. |
 | `game/trail-map.tsx` | 17 |  | One part of the adventure, ten steps. Only the stops you can drive to are buttons. |
@@ -267,4 +267,5 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `ui/sponsor-art.ts` | 11 |  | The logos of the made-up sponsors, drawn here on canvas: for the page, for the paint of a car and for the car in 3D. They belong to no real company. |
 | `ui/sponsor-logo.tsx` | 1 |  | The sticker of a sponsor, seen straight on. Quiet when its name stands beside it. |
 | `ui/toast.tsx` | 2 |  |  |
+| `ui/tow-art.tsx` | 3 |  | One of the three trucks, from the front corner. `towing` pulls the chains up. |
 | `ui/use-saver.ts` | 1 |  | How this page may hand over a file. Inside Claude only through the viewer's own save dialog, elsewhere as a normal download. undefined while we wait, null when it cannot. |

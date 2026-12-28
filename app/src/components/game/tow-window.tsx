@@ -8,6 +8,7 @@ import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import { formatDays } from "@/components/ui/format";
 import { StarIcon } from "@/components/ui/game-icons";
+import { TowScene, TowTruck } from "@/components/ui/tow-art";
 import { GameWindow } from "@/components/ui/game-window";
 import type { Seen } from "@/game/people";
 import { TUTORIAL_DONE, type State } from "@/game/engine";
@@ -18,33 +19,6 @@ import { needleAt } from "@/game/trail";
 import { Stars } from "./drift-window";
 
 const ink = "#26333f";
-/** The tow truck from the side, looking right. The hook hangs at the back, on the left. */
-export function TowTruck({ level, down, className }: { level: number; /** The hook is low enough to reach a bumper. */ down?: boolean; className?: string }) {
-  const c = trucks[Math.max(1, level) - 1].paint, wheel = (x: number) => <g key={x}><circle cx={x} cy="106" r="17" fill="#2b3742" stroke={ink} strokeWidth="3" /><circle cx={x} cy="106" r="8" fill="#dfe7ee" stroke={ink} strokeWidth="2.5" /></g>;
-  return (
-    <svg aria-hidden viewBox="0 0 240 126" className={className} strokeLinejoin="round" strokeLinecap="round">
-      <path d="M118 80 44 26" stroke={ink} strokeWidth="14" /><path d="M118 80 44 26" stroke="#ffc823" strokeWidth="8" /><path d="M92 82V60" stroke={ink} strokeWidth="7" />
-      <g className="transition-transform duration-500 motion-reduce:transition-none" style={{ transform: down ? "translateY(14px)" : undefined }}><path d="M44 27v37" stroke={ink} strokeWidth="3" /><path d="M44 62v7a7 7 0 1 1-9 6" fill="none" stroke={ink} strokeWidth="5" /></g><circle cx="44" cy="27" r="8" fill="#dfe7ee" stroke={ink} strokeWidth="3" />
-      <path d="M58 82h92v22H58Z" fill="#59636e" stroke={ink} strokeWidth="3" /><path d="M64 88h60" stroke="#ffc823" strokeWidth="5" strokeDasharray="9 7" />
-      <path d="M140 104V44c0-7 5-12 12-12h31c6 0 10 3 13 8l13 24 17 6c5 2 8 6 8 11v23Z" fill={c} stroke={ink} strokeWidth="3.5" /><path d="M158 44h24c3 0 5 1 6 4l9 18h-39Z" fill="#c4ecff" stroke={ink} strokeWidth="3" /><path d="m164 62 9-15" stroke="#fff" strokeWidth="4" />
-      <path d="M142 80h90" stroke="#fff" strokeOpacity=".75" strokeWidth="5" /><rect x="224" y="78" width="10" height="9" rx="3" fill="#ffe27a" stroke={ink} strokeWidth="2.5" /><path d="M160 74h9" stroke={ink} strokeWidth="3" />
-      <rect x="158" y="21" width="20" height="11" rx="5" fill="#ff8a1f" stroke={ink} strokeWidth="3" /><path className="animate-pulse motion-reduce:animate-none" d="M151 17l-5-5m22 1V6m17 11 5-5" stroke="#ff8a1f" strokeWidth="4" />
-      {[84, 116, 202].slice(level > 1 ? 0 : 1).map(wheel)}
-    </svg>
-  );
-}
-
-/** The road where it happened: the truck, and the car behind it once the chains hold. */
-function Roadside({ car, truck, on, className }: { car: Seen; truck: number; /** Chains that hold. */ on: number; className?: string }) {
-  return (
-    <div aria-hidden data-chains={on} className={clsx("relative aspect-[16/7] w-full overflow-hidden rounded-md border-3 border-hud bg-linear-to-b from-sky to-[#dff3ff]", className)}>
-      <svg viewBox="0 0 320 140" preserveAspectRatio="none" className="absolute inset-0 size-full"><path d="M0 92c40-26 70-26 110-6s80 10 120-6 70-8 90 4v60H0Z" fill="#7cc84a" /><path d="M0 104h320v36H0Z" fill="#59636e" /><path d="M0 104h320" stroke="#c3ccd4" strokeWidth="5" /><path d="M8 128h320" stroke="#ffd23f" strokeWidth="3" strokeDasharray="22 16" /></svg>
-      {[[6, 34], [40, 26], [88, 30]].map(([x, h]) => <svg key={x} viewBox="0 0 30 50" className="absolute bottom-[24%]" style={{ left: `${x}%`, height: `${h}%` }}><path d="M15 50V28" stroke="#7a4a28" strokeWidth="5" /><circle cx="15" cy="17" r="14" fill="#3f9a35" /><circle cx="11" cy="13" r="6" fill="#6cc44e" /></svg>)}
-      <div className="absolute bottom-[7%] left-[2%] w-[45%] origin-[24%_85%] transition-transform duration-500 motion-reduce:transition-none" style={{ transform: on > 1 ? "translateX(29%) rotate(-9deg)" : on ? "translateX(27%) rotate(-2deg)" : undefined }}><div className="-mb-[9%]"><CarSprite small model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} view="side" /></div></div>
-      <TowTruck level={truck} down={on < 2} className="absolute right-[2%] bottom-[8%] w-[56%]" />
-    </div>
-  );
-}
 
 /* ---------- the map ---------- */
 const GAP = 100, xy = (i: number) => ({ x: 50 + (i % TOW.n) * GAP, y: 50 + Math.floor(i / TOW.n) * GAP }), pct = (v: number) => `${v / 5}%`;
@@ -70,7 +44,7 @@ function TownPlan({ city, leg, way, onWay, car, truck, at, ghost }: { city: City
       </svg>
       <span aria-hidden className="absolute grid size-[13%] -translate-1/2 place-items-center rounded-pill border-3 border-surface bg-accent shadow-pop" style={{ left: pct(xy(city.base).x), top: pct(xy(city.base).y) }}><svg viewBox="0 0 40 40" className="size-3/4"><path d="M5 18 20 6l15 12v17H5Z" fill="#fff" stroke={ink} strokeWidth="2.500" strokeLinejoin="round" /><path d="M11 35V22h18v13" fill="#ffc823" stroke={ink} strokeWidth="2.500" /><path d="M11 28h18" stroke={ink} strokeWidth="2.500" /></svg></span>
       {!towing && <span aria-hidden className="absolute grid size-[15%] -translate-1/2 place-items-center rounded-pill border-3 border-danger bg-surface shadow-pop" style={{ left: pct(xy(city.car).x), top: pct(xy(city.car).y) }}><CarSprite small model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} className="scale-110" /></span>}
-      <span aria-hidden data-truck className={clsx("pointer-events-none absolute z-10 flex w-[17%] items-end drop-shadow-md", at !== undefined && "transition-[left,top] duration-200 ease-linear motion-reduce:transition-none")} style={{ left: pct(here.x), top: pct(here.y), transform: "translate(-50%, -78%)" }}>{towing && <span className="absolute right-[72%] bottom-0 w-[75%] rotate-[-9deg]"><CarSprite small model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} view="side" /></span>}<TowTruck level={truck} className="relative w-full" /></span>
+      <span aria-hidden data-truck className={clsx("pointer-events-none absolute z-10 w-[26%] drop-shadow-md", at !== undefined && "transition-[left,top] duration-200 ease-linear motion-reduce:transition-none")} style={{ left: pct(here.x), top: pct(here.y), transform: "translate(-69%, -72%)" }}><TowScene car={towing ? car : undefined} truck={truck} on={towing ? 2 : 0} /></span>
       {onWay && Array.from({ length: TOW.n ** 2 }, (_, i) => { const p = xy(i), on = way.indexOf(i), can = next.includes(i), back = on >= 0 && on < way.length - 1; if (!can && !back) return null; const m = can ? streetAt(city, end, i)!.min : 0; return (
         <button key={i} type="button" data-cross={i} data-next={can || undefined} onClick={() => onWay(can ? [...way, i] : way.slice(0, on + 1))} style={{ left: pct(p.x), top: pct(p.y) }} aria-label={can ? t(`Ke ${name(i)}, ${m} menit`, `To ${name(i)}, ${m} ${m === 1 ? "minute" : "minutes"}`) : t(`Kembali ke ${name(i)}`, `Back to ${name(i)}`)}
           className="group absolute z-20 grid size-[17%] min-h-11 min-w-11 -translate-1/2 place-items-center rounded-pill outline-offset-0 focus-visible:outline-4 focus-visible:outline-accent"><span className={clsx("rounded-pill border-3 border-surface shadow-pop", can ? "gloss-cta size-7 group-hover:brightness-110 motion-safe:animate-pulse" : "size-4 bg-accent opacity-90")} /></button>); })}
@@ -126,7 +100,7 @@ export function TowWindow({ onClose }: { onClose: () => void }) {
         </div>
       </GameWindow>); }
     if (stage === "hook") return (
-      <GameWindow open onOpenChange={close} title={t("Kaitkan mobilnya", "Hook up the car")}><div className="items-center gap-4 md:grid md:grid-cols-2 short:grid short:grid-cols-2"><Roadside car={who.car} truck={tow.truck} on={hits.length} /><div className="mt-3 md:mt-0 short:mt-0"><Hook call={call} truck={tow.truck} hits={hits} onHit={(ms) => setHits((l) => (l.length < 2 ? [...l, Math.round(ms)] : l))} /></div></div></GameWindow>);
+      <GameWindow open onOpenChange={close} title={t("Kaitkan mobilnya", "Hook up the car")}><div className="items-center gap-4 md:grid md:grid-cols-2 short:grid short:grid-cols-2"><TowScene street car={who.car} truck={tow.truck} on={hits.length} /><div className="mt-3 md:mt-0 short:mt-0"><Hook call={call} truck={tow.truck} hits={hits} onHit={(ms) => setHits((l) => (l.length < 2 ? [...l, Math.round(ms)] : l))} /></div></div></GameWindow>);
     const goal = leg === "out" ? city.car : city.base, there = way[way.length - 1] === goal, sum = minutes(city, way, leg) ?? 0, target = city.best[leg === "out" ? 0 : 1] + TOW.slack, driving = step !== null, stuck = !there && !nextTo(city, way[way.length - 1], leg).some((x) => !way.includes(x));
     return (
       <GameWindow open onOpenChange={close} title={leg === "out" ? t(`Jemput ${who.name}`, `Pick up ${who.name}`) : t("Bawa ke garasimu", "Bring it to your garage")}
@@ -154,7 +128,7 @@ function Yard({ state, call, now, lang, title, pending, onClose, onGo, onSkip, o
       footer={call ? <><p className="mr-auto flex items-center gap-1 text-sm">{t("Sampai", "Up to")} <Price amount={towPay(state, 3).coins} currency="coins" /></p><Button variant="secondary" loading={pending === "skip-tow"} onClick={onSkip}>{t("Lain kali", "Not now")}</Button><Button onClick={onGo}>{t("Jemput", "Pick up")}</Button></> : undefined}>
       {!tow.truck ? <div className="mx-auto max-w-90"><p className="mb-3 text-center">{t("Mobil orang mogok di jalan, dan tidak ada yang menolong. Beli mobil derek, lalu jemput mereka lewat jalan tercepat.", "Cars break down in town and nobody helps. Buy a tow truck and pick them up by the quickest way.")}</p>{buy}</div>
         : <div className="items-start gap-4 md:grid md:grid-cols-[1fr_15rem] short:grid short:grid-cols-[1fr_13rem]">
-          <section aria-label={t("Telepon masuk", "On the phone")}>{call && who ? <><Roadside car={who.car} truck={tow.truck} on={0} />
+          <section aria-label={t("Telepon masuk", "On the phone")}>{call && who ? <><TowScene street car={who.car} truck={tow.truck} on={0} />
             <div className="mt-3 flex items-center gap-3"><Avatar look={who.look} crop="face" className="size-16 shrink-0 rounded-md border-3 border-accent bg-sky" /><div className="min-w-0 grow"><p className="leading-5"><b>{who.name}</b> <span className="text-sm text-muted">{t(...who.work)}</span></p><p className="mt-1 rounded-md bg-accent-soft px-2.5 py-1.5 text-sm leading-4.5 font-semibold">{t(`“${call.trouble.line[0]}”`, `“${call.trouble.line[1]}”`)}</p></div></div>
             <p className="mt-2 text-sm"><b>{t("Masalahnya:", "The trouble:")}</b> {t(...call.trouble.name)}</p></>
             : <div className="flex flex-col items-center rounded-md bg-surface-sunken p-5 text-center"><TowTruck level={tow.truck} className="w-full max-w-52" /><p className="wide mt-2 text-lg">{t("Belum ada yang mogok", "Nobody needs you right now")}</p><p className="mt-1">{t(`Panggilan berikutnya dalam ${formatDays((tow.at - now) / 1000, lang)}. Sehari paling banyak ${TOW.perDay} mobil.`, `The next call comes in ${formatDays((tow.at - now) / 1000, lang)}. There are at most ${TOW.perDay} cars a day.`)}</p></div>}</section>
