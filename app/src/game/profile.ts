@@ -1,4 +1,5 @@
 // The profile page: frames, photos, titles, and the car that stands next to them. Plain lists and functions, drawn by portrait.tsx and profile-page.tsx.
+import { specials } from "./bays.ts";
 import { pages } from "./album.ts";
 import { BIZ, kinds, stars } from "./biz.ts";
 import { dreams, framed } from "./dream.ts";
@@ -108,6 +109,7 @@ export const titles: Title[] = [
   { id: "rival", name: ["Sahabat Aspal", "Friendly Rival"], rarity: "uncommon", how: ["Menang 10 kali lawan teman", "Beat your friends 10 times"], target: 10, of: n("duel_won") },
   { id: "pot", name: ["Raja Patungan", "King of the Pot"], rarity: "rare", how: ["Menangkan 5 balapan taruhan koin", "Win 5 coin races"], target: 5, of: n("pot_won") },
   { id: "high-pot", name: ["Dompet Tebal", "Deep Pockets"], rarity: "epic", how: ["Menangkan 25 balapan taruhan koin", "Win 25 coin races"], target: 25, of: n("pot_won") },
+  { id: "fourbays", name: ["Bos Empat Lapak", "Boss of Four Bays"], rarity: "rare", how: ["Punya keempat jenis lapak khusus", "Own all four kinds of special bay"], target: specials.length, of: (s) => specials.filter((b) => s.items.some((x) => x.item === b.id)).length },
   { id: "wrench", name: ["Tangan Kilat", "Quick Hands"], rarity: "uncommon", how: ["Raih 10 medali emas ganti ban", "Win gold in 10 tire changes"], target: 10, of: n("tires_gold") },
   { id: "pit-chief", name: ["Kepala Pit", "Pit Chief"], rarity: "epic", how: [`Medali emas ganti ban di ketiga kelas`, `Gold in all three classes of the tire change`], target: tireClasses.length, of: (s) => s.tires.gold.length },
   { id: "traveler", name: ["Tukang Jalan", "Road Tripper"], rarity: "uncommon", how: ["Kumpulkan 15 cap di paspor", "Collect 15 stamps in the passport"], target: 15, of: (s) => stamped(s) },

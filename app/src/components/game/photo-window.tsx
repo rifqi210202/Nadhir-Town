@@ -46,7 +46,7 @@ function stack(s: State): (Car | { items: { id: string; item: string; x: number;
     const { c, i, x, y, w, d } = all.find((q) => q.id === id)!;
     if (c) { out.push(car({ model: c.model, paint: c.paint, rim: c.rim, fit: c.fit }, x, y, w, d, c.place!.turn)); continue; }
     const last = out.at(-1), entry = { id, item: i.item, x, y, turn: i.place!.turn }; if (last && "items" in last) last.items.push(entry); else out.push({ items: [entry] });
-    const run = i.item === "bay" && s.runs.find((r) => r.bay === id); if (run) out.push(car(customer(run.id), x, y, w, d, sideways(i.place!) ? 90 : 0));
+    const run = cat.item(i.item).kind === "bay" && s.runs.find((r) => r.bay === id); if (run) out.push(car(customer(run.id), x, y, w, d, sideways(i.place!) ? 90 : 0));
   }
   return out;
 }
@@ -79,7 +79,7 @@ function GarageView({ state, shape, mood, me, name, line, ready: tell, take }: V
   return (
     <><div ref={stage} aria-hidden className="pointer-events-none fixed top-0 left-0 size-0 overflow-hidden opacity-0">
         <svg data-layer="town" {...box}><Town n={n} climate={climate} /><StillWeather climate={climate} box={frame} /></svg>
-        <svg data-layer="shell" {...box}><Shell n={n} floor={state.room.floor} wall={state.room.wall} name={state.name} door={state.stickers.door} />{season && <Festive n={n} season={season} name={state.name} />}{state.items.filter((i) => i.item === "bay" && i.place).map((i) => { const p = iso(i.place!.x, i.place!.y); return <g key={i.id} transform={`translate(${p.x} ${p.y})`}><BayPad {...footprint(cat.item(i.item), i.place!)} /></g>; })}</svg>
+        <svg data-layer="shell" {...box}><Shell n={n} floor={state.room.floor} wall={state.room.wall} name={state.name} door={state.stickers.door} />{season && <Festive n={n} season={season} name={state.name} />}{state.items.filter((i) => cat.item(i.item).kind === "bay" && i.place).map((i) => { const p = iso(i.place!.x, i.place!.y); return <g key={i.id} transform={`translate(${p.x} ${p.y})`}><BayPad item={i.item} {...footprint(cat.item(i.item), i.place!)} /></g>; })}</svg>
         {layers.map((l, i) => "items" in l && <svg key={i} data-layer={i} {...box}>{l.items.map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><ItemArt item={x.item} turn={x.turn} /></g>; })}</svg>)}
         <svg data-layer="me" {...box}><svg x={stand.x - 32} y={stand.y - 90} width={64} height={96}><Avatar look={state.avatar} /></svg></svg>
       </div>

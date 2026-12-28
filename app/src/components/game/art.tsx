@@ -9,6 +9,7 @@ import { random } from "@/game/race";
 import { lookOf } from "./climate-looks";
 import { floors, WALL, walls } from "./room-styles";
 import { memo, type ReactNode } from "react";
+import { specialOf } from "@/game/bays";
 import { item as itemOf } from "@/game/catalog";
 import { depthSort, iso, points, TILE, type Solid } from "@/game/iso";
 
@@ -29,6 +30,18 @@ const row = (n: number, f: (i: number) => Part) => Array.from({ length: n }, (_,
 const hulk = (x: number, y: number, z: number, w: number, d: number, c: string): Part[] => [box(x + 0.08, y + 0.08, z, w - 0.16, d - 0.16, 0.06, dark), box(x, y, z + 0.06, w, d, 0.28, c), box(x + w * 0.24, y + 0.08, z + 0.34, w * 0.5, d - 0.16, 0.2, "#2b3742"), box(x + w * 0.24, y + 0.08, z + 0.54, w * 0.5, d - 0.16, 0.06, c), box(x + w * 0.62, y + d, z + 0.1, w * 0.26, 0.005, 0.16, "#8a4519"), box(x + w * 0.1, y + d, z + 0.14, w * 0.13, 0.005, 0.16, "#b4672f"), box(x + w, y + 0.12, z + 0.16, 0.005, 0.2, 0.12, "#fff6c8")];
 const parts: Record<string, Part[]> = {
   bay: [box(0.05, 0.05, 0, 0.22, 0.22, 1.7, teal), box(0.02, 0.02, 1.7, 0.7, 0.28, 0.16, cream)],
+  // The special bays: everything stands along the two back edges, so the car in the middle never hides behind it.
+  bay_tire: [...[0.42, 1.12].flatMap((x, k) => row(4, (i) => can(x, 0.4, i * 0.24, 0.29, 0.22, i % 2 ? "#4d5a65" : rubber)).concat(can(x, 0.4, 0.94, 0.15, 0.02, k ? "#ffc823" : steel))),
+    box(1.6, 0.1, 0, 1.3, 0.46, 0.08, dark), box(1.62, 0.12, 0.08, 0.07, 0.42, 1.36, orange), box(2.81, 0.12, 0.08, 0.07, 0.42, 1.36, orange), box(1.69, 0.14, 0.7, 1.12, 0.38, 0.05, orange), box(1.6, 0.1, 1.44, 1.3, 0.46, 0.07, orange), ...[0.12, 0.79].flatMap((z) => row(5, (i) => box(1.74 + i * 0.212, 0.16, z, 0.16, 0.36, 0.5, i % 2 ? "#4d5a65" : rubber))),
+    box(3.14, 0.12, 0, 0.7, 0.4, 0.1, dark), can(3.34, 0.32, 0.1, 0.16, 0.8, red), can(3.34, 0.32, 0.9, 0.1, 0.12, steel), box(3.56, 0.2, 0.1, 0.24, 0.26, 0.42, "#4fb4ff")],
+  bay_paint: [box(0.05, 0.03, 0, 3.85, 0.09, 0.4, "#c3ccd4"), box(0.05, 0.03, 0.4, 3.85, 0.09, 1.1, "#eef5fa"), ...["#ff4d5e", "#ff9d2e", "#ffd23f", "#5ec94c", "#36b3f0", "#a06bff"].map((c, i) => box(0.35 + i * 0.55, 0.12, 0.62, 0.42, 0.01, 0.56, c)), box(0.02, 0.02, 1.5, 3.9, 0.36, 0.1, "#ff5fa8"), ...[0.3, 1.5, 2.7].map((x) => box(x, 0.38, 1.52, 0.9, 0.02, 0.06, "#fff9d8")),
+    box(0.06, 0.5, 0, 0.42, 0.95, 0.5, steel), ...([[0.62, red], [0.86, "#ffd23f"], [1.1, "#36b3f0"], [1.32, "#5ec94c"]] as const).flatMap(([y, c]) => [can(0.27, y, 0.5, 0.085, 0.18, "#eef3f7"), can(0.27, y, 0.68, 0.075, 0.02, c)])],
+  bay_engine: [box(0.08, 0.1, 0, 0.9, 0.46, 0.1, dark), ...[0, 1, 2, 3].map((i) => box(0.1, 0.12, 0.1 + i * 0.25, 0.86, 0.42, 0.22, red)), ...[0, 1, 2, 3].map((i) => box(0.3, 0.54, 0.2 + i * 0.25, 0.46, 0.02, 0.05, steel)), box(0.06, 0.08, 1.1, 0.92, 0.48, 0.06, dark), box(0.26, 0.2, 1.16, 0.5, 0.08, 0.38, "#1c222a"), box(0.3, 0.28, 1.21, 0.42, 0.01, 0.28, "#5ee24c"),
+    box(1.3, 0.14, 0, 1.3, 0.12, 0.1, "#ffc823"), box(1.3, 0.54, 0, 1.3, 0.12, 0.1, "#ffc823"), box(1.32, 0.3, 0, 0.18, 0.2, 1.75, "#ffc823"), box(1.32, 0.32, 1.75, 1.1, 0.16, 0.14, "#ffc823"), box(2.22, 0.38, 1.3, 0.04, 0.04, 0.45, dark), box(1.88, 0.2, 0.78, 0.74, 0.4, 0.34, "#7f8d9a"), box(1.92, 0.16, 1.04, 0.66, 0.14, 0.18, red), box(1.92, 0.48, 1.04, 0.66, 0.14, 0.18, red), can(2.24, 0.4, 1.12, 0.12, 0.12, dark),
+    can(3.1, 0.34, 0, 0.22, 0.66, "#1f6fc4"), can(3.1, 0.34, 0.28, 0.225, 0.1, cream), can(3.1, 0.34, 0.66, 0.2, 0.04, dark), can(3.6, 0.36, 0, 0.18, 0.5, "#2f9e5b"), can(3.6, 0.36, 0.5, 0.05, 0.12, steel)],
+  bay_seat: [box(0.06, 0.06, 0, 1.36, 0.5, 0.1, dark), box(0.06, 0.06, 0.1, 0.07, 0.5, 1.2, wood), box(1.35, 0.06, 0.1, 0.07, 0.5, 1.2, wood), box(0.13, 0.06, 0.1, 1.22, 0.06, 1.2, "#ffd9a0"), ...["#e8402c", "#6d3fdc", "#ffc823", "#2f9e5b", "#d9974f"].map((c, i) => can(0.27 + i * 0.235, 0.34, 0.1, 0.075, 0.95 + (i % 3) * 0.1, c)),
+    box(1.66, 0.14, 0, 0.08, 0.42, 0.62, steel), box(2.62, 0.14, 0, 0.08, 0.42, 0.62, steel), box(1.6, 0.08, 0.62, 1.16, 0.54, 0.07, cream), box(1.8, 0.24, 0.69, 0.66, 0.2, 0.07, "#26333f"), box(1.8, 0.26, 0.76, 0.14, 0.16, 0.3, teal), box(1.8, 0.26, 1.06, 0.62, 0.16, 0.13, teal), box(2.3, 0.28, 0.82, 0.1, 0.12, 0.24, steel), box(2.44, 0.44, 0.69, 0.26, 0.14, 0.02, red),
+    ...[2.96, 3.46].flatMap((x, i) => { const c = i ? "#c4694a" : "#6d3fdc"; return [box(x, 0.12, 0, 0.42, 0.46, 0.1, dark), box(x, 0.12, 0.1, 0.42, 0.46, 0.18, c), box(x, 0.1, 0.28, 0.42, 0.13, 0.6, c), box(x + 0.09, 0.1, 0.9, 0.24, 0.12, 0.16, c), box(x + 0.12, 0.23, 0.34, 0.18, 0.01, 0.46, cream)]; })],
   cone: [box(0.2, 0.2, 0, 0.6, 0.6, 0.07, dark), can(0.5, 0.5, 0.07, 0.22, 0.3, orange, 0.68), can(0.5, 0.5, 0.37, 0.15, 0.16, cream, 0.72), can(0.5, 0.5, 0.53, 0.108, 0.24, orange, 0.4)],
   tires: [0, 1, 2].flatMap((i) => [can(0.5, 0.5, i * 0.27, 0.4, 0.23, rubber), can(0.5, 0.5, i * 0.27 + 0.23, 0.35, 0.04, "#23282b")]).concat(can(0.5, 0.5, 0.81, 0.2, 0.01, "#6d767b")),
   toolbox: [box(0.12, 0.18, 0, 0.76, 0.6, 0.12, dark), ...[0, 1, 2, 3].flatMap((i) => [box(0.1, 0.15, 0.12 + i * 0.25, 0.8, 0.66, 0.21, red), box(0.13, 0.18, 0.33 + i * 0.25, 0.74, 0.6, 0.04, "#9c1f12")]), box(0.1, 0.15, 1.12, 0.8, 0.66, 0.05, steel)],
@@ -174,23 +187,26 @@ export function Shape({ p }: { p: Part }) {
 
 /** Drawn with its back corner at 0, 0. */
 export const ItemArt = memo(function ItemArt({ item, turn }: { item: string; turn: number }) {
-  const { w, d } = itemOf(item);
+  const { w, d } = itemOf(item); if (specialOf(item)) turn = turn % 180 ? 270 : 0;
   return <g>{depthSort((parts[item] ?? []).map((p) => turned(p, turn, w, d))).map((p, i) => <Shape key={i} p={p} />)}</g>;
 });
 
 /** The same art, framed for a shop card. */
 export function ItemPicture({ item }: { item: string }) {
-  const { w, d, kind } = itemOf(item), tall = Math.max(...(parts[item] ?? []).map((p) => (p.z ?? 0) + p.h)), high = kind === "bay" ? 169 : Math.max(81, tall * 39 + (w + d) * 16 + 10), wide = (high * 8) / 5, at = iso(w / 2, d / 2, kind === "bay" ? 0.3 : Math.max(0.65, tall / 2));
+  const { w, d, kind } = itemOf(item), tall = Math.max(...(parts[item] ?? []).map((p) => (p.z ?? 0) + p.h)), high = kind === "bay" ? (specialOf(item) ? 205 : 169) : Math.max(81, tall * 39 + (w + d) * 16 + 10), wide = (high * 8) / 5, at = iso(w / 2, d / 2, kind === "bay" ? (specialOf(item) ? 0.55 : 0.3) : Math.max(0.65, tall / 2));
   return (
     <svg aria-hidden viewBox={`${at.x - wide / 2} ${at.y - high / 2} ${wide} ${high}`} className="stage block w-full">
-      {kind === "bay" ? <BayPad w={w} d={d} /> : <polygon points={points([0, 0], [w, 0], [w, d], [0, d])} className="fill-line" />}<ItemArt item={item} turn={0} />
+      {kind === "bay" ? <BayPad item={item} w={w} d={d} /> : <polygon points={points([0, 0], [w, 0], [w, d], [0, d])} className="fill-line" />}<ItemArt item={item} turn={0} />
     </svg>
   );
 }
 
-export const BayPad = memo(function BayPad({ w, d }: { w: number; d: number }) {
+/** The line and the floor of each kind of bay. */
+const pads: Record<string, [string, string]> = { bay_tire: ["#ff8a1f", "#6a6f78"], bay_paint: ["#ff7fbd", "#8fa9bd"], bay_engine: ["#ff5a45", "#56616c"], bay_seat: ["#b48bff", "#8a6f63"] };
+export const BayPad = memo(function BayPad({ item, w, d }: { item: string; w: number; d: number }) {
+  const [line, floor] = pads[item] ?? ["#ffd23f", "#5d6c7a"];
   const rect = (i: number) => points([i, i], [w - i, i], [w - i, d - i], [i, d - i]);
-  return <g><polygon points={rect(0.06)} style={{ fill: "#3b4855" }} /><polygon points={rect(0.2)} fill="none" style={{ stroke: "#ffd23f", strokeWidth: 5, strokeDasharray: "16 8" }} /><polygon points={rect(0.42)} style={{ fill: "#5d6c7a" }} /></g>;
+  return <g><polygon points={rect(0.06)} style={{ fill: "#3b4855" }} /><polygon points={rect(0.2)} fill="none" style={{ stroke: line, strokeWidth: 5, strokeDasharray: "16 8" }} /><polygon points={rect(0.42)} style={{ fill: floor }} /></g>;
 });
 
 export const WALL_PX = 132;

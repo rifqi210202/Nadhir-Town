@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Clock, Lock, ShieldCheck, Star, TrendingUp, Users, Zap } from "lucide-react";
+import { Check, Clock, Lock, ShieldCheck, Star, TrendingUp, Users, Zap } from "lucide-react";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { formatAmount, formatTime } from "@/components/ui/format";
 import { AirIcon, BrakeIcon, BucketIcon, CamperIcon, EngineIcon, HammerIcon, OilIcon, PaintIcon, PlugIcon, SeatIcon, ShineIcon, TireIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
+import { BAY_FASTER, bayTime, refitPrice, specialOf, specials, suits } from "@/game/bays";
 import * as cat from "@/game/catalog";
 import { crewBusy, runStatus, workersBusy } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
@@ -16,7 +17,9 @@ import { levelNames, mastery, masteryGain, MASTERY_MAX, PRIZES } from "@/game/ma
 import { crew, gainOf, jobWith, STARS, starsFor, worker, type Perk, type Worker } from "@/game/people";
 import { useGame, useNow } from "@/game/store";
 import { seasonPay } from "@/game/climate";
+import { ItemPicture } from "./art";
 import { SeasonBonus } from "./climate-window";
+import { jobNames } from "./till-window";
 
 const perkIcon = { speed: Zap, pay: TrendingUp, xp: Star, care: ShieldCheck } satisfies Record<Perk, unknown>;
 export function perkText(w: Worker, jobs: number, t: (a: string, b: string) => string) {
@@ -64,18 +67,20 @@ export function JobsWindow({ bay, onClose }: { bay: string; onClose: () => void 
       { value: "jobs", label: t("Pekerjaan", "Jobs"), content: <JobList bay={bay} blocked={!!run} onClose={onClose} /> },
       { value: "crew", label: t(`Karyawan (${hired} dari ${crew.length})`, `Employees (${hired} of ${crew.length})`), content: <CrewList /> },
       { value: "skill", label: t("Keahlian", "Mastery"), content: <SkillList /> },
+      { value: "bay", label: t("Lapak", "Bay"), content: <BayList bay={bay} blocked={!!run} /> },
     ]} />
   );
 }
 
 function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onClose: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), busy = workersBusy(state, now), cap = cat.workersAt(state.level), hired = crew.filter((w) => w.id in state.crew);
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), kind = state.items.find((i) => i.id === bay)?.item ?? "bay", busy = workersBusy(state, now), cap = cat.workersAt(state.level), hired = crew.filter((w) => w.id in state.crew);
   // Starts with somebody who is free, so the usual tap on Start just works.
   const [pick, setPick] = useState<string>(() => hired.findLast((w) => !crewBusy(state, w.id, now))?.id ?? "");
   const [length, setLength] = useState<Length>("all"), lengthNames: Record<Length, [string, string]> = { all: [t("Semua", "All"), t("Semua", "All")], short: [t("< 1 jam", "< 1 h"), t("Di bawah 1 jam", "Under 1 hour")], medium: [t("1–6 jam", "1–6 h"), t("1 sampai 6 jam", "1 to 6 hours")], long: [t("8–24 jam", "8–24 h"), t("8 sampai 24 jam", "8 to 24 hours")] };
   const who = hired.find((w) => w.id === pick), full = who ? crewBusy(state, who.id, now) : busy >= cap;
   return (
     <>
+      {specialOf(kind) && <p data-bay={kind} className="mb-3 flex items-center gap-2 rounded-md bg-success-soft p-2.5 text-sm font-semibold text-success"><Zap aria-hidden className="size-5 shrink-0" />{t(`${cat.item(kind).name[0]}: pekerjaan bertanda petir selesai ${BAY_FASTER * 100}% lebih cepat.`, `${cat.item(kind).name[1]}: jobs with a lightning bolt take ${BAY_FASTER * 100}% less time.`)}</p>}
       {hired.length > 0 ? (
         <fieldset className="mb-2"><legend className="mb-1.5 font-semibold">{t("Siapa yang mengerjakan?", "Who does it?")}</legend>
           <div className="flex gap-2 overflow-x-auto pb-1">
@@ -92,14 +97,14 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
       <fieldset className="mt-3 flex flex-wrap gap-2"><legend className="sr-only">{t("Lama pekerjaan", "Length of the job")}</legend>{(Object.keys(lengths) as Length[]).map((id) => (
         <label key={id} className="flex h-10 cursor-pointer items-center rounded-pill border-2 border-line-input bg-surface px-3 text-sm font-bold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="radio" name="job-length" aria-label={lengthNames[id][1]} className="sr-only" checked={length === id} onChange={() => setLength(id)} />{lengthNames[id][0]}</label>))}</fieldset>
       <ul>
-        {cat.jobs.filter(lengths[length]).map((j) => {
-          const locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name), m = mastery(state.skill, j.id), x = jobWith(j, who, who && state.crew[who.id], m.level), better = "font-bold text-success";
+        {cat.jobs.filter(lengths[length]).sort((a, b) => +suits(kind, b.id) - +suits(kind, a.id)).map((j) => {
+          const mine = suits(kind, j.id), locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name), m = mastery(state.skill, j.id), x = jobWith(j, who, who && state.crew[who.id], m.level), ms = bayTime(x.ms, kind, j.id), better = "font-bold text-success";
           return (
-            <li key={j.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
+            <li key={j.id} data-suits={mine || undefined} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
               <JobIcon job={j.id} className={clsx("size-10 shrink-0", locked && "opacity-40 grayscale")} />
               <div className="min-w-0 grow">
                 <p className="font-semibold">{name}</p>
-                <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className={clsx("inline-flex items-center gap-1", x.ms < j.ms && better)}><Clock aria-hidden className="size-4" />{formatTime(x.ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span className={clsx(x.xp > j.xp && better)}>+{x.xp} XP</span><SeasonBonus now={now} kind="job" id={j.id} /></p>
+                <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className={clsx("inline-flex items-center gap-1", ms < j.ms && better)}>{mine ? <Zap role="img" aria-label={t("Cocok dengan lapak ini", "Made for this bay")} className="size-4 fill-coins text-cta-edge" /> : <Clock aria-hidden className="size-4" />}{formatTime(ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span className={clsx(x.xp > j.xp && better)}>+{x.xp} XP</span><SeasonBonus now={now} kind="job" id={j.id} /></p>
                 {!locked && <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted"><Levels level={m.level} /><span className="whitespace-nowrap">{m.goal ? `${formatAmount(m.done, lang)}/${formatAmount(m.goal, lang)}` : t(...levelNames[m.level])}</span></p>}
               </div>
               <Price amount={seasonPay(now, "job", j.id, x.coins)} currency="coins" />
@@ -109,6 +114,32 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
           );
         })}
       </ul>
+    </>
+  );
+}
+
+/** S121. What this bay is, and what it could be: it changes where it stands, so no free floor is needed. */
+function BayList({ bay, blocked }: { bay: string; blocked: boolean }) {
+  const { state, act, pending } = useGame(), { t } = useLang(), toast = useToast(), kind = state.items.find((i) => i.id === bay)?.item ?? "bay", now = cat.item(kind);
+  const change = async (id: string) => { if (await act("refitBay", { bay, to: id }, `refit-${id}`)) toast({ tone: "reward", title: t(`Lapakmu sekarang ${cat.item(id).name[0]}`, `Your bay is now a ${cat.item(id).name[1].toLowerCase()}`), detail: t(`Pekerjaan yang cocok selesai ${BAY_FASTER * 100}% lebih cepat.`, `The jobs it is made for take ${BAY_FASTER * 100}% less time.`) }); };
+  return (
+    <>
+      <p className="mb-3 text-sm">{t(`Ubah lapak ini supaya pekerjaan yang cocok selesai ${BAY_FASTER * 100}% lebih cepat. Bayarannya sama, tempatnya tetap, dan pekerjaan lain masih bisa dikerjakan. Harganya sudah dipotong setengah harga ${now.name[0].toLowerCase()} yang lama.`, `Change this bay and the jobs it is made for take ${BAY_FASTER * 100}% less time. The pay is the same, it stays where it is, and all other jobs still work. Half the price of the old ${now.name[1].toLowerCase()} is already taken off.`)}</p>
+      {blocked && <p role="status" className="mb-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t("Ambil dulu bayaran di lapak ini.", "Collect the pay in this bay first.")}</p>}
+      <ul className="grid gap-3 sm:grid-cols-2">{specials.map(({ id }) => {
+        const m = cat.item(id), here = id === kind, locked = state.level < m.level, price = refitPrice(kind, id), short = state.coins < price;
+        return (
+          <li key={id} data-refit={id} data-here={here || undefined} className={clsx("flex flex-col overflow-hidden rounded-md border-2 shadow-card", here ? "border-success bg-success-soft" : "border-line")}>
+            <div className={clsx(locked && "opacity-60")}><ItemPicture item={id} /></div>
+            <div className="flex grow flex-col gap-2 p-3">
+              <p className="font-bold">{t(...m.name)}</p><p className="grow text-sm">{t(jobNames(id, 0), jobNames(id, 1))}</p>
+              {here ? <p className="flex h-11 items-center gap-1.5 font-bold text-success"><Check aria-hidden className="size-5" />{t("Lapakmu sekarang", "This is your bay")}</p>
+                : locked ? <p className="flex h-11 items-center gap-1.5 font-semibold text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${m.level}`, `Opens at level ${m.level}`)}</p>
+                : <Button variant="secondary" disabled={short || blocked} loading={pending === `refit-${id}`} aria-label={short ? t(`${m.name[0]}, koin kurang`, `${m.name[1]}, not enough coins`) : t(`Ubah jadi ${m.name[0]}`, `Change to ${m.name[1]}`)} onClick={() => change(id)}>{t("Ubah", "Change")} <Price amount={price} currency="coins" /></Button>}
+            </div>
+          </li>
+        );
+      })}</ul>
     </>
   );
 }

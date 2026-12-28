@@ -7,7 +7,8 @@ import { formatAmount, formatTime } from "@/components/ui/format";
 import { CoinIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
-import type { Item } from "@/game/catalog";
+import { BAY_FASTER, specialOf } from "@/game/bays";
+import { job, type Item } from "@/game/catalog";
 import { freeSpot } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
@@ -20,9 +21,11 @@ export function useEarns() {
   return (e: Pick<Earner, "earns">) => { const n = formatAmount(e.earns.coins, lang), every = formatTime(e.earns.ms / 1000, lang); return t(`${n} koin tiap ${every}`, `${n} coins every ${every}`); };
 }
 /** The line under a thing in a shop. A second one of a kind earns nothing, so it says that instead. */
+/** The jobs a special bay is made for, in one line. */
+export const jobNames = (id: string, k: 0 | 1) => (specialOf(id)?.jobs ?? []).map((j) => job(j).name[k]).join(", ");
 export function useItemDetail() {
   const { t } = useLang(), { state } = useGame(), earns = useEarns(), size = (m: Item) => `${m.w} x ${m.d} ${t("petak", "tiles")}`;
-  return (m: Item) => (!m.earns ? size(m) : state.items.some((i) => i.item === m.id) ? t(`${size(m)}. Sudah punya, yang kedua hanya pajangan`, `${size(m)}. You have one, a second is just for show`) : `${size(m)}. ${t("Menghasilkan", "Earns")} ${earns(m as Earner)}`);
+  return (m: Item) => (specialOf(m.id) ? `${size(m)}. ${t(`${jobNames(m.id, 0)}: ${BAY_FASTER * 100}% lebih cepat`, `${jobNames(m.id, 1)}: ${BAY_FASTER * 100}% faster`)}` : !m.earns ? size(m) : state.items.some((i) => i.item === m.id) ? t(`${size(m)}. Sudah punya, yang kedua hanya pajangan`, `${size(m)}. You have one, a second is just for show`) : `${size(m)}. ${t("Menghasilkan", "Earns")} ${earns(m as Earner)}`);
 }
 
 /** S56. Everything that earns coins by itself: what is full, how long the rest takes, and what you could add. */

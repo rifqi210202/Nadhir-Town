@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.79", date: "2026-12-28", name: ["Lapak khusus", "Special work bays"], changes: [
+    ["Empat lapak khusus: ban, cat, mesin, dan interior. Pekerjaan yang cocok selesai 25% lebih cepat dengan bayaran yang sama.", "Four special bays: tires, paint, engines and interiors. The jobs they are made for take 25% less time for the same pay."],
+    ["Ubah lapak yang sudah ada lewat tab Lapak di jendela pekerjaan, tanpa perlu tempat baru. Atau beli yang baru lewat Tata.", "Change the bay you have in the Bay tab of the job window, without any new space. Or buy a new one under Edit."],
+    ["Setiap lapak punya warna lantai dan peralatannya sendiri, dan pekerjaan yang cocok ditandai petir.", "Every bay has its own floor and its own equipment, and the jobs made for it carry a lightning bolt."],
+    ["Dua misi baru dan satu gelar baru: Bos Empat Lapak.", "Two new missions and one new title: Boss of Four Bays."]] },
   { id: "1.78", date: "2026-12-28", name: ["Balapan oval dan pit stop", "Oval races and pit stops"], changes: [
     ["Balapan baru: 8 mobil, 4 sampai 5 putaran, di 4 sirkuit oval. Buka Balapan lalu Oval, mulai level 6.", "A new kind of race: 8 cars, 4 to 5 laps, on 4 ovals. Open Races and then Oval, from level 6."],
     ["Lawannya teman-temanmu di dalam game, dengan mobil mereka sendiri. Pindah lajur dan pakai slipstream untuk menyalip.", "You race your friends inside the game, in their own cars. Change lanes and use the slipstream to pass."],

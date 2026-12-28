@@ -849,6 +849,13 @@ The last big thing of the 2010 game that was missing: a field of cars on an oval
 - **An old mistake came to light with it:** the button that turns both cars in the dream garage was centered with a translate, and a pressed button sets its own. It jumped 20 pixels down, so a slow press never counted. Its place is on a wrapper now, and the test presses for 400 ms.
 - **Getting ready takes a moment**, because eight cars are photographed in 3D: 13 seconds on a machine without a graphics card, against 5 for a drift race. Not measured on a real phone.
 
+## Special work bays (v1.79, 2026-12-28)
+
+- **Four bays, and every job belongs to exactly one.** A quarter off the time, on top of a fast employee. The pay does not change, so the numbers of the economy stay as they are: whoever is around more often earns more.
+- **Changed on the spot.** A bay is four by three tiles, and most garages have no room for another one. So the Bay tab of the job window turns the bay you have into a special one, less half of what the old one cost. Buying one under Edit works too.
+- **Nothing new in the save.** A run knows its bay, and a busy bay can be neither sold nor changed, so the bay is still the same when the pay is collected.
+- **The equipment stands along the two back edges only.** The car is drawn over the bay, so anything in front would end up under it. A turned bay keeps its equipment at the back.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

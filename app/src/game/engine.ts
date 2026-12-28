@@ -1,6 +1,7 @@
 // All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage.
 // The local save uses it today. The server can run the same file later.
 import { seasonPay } from "./climate.ts";
+import { bayTime, refitPrice, specialOf, suits } from "./bays.ts";
 import * as cat from "./catalog.ts";
 import { duelPaid, duelPays, duelPrize, duelRace, DUEL, formAfter, isBuddy, NO_DUELS, type Duels } from "./duel.ts";
 import { DARE, dareNow, darePrize, dareRace, dareSeed } from "./dare.ts";
@@ -541,7 +542,7 @@ export const actions = {
     need(s.level >= j.level, "level"); const who = i.crew ? worker(i.crew) : undefined;
     if (who) { need(who.id in s.crew, "gone"); need(!crewBusy(s, who.id, now), "crew"); } else need(workersBusy(s, now) < cat.workersAt(s.level), "workers");
     pay(s, { coins: -j.cost });
-    const x = jobWith(j, who, who && s.crew[who.id], mastery(s.skill, j.id).level), ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : x.ms;
+    const x = jobWith(j, who, who && s.crew[who.id], mastery(s.skill, j.id).level), ms = s.tutorial === 0 ? cat.TUTORIAL_JOB_MS : bayTime(x.ms, bay.item, j.id);
     s.runs.push({ id: i.id, job: j.id, bay: i.bay, startedAt: now, endsAt: now + ms, expiresAt: now + ms + (x.safe ? 100 * 365 * 86_400_000 : cat.graceFor(j.ms)), coins: seasonPay(now, "job", j.id, x.coins), xp: x.xp, ...(who && { crew: who.id }) });
     happened(s, "job_started", now); return {};
   },
@@ -554,7 +555,7 @@ export const actions = {
     if (status === "spoiled") return {};
     if (r.crew) s.crew[r.crew]++; const quick = quickBonus(r, now)?.coins ?? 0;
     const had = mastery(s.skill, r.job), level = masteryOf(r.job, s.skill[r.job] = had.done + 1), up = level > had.level, prize: { coins: number; credits?: number } = up ? PRIZES[level - 1] : { coins: 0 };
-    const reward = earn(s, { coins: r.coins + vipPay(s.vip, r.coins) + quick + prize.coins, xp: r.xp, ...(prize.credits && { credits: prize.credits }) }); happened(s, "job_collected", now); if (quick) happened(s, "quick_collected", now); return { reward, ...(quick && { quick }), ...(up && { mastery: { job: r.job, level } }) };
+    const reward = earn(s, { coins: r.coins + vipPay(s.vip, r.coins) + quick + prize.coins, xp: r.xp, ...(prize.credits && { credits: prize.credits }) }); happened(s, "job_collected", now); if (suits(s.items.find((x) => x.id === r.bay)?.item ?? "", r.job)) happened(s, "special_job", now); if (quick) happened(s, "quick_collected", now); return { reward, ...(quick && { quick }), ...(up && { mastery: { job: r.job, level } }) };
   },
   /** Employees are paid once and stay. */
   hire(s: State, i: { worker: string }, now: number): Outcome {
@@ -755,7 +756,13 @@ export const actions = {
   buyItem(s: State, i: { id: string; item: string }, now: number): Outcome {
     if (s.items.some((x) => x.id === i.id)) return {};
     const m = cat.item(i.item); need(!m.gift, "gone"); need(s.level >= m.level, "level"); pay(s, m.gems ? { credits: -m.gems } : { coins: -m.price });
-    s.items.push({ id: i.id, item: m.id, place: freeSpot(s, m) }); happened(s, "item_bought", now); return {};
+    s.items.push({ id: i.id, item: m.id, place: freeSpot(s, m) }); happened(s, "item_bought", now); if (specialOf(m.id)) happened(s, "bay_special", now); return {};
+  },
+  /** Turns a work bay into a special one where it stands. The old one is taken in at what it would sell for. */
+  refitBay(s: State, i: { bay: string; to: string }, now: number): Outcome {
+    const b = s.items.find((x) => x.id === i.bay); need(b && isBay(b), "no_bay"); if (b.item === i.to) return {};
+    need(specialOf(i.to), "gone"); need(!s.runs.some((r) => r.bay === b.id), "bay_busy"); need(s.level >= cat.item(i.to).level, "level");
+    pay(s, { coins: -refitPrice(b.item, i.to) }); b.item = i.to; happened(s, "bay_special", now); return {};
   },
   sellItem(s: State, i: { item: string }, now: number): Outcome {
     const o = s.items.find((x) => x.id === i.item); need(o, "gone"); need(!s.runs.some((r) => r.bay === o.id), "busy"); const ripe = full(s, now);

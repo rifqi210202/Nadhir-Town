@@ -9,6 +9,7 @@ import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, SpongeIcon, WrenchIcon } from 
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import { pagesReady } from "@/game/album";
+import { specialOf } from "@/game/bays";
 import * as cat from "@/game/catalog";
 import { carStop, footprint, isBay, lotSize, quickBonus, runStatus, sideways, type Place, type State } from "@/game/engine";
 import { markAt, type Chore, type ChoreId } from "@/game/hood";
@@ -142,7 +143,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
         <div className="absolute origin-top-left" style={{ transform: `translate(${origin.x}px, ${origin.y}px) scale(${s})` }}>
           <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible">
             <Room {...room} part="garage" />
-            {things.filter((x) => x.item === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad w={x.w} d={x.d} /></g>; })}
+            {things.filter((x) => x.item && cat.item(x.item).kind === "bay").map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><BayPad item={x.item!} w={x.w} d={x.d} /></g>; })}
             {jobs.filter((j) => j.spot && !j.done).map((j) => <g key={j.id} transform={`translate(${j.at.x} ${j.at.y})`}><Mess kind={j.id === "mop" ? "oil" : "leaves"} /></g>)}
             {edit && things.filter((x) => edit.bad.has(x.id) || edit.selected === x.id).map((x) => (
               <polygon key={x.id} points={points([x.x, x.y], [x.x + x.w, x.y], [x.x + x.w, x.y + x.d], [x.x, x.y + x.d])} className={edit.bad.has(x.id) ? "fill-tile-invalid" : "fill-tile-valid"} fillOpacity={0.55} />
@@ -153,7 +154,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             <button type="button" aria-label={t("Pintu garasi, tempel stiker", "Garage door, put stickers on it")} title={t("Tempel stiker", "Stickers")} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal({ x: left + W / 2, y: top + H / 2 })} onClick={(e) => { e.stopPropagation(); onDoor(); }}
               className="absolute outline-none hover:bg-white/20 focus-visible:bg-accent/40" style={{ left, top, width: W, height: H, clipPath: `polygon(0 ${2 * TILE}px, ${W}px 0, ${W}px ${high}px, 0 ${H}px)` }} />); })()}
           {things.map((x) => {
-            const at = iso(x.x, x.y), mid = iso(x.x + x.w / 2, x.y + x.d / 2), bay = x.item === "bay", run = bay && state.runs.find((r) => r.bay === x.id), guest = run && customer(run.id);
+            const at = iso(x.x, x.y), mid = iso(x.x + x.w / 2, x.y + x.d / 2), bay = !!x.item && cat.item(x.item).kind === "bay", run = bay && state.runs.find((r) => r.bay === x.id), guest = run && customer(run.id);
             const tall = x.car ? 58 : bay ? 14 : 44, corners = [iso(x.x, x.y), iso(x.x + x.w, x.y), iso(x.x + x.w, x.y + x.d), iso(x.x, x.y + x.d)];
             const left = corners[3].x, topY = at.y - tall, W = corners[1].x - left, H = corners[2].y - topY;
             const clip = [corners[3], corners[0], corners[1]].map((c) => `${c.x - left}px ${c.y - tall - topY}px`).concat([corners[1], corners[2], corners[3]].map((c) => `${c.x - left}px ${c.y - topY}px`)).join(",");
@@ -230,7 +231,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             return (
               <div key={b.id} className="absolute w-max text-center" style={{ left: c.x, top: c.y - (st.status === "idle" ? -10 : 70), zIndex: 1000, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
                 {point === "bay" && i === 0 && <Pointer />}
-                <BayMarker bay={t(`Lapak ${i + 1}`, `Bay ${i + 1}`)} state={st} onPress={() => onBay(b.id)} />
+                <BayMarker bay={specialOf(b.item) ? `${t(...cat.item(b.item).name)} ${i + 1}` : t(`Lapak ${i + 1}`, `Bay ${i + 1}`)} state={st} onPress={() => onBay(b.id)} />
               </div>
             );
           })}
