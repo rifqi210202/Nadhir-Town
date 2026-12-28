@@ -846,6 +846,7 @@ The last big thing of the 2010 game that was missing: a field of cars on an oval
 - **All eight run by the same rules in one simulation**, and the engine drives it again from what was pressed. A test driver of the computer sets the difficulty: on the first oval a fair driver wins, on the last one only a good one does.
 - **Two mistakes worth remembering.** The computer drivers first shared one stream of random numbers with the test driver, so a replay went another way than the race. Each has its own now. And a finger on a lane button let go of the gas, because every pointer that went up counted; now only the one that pressed does.
 - **Reduced motion:** transitions were cut to 1 ms, and a needle that moves every frame then always showed its old place. They are 0 now, which also mends the needle of the drift races.
+- **An old mistake came to light with it:** the button that turns both cars in the dream garage was centered with a translate, and a pressed button sets its own. It jumped 20 pixels down, so a slow press never counted. Its place is on a wrapper now, and the test presses for 400 ms.
 - **Getting ready takes a moment**, because eight cars are photographed in 3D: 13 seconds on a machine without a graphics card, against 5 for a drift race. Not measured on a real phone.
 
 ## Known limits

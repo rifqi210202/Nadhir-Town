@@ -82,6 +82,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 - **Uang dan hadiah hanya berubah di `engine.ts`.** Tampilan tidak menghitung sendiri. Dengan begitu aturan yang sama bisa dipindah ke server, dan klik ganda tidak membayar dua kali.
 - **Beri `tag` berbeda pada `act(action, input, tag)`** untuk tombol yang berbeda. Aksi dengan tag sama dalam 0,6 detik dianggap klik ganda dan diabaikan.
 - **Permainan yang ditahan dan ditekan bersamaan harus tahan dua jari.** Catat `pointerId` yang menekan pedal, dan lepaskan pedalnya hanya kalau jari itu yang terangkat (contoh: `gas` di `oval-window.tsx`). Tanpa itu, menekan tombol lain ikut melepas gas.
+- **Jangan menaruh `-translate-1/2` langsung di `Button`.** Tombol bergeser sendiri saat ditekan, jadi posisinya melompat dan tekanan yang agak lama tidak berfungsi. Taruh posisinya di `span` pembungkus.
 - **Balapan yang dihitung ulang tidak boleh memakai `Math.random` atau jam.** Semua undian berasal dari `seed`, dan setiap tokoh punya undiannya sendiri. Kalau hasil di layar dan di mesin game berbeda, periksa ini dulu.
 - **Warna lewat token.** Komponen memakai kelas seperti `bg-surface` dan `text-muted`. Warna baru ditambahkan di `replica/design/tokens.json`, lalu `npm run tokens`. File gambar seperti `art.tsx`, `room-styles.tsx`, dan `photo.ts` boleh punya warna sendiri.
 

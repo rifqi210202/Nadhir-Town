@@ -77,7 +77,8 @@ function Desk({ work, onClose, onLeave, onShown }: { work: Work; onClose: () => 
                 {work.memory && seen && <span role="timer" className="absolute top-1 right-1 rounded-pill bg-hud px-2 text-sm font-bold text-on-hud">{Math.max(1, Math.ceil((work.until - now) / 1000))}</span>}</div>
               <figcaption className="pt-1 text-center text-xs font-bold md:text-sm">{t(`Impian ${host.name}`, `${host.name}'s dream`)}</figcaption></figure>
             <figure className="min-w-0 rounded-sm border-2 border-line bg-surface p-1.5 pb-1 shadow-card"><CarStage {...dressed(d.model, work.dress)} view={view} label={t(`Mobil titipan, ${name} ${side(view)}`, `The car, ${name} ${side(view)}`)} carClass="max-w-70" /><figcaption className="pt-1 text-center text-xs font-bold md:text-sm">{t("Mobil di garasimu", "The car in your garage")}</figcaption></figure>
-            <Button size="sm" variant="secondary" aria-label={t("Putar kedua mobil", "Turn both cars")} className="absolute top-1/2 left-1/2 size-11 -translate-1/2 rounded-pill px-0!" onClick={turn}><RotateCw aria-hidden className="size-5" /></Button>
+            {/* The place is on the span: a pressed button moves by itself, and would jump away from the finger. */}
+            <span className="absolute top-1/2 left-1/2 -translate-1/2"><Button size="sm" variant="secondary" aria-label={t("Putar kedua mobil", "Turn both cars")} className="size-11 rounded-pill px-0!" onClick={turn}><RotateCw aria-hidden className="size-5" /></Button></span>
           </div>
         </div>
         <div className="min-w-0">

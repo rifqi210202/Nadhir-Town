@@ -8,7 +8,8 @@ export const versions: Version[] = [
     ["Lawannya teman-temanmu di dalam game, dengan mobil mereka sendiri. Pindah lajur dan pakai slipstream untuk menyalip.", "You race your friends inside the game, in their own cars. Change lanes and use the slipstream to pass."],
     ["Pit stop kamu kerjakan sendiri: ganti empat ban tepat waktu sambil bensin diisi. Kru balapmu ikut membantu.", "You do the pit stop yourself: change four tires at the right moment while the fuel goes in. Your race crew helps."],
     ["Misi, gelar, dan rekor putaran tercepat yang baru.", "New missions, titles and a record for your fastest lap."],
-    ["Jarum drift sekarang bergerak benar untuk pemain yang menyalakan kurangi gerakan di perangkatnya.", "The drift needle now moves properly for players whose device is set to reduce motion."]] },
+    ["Jarum drift sekarang bergerak benar untuk pemain yang menyalakan kurangi gerakan di perangkatnya.", "The drift needle now moves properly for players whose device is set to reduce motion."],
+    ["Tombol putar mobil di Garasi impian tidak lagi lepas dari jari saat ditekan agak lama.", "The button that turns the cars in the dream garage no longer slips away from a longer press."]] },
   { id: "1.77", date: "2026-12-28", name: ["Teman di dalam game", "Friends inside the game"], changes: [
     ["Tab Lawan teman sekarang berisi teman yang ada di dalam game: tetanggamu dan semua kenalan dari kopdar. Tidak perlu file lagi.", "The Friends tab of the races now holds the friends inside the game: your neighbors and everybody you know from the coffee meets. No more files needed."],
     ["Setiap teman punya mobil dan cara menyetir sendiri. Setiap kali kalah mereka berlatih, jadi makin lama makin sulit.", "Every friend has their own car and their own way of driving. They practice every time they lose, so they get harder to beat."],

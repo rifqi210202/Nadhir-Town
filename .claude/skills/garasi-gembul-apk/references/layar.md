@@ -86,7 +86,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S86 | `Book` | `game/celeb-window.tsx:97` | Everybody who can come, with a photo of the best ride |
 | S87 | `DreamWindow` | `game/dream-window.tsx:23` | The wall with the dream cars of all neighbors |
 | S88 | `Desk` | `game/dream-window.tsx:58` | The car in your garage beside the picture. Every press changes one part, and nothing costs anything |
-| S89 | `Reveal` | `game/dream-window.tsx:101` | The cloth comes off, and the neighbor sees the car for the first time |
+| S89 | `Reveal` | `game/dream-window.tsx:102` | The cloth comes off, and the neighbor sees the car for the first time |
 | S90 | `SouvenirShop` | `game/sticker-window.tsx:38` | The souvenir shop of a place on the map: four stickers that you find nowhere else |
 | S91 | `Collection` | `game/sticker-window.tsx:67` | The album: every shop of the town with its four stickers |
 | S92 | `Sticking` | `game/sticker-window.tsx:91` | Stickers on the garage door or the toolbox. You drag them, and what you see is kept by itself |
