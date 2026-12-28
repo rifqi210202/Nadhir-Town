@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.68", date: "2026-12-28", name: ["Mobilio RS lebih rendah", "A lower Mobilio RS"], changes: [
+    ["Bentuk Honda Mobilio RS diperbaiki. Sekarang bodinya panjang, atapnya rendah, dan jaraknya dekat ke jalan, seperti MPV aslinya.", "The Honda Mobilio RS has a better shape. It is now long, with a low roof, and sits close to the road like the real one."],
+    ["Bemper dan sisi bawahnya sekarang sewarna bodi, dan ikut berubah kalau mobilnya dicat.", "Its bumper and side skirts now have the color of the body, and change with the paint."],
+    ["Mobil, modifikasi, dan livery yang sudah kamu punya tetap aman.", "The cars, parts and liveries you already have stay as they are."]] },
   { id: "1.67", date: "2026-12-28", name: ["Empat mobil keluarga baru", "Four new family cars"], changes: [
     ["Ada 4 mobil baru di toko: Honda Mobilio RS, Honda CR-V 2026, Toyota Fortuner GR 2026, dan Toyota Alphard 2026. Sekarang semuanya ada 43 mobil.", "There are 4 new cars in the shop: Honda Mobilio RS, Honda CR-V 2026, Toyota Fortuner GR 2026 and Toyota Alphard 2026. That makes 43 cars in all."],
     ["Mobilnya bisa dimodifikasi penuh: pelek, ban, bodi, lampu, cat, pelat, dan livery buatanmu sendiri. Setiap mobil punya suara mesin dan isi tangki sendiri.", "You can change everything on them: rims, tires, body, lights, paint, plate and your own livery. Each has its own engine sound and tank."],

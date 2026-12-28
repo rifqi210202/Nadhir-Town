@@ -21,7 +21,7 @@ Untuk fitur besar, baca juga `replica/architecture.md` (rancangan server dan dat
 
 Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 
-- **Mobil gembul, tapi tetap dikenali.** Pendek, lebar, kabin kecil, pelek besar. Pemilik pernah menolak mobil yang "tidak ada mirip-miripnya", jadi bandingkan muka dan ekornya dengan mobil asli sebelum bilang selesai.
+- **Mobil gembul, tapi tetap dikenali.** Pendek, lebar, kabin kecil, pelek besar. Pemilik pernah menolak mobil yang "tidak ada mirip-miripnya", jadi bandingkan muka dan ekornya dengan mobil asli sebelum bilang selesai. Tinggi bodi dan jarak ke tanah juga harus sesuai jenisnya: MPV dan sedan rendah, SUV tinggi. Pemilik pernah mengoreksi Mobilio yang terlalu tinggi.
 - **Mobil sungguhan dengan merek sungguhan**, tapi tanpa logo dan tanpa tulisan merek di bodinya. Nama dan desain milik pabrikan, jadi ingatkan soal izin kalau game mau dirilis ke publik.
 - **Cerah, mengilap, ramai**, seperti game Facebook tahun 2010. Tampilan datar dan minimalis sudah pernah ditolak.
 - **Semuanya buatan sendiri.** Game ini terinspirasi Car Town, tapi jangan menyalin gambar, logo, teks, atau kodenya. Situs aslinya menolak akses otomatis, dan penolakan itu dihormati.

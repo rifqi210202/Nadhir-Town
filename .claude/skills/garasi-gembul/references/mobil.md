@@ -29,6 +29,13 @@ Isi ukuran mobil **asli** dalam meter. Fungsi `chubby()` yang membuatnya gembul,
 - `glass` ujung belakang dan depan kaca samping, `pillars` posisi tiang di antaranya.
 - `corner` dan `round` seberapa membulat, `flare` lebar fender, `sill` tinggi bagian bawah.
 - `tall` dan `squash` untuk mengatur tinggi dan pendeknya hasil akhir kalau bentuknya belum pas.
+
+  | Jenis | Contoh | `squash` | `tall` | `sill` |
+  |---|---|---|---|---|
+  | MPV rendah | `honda-mobilio-rs-2017` | 0,665 | 0,83 | 0,085 |
+  | SUV | `toyota-fortuner-2026` | 0,59 | 0,92 | 0,24 |
+
+  Kalau mobil terlihat terlalu tinggi, turunkan `tall`, naikkan `squash` supaya lebih panjang, dan turunkan `sill` supaya dekat ke jalan. Angka tinggi di `panels.js` tidak ikut mengecil, jadi kalikan ulang dengan perubahan `tall`-nya. Taruh di sebelah mobil sejenis dan SUV dengan `look.mjs` untuk membandingkan.
 - `spoiler: 1` sayap biasa, `spoiler: 2` sayap melingkar seperti F40, `rails: 1` rel atap hitam, `rails: 2` rel perak, `bed` bak terbuka.
 - `rim` memilih pelek bawaan (0 sampai 8: 5 jari-jari kawat, 6 lima jari kembar perak di atas hitam, 7 sama tapi hitam semua, 8 enam pasang jari), `panels` nama gambar mukanya di langkah 4.
 
@@ -39,7 +46,7 @@ Paling cepat: salin mobil yang bentuknya mirip. SUV dari Fortuner, hatchback dar
 Setiap mobil punya satu fungsi yang menggambar di pita keliling bodi: `u = 0` di tengah moncong, berputar lewat sisi, sampai tengah buritan. Kiri dan kanan dicerminkan otomatis, jadi cukup gambar satu sisi.
 
 - `T` tinggi moncong, `D` tinggi buritan, `front` dan `back` posisi roda.
-- `flanks` pintu, gagang, dan lengkung roda. `crease` lekukan bodi. `side` untuk menggambar memakai posisi x mobil.
+- `flanks` pintu, gagang, dan lengkung roda. `low` adalah tinggi pinggiran hitam di bawah pintu; isi `0.1` kalau bagian bawahnya sewarna bodi. `crease` lekukan bodi. `side` untuk menggambar memakai posisi x mobil.
 - `headDisc`, `headBox`, `headShape` lampu depan. `brakeBox`, `brakeDisc` lampu belakang. Pakai fungsi ini supaya lampunya ikut menyala untuk xenon, LED, dan yang lain.
 - `tail(() => { ... })` semua yang di belakang. `plate(y)` pelat nomor. `bars` garis-garis gril.
 

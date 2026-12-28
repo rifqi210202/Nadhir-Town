@@ -709,6 +709,13 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The Toyota and four-wheel-drive sets grew. A set that was complete but not collected can become incomplete again; collected rewards stay.
 - An artifact of the preview now has 493 of at most 512 files, so there is room for two more cars before sheets must be shared.
 
+## A lower Mobilio RS (v1.68)
+
+- The owner said the Mobilio stood as tall as an SUV, while the real one is an MPV close to the ground. It is now 7% longer and 17% lower, the sill went from 17 to 8.5 cm, and the windshield lies flatter.
+- Heights in `panels.js` are not scaled with `tall`, so the face, the doors and the tail were placed again by hand.
+- The skirts and the front bumper have the color of the body, as in the photo. Before, every car got a dark edge below the doors.
+- Only pictures changed: the id, the price and the numbers of the car are the same, so saves and custom liveries still fit.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
