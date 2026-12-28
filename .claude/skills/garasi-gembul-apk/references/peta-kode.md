@@ -148,7 +148,7 @@ Semua di `app/src/game`. 67 modul dipakai langsung oleh APK lewat `@game/<nama>`
   Ekspor: TOW, trucks, towRanks, towRank, newTow, streetAt, nextTo, minutes, cityFor, callOf, callNow, towCalls, HOOK, hooked, judgeTow, towPay, personOf, thanksOf, seatName. Tipe: Tow, Street, City, Call, Leg, TowResult
 - **`trail.ts`** (10 KB). The map adventure. The map, its roads and its prizes all follow from the season number, and the season follows from the clock, so everybody has the same map at the same time without a server.
   Ekspor: seasonOf, blocks, block, crosses, CLEAR, needleAt, greens, isHit, GOODS, boughtKey, goodsAt, trailOf, trailNow. Tipe: Stop, Trail, BlockId, Block, GoodId, Good, Pack
-- **`versions.ts`** (83 KB). 
+- **`versions.ts`** (84 KB). 
   Ekspor: versions. Tipe: Version
 - **`vip.ts`** (3 KB). VIP: a rank for what you spend in the game. Only coins and gems count, there is no real money anywhere.
   Ekspor: VIP, NO_VIP, vips, MAX_VIP, vipLevel, vipNow, vipPay, vipGifts, spentOn. Tipe: Vip, VipLevel

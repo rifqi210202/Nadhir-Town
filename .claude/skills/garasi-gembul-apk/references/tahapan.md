@@ -50,6 +50,8 @@ Pesta Tahun Baru (v1.86, S127 dan S128) memakai `party.ts` dan `season.ts` apa a
 
 Drag jarak (v1.87, S129 sampai S131) memakai `strip.ts` apa adanya: `startStrip`, lalu `newRun`, `press`, dan `step` 60 kali sedetik untuk mobil pemain, dan `foeOf(open).moves` untuk lawannya. Sebelum menghitung tekanan, majukan dulu simulasinya sampai saat itu (lihat `advance` di `strip-window.tsx`). Kirim semua tekanan ke `finishStrip`. Mulailah dengan tampilan samping (`flat` di layar itu), karena hanya memakai gambar yang sudah ada; lintasan 3D bisa menyusul.
 
+Roda berputar (v1.88): di semua layar balapan, gambar rodanya diputar di atas gambar mobil, tapi di bawah lapisan bodi. Sudutnya bertambah `seen(laju / jari-jari) * dt`; di atasnya digambar versi kabur dengan ketebalan `blur(...)`. Letak dan miringnya ada di `car-wheels.json` (dua titik tengah, lalu satu jari-jari ke depan dan satu ke bawah, dalam piksel gambar 640 x 560). Cara membuat versi kaburnya ada di `smeared` pada `wheel-art.ts`.
+
 Sewa mobil (v1.82, S123) memakai `rent.ts` apa adanya dan menumpang di jendela pasar mobil. Mobil yang disewa disimpan sebagai `trip` dengan kolom `rent`, jadi kerjakan setelah antar barang. Penandanya harus muncul di dua tempat: di atas mobil di garasi dan di tempat mobil lantai 2. Cocok untuk notifikasi "mobil sudah kembali".
 
 Siang dan malam (v1.81, S122) memakai `daytime.ts`: jam lokal HP, atau pilihan pemain yang disimpan terpisah dari simpanan game. Warnanya ada di `veils` pada `climate-looks.ts`.

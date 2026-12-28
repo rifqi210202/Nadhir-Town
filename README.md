@@ -65,6 +65,10 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Roda berputar
+
+Di semua balapan, roda mobil berputar mengikuti lajunya. Jari-jari peleknya kabur saat kencang, dan roda belakang selip lebih dulu saat gas ditahan di garis start atau saat mobil meluncur di balapan drift. Pelek dan ban dari toko ikut berputar.
+
 ## Drag jarak
 
 Balapan lurus dengan jarak sungguhan, di lintasan 3D: 500 m, 750 m, 1 km, 1,25 km, 1,5 km, 1,75 km, dan 2 km.

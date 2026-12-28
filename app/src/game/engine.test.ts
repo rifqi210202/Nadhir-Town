@@ -38,6 +38,7 @@ import { crosswise, medalOf, newStop, nextBolt, NO_TIRES, planOf, press, presses
 import { filled, NO_ALBUM, page, pages, pagesReady, pageState, photoIn, photoMoods, photoPlaces, slotKeys, type Shot } from "./album.ts";
 import { carSet, carSets, setCount, setsOf, setsReady, setState } from "./sets.ts";
 import { refitPrice, specials } from "./bays.ts";
+import { blur, seen } from "../../scripts/cars/roll.js";
 import { dayTasks, TASKS, tasksOn, weekTasks, type Task } from "./tasks.ts";
 import { chooseSky, dayParts, lightOf, partAt, skyChoice } from "./daytime.ts";
 import { asksAt, boardAt, fame, fameOf, isLease, quote, RENT, rentals, rentBack, slotsAt as rentSlots, terms, wishes, type Ask } from "./rent.ts";
@@ -1850,4 +1851,11 @@ test("drag races over a distance: the meters count, every car can win, and it pa
   const almost = { ...full(g), strip: { ...sr.NO_STRIPS, won: { ...Object.fromEntries(sr.strips.map((x) => [x.id, 3])), d500: 2 } } }; let cup: ReturnType<typeof end> | null = null; for (let seed = 1; seed < 40 && !cup?.strip?.won; seed++) { const o = run(almost, "startStrip", { id: "t", strip: "d500", car: "c", seed }, T).state; cup = end(o, moves(o), "t"); } assert.ok(cup!.strip!.trophy); assert.equal(cup!.state.items.at(-1)!.item, sr.STRIP.trophy);
   const { strip: _, ...old } = structuredClone(g); assert.deepEqual(upgradeSave(old as unknown as State, T).strip, sr.NO_STRIPS); const kept = readBackup(makeBackup(start(full(a.state), "f"), T), T)?.state.strip; assert.deepEqual([kept?.open, kept?.won], [null, { d500: 1 }]);
   for (const bad of [{ used: 9 }, { won: { x: 1 } }, { won: { d500: 4 } }, { best: [] }, { n: -1 }, { open: { ...on.strip.open!, strip: "x" } }, { open: { ...on.strip.open!, rung: 3 } }, { open: { ...on.strip.open!, model: "x" } }]) assert.equal(readBackup(makeBackup({ ...on, strip: { ...on.strip, ...bad } as State["strip"] }, T), T), null, JSON.stringify(bad)); assert.equal(day.length, 10);
+});
+
+test("wheels turn with the car, and never so fast that they seem to run backwards", () => {
+  assert.equal(seen(0), 0); assert.equal(blur(0), 0); assert.ok(Math.abs(seen(3) - 3) < 0.1, "a slow wheel turns as fast as it really does");
+  for (let w = 1; w < 400; w++) { assert.ok(seen(w) > seen(w - 1) || seen(w) > 16.9); assert.ok(blur(w) >= blur(w - 1)); assert.ok(seen(w) / 60 < Math.PI / 10, "less than half of the space between ten spokes in one picture"); }
+  assert.ok(blur(120) < 1 && blur(120) > 0.8); assert.equal(seen(-5), -seen(5));
+  const wheels = JSON.parse(readFileSync(new URL("../components/ui/car-wheels.json", import.meta.url), "utf8")); for (const c of cat.cars) { const at = (wheels as Record<string, Record<string, number[]>>)[c.id]; assert.ok(at?.side && at.front && at.rear, c.id); assert.ok(at.side[0] < at.side[2] && Math.abs(at.side[5]) < 0.1, "the nose is on the right"); }
 });

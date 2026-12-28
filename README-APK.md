@@ -60,7 +60,7 @@ APK dibuat di folder baru bernama `apk`, di samping `app`. Kalau file di `app` h
 
 **React Native dengan Expo (prebuild), TypeScript, dan mesin JavaScript Hermes.**
 
-Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 137 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
+Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 138 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
 
 Kalau pemilik meminta 100% Kotlin, pakai Jetpack Compose. Terjemahkan juga `engine.test.ts`, dan pastikan `random()` di `race.ts` menghasilkan angka yang sama persis.
 
@@ -114,6 +114,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 | `bench.ts` | rakit mesin | apa adanya. Isi kotak dan titik hijau dihitung dari `seed`, layar mengirim daftar pilihan dan dua waktu tekan ke `finishBuild`. Gambar bagiannya di `public/bench/*.webp` |
 | `party.ts` | pesta Tahun Baru | apa adanya, bersama `season.ts`. `midnightOf` memakai jam lokal perangkat. Layar mengirim sepuluh waktu tekan ke `partyShow`; percikannya dihitung di `fireworks-scene.ts` dan bisa digambar dengan Skia |
 | `strip.ts` | drag jarak 500 m sampai 2 km | apa adanya. `step` dijalankan 60 kali sedetik, dan setiap tekanan dicatat sebagai pasangan `[tick, tombol]` untuk `finishStrip`. Lintasan 3D-nya di `scripts/strip/live.js` (three.js); tanpa 3D pakai gambar mobil dari samping seperti balapan biasa |
+| `scripts/cars/roll.js` | putaran roda di balapan | apa adanya: `seen` untuk kecepatan putar, `blur` untuk kaburnya jari-jari. Letak roda di gambar ada di `src/components/ui/car-wheels.json`, dan gambar rodanya di `{mobil}-rims.webp`, `rims.webp`, dan `tires.webp` |
 | `tow.ts` | mobil derek | apa adanya. Peta jalannya dihitung dari `seed`, layar hanya menggambar. Truknya gambar 3D di `public/tow/*.webp` |
 | `rent.ts` | sewa mobil | apa adanya. Mobil yang disewa adalah `trip` biasa dengan tambahan `rent` |
 | `daytime.ts` | siang dan malam di garasi | ganti `localStorage` saja. Memakai jam setempat di HP, dan pilihannya disimpan terpisah dari simpanan game |

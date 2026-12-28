@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.88", date: "2026-12-28", name: ["Roda berputar", "Turning wheels"], changes: [
+    ["Roda semua mobil berputar di semua balapan: balapan kota, cerita, teman, kejuaraan, taruhan, Grand Prix tim, drift, oval, dan drag jarak.", "The wheels of every car turn in every race: town, story, friends, championship, bets, team Grand Prix, drift, oval and distance drag."],
+    ["Putarannya mengikuti laju mobil. Pelan saat berangkat, dan jari-jari peleknya kabur saat kencang.", "They follow the speed of the car. Slow at the start, and the spokes blur when it goes fast."],
+    ["Roda belakang selip lebih dulu saat gas ditahan di garis start dan saat mobil meluncur di balapan drift.", "The rear wheels spin first when you hold the gas on the line, and while the car slides in a drift race."],
+    ["Pelek dan ban dari toko ikut berputar, juga di perjalanan Sunmori.", "Rims and tires from the shop turn too, also on the Sunday ride."],
+    ["Velg bawaan VW Beetle, VW Kombi, Mini Cooper, dan Fiat 500 punya lubang angin seperti mobil lama yang asli.", "The standard wheels of the VW Beetle, VW Kombi, Mini Cooper and Fiat 500 have slots for the air, like the real old cars."]] },
   { id: "1.87", date: "2026-12-28", name: ["Drag jarak", "Distance drag"], changes: [
     ["Balapan lurus dengan jarak sungguhan: 500 m, 750 m, 1 km, 1,25 km, 1,5 km, 1,75 km, dan 2 km. Buka Balapan, tab Drag jarak.", "Straight races over a real distance: 500 m, 750 m, 1 km, 1.25 km, 1.5 km, 1.75 km and 2 km. Open Races, tab Distance drag."],
     ["Lintasannya 3D. Kamu melihat mobilmu dari belakang, dengan tribun penonton, papan jarak, dan gerbang finis. Setiap jarak ada di tempat yang berbeda.", "The strip is in 3D. You see your car from behind, with stands full of people, distance boards and a finish arch. Every distance is in another place."],

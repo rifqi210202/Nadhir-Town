@@ -1,7 +1,7 @@
 // The drift course on a canvas, seen from above like the garage. Everything here is drawn by code: the road, the towns beside it, the marks of the tires and the smoke.
 import { DRIFT, STEP, type Course, type Look, type Run } from "@/game/drift";
 import { random } from "@/game/race";
-import { shotAt, type Turntable } from "./drift-cars";
+import { drawShot, newTurned, rollOn, type Turntable } from "./drift-cars";
 
 export type G = CanvasRenderingContext2D;
 type Theme = { ground: string; tile: string; road: string; edge: string; line: string; curb: [string, string]; night?: string; smoke: string };
@@ -71,7 +71,7 @@ type Puff = { x: number; y: number; z: number; r: number; age: number; life: num
 export type Scene = { draw: (r: Run, o: { dt: number; half: number; calm: boolean }) => void; resize: () => void };
 export function createScene(canvas: HTMLCanvasElement, c: Course, car: Turntable, parked: HTMLCanvasElement[]): Scene {
   const g = canvas.getContext("2d")!, t = themes[c.track.look], placed = decorate(c), half = DRIFT.width / 2, sprites = new Map<string, { c: HTMLCanvasElement; x: number; y: number }>();
-  let S = 12, px = 1, W = 1, H = 1; const eye = { x: c.line[0].x, y: c.line[0].y, set: false }, puffs: Puff[] = [], marks = new Path2D(); let last: [number, number][] | null = null, spun = 0, time = 0;
+  let S = 12, px = 1, W = 1, H = 1; const eye = { x: c.line[0].x, y: c.line[0].y, set: false }, puffs: Puff[] = [], marks = new Path2D(); let last: [number, number][] | null = null, spun = 0, time = 0; const turned = newTurned();
   const path = (from: number, to: number, side: number) => { const p = new Path2D(); for (let i = Math.max(0, Math.round(from / STEP)); i <= Math.min(c.line.length - 1, Math.round(to / STEP)); i++) { const q = c.line[i], x = q.x - Math.sin(q.h) * side, y = q.y + Math.cos(q.h) * side; p.lineTo(x, y); } return p; };
   const road = path(-1, c.length, 0), sides = [-1, 1].map((k) => path(0, c.length, k * (half - 0.35))), curbs = c.corners.flatMap((k) => [-1, 1].map((e) => path(k.from - 2, k.to + 2, e * half))), first = c.line[0], end = c.line.at(-1)!;
   const tails = new Path2D(); tails.moveTo(first.x - Math.cos(first.h) * 40, first.y - Math.sin(first.h) * 40); tails.lineTo(first.x, first.y); tails.moveTo(end.x, end.y); tails.lineTo(end.x + Math.cos(end.h) * 40, end.y + Math.sin(end.h) * 40);
@@ -101,9 +101,9 @@ export function createScene(canvas: HTMLCanvasElement, c: Course, car: Turntable
     const k = c.corners[r.corner]; if (k && r.s >= k.from - DRIFT.lead && !r.over && !r.spun) { const tilt = r.a * k.dir, ok = Math.abs(tilt - k.aim) <= zone, R = 5.6, a = (deg: number) => p.h + deg * k.dir * rad, arc = (from: number, to: number, w: number, color: string) => { g.beginPath(); g.arc(x, y, R, a(from), a(to), k.dir < 0); g.lineWidth = w; g.strokeStyle = color; g.stroke(); }; arc(0, DRIFT.spin, 1.1, "rgb(8 20 44 / .5)"); arc(k.aim - zone, k.aim + zone, 0.95, ok ? "#7dff5c" : "#2fc04a"); g.beginPath(); g.moveTo(x + Math.cos(a(tilt)) * (R - 1.5), y + Math.sin(a(tilt)) * (R - 1.5)); g.lineTo(x + Math.cos(a(tilt)) * (R + 1.1), y + Math.sin(a(tilt)) * (R + 1.1)); g.lineWidth = 0.95; g.strokeStyle = INK; g.stroke(); g.lineWidth = 0.55; g.strokeStyle = tilt > k.aim + zone ? "#ff5a40" : "#ffffff"; g.stroke(); }
     // Everything that stands, from the back to the front, with the car in between.
     g.setTransform(px, 0, 0, px, 0, 0); const drive = () => {
-      const shot = shotAt(car, yaw), w = car.wide * CAR * S, h = (w * shot.height) / shot.width, wob = !calm && r.v > 4 ? Math.sin(time * 41) * 0.35 : 0;
+      const w = car.wide * CAR * S, shot = car.shots[0], h = (w * shot.height) / shot.width, wob = !calm && r.v > 4 ? Math.sin(time * 41) * 0.35 : 0;
       if (t.night) { const f = g.createRadialGradient(sx(x), sy(y), 0, sx(x), sy(y), S * 14); f.addColorStop(0, "rgb(255 246 190 / .55)"); f.addColorStop(1, "rgb(255 246 190 / 0)"); g.fillStyle = f; g.beginPath(); for (const e of [-0.42, -0.2, 0.2, 0.42]) { const l = 13; g.lineTo(...(e === -0.42 ? ([sx(x + Math.cos(yaw) * 2), sy(y + Math.sin(yaw) * 2)] as const) : ([sx(x + Math.cos(yaw + e) * l), sy(y + Math.sin(yaw + e) * l)] as const))); } g.closePath(); g.fill(); }
-      g.drawImage(shot, sx(x) - w / 2, sy(y) - h * car.ground + wob, w, h);
+      rollOn(turned, car, r.v, slides ? r.v * 1.5 + 6 : 0, dt); canvas.dataset.turn = turned.at.map((v) => v.toFixed(2)).join(" "); drawShot(g, car, yaw, sx(x) - w / 2, sy(y) - h * car.ground + wob, w, turned);
     };
     let drawn = false; const flags = apex.map((q, i) => ({ ...q, i }));
     const flag = (q: (typeof flags)[number]) => { const X = sx(q.x), Y = sy(q.y), got = q.i < r.corner || (q.i === r.corner && r.clipped); g.strokeStyle = INK; g.lineWidth = Math.max(1.2, S * 0.12); shade(g, X, Y, S * 0.9); g.fillStyle = got ? "#7dff5c" : "#ff8a1e"; g.beginPath(); g.moveTo(X - S * 0.7, Y); g.lineTo(X, Y - S * 1.9); g.lineTo(X + S * 0.7, Y); g.quadraticCurveTo(X, Y + S * 0.45, X - S * 0.7, Y); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(X - S * 0.42, Y - S * 0.72); g.lineTo(X + S * 0.42, Y - S * 0.72); g.lineTo(X + S * 0.24, Y - S * 1.22); g.lineTo(X - S * 0.24, Y - S * 1.22); g.fill(); };

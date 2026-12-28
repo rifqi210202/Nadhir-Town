@@ -19,10 +19,10 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S09 | `PaintWindow` | `game/windows.tsx:93` | paint only. The preview is free; paying happens on the check button |
 | S10 | `EditGarage` | `game/garage.tsx:289` | Moves are a draft until Save. Buying and selling happen at once |
 | S10 | `RoomWindow` | `game/room-window.tsx:17` | the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor |
-| S12 | `RaceWindow` | `game/race.tsx:151` | : the town map, the list of rivals, the race and its result |
-| S13 | `Track` | `game/race.tsx:53` | Shows the race and records four moments. It decides nothing: the engine replays the moments |
-| S13 | `RaceWindow` | `game/race.tsx:151` | : the town map, the list of rivals, the race and its result |
-| S14 | `RaceWindow` | `game/race.tsx:151` | : the town map, the list of rivals, the race and its result |
+| S12 | `RaceWindow` | `game/race.tsx:156` | : the town map, the list of rivals, the race and its result |
+| S13 | `Track` | `game/race.tsx:54` | Shows the race and records four moments. It decides nothing: the engine replays the moments |
+| S13 | `RaceWindow` | `game/race.tsx:156` | : the town map, the list of rivals, the race and its result |
+| S14 | `RaceWindow` | `game/race.tsx:156` | : the town map, the list of rivals, the race and its result |
 | S15 | `MissionsWindow` | `game/missions.tsx:27` | Opens on the tab that has something to collect |
 | S19 | `AvatarWindow` | `game/avatar-window.tsx:19` | Trying things on is free. One button pays for whatever is new and saves the whole look |
 | S20 | `SurpriseBox` | `game/box-window.tsx:31` | a tab of the Mystery Box window. The prize is drawn by the rules; this only opens the lid. Every chance is on the page before you pay |
@@ -63,10 +63,10 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S63 | `BidWindow` | `game/auction-hall.tsx:133` | The sale you are at. It goes on by itself, also when this window is closed |
 | S64 | `OwnSaleWindow` | `game/auction-hall.tsx:159` | A car of your own: pick it, choose how low it opens and how long it stays, and see how the bidding goes |
 | S65 | `ProfilePage` | `game/profile-page.tsx:42` | The profile of the player: who you are on the left, your main car on the right, and everything about it can be changed right here |
-| S66 | `MeetCard` | `game/kopdar.tsx:30` | Somebody calls: there is a meet today. Joining is up to you |
-| S67 | `MeetWindow` | `game/kopdar.tsx:43` | Which car comes along, and for a Sunmori the ride there |
-| S68 | `TalkWindow` | `game/kopdar.tsx:128` | A talk: they say something, and you pick what to talk about |
-| S69 | `CircleWindow` | `game/kopdar.tsx:149` | Everybody you know, and the ladder of fame |
+| S66 | `MeetCard` | `game/kopdar.tsx:31` | Somebody calls: there is a meet today. Joining is up to you |
+| S67 | `MeetWindow` | `game/kopdar.tsx:44` | Which car comes along, and for a Sunmori the ride there |
+| S68 | `TalkWindow` | `game/kopdar.tsx:130` | A talk: they say something, and you pick what to talk about |
+| S69 | `CircleWindow` | `game/kopdar.tsx:151` | Everybody you know, and the ladder of fame |
 | S70 | `MailWindow` | `game/mail-window.tsx:27` | Letters, newest on top. One opens at a time |
 | S71 | `PrixTab` | `game/prix.tsx:61` | The six cups of the week, then the team for one of them |
 | S72 | `ChampTab` | `game/champ.tsx:64` | The four classes, then the season of one of them |
@@ -121,9 +121,9 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S126 | `BenchWindow` | `game/bench-window.tsx:62` | The bench itself. With `kind` it is practice, without it the job that waits |
 | S127 | `Party` | `game/party.tsx:27` | The New Year party at the top of the event: the last seconds of the year, the show, and the road of big prizes |
 | S128 | `FireworksWindow` | `game/party.tsx:59` | Ten rockets, one press each, and the new year in the sky |
-| S129 | `StripTab` | `game/strip-window.tsx:40` | Seven distances, each with three rivals |
-| S130 | `StripRun` | `game/strip-window.tsx:65` | The race itself. Everything pressed is written down, and the engine drives the race again from that |
-| S131 | `StripResult` | `game/strip-window.tsx:148` | Both times, your shifts, and what it paid |
+| S129 | `StripTab` | `game/strip-window.tsx:41` | Seven distances, each with three rivals |
+| S130 | `StripRun` | `game/strip-window.tsx:66` | The race itself. Everything pressed is written down, and the engine drives the race again from that |
+| S131 | `StripResult` | `game/strip-window.tsx:151` | Both times, your shifts, and what it paid |
 
 ## Semua file tampilan
 
@@ -155,7 +155,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/dealer.tsx` | 9 | dealerBuy | Without the brand, for under a small picture. Every car here has the same one. |
 | `game/delivery.tsx` | 3 | startDelivery | Pick an errand for one of your cars. |
 | `game/dream-window.tsx` | 23 | openDream, showDream, hintDream, leaveDream, peekDream, dressDream | S87. The wall with the dream cars of all neighbors. |
-| `game/drift-cars.ts` | 4 |  | A car from above in every direction. `shots[0]` points to the right on the screen, and the next ones turn clockwise. `wide` is how many meters of the car model a picture shows, `ground` … |
+| `game/drift-cars.ts` | 6 |  | A car from above in every direction. `shots[0]` points to the right on the screen, and the next ones turn clockwise. `wide` is how many meters of the car model a picture shows, `ground` … |
 | `game/drift-scene.ts` | 26 |  | The drift course on a canvas, seen from above like the garage. Everything here is drawn by code: the road, the towns beside it, the marks of the tires and the smoke. |
 | `game/drift-window.tsx` | 27 | startDrift, finishDrift | The course as a small map. |
 | `game/duel.tsx` | 10 |  | S116. Races against the neighbors and the people from the coffee meets. |
@@ -204,14 +204,14 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/plate-window.tsx` | 7 | fitPlate | S60. What the plate says and how it looks. The letters are free, a look is bought once for the whole garage. |
 | `game/play.tsx` | 4 |  |  |
 | `game/pot.tsx` | 17 | leavePot | A racing helmet turned over and filled with coins. The dearer the table, the higher the heap. |
-| `game/prix-race.tsx` | 13 |  | The team race itself: two rows of cars on one road, and one push a lap. It decides nothing, the engine runs it again from the three moments. |
+| `game/prix-race.tsx` | 14 |  | The team race itself: two rows of cars on one road, and one push a lap. It decides nothing, the engine runs it again from the three moments. |
 | `game/prix.tsx` | 23 | startPrix, finishPrix | The cup itself, in the colors of its race. |
 | `game/profile-page.tsx` | 38 | setProfile, ownPhoto, wearFrame, seeTitles, rename, vipGift | A gift of VIP or a title that was not looked at yet. |
 | `game/profile-stage.tsx` | 5 |  | The platform under the car. It gets the width of the car from its parent. |
 | `game/quiz-art.tsx` | 5 |  | The studio of the quiz: red curtains, a big screen in a frame of bulbs, and spotlights. Everything is drawn here, no picture files. |
 | `game/quiz-window.tsx` | 24 | startQuiz, answerQuiz, helpQuiz | S100. The quiz among the events: how many pay today, what there is to win, and the cars you know. |
 | `game/race-street.tsx` | 3 |  | Pictures by scripts/towns: the long view of a town, and its street with the crowd, which repeats. |
-| `game/race.tsx` | 34 | openRace, finishRace, refuseDare, openPot, racePot, resumePot, openBet, resumeBet | S12, S13 and S14: the town map, the list of rivals, the race and its result. |
+| `game/race.tsx` | 35 | openRace, finishRace, refuseDare, openPot, racePot, resumePot, openBet, resumeBet | S12, S13 and S14: the town map, the list of rivals, the race and its result. |
 | `game/rent-window.tsx` | 15 | collectDelivery, rentOut | Takes the pay for any car that is back. A customer also says how it was. |
 | `game/room-styles.tsx` | 26 |  | Height of the back walls, in tiles. |
 | `game/room-window.tsx` | 5 |  | S10, the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor. |
@@ -226,7 +226,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/sticker-art.tsx` | 28 |  | The stickers, the garage door and the toolbox they go on. All of it is drawn here, with colors of its own and without a single letter or brand. |
 | `game/sticker-window.tsx` | 19 | buySticker, stickBoard |  |
 | `game/story-page.tsx` | 19 | beginStory | What a story race just paid, on the result window. |
-| `game/strip-window.tsx` | 31 | startStrip, finishStrip | 750 m, 1 km, 1,25 km. |
+| `game/strip-window.tsx` | 32 | startStrip, finishStrip | 750 m, 1 km, 1,25 km. |
 | `game/till-window.tsx` | 8 | buyItem, saveLayout, emptyTill | "60 coins every 2 h" for a thing that earns. |
 | `game/tire-art.tsx` | 8 |  | The color that goes with a kind of tire: its stripe, the sign and the label. |
 | `game/tire-smoke.tsx` | 1 |  | Smoke from the back tires, in the box of a car seen from the side, so it grows with the car. 0 is none, 1 is a start and 2 is a wheelspin. |
@@ -281,3 +281,5 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `ui/toast.tsx` | 2 |  |  |
 | `ui/tow-art.tsx` | 3 |  | One of the three trucks, from the front corner. `towing` pulls the chains up. |
 | `ui/use-saver.ts` | 1 |  | How this page may hand over a file. Inside Claude only through the viewer's own save dialog, elsewhere as a normal download. undefined while we wait, null when it cannot. |
+| `ui/wheel-art.ts` | 3 |  | What the wheels of a car do right now, in m/s. `slip` is for the driven wheels at the back, when they turn faster than the car goes. The race writes it, the wheels read it on every picture. |
+| `ui/wheels.tsx` | 3 |  | The two wheels on the near side, turning over the ones in the picture. The body lies on top and hides what it should. |

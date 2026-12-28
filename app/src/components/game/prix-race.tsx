@@ -1,9 +1,10 @@
 "use client";
 // The team race itself: two rows of cars on one road, and one push a lap. It decides nothing, the engine runs it again from the three moments.
 import clsx from "clsx";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Speedometer } from "@/components/ui/speedometer";
+import type { Roll } from "@/components/ui/wheel-art";
 import { climateNow } from "@/game/climate";
 import type { State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
@@ -18,18 +19,18 @@ export const pushNames: Record<Push, readonly [string, string]> = { perfect: ["S
 const COUNT = [350, 1050, 1750], ALL = PRIX.startMs + PRIX.laps * PRIX.lapMs, RUN_OUT = 1700;
 
 /** Up to three cars drive one behind the other, more of them in two staggered rows. The front of the team is on the right. */
-const Convoy = memo(function Convoy({ cars, still }: { cars: Seen[]; still: boolean }) {
+const Convoy = memo(function Convoy({ cars, still, roll }: { cars: Seen[]; still: boolean; roll: RefObject<Roll> }) {
   const twin = cars.length > 3, w = twin ? 21 : 25;
   // The back row first, so the nearer cars cover it.
   const spots = cars.map((c, i) => ({ c, i, right: twin ? Math.floor(i / 2) * 20.5 + (i % 2 ? 0 : 9) : i * 23, low: twin && i % 2 === 1 })).sort((a, b) => Number(a.low) - Number(b.low) || b.i - a.i);
   return <>{spots.map(({ c, i, right, low }) => (
-    <div key={i} className="absolute" style={{ width: `${w}cqw`, right: `${right}cqw`, bottom: low ? 0 : twin ? "9cqh" : "2cqh" }}><div className={clsx("ride-car", still && "is-still")} style={{ animationDelay: `${-i * 0.13}s` }}><CarSprite small model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} view="side" className="-mb-[7%]" /></div></div>))}</>;
+    <div key={i} className="absolute" style={{ width: `${w}cqw`, right: `${right}cqw`, bottom: low ? 0 : twin ? "9cqh" : "2cqh" }}><div className={clsx("ride-car", still && "is-still")} style={{ animationDelay: `${-i * 0.13}s` }}><CarSprite small model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} view="side" roll={roll} className="-mb-[7%]" /></div></div>))}</>;
 });
 
 export function PrixRace({ open, state, onDone }: { open: Open; state: State; onDone: (pushes: (number | null)[]) => void }) {
   const { t } = useLang(), [rival] = useState(() => rivalAt(open.cup, open.week, open.stage)), [laps] = useState(() => plan(open.seed)), { place } = cup(open.cup), [climate] = useState(() => climateNow(Date.now()).climate.id), [easier] = useState(() => helpOf(open.crew ?? [], state.pit.races).start);
   const [them] = useState<Seen[]>(() => rival.cars.map((c) => ({ model: c.model, paint: c.paint, rim: c.rim })));
-  const g = useRef({ t0: 0, last: 0, gap: 0, said: 0, lap: -1, pushes: Array<number | null>(PRIX.laps).fill(null), sent: false }), road = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
+  const g = useRef({ t0: 0, last: 0, gap: 0, said: 0, lap: -1, pushes: Array<number | null>(PRIX.laps).fill(null), sent: false }), road = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null), roll = useRef<Roll>({ v: 0, slip: 0 });
   const [view, setView] = useState({ time: 0, lap: -1, at: 0, gap: 0, speed: 0 }), [calls, setCalls] = useState<Push[]>([]), done = useRef(onDone); useEffect(() => { done.current = onDone; });
 
   useEffect(() => { road.current?.parentElement?.parentElement?.scrollTo(0, 0); button.current?.focus({ preventScroll: true }); enterRace({ model: open.cars[0].model, engine: 2 }, { model: them[0].model, engine: 2 }); return leaveRace; }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -41,9 +42,10 @@ export function PrixRace({ open, state, onDone }: { open: Open; state: State; on
       if (lap !== r.lap) { if (lap === 0) { play("green"); announce("go"); } else if (lap === PRIX.laps) cheer(); else if (lap > 0) play("shift"); r.lap = lap; }
       // The gap in seconds, as far as the race has come. A push moves it at once, so it is followed softly.
       const v = judgePrix(open, r.pushes, easier), want = v.laps.reduce((n, l, k) => n + (l.foe - l.me) * (k < lap ? 1 : k === lap ? at / PRIX.lapMs : 0), 0); r.gap += (want - r.gap) * Math.min(1, dt * 3);
-      const going = Math.min(1, Math.max(0, run / 2200)), end = now - ALL, speed = end > 900 ? Math.max(0, 1 - (end - 900) / 700) : 1, beat = (now / 700) % 1;
+      const going = Math.min(1, Math.max(0, run / 2200)), end = now - ALL, fade = end > 900 ? Math.max(0, 1 - (end - 900) / 700) : 1, beat = (now / 700) % 1;
       revs(run < 0 ? [0.2 + 0.3 * Math.max(0, Math.sin(now / 220)) ** 4, 0.25, 0] : [0.5 + 0.4 * beat, 1, Math.min(1, run / (ALL - PRIX.startMs))], run < 0 ? [0.2 + 0.3 * Math.max(0, Math.sin(now / 260 + 1)) ** 4, 0.25, 0] : [0.5 + 0.4 * ((beat + 0.4) % 1), 1, Math.min(1, run / (ALL - PRIX.startMs))]);
-      setView({ time: now, lap, at, gap: end > 0 ? want : r.gap, speed: going * (2 - going) * speed * (0.86 + 0.05 * Math.sin(now / 900) + (r.pushes[lap] !== undefined && r.pushes[lap] !== null ? 0.08 : 0)) });
+      const speed = going * (2 - going) * fade * (0.86 + 0.05 * Math.sin(now / 900) + (r.pushes[lap] !== undefined && r.pushes[lap] !== null ? 0.08 : 0)); roll.current = { v: (speed * open.top) / 3.6, slip: 0 };
+      setView({ time: now, lap, at, gap: end > 0 ? want : r.gap, speed });
       if (end >= RUN_OUT && !r.sent) { r.sent = true; done.current(r.pushes); return; }
       id = requestAnimationFrame(tick);
     };
@@ -67,7 +69,7 @@ export function PrixRace({ open, state, onDone }: { open: Open; state: State; on
   const band = (half: number, look: string) => <div className={clsx("absolute inset-y-0 rounded-sm", look)} style={{ left: `${(zone - half) * 100}%`, width: `${half * 200}%` }} />;
   const lane = (cars: Seen[], name: string, mine: boolean) => (
     <div className="absolute inset-x-0 h-[34cqh]" style={{ bottom: mine ? "3cqh" : "31cqh" }}>
-      <div className="absolute inset-y-0 left-0 w-full will-change-transform" style={{ transform: `translateX(${x(mine) - 100}cqw)` }}><Convoy cars={cars} still={over && out >= 1} /></div>
+      <div className="absolute inset-y-0 left-0 w-full will-change-transform" style={{ transform: `translateX(${x(mine) - 100}cqw)` }}><Convoy cars={cars} still={over && out >= 1} roll={roll} /></div>
       <p className={clsx("absolute left-2 z-10 max-w-[60%] truncate rounded-pill border-2 border-surface px-2 text-xs leading-4 font-bold", mine ? "bottom-0 bg-coins text-on-cta" : "bottom-[21cqh] bg-hud text-on-hud")}>{name}</p>
     </div>
   );

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
+import type { Roll } from "@/components/ui/wheel-art";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatDays } from "@/components/ui/format";
@@ -68,7 +69,8 @@ export function MeetWindow({ onClose, onArrive }: { onClose: () => void; /** You
 const RIDE = 9500, picture = (name: string) => `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}story/${name}.webp)`;
 /** The convoy: five cars on the road of one of the towns. It drives by itself, and the horn is yours. */
 function SunmoriRide({ meet, car, onDone }: { meet: Meet; car: Seen; onDone: () => void }) {
-  const { t } = useLang(), [at, setAt] = useState(0), [beeps, setBeeps] = useState(0), town = meet.route!.town, pals = guestsAt(meet).slice(0, 4), over = at >= 1;
+  const { t } = useLang(), [at, setAt] = useState(0), [beeps, setBeeps] = useState(0), town = meet.route!.town, pals = guestsAt(meet).slice(0, 4), over = at >= 1, roll = useRef<Roll>({ v: 14, slip: 0 });
+  useEffect(() => { roll.current = { v: over ? 0 : 14, slip: 0 }; }, [over]);
   useEffect(() => { const t0 = performance.now(), id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / RIDE); setAt(x); if (x === 1) clearInterval(id); }, 100); return () => clearInterval(id); }, []);
   const line = at < 0.3 ? t(`${captain.name}: “Pagi semua! Ikuti lampuku, ya.”`, `${captain.name}: “Morning, everybody! Follow my lights.”`) : at < 0.7 ? t(`Rombongan lewat ${meet.route!.name[0]}. Orang di pinggir jalan melambai!`, `The convoy passes ${meet.route!.name[1]}. People wave from the roadside!`) : over ? t(`Sampai di ${CAFE_NAME}. Bau kopinya tercium dari parkiran.`, `You are at ${CAFE_NAME}. You can smell the coffee from the lot.`) : t("Sedikit lagi sampai. Waktunya ngopi!", "Almost there. Time for coffee!");
   // From the back row to the front, so nearer cars cover the ones behind them.
@@ -81,7 +83,7 @@ function SunmoriRide({ meet, car, onDone }: { meet: Meet; car: Seen; onDone: () 
         <div aria-hidden className="absolute inset-0 bg-linear-to-b from-[#ffd9a0]/45 via-[#ffb98a]/15 to-transparent" />
         {row.map((x, i) => (
           <div key={x.key} aria-hidden className="absolute w-[31cqw]" style={{ left: `${x.x}%`, bottom: x.lane ? "3%" : "27%", transform: `translateX(${over ? 0 : Math.sin(at * 14 + i * 2) * 5}%)`, transition: "transform .3s linear" }}>
-            <div key={x.me ? beeps : 0} className={clsx(x.me && beeps ? "anim-pop" : "")}><div className={clsx("ride-car", over && "is-still")} style={{ animationDelay: `${-i * 0.13}s` }}><CarSprite small model={x.car.model} paint={x.car.paint} rim={x.car.rim} fit={x.car.fit} view="side" /></div></div>
+            <div key={x.me ? beeps : 0} className={clsx(x.me && beeps ? "anim-pop" : "")}><div className={clsx("ride-car", over && "is-still")} style={{ animationDelay: `${-i * 0.13}s` }}><CarSprite small model={x.car.model} paint={x.car.paint} rim={x.car.rim} fit={x.car.fit} view="side" roll={roll} /></div></div>
             <span className={clsx("absolute left-1/2 -translate-x-1/2 rounded-pill border-2 border-surface px-1.5 text-xs leading-4 font-bold whitespace-nowrap", x.lane ? "bottom-[4%]" : "top-0", x.me ? "bg-coins text-on-cta" : "bg-hud text-on-hud")}>{x.name}</span>
             {x.me && beeps > 0 && <span key={beeps} className="wide anim-ride-beep absolute top-0 right-0 z-10 rounded-md border-2 border-hud bg-surface px-2 text-sm text-ink">{t("Tin tin!", "Beep beep!")}</span>}
           </div>))}

@@ -1,11 +1,12 @@
 "use client";
 import clsx from "clsx";
 import { Check, Lock, Trophy } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { CarSprite } from "@/components/ui/car-sprite";
+import { slipOf, type Roll } from "@/components/ui/wheel-art";
 import { Price } from "@/components/ui/currency";
 import { WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
@@ -57,7 +58,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   const light = lightOf(useDayPart(useNow(60_000)));   // a race at home happens at the hour of the garage
   const { green, shiftAt, biteAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, lift: null as number | null, start: "safe" as Start, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
-  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0, smoke: 0 as 0 | 1 | 2, foeSmoke: 0 as 0 | 1 | 2, tilt: 0 }), [call, setCall] = useState<Call | Start>();
+  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0, smoke: 0 as 0 | 1 | 2, foeSmoke: 0 as 0 | 1 | 2, tilt: 0 }), rolls = [useRef<Roll>({ v: 0, slip: 0 }), useRef<Roll>({ v: 0, slip: 0 })] as const, [call, setCall] = useState<Call | Start>();
   const done = useRef(onDone); useEffect(() => { done.current = onDone; });
 
   // The list before it may have been scrolled down. The race starts at the top, so the town and the button are both in view.
@@ -65,6 +66,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   useEffect(() => { enterRace({ model: car.model, engine: Math.min(5, cat.tuned(car)) }, { model: who.car, engine: Math.min(5, who.engine ?? 0) }); return leaveRace; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const r = g.current; r.t0 ||= performance.now(); let id = 0;
+    const foeTop = cat.topAt(who.car, who.engine), foeRun = { launch: green + 260, shifts: [1, 2, 3].map((k) => green + 260 + [1, 2, 3].slice(0, k).reduce((n, x) => n + gearMs(them.power, x) * 0.76, 0)) };
     const tick = () => {
       const now = performance.now() - r.t0, dt = Math.min(0.1, (now - r.last) / 1000), early = r.launch !== null && r.launch < green; r.last = now;
       let left = now - green - 260, gear = 1; while (gear < 4 && left > gearMs(them.power, gear) * 0.76) left -= gearMs(them.power, gear++) * 0.76;
@@ -85,7 +87,10 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
       if (off && gear !== r.gear) { r.gear = gear; bang(1); }
       const hold = holding(now), spin = spinning(now), after = r.lift === null ? Infinity : now - r.lift; squeal(hold ? (spin ? 0.5 : 0.2) : 0);
       revs(early ? [0.15, 0, r.me] : r.launch === null ? [blip(3.1, 0), 0.25, r.me] : [r.end ? Math.min(0.95, rpmAt(power, 4, now - from)) : rpmAt(power, r.shifts.length + 1, now - from), 1, r.me], off ? [rpmAt(them.power, gear, left), 1, r.foe] : [blip(2.6, 0.9), 0.25, r.foe]);
-      setView({ time: now, me: r.me, foe: r.foe, speed: r.launch === null || early ? 0 : speedAt(power, top, { launch: r.launch, shifts: r.shifts }, now), gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, smoke: spin || (r.start === "slip" && after < 350) ? 2 : hold ? 1 : 0, foeSmoke: now > green + 260 && now < green + 900 ? 1 : 0, tilt: spin ? -1.5 + Math.sin(now / 18) : hold ? -1.5 : r.start === "bite" && after < 400 ? -4 : 0,
+      const speed = r.launch === null || early ? 0 : speedAt(power, top, { launch: r.launch, shifts: r.shifts }, now), smoke = spin || (r.start === "slip" && after < 350) ? 2 : hold ? 1 : 0, foeSmoke = off && now < green + 900 ? 1 : 0;
+      // The wheels follow the speed on the meter. On the line only the driven ones turn.
+      rolls[0].current = { v: hold ? 0 : speed / 3.6, slip: slipOf(smoke) }; rolls[1].current = { v: off ? speedAt(them.power, foeTop, foeRun, now) / 3.6 : 0, slip: slipOf(foeSmoke) };
+      setView({ time: now, me: r.me, foe: r.foe, speed, gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, smoke, foeSmoke, tilt: spin ? -1.5 + Math.sin(now / 18) : hold ? -1.5 : r.start === "bite" && after < 400 ? -4 : 0,
         phase: early ? "early" : r.end ? "done" : hold ? "hold" : r.launch !== null ? "shift" : now < green ? "wait" : "go" });
       id = requestAnimationFrame(tick);
     };
@@ -115,19 +120,19 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
     const gear = r.shifts.length; const how = callFor(rpmAt(power, gear + 1, now - last), shiftAt[gear], help); setCall(how); bang(0); play(how === "Perfect" ? "perfect" : "shift"); r.shifts.push(now);
     if (r.shifts.length === 3) finish();
   };
-  const lane = (label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit, smoke: 0 | 1 | 2 = 0, tilt = 0) => (
+  const lane = (roll: RefObject<Roll>, label: string, at: number, model: string, paint: string, rim?: string, fit?: cat.Fit, smoke: 0 | 1 | 2 = 0, tilt = 0) => (
     <div className="relative flow-root pb-5">
       <p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{label}</p>
-      <div className="w-32 sm:w-[clamp(5.5rem,calc(44vh-194px),11rem)] short:w-[calc((100dvh-78px)*0.46)]" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><div className="relative origin-[22%_85%] transition-transform duration-150" style={{ transform: `rotate(${tilt}deg)` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" className="-mt-[14%] -mb-[7%]" /></div><TireSmoke level={smoke} /></div>
+      <div className="w-32 sm:w-[clamp(5.5rem,calc(44vh-194px),11rem)] short:w-[calc((100dvh-78px)*0.46)]" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><div className="relative origin-[22%_85%] transition-transform duration-150" style={{ transform: `rotate(${tilt}deg)` }}><CarSprite model={model} paint={paint} rim={rim} fit={fit} view="side" roll={roll} className="-mt-[14%] -mb-[7%]" /></div><TireSmoke level={smoke} /></div>
     </div>
   );
   return (
     <div ref={start} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
       <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-[clamp(2.5rem,calc(100dvh-616px),5rem)] sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
         <RaceStreet climate={climate} shift={view.me} town={pot ? pot.table.place : series ? series.stop.place : scene ? chapters[scene.chapter].place : streetTown(street?.spot.time ?? light)} />
-        {lane(race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit, view.foeSmoke)}
+        {lane(rolls[1], race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit, view.foeSmoke)}
         {race.crew && <PitSide ids={race.crew} cheer={view.phase === "done" || (view.phase === "shift" && view.me < 0.3)} />}
-        {lane(t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit, view.smoke, view.tilt)}
+        {lane(rolls[0], t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit, view.smoke, view.tilt)}
         <Weather climate={climate} race className="z-20" />
       </div>
       <div className="space-y-3 short:flex short:min-h-0 short:flex-col short:gap-1.5 short:space-y-0"><RaceControls phase={view.phase} gear={view.gear} rpm={view.rpm} speed={view.speed} top={top} shiftAt={shiftAt[Math.min(2, view.gear - 1)]} bite={view.phase === "wait" || view.phase === "go" || view.phase === "hold" ? { at: biteAt, half } : undefined} perfect={help.shift ? perfectHalf(help) : undefined} call={call} onAction={press} onLift={lift} />

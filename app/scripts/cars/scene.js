@@ -149,3 +149,13 @@ window.findPlates = (slug) => {
   }
   return out;
 };
+
+/** The wheels on the near side of the pictures that drive: the middle of the rear one and of the front one, then one radius to the nose and one radius down, all in dots. */
+window.findWheels = (slug) => {
+  const c = cars[slug], z = c.half + c.flare - 0.065, out = {};
+  for (const view of ["side", "front", "rear"]) {
+    const cam = camera(views[view]), turn = new THREE.Matrix4().makeRotationY(views[view].turn), at = (x, y) => { const p = new THREE.Vector3(x, y, z).applyMatrix4(turn).project(cam); return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H]; };
+    const R = c.wheelR, a = at(c.wheels[0], R), b = at(c.wheels[1], R), n = at(c.wheels[0] + R, R), d = at(c.wheels[0], 0); out[view] = [...a, ...b, n[0] - a[0], n[1] - a[1], d[0] - a[0], d[1] - a[1]].map((v) => Math.round(v * 10) / 10);
+  }
+  return out;
+};

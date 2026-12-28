@@ -274,7 +274,7 @@ void main(){
 }`;
 
 const wheelFragment = common + `
-uniform float R, style, outer; uniform int kit; uniform sampler2D letters;
+uniform float R, style, outer, whirl; uniform int kit; uniform sampler2D letters;
 float spokes(float a, float n){ return abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n; }     // angle to the nearest spoke
 /** The shop designs. r is 0 in the middle and 1 at the edge, L is the light. */
 vec3 design(int kit, float r, float a, float L){
@@ -313,33 +313,44 @@ vec4 tireDesign(int kit, float w, float a, float L, float face, float across){
   else c = mix(c, vec3(.45, 1., .96), aa(abs(w - .9) - .04));                                  // ring of light
   return vec4(min(c, 1.), on);
 }
-void main(){
-  vec3 m = N(); float L = light(m); vec2 q = p.xy; float d = length(q), a = atan(q.y, q.x), face = step(.5, abs(normalize(o).z)), seen = step(0., p.z * outer);   // shop designs stay off the inner side
-  vec3 c = vec3(.105, .11, .115) * (L + .5);
-  c = mix(c, vec3(.17), aa(abs(d - R * .92) - .006) * face);
+/** The rim the car came with, at distance d and angle a. */
+vec3 ownRim(float d, float a, float L){
   float rim = R * .84; vec3 metal = vec3(.8, .82, .84) * (L + .28);
   float n = style < .5 ? 0. : style < 1.5 ? 8. : style < 2.5 ? 5. : 10.;
   vec3 k = vec3(.13);
-  if (n < 1.) k = mix(metal, metal * .62, aa(abs(d - rim * .62) - .012));
+  if (n < 1.) {                                                           // a hub cap on a steel wheel, with slots for the air
+    float q = (fract(a / 6.28318 * 10.) - .5) * .628318; vec2 h = d * vec2(cos(q), sin(q)) - vec2(rim * .76, 0.); k = mix(metal, metal * .62, aa(abs(d - rim * .62) - .012)); k = mix(k, vec3(.15, .155, .165), aa(length(h * vec2(1.75, 1.)) - rim * .105));
+  }
   else { float sp = abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n * d; k = mix(k, metal, aa(sp - (n < 6. ? .046 : style > 3.5 ? .012 + .02 * smoothstep(R * .2, R * .75, d) : .02))); }
   k = mix(k, style > 3.5 ? vec3(.12) : metal * 1.08, aa(rim * (style > 3.5 ? .93 : .9) - d)); k = mix(k, metal, aa(d - rim * .22)); k = mix(k, vec3(.3), aa(abs(d - rim * .22) - .005));
   if (style > 5.5) {                                                      // twin spokes: 6 five pairs cut bright on black, 7 the same all black, 8 six pairs
     float r = d / rim, m5 = style > 7.5 ? 1.0471976 : 1.2566371, t = abs(mod(a + 1.5708, m5) - m5 * .5), pair = abs(t - .1 - .13 * r) * d; bool night = style > 6.5 && style < 7.5; vec3 cutFace = night ? vec3(.27, .28, .3) * (L + .5) : metal;
     k = vec3(.075, .08, .085); k = mix(k, vec3(.2, .205, .215) * (L + .3), aa(t * d - (.1 + .13 * r) * d)); k = mix(k, cutFace, aa(pair - .017 - .012 * r)); k = mix(k, night ? cutFace * .8 : metal * .75, aa(.945 - r)); k = mix(k, night ? cutFace : vec3(.17), aa(r - .24)); k = mix(k, metal * (night ? .5 : .9), aa(abs(r - .15) - .012));
   } else if (style > 4.5) k = design(6, d / rim, a, L);                          // crossed wires, as on the racing cars of the sixties
-  c = mix(c, k, aa(d - rim) * face);
+  return k;
+}
+/** What a turning wheel shows: the average over an arc. It stands still when whirl is 0. */
+vec3 rimAt(float d, float a, float L){
+  float rim = R * .84; vec3 k = rimKit > 0 && layer == 9 ? design(rimKit, d / rim, a, L) : ownRim(d, a, L); if (whirl <= 0.) return k;
+  for (int i = 1; i < 10; i++) { float b = a + whirl * float(i) / 9.; k += rimKit > 0 && layer == 9 ? design(rimKit, d / rim, b, L) : ownRim(d, b, L); } return k / 10.;
+}
+void main(){
+  vec3 m = N(); float L = light(m); vec2 q = p.xy; float d = length(q), a = atan(q.y, q.x), face = step(.5, abs(normalize(o).z)), seen = step(0., p.z * outer);   // shop designs stay off the inner side
+  vec3 c = vec3(.105, .11, .115) * (L + .5);
+  c = mix(c, vec3(.17), aa(abs(d - R * .92) - .006) * face);
+  float rim = R * .84;
+  float in1 = aa(d - rim) * face; if (in1 > 0.) { bool shop = rimKit > 0 && layer == 9; if (!shop || seen > .5) c = mix(c, rimAt(d, a, L), in1); else c = mix(c, ownRim(d, a, L), in1); }
   if (layer == 2) { gl_FragColor = vec4(design(kit, d / rim, a, L), aa(d - rim) * face * seen); return; }
   if (layer == 3) { gl_FragColor = tireDesign(kit, d / R, a, L, face, p.z / .17); gl_FragColor.a *= max(seen, 1. - face); return; }
   if (layer == 9) {
     if (tireKit > 0) { vec4 t = tireDesign(tireKit, d / R, a, L, face, p.z / .17); c = mix(c, t.rgb, t.a * max(seen, 1. - face)); }
-    if (rimKit > 0) c = mix(c, design(rimKit, d / rim, a, L), aa(d - rim) * face * seen);
   }
   emit(min(c, 1.), 1., .2, 0.);
 }`;
 
 export const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 }, ghost = { value: 0 }, tint = { value: new THREE.Color(1, 1, 1) };
 /** What the player fitted, for layer 9. */
-export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, tireKit: { value: 0 }, skin: { value: null }, skinned: { value: 0 } };
+export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, tireKit: { value: 0 }, skin: { value: null }, skinned: { value: 0 }, /** Over which arc the spokes are smeared, see roll.js. */ whirl: { value: 0 } };
 /** Dots per metre in the drawn panels. The game uses less, to be kind to the memory of a phone. */
 export const detail = { value: 1000 };
 export const mat = (fragmentShader, u, shared = {}) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, ghost, tint, ...live, dressed: { value: 0 }, span: { value: new THREE.Vector4(0, 1, 0, 1) }, wide: { value: 1 }, lamps: { value: null }, over: { value: null }, overLamps: { value: null }, frameTop: { value: new THREE.Vector4(0, 0, 1, 1) }, topped: { value: 0 }, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])), ...shared } });

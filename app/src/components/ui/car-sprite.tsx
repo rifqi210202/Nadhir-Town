@@ -1,14 +1,16 @@
 "use client";
 import clsx from "clsx";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { plateSrc, readySrc } from "./plate-art";
 import { dirtKey, dirtOn } from "./dirt-art";
 import { carLayers, coatOf, carPart, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
 import { rimSheets, tireSheets } from "./car-look";
 import { coat, coatKey, type Coat } from "./livery-paint";
+import type { Roll } from "./wheel-art";
+import { Wheels } from "./wheels";
 
 export type { CarFit, CarView } from "./car-layers";
-type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string; style?: CSSProperties; /** Shown small, so a livery may be drawn at half the size. */ small?: boolean; /** 1 dusty to 3 covered in mud, see dirt-art.ts. */ dirt?: number };
+type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string; style?: CSSProperties; /** Shown small, so a livery may be drawn at half the size. */ small?: boolean; /** 1 dusty to 3 covered in mud, see dirt-art.ts. */ dirt?: number; /** The car drives: its wheels turn at this speed. Not for the view "show". */ roll?: RefObject<Roll> };
 
 const url = (name: string) => `url("${carSheet(name)}")`;
 const added = (id?: string) => id && id !== "standard";
@@ -57,12 +59,13 @@ function Dirt({ look, view, level }: { look: CarLook; view: CarView; level: numb
 }
 
 /** A car on the page. What it is made of is in car-layers.ts. */
-export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt }: Props) {
+export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt, roll }: Props) {
   const { lift, arches: under, ground, body, over } = carLayers({ model, paint, rim, fit }, view), plate = added(fit?.plate) && plateMatrix(model, view, flip), shift = lift ? `translateY(${-lift}%)` : undefined;
   return (
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}>
       {(under ? [under] : []).map(({ key, ...x }) => <Layer key={key} {...x} shift={shift} />)}
       {ground.map(({ key, ...x }) => <Layer key={key} {...x} />)}
+      {roll && <Wheels look={{ model, paint, rim, fit }} view={view} roll={roll} />}
       <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => (key === "paint" && coatOf(fit) ? <LiveryPaint key={key} plain={{ key, ...x }} look={{ model, paint, livery: coatOf(fit), view, flip, small }} /> : <Layer key={key} {...x} />))}
         {plate && <Plate word={fit!.plate!} at={plate} />}{over.map(({ key, ...x }) => <Layer key={key} {...x} />)}</div>
       {!!dirt && <Dirt look={{ model, paint, rim, fit }} view={view} level={dirt} />}

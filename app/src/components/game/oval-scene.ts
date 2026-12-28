@@ -1,7 +1,7 @@
 // The oval on a canvas, seen from above like the drift courses, with the same things beside the road. New here are the pits, the wall and the seven other cars.
 import { boxOf, laneAt, ME, OVAL, STEP, type Race, type Ring } from "@/game/oval";
 import { random } from "@/game/race";
-import { shotAt, type Turntable } from "./drift-cars";
+import { drawShot, newTurned, rollOn, type Turntable } from "./drift-cars";
 import { around, INK, person, scaleFor, shade, themes, things, type Kind, type Placed } from "./drift-scene";
 
 const RISE = 0.87, CAR = 1.6, HALF = OVAL.width / 2, doors = ["#ffc823", "#e8402c", "#1f8fe0", "#38b24a", "#ff6fa8", "#7a4bd0", "#ff8a1e", "#20b8c4"];
@@ -24,7 +24,7 @@ export type Tag = { name: string; me: boolean };
 export type OvalScene = { draw: (r: Race, o: { dt: number; calm: boolean }) => void; resize: () => void };
 export function createOval(canvas: HTMLCanvasElement, x: Ring, cars: Turntable[], tags: Tag[]): OvalScene {
   const g = canvas.getContext("2d")!, t = themes[x.oval.look], placed = adorn(x), sprites = new Map<string, { c: HTMLCanvasElement; x: number; y: number }>(), eye = { x: 0, y: 0, set: false }, puffs: Puff[] = [];
-  let S = 12, px = 1, W = 1, H = 1, time = 0; const yaws = cars.map(() => 0);
+  let S = 12, px = 1, W = 1, H = 1, time = 0; const yaws = cars.map(() => 0), turned = cars.map(newTurned);
   const at = (s: number) => { const n = x.line.length, i = (((s / STEP) % n) + n) % n, a = x.line[Math.floor(i) % n], b = x.line[(Math.floor(i) + 1) % n], k = i - Math.floor(i); let turn = b.h - a.h; if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, h: a.h + turn * k }; };
   const ring = (side: number) => { const p = new Path2D(); x.line.forEach((q) => p.lineTo(q.x - Math.sin(q.h) * side, q.y + Math.cos(q.h) * side)); p.closePath(); return p; };
   const road = ring(0), edges = [-1, 1].map((k) => ring(k * (HALF - 0.3))), lanes = [-0.5, 0.5].map((k) => ring(k * OVAL.lane)), wall = ring(HALF + 0.9), banner = ring(HALF + 0.9), kerbs = x.bends.map((b) => { const p = new Path2D(); for (let s = b.from; s <= b.to; s += STEP) { const q = at(s); p.lineTo(q.x + Math.sin(q.h) * HALF, q.y - Math.cos(q.h) * HALF); } return p; });
@@ -39,7 +39,7 @@ export function createOval(canvas: HTMLCanvasElement, x: Ring, cars: Turntable[]
     g.fillStyle = "#e8402c"; g.beginPath(); g.moveTo(sx(a - 0.8), y - h); g.lineTo(sx(b + 0.8), y - h); g.lineTo(sx(b - 0.4), y - h - S * 1.5); g.lineTo(sx(a + 0.4), y - h - S * 1.5); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#ffffff"; g.font = `800 ${Math.round(S * 1.15)}px sans-serif`; g.textAlign = "center"; for (const u of [0.2, 0.5, 0.8]) g.fillText("PIT", sx(a + (b - a) * u), y - h - S * 0.35);
   };
   const car = (r: Race, i: number, calm: boolean, X: number, Y: number) => {
-    const c = r.cars[i], q = cars[i], shot = shotAt(q, yaws[i]), w = q.wide * CAR * S, h = (w * shot.height) / shot.width, wob = !calm && c.v > 4 ? Math.sin(time * 41 + i) * 0.35 : 0; if (X < -w || X > W + w || Y < -h || Y > H + h) return; g.drawImage(shot, X - w / 2, Y - h * q.ground + wob, w, h);
+    const c = r.cars[i], q = cars[i], shot = q.shots[0], w = q.wide * CAR * S, h = (w * shot.height) / shot.width, wob = !calm && c.v > 4 ? Math.sin(time * 41 + i) * 0.35 : 0; if (X < -w || X > W + w || Y < -h || Y > H + h) return; drawShot(g, q, yaws[i], X - w / 2, Y - h * q.ground + wob, w, turned[i]);
     // The pit crew kneels at both ends of the car.
     if (c.pit === 2) for (const [u, v, k] of [[-3.4, 1.7, 1], [3.4, 1.7, 2], [-3.2, -1.9, 3], [3.2, -1.9, 4]] as const) person(g, X + u * S, Y + v * S * 0.5 + (calm ? 0 : Math.abs(Math.sin(time * 12 + k)) * -S * 0.16), S * 0.85, i + k);
   };
@@ -49,7 +49,7 @@ export function createOval(canvas: HTMLCanvasElement, x: Ring, cars: Turntable[]
   };
   resize();
   return { resize, draw(r, { dt, calm }) {
-    time += dt; const spots = r.cars.map((c, i) => { const p = at(c.s), near = at(c.s + 1), off = c.off, aim = c.pit === 0 ? laneAt(c.lane) : off, slip = Math.max(-0.22, Math.min(0.22, (aim - off) * 0.1)) * Math.min(1, c.v / 8); yaws[i] = near.h + slip - (c.push > 0.15 ? 0.16 : 0); return { x: p.x - Math.sin(p.h) * off, y: p.y + Math.cos(p.h) * off, h: p.h, i }; });
+    time += dt; r.cars.forEach((c, i) => rollOn(turned[i], cars[i], c.v, c.pit === 3 && c.v > 0 && c.v < 6 ? 14 : 0, dt)); canvas.dataset.turn = turned[ME].at.map((v) => v.toFixed(2)).join(" "); const spots = r.cars.map((c, i) => { const p = at(c.s), near = at(c.s + 1), off = c.off, aim = c.pit === 0 ? laneAt(c.lane) : off, slip = Math.max(-0.22, Math.min(0.22, (aim - off) * 0.1)) * Math.min(1, c.v / 8); yaws[i] = near.h + slip - (c.push > 0.15 ? 0.16 : 0); return { x: p.x - Math.sin(p.h) * off, y: p.y + Math.cos(p.h) * off, h: p.h, i }; });
     const me = spots[ME], look = { x: me.x + Math.cos(me.h) * 7, y: me.y + Math.sin(me.h) * 9 }, ease = eye.set ? 1 - Math.exp(-dt * 6) : 1; eye.set = true; eye.x += (look.x - eye.x) * ease; eye.y += (look.y - eye.y) * ease;
     g.setTransform(px, 0, 0, px, 0, 0); g.fillStyle = t.ground; g.fillRect(0, 0, W, H); g.setTransform(S * px, 0, 0, S * 0.5 * px, (W / 2 - eye.x * S) * px, (H * 0.56 - eye.y * S * 0.5) * px);
     const wide = W / S / 2 + 8, high = H / S + 8, band = 9; g.fillStyle = t.tile; for (let i = Math.floor((eye.x - eye.y - wide - high) / band); i <= (eye.x - eye.y + wide + high) / band; i++) if (i % 2 === 0) { const X = i * band + eye.y; g.beginPath(); g.moveTo(X - high, eye.y - high); g.lineTo(X + band - high, eye.y - high); g.lineTo(X + band + high, eye.y + high); g.lineTo(X + high, eye.y + high); g.fill(); }

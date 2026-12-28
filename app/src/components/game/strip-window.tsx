@@ -1,12 +1,13 @@
 "use client";
 import clsx from "clsx";
 import { Lock, Star, Trophy, Zap } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { coatOf, plateSpots } from "@/components/ui/car-layers";
 import { filmOf, liftOf, neons } from "@/components/ui/car-look";
 import { CarSprite } from "@/components/ui/car-sprite";
+import { slipOf, type Roll } from "@/components/ui/wheel-art";
 import { Price } from "@/components/ui/currency";
 import { WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
@@ -65,6 +66,7 @@ const dress = async (c: { model: string; paint: string; rim?: string; fit?: cat.
 /** S130. The race itself. Everything pressed is written down, and the engine drives the race again from that. */
 function StripRun({ open, car, onDone }: { open: OpenStrip; car: OwnedCar; onDone: (moves: number[]) => void }) {
   const { t, lang } = useLang(), far = useMeters(), sec = useSeconds(), x = strip(open.strip), [m] = useState(() => machineOf(open)), [foe] = useState(() => foeOf(open)), canvas = useRef<HTMLCanvasElement>(null), pedal = useRef<HTMLButtonElement>(null), [climate] = useState(() => climateNow(Date.now()).climate.id), stop = lastTick(foe);
+  const rolls = [useRef<Roll>({ v: 0, slip: 0 }), useRef<Roll>({ v: 0, slip: 0 })] as const;
   const [fresh] = useState(() => ({ me: newRun(open.seed, x), foe: newRun(open.seed, x) })), live = useRef({ ...fresh, moves: [] as number[], at: 0, owed: 0, i: 0, from: 0, go: false, scene: null as Scene | null }), [ready, setReady] = useState<"" | "3d" | "flat">(""), [view, setView] = useState<{ me: Run; foe: Run }>(() => ({ me: { ...fresh.me }, foe: { ...fresh.foe } })), [note, setNote] = useState<{ n: number; text: Text; bad: boolean } | null>(null), notes = useRef(0), until = useRef(0), done = useRef(onDone);
   useEffect(() => { done.current = onDone; }); const finish = t("FINIS", "FINISH");
   useEffect(() => { enterRace({ model: car.model, engine: Math.min(5, cat.tuned(car)) }, { model: foe.car, engine: Math.min(5, foe.engine) }); return leaveRace; }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,7 +94,8 @@ function StripRun({ open, car, onDone }: { open: OpenStrip; car: OwnedCar; onDon
       const slip = (r: Run) => (r.start === "slip" && r.since < 55 ? 2 : r.held ? (r.rpm > r.biteAt + biteHalf(open.help) ? 2 : 1) : r.boost && r.v < 16 ? 1 : 0), quiet = me.launch === null || me.early;
       squeal(slip(me) * 0.25); revs(quiet ? [0.15 + 0.38 * Math.max(0, Math.sin(now / 330)) ** 6, 0.3, 0.5] : [Math.min(0.97, me.rpm), me.rest ? 0.3 : 1, 0.5], f.launch === null ? [0.15 + 0.38 * Math.max(0, Math.sin(now / 370 + 1)) ** 6, 0.25, 0.4] : [Math.min(0.97, f.rpm), 1, Math.max(0, Math.min(1, 0.5 + (f.s - me.s) / 80))]);
       const pair = [me, f]; nose = nose.map((n, i) => n + (Math.max(-0.4, Math.min(1.4, ((pair[i].v - before[i]) * 60) / 7)) * Math.min(1, 1) - n) * 0.12); before = pair.map((r) => r.v);
-      l.scene?.draw({ now, lights: me.early ? 5 : lit ? 4 : said, over: me.end !== null ? Math.max(0.001, (now - ended) / 1000) : 0, cars: pair.map((r, i) => ({ s: r.s, v: r.v, boost: r.boost > 0, smoke: slip(r), lift: Math.max(0, nose[i]) })) });
+      pair.forEach((r, i) => { rolls[i].current = { v: r.v, slip: r.held || r.start === "slip" && r.since < 55 ? slipOf(slip(r) as 0 | 1 | 2) : 0 }; });
+      l.scene?.draw({ now, lights: me.early ? 5 : lit ? 4 : said, over: me.end !== null ? Math.max(0.001, (now - ended) / 1000) : 0, cars: pair.map((r, i) => ({ s: r.s, ...rolls[i].current, boost: r.boost > 0, smoke: slip(r), lift: Math.max(0, nose[i]) })) });
       setView({ me: { ...me }, foe: { ...f } }); id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id);
@@ -109,12 +112,12 @@ function StripRun({ open, car, onDone }: { open: OpenStrip; car: OwnedCar; onDon
   useEffect(() => { if (ready) pedal.current?.focus({ preventScroll: true }); }, [ready]);
   const keys = (e: KeyboardEvent) => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (!e.repeat) send(GAS); };
   const { me, foe: f } = view, green = me.tick >= me.green, over = me.end !== null || me.early || me.tick >= stop, staged = me.launch === null || me.held, half = staged ? biteHalf(open.help) : perfectHalf(open.help), aim = staged ? me.biteAt : LINE, last = me.gear >= LAST && !staged, hot = me.held ? (me.rpm > aim + half ? "slip" : me.rpm >= aim - half ? "bite" : "") : !staged && !last && me.rpm >= LINE - half ? "shift" : "", part = (s: number) => Math.min(1, s / x.meters), gap = me.s - f.s, left = Math.max(0, x.meters - me.s), kmh = me.v * 3.6;
-  const flat = (r: Run, c: { model: string; paint: string; rim?: string; fit?: cat.Fit }, name: string) => { const at = r === me ? part(me.s) : Math.max(-0.4, Math.min(1.1, part(me.s) + (r.s - me.s) / 60)); return <div className="relative flow-root pb-2 sm:pb-4"><p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{name}</p><div className="w-23 sm:w-40 short:w-23" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} view="side" className="-mt-[14%] -mb-[7%]" /><TireSmoke level={r.held ? 1 : r.start === "slip" && r.since < 55 ? 2 : 0} /></div></div>; };
+  const flat = (roll: RefObject<Roll>, r: Run, c: { model: string; paint: string; rim?: string; fit?: cat.Fit }, name: string) => { const at = r === me ? part(me.s) : Math.max(-0.4, Math.min(1.1, part(me.s) + (r.s - me.s) / 60)); return <div className="relative flow-root pb-2 sm:pb-4"><p className="absolute bottom-1 left-2 z-10 rounded-pill bg-hud px-2 text-xs text-on-hud">{name}</p><div className="w-23 sm:w-40 short:w-23" style={{ transform: `translateX(calc(${at} * (100cqw - 100%)))` }}><CarSprite model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} view="side" roll={roll} className="-mt-[14%] -mb-[7%]" /><TireSmoke level={r.held ? 1 : r.start === "slip" && r.since < 55 ? 2 : 0} /></div></div>; };
   return (
     <div className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(14rem,32%)] short:gap-3 short:space-y-0">
       <div className="@container relative h-[clamp(14rem,calc(100dvh-28rem),30rem)] overflow-hidden rounded-lg border-3 border-hud bg-sky select-none sm:h-[clamp(13rem,calc(100dvh-30.5rem),38rem)] short:h-full!">
         <canvas ref={canvas} role="img" aria-label={t(`Balapan lurus ${far(x.meters)} lawan ${foe.who.name}`, `A straight race of ${far(x.meters)} against ${foe.who.name}`)} data-strip={!ready ? "loading" : over ? "over" : green ? "go" : "wait"} data-show={ready} data-tick={me.tick} data-gear={me.gear} data-rpm={me.rpm.toFixed(3)} data-bite={me.biteAt.toFixed(3)} data-held={me.held ? "yes" : "no"} data-bottles={me.bottles} data-meters={Math.round(me.s)} className={clsx("absolute inset-0 size-full", ready === "flat" && "hidden")} />
-        {ready === "flat" && <><RaceStreet climate={climate} shift={part(me.s)} town={x.town} /><div className="absolute inset-x-0 bottom-0">{flat(f, { model: foe.car, paint: foe.paint, rim: foe.rim, fit: foe.fit }, foe.who.name)}{flat(me, car, t("Kamu", "You"))}</div></>}
+        {ready === "flat" && <><RaceStreet climate={climate} shift={part(me.s)} town={x.town} /><div className="absolute inset-x-0 bottom-0">{flat(rolls[1], f, { model: foe.car, paint: foe.paint, rim: foe.rim, fit: foe.fit }, foe.who.name)}{flat(rolls[0], me, car, t("Kamu", "You"))}</div></>}
         <Weather climate={climate} race className="z-10" />
         <div className="on-hud pointer-events-none absolute inset-x-2 top-2 z-20 flex items-stretch gap-2 text-on-hud">
           <p className="w-21 shrink-0 rounded-md border-2 sm:w-32 border-surface bg-hud/90 px-2 py-1 leading-none"><span className="block text-xs font-semibold text-on-hud-muted">{t("Sisa", "To go")}</span><span className="wide text-base whitespace-nowrap tabular-nums sm:text-xl">{Math.ceil(left)} m</span></p>

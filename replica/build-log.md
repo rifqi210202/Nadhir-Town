@@ -944,6 +944,18 @@ The owner asked for drag races by category: 500 m, 750 m, 1 km "and so on". The 
 - **Without WebGL** the same race runs with the pictures of the cars. The browser test wins that one, because a machine without a graphics card draws the 3D at about ten pictures a second.
 
 
+## Turning wheels (v1.88, 2026-12-28)
+
+The owner asked for wheels that turn realistically in every kind of race. Only the 3D strip had that; the wheels of all other cars are part of a picture.
+
+- **One rule for all** in `scripts/cars/roll.js`. The angle follows the speed of the car and the size of its wheel. A real wheel at speed seems to stand still or run backwards on a screen, so `seen` levels off below half a spoke in one picture, and `blur` smears the spokes instead.
+- **Side view:** `CarSprite` takes `roll`, and `wheels.tsx` turns the close-up of the shop on the place of the wheel, under the body. `car-wheels.json` says where the wheels are; `node scripts/cars/render.mjs wheels` writes it. No new picture files.
+- **Drift and oval** use photos of a 3D car from above. Turning real wheels there would need every photo many times, so `drawShot` lays the turned rim over the photo, in the slant that `wheels()` of the viewer computes.
+- **3D strip:** the wheel shader takes the average over an arc (`whirl`).
+- **Plain hub caps showed no turning,** so the four cars from the fifties and sixties got slots in their steel wheels, as the real ones have. Their pictures were rendered again.
+- **Not turning:** the front wheels do not steer, and cars that only roll through town or stand in a list keep still pictures.
+
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

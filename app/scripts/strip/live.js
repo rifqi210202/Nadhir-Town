@@ -2,6 +2,7 @@
 // Your car stands at x = its meters, the nose to +x. Everything along the road is a set of pieces of 40 meters that comes back again and again.
 import * as THREE from "three";
 import { drop, makeStand, skinOf, wearLook } from "../cars/live.js";
+import { ARC, blur, seen } from "../cars/roll.js";
 import { detail, eye, ghost, layer, live } from "../cars/build.js";
 
 const PIECE = 40, AHEAD = 6, LANE = 1.95, WALL = 5.2;
@@ -73,7 +74,7 @@ export function createStrip(canvas, { town, picture, meters, finish, cars, calm 
   const crew = cars.map((c, i) => { const s = makeStand(c.look.model), own = new THREE.Scene(), body = new THREE.Group(); body.add(s.all); own.add(body); s.all.position.x = -(s.ends[0] + s.ends[1]) / 2; body.position.z = i ? -LANE : LANE; const skinned = c.skin ? skinOf(c.skin) : null; if (skinned) keep(skinned);
     if (c.plate && c.spots) for (const [end, side] of [["nose", 1], ["tail", -1]]) if (c.spots[end]) { const [x, y, wide, high] = c.spots[end], map = keep(new THREE.CanvasTexture(c.plate)), face = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshBasicMaterial({ map, transparent: true })); face.position.set(x + side * 0.012, y, 0); face.rotation.y = (side * Math.PI) / 2; s.up.add(face); }
     const flames = [-0.36, 0.36].map((z) => { const g = new THREE.Group(), tail = -(s.ends[1] - s.ends[0]) / 2; for (const [k, c2, o] of [[1, "#2f8dff", 0.75], [0.55, "#d8f3ff", 0.95]]) { const f = new THREE.Mesh(cone, keep(new THREE.MeshBasicMaterial({ color: c2, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }))); f.rotation.z = Math.PI / 2; f.scale.set(0.15 * k, 1.5 * k, 0.15 * k); f.position.x = -0.7 * k; g.add(f); } g.position.set(tail + 0.02, 0.3, z); g.visible = false; body.add(g); return g; });
-    return { ...c, s, own, body, skinned, flames, tail: -(s.ends[1] - s.ends[0]) / 2, spin: 0 }; });
+    return { ...c, s, own, body, skinned, flames, tail: -(s.ends[1] - s.ends[0]) / 2, turn: [0, 0.4], fast: 0 }; });
   // Smoke of the tires, in a ring of puffs that are used again.
   const cloud = sign(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.45, "rgba(240,244,248,.75)"); g.addColorStop(1, "rgba(225,232,240,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, true); keep(cloud.map); keep(cloud);
   const puffs = Array.from({ length: 36 }, () => { const m = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: cloud.map, transparent: true, opacity: 0, depthWrite: false }))); m.visible = false; scene.add(m); return { m, t: 9 }; }); let next = 0, owe = 0;
@@ -83,15 +84,15 @@ export function createStrip(canvas, { town, picture, meters, finish, cars, calm 
   const lost = (e) => e.preventDefault(); canvas.addEventListener("webglcontextlost", lost);
   const resize = () => { const a = canvas.clientWidth, b = canvas.clientHeight; if (!a || !b) return false; const W = Math.round(a * ratio), H = Math.round(b * ratio); if (canvas.width !== W || canvas.height !== H) renderer.setSize(W, H, false); w = a; h = b; return true; };
   return {
-    /** Draws one moment. For each car: meters, speed in m/s, nitro, smoke 0 to 2 and how much the nose lifts. `lights` 0 to 3 yellow, 4 green, 5 red. `over` is for how many seconds your race is done.
-     * @param {{ now: number; lights: number; over: number; cars: { s: number; v: number; boost: boolean; smoke: number; lift: number }[] }} f */
+    /** Draws one moment. For each car: meters, speed in m/s, how fast the driven wheels turn when they slip, nitro, smoke 0 to 2 and how much the nose lifts. `lights` 0 to 3 yellow, 4 green, 5 red. `over` is for how many seconds your race is done.
+     * @param {{ now: number; lights: number; over: number; cars: { s: number; v: number; slip?: number; boost: boolean; smoke: number; lift: number }[] }} f */
     draw({ now, lights, over, cars: list }) {
       if (gone || !resize()) return; const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; frames++;
       // A slow device gets fewer dots, so the race stays smooth.
       if (frames > 12 && dt > 0) { slow = slow * 0.92 + dt * 0.08; if (slow > 0.034 && ratio > 0.6) { ratio = Math.max(0.6, ratio * 0.8); slow = 0.02; } }
-      const me = list[0], x = me.s, first = Math.floor((x - 30) / PIECE); for (let i = 0; i < pieces.length; i++) { const k = first + ((((i - first) % 9) + 9) % 9); pieces[i].position.x = k * PIECE; pieces[i].visible = k - first <= AHEAD; }
+      canvas.dataset.turn = crew[0].turn.map((v) => v.toFixed(2)).join(" "); const me = list[0], x = me.s, first = Math.floor((x - 30) / PIECE); for (let i = 0; i < pieces.length; i++) { const k = first + ((((i - first) % 9) + 9) % 9); pieces[i].position.x = k * PIECE; pieces[i].visible = k - first <= AHEAD; }
       for (const a of arches) a.visible = a.position.x > x - 14 && a.position.x < x + 240; start.visible = x < 40; bulbs.forEach(([m, i]) => m.color.set(lights === 5 ? (i === 3 ? "#ff2d20" : "#4a3b20") : i === 3 ? (lights === 4 ? "#3dff6a" : "#17402a") : lights > i && lights < 4 ? "#ffc021" : "#4a3b20"));
-      crew.forEach((c, i) => { const f = list[i], sink = Math.min(1, f.lift); c.body.position.x = f.s; c.body.rotation.z = sink * 0.05; c.body.position.y = calm ? 0 : Math.sin(now / 23 + i) * 0.006 * Math.min(1, f.v / 30); c.spin -= (f.v * dt) / c.s.wheelR; for (const q of c.s.wheels) q.rotation.z = c.spin % (Math.PI * 2);
+      crew.forEach((c, i) => { const f = list[i], sink = Math.min(1, f.lift); c.body.position.x = f.s; c.body.rotation.z = sink * 0.05; c.body.position.y = calm ? 0 : Math.sin(now / 23 + i) * 0.006 * Math.min(1, f.v / 30); const w = [Math.max(f.v, f.slip ?? 0) / c.s.wheelR, f.v / c.s.wheelR]; c.fast = Math.max(blur(w[0]), blur(w[1])) * ARC; w.forEach((q, k) => { c.turn[k] = (c.turn[k] - seen(q) * dt) % (Math.PI * 2); }); c.s.wheels.forEach((q, k) => { q.rotation.z = c.turn[k < 2 ? 0 : 1]; });
         for (const m of c.flames) { m.visible = f.boost; m.scale.x = 0.8 + (calm ? 0.2 : Math.random() * 0.5); }
         if (f.smoke && (owe += dt * 26 * f.smoke) >= 1) { owe %= 1; const p = puffs[next++ % puffs.length]; p.t = 0; p.m.visible = true; p.m.position.set(f.s + c.tail + 0.5, 0.25, (i ? -LANE : LANE) + (next % 2 ? 0.72 : -0.72)); p.big = 0.3 + f.smoke * 0.22; } });
       for (const p of puffs) if (p.t < 1.4) { p.t += dt; p.m.position.y += dt * 0.7; p.m.position.x -= dt * 1.1; p.m.scale.setScalar(p.big * (1.4 + p.t * 3.4)); p.m.material.opacity = Math.max(0, 0.75 - p.t * 0.55); if (p.t >= 1.4) p.m.visible = false; }
@@ -101,7 +102,7 @@ export function createStrip(canvas, { town, picture, meters, finish, cars, calm 
       cam.fov = 44 + rush * 10 + zoom * 6; cam.aspect = w / h; const mid = (LANE * (0.45 + 0.55 * e)) - narrow * 0.2; cam.position.set(x - Math.cos(turn) * away, 2.25 - e * 0.9 + shake, Math.min(WALL - 0.8, mid + Math.sin(turn) * away * (1 - e * 0.35))); cam.lookAt(x + 3.4 * (1 - e), 1 - e * 0.35, mid - 0.35 * (1 - e)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       for (const f of floors) f.position.x = x; road.position.x = x; skyline.visible = e < 0.3 || true; skyline.position.x = x + 210 * (e > 0.45 ? -1 : 1); skyline.rotation.y = e > 0.45 ? Math.PI / 2 : -Math.PI / 2;
       renderer.clear(); renderer.render(scene, cam);
-      for (const c of crew) { if (c.body.position.x - x > 220 || (c.body.position.x < x - 14 && e < 0.1)) continue; wearLook(c.s, c.look); live.skin.value = c.skinned; live.skinned.value = c.skinned ? 1 : 0; eye.copy(cam.position).sub(c.body.position).normalize(); renderer.render(c.own, cam); }
+      for (const c of crew) { if (c.body.position.x - x > 220 || (c.body.position.x < x - 14 && e < 0.1)) continue; wearLook(c.s, c.look); live.whirl.value = c.fast; live.skin.value = c.skinned; live.skinned.value = c.skinned ? 1 : 0; eye.copy(cam.position).sub(c.body.position).normalize(); renderer.render(c.own, cam); }
     },
     get load() { return renderer.info.render.triangles; }, get ready() { return ready; }, get ratio() { return ratio; },
     dispose() { gone = true; canvas.removeEventListener("webglcontextlost", lost); for (const c of crew) drop(c.own); scene.traverse((o) => o.isInstancedMesh && o.dispose()); for (const x of trash) x.dispose(); live.skin.value = null; live.skinned.value = 0; renderer.dispose(); },

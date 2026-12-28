@@ -21,7 +21,7 @@ function neon(c) {
 /** One car with everything that can be put on it, hidden until `wearLook`. @param {string} id */
 export function makeStand(id) {
   const c = cars[id], car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
-  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); return { all, up, kits, pods, glow, wheels, ends: c.ends, wheelR: c.wheelR };
+  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); return { all, up, kits, pods, glow, wheels, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
 }
 /** Paint and parts. The colors are shared by all cars, so with two cars this runs before each of them is drawn.
  * @param {ReturnType<typeof makeStand>} stand @param {{ paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
@@ -46,7 +46,7 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
   const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); const circle = ring(); table.add(circle);
   const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   let model = "", stand = null, boards = [], turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
-  detail.value = 700; layer.value = 9; ghost.value = 0;
+  detail.value = 700; layer.value = 9; ghost.value = 0; live.whirl.value = 0;
 
   const draw = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; paint(w, h, Math.min(2, window.devicePixelRatio || 1)); return true;
@@ -112,6 +112,22 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
       const c = document.createElement("canvas"); c.width = c.height = size; const half = 3.2, lean = Math.PI / 6, on = circle.visible; circle.visible = false; if (canvas.width !== size || canvas.height !== size) renderer.setSize(size, size, false);
       flat.left = -half; flat.right = half; flat.top = half * 1.24; flat.bottom = -half * 0.76; eye.set(0, Math.sin(lean), Math.cos(lean)); flat.position.copy(eye).multiplyScalar(20); flat.lookAt(0, 0, 0); flat.updateProjectionMatrix();
       table.rotation.y = -THREE.MathUtils.degToRad(yaw); renderer.render(scene, flat); c.getContext("2d").drawImage(canvas, 0, 0); circle.visible = on; dirty = true; return c;
+    },
+    /**
+     * The wheels on the pictures of `above`: a close-up, and where the two on the near side stand. For each, as a share of the picture: the middle,
+     * then one radius to the nose and one radius down. Nothing when they are seen edge-on. @returns {{ face: HTMLCanvasElement; meters: number; at: (yaw: number) => number[][] }}
+     */
+    wheels() {
+      const S = 192, c = document.createElement("canvas"), g = c.getContext("2d"), near = new THREE.OrthographicCamera(-0.37, 0.37, 0.37, -0.37, 0.1, 50), R = stand.wheelR, on = circle.visible, x = stand.wheels[3].position.x; c.width = c.height = S;
+      circle.visible = stand.up.visible = false; const was = stand.glow.visible, ry = table.rotation.y; stand.glow.visible = false; renderer.setSize(S * 2, S * 2, false); table.rotation.y = 0; near.position.set(x, R, 20); eye.set(0, 0, 1); renderer.render(scene, near);
+      g.beginPath(); g.arc(S / 2, S / 2, (S * R) / 0.74, 0, 7); g.clip(); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, S, S); circle.visible = on; stand.up.visible = true; stand.glow.visible = was; table.rotation.y = ry; dirty = true;
+      const spots = [stand.wheels[1], stand.wheels[3]].map((m) => [m.position.x, m.position.z + stand.deep]), lean = Math.PI / 6, half = 3.2;
+      return { face: c, meters: R, at: (yaw) => {
+        const t = THREE.MathUtils.degToRad(yaw), side = Math.cos(t) >= 0 ? 1 : -1; if (Math.abs(Math.cos(t)) < 0.16) return [];
+        // The ground is twice as wide as deep. x runs to the right, z to the viewer, y up.
+        const put = (x, y, z) => [x / (2 * half), (z * Math.sin(lean) - y * Math.cos(lean)) / (2 * half)], turn = (x, y, z) => put(x * Math.cos(t) - z * Math.sin(t), y, x * Math.sin(t) + z * Math.cos(t));
+        return spots.map(([x, z]) => { const [a, b] = turn(x, R, z * side); return [a + 0.5, b + 0.62, ...turn(R, 0, 0), ...put(0, -R, 0)]; });
+      } };
     },
     /** Shows or hides the line on the floor. */
     circle(on) { circle.visible = on; stir(); },
