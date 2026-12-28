@@ -789,6 +789,20 @@ The owner picked this one from the list of ideas. All drawings and texts are our
 - The gift was first drawn over the front of the box while it was still inside. It is now drawn behind the front.
 - No new picture files: the gifts, papers and the box are drawn in `gift-art.tsx`.
 
+## Statistics page (v1.74, 2026-12-28)
+
+The owner picked this one from the list of ideas. The profile already had a small tab with plain numbers. It is now the short version of a full page.
+
+- **One place writes everything down.** `tally` in `stats.ts` compares the garage before and after every action at the end of `run()`. No other rule knows about it, so a new feature that uses `happened` and `earn` is counted by itself.
+- **Money** is counted in `pay()`. Coins that wait in the auction hall go through `move()` instead: a bid that comes back is no income, and a car that is won is one expense.
+- **Old garages** keep their totals, because the counts of events exist since the beginning. Coins, records, cars and the chart start on the day of the update, and the page says so. Days from before are empty in the chart, not zero.
+- **Records** of a drag race use the same time and the same speed as the race screen. A jumped start is no record, practice can be one. The first time is written down silently, a better one is announced on the result. Several records in one race are listed together.
+- **Your kind of player** is the busiest of seven groups of events. It is a joke, not a rank, and it pays nothing. Nothing on this page gives a reward, so there is nothing to grind here except two titles.
+- **The chart** has one series and one color. It can be read by touch, by mouse, by the arrow keys, and as a table. The scale always ends on a round number.
+- The podium was far too tall on a phone held sideways. The cars there have a maximum size now.
+- Days change at midnight UTC, like every other thing that happens once a day in this game.
+- No new picture files.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -25,6 +25,7 @@ import { DarePick, DareRow, Says } from "./dare";
 import { PitReport, PitRow, PitSide, PitWindow } from "./pit-crew";
 import { AdReport, SponsorRow, SponsorWindow } from "./sponsor-window";
 import { helpOf } from "@/game/pit";
+import { STATS } from "@/game/stats";
 import { StoryGains, StoryNext, StoryPage } from "./story-page";
 import { TownMap } from "./town-map";
 import { TireSmoke } from "./tire-smoke";
@@ -42,7 +43,7 @@ import { XpGain } from "./xp-gain";
 
 const startNames: Record<Start, [string, string]> = { bite: ["Menggigit", "They bit"], safe: ["Aman", "Safe"], slip: ["Selip", "They spun"] };
 type Open = NonNullable<State["race"]>;
-const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = 1500;   // track lengths per second in each gear, then the last stretch
+const SPEED = [0, 0.05, 0.1, 0.15, 0.18], RUN_OUT = STATS.runOut;   // track lengths per second in each gear, then the last stretch
 
 /** S13. Shows the race and records four moments. It decides nothing: the engine replays the moments. */
 function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: RaceInputs) => void }) {

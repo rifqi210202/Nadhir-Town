@@ -36,6 +36,8 @@ Balapan drift (v1.72) memakai `drift.ts` apa adanya: panggil `step` 60 kali per 
 
 Kado untuk tetangga (v1.73) memakai `gifts.ts` apa adanya. Layarnya hanya mengirim `sendGift` dan menampilkan hasilnya (`given`). Gambar kado, kertas, dan kotaknya ada di `gift-art.tsx` sebagai SVG, jadi bisa dipindah ke `react-native-svg` hampir tanpa perubahan; `pattern` untuk kertas kado didukung di sana. Gerakan tutup kotak (`gift-lid`) dan isi yang naik (`gift-up`) ada di `globals.css` dan perlu ditulis ulang dengan Reanimated. Surat balasannya muncul sendiri lewat `mailbox()`.
 
+Halaman statistik (v1.74) memakai `stats.ts` apa adanya. Pencatatnya (`tally`) berjalan di dalam `run()`, jadi aplikasi tidak perlu mencatat apa pun sendiri. `stats-window.tsx` hanya menampilkan `state.stats` dan `state.counts`. Grafiknya kolom biasa dari `View` tanpa pustaka grafik; sentuhan memilih hari dari posisi jari, dan tabelnya bisa jadi `FlatList`. `Intl.DateTimeFormat` dengan `timeZone: "UTC"` perlu diperiksa di Hermes. Rekor yang pecah datang dari `out.records` dan muncul di `xp-gain.tsx`.
+
 Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
 
 Pulihkan didahulukan di tahap 1, supaya progres dari web bisa langsung dipakai untuk menguji layar lain.

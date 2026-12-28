@@ -26,6 +26,7 @@ import { members, rankOf as fameRank, ranks } from "@/game/kopdar";
 import { arts, collectorOf, frames, hasFrame, hasTitle, hearts, mainCar, myTitles, newTitles, playerNumber, renameCost, strongest, titles, title, type Frame } from "@/game/profile";
 import { useGame, useNow } from "@/game/store";
 import { VIP, vipGifts, vipLevel, vipNow, vips } from "@/game/vip";
+import { KeyTiles, TypeCard } from "./stats-window";
 import { faceTrouble, wearFace } from "./photo-file";
 import { Platform, StageBack } from "./profile-stage";
 
@@ -39,8 +40,8 @@ const Dot = ({ className }: { className?: string }) => <span aria-hidden classNa
 const On = () => { const { t } = useLang(); return <span className="flex items-center gap-1 text-success"><Check aria-hidden className="size-4" strokeWidth={3.5} />{t("Dipakai", "On")}</span>; };
 
 /** S65. The profile of the player: who you are on the left, your main car on the right, and everything about it can be changed right here. */
-export function ProfilePage({ onClose, onSettings, onAvatar, onPhoto, onShare }: { onClose: () => void; onSettings: () => void; onAvatar: () => void; onPhoto: () => void; onShare: () => void }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), [page, setPage] = useState<Page>("profile"), [trial, setTrial] = useState<Trial>({}), calls = profileCalls(state, now);
+export function ProfilePage({ onClose, onSettings, onAvatar, onPhoto, onShare, onStats, start }: { onStats: () => void; /** The tab that is open first. */ start?: "stats"; onClose: () => void; onSettings: () => void; onAvatar: () => void; onPhoto: () => void; onShare: () => void }) {
+  const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), [page, setPage] = useState<Page>(start ?? "profile"), [trial, setTrial] = useState<Trial>({}), calls = profileCalls(state, now);
   useWindowKeys(true, (o) => !o && onClose());
   const go = (to: Page) => { setTrial({}); setPage(to); }, p = state.profile, car = mainCar(state, trial.car), model = cat.carModel(car.model);
   const list = useRef<HTMLDivElement>(null);
@@ -51,7 +52,7 @@ export function ProfilePage({ onClose, onSettings, onAvatar, onPhoto, onShare }:
   const pages: Record<Page, ReactNode> = {
     profile: <Overview state={state} now={now} fresh={calls.titles} go={go} />,
     vip: <VipTab state={state} now={now} />, photo: <PhotoTab state={state} trial={trial.photo} pick={(photo) => setTrial({ photo })} done={() => setTrial({})} />, frame: <FrameTab state={state} trial={trial.frame} pick={(frame) => setTrial({ frame })} done={() => setTrial({})} />,
-    title: <TitleTab state={state} trial={trial.title} pick={(title) => setTrial({ title })} done={() => setTrial({})} />, name: <NameTab key={state.name} state={state} />, stats: <StatsTab state={state} />,
+    title: <TitleTab state={state} trial={trial.title} pick={(title) => setTrial({ title })} done={() => setTrial({})} />, name: <NameTab key={state.name} state={state} />, stats: <StatsTab state={state} onOpen={onStats} />,
     car: <><Head art={<span className="grid h-16 w-22 shrink-0 place-items-center overflow-hidden rounded-md border-2 border-surface bg-[radial-gradient(circle_at_50%_35%,#fff,#8ecdf2)] short:h-13 short:w-18"><CarSprite small model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} className="w-full" /></span>} name={model.name} note={trial.car && trial.car !== p.car ? t("Pratinjau di samping. Tekan tombolnya untuk memasang.", "A preview. Press the button to put it there.") : p.car === car.id ? t("Ini mobil utamamu.", "This is your main car.") : t("Belum dipilih, jadi yang paling bertenaga yang tampil.", "Not chosen yet, so your strongest car is shown.")}>
       <Button confirm disabled={p.car === car.id} loading={pending === "main-car"} onClick={async () => { if (await act("setProfile", { car: car.id }, "main-car")) { setTrial({}); toast({ tone: "reward", title: t(`${model.name} jadi mobil utama`, `The ${model.name} is your main car`) }); } }}>{p.car === car.id ? t("Terpasang", "In place") : t("Jadikan mobil utama", "Make it my main car")}</Button></Head>
       <fieldset className={grid}><legend className="sr-only">{t("Mobil utama", "Main car")}</legend>{state.cars.map((c) => { const m = cat.carModel(c.model); return (
@@ -212,13 +213,8 @@ function VipTab({ state, now }: { state: State; now: number }) {
   );
 }
 
-function StatsTab({ state }: { state: State }) {
-  const { lang, t } = useLang(), n = (x: number) => formatAmount(x, lang), c = state.counts, k = (e: cat.EventName) => c[e] ?? 0, best = strongest(state)[0], runs = k("race_run"), wins = k("race_won");
-  const groups: [string, (p: { className?: string }) => ReactNode, [string, ReactNode][]][] = [
-    [t("Balapan", "Races"), FlagIcon, [[t("Ikut balapan", "Races run"), n(runs)], [t("Menang", "Won"), n(wins)], [t("Oper gigi sempurna", "Perfect shifts"), n(k("perfect_shift"))], [t("Bab cerita tamat", "Chapters finished"), n(k("story_chapter"))], [t("Taruhan mobil dimenangkan", "Races for cars won"), n(k("bet_won"))], [t("Juara kontes mobil", "Car shows won"), n(k("show_won"))]]],
-    [t("Mobil", "Cars"), CarIcon, [[t("Mobil dimiliki", "Cars owned"), n(state.cars.length)], [t("Model pernah dimiliki", "Models ever owned"), `${state.known.length}/${cat.allCars.length}`], [t("Koleksi lengkap", "Sets completed"), `${state.sets.length}/${carSets.length}`], [t("Nilai koleksi", "Collection worth"), n(state.cars.reduce((a, x) => a + carWorth(x), 0))], [t("Paling bertenaga", "Strongest"), `${cat.carModel(best.model).name}, ${carPower(best)} HP`], [t("Bagian mesin di-upgrade", "Engine parts upgraded"), n(k("engine_upgraded"))], [t("Lelang dimenangkan", "Auctions won"), n(k("auction_won"))]]],
-    [t("Garasi", "Garage"), BookIcon, [[t("Pekerjaan selesai", "Jobs finished"), n(k("job_collected"))], [t("Antaran selesai", "Deliveries finished"), n(k("delivery_done"))], [t("Jalan-jalan", "Long trips"), n(k("tour_done"))], [t("Mobil dicuci", "Cars washed"), n(k("car_washed"))], [t("Medali emas ganti ban", "Gold tire changes"), n(k("tires_gold"))], [t("Foto diambil", "Photos taken"), n(k("photo_taken"))], [t("Tetangga dibantu", "Neighbors helped"), n(k("neighbor_helped"))], [t("Hari bonus diambil", "Bonus days taken"), n(state.daily.days)]]],
-    [t("Kopdar", "Car meets"), CoffeeIcon, [[t("Kopdar dan Sunmori diikuti", "Meets joined"), n(k("meet_joined"))], [t("Koneksi", "Connections"), `${Object.keys(state.kopdar.friends).length}/${members.length}`], [t("Ketenaran", "Fame"), n(state.kopdar.fame)], [t("Dikenal sebagai", "Known as"), t(...ranks[fameRank(state.kopdar.fame)].name)]]],
-  ];
-  return <div className="space-y-3">{groups.map(([name, Icon, rows]) => <section key={name} className="rounded-lg bg-surface p-3 text-ink"><h3 className="wide mb-1.5 flex items-center gap-2 text-lg text-accent"><Icon className="size-7" />{name}</h3><dl className="grid grid-cols-2 gap-1.5">{rows.map(([label, value]) => <div key={label} className="rounded-md bg-surface-sunken px-2.5 py-1"><dt className="text-xs leading-4 text-muted">{label}</dt><dd className="leading-5 font-bold">{value}</dd></div>)}</dl></section>)}</div>;
+/** The short version. The whole book is one press away. */
+function StatsTab({ state, onOpen }: { state: State; onOpen: () => void }) {
+  const { t } = useLang();
+  return <div className="space-y-3 text-ink short:space-y-2"><TypeCard state={state} onHud /><KeyTiles state={state} className="grid-cols-2" /><Button className="w-full" onClick={onOpen}>{t("Buka halaman statistik", "Open the statistics page")}</Button></div>;
 }

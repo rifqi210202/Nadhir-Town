@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.74", date: "2026-12-28", name: ["Halaman statistik", "Statistics page"], changes: [
+    ["Buka Profil, lalu Statistik, lalu Buka halaman statistik. Di sana ada tipe pemainmu, angka-angka utama, dan apa yang paling sering kamu lakukan.", "Open Profile, then Statistics, then the statistics page. It shows your kind of player, the main numbers, and what you do most."],
+    ["Grafik harian untuk balapan, pekerjaan, koin, dan XP, selama 7 atau 30 hari terakhir. Sentuh satu hari untuk membaca angkanya, atau lihat sebagai tabel.", "A daily chart of races, jobs, coins and XP for the last 7 or 30 days. Touch a day to read it, or see it as a table."],
+    ["Rekor pribadi: waktu tercepat, kecepatan tertinggi, reaksi tercepat, menang beruntun, dan lainnya. Rekor balapan yang pecah langsung disebut di layar hasil.", "Personal records: fastest time, top speed, quickest start, wins in a row and more. A race that breaks one says so on the result."],
+    ["Mobil andalan dengan podium tiga besar, koin dan gems yang masuk dan keluar, dan semua angka lain per bagian.", "Your busiest cars with a podium, the coins and gems that came in and went out, and every other number by topic."],
+    ["Garasi lama tetap membawa jumlah balapan dan pekerjaannya. Koin, rekor, dan grafik baru dicatat mulai versi ini.", "Older garages keep their totals of races and jobs. Coins, records and the chart start with this version."],
+    ["Dua gelar baru: Tak Terkalahkan dan Penghuni Garasi.", "Two new titles: Unbeaten and Lives in the Garage."]] },
   { id: "1.73", date: "2026-12-28", name: ["Kado untuk tetangga", "Gifts for the neighbors"], changes: [
     ["Mulai level 3 kamu bisa mengirim kado ke tetangga. Buka peta kunjungan lalu Kado, atau ketuk tombol kado saat berkunjung. Setiap hari ada 3 kado, satu untuk setiap tetangga.", "From level 3 you can send gifts to the neighbors. Open the map and then Gifts, or tap the gift button on a visit. There are 3 gifts a day, one for each neighbor."],
     ["Ada 12 pilihan isi, 6 kertas kado, dan 4 warna pita. Setiap tetangga punya selera sendiri: baca petunjuknya, lalu lihat wajahnya saat kado dibuka.", "Pick from 12 gifts, 6 papers and 4 ribbons. Every neighbor has a taste of their own: read the hint, then watch their face when they open it."],
