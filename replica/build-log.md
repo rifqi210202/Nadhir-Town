@@ -980,7 +980,7 @@ The owner picked it from a list of buildings I had offered, on the map and in 3D
 - **Reverse is the brake pressed again** after a full stop. A separate gear lever would have been a fifth button on a phone. The button says which of the two it will do.
 - **Three licenses with made-up names.** In an earlier message I wrote "SIM C sampai A", but in Indonesia C is for motorcycles, so they are bronze, silver and gold.
 - **The ground is live 3D** (`scripts/school/live.js`), with the player's own car, a learner sign on its roof, cones that fly off, working lights and four parked cars. No new picture files. Without WebGL the lesson is a plan from above.
-- **The map got taller**, from 1010 to 1100, because the school stands behind the other houses. The rest of the map is drawn about 8% smaller on a wide screen.
+- **The map got taller**, from 1010 to 1135, because the school stands behind the other houses. The rest of the map is drawn about 11% smaller on a wide screen.
 - **Not known yet:** how hard it is for a person. The times and prizes are a first guess, and nobody has driven it on a real phone.
 
 ## Known limits
