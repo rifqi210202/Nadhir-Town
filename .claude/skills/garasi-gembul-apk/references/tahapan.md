@@ -28,6 +28,8 @@ Empat mobil keluarga baru (v1.67): tidak ada layar atau aturan baru. Mobil ke-40
 
 Sponsor (v1.69) memakai `sponsor.ts` apa adanya. Yang perlu digambar ulang: stiker di pintu dan kap. Di web, `liverySheet` di `livery-paint.ts` menggambarnya di atas livery pada lembar yang sama, dengan tempat roda dari `car-nets.json`. Di APK, buat logo dan lencana dari `sponsor-art.ts` sekali jadi gambar (10 merek, 2 bentuk), lalu tempel di lembar itu. Cuplikan mobil lain (bengkel, foto, 3D) tidak perlu tahu soal sponsor karena kata dari `coatOf` sudah memuatnya. Surat bertipe `offer`, `pay`, dan `deal` memakai logo merek, bukan wajah.
 
+Bioskop drive-in (v1.70) memakai `cinema.ts` apa adanya. Yang perlu digambar ulang: lahan malam (`cinema-lot.tsx`, bentuk isometrik dari `box` dan `can`), dan 8 adegan film (`film-art.tsx`, SVG 320 x 180). Di APK, ubah adegannya jadi komponen `react-native-svg` dan gerakkan bagian-bagiannya dengan Reanimated; layar miringnya memakai matriks yang sama. Jam film hanya berjalan saat aplikasi terlihat: hentikan lewat `AppState`. Petak parkir di web adalah tombol yang dipotong `clip-path`; di APK hitung petak dari titik sentuh.
+
 Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
 
 Pulihkan didahulukan di tahap 1, supaya progres dari web bisa langsung dipakai untuk menguji layar lain.

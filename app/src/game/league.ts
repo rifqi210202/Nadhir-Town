@@ -7,7 +7,7 @@ const DAY = 86_400_000, WEEK = 7 * DAY, MONDAY = 4 * DAY;   // 1970 began on a T
 export const weekOf = (now: number) => Math.floor((now - MONDAY) / WEEK);
 export const weekEnd = (week: number) => (week + 1) * WEEK + MONDAY;
 /** What each thing you do is worth. */
-export const POINTS: Partial<Record<cat.EventName, number>> = { job_collected: 2, delivery_done: 3, tour_done: 10, race_won: 4, prix_cup: 10, champ_won: 10, pot_won: 6, champ_race: 2, perfect_shift: 1, trail_step: 1, show_joined: 5, meet_joined: 5, neighbor_helped: 2, car_restored: 10, set_done: 10, tires_changed: 2, album_page: 5, stamp_made: 1, passport_page: 5, biz_built: 5, biz_grown: 3, celeb_ride: 4, dream_done: 4, sticker_shop: 3, sponsor_paid: 5 };
+export const POINTS: Partial<Record<cat.EventName, number>> = { job_collected: 2, delivery_done: 3, tour_done: 10, race_won: 4, prix_cup: 10, champ_won: 10, pot_won: 6, champ_race: 2, perfect_shift: 1, trail_step: 1, show_joined: 5, meet_joined: 5, neighbor_helped: 2, car_restored: 10, set_done: 10, tires_changed: 2, show_done: 2, album_page: 5, stamp_made: 1, passport_page: 5, biz_built: 5, biz_grown: 3, celeb_ride: 4, dream_done: 4, sticker_shop: 3, sponsor_paid: 5 };
 /** Goals for everybody, each once a week. */
 export const GOALS = [{ at: 30, coins: 200 }, { at: 100, coins: 600 }, { at: 250, coins: 1500 }, { at: 500, coins: 3000, credits: 1 }];
 /** Prizes for the final place. Whoever did nothing gets nothing. */

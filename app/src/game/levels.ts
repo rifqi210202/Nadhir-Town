@@ -1,4 +1,5 @@
 // What every level brings: its prize, and everything in the game that opens there. Nothing is written down twice, it is all read from the lists.
+import { CINEMA, films, ups } from "./cinema.ts";
 import { brands, SPONSOR } from "./sponsor.ts";
 import { AUCTION } from "./auction.ts";
 import * as cat from "./catalog.ts";
@@ -32,6 +33,7 @@ export function opensAt(level: number): Opened {
   const here = <T extends { level: number; name: Text }>(list: readonly T[]) => list.filter((x) => x.level === level), names = (list: readonly { level: number; name: Text }[]) => here(list).map((x) => x.name), same = (n: string): Text => [n, n];
   const lot = cat.lots.find((l, i) => i && l.level === level), up = lofts.findIndex((l) => l.level === level), hands = cat.workersAt(level);
   const other: Opened["other"] = [
+    { what: ["Bioskop drive-in", "Drive-in cinema"], names: level === CINEMA.level ? [["Buka", "Open"]] : [...ups.flatMap((u) => (u.steps.some((x) => x.level === level) ? [u.name] : []))] }, { what: ["Film", "Films"], names: names(films) },
     { what: ["Sponsor", "Sponsors"], names: SPONSOR.slots[0] === level ? [["Buka", "Open"]] : (SPONSOR.slots as readonly number[]).includes(level) ? [["Satu kontrak lagi", "One more contract"]] : [] }, { what: ["Sponsor baru", "New sponsor"], names: level > SPONSOR.level ? brands.filter((b) => b.level === level).map((b) => [b.name, b.name] as const) : [] },
     { what: ["Lahan", "Land"], names: lot ? [same(`${lot.size} x ${lot.size}`)] : [] },
     { what: ["Lantai 2", "Second floor"], names: up < 0 ? [] : [[`sampai ${(up + 2) ** 2} mobil`, `up to ${(up + 2) ** 2} cars`]] },

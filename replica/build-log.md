@@ -729,6 +729,22 @@ The owner picked this one from a list of features the reference has and we did n
 - The race window opens with the strongest car, which is often not the one with the sticker. The row says so and swaps the car with one press.
 - The amounts are a guess that was only calculated: about as much as the weekly league and the weekly missions together for somebody with a big contract.
 
+## Drive-in cinema (v1.70)
+
+The owner picked this one from the same list. We only know that the reference has a drive-in, so all of this is our own: the films, the rules and the pictures.
+
+- **Rules** are in `cinema.ts`. A show is only an id, a film and a seed. The audience, their wishes and their orders all follow from the seed, so nothing else is stored and the bill can be worked out again in `engine.ts`.
+- **There is always a way to please everybody**: the cars are first parked the right way, the wishes are read off from that, and only then do they mix in the queue. A unit test goes over many audiences.
+- The parking man always lets everybody see the screen but does not know the wishes. So he is good for two stars, and three stars ask for some thought.
+- **A show that was started stays open** (`cinema.open`) when the window closes or the page reloads. The cars go back to the queue, the film rent is not paid again.
+- The clock of the film only counts while the page is seen, and a long gap counts for a quarter of a second. A phone call does not cost you orders.
+- The films are one SVG group each (`film-art.tsx`), used on the screen of the lot (put on the wall with a matrix), on the banner and on the posters. No new picture files. With reduced motion they stand still.
+- The first lot was a dark green field with nothing around it. Now there is a road and a town at night behind it, and your avatar stands at the snack stand with what is in your hand.
+- Free spots were yellow at first, which looked like mud on the dark asphalt. They are light blue now.
+- The buttons of the next step come where the last one was. On a phone a double tap on "Show it" also called the parking man, so new buttons there do not listen for half a second.
+- The pins of Wayan and the auction hall stuck out of the map on narrow phones. They moved a little, and all 13 places are whole at 360 pixels.
+- The amounts are a guess that was only calculated.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

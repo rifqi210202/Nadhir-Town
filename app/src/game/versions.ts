@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.70", date: "2026-12-28", name: ["Bioskop drive-in", "Drive-in cinema"], changes: [
+    ["Mulai level 7 ada bioskop drive-in di peta kunjungan. Pilih film, dan tetangga serta teman kopdar datang menonton dengan mobilnya.", "From level 7 there is a drive-in cinema on the map of places to visit. Choose a film, and neighbors and friends from the coffee meet come to watch in their cars."],
+    ["Parkirkan mobil mereka. Mobil yang tinggi menutupi layar untuk mobil di belakangnya, dan sebagian penonton punya keinginan khusus. Tukang parkir siap membantu.", "Park their cars. A tall car hides the screen from the cars behind it, and some guests have a special wish. The parking man is there to help."],
+    ["Selama film berjalan, antar jajanan ke mobil yang memesan. Uangnya dari tiket, tip, dan jajanan. Tiga bintang pertama di setiap film memberi gems.", "While the film runs, bring snacks to the cars that want them. You earn from tickets, tips and snacks. The first three stars with every film bring a gem."],
+    ["Ada 8 film karangan dengan adegan bergerak. Tempat parkir, layar, dan warung jajannya bisa ditingkatkan. Empat pertunjukan setiap hari.", "There are 8 made-up films with moving scenes. The parking lot, the screen and the snack stand can be upgraded. Four shows every day."],
+    ["Tiga misi baru dan dua gelar baru: Juru Putar Film dan Raja Layar Lebar.", "Three new missions and two new titles: Projectionist and King of the Big Screen."]] },
   { id: "1.69", date: "2026-12-28", name: ["Sponsor", "Sponsors"], changes: [
     ["Mulai level 5, merek menawarkan kontrak. Setiap minggu ada 3 tawaran: kecil, sedang, dan besar. Buka Balapan, lalu Sponsor.", "From level 5 brands offer you contracts. There are 3 offers every week: small, medium and big. Open Races, then Sponsors."],
     ["Stiker mereknya menempel di pintu dan kap mobil pilihanmu. Kelihatan di garasi, di balapan, di foto, dan di mobil 3D, juga di atas livery.", "The sticker of the brand goes on the doors and the hood of the car you choose. You see it in the garage, in races, in photos and on the car in 3D, also over a livery."],

@@ -2,6 +2,7 @@
 import { pages } from "./album.ts";
 import { BIZ, kinds, stars } from "./biz.ts";
 import { dreams, framed } from "./dream.ts";
+import { films } from "./cinema.ts";
 import { brands, SPONSOR, trustOf } from "./sponsor.ts";
 import { shops, stickers } from "./stickers.ts";
 import { bestFriends, celebs } from "./celeb.ts";
@@ -108,6 +109,8 @@ export const titles: Title[] = [
   { id: "archipelago", name: ["Penjelajah Nusantara", "Archipelago Explorer"], rarity: "legendary", how: [`Kumpulkan semua ${places.length} cap di paspor`, `Collect all ${places.length} stamps in the passport`], target: places.length, of: (s) => stamped(s) },
   { id: "stickers", name: ["Tukang Tempel", "Sticker Fan"], rarity: "uncommon", how: ["Kumpulkan 12 stiker", "Collect 12 stickers"], target: 12, of: (s) => s.stickers.own.length },
   { id: "allstickers", name: ["Raja Stiker", "Sticker Champion"], rarity: "epic", how: [`Kumpulkan semua ${stickers.length} stiker dari ${shops.length} toko`, `Collect all ${stickers.length} stickers from ${shops.length} shops`], target: stickers.length, of: (s) => s.stickers.own.length },
+  { id: "projectionist", name: ["Juru Putar Film", "Projectionist"], rarity: "uncommon", how: ["Putar 25 film di bioskop drive-in", "Show 25 films at the drive-in"], target: 25, of: n("show_done") },
+  { id: "premiere", name: ["Raja Layar Lebar", "King of the Big Screen"], rarity: "epic", how: [`Raih 3 bintang untuk semua ${films.length} film`, `Earn 3 stars for all ${films.length} films`], target: films.length, of: (s) => Object.values(s.cinema.best).filter((x) => x === 3).length },
   { id: "sponsored", name: ["Bintang Iklan", "Poster Star"], rarity: "rare", how: ["Selesaikan 5 kontrak sponsor tanpa minggu yang terlewat", "Finish 5 sponsor contracts without missing a week"], target: 5, of: (s) => Object.values(s.sponsor.trust).reduce((n, x) => n + x, 0) },
   { id: "ambassador", name: ["Duta Merek", "Brand Ambassador"], rarity: "legendary", how: [`Dapat ${SPONSOR.stars} bintang kepercayaan dari 5 merek`, `Earn ${SPONSOR.stars} stars of trust from 5 brands`], target: 5, of: (s) => brands.filter((b) => trustOf(s, b.id) === SPONSOR.stars).length },
   { id: "dreamer", name: ["Perancang Impian", "Dream Designer"], rarity: "rare", how: ["Wujudkan 10 mobil impian tetangga", "Build 10 dream cars for the neighbors"], target: 10, of: (s) => framed(s) },
