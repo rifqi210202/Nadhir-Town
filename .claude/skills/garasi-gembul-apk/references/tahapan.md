@@ -48,6 +48,8 @@ Rakit mesin (v1.85, S125 dan S126) memakai `bench.ts` apa adanya: `benchNow` mem
 
 Pesta Tahun Baru (v1.86, S127 dan S128) memakai `party.ts` dan `season.ts` apa adanya: `roadNow` dan `reached` untuk jalur hadiah, `partyPrize` untuk mengambilnya (mobil dikirim dengan `car`), `partyMidnight` setelah `midnightOf(year)`, dan `partyShow` dengan tepat sepuluh waktu tekan (`null` kalau tidak ditekan). Posisi roket dari `heightAt`, cincinnya di `ring`. Hitung tekanan saat jari menyentuh, dari jam yang sama dengan animasinya. Latarnya `public/story/home-night-back.webp` dan penontonnya bagian atas `home-night-road.webp`. Percikan di `fireworks-scene.ts` memakai garis pendek di canvas 2D, jadi di APK pakai Skia.
 
+Drag jarak (v1.87, S129 sampai S131) memakai `strip.ts` apa adanya: `startStrip`, lalu `newRun`, `press`, dan `step` 60 kali sedetik untuk mobil pemain, dan `foeOf(open).moves` untuk lawannya. Sebelum menghitung tekanan, majukan dulu simulasinya sampai saat itu (lihat `advance` di `strip-window.tsx`). Kirim semua tekanan ke `finishStrip`. Mulailah dengan tampilan samping (`flat` di layar itu), karena hanya memakai gambar yang sudah ada; lintasan 3D bisa menyusul.
+
 Sewa mobil (v1.82, S123) memakai `rent.ts` apa adanya dan menumpang di jendela pasar mobil. Mobil yang disewa disimpan sebagai `trip` dengan kolom `rent`, jadi kerjakan setelah antar barang. Penandanya harus muncul di dua tempat: di atas mobil di garasi dan di tempat mobil lantai 2. Cocok untuk notifikasi "mobil sudah kembali".
 
 Siang dan malam (v1.81, S122) memakai `daytime.ts`: jam lokal HP, atau pilihan pemain yang disimpan terpisah dari simpanan game. Warnanya ada di `veils` pada `climate-looks.ts`.

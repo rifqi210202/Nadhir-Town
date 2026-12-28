@@ -933,6 +933,17 @@ The owner asked for a New Year event with big rewards. There was a small one (S3
 - **The sky is a 2D canvas** with sparks that fly in three dimensions, over the 3D town at night that the races already had. No new files.
 
 
+## Drag races over a distance (v1.87, 2026-12-28)
+
+The owner asked for drag races by category: 500 m, 750 m, 1 km "and so on". The old drag race (S13) judges four moments and always ends at the same line, so meters mean nothing there. This one is a race of its own in `strip.ts`, and the old one stays.
+
+- **Real meters.** Sixty steps a second: power and mass give the pull, the tires cap it, air slows it down, and every gear ends at a share of the top speed. 500 m takes 12 to 18 seconds, 2 km 28 to 58, depending on the car.
+- **Any car can win.** `foeOf` picks, from all cars and engine steps, one that needs about as long as yours over that distance (`ideal`). The rival then drives by the same rules with human mistakes (`botMoves`). A faster car makes a faster record, not an easier race.
+- **Only presses are saved.** `finishStrip` gets pairs of tick and button and drives the race again. A press first drives the cars up to that moment, so it counts at its own time on a slow screen too.
+- **The strip is live 3D** (`scripts/strip/live.js`). The paint of the car models is shared by all cars, so `wearLook` dresses and draws one car after the other. Nine pieces of roadside of 40 m come back again and again, and the towns of the story stand behind them, so there are no new picture files. A slow device gets fewer dots.
+- **Without WebGL** the same race runs with the pictures of the cars. The browser test wins that one, because a machine without a graphics card draws the 3D at about ten pictures a second.
+
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

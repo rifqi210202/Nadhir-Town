@@ -65,6 +65,17 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Drag jarak
+
+Balapan lurus dengan jarak sungguhan, di lintasan 3D: 500 m, 750 m, 1 km, 1,25 km, 1,5 km, 1,75 km, dan 2 km.
+
+1. Buka **Balapan**, tab **Drag jarak**, pilih mobil dan jaraknya. Jarak yang lebih jauh terbuka di level yang lebih tinggi (level 3 sampai 16).
+2. Tekan gas saat lampu hijau, **tahan**, lalu **lepas di kotak hijau** supaya bannya menggigit.
+3. **Oper gigi** setiap jarumnya masuk kotak hijau. Ada enam gigi.
+4. Pakai **nitro** mulai gigi 3. Jumlah tabungnya 1 sampai 4, tergantung jaraknya.
+
+Setiap jarak punya tiga lawan yang makin jago, dengan mobil yang secepat mobilmu. Kalahkan semua 21 lawan untuk **Trofi Raja Drag**. Papan ketik: spasi dan N.
+
 ## Pesta Tahun Baru
 
 Berlangsung setiap tahun dari 22 Desember sampai 4 Januari:

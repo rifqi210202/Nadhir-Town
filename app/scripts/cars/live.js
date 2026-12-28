@@ -18,8 +18,22 @@ function neon(c) {
     fragmentShader: "varying vec2 q; uniform vec2 h; uniform vec3 color; void main(){ vec2 d = abs(q) - h + .3; float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .3, f = 1. - clamp((s + .05) / .43, 0., 1.); gl_FragColor = vec4(color, f * (1.6 - .6 * f) * .92); }" });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set((a + b) / 2, 0.006, 0); return mesh;
 }
+/** One car with everything that can be put on it, hidden until `wearLook`. @param {string} id */
+export function makeStand(id) {
+  const c = cars[id], car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
+  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); return { all, up, kits, pods, glow, wheels, ends: c.ends, wheelR: c.wheelR };
+}
+/** Paint and parts. The colors are shared by all cars, so with two cars this runs before each of them is drawn.
+ * @param {ReturnType<typeof makeStand>} stand @param {{ paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
+export function wearLook(stand, look) {
+  live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; live.tireKit.value = tireIds.indexOf(look.tires ?? "") + 1; live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
+  const lamps = look.neon ? lightKits.led : lightKits[look.lights ?? ""]; live.lampOn.value = lamps ? 1 : 0; if (lamps) tint.value.setRGB(...lamps.tint, THREE.LinearSRGBColorSpace);
+  for (const [id, g] of Object.entries(stand.kits)) g.visible = id === look.body; stand.pods.visible = !!lamps?.pods; stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
+}
+/** The sheet of a livery as the car shader wants it. @param {HTMLCanvasElement} sheet */
+export function skinOf(sheet) { const t = new THREE.CanvasTexture(sheet); t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4; return t; }
 /** Gives the memory of a car back. The lettering on the tires is shared by all cars and stays. */
-function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps", "over", "overLamps"]) u?.[k]?.value?.dispose(); o.material?.dispose(); }); }
+export function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps", "over", "overLamps"]) u?.[k]?.value?.dispose(); o.material?.dispose(); }); }
 
 /**
  * Throws when the browser has no WebGL.
@@ -69,21 +83,14 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     },
     /** @param {{ model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
     show(look) {
-      const c = cars[look.model];
-      if (look.model !== model) {
-        if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = look.model; live.skinned.value = 0;
-        const car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
-        for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); table.add(all); stand = { all, up, kits, pods, glow };
-      }
-      live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; live.tireKit.value = tireIds.indexOf(look.tires ?? "") + 1; live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
-      const lamps = look.neon ? lightKits.led : lightKits[look.lights ?? ""]; live.lampOn.value = lamps ? 1 : 0; if (lamps) tint.value.setRGB(...lamps.tint, THREE.LinearSRGBColorSpace);
-      for (const [id, g] of Object.entries(stand.kits)) g.visible = id === look.body; stand.pods.visible = !!lamps?.pods; stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
+      if (look.model !== model) { if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = look.model; live.skinned.value = 0; stand = makeStand(model); table.add(stand.all); }
+      wearLook(stand, look);
       stir();
     },
     /** Puts on the sheet of a livery, see livery-paint.ts, or takes it off. @param {HTMLCanvasElement | null} sheet */
     dress(sheet) {
       live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = sheet ? 1 : 0;
-      if (sheet) { const t = new THREE.CanvasTexture(sheet); t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4; live.skin.value = t; } stir();
+      if (sheet) live.skin.value = skinOf(sheet); stir();
     },
     /** Follows a finger or mouse: degrees to the side and up. */
     drag(x, y) { hold = true; goal = null; turn += x; tilt = Math.min(38, Math.max(3, tilt + y)); stir(); },

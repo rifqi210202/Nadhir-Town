@@ -4,3 +4,4 @@ let wait: Promise<Live> | undefined;
 const load = () => (wait ??= new Promise<Live>((done, fail) => { const s = document.createElement("script"); s.src = "car-3d.js"; s.onload = () => done((window as unknown as { GarasiMobil3d: Live }).GarasiMobil3d); s.onerror = () => { wait = undefined; fail(new Error("car-3d.js did not load")); }; document.head.append(s); }));
 export const createViewer = async (...a: Parameters<Live["createViewer"]>) => (await load()).createViewer(...a);
 export const createBench = async (...a: Parameters<Live["createBench"]>) => (await load()).createBench(...a);
+export const createStrip = async (...a: Parameters<Live["createStrip"]>) => (await load()).createStrip(...a);
