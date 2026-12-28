@@ -860,7 +860,7 @@ The last big thing of the 2010 game that was missing: a field of cars on an oval
 
 The owner asked for as many daily and weekly missions as possible.
 
-- **Fifteen at a time, from a pool of 213.** 109 for a day and 104 for a week. The first five of a day and a week are the same as before, so nobody loses a mission in the middle of a day. The other ten come from `tasks.ts`: 48 kinds of things to do, most of them in two or three sizes, never two sizes of one thing at once.
+- **Fifteen at a time, from a pool of 213.** 109 for a day and 104 for a week. The first five of a day and a week are the same as before, so nobody loses a mission in the middle of a day. The other ten come from `tasks.ts`: 51 kinds of things to do, most of them in two or three sizes, never two sizes of one thing at once.
 - **The last extra asks for 12 of 15.** Some missions need a good car, a race crew or a bit of luck. Three can be skipped.
 - **Only things that can be repeated.** Nothing about expanding the lot, collecting stickers or story chapters, because those run out. Sizes stay below the daily limits, such as three quizzes or five free searches in the scrap heaps.
 - **The level is taken when the day begins.** Otherwise a level gained at noon would swap missions that were half done.
