@@ -599,7 +599,7 @@ export const missions: Mission[] = [
   { id: "show-king", title: ["Juara satu 10 kali di kontes mobil", "Win 10 car shows"], event: "show_won", target: 10, coins: 6000, credits: 3 },
   { id: "first-help", title: ["Bantu seorang tetangga sampai beres", "Finish the chores of a neighbor"], event: "neighbor_helped", target: 1, coins: 300 },
   { id: "good-neighbor", title: ["Bantu tetangga 30 kali", "Help neighbors 30 times"], event: "neighbor_helped", target: 30, coins: 4000 },
-  { id: "first-duel", title: ["Balapan dengan mobil dari file garasi", "Race a car from a garage file"], event: "duel_run", target: 1, coins: 400 },
+  { id: "first-duel", title: ["Balapan lawan teman 1 kali", "Race against a friend"], event: "duel_run", target: 1, coins: 400 },
   { id: "first-share", title: ["Buat file garasimu untuk teman", "Make a file of your garage for a friend"], event: "garage_shared", target: 1, coins: 300 },
   { id: "season-one", title: ["Tukar satu barang di acara musiman", "Trade for an item in a seasonal event"], event: "season_item", target: 1, coins: 500 },
   { id: "season-nine", title: ["Tukar 9 barang di acara musiman", "Trade for 9 items in seasonal events"], event: "season_item", target: 9, coins: 5000, credits: 2 },

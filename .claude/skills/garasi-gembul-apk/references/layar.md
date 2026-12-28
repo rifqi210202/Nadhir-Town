@@ -109,7 +109,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S109 | `StatsWindow` | `game/stats-window.tsx:154` | to S113. The book with everything the game knows about you. It changes nothing |
 | S114 | `BlockWindow` | `game/trail-stops.tsx:82` | Something lies on the road: drive straight over it with the right car, use a tow rope, clear it by hand, or take the long way around |
 | S115 | `TrailShop` | `game/trail-stops.tsx:152` | A shop along the road, with three things. The road only goes on when you press the button at the bottom |
-| S116 | `DuelTab` | `game/duel.tsx:47` | The cars of your friends, taken from the files they sent |
+| S116 | `DuelTab` | `game/duel.tsx:44` | Races against the neighbors and the people from the coffee meets |
 
 ## Semua file tampilan
 
@@ -143,7 +143,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/drift-cars.ts` | 3 |  | A car from above in every direction. `shots[0]` points to the right on the screen, and the next ones turn clockwise. `wide` is how many meters of the car model a picture shows, `ground` … |
 | `game/drift-scene.ts` | 26 |  | The drift course on a canvas, seen from above like the garage. Everything here is drawn by code: the road, the towns beside it, the marks of the tires and the smoke. |
 | `game/drift-window.tsx` | 27 | startDrift, finishDrift | The course as a small map. |
-| `game/duel.tsx` | 11 |  | S116. The cars of your friends, taken from the files they sent. |
+| `game/duel.tsx` | 10 |  | S116. Races against the neighbors and the people from the coffee meets. |
 | `game/engine-parts.tsx` | 8 | tuneRush, tuneDone, tuneUp | The level of a part as five lamps. The one that is being worked on blinks. |
 | `game/events-window.tsx` | 11 | enterShow | Everything that comes back by the calendar. |
 | `game/expo.tsx` | 17 | refuseExpo, claimExpo, enterExpo | S41. The committee writes: the hall opens, or the winners are known. |

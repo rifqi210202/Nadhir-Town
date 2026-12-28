@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Ada 43 mobil gembul, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan mobil temanmu dari file garasi yang mereka kirim, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Ada 43 mobil gembul, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
@@ -59,11 +59,11 @@ Fitur yang sudah dan belum ada tercatat di `replica/features.csv`.
 
 ## Balapan lawan teman
 
-Tidak perlu akun dan tidak perlu online bersamaan:
+Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 
-1. Temanmu menekan tombol rumah, lalu **Teman**, lalu **Simpan file** atau **Kirim ke teman**, dan mengirim filenya lewat chat.
-2. Kamu membuka file itu di tempat yang sama, lewat **Buka file teman**.
-3. Pilih **Balapan**, lalu tab **Lawan teman**. Pilih mobilnya dan cara tandingnya: Apa adanya atau Setara.
+1. Pilih **Balapan**, lalu tab **Lawan teman**. Di sana ada tetangga yang sudah terbuka dan semua orang yang kamu kenal dari kopdar.
+2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
+3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
 ## Isi folder
 

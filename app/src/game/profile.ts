@@ -104,7 +104,7 @@ export const titles: Title[] = [
   { id: "season", name: ["Juara Musim", "Season Champion"], rarity: "rare", how: ["Juara umum kejuaraan 3 kali", "Win 3 championships"], target: 3, of: n("champ_won") },
   { id: "classes", name: ["Juara Semua Kelas", "Champion of All Classes"], rarity: "epic", how: ["Medali emas di keempat kejuaraan", "Gold in all four championships"], target: leagues.length, of: (s) => Object.values(s.champ.medals).filter((m) => m[0] > 0).length },
   { id: "roads", name: ["Pembuka Jalan", "Trailblazer"], rarity: "uncommon", how: ["Bereskan 12 rintangan di petualangan", "Deal with 12 obstacles on the adventure"], target: 12, of: n("block_cleared") },
-  { id: "rival", name: ["Sahabat Aspal", "Friendly Rival"], rarity: "uncommon", how: ["Menang 10 kali dari mobil teman", "Beat the cars of friends 10 times"], target: 10, of: n("duel_won") },
+  { id: "rival", name: ["Sahabat Aspal", "Friendly Rival"], rarity: "uncommon", how: ["Menang 10 kali lawan teman", "Beat your friends 10 times"], target: 10, of: n("duel_won") },
   { id: "pot", name: ["Raja Patungan", "King of the Pot"], rarity: "rare", how: ["Menangkan 5 balapan taruhan koin", "Win 5 coin races"], target: 5, of: n("pot_won") },
   { id: "high-pot", name: ["Dompet Tebal", "Deep Pockets"], rarity: "epic", how: ["Menangkan 25 balapan taruhan koin", "Win 25 coin races"], target: 25, of: n("pot_won") },
   { id: "wrench", name: ["Tangan Kilat", "Quick Hands"], rarity: "uncommon", how: ["Raih 10 medali emas ganti ban", "Win gold in 10 tire changes"], target: 10, of: n("tires_gold") },

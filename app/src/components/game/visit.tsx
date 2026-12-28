@@ -53,6 +53,8 @@ export function VisitGarage({ start, shopping, onHome, onRace }: { /** Goes home
   const today = dayNumber(now), meet = useMemo(() => meetOn(today), [today]), entry = entryAt(state, meet), shop = useMemo(() => cafeRoom(meet, entry?.car), [meet, entry?.car]), [join, setJoin] = useState(false), [talk, setTalk] = useState<string | null>(null), [circle, setCircle] = useState(false), chatter = meet ? guestsAt(meet).find((g) => g.m.id === talk) : undefined;
   // A friend can be removed while you are there. Then you stand at the first neighbor.
   const at = wish === DEALER || (wish === YARD && state.level >= JUNK.level) || (wish === HALL && state.level >= AUCTION.level) || (wish === CAFE && state.level >= KOPDAR.level) || [...state.pals, ...neighbors].some((x) => x.id === wish) ? wish : first, dealer = at === DEALER, junk = at === YARD, sales = at === HALL, cafe = at === CAFE, pal = state.pals.find((p) => p.id === at), host = pal || dealer || junk || sales || cafe ? null : neighbor(at), chores = host ? choresOn(host, day) : [], helped = helpedAt(state, at, day), garage = dealer ? sale.room : junk ? scrap : sales ? stage : cafe ? shop : pal ? palGarage(pal) : garageOf(host!);
+  // Somebody from the meet races you once you have talked.
+  const racer = seen && (host ? at : cafe && state.kopdar.friends[seen.id] ? seen.id : null);
   const go = (id: string) => { setAt(id); setLast(undefined); setHeap(undefined); setFound(null); setWreck(null); setRack(false); setBidOn(null); setTalk(null); setJoin(false); };
   // The passport remembers where you have been. A place it already knows writes nothing.
   const stampAt = cityStamp(at), known = !stampAt || state.passport.been.includes(stampAt);
@@ -73,7 +75,7 @@ export function VisitGarage({ start, shopping, onHome, onRace }: { /** Goes home
         <HudCounter key={gain?.coins ? gain.key : 0} kind="coins" value={state.coins} gain={gain?.coins} />
       </header>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center short:items-start">
-        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : sales ? <HallPanel hall={hall} now={now} className={clsx(panel, "short:w-88!")} onPick={setBidOn} /> : cafe ? <CafePanel meet={meet} now={now} className={clsx(panel, "short:w-88!")} onJoin={() => setJoin(true)} onTalk={setTalk} onCircle={() => setCircle(true)} /> : host ? <HostPanel onGift={() => setGiving(at)} onDream={() => setDreaming(at)} host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} onRace={() => onRace(pal!.id)} />}
+        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : sales ? <HallPanel hall={hall} now={now} className={clsx(panel, "short:w-88!")} onPick={setBidOn} /> : cafe ? <CafePanel meet={meet} now={now} className={clsx(panel, "short:w-88!")} onJoin={() => setJoin(true)} onTalk={setTalk} onCircle={() => setCircle(true)} /> : host ? <HostPanel onGift={() => setGiving(at)} onDream={() => setDreaming(at)} host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
         <nav aria-label={t("Tetangga", "Neighbors")} className="on-hud gloss-blue pointer-events-auto w-full overflow-x-auto border-t-4 border-surface pt-1.5 pb-[calc(6px+var(--sb))] short:border-t-3 short:pt-1 short:pr-[var(--sr)] short:pb-[max(2px,var(--sb))] short:pl-[var(--sl)] text-on-hud [scrollbar-width:none]"><div ref={row} className="mx-auto flex w-max">
           <button type="button" onClick={() => setMap(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><MapPin aria-hidden className="size-6" strokeWidth={2.5} /></span><span className={label}>{t("Peta", "Map")}</span></button>
           <button type="button" aria-current={dealer ? "page" : undefined} aria-label={t("Dealer Ferrari", "Ferrari dealer")} onClick={() => go(DEALER)} className={cell}><span className={clsx(face, "grid place-items-center", dealer ? "border-coins" : "border-surface")}><DealerIcon className="size-8 short:size-6" /></span><span className={label}>Ferrari</span></button>
@@ -95,7 +97,7 @@ export function VisitGarage({ start, shopping, onHome, onRace }: { /** Goes home
                 {wants && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>
               <span className={clsx(label, locked && "inline-flex items-center gap-0.5")}>{locked ? <><Lock aria-hidden className="size-3.5" strokeWidth={3} />Lv {n.level}</> : n.name}</span></button>); })}</div></nav>
       </div>
-      {seen && <CarCard car={seen} owner={cafe ? (seen.id === MINE ? state.name : member(seen.id).name) : garage.name} onRace={pal && (() => onRace(pal.id, garage.cars.findIndex((c) => c.id === seen.id)))} onClose={() => setSeen(null)} />}
+      {seen && <CarCard car={seen} owner={cafe ? (seen.id === MINE ? state.name : member(seen.id).name) : garage.name} onRace={racer ? () => onRace(racer, host ? garage.cars.findIndex((c) => c.id === seen.id) : 0) : undefined} onClose={() => setSeen(null)} />}
       {offer && <DealerCar week={sale} offer={offer} onPick={setModel} onClose={() => setModel(null)} />}
       {sales && bidOn === OWN && <OwnSaleWindow onClose={() => setBidOn(null)} />}
       {sales && bidding && <BidWindow onClose={() => { setSeat(null); setBidOn(null); }} onHome={onHome} onSeat={() => setSeat(bidOn)} />}
@@ -112,7 +114,7 @@ export function VisitGarage({ start, shopping, onHome, onRace }: { /** Goes home
       {selling && <StickerWindow key={`${selling}${at}`} shop={selling === "shop" && hasShop(at) ? at : undefined} here={at} onGo={(id) => { go(id); setSelling("shop"); }} onClose={() => setSelling(null)} />}
       {cinema && <CinemaWindow onClose={() => setCinema(false)} />}
       {map && <CityMap onGifts={() => { setMap(false); setGiving(host ? at : "any"); }} onCinema={() => { setMap(false); setCinema(true); }} onStickers={() => { setMap(false); setSelling("all"); }} onDream={() => { setMap(false); setDreaming(at); }} onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
-      {friends && <FriendsWindow onClose={() => setFriends(false)} onRace={onRace} onVisit={(id) => { go(id); setFriends(false); }} />}
+      {friends && <FriendsWindow onClose={() => setFriends(false)} onVisit={(id) => { go(id); setFriends(false); }} />}
     </main>
   );
 }
@@ -138,11 +140,11 @@ function HostPanel({ host, chores, helped, now, next, onNext, onDream, onGift }:
         </section>
   );
 }
-function PalPanel({ pal, onRace }: { pal: Pal; onRace: () => void }) {
+function PalPanel({ pal }: { pal: Pal }) {
   const { lang, t } = useLang();
   return (
     <section aria-label={pal.name} className={panel}><div className="flex items-center gap-3"><Avatar look={pal.avatar} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />
-      <div className="min-w-0 grow"><p className="font-bold break-all">{pal.name}</p><p className="text-sm">Level {pal.level}, {t(...holds(pal))}</p><p className="text-sm text-muted">{t(`Keadaan garasinya pada ${sentOn(pal, lang)}. Klik mobilnya untuk melihat partnya.`, `The garage as it was on ${sentOn(pal, lang)}. Click a car to see its parts.`)}</p></div>{pal.cars.length > 0 && <Button size="sm" className="shrink-0" onClick={onRace}>{t("Balapan", "Race")}</Button>}</div></section>
+      <div className="min-w-0 grow"><p className="font-bold break-all">{pal.name}</p><p className="text-sm">Level {pal.level}, {t(...holds(pal))}</p><p className="text-sm text-muted">{t(`Keadaan garasinya pada ${sentOn(pal, lang)}. Klik mobilnya untuk melihat partnya.`, `The garage as it was on ${sentOn(pal, lang)}. Click a car to see its parts.`)}</p></div></div></section>
   );
 }
 

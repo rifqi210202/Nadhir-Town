@@ -171,7 +171,7 @@ export function storyRace(s: Has, id: string): StoryRace | null {
   return roadOf(s.story.seed, mode as ModeId).races[Number(at)] ?? null;
 }
 /** Anyone you can race, the people of the story and the challengers included. */
-export const racerOf = (s: Pick<State, "story" | "dare" | "pals">, id: string) => champRace(id)?.rival ?? potRace(id)?.rival ?? storyRace(s, id)?.rival ?? dareRace(s, id)?.rival ?? duelRace(s, id)?.rival ?? cat.racer(id);
+export const racerOf = (s: Pick<State, "story" | "dare" | "duel" | "level" | "kopdar">, id: string) => champRace(id)?.rival ?? potRace(id)?.rival ?? storyRace(s, id)?.rival ?? dareRace(s, id)?.rival ?? duelRace(s, id)?.rival ?? cat.racer(id);
 /** Where the player is on one difficulty. `here` is null once it is finished. */
 export function storyAt(s: Has, id: ModeId) {
   const road = roadOf(s.story.seed, id), done = Math.min(s.story.done[id], road.races.length), here = road.races[done] ?? null;

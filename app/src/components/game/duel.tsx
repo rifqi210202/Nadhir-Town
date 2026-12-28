@@ -1,17 +1,14 @@
 "use client";
 import clsx from "clsx";
-import { Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
-import { EmptyState } from "@/components/ui/empty-state";
 import * as cat from "@/game/catalog";
-import { DUEL, duelId, duelPays, duelPrize, duelRace, styleOf, ways, type DuelRace, type Way } from "@/game/duel";
+import { buddies, DUEL, duelId, duelPays, duelPrize, duelRace, friendsNow, styleOf, ways, type Buddy, type DuelRace, type Way } from "@/game/duel";
 import { carPower, dayOf, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
-import type { Pal } from "@/game/share";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, CarSelect } from "./car-care";
 
@@ -25,7 +22,7 @@ function Tally({ pal, className }: { pal: string; className?: string }) {
 }
 
 /** Both cars nose to tail on the road, with who drives them and how strong they are. */
-function Poster({ own, race, pal }: { own?: OwnedCar; race: DuelRace | null; pal: Pal }) {
+function Poster({ own, race, pal }: { own?: OwnedCar; race: DuelRace | null; pal: Buddy }) {
   const { state } = useGame(), { t } = useLang(), them = race?.rival;
   const side = (name: string, look: cat.Look, car: { model: string; paint: string; rim?: string; fit?: cat.Fit } | undefined, power: number, skill: number | undefined, right: boolean) => (
     <div className="min-w-0 flex-1">
@@ -44,11 +41,9 @@ function Poster({ own, race, pal }: { own?: OwnedCar; race: DuelRace | null; pal
   );
 }
 
-/** S116. The cars of your friends, taken from the files they sent. */
-export function DuelTab({ pick, onPick, own, onOwn, stuck, why, onRace, onFriends, children }: { pick: DuelPick; onPick: (p: DuelPick) => void; own?: OwnedCar; onOwn: (id: string) => void; stuck: boolean; why?: string | null; onRace: (id: string) => void; /** To the place where files are opened. */ onFriends?: () => void; /** The race crew and the sponsors. */ children: ReactNode }) {
-  const { state, pending } = useGame(), { t } = useLang(), now = useNow(1000), day = dayOf(now), pal = state.pals.find((p) => p.id === pick.pal) ?? state.pals.find((p) => p.cars.length) ?? state.pals[0];
-  const more = onFriends && <Button size="sm" variant="secondary" onClick={onFriends}><Users aria-hidden className="size-5" />{t("Buka daftar teman", "Open the friends list")}</Button>;
-  if (!pal) return <EmptyState icon={Users} title={t("Belum ada garasi teman", "No friends' garages yet")} action={more}>{t("Minta temanmu mengirim file garasinya lewat chat, lalu buka di daftar teman. Setelah itu kamu bisa balapan melawan mobil mereka, kapan saja.", "Ask a friend to send their garage file by chat, then open it in the friends list. After that you can race their cars at any time.")}</EmptyState>;
+/** S116. Races against the neighbors and the people from the coffee meets. */
+export function DuelTab({ pick, onPick, own, onOwn, stuck, why, onRace, children }: { pick: DuelPick; onPick: (p: DuelPick) => void; own?: OwnedCar; onOwn: (id: string) => void; stuck: boolean; why?: string | null; onRace: (id: string) => void; /** The race crew and the sponsors. */ children: ReactNode }) {
+  const { state, pending } = useGame(), { t } = useLang(), now = useNow(1000), day = dayOf(now), pals = friendsNow(state), pal = pals.find((p) => p.id === pick.pal) ?? pals[0], later = buddies().find((b) => b.level && b.level > state.level);
   const n = pal.cars[pick.car ?? 0] ? pick.car ?? 0 : 0, power = own ? carPower(own) : 0, raceFor = (way: Way) => (own ? duelRace(state, duelId(pal.id, n, way, power)) : null), race = raceFor(pick.way), id = duelId(pal.id, n, pick.way, power), pays = duelPays(state, pal.id, day);
   const care = own && <CarCare car={own} onUse={onOwn} />;
   // On a phone the choices come right after the poster. The fuel only comes before them when it keeps the car from racing.
@@ -58,30 +53,28 @@ export function DuelTab({ pick, onPick, own, onOwn, stuck, why, onRace, onFriend
         <Poster own={own} race={race} pal={pal} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="min-w-0 grow basis-40 text-sm">{pays === "yes" && race ? <span className="flex flex-wrap items-center gap-x-2 text-base font-semibold">{t("Kalau menang", "If you win")} <Price amount={duelPrize(race, state.level)} currency="coins" /><span>+{DUEL.xp} XP</span></span>
-            : pays === "own" ? t("Ini file garasimu sendiri. Cocok untuk berlatih, tetapi tidak memberi koin.", "This is your own garage file. Good for practice, but it pays no coins.")
             : pays === "paid" ? t(`Koin dari ${pal.name} sudah kamu ambil hari ini. Menang tetap memberi XP.`, `You already won the coins from ${pal.name} today. A win still gives XP.`)
             : pays === "full" ? t(`Koin dari ${DUEL.perDay} teman sudah kamu ambil hari ini. Menang tetap memberi XP.`, `You already won coins from ${DUEL.perDay} friends today. A win still gives XP.`) : null}</p>
-          <Button disabled={stuck || !race} loading={pending === id} onClick={() => onRace(id)}>{why ?? (pal.cars.length ? t(`Balapan lawan ${pal.name}`, `Race ${pal.name}`) : t("Tidak ada mobil", "No cars"))}</Button>
+          <Button disabled={stuck || !race} loading={pending === id} onClick={() => onRace(id)}>{why ?? t(`Balapan lawan ${pal.name}`, `Race ${pal.name}`)}</Button>
         </div>
         <div className="flex"><CarSelect value={own?.id} onChange={onOwn} /></div>
         {stuck && care}
       </div>
       <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 short:col-start-1 short:row-span-2 short:row-start-1">
         <fieldset><legend className="mb-1.5 text-sm font-semibold">{t("Lawan siapa?", "Against whom?")}</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 short:grid-cols-2">{state.pals.map((p) => (
+          <div className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 short:grid-cols-2">{pals.map((p) => (
             <label key={p.id} className={clsx(choice, "flex items-center gap-2")}><input type="radio" name="duel-pal" className="sr-only top-4 left-4" checked={p.id === pal.id} onChange={() => onPick({ ...pick, pal: p.id, car: 0 })} />
-              <Avatar look={p.avatar} crop="face" className="size-10 shrink-0 rounded-pill bg-sky" /><span className="min-w-0 leading-5"><span className="block truncate font-bold">{p.name}</span><span className="block text-sm text-muted">Level {p.level}</span><Tally pal={p.id} className="text-sm font-semibold" /></span></label>))}</div></fieldset>
-        {pal.cars.length ? <fieldset><legend className="mb-1.5 text-sm font-semibold">{t(`Mobil ${pal.name}`, `${pal.name}'s cars`)}</legend>
+              <Avatar look={p.avatar} crop="face" className="size-10 shrink-0 rounded-pill bg-sky" /><span className="min-w-0 leading-5"><span className="block truncate font-bold">{p.name}</span><span className="block truncate text-sm text-muted">{t(...p.about)}</span><Tally pal={p.id} className="text-sm font-semibold" /></span></label>))}</div></fieldset>
+        {pal.cars.length > 1 && <fieldset><legend className="mb-1.5 text-sm font-semibold">{t(`Mobil ${pal.name}`, `${pal.name}'s cars`)}</legend>
           <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 short:grid-cols-2">{pal.cars.map((c, i) => (
             <label key={i} className={clsx(choice, "text-center text-sm leading-4")}><input type="radio" name="duel-car" className="sr-only top-4 left-4" checked={i === n} onChange={() => onPick({ ...pick, pal: pal.id, car: i })} />
-              <CarSprite model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} view="side" className="mx-auto -my-1 w-24!" /><span className="block truncate font-bold">{cat.carModel(c.model).name}</span><span className="text-muted">{cat.powerAt(c.model, c.engine)} HP</span></label>))}</div></fieldset>
-          : <p className="rounded-md bg-warning-soft p-3 text-sm text-warning">{t(`Tidak ada mobil yang dipajang di file ${pal.name}. Minta file yang baru.`, `There are no cars on show in the file of ${pal.name}. Ask for a new one.`)}</p>}
+              <CarSprite model={c.car} paint={c.paint} rim={c.rim} fit={c.fit} view="side" className="mx-auto -my-1 w-24!" /><span className="block truncate font-bold">{cat.carModel(c.car).name}</span><span className="text-muted">{cat.rivalPower(c)} HP</span></label>))}</div></fieldset>}
         <fieldset><legend className="mb-1.5 text-sm font-semibold">{t("Cara tanding", "Kind of race")}</legend>
           <div className="grid gap-2 sm:grid-cols-2 short:grid-cols-1">{ways.map((w) => { const r = raceFor(w.id); return (
             <label key={w.id} className={clsx(choice, "leading-5")}><input type="radio" name="duel-way" className="sr-only top-4 left-4" checked={pick.way === w.id} onChange={() => onPick({ ...pick, way: w.id })} />
               <span className="flex justify-between gap-2 font-bold"><span>{t(...w.name)}</span>{r && <span>{cat.rivalPower(r.rival)} HP</span>}</span><span className="block text-sm text-muted">{t(...w.note)}</span></label>); })}</div></fieldset>
-        <p className="text-sm text-muted">{t(`Temanmu tidak perlu online. Mobil dan cara menyetirnya diambil dari file yang dikirim, dan hasilnya hanya tercatat di game-mu. Setiap teman memberi koin sekali sehari, paling banyak ${DUEL.perDay} teman. Satu balapan memakai ${cat.FUEL.perRace} bensin.`, `Your friend does not have to be online. Their car and driving style come from the file they sent, and the result is only kept in your game. Each friend pays coins once a day, up to ${DUEL.perDay} friends. A race uses ${cat.FUEL.perRace} fuel.`)}</p>
-        {more}
+        <p className="text-sm text-muted">{t(`Setiap kali kalah darimu, temanmu berlatih dan menyetir sedikit lebih baik. Setiap teman memberi koin sekali sehari, paling banyak ${DUEL.perDay} teman. Satu balapan memakai ${cat.FUEL.perRace} bensin.`, `Every time a friend loses to you, they practice and drive a little better. Each friend pays coins once a day, up to ${DUEL.perDay} friends. A race uses ${cat.FUEL.perRace} fuel.`)}</p>
+        <p className="rounded-md bg-accent-soft p-3 text-sm">{t("Mau lawan lebih banyak? Datang ke kopdar di Kopi Gembul dan ajak orang mengobrol. Setiap kenalan baru muncul di sini.", "Want more rivals? Go to a meet at Kopi Gembul and talk to people. Everybody you get to know shows up here.")}{later && ` ${t(`Tetangga berikutnya, ${later.name}, terbuka di level ${later.level}.`, `Your next neighbor, ${later.name}, opens at level ${later.level}.`)}`}</p>
       </div>
       <div className="min-w-0 lg:col-start-2 short:col-start-2">{!stuck && care}{children}</div>
     </div>
@@ -95,7 +88,7 @@ export function DuelScore({ race, won, coins }: { race: DuelRace; won: boolean; 
     <div className="mt-3 rounded-md bg-accent-soft p-3">
       <div className="flex items-center justify-center gap-3"><Avatar look={{ ...state.avatar, face: won ? "grin" : "calm" }} crop="face" className="size-13 rounded-pill bg-sky" /><Tally pal={pal.id} className="wide text-3xl text-accent" /><Avatar look={{ ...pal.avatar, face: won ? "calm" : "grin" }} crop="face" className="size-13 rounded-pill bg-sky" /></div>
       <p className="mt-1 text-center text-sm">{t(`Skor kamu dan ${pal.name}`, `You against ${pal.name}`)}</p>
-      {won && !coins && <p className="mt-1 text-center text-sm text-muted">{pal.id === state.card ? t("File garasimu sendiri tidak memberi koin.", "Your own garage file pays no coins.") : t("Jatah koin dari teman hari ini sudah kamu ambil. XP tetap kamu dapat.", "You already took today's coins from this friend or from enough others. The XP stays.")}</p>}
+      {won && !coins && <p className="mt-1 text-center text-sm text-muted">{t("Jatah koin dari teman hari ini sudah kamu ambil. XP tetap kamu dapat.", "You already took today's coins from this friend or from enough others. The XP stays.")}</p>}
     </div>
   );
 }

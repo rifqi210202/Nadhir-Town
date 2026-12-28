@@ -15,7 +15,7 @@ Main ganti ban (S76): aturannya sudah lengkap di `press` (`app/src/game/tires.ts
 
 Album foto (S77 sampai S79): aturannya di `app/src/game/album.ts` dan jalan apa adanya. `album-shelf.ts` memakai IndexedDB, jadi ganti dengan file lewat `expo-file-system` dan daftar isinya. Foto mobil digabung dari latar kota, gambar 3D, dan papan nama (`takeCarPhoto` di `photo.ts`). Foto tidak ikut di file cadangan, jadi halaman hadiah harus tetap jalan tanpa filenya.
 
-Balapan lawan teman (S116, v1.76): aturannya di `app/src/game/duel.ts` dan jalan apa adanya. File temannya sama persis dengan versi web, jadi pemain APK dan pemain web bisa saling melawan. Kerjakan setelah kirim garasi ke teman (S34) selesai.
+Balapan lawan teman (S116, v1.77): aturannya di `app/src/game/duel.ts` dan jalan apa adanya. Lawannya tetangga dan kenalan kopdar, jadi kerjakan setelah tetangga (S33) dan kopdar (S66 sampai S69) selesai. File garasi teman tidak dipakai.
 
 Rintangan dan toko di petualangan (S114, S115): aturannya di `app/src/game/trail.ts` dan jalan apa adanya. Gambar rintangannya SVG di `trail-stops.tsx`, tiga potong yang hilang satu per satu; pindahkan ke `react-native-svg` dan gerakkan potongannya dengan Animated. Jarumnya dihitung dari waktu lewat `needleAt`, dan yang dikirim ke `clearBlock` adalah milidetik sejak ronde dimulai, jadi ukur saat jari menyentuh, bukan saat dilepas.
 

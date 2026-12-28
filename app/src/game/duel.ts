@@ -1,8 +1,9 @@
-// Races against the cars in the garage file of a friend. The friend is not there: their car drives with the strength and the driving style that were in the file.
-// Nothing goes back to the friend. Everything about a race follows from its id and the friends in this save, so the engine can work it out again.
+// Races against the friends inside the game: the neighbors, and the people you got to know at the coffee meets. They race the cars that stand in their garage or at the meet.
+// Everything about a race follows from its id and this save, so the engine can work it out again. Nobody has to send a file.
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
-import type { Pal } from "./share.ts";
+import { garageOf, neighbors } from "./hood.ts";
+import { members } from "./kopdar.ts";
 type Text = readonly [string, string];
 
 /** The car as it is, or a car of theirs with exactly your power, so only the driving counts. */
@@ -12,7 +13,7 @@ export const ways: { id: Way; name: Text; note: Text }[] = [
   { id: "even", name: ["Setara", "Even"], note: ["Tenaganya disamakan dengan mobilmu, jadi yang diadu cara menyetirnya.", "It gets the same power as your car, so only the driving counts."] },
 ];
 /** Every friend pays once a day, up to `perDay` friends. A stronger car pays more, up to `most` times as much. */
-export const DUEL = { coins: 400, xp: 50, perDay: 5, perLevel: 0.08, least: 0.5, most: 1.5, /** For files without a driving style, from before 1.76. */ skill: 67, low: 30, high: 95, /** How much one race changes your style. */ fresh: 0.25 };
+export const DUEL = { coins: 400, xp: 50, perDay: 5, perLevel: 0.08, least: 0.5, most: 1.5, /** A friend gets this much better with every loss, up to `learn` points. */ learn: 12, low: 30, high: 95, /** How much one race changes your style. */ fresh: 0.25 };
 /** `form` is how well you drive, 30 to 95, or 0 before your first race. `book` counts the races against each friend. */
 export type Duels = { form: number; book: Record<string, { won: number; lost: number }> };
 export const NO_DUELS: Duels = { form: 0, book: {} };
@@ -27,18 +28,32 @@ export const styles: { from: number; name: Text }[] = [{ from: 85, name: ["Juara
 export const styleOf = (skill: number) => styles.find((x) => skill >= x.from)!;
 
 export const duelId = (pal: string, car: number, way: Way, power: number) => `pal:${pal}:${car}:${way}:${power}`;
-export type DuelRace = { pal: Pal; car: number; way: Way; /** Of your car. */ power: number; rival: Omit<cat.Rival, "level"> };
-/** Null when it is no race against a friend, or the friend or the car is gone. */
-export function duelRace(s: Pick<State, "pals">, id: string): DuelRace | null {
+export type Buddy = { id: string; name: string; avatar: cat.Look; /** Who they are, for the list. */ about: Text; /** How well they drive before they lost to you, 30 to 95. */ skill: number; cars: Pick<cat.Rival, "car" | "paint" | "rim" | "fit" | "engine">[]; /** The level that opens a neighbor. Somebody from the meets has none. */ level?: number };
+let all: Buddy[] | undefined;
+/** Everybody who can become a friend. Made on first use, because the lists come from other files. */
+export const buddies = () => (all ??= [
+  ...neighbors.map((n): Buddy => ({ id: n.id, name: n.name, avatar: n.look, about: ["Tetangga", "Neighbor"], level: n.level, skill: Math.round(cat.racer(n.id).skill * 100), cars: garageOf(n).cars.map((c) => ({ car: c.model, paint: c.paint, rim: c.rim, fit: c.fit, engine: c.engine })) })),
+  // 50 to 88, always the same for the same person.
+  ...members.map((m, i): Buddy => ({ id: m.id, name: m.name, avatar: m.look, about: m.work, skill: 50 + ((i * 17) % 39), cars: [{ car: m.car.model, paint: m.car.paint, rim: m.car.rim, fit: m.car.fit, engine: m.car.engine }] })),
+]);
+export const isBuddy = (id: string) => buddies().some((b) => b.id === id);
+/** The friends you can race now. */
+export const friendsNow = (s: Pick<State, "level" | "kopdar">) => buddies().filter((b) => (b.level ? s.level >= b.level : s.kopdar.friends[b.id] > 0));
+/** They practice after every race they lose to you. */
+export const skillNow = (s: Pick<State, "duel">, b: Buddy) => Math.min(DUEL.high, b.skill + Math.min(DUEL.learn, s.duel.book[b.id]?.won ?? 0));
+type Seen = Pick<State, "level" | "kopdar" | "duel">;
+export type DuelRace = { pal: Buddy; car: number; way: Way; /** Of your car. */ power: number; rival: Omit<cat.Rival, "level"> };
+/** Null when it is no race against a friend, or you do not know them yet. */
+export function duelRace(s: Seen, id: string): DuelRace | null {
   if (!id.startsWith("pal:")) return null;
-  const [, who, n, way, p] = id.split(":"), pal = s.pals.find((x) => x.id === who), car = Number(n), power = Number(p), ride = pal?.cars[car]; if (!pal || !ride || !ways.some((w) => w.id === way) || !(power > 0)) return null;
-  const { model, paint, rim, fit, engine } = ride;
-  return { pal, car, way: way as Way, power, rival: { id, name: pal.name, car: model, paint, skill: (pal.skill ?? DUEL.skill) / 100, ...(rim && { rim }), ...(fit && { fit }), ...(engine && { engine }), ...(way === "even" && { power }) } };
+  const [, who, n, way, p] = id.split(":"), pal = friendsNow(s).find((x) => x.id === who), car = Number(n), power = Number(p), ride = pal?.cars[car]; if (!pal || !ride || !ways.some((w) => w.id === way) || !(power > 0)) return null;
+  const { car: model, paint, rim, fit, engine } = ride;
+  return { pal, car, way: way as Way, power, rival: { id, name: pal.name, car: model, paint, skill: skillNow(s, pal) / 100, ...(rim && { rim }), ...(fit && { fit }), ...(engine && { engine }), ...(way === "even" && { power }) } };
 }
-const key = (pal: string) => `pal:${pal}`;
-/** Did this friend pay today, and how many friends did? Your own file is only for practice. */
-export function duelPays(s: Pick<State, "wins" | "card">, pal: string, day: string): "yes" | "own" | "paid" | "full" {
-  const by = s.wins.day === day ? s.wins.by : {}; return pal === s.card ? "own" : by[key(pal)] ? "paid" : Object.keys(by).filter((k) => k.startsWith("pal:")).length >= DUEL.perDay ? "full" : "yes";
+const key = (pal: string) => `duel:${pal}`;
+/** Did this friend pay today, and how many friends did? */
+export function duelPays(s: Pick<State, "wins">, pal: string, day: string): "yes" | "paid" | "full" {
+  const by = s.wins.day === day ? s.wins.by : {}; return by[key(pal)] ? "paid" : Object.keys(by).filter((k) => k.startsWith("duel:")).length >= DUEL.perDay ? "full" : "yes";
 }
 export const duelPaid = (s: Pick<State, "wins">, pal: string) => { s.wins.by[key(pal)] = 1; };
 export const duelPrize = (x: Pick<DuelRace, "power" | "rival">, level: number) => Math.round((DUEL.coins * Math.min(DUEL.most, Math.max(DUEL.least, cat.rivalPower(x.rival) / x.power)) * (1 + DUEL.perLevel * (level - 1))) / 10) * 10;

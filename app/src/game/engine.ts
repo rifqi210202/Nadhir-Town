@@ -2,7 +2,7 @@
 // The local save uses it today. The server can run the same file later.
 import { seasonPay } from "./climate.ts";
 import * as cat from "./catalog.ts";
-import { duelPaid, duelPays, duelPrize, duelRace, DUEL, formAfter, NO_DUELS, type Duels } from "./duel.ts";
+import { duelPaid, duelPays, duelPrize, duelRace, DUEL, formAfter, isBuddy, NO_DUELS, type Duels } from "./duel.ts";
 import { DARE, dareNow, darePrize, dareRace, dareSeed } from "./dare.ts";
 import { EXPO, expoNow, expoOf, expoPlace, type ExpoEntry } from "./expo.ts";
 import { asks, demand, forGems, MARKET, offers, pushOf, tickOf } from "./market.ts";
@@ -263,7 +263,8 @@ export function upgradeSave(s: State, now: number): State {
   s.pals ??= []; s.card ??= ""; s.story ??= { seed: 0, done: { easy: 0, medium: 0, hard: 0 } };
   s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.auction ??= { done: [], live: null, mine: null, day: "", n: 0 }; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; s.sets ??= []; s.tires ??= structuredClone(NO_TIRES); s.album ??= structuredClone(NO_ALBUM); meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.junk ??= { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= []; s.plates ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
-  s.duel ??= structuredClone(NO_DUELS); s.drift ??= structuredClone(NO_DRIFT); s.gifts ??= structuredClone(NO_GIFTS); s.stats ??= firstStats(s); s.quiz ??= structuredClone(NO_QUIZ); s.cinema ??= structuredClone(NO_CINEMA); s.sponsor ??= structuredClone(NO_SPONSORS); s.stickers ??= structuredClone(NO_STICKERS); s.dream ??= { seed: s.dare.seed, day: "", done: 0, open: null, wall: {} };
+  s.duel ??= structuredClone(NO_DUELS); for (const id of Object.keys(s.duel.book)) if (!isBuddy(id)) delete s.duel.book[id];   // 1.76 raced the garage files of friends
+  s.drift ??= structuredClone(NO_DRIFT); s.gifts ??= structuredClone(NO_GIFTS); s.stats ??= firstStats(s); s.quiz ??= structuredClone(NO_QUIZ); s.cinema ??= structuredClone(NO_CINEMA); s.sponsor ??= structuredClone(NO_SPONSORS); s.stickers ??= structuredClone(NO_STICKERS); s.dream ??= { seed: s.dare.seed, day: "", done: 0, open: null, wall: {} };
   s.celeb ??= { seed: s.dare.seed, n: 0, at: 0, level: s.level, day: "", done: 0, book: {} };
   s.hood ??= { day: "", done: {}, friends: {} }; s.passport ??= firstPassport(s); s.business ??= structuredClone(biz.NO_BUSINESS); biz.settleBiz(s, now);
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -818,7 +819,7 @@ export const actions = {
     const pal = cleanPal(i.pal), at = s.pals.findIndex((p) => p.id === pal.id); need(at >= 0 || s.pals.length < cat.PALS, "pals");
     if (at >= 0) s.pals[at] = pal; else s.pals.push(pal); return {};
   },
-  dropPal(s: State, i: { id: string }): Outcome { need(s.pals.some((p) => p.id === i.id), "gone"); s.pals = s.pals.filter((p) => p.id !== i.id); delete s.duel.book[i.id]; return {}; },
+  dropPal(s: State, i: { id: string }): Outcome { need(s.pals.some((p) => p.id === i.id), "gone"); s.pals = s.pals.filter((p) => p.id !== i.id); return {}; },
   /** One chore in a neighbor's garage. The last one of the day counts as a day of help, and some of those bring a gift. */
   help(s: State, i: { neighbor: string; chore: string }, now: number): Outcome {
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); const n = neighbors.find((x) => x.id === i.neighbor); need(n, "gone"); need(s.level >= n.level, "level");

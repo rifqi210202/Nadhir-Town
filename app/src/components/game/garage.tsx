@@ -207,7 +207,7 @@ export function Garage() {
       {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={() => back(null)} />}
       {open?.w === "story" && <RaceWindow story onClose={close} />}
-      {open?.w === "race" && <RaceWindow car={open.car} pal={open.pal} onFriends={() => setOpen({ w: "friends" })} onDare={() => setOpen({ w: "dare" })} onClose={close} />}
+      {open?.w === "race" && <RaceWindow car={open.car} pal={open.pal} onDare={() => setOpen({ w: "dare" })} onClose={close} />}
       {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} onMarket={() => setOpen({ w: "market" })} />}
       {open?.w === "market" && <MarketWindow car={open.car} onClose={close} />}
       {open?.w === "missions" && <MissionsWindow onClose={close} />}
@@ -242,7 +242,7 @@ export function Garage() {
       {open?.w === "town" && <CityMap onGifts={() => setOpen({ w: "gifts" })} onCinema={() => setOpen({ w: "cinema" })} onStickers={() => setOpen({ w: "stickers" })} onDream={() => setOpen({ w: "dream" })} onBiz={() => setOpen({ w: "biz" })} onPassport={() => setOpen({ w: "passport" })} onClose={close} onVisit={(id) => { close(); setUp(false); setVisiting(id); }} onFriends={() => setOpen({ w: "friends" })} />}
       {open?.w === "stats" && <StatsWindow onClose={() => setOpen({ w: "profile", tab: "stats" })} />}
       {open?.w === "gifts" && <GiftWindow who={open.who} onClose={close} />}
-      {open?.w === "friends" && <FriendsWindow onClose={close} onRace={(id) => setOpen({ w: "race", pal: { id } })} onVisit={(id) => { setOpen(null); setUp(false); setVisiting(id); }} />}
+      {open?.w === "friends" && <FriendsWindow onClose={close} onVisit={(id) => { setOpen(null); setUp(false); setVisiting(id); }} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} onMusic={() => setOpen({ w: "music" })} />}
       {open?.w === "music" && <MusicWindow onClose={() => setOpen({ w: "settings" })} />}
     </main>

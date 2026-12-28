@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.77", date: "2026-12-28", name: ["Teman di dalam game", "Friends inside the game"], changes: [
+    ["Tab Lawan teman sekarang berisi teman yang ada di dalam game: tetanggamu dan semua kenalan dari kopdar. Tidak perlu file lagi.", "The Friends tab of the races now holds the friends inside the game: your neighbors and everybody you know from the coffee meets. No more files needed."],
+    ["Setiap teman punya mobil dan cara menyetir sendiri. Setiap kali kalah mereka berlatih, jadi makin lama makin sulit.", "Every friend has their own car and their own way of driving. They practice every time they lose, so they get harder to beat."],
+    ["Sedang berkunjung? Klik mobil tetangga atau kenalanmu, lalu Balapan lawan mobil ini.", "On a visit? Click the car of a neighbor or somebody you know, then Race this car."],
+    ["File garasi tetap bisa dikirim dan dikunjungi, dan tidak lagi berisi nilai cara menyetirmu.", "You can still send garage files and visit them, and they no longer hold how well you drive."]] },
   { id: "1.76", date: "2026-12-28", name: ["Balapan lawan teman", "Race your friends"], changes: [
     ["Balapan melawan mobil teman dari file garasi yang mereka kirim. Buka Balapan lalu Lawan teman, atau tekan Balapan saat berkunjung ke garasinya.", "Race the cars of your friends from the garage files they sent. Open Races and then Friends, or press Race on a visit to their garage."],
     ["Mobilnya tampil persis seperti di garasi mereka, dengan tenaga mesinnya. Cara menyetir temanmu juga ikut di file yang dibuat mulai versi ini.", "The car looks just like it does in their garage and has the power of its engine. Files made from this version on also carry how well your friend drives."],

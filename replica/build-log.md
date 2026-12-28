@@ -828,6 +828,15 @@ There is no server, so the friend is not there. Their car is, from the garage fi
 - **The score stays here.** The friend does not see it. A removed friend takes the score along.
 - No new picture files.
 
+## Friends inside the game (v1.77, 2026-12-28)
+
+The owner looked at 1.76 and wrote that the friends should be the ones inside the game, local. So the races against garage files are gone, and the same tab holds the six neighbors and the twenty people from the coffee meets.
+
+- **Who is there** follows from what the player did: the neighbors their level opens, and everybody they talked to at a meet. Bu Sari is there from level 1, so the tab is never empty.
+- **They practice.** Every loss makes a friend one point better, up to twelve. They are always the same people, so without that the races would wear out.
+- **The file is as it was before 1.76.** It holds no driving style any more, and a file from 1.76 still opens without it. Scores against file friends are dropped when a save opens, the rest stays.
+- **From a visit**: the card of a neighbor's car, and of somebody you know at the meet, has a race button. The card of a car from a file does not.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
