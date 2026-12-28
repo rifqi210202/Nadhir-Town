@@ -1,5 +1,6 @@
 // What every level brings: its prize, and everything in the game that opens there. Nothing is written down twice, it is all read from the lists.
 import { tracks } from "./drift.ts";
+import { GIFT, gifts } from "./gifts.ts";
 import { QUIZ } from "./quiz.ts";
 import { CINEMA, films, ups } from "./cinema.ts";
 import { brands, SPONSOR } from "./sponsor.ts";
@@ -35,6 +36,7 @@ export function opensAt(level: number): Opened {
   const here = <T extends { level: number; name: Text }>(list: readonly T[]) => list.filter((x) => x.level === level), names = (list: readonly { level: number; name: Text }[]) => here(list).map((x) => x.name), same = (n: string): Text => [n, n];
   const lot = cat.lots.find((l, i) => i && l.level === level), up = lofts.findIndex((l) => l.level === level), hands = cat.workersAt(level);
   const other: Opened["other"] = [
+    { what: ["Kado tetangga", "Gifts for neighbors"], names: level === GIFT.level ? [["Buka", "Open"]] : names(gifts) },
     { what: ["Balapan drift", "Drift races"], names: names(tracks) },
     { what: ["Kuis mobil", "Car quiz"], names: level === QUIZ.level ? [["Buka", "Open"]] : [] },
     { what: ["Bioskop drive-in", "Drive-in cinema"], names: level === CINEMA.level ? [["Buka", "Open"]] : [...ups.flatMap((u) => (u.steps.some((x) => x.level === level) ? [u.name] : []))] }, { what: ["Film", "Films"], names: names(films) },

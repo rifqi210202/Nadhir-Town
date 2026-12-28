@@ -775,6 +775,20 @@ The owner picked this one from the list of ideas. The rules, the courses and all
 - One paid race costs fuel like the others. A run that is closed is lost, with its fuel, like the usual races.
 - The balance comes from simulated drivers, not from people. No new picture files.
 
+## Gifts for the neighbors (v1.73, 2026-12-28)
+
+The owner picked this one from the list of ideas. All drawings and texts are our own.
+
+- **Rules** are in `gifts.ts`: tastes, happy days, points, bows and the letters. `sendGift` in `engine.ts` is the only action. One gift a day for each neighbor and three a day in all.
+- **Knowing somebody pays.** What comes back is a share of the price: 50% for a puzzled look, 160% for a gift they love. So guessing costs a little and learning wins it back. With the dearest gifts, three loved ones a day bring about 1,500 coins at level 17. That is a calculation, not a test with players.
+- **The hint is a riddle about the two gifts they love.** Everything you tried is marked with a face. The same gift twice in a row counts one step lower, so the two loved ones take turns.
+- **Happy days** come from the date (about two days in five, among the neighbors you know). Nothing about them is saved.
+- **The thanks** are letters of the kind `thanks`. A gift waits in `gifts.sent` until the first action of a later day puts its letter in the box. `mailbox()` shows it before that too.
+- **Bows** are counted from the points, so nothing can be paid twice. The third one is a thing for the garage with `gift: "neighbor"` in the catalog.
+- A unit test found that Tigor appears at level 9 while the wrenches they love opened at 10. The test now checks that every neighbor can be made happy when you meet them.
+- The gift was first drawn over the front of the box while it was still inside. It is now drawn behind the front.
+- No new picture files: the gifts, papers and the box are drawn in `gift-art.tsx`.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

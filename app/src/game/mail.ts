@@ -5,14 +5,15 @@ import type { State } from "./engine.ts";
 import { expoNow, expoOf } from "./expo.ts";
 import { barista, captain, CAFE_NAME, contacts, dayNumber, KOPDAR, meetOn, member, ranks, rankOf, weekday, members } from "./kopdar.ts";
 import { random } from "./race.ts";
+import { thanks, thanksDue } from "./gifts.ts";
 import { brand, brands, slotsAt, SPONSOR, type Deal } from "./sponsor.ts";
 type Text = readonly [string, string];
 const DAY = 86_400_000;
 
-const kinds = ["welcome", "meet", "expo", "friend", "sponsor", "rank", "circle", "offer", "pay", "deal"] as const;
+const kinds = ["welcome", "meet", "expo", "friend", "sponsor", "rank", "circle", "offer", "pay", "deal", "thanks"] as const;
 export type MailKind = (typeof kinds)[number];
 export type MailGift = { coins?: number; credits?: number; /** For the jerrycan. */ fuel?: number };
-/** `n` says which: the day of a meet, the number of an exhibition, a rank, or how many people you know. `who` is a member, or a brand for a letter about a contract. */
+/** `n` says which: the day of a meet, the number of an exhibition, a rank, or how many people you know. `who` is a member, a brand for a letter about a contract, or a neighbor who got a gift. */
 export type Letter = { id: string; kind: MailKind; at: number; n: number; who?: string; gift?: MailGift; read?: true; taken?: true };
 /** `day` is the last day the postman came, counted from 1970. 0 before the first time. */
 export type Mail = { day: number; list: Letter[] };
@@ -34,8 +35,8 @@ export const circleLetter = (k: number, at: number): Letter => ({ id: `circle-${
 /** The pay of a contract that was not collected in time. With `credits`, also when they are 0, the contract is over. */
 export const dealLetter = (d: Deal, at: number, coins: number, credits?: number): Letter => ({ id: `${credits === undefined ? `pay-${d.week}` : "deal"}-${d.id}`, kind: credits === undefined ? "pay" : "deal", at, n: credits ? 1 : 0, who: d.brand, ...((coins || credits) && { gift: { ...(coins && { coins }), ...(credits && { credits }) } }) });
 /** What the postman brings now, oldest first. Whoever stayed away finds the letters of the day they come back, not a pile. */
-export function due(s: Pick<State, "mail" | "kopdar" | "level" | "expo" | "sponsor">, now: number): Letter[] {
-  const day = dayNumber(now), last = s.mail.day, at = day * DAY, out: Letter[] = []; if (day <= last) return out;
+export function due(s: Pick<State, "mail" | "kopdar" | "level" | "expo" | "sponsor" | "gifts">, now: number): Letter[] {
+  const day = dayNumber(now), last = s.mail.day, at = day * DAY, out: Letter[] = thanksDue(s, day); if (day <= last) return out;   // the thanks wait in the save until they are in the box, so they do not go by the last day
   if (!last) out.push({ id: "welcome", kind: "welcome", at: now, n: 0, gift: { coins: MAIL.welcome } });
   const rank = rankOf(s.kopdar.fame); let monday = day; while (weekday(monday) !== MAIL.sponsorDay) monday--;
   if (rank && monday > last) out.push({ id: `sponsor-${monday}`, kind: "sponsor", at, n: rank, gift: { coins: ranks[rank].week } });
@@ -74,6 +75,7 @@ export type Written = { from: string; look?: Look; /** For the logo of a sponsor
 /** A letter in words. */
 export function written(l: Letter): Written {
   if (l.kind === "friend") { const m = member(l.who!), [title, body] = notes[(l.n + members.indexOf(m)) % notes.length]; return { from: m.name, look: m.look, title, body }; }
+  if (l.kind === "thanks") return thanks(l);
   if (l.kind === "sponsor") { const b = brands[Math.floor(Number(l.id.split("-")[1]) / 7) % 4], r = ranks[l.n]; return { from: b.name, brand: b.id, title: ["Uang sponsor mingguan", "This week's sponsor money"], body: [`Orang seterkenal kamu cocok dengan merek kami. Selama gelarmu ${r.name[0]}, setiap minggu kami kirim uang sponsor. Makin terkenal, makin besar.`, `Somebody as well known as you suits our brand. As long as people call you ${r.name[1]}, we send you money every week. The better known you are, the more it is.`] }; }
   if (l.kind === "pay" || l.kind === "deal") {
     const b = brand(l.who!), say = (title: Text, body: Text): Written => ({ from: b.name, brand: b.id, title, body });

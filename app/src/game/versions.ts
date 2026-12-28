@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.73", date: "2026-12-28", name: ["Kado untuk tetangga", "Gifts for the neighbors"], changes: [
+    ["Mulai level 3 kamu bisa mengirim kado ke tetangga. Buka peta kunjungan lalu Kado, atau ketuk tombol kado saat berkunjung. Setiap hari ada 3 kado, satu untuk setiap tetangga.", "From level 3 you can send gifts to the neighbors. Open the map and then Gifts, or tap the gift button on a visit. There are 3 gifts a day, one for each neighbor."],
+    ["Ada 12 pilihan isi, 6 kertas kado, dan 4 warna pita. Setiap tetangga punya selera sendiri: baca petunjuknya, lalu lihat wajahnya saat kado dibuka.", "Pick from 12 gifts, 6 papers and 4 ribbons. Every neighbor has a taste of their own: read the hint, then watch their face when they open it."],
+    ["Besoknya mereka membalas lewat kotak surat. Makin suka mereka, makin besar balasannya.", "The next day they send something back to your mailbox. The more they like your gift, the more comes back."],
+    ["Kado mengumpulkan pita persahabatan, sampai 5 untuk setiap tetangga. Pita ketiga memberi pajangan garasi yang tidak dijual, berbeda untuk setiap tetangga.", "Gifts earn bows of friendship, up to 5 for each neighbor. The third bow brings a piece for your garage that nobody sells, a different one from everybody."],
+    ["Sesekali ada tetangga yang sedang bahagia. Hari itu poin kadonya dua kali lipat, dan kado kesukaannya dibalas dengan gems.", "Now and then a neighbor has a happy day. A gift counts double then, and one they love brings a gem back."],
+    ["Tiga misi baru dan dua gelar baru: Si Murah Hati dan Kesayangan Warga.", "Three new missions and two new titles: Generous Heart and Darling of the Block."]] },
   { id: "1.72", date: "2026-12-28", name: ["Balapan drift", "Drift races"], changes: [
     ["Mulai level 4 ada balapan drift. Buka Balapan, lalu Drift: mobilmu sendiri meluncur menyamping di lintasan penuh tikungan, lengkap dengan asap dan bekas ban.", "From level 4 there are drift races. Open Races, then Drift: your own car slides sideways around a course full of corners, with smoke and tire marks."],
     ["Satu pedal saja: tahan untuk menambah miring, lepas untuk mengurangi. Jaga jarumnya di zona hijau, dan jangan sampai melintir.", "Just one pedal: hold to lean more, let go to lean less. Keep the needle in the green zone, and do not spin out."],

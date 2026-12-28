@@ -25,13 +25,14 @@ export function MailButton({ onPress }: { onPress: () => void }) {
 const Inside = ({ gift, className }: { gift: MailGift; className?: string }) => { const { t } = useLang(); return <span className={clsx("inline-flex flex-wrap items-center gap-x-3", className)}>{gift.coins ? <Price amount={gift.coins} currency="coins" /> : null}{gift.credits ? <Price amount={gift.credits} currency="credits" /> : null}{gift.fuel ? <span className="inline-flex items-center gap-1 font-bold"><FuelIcon className="size-5" />{t(`${gift.fuel} bensin`, `${gift.fuel} fuel`)}</span> : null}</span>; };
 
 /** S70. Letters, newest on top. One opens at a time. */
-export function MailWindow({ onClose, onMeet, onExpo, onCafe }: { onClose: () => void; onMeet: () => void; onExpo: () => void; onCafe: () => void }) {
+export function MailWindow({ onClose, onMeet, onExpo, onCafe, onGift }: { /** To the gifts, for the neighbor who wrote. */ onGift: (who: string) => void; onClose: () => void; onMeet: () => void; onExpo: () => void; onCafe: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), list = mailbox(state, now), [open, setOpen] = useState<string | null>(null), full = list.filter(holds), old = list.filter((l) => l.read && !holds(l));
   const days = (at: number) => { const n = Math.floor(now / 86_400_000) - Math.floor(at / 86_400_000); return n <= 0 ? t("Hari ini", "Today") : n === 1 ? t("Kemarin", "Yesterday") : t(`${n} hari lalu`, `${n} days ago`); };
   const press = (l: Letter) => { setOpen(open === l.id ? null : l.id); if (!l.read) act("readLetter", { id: l.id }, `read-${l.id}`); };
   const link = (l: Letter): ReactNode => {
     if (l.kind === "meet") { const x = meetNow(now); return x?.n !== l.n ? <p className="text-sm text-muted">{t("Acara ini sudah lewat.", "This one is over.")}</p> : entryAt(state, x) ? <Button size="sm" onClick={onCafe}>{t("Kembali ke kedai", "Back to the shop")}</Button> : <Button size="sm" onClick={onMeet}>{t("Ikut", "Join")}</Button>; }
     if (l.kind === "expo") return expoNow(now)?.n === l.n ? <Button size="sm" onClick={onExpo}>{t("Buka Aula Pameran", "Open the Exhibition Hall")}</Button> : <p className="text-sm text-muted">{t("Pameran ini sudah lewat.", "This exhibition is over.")}</p>;
+    if (l.kind === "thanks") return <Button size="sm" variant="secondary" onClick={() => onGift(l.who!)}>{t("Kirim kado lagi", "Send another gift")}</Button>;
     return null;
   };
   return (

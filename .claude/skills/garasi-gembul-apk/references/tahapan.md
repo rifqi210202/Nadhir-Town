@@ -34,6 +34,8 @@ Kuis Gembul (v1.71) memakai `quiz.ts` apa adanya. Yang perlu digambar ulang: stu
 
 Balapan drift (v1.72) memakai `drift.ts` apa adanya: panggil `step` 60 kali per detik dari jam, catat `tick` setiap pedal berubah, lalu kirim daftarnya ke `finishDrift`. Jangan menghitung nilai sendiri di layar. Yang perlu digambar ulang adalah `drift-scene.ts` (canvas 2D); di APK pakai Skia, urutan gambarnya bisa ditiru satu per satu: tanah, jalan, bekas ban, cincin sudut, benda dari belakang ke depan dengan mobil di antaranya, lalu asap. Mobil dari 48 arah dibuat oleh `above` di `live.js`; kalau 3D belum ada, mulai dengan 4 gambar mobil seperti `corners` di `drift-cars.ts`. Pedal harus lepas sendiri saat aplikasi ke latar belakang.
 
+Kado untuk tetangga (v1.73) memakai `gifts.ts` apa adanya. Layarnya hanya mengirim `sendGift` dan menampilkan hasilnya (`given`). Gambar kado, kertas, dan kotaknya ada di `gift-art.tsx` sebagai SVG, jadi bisa dipindah ke `react-native-svg` hampir tanpa perubahan; `pattern` untuk kertas kado didukung di sana. Gerakan tutup kotak (`gift-lid`) dan isi yang naik (`gift-up`) ada di `globals.css` dan perlu ditulis ulang dengan Reanimated. Surat balasannya muncul sendiri lewat `mailbox()`.
+
 Tahap 1 sudah punya kerangka di template: simpanan, bahasa, satu pekerjaan, dan gambar mobil. Tampilannya sengaja polos dan harus diganti.
 
 Pulihkan didahulukan di tahap 1, supaya progres dari web bisa langsung dipakai untuk menguji layar lain.

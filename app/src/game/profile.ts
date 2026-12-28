@@ -4,6 +4,7 @@ import { BIZ, kinds, stars } from "./biz.ts";
 import { dreams, framed } from "./dream.ts";
 import { films } from "./cinema.ts";
 import { tracks } from "./drift.ts";
+import { BOWS, bowsFor } from "./gifts.ts";
 import { brands, SPONSOR, trustOf } from "./sponsor.ts";
 import { shops, stickers } from "./stickers.ts";
 import { bestFriends, celebs } from "./celeb.ts";
@@ -13,7 +14,7 @@ import { leagues } from "./champ.ts";
 import type { State } from "./engine.ts";
 import { carPower } from "./engine.ts";
 import { members, ranks } from "./kopdar.ts";
-import { heartsFor } from "./hood.ts";
+import { heartsFor, neighbors } from "./hood.ts";
 import { VIP, vipLevel } from "./vip.ts";
 import { carSets } from "./sets.ts";
 import { tireClasses } from "./tires.ts";
@@ -110,6 +111,8 @@ export const titles: Title[] = [
   { id: "archipelago", name: ["Penjelajah Nusantara", "Archipelago Explorer"], rarity: "legendary", how: [`Kumpulkan semua ${places.length} cap di paspor`, `Collect all ${places.length} stamps in the passport`], target: places.length, of: (s) => stamped(s) },
   { id: "stickers", name: ["Tukang Tempel", "Sticker Fan"], rarity: "uncommon", how: ["Kumpulkan 12 stiker", "Collect 12 stickers"], target: 12, of: (s) => s.stickers.own.length },
   { id: "allstickers", name: ["Raja Stiker", "Sticker Champion"], rarity: "epic", how: [`Kumpulkan semua ${stickers.length} stiker dari ${shops.length} toko`, `Collect all ${stickers.length} stickers from ${shops.length} shops`], target: stickers.length, of: (s) => s.stickers.own.length },
+  { id: "giver", name: ["Si Murah Hati", "Generous Heart"], rarity: "rare", how: ["Kirim 40 kado ke tetangga", "Send the neighbors 40 gifts"], target: 40, of: n("gift_sent") },
+  { id: "beloved", name: ["Kesayangan Warga", "Darling of the Block"], rarity: "legendary", how: [`Kumpulkan ${BOWS.length} pita dari semua ${neighbors.length} tetangga`, `Collect all ${BOWS.length} bows from each of the ${neighbors.length} neighbors`], target: neighbors.length, of: (s) => Object.values(s.gifts.points).filter((p) => bowsFor(p) === BOWS.length).length },
   { id: "sideways", name: ["Jagoan Miring", "Sideways Ace"], rarity: "rare", how: ["Menangkan 10 balapan drift", "Win 10 drift races"], target: 10, of: n("drift_won") },
   { id: "driftking", name: ["Raja Drift", "Drift King"], rarity: "legendary", how: [`Raih 3 bintang di semua ${tracks.length} lintasan drift`, `Earn 3 stars on all ${tracks.length} drift courses`], target: tracks.length, of: (s) => Object.values(s.drift.stars).filter((x) => x === 3).length },
   { id: "bookworm", name: ["Kutu Buku Mobil", "Car Bookworm"], rarity: "uncommon", how: ["Jawab 60 soal kuis dengan benar", "Answer 60 quiz questions right"], target: 60, of: n("quiz_right") },
