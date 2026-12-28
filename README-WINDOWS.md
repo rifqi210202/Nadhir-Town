@@ -182,7 +182,7 @@ Yang sering berbeda antara JavaScript dan Rust:
 
 ### Tampilan
 
-Jangan mengarang tampilan baru: jalankan versi web dan tiru. Hampir setiap layar punya nomor (S02 sampai S126) di komentar di atas komponennya. Untuk mendapat gambar acuan semua layar:
+Jangan mengarang tampilan baru: jalankan versi web dan tiru. Hampir setiap layar punya nomor (S02 sampai S128) di komentar di atas komponennya. Untuk mendapat gambar acuan semua layar:
 
 ```bash
 cd app && npm install && npm run build
@@ -248,7 +248,7 @@ Setiap tahap menghasilkan `.exe` yang bisa dicoba. Selesaikan dan tunjukkan hasi
 2. **Aturan.** Semua isi `app/src/game` dalam Rust, dengan uji kesamaan yang lulus.
 3. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, lapak khusus (`bays.ts`), Tata garasi, misi harian dan mingguan sampai 15 baris (`tasks.ts`, `quest.ts`), siang dan malam (`daytime.ts`, warnanya di `climate-looks.ts`), bonus harian, tutorial.
 4. **Balapan.** Semua jenis balapan termasuk drift (`drift.ts`, gambarnya di `drift-scene.ts`) dan oval dengan pit stop (`oval.ts`, gambarnya di `oval-scene.ts`), speedometer, suara mesin, hitungan "one, two, three, go", XP.
-5. **Fitur lain.** Mode cerita, petualangan dengan rintangan dan tokonya, acara, pasar mobil dan sewa mobil (`rent.ts`), mobil derek (`tow.ts`, truknya gambar 3D di `public/tow/*.webp`), rakit mesin (`bench.ts`, bagiannya gambar 3D di `public/bench/parts.webp`), Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan, kota usaha, sponsor, bioskop drive-in, kuis mobil, kado untuk tetangga, halaman statistik dan rekor, tamu istimewa, garasi impian tetangga, toko oleh-oleh dan stiker, galeri mobil dan hadiah koleksi, main ganti ban, dealer Ferrari, tempat rongsokan, lelang, kopdar, kotak surat, profil dan VIP, lantai 2.
+5. **Fitur lain.** Mode cerita, petualangan dengan rintangan dan tokonya, acara, pasar mobil dan sewa mobil (`rent.ts`), mobil derek (`tow.ts`, truknya gambar 3D di `public/tow/*.webp`), rakit mesin (`bench.ts`, bagiannya gambar 3D di `public/bench/parts.webp`), pesta Tahun Baru (`party.ts` dan `season.ts`, percikannya di `fireworks-scene.ts` bisa ditiru dengan garis di `macroquad`), Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan, kota usaha, sponsor, bioskop drive-in, kuis mobil, kado untuk tetangga, halaman statistik dan rekor, tamu istimewa, garasi impian tetangga, toko oleh-oleh dan stiker, galeri mobil dan hadiah koleksi, main ganti ban, dealer Ferrari, tempat rongsokan, lelang, kopdar, kotak surat, profil dan VIP, lantai 2.
 6. **Koleksi 3D dan milik pemain.** Mesin 3D di meja rakit (bentuk dan geraknya di `app/scripts/bench/parts.js`, tanpa tekstur, jadi cocok untuk percobaan 3D pertama di Rust), My Own Cars 3D, livery dari komputer, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman, balapan lawan teman di dalam game.
 7. **Pemasang.** Setup, ikon, dan uji di Windows yang bersih.
 

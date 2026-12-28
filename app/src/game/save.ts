@@ -1,6 +1,7 @@
 // Backups: the save as a file the player keeps. Plain functions, so the tests can run them.
 // A file can come from anywhere, so it is checked field by field before the game opens it.
 import { engines } from "./bench.ts";
+import { road as prizeRoad } from "./party.ts";
 import { trucks } from "./tow.ts";
 import { isLease } from "./rent.ts";
 import { isBuddy, isDuels } from "./duel.ts";
@@ -85,7 +86,7 @@ function check(s: State) {
   if (s.bet.open) { const o = s.bet.open; cat.bettor(o.rival); words([o.id]); count(o.seed); need(typeof o.again === "boolean" && s.cars.some((c) => c.id === o.car)); }
   words([s.hood.day]); need(record(s.hood.done)); Object.entries(s.hood.done).forEach(([id, list]) => { neighbor(id); words(list); }); counts(s.hood.friends); Object.keys(s.hood.friends).forEach(neighbor);
   need(typeof s.card === "string" && s.pals.length <= cat.PALS); s.pals = s.pals.map(cleanPal); need(new Set(s.pals.map((p) => p.id)).size === s.pals.length);
-  words([s.season.key, s.season.gift, s.season.day, ...s.season.claimed]); [s.season.tokens, s.season.today, s.season.old].forEach(count); counts(s.season.counts);
+  words([s.season.key, s.season.gift, s.season.day, ...s.season.claimed]); [s.season.tokens, s.season.today, s.season.old].forEach(count); counts(s.season.counts); { const x = s.season, r = [x, ...(x.late ? [x.late] : [])]; for (const y of r) { count(y.sum); need(Array.isArray(y.road) && y.road.every((n) => prizeRoad.some((p) => p.at === n))); } words([x.show]); need(typeof x.bell === "boolean"); }
   [s.quest.week, s.quest.level, s.quest.left.coins, s.quest.left.credits].forEach(count); need(s.quest.level >= 1); counts(s.quest.counts); words(s.quest.claimed);
   need(record(s.story) && record(s.story.done)); count(s.story.seed); for (const m of modes) { count(s.story.done[m.id]); need(s.story.done[m.id] <= (s.story.seed ? roadOf(s.story.seed, m.id).races.length : 0)); }
   need(record(s.dare)); [s.dare.seed, s.dare.n, s.dare.done].forEach(count); need(s.dare.seed > 0); time(s.dare.at); words([s.dare.day]);

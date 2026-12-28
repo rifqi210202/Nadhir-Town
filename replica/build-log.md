@@ -921,6 +921,18 @@ People bring an engine in pieces. The player picks the parts, tightens the head,
 - **Sound:** every engine plays the voice of a car that has an engine like it, through `listen`. The 3D engine follows the same revs (`gas`).
 
 
+## The New Year party (v1.86, 2026-12-28)
+
+The owner asked for a New Year event with big rewards. There was a small one (S35): three tasks and three items to trade. The party stands on top of it, in `party.ts`.
+
+- **`sum` next to `tokens`.** The road of prizes counts everything collected (`gain` in `season.ts`), so trading for an item never costs a step.
+- **A normal player gets the car.** Eight days of daily limits, gifts, two-star shows and tasks make more than one and a half times what the road asks. A test says so.
+- **Nothing that was reached is lost.** When the event ends, `seasonNow` keeps the road in `late`, also through Lebaran, until the last prize is taken.
+- **Midnight is local.** The screen waits for midnight on the device. The rules have no time zone, so they only refuse before the first place on earth starts the year (UTC+14).
+- **The show follows from the day.** `rocketsOf(showSeed(now))` gives ten rockets, and `partyShow` gets ten times in milliseconds and judges them again.
+- **The sky is a 2D canvas** with sparks that fly in three dimensions, over the 3D town at night that the races already had. No new files.
+
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

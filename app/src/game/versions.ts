@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.86", date: "2026-12-28", name: ["Pesta Tahun Baru", "New Year party"], changes: [
+    ["Pesta Tahun Baru berlangsung sampai 4 Januari. Tekan tombol kembang api di atas garasi, atau buka Acara, tab Tahun Baru.", "The New Year party runs until 4 January. Press the fireworks button above your garage, or open Events, tab New Year."],
+    ["Jalur hadiah memberi koin, gems, dan Menara Jam Tahun Baru. Di ujungnya kamu memilih satu mobil emas: Toyota Supra, Nissan Skyline, atau Lamborghini Countach.", "The road of prizes holds coins, gems and the New Year Clock Tower. At its end you pick a golden car: a Toyota Supra, a Nissan Skyline or a Lamborghini Countach."],
+    ["Tepat tengah malam 1 Januari terbuka kado 20.270 koin dan 10 gems. Hitung mundurnya ada di layar acara.", "At midnight on 1 January a gift opens with 20,270 coins and 10 gems. The countdown is on the event screen."],
+    ["Setiap hari kamu bisa menyalakan sepuluh roket di atas kota. Tekan tepat saat roket melewati cincin emas untuk ledakan yang paling besar.", "Every day you can light ten rockets over the town. Press just as a rocket passes the golden ring for the biggest burst."],
+    ["Hadiah yang sudah kamu capai tidak hangus. Masih bisa diambil setelah pestanya selesai.", "Prizes you reached are never lost. You can still take them after the party."]] },
   { id: "1.85", date: "2026-12-28", name: ["Rakit mesin 3D", "Build an engine in 3D"], changes: [
     ["Orang membawa mesin yang terbongkar, dan kamu yang merakitnya. Buka Acara, tab Rakit mesin, mulai level 6.", "People bring you engines in pieces, and you put them together. Open Events, tab Engine bench, from level 6."],
     ["Mesinnya 3D dan bisa kamu putar dengan jari. Pasang kruk as, piston, sabuk timing, busi, dan yang lain dalam urutan yang masuk akal. Awas, ada bebek karet di dalam kotaknya.", "The engine is 3D, and you can turn it with your finger. Fit the crankshaft, pistons, timing belt, spark plugs and the rest in an order that works. Careful, there is a rubber duck in the box."],

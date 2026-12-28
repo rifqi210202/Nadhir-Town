@@ -65,6 +65,18 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Pesta Tahun Baru
+
+Berlangsung setiap tahun dari 22 Desember sampai 4 Januari:
+
+1. Tekan tombol kembang api di atas garasi, atau buka **Acara**, tab **Tahun Baru**.
+2. Main seperti biasa untuk mengumpulkan kembang api, sampai 40 sehari. Hadiah harian, tiga tugas, dan pertunjukan memberi tambahan.
+3. Ambil hadiah di **Jalur hadiah**: koin, gems, dan Menara Jam Tahun Baru. Setelah 300 kembang api, pilih satu **mobil emas**: Toyota Supra, Nissan Skyline, atau Lamborghini Countach.
+4. **Nyalakan kembang api** setiap hari: tekan tepat saat roket melewati cincin emas, sampai 1.800 koin dan 20 kembang api.
+5. Saat tahun berganti, buka **kado tengah malam**: 20.270 koin dan 10 gems.
+
+Hadiah yang sudah dicapai masih bisa diambil setelah pestanya selesai.
+
 ## Rakit mesin
 
 Orang membawa mesin yang terbongkar, dan kamu yang merakitnya, mulai level 6:

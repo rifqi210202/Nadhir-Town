@@ -41,6 +41,7 @@ import { dayTasks, TASKS, tasksOn, weekTasks, type Task } from "./tasks.ts";
 import { chooseSky, dayParts, lightOf, partAt, skyChoice } from "./daytime.ts";
 import { asksAt, boardAt, fame, fameOf, isLease, quote, RENT, rentals, rentBack, slotsAt as rentSlots, terms, wishes, type Ask } from "./rent.ts";
 import * as bench from "./bench.ts";
+import * as party from "./party.ts";
 import { callNow, callOf, cityFor, hooked, judgeTow, minutes, TOW, towCalls, towPay, towRanks, trucks } from "./tow.ts";
 import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
@@ -1798,4 +1799,26 @@ test("the engine bench: parts that need each other, wrong ones, steady hands, ti
   // After the last one of the day the bench is empty until tomorrow, and a skipped one costs nothing.
   const last = build(at(6, { day: new Date(T).toISOString().slice(0, 10), done: bench.BENCH.perDay - 1 }), order, press(b)).state; assert.equal(last.bench.at, (Math.floor(T / 86_400_000) + 1) * 86_400_000); const skip = run(s, "skipBuild", { n: 0 }, T).state; assert.deepEqual([skip.bench.n, skip.bench.at, skip.coins], [1, T + bench.BENCH.away, 0]);
   const old = structuredClone(good.state) as Partial<State>; delete old.bench; assert.equal(upgradeSave(old as State, T).bench.stars, 0);
+});
+
+test("the New Year party: a road of big prizes, the gift of midnight, and a show of fireworks a day", () => {
+  const D = 86_400_000, day = Date.parse("2026-12-28T10:00:00Z"), at = (season: Partial<State["season"]>, now = day, more: Partial<State> = {}) => game({ level: 6, xp: cat.xpFor(6), coins: 0, credits: 0, ...more, season: { ...seasonNow(game(), now), ...season } });
+  assert.equal(party.yearOf(seasonOn(day)), 2027); assert.equal(party.yearOf(seasonOn(Date.parse("2027-01-03"))), 2027); assert.equal(party.yearOf(seasonOn(Date.parse("2027-08-10"))), null); assert.ok(party.goldCars.every((c) => cat.carModel(c).price >= 25000)); assert.ok(party.road.every((p, i) => !i || p.at > party.road[i - 1].at));
+  // A normal player gets the car: the daily limit, the gift, two stars and the tasks add up to more than the road well before the end.
+  assert.ok(8 * (SEASON.perDay + SEASON.gift + party.SHOW.tokens[1]) + 3 * SEASON.task > party.road.at(-1)!.at * 1.5);
+  // Collected fireworks count for the road also after they are traded.
+  let s = run(at({}), "seasonGift", {}, day).state; assert.deepEqual([s.season.tokens, s.season.sum], [10, 10]); s = at({ tokens: 45, sum: 45 }); s = run(s, "seasonItem", { id: "l", item: "launcher" }, day).state; assert.deepEqual([s.season.tokens, s.season.sum], [5, 45]);
+  const prize = (from: State, n: number, now = day, car?: string, id = `p${n}`) => run(from, "partyPrize", { at: n, id, ...(car && { car }) }, now); refuses("not_ready", () => prize(s, 50)); refuses("ended", () => prize(s, 21)); refuses("ended", () => prize(game(), 20, Date.parse("2027-06-01"))); s = prize(s, 20).state; assert.equal(s.coins, 2027); refuses("claimed", () => prize(s, 20));
+  const full = at({ sum: 300 }), clock = prize(full, 130).state; assert.equal(clock.items.at(-1)!.item, "newyearclock"); assert.equal(prize(full, 50).state.credits, 3); refuses("gone", () => prize(full, 300)); refuses("gone", () => prize(full, 300, day, "ferrari-enzo-2002")); const won = prize(full, 300, day, "nissan-skyline-r34"); assert.deepEqual([won.state.cars.at(-1)!.model, won.state.cars.at(-1)!.paint, won.cars!.length], ["nissan-skyline-r34", party.GOLD, 1]); assert.equal(prize(won.state, 300, day, "nissan-skyline-r34").state.cars.length, won.state.cars.length, "a second click gives nothing"); refuses("claimed", () => prize(won.state, 300, day, "toyota-supra-1994", "other"));
+  // What was reached stays, also after the event and through the next one, until it is taken.
+  const later = Date.parse("2027-02-06"), eid = Date.parse("2027-03-08"); let old = at({ sum: 55, road: [20] }); assert.equal(party.partyWaits(old, seasonNow(old, later), later), 1); assert.equal(seasonNow(old, eid).late?.sum, 55); old = prize(run(old, "seasonGift", {}, eid).state, 50, eid).state; assert.equal(old.credits, 3); assert.equal(old.season.late, undefined); refuses("ended", () => prize(old, 90, eid));
+  // Midnight comes first in the far east, and once.
+  const gift = (from: State, now: number) => run(from, "partyMidnight", {}, now); refuses("not_ready", () => gift(at({}), Date.UTC(2026, 11, 31, 9, 59))); const rich = gift(at({}), Date.UTC(2026, 11, 31, 10)).state; assert.deepEqual([rich.coins, rich.credits], [20270, 10]); refuses("claimed", () => gift(rich, Date.UTC(2027, 0, 1, 5))); refuses("ended", () => gift(at({}), Date.parse("2027-01-06")));
+  // The show: ten rockets that pass their ring in time, judged by the rules, paid once a day.
+  for (let k = 1; k < 200; k++) for (const [i, r] of party.rocketsOf(k * 31).entries()) { assert.ok(r.x > 0.1 && r.x < 0.9 && r.ring >= 850 && r.ring + party.SHOW.good < party.SHOW.rise && r.color < 6); assert.equal(r.at, party.SHOW.first + i * party.SHOW.gap); } assert.ok(party.SHOW.rise < party.SHOW.gap);
+  const today = "2026-12-28", ok = party.rocketsOf(party.showSeed(day)).map((r) => r.ring), show = (from: State, presses: (number | null)[], now = day) => run(from, "partyShow", { day: new Date(now).toISOString().slice(0, 10), presses }, now), best = show(at({}), ok);
+  assert.deepEqual(best.fireworks, { points: 30, perfect: 10, stars: 3 }); assert.equal(best.state.coins, 1800); assert.deepEqual([best.state.season.tokens, best.state.season.sum, best.state.season.show], [20, 20, today]); assert.equal(show(best.state, ok).state.coins, 1800, "once a day"); assert.equal(show(best.state, ok, day + D).fireworks!.stars < 3, true, "another show tomorrow");
+  assert.equal(show(at({}), ok.map(() => null)).fireworks!.stars, 1); assert.equal(show(at({}), ok.map((x) => x + 150)).fireworks!.stars, 2); refuses("race", () => show(at({}), ok.slice(1))); refuses("race", () => show(at({}), ok.map(() => 99999))); refuses("ended", () => run(at({}), "partyShow", { day: "2026-12-27", presses: ok }, day)); refuses("ended", () => show(game(), ok, later));
+  // Saves of before the party keep what they collected.
+  const plain = structuredClone(at({ tokens: 25 })) as { season: Partial<State["season"]> }; for (const k of ["sum", "road", "bell", "show"] as const) delete plain.season[k]; const up = upgradeSave(plain as State, day); assert.deepEqual([up.season.sum, up.season.road, up.season.bell], [25, [], false]); assert.ok(readBackup(makeBackup(won.state, day), day));
 });

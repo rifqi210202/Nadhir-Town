@@ -172,6 +172,7 @@ export const items: Item[] = [
   { id: "launcher", name: ["Kembang api", "Fireworks box"], kind: "decor", w: 1, d: 1, price: 800, level: 1, gift: "season", season: "newyear", tokens: 40 },
   { id: "horn", name: ["Terompet raksasa", "Giant party horn"], kind: "decor", w: 1, d: 1, price: 1400, level: 1, gift: "season", season: "newyear", tokens: 70 },
   { id: "disco", name: ["Bola disko", "Disco ball"], kind: "decor", w: 1, d: 1, price: 2200, level: 1, gift: "season", season: "newyear", tokens: 110 },
+  { id: "newyearclock", name: ["Menara Jam Tahun Baru", "New Year Clock Tower"], kind: "decor", w: 1, d: 1, price: 6000, level: 1, gift: "season" },
   { id: "hampers", name: ["Parsel Lebaran", "Eid hamper"], kind: "decor", w: 1, d: 1, price: 800, level: 1, gift: "season", season: "lebaran", tokens: 40 },
   { id: "ketupat", name: ["Gantungan ketupat", "Ketupat stand"], kind: "decor", w: 1, d: 1, price: 1400, level: 1, gift: "season", season: "lebaran", tokens: 70 },
   { id: "bedug", name: ["Bedug", "Bedug drum"], kind: "decor", w: 2, d: 1, price: 2200, level: 1, gift: "season", season: "lebaran", tokens: 110 },

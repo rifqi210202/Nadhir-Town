@@ -12,12 +12,13 @@ import { uid, useLang, type Text } from "@/game/i18n";
 import { SEASON, seasonNow, seasonOn, seasonsAhead, TOKENS, type SeasonId } from "@/game/season";
 import { useGame, useNow } from "@/game/store";
 import { ItemPicture } from "./art";
+import { Party } from "./party";
 
 export const tokenIcon = { newyear: SparksIcon, lebaran: KetupatIcon, merdeka: FlagsIcon } satisfies Record<SeasonId, unknown>;
-const deeds: [cat.EventName, Text][] = [["tour_done", ["Jalan-jalan", "Long trip"]], ["neighbor_helped", ["Bantu tetangga", "Help a neighbor"]], ["show_joined", ["Ikut kontes", "Car show"]], ["race_won", ["Menang balapan", "Race won"]], ["delivery_done", ["Antar barang", "Delivery"]], ["job_collected", ["Pekerjaan", "Job"]]];
+const deeds: [cat.EventName, Text][] = [["tour_done", ["Jalan-jalan", "Long trip"]], ["neighbor_helped", ["Bantu tetangga", "Help a neighbor"]], ["show_joined", ["Ikut kontes", "Car show"]], ["race_won", ["Menang balapan", "Race won"]], ["delivery_done", ["Antar barang", "Delivery"]], ["car_rented", ["Sewakan mobil", "Car rented out"]], ["tow_done", ["Mobil derek", "Tow job"]], ["engine_built", ["Rakit mesin", "Engine built"]], ["job_collected", ["Pekerjaan", "Job"]]];
 
 /** S35. The event of the season: collect, do three tasks, trade for things that are never sold. */
-export function SeasonTab() {
+export function SeasonTab({ onShow }: { onShow: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), toast = useToast(), on = seasonOn(now), x = seasonNow(state, now), date = (at: number, year = false) => new Date(at).toLocaleDateString(lang === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "long", ...(year && { year: "numeric" }), timeZone: "UTC" });
   const rest = x.old > 0 && (
     <section aria-label={t("Sisa acara lalu", "Left from the last event")} className="mb-3 flex flex-wrap items-center gap-3 rounded-md border-2 border-cta bg-warning-soft p-3">
@@ -26,12 +27,13 @@ export function SeasonTab() {
   const ahead = (
     <section className="mt-5"><h3 className="wide mb-1 text-lg">{t("Acara berikutnya", "Coming up")}</h3>
       <ul>{seasonsAhead(now).map((r) => { const Icon = tokenIcon[r.season.id]; return <li key={r.key} className="flex items-center gap-3 border-b border-line py-1.5 last:border-0"><Icon className="size-8" /><b className="grow">{t(...r.season.name)}</b><span className="text-sm">{t(`Mulai ${date(r.start, true)}`, `Starts ${date(r.start, true)}`)}</span></li>; })}</ul></section>);
-  if (!on) return <>{rest}<div className="flex items-center gap-3 rounded-md border-2 border-accent bg-accent-soft p-3"><CalendarDays aria-hidden className="size-10 shrink-0 text-accent" /><div><h3 className="wide text-lg text-accent">{t("Belum ada acara musiman", "No seasonal event right now")}</h3><p className="text-sm">{t("Selama acara berlangsung, garasi dihias dan ada barang yang tidak dijual di toko.", "During an event the garage is decorated and there are items the shop never sells.")}</p></div></div>{ahead}</>;
+  if (!on) return <><Party onShow={onShow} />{rest}<div className="flex items-center gap-3 rounded-md border-2 border-accent bg-accent-soft p-3"><CalendarDays aria-hidden className="size-10 shrink-0 text-accent" /><div><h3 className="wide text-lg text-accent">{t("Belum ada acara musiman", "No seasonal event right now")}</h3><p className="text-sm">{t("Selama acara berlangsung, garasi dihias dan ada barang yang tidak dijual di toko.", "During an event the garage is decorated and there are items the shop never sells.")}</p></div></div>{ahead}</>;
 
   const s = on.season, Icon = tokenIcon[s.id], hours = (on.end - now) / 3_600_000, days = Math.floor(hours / 24), left = hours >= 48 ? t(`${days} hari`, `${days} days`) : formatTime(Math.ceil(hours * 60) * 60, lang), today = x.day === dayOf(now) ? x.today : 0, gift = x.gift !== dayOf(now);
   const Tokens = ({ n }: { n: number }) => <span className="inline-flex items-center gap-1 text-sm font-bold"><Icon className="size-5" /><span className="tabular-nums">{formatAmount(n, lang)}</span><span className="sr-only"> {t(...s.token)}</span></span>;
   return (
     <>
+      <Party onShow={onShow} />
       {rest}
       <div className="flex items-center gap-3 rounded-md border-2 border-accent bg-accent-soft p-3 max-sm:gap-2 max-sm:p-2"><Icon className="size-14 shrink-0 max-sm:size-11" />
         <div className="min-w-0 grow basis-0"><h3 className="wide text-xl text-accent">{t(...s.name)}</h3><p className="text-sm">{t(...s.hello)}</p><p className="text-sm text-muted">{t(`Selesai dalam ${left}.`, `Ends in ${left}.`)}</p></div>

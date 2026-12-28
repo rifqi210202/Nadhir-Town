@@ -60,7 +60,7 @@ APK dibuat di folder baru bernama `apk`, di samping `app`. Kalau file di `app` h
 
 **React Native dengan Expo (prebuild), TypeScript, dan mesin JavaScript Hermes.**
 
-Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 135 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
+Alasannya: aturan game (harga, level, balapan, hadiah, simpanan) sudah ditulis sebagai fungsi TypeScript murni yang diuji 136 tes. React Native memakainya apa adanya, sedangkan layarnya menjadi tampilan Android asli, bukan halaman web. Menulis ulang aturan ke Kotlin atau C# berarti dua salinan yang lama-lama berbeda.
 
 Kalau pemilik meminta 100% Kotlin, pakai Jetpack Compose. Terjemahkan juga `engine.test.ts`, dan pastikan `random()` di `race.ts` menghasilkan angka yang sama persis.
 
@@ -112,6 +112,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 | `songs.ts` | lagu MP3 pemain | salin file ke folder app, paling banyak 20 lagu |
 | `sound.ts` | musik, balapan, efek | berhenti saat app ke latar belakang |
 | `bench.ts` | rakit mesin | apa adanya. Isi kotak dan titik hijau dihitung dari `seed`, layar mengirim daftar pilihan dan dua waktu tekan ke `finishBuild`. Gambar bagiannya di `public/bench/*.webp` |
+| `party.ts` | pesta Tahun Baru | apa adanya, bersama `season.ts`. `midnightOf` memakai jam lokal perangkat. Layar mengirim sepuluh waktu tekan ke `partyShow`; percikannya dihitung di `fireworks-scene.ts` dan bisa digambar dengan Skia |
 | `tow.ts` | mobil derek | apa adanya. Peta jalannya dihitung dari `seed`, layar hanya menggambar. Truknya gambar 3D di `public/tow/*.webp` |
 | `rent.ts` | sewa mobil | apa adanya. Mobil yang disewa adalah `trip` biasa dengan tambahan `rent` |
 | `daytime.ts` | siang dan malam di garasi | ganti `localStorage` saja. Memakai jam setempat di HP, dan pilihannya disimpan terpisah dari simpanan game |
@@ -199,7 +200,7 @@ Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan dan tunjukkan hasil
 1. **Pondasi.** Proyek, layar pembuka, nama pemain, simpanan, garasi dengan satu mobil yang bisa digeser dan diperbesar, bilah atas dan menu bawah.
 2. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, lapak khusus (`bays.ts`), Tata garasi, misi harian dan mingguan sampai 15 baris (`tasks.ts`, `quest.ts`), siang dan malam (`daytime.ts`), bonus harian, tutorial.
 3. **Balapan.** Semua jenis balapan, speedometer, suara mesin, hitungan "one, two, three, go", XP.
-4. **Fitur lain.** Mode cerita, petualangan dengan rintangan dan tokonya, acara, pasar mobil dan sewa mobil (`rent.ts`), mobil derek (`tow.ts`), rakit mesin (`bench.ts`), Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan, kota usaha, sponsor, bioskop drive-in, kuis mobil, kado untuk tetangga, halaman statistik dan rekor, tamu istimewa, garasi impian tetangga, toko oleh-oleh dan stiker, galeri mobil dan hadiah koleksi, main ganti ban, dealer Ferrari, tempat rongsokan, lelang, kopdar, kotak surat, profil dan VIP, lantai 2.
+4. **Fitur lain.** Mode cerita, petualangan dengan rintangan dan tokonya, acara, pasar mobil dan sewa mobil (`rent.ts`), mobil derek (`tow.ts`), rakit mesin (`bench.ts`), pesta Tahun Baru (`party.ts`), Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan, kota usaha, sponsor, bioskop drive-in, kuis mobil, kado untuk tetangga, halaman statistik dan rekor, tamu istimewa, garasi impian tetangga, toko oleh-oleh dan stiker, galeri mobil dan hadiah koleksi, main ganti ban, dealer Ferrari, tempat rongsokan, lelang, kopdar, kotak surat, profil dan VIP, lantai 2.
 5. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari galeri, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman, balapan lawan teman di dalam game, balapan drift, dan balapan oval dengan pit stop.
 6. **Rasa Android.** Getar halus saat menekan tombol dan oper gigi, serta notifikasi saat peti emas siap atau pekerjaan selesai. Minta izin dulu, sediakan tombol mati di Atur, dan jadwalkan di HP tanpa server.
 

@@ -41,12 +41,15 @@ export const seasonsAhead = (now: number) => rounds(now).filter((r) => r.start >
 /** The player's part in the event of now. Tokens of an event that is over wait in `old` to be traded for coins. */
 export function seasonNow(s: Pick<State, "season">, now: number): State["season"] {
   const key = seasonOn(now)?.key ?? ""; if (s.season.key === key) return s.season;
-  return { key, tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: s.season.old + s.season.tokens };
+  const { sum, road } = s.season, late = s.season.key.startsWith("newyear") && sum > 0 ? { sum, road } : s.season.late;
+  return { key, tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: s.season.old + s.season.tokens, sum: 0, road: [], bell: false, show: "", ...(late && !key.startsWith("newyear") && { late }) };
 }
+/** Adds tokens. `sum` keeps counting them after they are traded, for the road of prizes in party.ts. */
+export const gain = (x: State["season"], n: number) => { x.tokens += n; x.sum += n; };
 /** Adds the tokens and the progress for something that just happened. Changes `s.season` only. */
 export function collect(s: Pick<State, "season">, event: cat.EventName, times: number, now: number) {
   s.season = seasonNow(s, now); const x = s.season; if (!x.key) return; const day = new Date(now).toISOString().slice(0, 10); if (x.day !== day) { x.day = day; x.today = 0; }
-  x.counts[event] = (x.counts[event] ?? 0) + times; const n = Math.min(SEASON.perDay - x.today, (TOKENS[event] ?? 0) * times); x.today += n; x.tokens += n;
+  x.counts[event] = (x.counts[event] ?? 0) + times; const n = Math.min(SEASON.perDay - x.today, (TOKENS[event] ?? 0) * times); x.today += n; gain(x, n);
 }
 /** How many things wait to be collected in the event. */
 export function seasonWaits(s: Pick<State, "season">, now: number) {

@@ -12,7 +12,8 @@ import * as cat from "@/game/catalog";
 import { dayOf, tripOf, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
 import { leagueReady } from "@/game/league";
-import { seasonOn, seasonWaits } from "@/game/season";
+import { partyWaits } from "@/game/party";
+import { seasonNow, seasonOn, seasonWaits } from "@/game/season";
 import { changes, judgeCar, showOn, total } from "@/game/show";
 import { useGame, useNow } from "@/game/store";
 import { expoCall, expoNow } from "@/game/expo";
@@ -26,15 +27,15 @@ import { QuizTab } from "./quiz-window";
 import { TiresTab } from "./tires";
 
 const DAY = 86_400_000;
-export const eventsWait = (s: State, now: number) => (s.level >= cat.SHOW.level && s.show.day !== dayOf(now)) || leagueReady(s, now) > 0 || seasonWaits(s, now) > 0 || !!expoCall(s, now) || !!benchNow(s, now);
+export const eventsWait = (s: State, now: number) => (s.level >= cat.SHOW.level && s.show.day !== dayOf(now)) || leagueReady(s, now) > 0 || seasonWaits(s, now) + partyWaits(s, seasonNow(s, now), now) > 0 || !!expoCall(s, now) || !!benchNow(s, now);
 
 /** Everything that comes back by the calendar. */
-export function EventsWindow({ tab, car, onClose, onCar, onTires, onQuiz, onBench }: { onQuiz: () => void; onBench: (kind?: string) => void; tab?: "season" | "expo" | "tires" | "quiz" | "bench"; /** The car of the last tire change. */ car?: string; onTires: (cls: string, car: string) => void; onClose: () => void; onCar: (id: string) => void }) {
-  const { state } = useGame(), { t } = useLang(), now = useNow(1000), n = leagueReady(state, now), k = seasonWaits(state, now), shown = state.show.day === dayOf(now) || state.level < cat.SHOW.level;
+export function EventsWindow({ tab, car, onClose, onCar, onTires, onQuiz, onBench, onShow }: { onShow: () => void; onQuiz: () => void; onBench: (kind?: string) => void; tab?: "season" | "expo" | "tires" | "quiz" | "bench"; /** The car of the last tire change. */ car?: string; onTires: (cls: string, car: string) => void; onClose: () => void; onCar: (id: string) => void }) {
+  const { state } = useGame(), { t } = useLang(), now = useNow(1000), n = leagueReady(state, now), k = seasonWaits(state, now) + partyWaits(state, seasonNow(state, now), now), shown = state.show.day === dayOf(now) || state.level < cat.SHOW.level;
   const [first] = useState(() => tab ?? (expoCall(state, now) ? "expo" : k ? "season" : n && shown ? "league" : "show"));
   return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Acara", "Events")} defaultTab={first} tabs={[
     { value: "expo", label: `${t("Pameran", "Exhibition")}${expoCall(state, now) ? " (1)" : expoNow(now) ? ` · ${t("buka", "open")}` : ""}`, content: <ExpoHall onCar={onCar} /> },
-    { value: "season", label: `${t(...(seasonOn(now)?.season.name ?? ["Musiman", "Seasonal"]))}${k ? ` (${k})` : ""}`, content: <SeasonTab /> },
+    { value: "season", label: `${t(...(seasonOn(now)?.season.name ?? ["Musiman", "Seasonal"]))}${k ? ` (${k})` : ""}`, content: <SeasonTab onShow={onShow} /> },
     { value: "show", label: t("Kontes mobil", "Car show"), content: <CarShow /> },
     { value: "bench", label: `${t("Rakit mesin", "Engine bench")}${benchNow(state, now) ? " (1)" : ""}`, content: <BenchTab onPlay={onBench} /> },
     { value: "tires", label: t("Ganti ban", "Tire change"), content: <TiresTab first={car} onPlay={onTires} /> },

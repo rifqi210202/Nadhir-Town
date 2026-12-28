@@ -46,6 +46,7 @@
 @keyframes hop { 0%, 60%, 100% { transform: none; } 12% { transform: translateY(-9px) rotate(-4deg); } 24% { transform: none; } 36% { transform: translateY(-5px) rotate(4deg); } 48% { transform: none; } }
 @keyframes smoke { 0% { opacity: 1; transform: scale(.25); } 55% { opacity: .9; } 100% { opacity: 0; transform: translate(-45%, -85%) scale(1.45); } }
 @keyframes work { 50% { transform: translateY(-3px) rotate(3deg); } }
+@keyframes party-glow { 15% { opacity: .16; } }
 @keyframes shake { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(-9deg) scale(1.04); } 40%, 80% { transform: rotate(9deg) scale(1.08); } }
 @keyframes burst { 0% { opacity: 0; transform: scale(.15); } 12% { opacity: 1; } 45% { opacity: 1; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.12) translateY(10px); } }
 /** The reel of the Mystery Box: endless, and then the last turn that stops on the car. */
