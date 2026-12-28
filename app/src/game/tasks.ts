@@ -21,6 +21,8 @@ const kinds: Kind[] = [
   // On the road
   { event: "delivery_done", say: (n) => [`Antar ${n} barang`, `Make ${n === 1 ? "a delivery" : `${n} deliveries`}`], day: [[1, 90, 1], [3, 200, 3], [5, 320, 9]], week: [[15, 1500, 4], [25, 2300, 10]] },
   { event: "tour_done", say: (n) => [`Selesaikan ${n} jalan-jalan`, `Finish ${many(n, "long trip")}`], day: [[1, 220, 3], [2, 360, 9]], week: [[5, 2000, 6], [8, 3000, 12]] },
+  { event: "engine_built", say: (n) => [`Rakit ${n} mesin`, `Build ${n === 1 ? "an engine" : `${n} engines`}`], day: [[1, 260, 7], [2, 460, 10]], week: [[5, 1800, 7], [12, 3200, 13]] },
+  { event: "engine_perfect", say: (n) => [`Dapat 3 bintang saat merakit mesin ${n} kali`, `Get 3 stars for building an engine ${times(n)}`], day: [[1, 320, 8]], week: [[3, 1900, 8]] },
   { event: "tow_done", say: (n) => [`Derek ${n} mobil mogok`, `Tow ${n === 1 ? "a car" : `${n} cars`} that broke down`], day: [[1, 220, 6], [3, 420, 9]], week: [[6, 1700, 6], [14, 3000, 12]] },
   { event: "tow_perfect", say: (n) => [`Dapat 3 bintang saat menderek ${n} kali`, `Get 3 stars for towing ${times(n)}`], day: [[1, 300, 8]], week: [[4, 1800, 8]] },
   { event: "car_rented", say: (n) => [`Sewakan mobil ${n} kali`, `Rent out a car ${times(n)}`], day: [[1, 200, 5], [2, 330, 9]], week: [[5, 1500, 5], [10, 2600, 12]] },

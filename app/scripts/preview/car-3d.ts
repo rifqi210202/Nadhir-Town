@@ -1,5 +1,6 @@
 // The one-page version has no bundler to split files, so the 3D part comes in with a script tag the first time it is needed.
-type Live = typeof import("../cars/live.js");
+type Live = typeof import("./three.ts");
 let wait: Promise<Live> | undefined;
 const load = () => (wait ??= new Promise<Live>((done, fail) => { const s = document.createElement("script"); s.src = "car-3d.js"; s.onload = () => done((window as unknown as { GarasiMobil3d: Live }).GarasiMobil3d); s.onerror = () => { wait = undefined; fail(new Error("car-3d.js did not load")); }; document.head.append(s); }));
 export const createViewer = async (...a: Parameters<Live["createViewer"]>) => (await load()).createViewer(...a);
+export const createBench = async (...a: Parameters<Live["createBench"]>) => (await load()).createBench(...a);

@@ -132,7 +132,7 @@ export function leaveRace() { if (!racing) return; silence(); racing = null; if 
 let ear: { motor: Running; tick: ReturnType<typeof setInterval> } | null = null;
 export const LISTEN = 4200;
 /** From a place in time (0 to 1) to the rev bar. */
-const gas = (k: number) => 0.15 + 0.5 * Math.max(0, 1 - Math.abs(k - 0.2) / 0.08) + 0.6 * Math.max(0, 1 - Math.abs(k - 0.4) / 0.09) + 0.85 * (k < 0.52 ? 0 : k < 0.85 ? (k - 0.52) / 0.33 : Math.max(0, 1 - (k - 0.85) / 0.15));
+export const gas = (k: number) => 0.15 + 0.5 * Math.max(0, 1 - Math.abs(k - 0.2) / 0.08) + 0.6 * Math.max(0, 1 - Math.abs(k - 0.4) / 0.09) + 0.85 * (k < 0.52 ? 0 : k < 0.85 ? (k - 0.52) / 0.33 : Math.max(0, 1 - (k - 0.85) / 0.15));
 export function hush() { if (!ear) return; clearInterval(ear.tick); ear.motor.stop(); ear = null; if (playing) wake(); }
 /** False when nothing can be heard now. */
 export function listen(model: string): boolean {

@@ -909,6 +909,18 @@ The owner rejected the flat drawing: neither the truck nor the car behind it loo
 - **The nose goes up with a skew.** Without perspective, turning a car around its rear wheels is nearly a skew upwards in the picture. That needs no second set of car pictures.
 - **Two files more** for the page (a sheet with 3 trucks, hook free and hook tight, and the street).
 
+## The engine bench (v1.85, 2026-12-28)
+
+People bring an engine in pieces. The player picks the parts, tightens the head, sets the timing and starts it. Chosen by the owner, who asked for 3D pictures.
+
+- **One generator, five engines.** `scripts/bench/parts.js` builds an engine from a list of rows and crank angles, so the inline four, flat four, V6, V8 and V12 share every part. The cylinders are real holes, and the pistons follow from the crank angle like in a real engine.
+- **The side is cut open**, like in a museum, so the crankshaft stays in sight after the engine is whole.
+- **Order is a graph, not a list.** A part goes on when the parts it needs are on (`parts` in `bench.ts`). There are many right orders, and a wrong pick explains itself.
+- **The rules only trust picks and presses.** `finishBuild` gets the list of picks (hints are in it) and two times in milliseconds, and builds the engine again.
+- **It moves on the graphics card.** `live.js` is loaded with the first engine. Without WebGL two sheets of pictures of the same models take over. The one-page version puts both live viewers in one file (`scripts/preview/three.ts`), so three.js is there once.
+- **Sound:** every engine plays the voice of a car that has an engine like it, through `listen`. The 3D engine follows the same revs (`gas`).
+
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

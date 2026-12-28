@@ -1,5 +1,6 @@
 // Backups: the save as a file the player keeps. Plain functions, so the tests can run them.
 // A file can come from anywhere, so it is checked field by field before the game opens it.
+import { engines } from "./bench.ts";
 import { trucks } from "./tow.ts";
 import { isLease } from "./rent.ts";
 import { isBuddy, isDuels } from "./duel.ts";
@@ -73,6 +74,7 @@ function check(s: State) {
   for (const i of s.items) { cat.item(i.item); need(!cat.yardThings.some((x) => x.id === i.item)); place(i.place); }
   for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
   for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); need((x.delivery === cat.rental.id) === (x.rent !== undefined) && (x.rent === undefined || isLease(x.rent))); }
+  { const x = s.bench; need(record(x) && record(x.best)); [x.seed, x.n, x.done, x.stars, x.jobs].forEach(count); need(x.seed > 0 && x.stars >= x.jobs && x.stars <= x.jobs * 3 && Object.entries(x.best).every(([k, v]) => engines.some((e) => e.id === k) && [1, 2, 3].includes(v as number))); time(x.at); words([x.day]); }
   { const x = s.tow; need(record(x)); [x.seed, x.truck, x.n, x.done, x.stars, x.jobs].forEach(count); need(x.seed > 0 && x.truck <= trucks.length && x.stars >= x.jobs && x.stars <= x.jobs * 3); time(x.at); words([x.day]); }
   [s.rent.stars, s.rent.n].forEach(count); words(s.rent.done);
   [s.lastCollected, s.claimed, s.today.claimed, [s.daily.day, s.wins.day, s.today.day]].forEach(words);

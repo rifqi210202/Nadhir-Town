@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.85", date: "2026-12-28", name: ["Rakit mesin 3D", "Build an engine in 3D"], changes: [
+    ["Orang membawa mesin yang terbongkar, dan kamu yang merakitnya. Buka Acara, tab Rakit mesin, mulai level 6.", "People bring you engines in pieces, and you put them together. Open Events, tab Engine bench, from level 6."],
+    ["Mesinnya 3D dan bisa kamu putar dengan jari. Pasang kruk as, piston, sabuk timing, busi, dan yang lain dalam urutan yang masuk akal. Awas, ada bebek karet di dalam kotaknya.", "The engine is 3D, and you can turn it with your finger. Fit the crankshaft, pistons, timing belt, spark plugs and the rest in an order that works. Careful, there is a rubber duck in the box."],
+    ["Kencangkan baut dan setel timing pada saat yang tepat, lalu hidupkan. Pistonnya bergerak, sabuknya berputar, dan suaranya sesuai jenis mesinnya.", "Tighten the bolts and set the timing at the right moment, then start it. The pistons move, the belt turns, and it sounds like that kind of engine."],
+    ["Ada lima mesin, dari 4 silinder sampai V12, dengan rak bintang, lima sebutan, misi baru, dan latihan tanpa batas.", "There are five engines, from an inline four to a V12, with a shelf of stars, five titles, new missions and unlimited practice."]] },
   { id: "1.84", date: "2026-12-28", name: ["Mobil derek 3D", "A tow truck in 3D"], changes: [
     ["Ketiga truk derek sekarang model 3D dengan wajahnya masing-masing, difoto dari sudut yang sama dengan mobil yang mogok.", "All three tow trucks are 3D models now, each with a face of its own, seen from the same corner as the car that broke down."],
     ["Di jalan, mobilnya mundur ke pengait lalu moncongnya terangkat. Jalan, rumah, dan pohonnya juga 3D.", "On the road the car rolls up to the hook and its nose goes up. The street, houses and trees are 3D too."]] },

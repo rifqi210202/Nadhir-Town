@@ -65,6 +65,17 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Rakit mesin
+
+Orang membawa mesin yang terbongkar, dan kamu yang merakitnya, mulai level 6:
+
+1. Buka **Acara**, tab **Rakit mesin**, lalu tekan **Rakit**. Mesinnya 3D: geser dengan jari atau mouse untuk memutarnya.
+2. Pilih bagian dari kotak. Urutannya bebas, asal bagian yang dibutuhkannya sudah terpasang. Kalau belum bisa, game menjelaskan alasannya. Bebek karet, donat, dan gelas kopi jangan dipasang.
+3. Setelah kepala silinder dan sabuk timing terpasang, tekan tombol saat tandanya di hijau.
+4. Tekan **Hidupkan mesin** dan dengarkan suaranya.
+
+Ada lima mesin: 4 silinder segaris, Boxer 4 (level 9), V6 (level 13), V8 (level 18), dan V12 (level 26). Rakitan yang rapi dan tekanan yang pas memberi sampai 3 bintang. Pesanan baru datang setiap 25 menit, paling banyak 5 sehari, dan latihan boleh kapan saja.
+
 ## Mobil derek
 
 Jemput mobil orang yang mogok, mulai level 5:
@@ -116,6 +127,7 @@ Garasi mengikuti jam perangkatmu: pagi mulai pukul 05.00, siang 07.00, senja 17.
 - `app/scripts/cars`: model 3D yang menghasilkan gambar mobil
 - `app/public/cars`: gambar mobil yang sudah jadi
 - `app/scripts/tow` dan `app/public/tow`: model 3D truk derek dan gambarnya
+- `app/scripts/bench` dan `app/public/bench`: model 3D mesin di meja rakit dan gambarnya
 - `.claude/skills/garasi-gembul`: panduan untuk Claude Code, terbaca otomatis saat repo ini dibuka
 - `.claude/skills/garasi-gembul-apk`: panduan dan proyek awal untuk membuat APK Android
 - `replica`: riset, rancangan, daftar fitur, dan catatan pengerjaan

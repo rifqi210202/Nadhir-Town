@@ -40,6 +40,7 @@ import { refitPrice, specials } from "./bays.ts";
 import { dayTasks, TASKS, tasksOn, weekTasks, type Task } from "./tasks.ts";
 import { chooseSky, dayParts, lightOf, partAt, skyChoice } from "./daytime.ts";
 import { asksAt, boardAt, fame, fameOf, isLease, quote, RENT, rentals, rentBack, slotsAt as rentSlots, terms, wishes, type Ask } from "./rent.ts";
+import * as bench from "./bench.ts";
 import { callNow, callOf, cityFor, hooked, judgeTow, minutes, TOW, towCalls, towPay, towRanks, trucks } from "./tow.ts";
 import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
@@ -49,7 +50,7 @@ import { pitNow, marketPays, careDue, careOf, carStop, carWorth, carPower, chain
 import { opensAt, rankOf, ranks } from "./levels.ts";
 import { forLoft, lofts, spotsOf, upstairs } from "./loft.ts";
 import { depthSort } from "./iso.ts";
-import { BITE, callFor, countAt, course, gearMs, judge, speedAt, startFor } from "./race.ts";
+import { BITE, callFor, countAt, course, gearMs, judge, speedAt, startFor, random } from "./race.ts";
 import { anyPlate, FREE_PLATE, isPlateText, plates, plateWord, readPlate, regionOf, regions, tidyPlate } from "./plates.ts";
 import { canWash, dirtLevel, isWet, WASH, washPay } from "./wash.ts";
 import { liveries, livery, LIMITS, ownWord, labelOf, PRINTS, readOwn, type Own } from "./livery.ts";
@@ -1777,4 +1778,24 @@ test("tow truck: every map can be driven, the engine judges the way, and calls c
   const last = run({ ...s, tow: { ...s.tow, day: dayOf(T), done: TOW.perDay - 1, stars: towRanks[1].at - 1, jobs: 6 } }, "finishTow", good, T); assert.equal(callNow(last.state, T + TOW.next), null); assert.ok(callNow(last.state, last.state.tow.at) && dayOf(last.state.tow.at) !== dayOf(T)); assert.equal(last.tow?.rank, 1); assert.equal(last.reward?.credits, towRanks[1].credits);
   assert.ok(trucks.every((x, i) => !i || (x.price > trucks[i - 1].price && x.pay > trucks[i - 1].pay && x.wide > trucks[i - 1].wide && x.level > trucks[i - 1].level)));
   assert.deepEqual(readBackup(makeBackup(end.state, T), T)?.state.tow, end.state.tow); const old = structuredClone(g) as Partial<State>; delete old.tow; assert.equal(readBackup(makeBackup(old as State, T), T)?.state.tow.truck, 0); for (const bad of [{ truck: 9 }, { stars: 50 }, { seed: 0 }]) assert.equal(readBackup(makeBackup({ ...s, tow: { ...s.tow, ...bad } }, T), T), null);
+});
+
+test("the engine bench: parts that need each other, wrong ones, steady hands, titles and pay", () => {
+  // Every engine can be built, whichever part that fits is taken next, and every wrong pick has a reason.
+  for (let k = 0; k < 40; k++) { const r = random(k * 97 + 5), on: string[] = []; while (on.length < bench.parts.length) { const can = bench.parts.filter((p) => bench.fits(p.id, on)); assert.ok(can.length); on.push(can[Math.floor(r() * can.length)].id); } assert.deepEqual(bench.assemble(on), { on, slips: 0, whole: true }); }
+  assert.ok(bench.parts.every((p) => !p.needs.length || (p.why[0] && p.why[1]))); assert.ok(bench.engines.every((e) => cat.carModel(e.sound) && motors[e.sound])); assert.deepEqual(bench.assemble(["pistons", "duck", bench.HINT, "crank", "crank", "pistons"]), { on: ["crank", "pistons"], slips: 4, whole: false });
+  const at = (level: number, more: Partial<bench.Bench> = {}) => game({ level, xp: cat.xpFor(level), coins: 0, credits: 0, bench: { ...bench.newBench(77), ...more } });
+  assert.equal(bench.benchNow(at(5), T), null); assert.equal(bench.benchNow(at(6, { at: T + 1 }), T), null);
+  // The box holds every part and two strays, the green spots stay on the bar, and only open engines come.
+  for (let n = 0; n < 300; n++) { const b = bench.buildOf(at(13, { n, best: { i4: 1, b4: 1, v6: 1 } })); assert.equal(b.box.length, 13); assert.equal(new Set(b.box).size, 13); assert.ok(bench.parts.every((p) => b.box.includes(p.id))); assert.ok(b.green.every((g) => g >= 0.3 && g <= 0.8)); assert.ok(["i4", "b4", "v6"].includes(b.kind)); }
+  assert.equal(bench.buildOf(at(9, { n: 4, best: { i4: 3 } })).kind, "b4", "a new engine comes first");
+  const order = bench.parts.map((p) => p.id as string), press = (b: Pick<bench.Build, "green">) => { const find = (ok: (ms: number) => boolean) => { for (let ms = 0; ms < 5000; ms += 10) if (ok(ms)) return ms; throw new Error("no green"); }; return [find((ms) => bench.firmAt(ms, b.green[0])), find((ms) => bench.timedAt(ms, b.green[1]))]; }, miss = (b: Pick<bench.Build, "green">) => { let ms = 0; while (bench.firmAt(ms, b.green[0])) ms += 10; return [ms, press(b)[1]]; };
+  const s = at(6, { stars: 8, jobs: 4, best: { b4: 1 } }), b = bench.benchNow(s, T)!, build = (st: State, picks: string[], hits: number[], now = T) => run(st, "finishBuild", { n: st.bench.n, picks, hits }, now);
+  const good = build(s, order, press(b)); assert.equal(b.kind, "i4"); assert.deepEqual([good.bench!.stars, good.bench!.first, good.bench!.rank], [3, true, 1]); const pay = bench.benchPay(s, "i4", 3); assert.equal(good.state.coins, pay.coins + bench.BENCH.first.coins + bench.benchRanks[1].coins); assert.equal(good.state.credits, 2); assert.equal(good.state.bench.best.i4, 3); assert.equal(good.state.bench.at, T + bench.BENCH.next);
+  assert.equal(build(s, ["duck", ...order], press(b)).bench!.stars, 3, "one slip is fine"); assert.equal(build(s, ["duck", "mug", ...order], press(b)).bench!.stars, 2); assert.equal(build(s, ["duck", "mug", ...order], miss(b)).bench!.stars, 1);
+  // Sent twice pays once. Half an engine, one press or nonsense is refused, and nothing comes before its time.
+  assert.equal(run(good.state, "finishBuild", { n: 0, picks: order, hits: press(b) }, T).state.coins, good.state.coins); refuses("race", () => build(s, order.slice(1), press(b))); refuses("race", () => build(s, order, [100])); refuses("race", () => build(s, order, [100, NaN])); refuses("ended", () => build(good.state, order, press(b)));
+  // After the last one of the day the bench is empty until tomorrow, and a skipped one costs nothing.
+  const last = build(at(6, { day: new Date(T).toISOString().slice(0, 10), done: bench.BENCH.perDay - 1 }), order, press(b)).state; assert.equal(last.bench.at, (Math.floor(T / 86_400_000) + 1) * 86_400_000); const skip = run(s, "skipBuild", { n: 0 }, T).state; assert.deepEqual([skip.bench.n, skip.bench.at, skip.coins], [1, T + bench.BENCH.away, 0]);
+  const old = structuredClone(good.state) as Partial<State>; delete old.bench; assert.equal(upgradeSave(old as State, T).bench.stars, 0);
 });
