@@ -148,7 +148,7 @@ const data = Object.fromEntries(Object.entries(cat).filter(([, v]) => typeof v !
 console.log(JSON.stringify(data));
 ```
 
-Tabel di file lain (`story.ts`, `dare.ts`, `expo.ts`, `hood.ts`, dan seterusnya) diambil dengan cara yang sama. Data gambar ada di `app/src/components/ui`: `car-sheets.json`, `car-skins.json`, `car-nets.json`. Warna ada di `replica/design/tokens.json`.
+Tabel di file lain (`story.ts`, `dare.ts`, `expo.ts`, `hood.ts`, dan seterusnya) diambil dengan cara yang sama. Data gambar ada di `app/src/components/ui`: `car-sheets.json`, `car-skins.json`, `car-nets.json`, dan `tow-sheet.json` untuk truk derek. Warna ada di `replica/design/tokens.json`.
 
 ### Aturan: tulis ulang, lalu buktikan sama
 

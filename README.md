@@ -115,6 +115,7 @@ Garasi mengikuti jam perangkatmu: pagi mulai pukul 05.00, siang 07.00, senja 17.
 - `app/src/components`: tampilan
 - `app/scripts/cars`: model 3D yang menghasilkan gambar mobil
 - `app/public/cars`: gambar mobil yang sudah jadi
+- `app/scripts/tow` dan `app/public/tow`: model 3D truk derek dan gambarnya
 - `.claude/skills/garasi-gembul`: panduan untuk Claude Code, terbaca otomatis saat repo ini dibuka
 - `.claude/skills/garasi-gembul-apk`: panduan dan proyek awal untuk membuat APK Android
 - `replica`: riset, rancangan, daftar fitur, dan catatan pengerjaan

@@ -97,7 +97,7 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 
 - **Aturan** di `app/src/game`: semua file kecuali tujuh di tabel berikut. Daftar lengkap dengan isinya ada di `.claude/skills/garasi-gembul-apk/references/peta-kode.md`.
 - **Rumus suara**: `motors.ts` dan `synth.ts`. Keduanya menerima konteks audio dari luar.
-- **Letak gambar mobil** di `app/src/components/ui`: `car-look.ts`, `car-layers.ts`, `car-sheets.json`, `car-skins.json`, `car-nets.json`. `car-layers.ts` memberi nama lembarnya, dan `assets.ts` memberi gambarnya.
+- **Letak gambar mobil** di `app/src/components/ui`: `car-look.ts`, `car-layers.ts`, `car-sheets.json`, `car-skins.json`, `car-nets.json`, dan `tow-sheet.json` untuk truk derek. `car-layers.ts` memberi nama lembarnya, dan `assets.ts` memberi gambarnya.
 - **Aset** di `app/public`: 390 gambar mobil (78 MB, terakhir berubah di v1.68), latar kota (4 MB), dan 3 file suara.
 - **Warna dan ukuran** di `replica/design/tokens.json`. Buat skrip yang mengubahnya menjadi `tokens.ts`.
 
