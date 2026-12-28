@@ -14,7 +14,7 @@ import { liverySheet } from "@/components/ui/livery-paint";
 import { plateSheet } from "@/components/ui/plate-art";
 import * as cat from "@/game/catalog";
 import { driveOf } from "@/game/drift";
-import { DYNO, dynoCoins, dynoLeft, hpAt, judgePull, marks, newPull, nmAt, pullStep, rpmOf, type Verdict } from "@/game/dyno";
+import { DYNO, dynoCoins, dynoLeft, hpAt, judgePull, marks, newPull, nmAt, nmTop, pullStep, rpmOf, type Verdict } from "@/game/dyno";
 import { carPower, carStop, dayOf, TUTORIAL_DONE, type Outcome, type OwnedCar, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
 import { bang, enterRace, leaveRace, play, revs } from "@/game/sound";
@@ -58,7 +58,7 @@ const dress = async (c: OwnedCar) => { const f = c.fit ?? {}, word = coatOf(f), 
 /** S133. The car on the rollers. The gas is held by finger, mouse or space bar, and only how long it was held is told to the engine of the game. */
 function DynoRun({ car, was, onDone }: { car: OwnedCar; was?: number; onDone: (held: number) => void }) {
   const { t } = useLang(), n = useNumber(), [power] = useState(() => carPower(car)), { model } = car, name = cat.carModel(model).name, canvas = useRef<HTMLCanvasElement>(null), pedal = useRef<HTMLButtonElement>(null), done = useRef(onDone);
-  const live = useRef({ pull: newPull(), held: false, over: 0, u: 0.06, v: 0, load: 0, owed: 0, from: 0, scene: null as Scene | null }), finger = useRef<{ id: number; x: number; y: number } | null>(null), [ready, setReady] = useState<"" | "3d" | "flat">(""), [view, setView] = useState({ u: 0.06, hp: 0, best: 0, tick: 0, held: false, over: false, hot: false }), [say, setSay] = useState<Verdict | "">("");
+  const live = useRef({ pull: newPull(), held: false, over: 0, u: 0.06, v: 0, load: 0, owed: 0, from: 0, scene: null as Scene | null }), finger = useRef<{ id: number; x: number; y: number } | null>(null), [ready, setReady] = useState<"" | "3d" | "flat">(""), [view, setView] = useState({ u: 0.06, hp: 0, best: 0, at: 0, tick: 0, held: false, over: false, hot: false }), [say, setSay] = useState<Verdict | "">("");
   const sign = t("UJI TENAGA", "POWER TEST"), best = t("Tertinggi", "Best");
   useEffect(() => { done.current = onDone; });
   useEffect(() => { enterRace({ model, engine: Math.min(5, cat.tuned(car)) }, undefined, true); return leaveRace; }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,7 +79,7 @@ function DynoRun({ car, was, onDone }: { car: OwnedCar; was?: number; onDone: (h
       l.u = on ? l.u + (pull2.u - l.u) * Math.min(1, dt * 14) : l.u + (idle - l.u) * Math.min(1, dt * (l.u > 0.2 ? 1.3 : 3)); l.v = on ? l.v + (l.u * 30 - l.v) * Math.min(1, dt * 6) : l.v * Math.max(0, 1 - dt * 1.1); l.load += ((on ? 1 : 0) - l.load) * Math.min(1, dt * 7);
       if (pop && now - popped > 130) { popped = now; bang(0); } const hp = on ? hpAt(model, power, Math.max(DYNO.from, l.u)) : 0; revs([Math.max(0.15, Math.min(0.99, l.u)), l.load, 0.5]);
       l.scene?.draw({ now, u: l.u, v: l.v, load: l.load, pop, paint: (g, w, h) => paintScreen(g, w, h, { model, power, pull: pull2, now: on ? hp : pull2.hp, was, name, best }) });
-      setView({ u: l.u, hp, best: pull2.hp, tick: pull2.tick, held: on, over: !!l.over, hot: pop }); if (l.over && !sent && now - l.over > (calm ? 500 : 1700)) { sent = true; done.current(pull2.tick); return; } id = requestAnimationFrame(tick);
+      setView({ u: l.u, hp, best: pull2.hp, at: pull2.at, tick: pull2.tick, held: on, over: !!l.over, hot: pop }); if (l.over && !sent && now - l.over > (calm ? 500 : 1700)) { sent = true; done.current(pull2.tick); return; } id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -95,7 +95,7 @@ function DynoRun({ car, was, onDone }: { car: OwnedCar; was?: number; onDone: (h
         {ready === "flat" && <div className="stage absolute inset-0 grid content-center"><CarStage model={model} paint={car.paint} rim={car.rim} fit={car.fit} label={name} carClass="max-w-72" /><p className="absolute inset-x-2 bottom-2 rounded-md bg-surface/90 px-2 py-1 text-center text-sm">{t("Browser ini tidak bisa menampilkan 3D, jadi mobilnya tampil sebagai gambar.", "This browser cannot show 3D, so the car appears as a picture.")}</p></div>}
         {!ready && <p role="status" className="wide absolute inset-0 z-20 grid place-items-center bg-hud/85 text-lg text-on-hud">{t("Mobil naik ke atas rol...", "The car goes on the rollers...")}</p>}
         <div className="on-hud pointer-events-none absolute top-2 left-2 z-10 flex flex-col items-stretch gap-1.5 text-on-hud"><p className="rounded-md border-2 border-surface bg-hud/90 px-3 py-1 leading-none"><span className="block text-xs font-semibold text-on-hud-muted">{t("Tenaga", "Power")}</span><span className="wide text-xl whitespace-nowrap tabular-nums sm:text-2xl">{n(view.held ? view.hp : view.best)} HP</span></p>
-          <p className="rounded-md border-2 border-surface bg-hud/90 px-3 py-1 leading-none"><span className="block text-xs font-semibold text-on-hud-muted">{t("Torsi", "Torque")}</span><span className="wide text-xl whitespace-nowrap tabular-nums sm:text-2xl">{n(view.held ? nmAt(model, power, Math.max(DYNO.from, view.u)) : 0)} Nm</span></p></div>
+          <p className="rounded-md border-2 border-surface bg-hud/90 px-3 py-1 leading-none"><span className="block text-xs font-semibold text-on-hud-muted">{t("Torsi", "Torque")}</span><span className="wide text-xl whitespace-nowrap tabular-nums sm:text-2xl">{n(view.held ? nmAt(model, power, Math.max(DYNO.from, view.u)) : view.tick ? nmTop(model, power, view.at) : 0)} Nm</span></p></div>
         {say && <p role="status" data-verdict={say} className={clsx("anim-pop wide absolute inset-x-3 bottom-3 z-10 mx-auto w-fit rounded-md border-2 border-surface px-4 py-1.5 text-center leading-5 shadow-pop", say === "clean" ? "bg-light-go text-hud" : say === "soon" || say === "late" ? "bg-coins text-hud" : "bg-danger text-on-danger")}>{t(...verdicts[say])}</p>}
         {ready === "3d" && !say && <button type="button" aria-label={t("Lihat dari sisi lain", "Look from another side")} title={t("Lihat dari sisi lain", "Look from another side")} onClick={() => live.current.scene?.drag(-100, 0)} className="gloss-cta absolute right-2 bottom-2 z-10 grid h-11 w-13 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5"><TurnIcon className="size-7" /></button>}
       </div>
