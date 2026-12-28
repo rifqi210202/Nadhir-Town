@@ -93,7 +93,7 @@ import { ProfilePage, profileCalls } from "./profile-page";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "quiz" | "quiztab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
+type Open = { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "quiz" | "quiztab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "town" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -117,7 +117,7 @@ export function Garage() {
   useTuneDone(!!open && !!state.race);
 
   if (editing) return <EditGarage onDone={() => setEditing(false)} />;
-  if (visiting) return <VisitGarage start={visiting} shopping={shopping} onHome={() => { setVisiting(null); setShopping(false); }} />;
+  if (visiting) return <VisitGarage start={visiting} shopping={shopping} onRace={(id, car) => { setVisiting(null); setShopping(false); setOpen({ w: "race", pal: { id, car } }); }} onHome={() => { setVisiting(null); setShopping(false); }} />;
   const press = async (bay: string) => {
     const run = state.runs.find((r) => r.bay === bay);
     if (!run || runStatus(run, now) === "working") return setOpen({ w: "jobs", bay });
@@ -207,7 +207,7 @@ export function Garage() {
       {open?.w === "engine" && <EngineWindow car={open.car} onClose={() => setOpen({ w: "car", car: open.car })} />}
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={() => back(null)} />}
       {open?.w === "story" && <RaceWindow story onClose={close} />}
-      {open?.w === "race" && <RaceWindow car={open.car} onDare={() => setOpen({ w: "dare" })} onClose={close} />}
+      {open?.w === "race" && <RaceWindow car={open.car} pal={open.pal} onFriends={() => setOpen({ w: "friends" })} onDare={() => setOpen({ w: "dare" })} onClose={close} />}
       {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} onMarket={() => setOpen({ w: "market" })} />}
       {open?.w === "market" && <MarketWindow car={open.car} onClose={close} />}
       {open?.w === "missions" && <MissionsWindow onClose={close} />}
@@ -242,7 +242,7 @@ export function Garage() {
       {open?.w === "town" && <CityMap onGifts={() => setOpen({ w: "gifts" })} onCinema={() => setOpen({ w: "cinema" })} onStickers={() => setOpen({ w: "stickers" })} onDream={() => setOpen({ w: "dream" })} onBiz={() => setOpen({ w: "biz" })} onPassport={() => setOpen({ w: "passport" })} onClose={close} onVisit={(id) => { close(); setUp(false); setVisiting(id); }} onFriends={() => setOpen({ w: "friends" })} />}
       {open?.w === "stats" && <StatsWindow onClose={() => setOpen({ w: "profile", tab: "stats" })} />}
       {open?.w === "gifts" && <GiftWindow who={open.who} onClose={close} />}
-      {open?.w === "friends" && <FriendsWindow onClose={close} onVisit={(id) => { setOpen(null); setUp(false); setVisiting(id); }} />}
+      {open?.w === "friends" && <FriendsWindow onClose={close} onRace={(id) => setOpen({ w: "race", pal: { id } })} onVisit={(id) => { setOpen(null); setUp(false); setVisiting(id); }} />}
       {open?.w === "settings" && <SettingsWindow onClose={close} onMusic={() => setOpen({ w: "music" })} />}
       {open?.w === "music" && <MusicWindow onClose={() => setOpen({ w: "settings" })} />}
     </main>

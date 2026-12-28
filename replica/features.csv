@@ -24,7 +24,7 @@ Fuel per car,economy,should,yes,yes,"owner request: every car has a tank of its 
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
 Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,yes,"rims, tires, body kits, lights and window film: six designs each; suspension: five heights; live preview on all cars, front and back"
 Performance upgrades that change race results,customization,should,yes,yes,"S09 and S36, owner request; eight engine parts per car, exhaust included, five levels each; +2% power per level, up to +80%; 1 to 12 hours per level, or 3 gems for every hour left; the car stays usable"
-Friendly race minigame (green light then three shifts),racing,must,yes,partial,works against 5 computer rivals; real neighbors need accounts
+Friendly race minigame (green light then three shifts),racing,must,yes,partial,works against 5 computer rivals and against the cars of friends from their garage file (S116); live races need accounts
 Practice race with no rival,racing,must,yes,yes,with a pacer car
 Daily cap on friendly race rewards,racing,must,yes,yes,10 a day per rival
 Street races at town locations,racing,should,yes,yes,ours: five own places with three racers each on a drawn map; first win pays the prize; weekly board needs accounts
@@ -101,7 +101,7 @@ Wheelspin at the start of a race,racing,should,yes,yes,"S13; hold the gas and le
 "Obstacles and shops on the map adventure: six kinds of trouble on the road and a shop in every part",events,should,yes,yes,"S114 and S115, owner approved; theirs has obstacles and shops on 200+ stops, details unknown; ours: 30 stops, 5 obstacles and 3 shops a map; clear by hand (three presses), the right car, a tow rope, or around; three pieces for the garage of their own"
 "Special work bays: a paint bay, a tire bay and an engine bay that speed up their own kind of job",jobs,should,no,no,"idea offered to the owner 2026-12-28; today there is one kind of bay"
 "Oval track races",racing,could,no,no,"2010 original had Daytona; ours has drag, drift and Grand Prix; use a made-up track"
-"Race against the cars in the garage file of a friend",racing,should,unknown,no,"idea offered 2026-12-28; the file holds model, parts and engine already; no server needed"
+"Race against the cars in the garage file of a friend",racing,should,unknown,yes,"S116, owner approved; their real car with parts and engine, and how well they drive; as it is or with even power; coins once a day per friend, up to 5 friends; score between you; one mission, one title; no server, so the friend does not see the result"
 "Drive the pizza delivery yourself",jobs,could,no,no,"idea offered 2026-12-28; today a delivery is only a timer"
 "Day and night in the garage",garage,could,unknown,no,"idea offered 2026-12-28"
 "Save a look of a car (paint, rims, livery) and switch to it at once",customization,could,unknown,no,"idea offered 2026-12-28"

@@ -42,7 +42,7 @@ import { CafePanel, CircleWindow, MeetWindow, TalkWindow } from "./kopdar";
 import { RoundTool, Scene } from "./scene";
 
 /** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop. */
-export function VisitGarage({ start, shopping, onHome }: { /** Walks straight into the souvenir shop. */ shopping?: boolean; /** Where to go first. */ start?: string; onHome: () => void }) {
+export function VisitGarage({ start, shopping, onHome, onRace }: { /** Goes home and races this car of a friend. */ onRace: (pal: string, car?: number) => void; /** Walks straight into the souvenir shop. */ shopping?: boolean; /** Where to go first. */ start?: string; onHome: () => void }) {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), day = dayOf(now), waiting = needHelp(state, day), first = (waiting[0] ?? openTo(state)[0]).id;
   const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [cinema, setCinema] = useState(false), [dreaming, setDreaming] = useState(""), [giving, setGiving] = useState(""), [selling, setSelling] = useState<"shop" | "all" | null>(shopping ? "shop" : null), [model, setModel] = useState<string | null>(null);
   // Another week, other cars. A card that is open for one that left closes by itself.
@@ -73,7 +73,7 @@ export function VisitGarage({ start, shopping, onHome }: { /** Walks straight in
         <HudCounter key={gain?.coins ? gain.key : 0} kind="coins" value={state.coins} gain={gain?.coins} />
       </header>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center short:items-start">
-        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : sales ? <HallPanel hall={hall} now={now} className={clsx(panel, "short:w-88!")} onPick={setBidOn} /> : cafe ? <CafePanel meet={meet} now={now} className={clsx(panel, "short:w-88!")} onJoin={() => setJoin(true)} onTalk={setTalk} onCircle={() => setCircle(true)} /> : host ? <HostPanel onGift={() => setGiving(at)} onDream={() => setDreaming(at)} host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} />}
+        {dealer ? <DealerPanel week={sale} now={now} className={clsx(panel, "short:w-88!")} onCar={setModel} /> : junk ? <YardPanel yard={yard} now={now} dig={dig} className={clsx(panel, "short:w-88!")} onCar={setWreck} onRack={() => setRack(true)} /> : sales ? <HallPanel hall={hall} now={now} className={clsx(panel, "short:w-88!")} onPick={setBidOn} /> : cafe ? <CafePanel meet={meet} now={now} className={clsx(panel, "short:w-88!")} onJoin={() => setJoin(true)} onTalk={setTalk} onCircle={() => setCircle(true)} /> : host ? <HostPanel onGift={() => setGiving(at)} onDream={() => setDreaming(at)} host={host} chores={chores} helped={helped} now={now} next={waiting.find((n) => n.id !== at)?.id} onNext={go} /> : <PalPanel pal={pal!} onRace={() => onRace(pal!.id)} />}
         <nav aria-label={t("Tetangga", "Neighbors")} className="on-hud gloss-blue pointer-events-auto w-full overflow-x-auto border-t-4 border-surface pt-1.5 pb-[calc(6px+var(--sb))] short:border-t-3 short:pt-1 short:pr-[var(--sr)] short:pb-[max(2px,var(--sb))] short:pl-[var(--sl)] text-on-hud [scrollbar-width:none]"><div ref={row} className="mx-auto flex w-max">
           <button type="button" onClick={() => setMap(true)} className={cell}><span className={clsx(face, "grid place-items-center border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><MapPin aria-hidden className="size-6" strokeWidth={2.5} /></span><span className={label}>{t("Peta", "Map")}</span></button>
           <button type="button" aria-current={dealer ? "page" : undefined} aria-label={t("Dealer Ferrari", "Ferrari dealer")} onClick={() => go(DEALER)} className={cell}><span className={clsx(face, "grid place-items-center", dealer ? "border-coins" : "border-surface")}><DealerIcon className="size-8 short:size-6" /></span><span className={label}>Ferrari</span></button>
@@ -95,7 +95,7 @@ export function VisitGarage({ start, shopping, onHome }: { /** Walks straight in
                 {wants && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>
               <span className={clsx(label, locked && "inline-flex items-center gap-0.5")}>{locked ? <><Lock aria-hidden className="size-3.5" strokeWidth={3} />Lv {n.level}</> : n.name}</span></button>); })}</div></nav>
       </div>
-      {seen && <CarCard car={seen} owner={cafe ? (seen.id === MINE ? state.name : member(seen.id).name) : garage.name} onClose={() => setSeen(null)} />}
+      {seen && <CarCard car={seen} owner={cafe ? (seen.id === MINE ? state.name : member(seen.id).name) : garage.name} onRace={pal && (() => onRace(pal.id, garage.cars.findIndex((c) => c.id === seen.id)))} onClose={() => setSeen(null)} />}
       {offer && <DealerCar week={sale} offer={offer} onPick={setModel} onClose={() => setModel(null)} />}
       {sales && bidOn === OWN && <OwnSaleWindow onClose={() => setBidOn(null)} />}
       {sales && bidding && <BidWindow onClose={() => { setSeat(null); setBidOn(null); }} onHome={onHome} onSeat={() => setSeat(bidOn)} />}
@@ -112,7 +112,7 @@ export function VisitGarage({ start, shopping, onHome }: { /** Walks straight in
       {selling && <StickerWindow key={`${selling}${at}`} shop={selling === "shop" && hasShop(at) ? at : undefined} here={at} onGo={(id) => { go(id); setSelling("shop"); }} onClose={() => setSelling(null)} />}
       {cinema && <CinemaWindow onClose={() => setCinema(false)} />}
       {map && <CityMap onGifts={() => { setMap(false); setGiving(host ? at : "any"); }} onCinema={() => { setMap(false); setCinema(true); }} onStickers={() => { setMap(false); setSelling("all"); }} onDream={() => { setMap(false); setDreaming(at); }} onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
-      {friends && <FriendsWindow onClose={() => setFriends(false)} onVisit={(id) => { go(id); setFriends(false); }} />}
+      {friends && <FriendsWindow onClose={() => setFriends(false)} onRace={onRace} onVisit={(id) => { go(id); setFriends(false); }} />}
     </main>
   );
 }
@@ -138,19 +138,19 @@ function HostPanel({ host, chores, helped, now, next, onNext, onDream, onGift }:
         </section>
   );
 }
-function PalPanel({ pal }: { pal: Pal }) {
+function PalPanel({ pal, onRace }: { pal: Pal; onRace: () => void }) {
   const { lang, t } = useLang();
   return (
     <section aria-label={pal.name} className={panel}><div className="flex items-center gap-3"><Avatar look={pal.avatar} crop="face" className="size-14 shrink-0 rounded-pill bg-sky" />
-      <div className="min-w-0 grow"><p className="font-bold break-all">{pal.name}</p><p className="text-sm">Level {pal.level}, {t(...holds(pal))}</p><p className="text-sm text-muted">{t(`Keadaan garasinya pada ${sentOn(pal, lang)}. Klik mobilnya untuk melihat partnya.`, `The garage as it was on ${sentOn(pal, lang)}. Click a car to see its parts.`)}</p></div></div></section>
+      <div className="min-w-0 grow"><p className="font-bold break-all">{pal.name}</p><p className="text-sm">Level {pal.level}, {t(...holds(pal))}</p><p className="text-sm text-muted">{t(`Keadaan garasinya pada ${sentOn(pal, lang)}. Klik mobilnya untuk melihat partnya.`, `The garage as it was on ${sentOn(pal, lang)}. Click a car to see its parts.`)}</p></div>{pal.cars.length > 0 && <Button size="sm" className="shrink-0" onClick={onRace}>{t("Balapan", "Race")}</Button>}</div></section>
   );
 }
 
 /** What a neighbor has done to a car, so you can do the same. */
-function CarCard({ car, owner, onClose }: { car: OwnedCar; owner: string; onClose: () => void }) {
+function CarCard({ car, owner, onRace, onClose }: { /** Only for the cars of a friend. */ onRace?: () => void; car: OwnedCar; owner: string; onClose: () => void }) {
   const { t } = useLang(), m = cat.carModel(car.model), on: { id: string; name: Text; level: number; price: number; credits?: number; kind: string }[] = [...(car.rim ? [{ ...cat.rim(car.rim), kind: t("Pelek", "Rims") }] : []), ...Object.entries(car.fit ?? {}).map(([slot, p]) => { if (slot === "sponsor") { const b = brand(p); return { id: `sponsor-${b.id}`, name: [b.name, b.name] as const, level: b.level, price: 0, kind: "Sponsor" }; } if (slot !== "livery" && slot !== "plate") return { ...cat.part(p), kind: t("Part", "Part") }; const x = slot === "plate" ? readPlate(p).style : livery(p); return { ...x, id: `${slot}-${x.id}`, price: x.credits ?? x.coins ?? 0, kind: slot === "plate" ? t("Pelat nomor", "Number plate") : "Livery" }; })];
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={t(`Mobil ${owner}`, `${owner}'s car`)}>
+    <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={t(`Mobil ${owner}`, `${owner}'s car`)} footer={onRace && <Button onClick={onRace}>{t("Balapan lawan mobil ini", "Race this car")}</Button>}>
       <CarStage tall model={car.model} paint={car.paint} rim={car.rim} fit={car.fit} label={m.name} className="rounded-md" carClass="max-w-72" />
       <h3 className="wide mt-3 text-lg">{m.name}</h3><p className="text-sm text-muted">{m.year}, {t(`tenaga ${carPower(car)} HP`, `${carPower(car)} HP`)}</p>
       {on.length > 0 && <ul className="mt-2 divide-y divide-line">{on.map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-1.5"><span><b>{t(...x.name)}</b> <span className="text-sm text-muted">{x.kind}, level {x.level}</span></span>{x.price > 0 && <Price amount={x.price} currency={x.credits ? "credits" : "coins"} className="text-sm" />}</li>)}</ul>}

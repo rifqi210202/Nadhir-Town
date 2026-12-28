@@ -247,7 +247,7 @@ Setiap tahap menghasilkan `.exe` yang bisa dicoba. Selesaikan dan tunjukkan hasi
 3. **Inti permainan.** Pekerjaan bengkel, toko mobil, cat, part, mesin, livery bawaan, Tata garasi, misi, bonus harian, tutorial.
 4. **Balapan.** Semua jenis balapan termasuk drift (`drift.ts`, gambarnya di `drift-scene.ts`), speedometer, suara mesin, hitungan "one, two, three, go", XP.
 5. **Fitur lain.** Mode cerita, petualangan dengan rintangan dan tokonya, acara, pasar mobil, Mystery Box, gacha, peti emas, tetangga, avatar, foto garasi dan album foto, paspor petualangan, kota usaha, sponsor, bioskop drive-in, kuis mobil, kado untuk tetangga, halaman statistik dan rekor, tamu istimewa, garasi impian tetangga, toko oleh-oleh dan stiker, galeri mobil dan hadiah koleksi, main ganti ban, dealer Ferrari, tempat rongsokan, lelang, kopdar, kotak surat, profil dan VIP, lantai 2.
-6. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari komputer, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman.
+6. **Koleksi 3D dan milik pemain.** My Own Cars 3D, livery dari komputer, lagu MP3, Cadangkan dan Pulihkan, kirim garasi ke teman, balapan lawan mobil teman.
 7. **Pemasang.** Setup, ikon, dan uji di Windows yang bersih.
 
 Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa yang belum ada.

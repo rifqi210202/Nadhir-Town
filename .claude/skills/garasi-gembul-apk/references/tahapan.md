@@ -8,12 +8,14 @@ Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan satu, tunjukkan, ba
 | 2. Inti | pekerjaan, toko, cat, part, mesin, pelat nomor, livery bawaan, Tata garasi, misi, bonus harian, tutorial, level, bensin dan servis | S06-S10, S15, S22, S39, S58, S60 |
 | 3. Balapan | drag, semua lawannya, speedometer, suara, Taruhan, Kejuaraan, Grand Prix, kru balap | S12-S14, S32, S40, S62, S71-S73 |
 | 4. Kota dan acara | cerita, petualangan, pasar, lelang, dealer, rongsokan, kopi darat, Mystery Box, gacha, peti emas, pameran, main ganti ban, musim, tetangga, lantai 2, surat | S20, S21, S114, S115, S29-S31, S33, S35, S37, S41-S43, S46, S47, S52, S54, S56, S57, S61, S63, S64, S66-S70, S75, S76 |
-| 5. Milik pemain | profil, avatar, galeri dan My Own Cars 3D, livery dari foto, lagu MP3, foto dan album, paspor petualangan, kota usaha, tamu istimewa, garasi impian, toko oleh-oleh dan stiker, kirim garasi ke teman | S19, S24, S26, S34, S36, S44, S45, S53, S65, S74, S77-S92 |
+| 5. Milik pemain | profil, avatar, galeri dan My Own Cars 3D, livery dari foto, lagu MP3, foto dan album, paspor petualangan, kota usaha, tamu istimewa, garasi impian, toko oleh-oleh dan stiker, kirim garasi ke teman, balapan lawan teman | S19, S24, S26, S34, S116, S36, S44, S45, S53, S65, S74, S77-S92 |
 | 6. Rasa Android | getar halus, notifikasi (minta izin dulu, bisa dimatikan di Atur, dijadwalkan di HP tanpa server) | |
 
 Main ganti ban (S76): aturannya sudah lengkap di `press` (`app/src/game/tires.ts`), jadi layar Android hanya menggambar. Hitung tekanan saat jari turun (`onPressIn`), bukan saat diangkat, dan izinkan dua jari sekaligus. Roda, baut, dan rem digambar dengan SVG di `tire-art.tsx`.
 
 Album foto (S77 sampai S79): aturannya di `app/src/game/album.ts` dan jalan apa adanya. `album-shelf.ts` memakai IndexedDB, jadi ganti dengan file lewat `expo-file-system` dan daftar isinya. Foto mobil digabung dari latar kota, gambar 3D, dan papan nama (`takeCarPhoto` di `photo.ts`). Foto tidak ikut di file cadangan, jadi halaman hadiah harus tetap jalan tanpa filenya.
+
+Balapan lawan teman (S116, v1.76): aturannya di `app/src/game/duel.ts` dan jalan apa adanya. File temannya sama persis dengan versi web, jadi pemain APK dan pemain web bisa saling melawan. Kerjakan setelah kirim garasi ke teman (S34) selesai.
 
 Rintangan dan toko di petualangan (S114, S115): aturannya di `app/src/game/trail.ts` dan jalan apa adanya. Gambar rintangannya SVG di `trail-stops.tsx`, tiga potong yang hilang satu per satu; pindahkan ke `react-native-svg` dan gerakkan potongannya dengan Animated. Jarumnya dihitung dari waktu lewat `needleAt`, dan yang dikirim ke `clearBlock` adalah milidetik sejak ronde dimulai, jadi ukur saat jari menyentuh, bukan saat dilepas.
 

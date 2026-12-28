@@ -817,6 +817,17 @@ The owner asked for features the reference game has and ours lacks, and picked t
 - **Three pieces for the garage**, one a map. The best price in the shop is 30% off and selling pays half, so there is no money in buying and selling.
 - No new picture files.
 
+## Racing the cars of friends (v1.76, 2026-12-28)
+
+There is no server, so the friend is not there. Their car is, from the garage file they sent (S34), with its parts and its engine.
+
+- **How they drive goes along.** A car alone would make every friend the same rival. `duel.form` follows the player's own races: the points of a race without the part that comes from the car, 30 to 95, and each race moves it by a quarter. The file carries it as `skill`. Files from before have none and count as 67. The window and the guide say that it is in the file.
+- **As it is, or even.** Friends are rarely at the same level. Even gives their car the power of yours, so only the driving counts. Rivals can have a `power` of their own for that, and `rivalPower` reads it.
+- **The id says it all**, like with challengers: friend, car, kind of race and the power it was made for. If the car changed since, the race does not open.
+- **Coins once a day per friend, five friends a day.** Files can be edited, so the prize depends on the strength of the car only between half and one and a half times. No gems. Your own file works as a sparring partner and pays nothing.
+- **The score stays here.** The friend does not see it. A removed friend takes the score along.
+- No new picture files.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.76", date: "2026-12-28", name: ["Balapan lawan teman", "Race your friends"], changes: [
+    ["Balapan melawan mobil teman dari file garasi yang mereka kirim. Buka Balapan lalu Lawan teman, atau tekan Balapan saat berkunjung ke garasinya.", "Race the cars of your friends from the garage files they sent. Open Races and then Friends, or press Race on a visit to their garage."],
+    ["Mobilnya tampil persis seperti di garasi mereka, dengan tenaga mesinnya. Cara menyetir temanmu juga ikut di file yang dibuat mulai versi ini.", "The car looks just like it does in their garage and has the power of its engine. Files made from this version on also carry how well your friend drives."],
+    ["Mobil temanmu jauh lebih kuat? Pilih Setara, dan tenaganya disamakan dengan mobilmu.", "Is your friend's car much stronger? Pick Even, and it gets the same power as yours."],
+    ["Setiap teman memberi koin sekali sehari, dan skor kalian berdua dicatat.", "Each friend pays coins once a day, and the score between you is kept."],
+    ["Satu misi baru dan satu gelar baru: Sahabat Aspal.", "One new mission and one new title: Friendly Rival."]] },
   { id: "1.75", date: "2026-12-28", name: ["Rintangan dan toko di petualangan", "Obstacles and shops on the adventure"], changes: [
     ["Peta petualangan sekarang punya rintangan: jalan tergenang, pasir, pohon tumbang, batu longsor, lumpur, dan kabut tebal. Setiap peta punya tiga jenis.", "The adventure map has obstacles now: a flooded road, sand, a fallen tree, a rockslide, mud and thick fog. Every map has three kinds."],
     ["Bereskan sendiri dengan menekan tiga kali saat jarum di hijau. Makin pas tekananmu, makin besar hadiahnya, dan jalannya selalu terbuka di akhir.", "Clear them yourself: press three times while the needle is in the green. The better you do, the more you get, and the road is always open in the end."],
