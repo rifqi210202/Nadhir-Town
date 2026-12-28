@@ -112,7 +112,7 @@ function check(s: State) {
   need(record(s.junk)); words([s.junk.day, s.junk.last]); words(s.junk.taken); count(s.junk.n); counts(s.junk.parts); need(Object.keys(s.junk.parts).every(isKind) && Array.isArray(s.junk.cars) && s.junk.cars.length <= JUNK.cars);
   for (const c of s.junk.cars) { words([c.id]); cat.carModel(c.model); counts(c.need); counts(c.got); need(Object.keys(c.need).length > 0 && [...Object.keys(c.need), ...Object.keys(c.got)].every(isKind) && Object.entries(c.got).every(([k, n]) => n <= (c.need[k as keyof typeof c.need] ?? 0)) && Object.values(c.need).every((n) => n > 0) && !ids.includes(c.id)); }
   need(new Set(s.junk.cars.map((c) => c.id)).size === s.junk.cars.length);
-  need(record(s.chest)); words([s.chest.last]); time(s.chest.at); words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1));
+  need(record(s.chest)); words([s.chest.last]); time(s.chest.at); words([s.box.day, s.box.last]); need(Number.isInteger(s.trail.season) && s.trail.season >= -1 && s.trail.picks.length <= 30 && s.trail.picks.every((p) => p === 0 || p === 1)); need(record(s.pack)); [s.pack.rope, s.pack.lunch].forEach(count); words(s.pack.bought);
   need(record(s.chains)); Object.values(s.chains).forEach((c) => { count(c.step); count(c.from); });
 }
 

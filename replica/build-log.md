@@ -803,6 +803,20 @@ The owner picked this one from the list of ideas. The profile already had a smal
 - Days change at midnight UTC, like every other thing that happens once a day in this game.
 - No new picture files.
 
+## Obstacles and shops on the adventure (v1.75, 2026-12-28)
+
+The owner asked for features the reference game has and ours lacks, and picked this one. The site of the reference still answers 403, also now that the network of the session allows it, so this rests on search extracts: they name bosses, obstacles, shops and chests, and say nothing about how these work. The rules and drawings are ours.
+
+- **The map itself did not change.** `layOut` goes over the finished map with chance of its own and replaces plain coin stops. Forks, chests, fuel stops and bosses stay where they were, so a player in the middle of a map keeps the road they took. The order of the draws must stay as it is for the same reason.
+- **A shop, then an obstacle**, in every part. A rope from the shop helps right away. In parts two and three the fork with the fuel stop has an obstacle on the other road.
+- **Four ways past an obstacle.** By hand always works and costs nothing extra: 0 to 3 good presses pay 20, 40, 70 or 100%. The road opens in any case, so nobody gets stuck. The right car and a tow rope pay in full, the long way costs 2 more fuel and pays nothing.
+- **The engine judges the presses.** The page sends the ms since the start of each round, and `isHit` decides with the same formula that draws the needle. The green parts follow from the place on the map, so closing the window and trying again changes nothing.
+- **An off-roader that was lowered** does not count as one. That was checked, because a slammed Jimny in a flood looked silly.
+- **The lunch box** pays 50% more at the next three stops with coins, not at bosses. The long way around does not use it up.
+- **The pack** (`pack`) stays when the map changes. Only the list of what was bought starts again.
+- **Three pieces for the garage**, one a map. The best price in the shop is 30% off and selling pays half, so there is no money in buying and selling.
+- No new picture files.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

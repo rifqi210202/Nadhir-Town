@@ -26,7 +26,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S15 | `MissionsWindow` | `game/missions.tsx:27` | Opens on the tab that has something to collect |
 | S19 | `AvatarWindow` | `game/avatar-window.tsx:19` | Trying things on is free. One button pays for whatever is new and saves the whole look |
 | S20 | `SurpriseBox` | `game/box-window.tsx:31` | a tab of the Mystery Box window. The prize is drawn by the rules; this only opens the lid. Every chance is on the page before you pay |
-| S21 | `TrailWindow` | `game/trail-window.tsx:29` | A new map every two weeks. The prizes are always shown before you choose a road |
+| S21 | `TrailWindow` | `game/trail-window.tsx:30` | A new map every two weeks. The prizes are always shown before you choose a road |
 | S22 | `LoginBoard` | `game/login-window.tsx:20` | The gift of today on top, then the week and the month it belongs to |
 | S24 | `Guide` | `game/landing.tsx:78` | the guide half. Numbers come from the catalog, so they cannot go stale |
 | S24 | `Versions` | `game/landing.tsx:162` | the other half: what is new, newest first |
@@ -107,6 +107,8 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S107 | `GiftWindow` | `game/gift-window.tsx:28` | Who gets it, what is in it, and how it is wrapped |
 | S108 | `Opened` | `game/gift-window.tsx:63` | The neighbor opens it |
 | S109 | `StatsWindow` | `game/stats-window.tsx:154` | to S113. The book with everything the game knows about you. It changes nothing |
+| S114 | `BlockWindow` | `game/trail-stops.tsx:82` | Something lies on the road: drive straight over it with the right car, use a tow rope, clear it by hand, or take the long way around |
+| S115 | `TrailShop` | `game/trail-stops.tsx:152` | A shop along the road, with three things. The road only goes on when you press the button at the bottom |
 
 ## Semua file tampilan
 
@@ -115,7 +117,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | File | KB | Aksi | Isi |
 |---|---|---|---|
 | `game/album.tsx` | 19 | ownPhoto, claimPage | What the photo is of, in the language of now. |
-| `game/art.tsx` | 69 |  | Garage furniture, built from boxes and round parts so it can turn. All of it is ours. |
+| `game/art.tsx` | 71 |  | Garage furniture, built from boxes and round parts so it can turn. All of it is ours. |
 | `game/auction-hall.tsx` | 33 | auctionJoin, auctionBid, auctionEnd, auctionCollect, auctionSell | What is open in the hall: a lot by its id, or your own car. |
 | `game/avatar-window.tsx` | 8 | dress | S19. Trying things on is free. One button pays for whatever is new and saves the whole look. |
 | `game/backup.tsx` | 6 |  | Hands the save to the player as a file. |
@@ -210,7 +212,8 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/town-map.tsx` | 8 |  | The town. Each pin is a real button; the drawing under it is only a picture. |
 | `game/town-view.tsx` | 2 |  | The home town as a flat street seen from the side: sky, sun, houses and road, for the first page and the start. The road starts at `road` percent from the top. |
 | `game/trail-map.tsx` | 17 |  | One part of the adventure, ten steps. Only the stops you can drive to are buttons. |
-| `game/trail-window.tsx` | 8 | travel | Shown after the last boss. |
+| `game/trail-stops.tsx` | 29 | clearBlock, travel, trailBuy | S114. Something lies on the road: drive straight over it with the right car, use a tow rope, clear it by hand, or take the long way around. |
+| `game/trail-window.tsx` | 9 | travel | Shown after the last boss. |
 | `game/visit.tsx` | 26 | visit, help | S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or … |
 | `game/wash-window.tsx` | 17 | washCar | S61. Wash a dirty car by hand: soap, then water. The coins come when it is clean. |
 | `game/weather.tsx` | 5 |  | What falls from the sky in each season. One small tile is repeated over the whole layer, and only the layer moves, so a phone has little to do. |

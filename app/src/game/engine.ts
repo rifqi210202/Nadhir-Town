@@ -5,7 +5,7 @@ import * as cat from "./catalog.ts";
 import { DARE, dareNow, darePrize, dareRace, dareSeed } from "./dare.ts";
 import { EXPO, expoNow, expoOf, expoPlace, type ExpoEntry } from "./expo.ts";
 import { asks, demand, forGems, MARKET, offers, pushOf, tickOf } from "./market.ts";
-import { trailNow, type Stop as TrailStop } from "./trail.ts";
+import { boughtKey, CLEAR, crosses, goodsAt, GOODS, greens, isHit, trailNow, type GoodId, type Pack, type Stop as TrailStop } from "./trail.ts";
 import { betNow, bettorsIn, carOf } from "./bet.ts";
 import { CHORES, choresOn, HEARTS, helpedAt, neighbors } from "./hood.ts";
 import { AGAIN, insteadOf, modeOf, racerOf, storyRace, type ModeId, type Prize, type StoryRace } from "./story.ts";
@@ -132,6 +132,8 @@ export type State = {
   sponsor: Sponsors;
   /** The map adventure: which season, and the road taken at every step so far. */
   trail: { season: number; picks: number[] };
+  /** What you bought in the shops along the map and still have, see trail.ts. */
+  pack: Pack;
   /** Employees you hired, with the jobs each one has finished. */
   crew: Record<string, number>;
   /** Who comes along to races, and how often each one did. */
@@ -175,7 +177,9 @@ export type State = {
   league: { week: number; points: number; claimed: number[]; prizes: { week: number; points: number; place: number }[] };
 };
 export type Reward = { coins?: number; credits?: number; xp?: number; levels: number[] };
-export type Outcome = { reward?: Reward; /** Records of yours that this race broke. */ records?: BestId[]; /** How a gift was received. The coins and gems of new bows are in the reward. */ given?: GiftResult; /** How a drift race ended. */ drift?: DriftResult; /** How a quiz ended. The coins, gems and XP are in the reward. */ quiz?: QuizResult; /** How a show at the drive-in went. `first`: three stars for this film for the first time. */ show?: Bill & { film: string; first: boolean; /** More stars than ever for this film. */ record: boolean }; /** What the race did for the brands on the cars that were in it. `full` when it reached the goal of the week. */ ads?: { deal: string; add: number; full: boolean }[]; /** A sponsor paid. `end` is the end of the contract, "full" when no week was missed. */ deal?: { brand: string; end?: "full" | "part" }; /** A sticker was bought. `full` brought the gift for all stickers of that shop, which is in the reward. */ sticker?: { id: string; full: boolean }; /** A dream car was shown. Without stars it is not alike enough and nothing was paid. `full` brought the gift for all dreams of this neighbor, which is in the reward. */ dream?: { id: string; stars: number; dress: Dress; wrong: DreamKey[]; memory: boolean; again: boolean; full: boolean }; /** The part that is still wrong, or null when nothing is. */ hint?: DreamKey | null; /** A ride with a special guest. The gifts of new friendships are in the reward. */ ride?: { who: string; stars: number; hearts: number; bonds: number[] }; /** The pages of the album that a photo helped to fill. */ pages?: string[]; /** What a talk at the coffee shop brought. `bond` is set when you got closer. */ talk?: { good: boolean; fame: number; fresh: boolean; bond?: number; all?: true }; /** How many of the coins were for collecting quickly. */ quick?: number; /** How a tire change ended. The coins and the XP are in the reward. */ tires?: TireResult; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** A coin race. `coins` is the pot, only for the winner of the final. */ pot?: { spot: Spot; stage: 0 | 1; won: boolean; coins?: number }; /** A race of a championship: the place in it, and in the end the place in the season. */ champ?: { id: string; run: Season; place: number; end?: { place: number; first: boolean } }; /** A finished team race. `cup` is set when it brought the cup, `first` when it was the first one of its kind. */ prix?: PrixVerdict & { id: string; stage: number; cup?: true; first?: true }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** What a search in the junkyard brought. */ dug?: Dug; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
+/** The ways past an obstacle on the map. */
+export type Way = "car" | "rope" | "hand" | "around";
+export type Outcome = { reward?: Reward; /** How you got past an obstacle. `hits` are the good presses, by hand. */ cleared?: { how: Way; hits?: number }; /** The lunch box made this stop pay more. */ fed?: true; /** Records of yours that this race broke. */ records?: BestId[]; /** How a gift was received. The coins and gems of new bows are in the reward. */ given?: GiftResult; /** How a drift race ended. */ drift?: DriftResult; /** How a quiz ended. The coins, gems and XP are in the reward. */ quiz?: QuizResult; /** How a show at the drive-in went. `first`: three stars for this film for the first time. */ show?: Bill & { film: string; first: boolean; /** More stars than ever for this film. */ record: boolean }; /** What the race did for the brands on the cars that were in it. `full` when it reached the goal of the week. */ ads?: { deal: string; add: number; full: boolean }[]; /** A sponsor paid. `end` is the end of the contract, "full" when no week was missed. */ deal?: { brand: string; end?: "full" | "part" }; /** A sticker was bought. `full` brought the gift for all stickers of that shop, which is in the reward. */ sticker?: { id: string; full: boolean }; /** A dream car was shown. Without stars it is not alike enough and nothing was paid. `full` brought the gift for all dreams of this neighbor, which is in the reward. */ dream?: { id: string; stars: number; dress: Dress; wrong: DreamKey[]; memory: boolean; again: boolean; full: boolean }; /** The part that is still wrong, or null when nothing is. */ hint?: DreamKey | null; /** A ride with a special guest. The gifts of new friendships are in the reward. */ ride?: { who: string; stars: number; hearts: number; bonds: number[] }; /** The pages of the album that a photo helped to fill. */ pages?: string[]; /** What a talk at the coffee shop brought. `bond` is set when you got closer. */ talk?: { good: boolean; fame: number; fresh: boolean; bond?: number; all?: true }; /** How many of the coins were for collecting quickly. */ quick?: number; /** How a tire change ended. The coins and the XP are in the reward. */ tires?: TireResult; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** A coin race. `coins` is the pot, only for the winner of the final. */ pot?: { spot: Spot; stage: 0 | 1; won: boolean; coins?: number }; /** A race of a championship: the place in it, and in the end the place in the season. */ champ?: { id: string; run: Season; place: number; end?: { place: number; first: boolean } }; /** A finished team race. `cup` is set when it brought the cup, `first` when it was the first one of its kind. */ prix?: PrixVerdict & { id: string; stage: number; cup?: true; first?: true }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** What a search in the junkyard brought. */ dug?: Dug; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
   /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean };
   /** The race crew that was there, and what they added. It is already in the reward. `spared` means the strain did no harm. */ pit?: { crew: string[]; coins: number; xp: number; free: boolean; spared: boolean };
   /** The car that came out of the gacha, how many of that model you had before, and whether it went to storage. */ gacha?: { model: string; had: number; stored: boolean };
@@ -184,7 +188,7 @@ export type Outcome = { reward?: Reward; /** Records of yours that this race bro
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -248,7 +252,7 @@ export function upgradeSave(s: State, now: number): State {
   if (!s.avatar || !cat.validLook(s.avatar)) s.avatar = { ...cat.DEFAULT_LOOK };
   s.chains ??= {}; s.styles = (s.styles ?? []).filter((id) => cat.roomStyles.some((x) => x.id === id));
   const { floor, wall } = s.room ?? {}; s.room = { floor: cat.isRoomStyle("floor", floor) ? floor : cat.DEFAULT_ROOM.floor, wall: cat.isRoomStyle("wall", wall) ? wall : cat.DEFAULT_ROOM.wall };
-  s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] };
+  s.box ??= { day: "", last: "" }; s.trail ??= { season: -1, picks: [] }; s.pack ??= { rope: 0, lunch: 0, bought: [] };
   s.rode ??= { day: "", ids: [] }; s.show ??= { day: "", level: 1, place: 0, car: null }; s.league ??= { week: 0, points: 0, claimed: [], prizes: [] };
   s.quest ??= { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } };
   // Until version 1.15 only days in a row were counted.
@@ -369,7 +373,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, profile: structuredClone(NEW_PROFILE), vip: structuredClone(NO_VIP), kopdar: structuredClone(NO_CLUB), prix: structuredClone(NO_PRIX), champ: structuredClone(NO_CHAMP), pot: structuredClone(NO_POT), mail: structuredClone(NO_MAIL), coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), passport: structuredClone(NO_PASSPORT), stickers: structuredClone(NO_STICKERS), sponsor: structuredClone(NO_SPONSORS), cinema: structuredClone(NO_CINEMA), quiz: structuredClone(NO_QUIZ), drift: structuredClone(NO_DRIFT), gifts: structuredClone(NO_GIFTS), stats: structuredClone(NO_STATS), business: structuredClone(biz.NO_BUSINESS), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, celeb: { seed: dareSeed(first), n: 0, at: 0, level: 1, day: "", done: 0, book: {} }, dream: { seed: dareSeed(first), day: "", done: 0, open: null, wall: {} }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), passport: structuredClone(NO_PASSPORT), stickers: structuredClone(NO_STICKERS), sponsor: structuredClone(NO_SPONSORS), cinema: structuredClone(NO_CINEMA), quiz: structuredClone(NO_QUIZ), drift: structuredClone(NO_DRIFT), gifts: structuredClone(NO_GIFTS), stats: structuredClone(NO_STATS), business: structuredClone(biz.NO_BUSINESS), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, celeb: { seed: dareSeed(first), n: 0, at: 0, level: 1, day: "", done: 0, book: {} }, dream: { seed: dareSeed(first), day: "", done: 0, open: null, wall: {} }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, pack: { rope: 0, lunch: 0, bought: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0 }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -407,12 +411,12 @@ function page(s: State, x: StoryRace, car: OwnedCar, now: number): Outcome {
 function walk(s: State, stop: TrailStop, pick: number, now: number, car?: OwnedCar): Outcome {
   const t = trailNow(s, now), last = t.at === t.steps.length - 1; s.trail = { season: t.season, picks: [...t.picks, pick] }; happened(s, "trail_step", now); const there = trailPlace(now, t.at); if (there) arrive(s, there);
   if (stop.tank && car) car.fuel = tank(car).amount + stop.tank;
-  let coins = stop.coins, prize: Drawn | undefined;
+  let coins = stop.coins, prize: Drawn | undefined; const fed = (!!coins && s.pack.lunch > 0 && stop.kind !== "boss") || undefined; if (fed) { s.pack.lunch--; coins = Math.round(coins! * (1 + GOODS.more)); }
   if (last) {
     happened(s, "trail_done", now); prize = { id: "trail", item: t.map.souvenir };
     if (s.items.some((x) => x.item === t.map.souvenir)) { prize.again = true; coins = (coins ?? 0) + cat.TRAIL.again; } else give(s, `trail-${t.season}`, t.map.souvenir);
   }
-  return { ...(prize && { prize }), reward: earn(s, { coins, credits: stop.credits, xp: stop.kind === "boss" ? cat.TRAIL.bossXp : cat.TRAIL.xp }) };
+  return { ...(prize && { prize }), ...(fed && { fed }), reward: earn(s, { coins, credits: stop.credits, xp: stop.kind === "boss" ? cat.TRAIL.bossXp : cat.TRAIL.xp }) };
 }
 
 /** People talk about you. Every new rank brings a letter with a gift. */
@@ -1291,9 +1295,32 @@ export const actions = {
   /** One step on the map adventure. The season and the step say which click this is, so it never counts twice. */
   travel(s: State, i: { season: number; step: number; pick: number; car: string }, now: number): Outcome {
     const t = trailNow(s, now); need(i.season === t.season, "ended"); if (i.step < t.at) return {};
-    const stop = i.step === t.at ? t.here?.[i.pick] : undefined; need(stop && stop.kind !== "boss", "gone");
+    const stop = i.step === t.at ? t.here?.[i.pick] : undefined; need(stop && stop.kind !== "boss" && stop.kind !== "block", "gone");
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.TRAIL.level, "level"); const c = freeCar(s, i.car, now); drive(s, c, stop.fuel, now);
     return walk(s, stop, i.pick, now, c);
+  },
+  /** Past something that lies on the road: straight over it, with a tow rope, by hand, or the long way around. By hand, `presses` are the ms from the start of each round, and the coins follow from them. */
+  clearBlock(s: State, i: { season: number; step: number; pick: number; car: string; how: Way; presses?: number[] }, now: number): Outcome {
+    const t = trailNow(s, now); need(i.season === t.season, "ended"); if (i.step < t.at) return {};
+    const stop = i.step === t.at ? t.here?.[i.pick] : undefined; need(stop?.kind === "block", "gone"); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.TRAIL.level, "level");
+    const c = freeCar(s, i.car, now); let hits: number | undefined, share = 1;
+    if (i.how === "car") need(crosses(c, stop.block!), "block");
+    else if (i.how === "rope") { need(s.pack.rope > 0, "block"); s.pack.rope--; }
+    else if (i.how === "around") share = 0;
+    else {
+      const p = i.presses; need(i.how === "hand" && Array.isArray(p) && p.length === CLEAR.rounds.length && p.every((x) => Number.isInteger(x) && x >= 60 && x <= 3_600_000), "block");
+      const green = greens(t.season, t.at, i.pick); hits = p.filter((x, n) => isHit(x, n, green[n])).length; share = CLEAR.pays[hits];
+    }
+    drive(s, c, stop.fuel + (i.how === "around" ? CLEAR.around : 0), now); if (i.how !== "around") happened(s, "block_cleared", now);
+    return { ...walk(s, { ...stop, coins: Math.round((stop.coins! * share) / 10) * 10 || undefined }, i.pick, now, c), cleared: { how: i.how, ...(hits !== undefined && { hits }) } };
+  },
+  /** Buys one thing in the shop you stand at. Each of the three is there once. `id` is for the piece for the garage. */
+  trailBuy(s: State, i: { season: number; step: number; good: GoodId; price: number; id: string }, now: number): Outcome {
+    const t = trailNow(s, now); need(i.season === t.season, "ended"); need(i.step === t.at && t.here?.[0].kind === "shop", "gone"); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.TRAIL.level, "level");
+    const key = boughtKey(t.season, t.at, i.good); if (s.pack.bought.includes(key)) return {};
+    const g = goodsAt(t.season, t.at).find((x) => x.id === i.good); need(g, "gone"); need(g.price === i.price, "price"); need(!g.item || !s.items.some((x) => x.item === g.item), "claimed"); pay(s, { coins: -g.price });
+    s.pack.bought = [...s.pack.bought.filter((x) => x.startsWith(`${t.season}-`)), key]; if (g.id === "fuel") s.can += GOODS.fuel; else if (g.id === "rope") s.pack.rope++; else if (g.id === "lunch") s.pack.lunch += GOODS.lunch; else { need(!s.items.some((x) => x.id === i.id), "claimed"); give(s, i.id, g.item!); }
+    happened(s, "trail_shop", now); return {};
   },
   skipTutorial(s: State, _: object): Outcome { s.tutorial = TUTORIAL_DONE; return {}; },
 };

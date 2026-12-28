@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.75", date: "2026-12-28", name: ["Rintangan dan toko di petualangan", "Obstacles and shops on the adventure"], changes: [
+    ["Peta petualangan sekarang punya rintangan: jalan tergenang, pasir, pohon tumbang, batu longsor, lumpur, dan kabut tebal. Setiap peta punya tiga jenis.", "The adventure map has obstacles now: a flooded road, sand, a fallen tree, a rockslide, mud and thick fog. Every map has three kinds."],
+    ["Bereskan sendiri dengan menekan tiga kali saat jarum di hijau. Makin pas tekananmu, makin besar hadiahnya, dan jalannya selalu terbuka di akhir.", "Clear them yourself: press three times while the needle is in the green. The better you do, the more you get, and the road is always open in the end."],
+    ["Mobil yang cocok bisa langsung menerobos: ban lumpur, suspensi tinggi, Rak Petualang, Lampu Reli, atau mobil 4x4 seperti Jimny. Bisa juga pakai tali derek, atau jalan memutar.", "The right car drives straight on: mud tires, a raised suspension, the Adventure Rack, Rally Lamps, or a 4x4 like the Jimny. Or use a tow rope, or take the long way around."],
+    ["Setiap bagian peta punya toko dengan tiga barang: jeriken, tali derek, bekal makan yang menambah 50% koin, dan satu barang yang sedang diskon 30%.", "Every part of the map has a shop with three things: a jerrycan, a tow rope, a lunch box that adds 50% coins, and one of them is 30% off."],
+    ["Tiga pajangan garasi baru, satu untuk setiap peta: perahu layar, api unggun, dan orang-orangan sawah. Hanya dijual di toko petualangan.", "Three new pieces for your garage, one for each map: a sailboat, a campfire and a scarecrow. Only sold in the adventure shops."],
+    ["Dua misi baru dan satu gelar baru: Pembuka Jalan.", "Two new missions and one new title: Trailblazer."]] },
   { id: "1.74", date: "2026-12-28", name: ["Halaman statistik", "Statistics page"], changes: [
     ["Buka Profil, lalu Statistik, lalu Buka halaman statistik. Di sana ada tipe pemainmu, angka-angka utama, dan apa yang paling sering kamu lakukan.", "Open Profile, then Statistics, then the statistics page. It shows your kind of player, the main numbers, and what you do most."],
     ["Grafik harian untuk balapan, pekerjaan, koin, dan XP, selama 7 atau 30 hari terakhir. Sentuh satu hari untuk membaca angkanya, atau lihat sebagai tabel.", "A daily chart of races, jobs, coins and XP for the last 7 or 30 days. Touch a day to read it, or see it as a table."],

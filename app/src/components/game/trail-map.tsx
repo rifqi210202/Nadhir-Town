@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import { Check } from "lucide-react";
 import { memo, type ReactNode } from "react";
+import { Barrier, ShopSign } from "./trail-stops";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { CoinIcon, FlagIcon, FuelIcon, GemIcon } from "@/components/ui/game-icons";
 import type { TrailMap } from "@/game/catalog";
@@ -93,7 +94,7 @@ const Things = memo(function Things({ id, part, mirror }: { id: TrailMap["id"]; 
   return <>{list.sort((a, b) => a[0] - b[0]).map(([, n]) => n)}{(id === "coast" ? [] : [[520, 516], [860, 474], [140, 400], [660, 402], [500, 402]]).map(([x, y]) => <Tuft key={x} x={m(x)} y={y} c="#3f8f2c" />)}</>;
 });
 
-const icons = { coins: CoinIcon, fuel: FuelIcon, boss: FlagIcon };
+const icons = { coins: CoinIcon, fuel: FuelIcon, boss: FlagIcon, block: Barrier, shop: ShopSign };
 const Chest = ({ className }: { className?: string }) => <svg aria-hidden viewBox="0 0 48 48" className={className} stroke="#3a1c00" strokeWidth={2.5} strokeLinejoin="round"><path d="M5 22h38v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" fill="#c4783a" /><path d="M5 22V17Q6 7 16 7h16q10 0 11 10v5Z" fill="#e09a4a" /><path d="M12 8v34m24-34v34" stroke="#ffd23f" strokeWidth={5} /><path d="M19 18h10v11H19Z" fill="#ffd23f" /><circle cx={24} cy={23} r={1.8} fill="#3a1c00" /></svg>;
 export const StopIcon = ({ stop, className }: { stop: Stop; className?: string }) => { const I = stop.kind === "chest" ? (stop.credits ? GemIcon : Chest) : icons[stop.kind]; return <I className={className} />; };
 

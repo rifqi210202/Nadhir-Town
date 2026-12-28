@@ -11,6 +11,7 @@ import type { Effect } from "./synth";
 import { formatAmount } from "@/components/ui/format";
 
 const messages: Record<ErrorCode, Text> = {
+  block: ["Cara ini tidak bisa dipakai di sini", "That does not work here"],
   coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Gems-mu belum cukup", "Not enough gems"], level: ["Levelmu belum cukup", "Your level is too low"],
   bet: ["Mobil ini sedang dipertaruhkan", "This car is at stake"], worth: ["Mobilmu kurang berharga untuk taruhan ini", "Your car is not worth enough for this bet"],
   tokens: ["Belum cukup untuk ditukar", "You do not have enough to trade yet"],
@@ -70,7 +71,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
     busy.current = true; setPending(key);
     try {
       const { state, ...out } = await api.act(action, input);
-      setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel") play("drive");
+      setLoaded({ status: "ready", state }); const had = purse.current; if (action === "travel" || action === "clearBlock") play("drive");
       if (action === "stamp" && !out.reward?.levels.length) play("stamp"); else if (action !== "visit" && !out.prize && !out.chest && !out.verdict && !out.race && !out.prix) play(out.reward?.levels.length ? "level" : out.reward?.credits ? "gems" : out.reward?.coins ? "coins" : sounds[action] ?? (had && (state.coins < had.coins || state.credits < had.credits) ? "buy" : "tap"));
       if (out.reward) {
         setGain({ ...out.reward, key: Date.now(), quick: out.quick });

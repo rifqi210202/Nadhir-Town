@@ -11,7 +11,7 @@ Pemiliknya berbahasa Indonesia dan bukan programmer. Balas dalam bahasa Indonesi
 
 ## Mulai dari sini
 
-1. Baca `replica/features.csv` (kolom `clone`: `yes`, `partial`, atau `no`) untuk tahu apa yang sudah ada.
+1. Baca `replica/features.csv` (kolom `clone`: `yes`, `partial`, `no`, atau `skip`) untuk tahu apa yang sudah ada. Kalau pemilik bertanya fitur apa yang belum ada, mulai dari baris `no` di bagian bawahnya.
 2. Baca bagian bawah `replica/build-log.md` untuk alasan di balik keputusan lama dan batasan yang sudah diketahui.
 3. Siapkan game: `cd app && npm install && npm run dev`, lalu buka http://localhost:3000.
 
@@ -24,7 +24,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 - **Mobil gembul, tapi tetap dikenali.** Pendek, lebar, kabin kecil, pelek besar. Pemilik pernah menolak mobil yang "tidak ada mirip-miripnya", jadi bandingkan muka dan ekornya dengan mobil asli sebelum bilang selesai. Tinggi bodi dan jarak ke tanah juga harus sesuai jenisnya: MPV dan sedan rendah, SUV tinggi. Pemilik pernah mengoreksi Mobilio yang terlalu tinggi.
 - **Mobil sungguhan dengan merek sungguhan**, tapi tanpa logo dan tanpa tulisan merek di bodinya. Nama dan desain milik pabrikan, jadi ingatkan soal izin kalau game mau dirilis ke publik.
 - **Cerah, mengilap, ramai**, seperti game Facebook tahun 2010. Tampilan datar dan minimalis sudah pernah ditolak.
-- **Semuanya buatan sendiri.** Game ini terinspirasi Car Town, tapi jangan menyalin gambar, logo, teks, atau kodenya. Situs aslinya menolak akses otomatis, dan penolakan itu dihormati.
+- **Semuanya buatan sendiri.** Game ini terinspirasi Car Town, tapi jangan menyalin gambar, logo, teks, atau kodenya. Situs aslinya menolak akses otomatis (403), dan penolakan itu dihormati. Dicoba lagi 28 Desember 2026 setelah jaringannya diizinkan: tetap 403. Pakai cuplikan mesin pencari, atau minta tangkapan layar ke pemilik.
 - **Dua bahasa.** Setiap teks yang dilihat pemain punya versi Indonesia dan Inggris.
 - **Tanpa login, simpan lokal.** Pemain hanya mengisi nama, dan progres disimpan di browsernya. Jangan menambah akun atau server tanpa bertanya. Fitur yang butuh pemain lain (tetangga, papan peringkat, pesan) ikut ditunda.
 - **Dua mata uang: koin dan gems.** Gems langka dan lebih susah dikumpulkan. Di kode dan simpanan namanya `credits`. Lahan dibeli dengan koin dan tetap butuh level.
@@ -51,7 +51,7 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 | `src/game/gifts.ts`, `gift-window.tsx`, `gift-art.tsx` | Kado untuk tetangga (tombol Kado di peta kunjungan dan di panel tetangga). Selera, hari bahagia, pita, dan surat balasan ada di `gifts.ts`; satu-satunya aksinya `sendGift`. Kado baru: tambah satu baris di akhir `gifts` (surat memakai urutannya, jadi jangan disisipkan) dan gambarnya di `art` pada `gift-art.tsx`. Tetangga baru di `hood.ts` juga butuh baris di `tastes` dan satu barang `gift: "neighbor"` di katalog. Balasannya surat jenis `thanks` di `mail.ts`. Layarnya S107 dan S108. |
 | `src/game/stats.ts`, `stats-window.tsx` | Halaman statistik dan rekor (Profil, tab Statistik). `tally` dipanggil sekali di akhir `run()` dan membandingkan simpanan sebelum dan sesudah aksi, jadi fitur baru yang memakai `happened(s, "race_run")` dan `earn` ikut tercatat sendiri. Uang dicatat di `pay()`; koin yang hanya dititipkan (tawaran lelang) harus lewat `move()`. Jenis kejadian baru: tambahkan ke satu kelompok di `habits` dan ke `Everything` di `stats-window.tsx`. Rekor baru: tambah id di `bestIds`, `records`, dan `useRecord`. Tidak ada hadiah di sini. Layarnya S109 sampai S113. |
 | `src/game/tires.ts` | Main ganti ban: langkah, urutan baut, waktu medali, dan hadiahnya. Semua tekanan lewat `press` |
-| `src/game/trail.ts` | Petualangan peta: peta dan hadiah dihitung dari jam, tanpa server |
+| `src/game/trail.ts`, `trail-window.tsx`, `trail-map.tsx`, `trail-stops.tsx` | Petualangan peta: peta, hadiah, rintangan, dan isi toko dihitung dari jam, tanpa server. Setiap bagian punya satu toko, lalu satu rintangan; bagian 2 dan 3 punya satu rintangan lagi di persimpangan. `layOut` menaruhnya di atas peta yang sudah jadi dengan undian sendiri, jadi jangan mengubah urutan undian di `trailOf` atau `layOut`: peta yang sedang dimainkan pemain ikut berubah. Rintangan baru: satu baris di `blocks`, masukkan ke `onMap`, dan gambarnya di `Obstacle` (tiga potong yang hilang satu per satu). Barang toko baru: `goodsAt`, `trailBuy`, dan `about` di `TrailShop`. Rintangan dilewati lewat `clearBlock` (mesin menilai tiga tekanan jarum), toko lewat `trailBuy`, dan bawaan pemain disimpan di `pack`. Layarnya S21, S114, dan S115. |
 | `src/game/story.ts` | Mode cerita: bab, tokoh, lawan, dan hadiah. Tambah bab hanya di akhir, sepuluh sekaligus (`journeys`). Urutan undiannya jangan diubah, karena perjalanan pemain ikut berubah |
 | `src/game/synth.ts`, `sound.ts` | Efek suara dan musik, dibuat dari nada tanpa file audio |
 | `src/game/api.ts` | Simpan dan baca progres di browser |
@@ -88,6 +88,8 @@ npm run typecheck
 npm run build
 npm run e2e -- http://localhost:3000   # sekitar 1 sampai 2 menit, perlu Playwright
 ```
+
+Setelah `npm run build`, hentikan dulu `next-server` yang lama, baru jalankan `npm start`. Server lama menyajikan file yang sudah tidak ada, dan semua uji gagal dengan pesan "Ada yang macet".
 
 Lalu:
 

@@ -62,7 +62,7 @@ import { earners, full, isEarner, tillSum, tillWait } from "./till.ts";
 import { GOALS as TIMES, levelNames, mastery, masteryGain, MASTERY_MAX, masteryOf, PRIZES } from "./mastery.ts";
 import { changes, judgeCar, placeIn, showColors, showOn, themes, total } from "./show.ts";
 import { tunes } from "./synth.ts";
-import { seasonOf, trailNow, trailOf } from "./trail.ts";
+import { blocks, CLEAR, crosses, goodsAt, GOODS, greens, isHit, needleAt as swingAt, seasonOf, trailNow, trailOf } from "./trail.ts";
 import { CLIMATE, climateNow, climates, climatesAhead, inSeason, seasonPay, type ClimateId } from "./climate.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
@@ -454,11 +454,48 @@ test("the mystery box keeps to the chances it shows", () => {
 test("every season has a fair map, and the same one for everybody", () => {
   for (let n = 0; n < 60; n++) {
     const a = trailOf(n); assert.equal(a.steps.length, 30); assert.equal(a.map, cat.trails[n % 3]);
-    a.steps.forEach((step, i) => { assert.ok(step.length === 1 || step.length === 2); assert.equal(step.some((x) => x.kind === "boss"), i % 10 === 9); if (i % 10 === 9) assert.equal(step.length, 1); for (const x of step) assert.ok(x.coins || x.credits || x.tank); });
+    a.steps.forEach((step, i) => { assert.ok(step.length === 1 || step.length === 2); assert.equal(step.some((x) => x.kind === "boss"), i % 10 === 9); if (i % 10 === 9) assert.equal(step.length, 1); for (const x of step) assert.ok(x.coins || x.credits || x.tank || x.kind === "shop"); });
     assert.ok(a.steps.reduce((sum, step) => sum + Math.max(...step.map((x) => x.fuel)), 0) < 90, "the dearest road fits in the fuel of one day");
   }
   assert.equal(seasonOf(cat.TRAIL.start - 5), 0); assert.equal(seasonOf(cat.TRAIL.start + cat.TRAIL.ms), 1); assert.equal(trailOf(3).endsAt, cat.TRAIL.start + 4 * cat.TRAIL.ms);
   const ids = [...cat.rivals, ...cat.spots.flatMap((x) => x.racers), ...cat.trails.flatMap((x) => x.bosses), ...cat.bettors].map((x) => x.id); assert.equal(new Set(ids).size, ids.length);
+});
+/** Three presses right in the middle of the green. */
+const byHand = (season: number, step: number, pick: number) => greens(season, step, pick).map((g, i) => Math.round((g / 2) * CLEAR.rounds[i].period));
+test("every part of every map has a shop and after it an obstacle", () => {
+  for (let n = 0; n < 60; n++) {
+    const t = trailOf(n), all = t.steps.flat().filter((x) => x.kind === "block"); assert.equal(all.length, 5); assert.equal(new Set(all.map((x) => x.block)).size, 3, "all three kinds of this map");
+    for (let part = 0; part < 3; part++) { const own = t.steps.slice(part * 10, part * 10 + 10), shop = own.findIndex((x) => x[0].kind === "shop"), after = own.findIndex((x) => x.length === 1 && x[0].kind === "block"); assert.ok(shop > 0 && after > shop, `${n}/${part}: ${shop} ${after}`); assert.equal(own.filter((x) => x.some((y) => y.kind === "shop")).length, 1);
+      assert.ok(own.some((x) => x.length === 2 && x.some((y) => y.kind === "fuel")), "the fuel stop at the fork is still there");
+      const goods = goodsAt(n, part * 10 + shop); assert.equal(goods.length, 3); assert.equal(new Set(goods.map((g) => g.id)).size, 3); assert.equal(goods.filter((g) => g.sale).length, 1); assert.equal(goods.some((g) => g.item === t.map.ware), part > 0); for (const g of goods) assert.ok(g.price > 0 && g.price % 10 === 0, String(g.price)); }
+    t.steps.forEach((step, i) => step.forEach((x, p) => { if (x.kind !== "block") return; const g = greens(n, i, p); g.forEach((at, r) => { assert.ok(at - CLEAR.rounds[r].wide / 2 >= 0.1 && at + CLEAR.rounds[r].wide / 2 <= 1); assert.ok(isHit(byHand(n, i, p)[r], r, at)); }); }));
+  }
+  assert.deepEqual([0, 500, 1000, 1500, 2000].map((ms) => swingAt(ms, 2000)), [0, 0.5, 1, 0.5, 0]);
+  for (const b of blocks) for (const f of b.fits) assert.equal(cat.part(f).slot, b.slot);
+  for (const m of cat.trails) { const w = cat.item(m.ware); assert.equal(w.gift, "trail"); assert.ok(salePrice(w.price) <= Math.round((w.price * GOODS.off) / 10) * 10, "no money from buying and selling"); }
+  assert.ok(crosses({ model: "suzuki-jimny-2018" }, "flood")); assert.ok(!crosses({ model: "suzuki-jimny-2018", fit: { suspension: "slam" } }, "flood")); assert.ok(!crosses({ model: "suzuki-jimny-2018" }, "tree")); assert.ok(crosses({ model: "honda-brio-2019", fit: { body: "rack" } }, "tree"));
+});
+test("obstacles: over, with a rope, by hand or around, and the shop on the way", () => {
+  const now = cat.TRAIL.start + 86_400_000, t = trailOf(0), at = t.steps.findIndex((x) => x[0].kind === "block"), shop = t.steps.findIndex((x) => x[0].kind === "shop"), stop = t.steps[at][0], b = blocks.find((x) => x.id === stop.block)!;
+  const start = (step: number, over: Partial<State> = {}) => { const s = game({ level: 5, xp: cat.xpFor(5), coins: 5000, trail: { season: 0, picks: Array(step).fill(0) }, ...over }); s.cars[0].fuel = 14; return s; };
+  const s = start(at), i = { season: 0, step: at, pick: 0, car: s.cars[0].id }, go = (from: State, more: { how: "car" | "rope" | "hand" | "around"; presses?: number[] }) => run(from, "clearBlock", { ...i, ...more }, now);
+  refuses("block", () => go(s, { how: "car" })); refuses("block", () => go(s, { how: "rope" })); refuses("block", () => go(s, { how: "hand" })); refuses("block", () => go(s, { how: "hand", presses: [100, 100] })); refuses("block", () => go(s, { how: "hand", presses: [100, 100, 1.5] })); refuses("block", () => go(s, { how: "hand", presses: [100, 100, NaN] }));
+  refuses("ended", () => run(s, "clearBlock", { ...i, season: 1, how: "around" }, now)); refuses("gone", () => run(s, "clearBlock", { ...i, step: at + 1, how: "around" }, now)); refuses("gone", () => run(start(0), "clearBlock", { ...i, step: 0, how: "around" }, now)); refuses("level", () => go({ ...s, level: 1 }, { how: "around" })); refuses("fuel", () => go({ ...s, cars: s.cars.map((c) => ({ ...c, fuel: 2 })) }, { how: "around" }));
+  const fit = structuredClone(s); fit.cars[0].fit = { [b.slot]: b.fits[0] }; const over = go(fit, { how: "car" }); assert.equal(over.reward!.coins, stop.coins); assert.equal(gas(over.state), 14 - stop.fuel); assert.equal(over.state.counts.block_cleared, 1);
+  const tied = go({ ...s, pack: { rope: 1, lunch: 0, bought: [] } }, { how: "rope" }); assert.equal(tied.reward!.coins, stop.coins); assert.equal(tied.state.pack.rope, 0); assert.deepEqual(go(tied.state, { how: "rope" }).state, tied.state, "a second press uses nothing");
+  const good = byHand(0, at, 0), miss = greens(0, at, 0).map((g, n) => { let ms = 60; while (isHit(ms, n, g)) ms++; return ms; }); for (let hits = 0; hits <= 3; hits++) { const out = go(s, { how: "hand", presses: good.map((x, n) => (n < hits ? x : miss[n])) }); assert.equal(out.cleared!.hits, hits); assert.equal(out.reward!.coins, Math.round((stop.coins! * CLEAR.pays[hits]) / 10) * 10); assert.equal(trailNow(out.state, now).at, at + 1); }
+  const lunch = { rope: 0, lunch: 2, bought: [] }, wide = go({ ...s, pack: lunch }, { how: "around" }); assert.equal(wide.reward!.coins, undefined); assert.equal(gas(wide.state), 14 - stop.fuel - CLEAR.around); assert.equal(wide.state.pack.lunch, 2, "a stop without coins eats nothing"); assert.equal(wide.state.counts.block_cleared, undefined);
+  const fed = go({ ...s, pack: lunch }, { how: "hand", presses: good }); assert.equal(fed.reward!.coins, Math.round(stop.coins! * 1.5)); assert.equal(fed.fed, true); assert.equal(fed.state.pack.lunch, 1);
+  // The shop
+  let x = start(shop); const goods = goodsAt(0, shop), buy = (from: State, good: "fuel" | "rope" | "lunch" | "item", price = goods.find((g) => g.id === good)!.price) => run(from, "trailBuy", { season: 0, step: shop, good, price, id: `w-${good}` }, now).state;
+  refuses("coins", () => buy({ ...x, coins: 0 }, "rope")); refuses("price", () => buy(x, "rope", 1)); refuses("gone", () => buy(x, "item", 1)); refuses("gone", () => run(start(0), "trailBuy", { season: 0, step: shop, good: "rope", price: 1, id: "q" }, now)); refuses("ended", () => run(x, "trailBuy", { season: 1, step: shop, good: "rope", price: 1, id: "q" }, now));
+  const first = x; for (const g of goods) { x = buy(x, g.id); assert.deepEqual(buy(x, g.id), x, "each of them once"); } assert.equal(x.coins, first.coins - goods.reduce((a, g) => a + g.price, 0)); assert.equal(x.can, first.can + GOODS.fuel); assert.equal(x.pack.rope, 1); assert.equal(x.pack.lunch, GOODS.lunch); assert.equal(x.counts.trail_shop, 3); assert.ok(readBackup(makeBackup(x, now), now));
+  x = run(x, "travel", { season: 0, step: shop, pick: 0, car: x.cars[0].id }, now).state; assert.equal(trailNow(x, now).at, shop + 1); assert.equal(x.pack.lunch, GOODS.lunch); refuses("gone", () => buy(x, "rope"));
+  // The piece for the garage: once, and the list of what was bought starts again with a new map
+  const late = trailOf(1).steps.findIndex((y, n) => n > 10 && y[0].kind === "shop"), then = cat.TRAIL.start + cat.TRAIL.ms + 5, ware = goodsAt(1, late).find((g) => g.item)!; let y = run({ ...x, trail: { season: 1, picks: Array(late).fill(0) } }, "trailBuy", { season: 1, step: late, good: "item", price: ware.price, id: "w" }, then).state;
+  assert.equal(y.items.filter((o) => o.item === ware.item).length, 1); assert.equal(conflicts(y).size, 0); assert.deepEqual(y.pack.bought, [`1-${late}-item`]); assert.equal(y.pack.rope, 1, "ropes stay in the pack"); refuses("claimed", () => run({ ...y, pack: { ...y.pack, bought: [] } }, "trailBuy", { season: 1, step: late, good: "item", price: ware.price, id: "w2" }, then));
+  // Saves and backups from before the pack
+  const { pack: _, ...old } = structuredClone(x); assert.deepEqual(upgradeSave(old as unknown as State, now).pack, { rope: 0, lunch: 0, bought: [] });
 });
 test("the map adventure: forks, bosses, the souvenir, and a new season", () => {
   let s = game({ level: 5, xp: cat.xpFor(5) }); const now = cat.TRAIL.start + 86_400_000, car = s.cars[0].id;
@@ -471,6 +508,8 @@ test("the map adventure: forks, bosses, the souvenir, and a new season", () => {
     if (stop.kind === "boss") {
       refuses("gone", () => run(s, "travel", { season: 0, step: t.at, pick: 0, car }, now));
       finish(false); assert.equal(trailNow(s, now).at, t.at, "losing keeps you where you are"); const { before, out } = finish(true); assert.equal(trailNow(s, now).at, t.at + 1); assert.equal(out.reward!.credits, t.at === 29 ? cat.TRAIL.gems : undefined); assert.ok(s.coins >= before.coins + stop.coins!);
+    } else if (stop.kind === "block") {
+      const at = { season: 0, step: t.at, pick: t.here!.length - 1, car: s.cars[0].id }, before = s; refuses("gone", () => run(s, "travel", at, now)); const i = { ...at, how: "hand" as const, presses: byHand(0, t.at, at.pick) }, out = run(s, "clearBlock", i, now); s = out.state; assert.deepEqual(out.cleared, { how: "hand", hits: 3 }); assert.equal(out.reward!.coins, stop.coins); assert.equal(trailNow(s, now).at, t.at + 1); assert.deepEqual(run(s, "clearBlock", i, now).state, s); if (before.level === s.level) assert.equal(gas(s), 14 - stop.fuel);
     } else { const i = { season: 0, step: t.at, pick: t.here!.length - 1, car: s.cars[0].id }, before = s; s = run(s, "travel", i, now).state; assert.ok(s.coins >= before.coins + (stop.coins ?? 0)); if (before.level === s.level) assert.equal(gas(s), 14 - stop.fuel + (stop.tank ?? 0)); assert.deepEqual(run(s, "travel", i, now).state, s); }
   }
   assert.equal(s.trail.picks.length, 30); assert.equal(s.counts.trail_done, 1); assert.equal(s.items.filter((x) => x.item === "surf").length, 1); assert.equal(conflicts(s).size, 0); assert.ok(readBackup(makeBackup(s, now), now));

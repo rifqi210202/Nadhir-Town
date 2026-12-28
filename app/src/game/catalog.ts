@@ -159,6 +159,9 @@ export const items: Item[] = [
   { id: "surf", name: ["Papan selancar", "Surfboards"], kind: "decor", w: 1, d: 1, price: 2500, level: 1, gift: "trail" },
   { id: "tent", name: ["Tenda kemah", "Camping tent"], kind: "decor", w: 2, d: 2, price: 3000, level: 1, gift: "trail" },
   { id: "cart", name: ["Gerobak bakso", "Meatball cart"], kind: "decor", w: 2, d: 1, price: 3500, level: 1, gift: "trail", earns: { coins: 280, ms: 6 * HOUR } },
+  { id: "sailboat", name: ["Perahu layar", "Sailboat"], kind: "decor", w: 2, d: 1, price: 2600, level: 1, gift: "trail" },
+  { id: "campfire", name: ["Api unggun", "Campfire"], kind: "decor", w: 1, d: 1, price: 2000, level: 1, gift: "trail" },
+  { id: "scarecrow", name: ["Orang-orangan sawah", "Scarecrow"], kind: "decor", w: 1, d: 1, price: 2200, level: 1, gift: "trail" },
   { id: "launcher", name: ["Kembang api", "Fireworks box"], kind: "decor", w: 1, d: 1, price: 800, level: 1, gift: "season", season: "newyear", tokens: 40 },
   { id: "horn", name: ["Terompet raksasa", "Giant party horn"], kind: "decor", w: 1, d: 1, price: 1400, level: 1, gift: "season", season: "newyear", tokens: 70 },
   { id: "disco", name: ["Bola disko", "Disco ball"], kind: "decor", w: 1, d: 1, price: 2200, level: 1, gift: "season", season: "newyear", tokens: 110 },
@@ -391,17 +394,17 @@ export const spots: Spot[] = [
 ];
 /** The map adventure. A new map every two weeks, three parts each, with a boss at the end of every part. */
 export const TRAIL = { start: Date.UTC(2026, 11, 21), ms: 14 * 24 * HOUR, level: 2, xp: 6, bossXp: 80, /** From the last boss only. */ gems: 3, /** Instead of a souvenir you already have. */ again: 3000 };
-export type TrailMap = { id: "coast" | "peak" | "fields"; name: Text; souvenir: string; parts: [Text, Text, Text]; bosses: [StreetRacer, StreetRacer, StreetRacer] };
+export type TrailMap = { id: "coast" | "peak" | "fields"; name: Text; souvenir: string; /** Sold only in the shops along this map. */ ware: string; parts: [Text, Text, Text]; bosses: [StreetRacer, StreetRacer, StreetRacer] };
 export const trails: TrailMap[] = [
-  { id: "coast", name: ["Pesisir Selatan", "South Coast"], souvenir: "surf", parts: [["Pantai Karang", "Coral Beach"], ["Kampung Nelayan", "Fishing Village"], ["Tanjung Mercusuar", "Lighthouse Point"]], bosses: [
+  { id: "coast", name: ["Pesisir Selatan", "South Coast"], souvenir: "surf", ware: "sailboat", parts: [["Pantai Karang", "Coral Beach"], ["Kampung Nelayan", "Fishing Village"], ["Tanjung Mercusuar", "Lighthouse Point"]], bosses: [
     { id: "laras", name: "Laras", car: "vw-kombi-1965", paint: "#2b6a8c", skill: 0.52, rim: "star", fit: { body: "rack" }, prize: 600 },
     { id: "gilang", name: "Gilang", car: "suzuki-jimny-2018", paint: "#e8a317", skill: 0.62, fit: { suspension: "high", tires: "mud" }, prize: 1200 },
     { id: "samudra", name: "Pak Samudra", car: "toyota-ae86", paint: "#2b6a8c", skill: 0.74, engine: 1, rim: "mesh", fit: { lights: "rally" }, prize: 2500 }] },
-  { id: "peak", name: ["Jalur Gunung Api", "Volcano Road"], souvenir: "tent", parts: [["Hutan Pinus", "Pine Forest"], ["Kebun Teh", "Tea Hills"], ["Bibir Kawah", "Crater Rim"]], bosses: [
+  { id: "peak", name: ["Jalur Gunung Api", "Volcano Road"], souvenir: "tent", ware: "campfire", parts: [["Hutan Pinus", "Pine Forest"], ["Kebun Teh", "Tea Hills"], ["Bibir Kawah", "Crater Rim"]], bosses: [
     { id: "asep", name: "Kang Asep", car: "toyota-kijang-1992", paint: "#3f7d4e", skill: 0.53, fit: { suspension: "high" }, prize: 600 },
     { id: "ratih", name: "Ratih", car: "toyota-hilux-1988", paint: "#a63a2b", skill: 0.62, engine: 1, rim: "split", fit: { tires: "mud", lights: "rally" }, prize: 1200 },
     { id: "merapi", name: "Mbah Kawah", car: "toyota-veloz-2022", paint: "#24292b", skill: 0.74, engine: 3, rim: "dish", fit: { suspension: "low" }, prize: 2500 }] },
-  { id: "fields", name: ["Negeri Sawah", "Rice Country"], souvenir: "cart", parts: [["Pematang Hijau", "Green Terraces"], ["Desa Joglo", "Joglo Village"], ["Bukit Lumbung", "Granary Hill"]], bosses: [
+  { id: "fields", name: ["Negeri Sawah", "Rice Country"], souvenir: "cart", ware: "scarecrow", parts: [["Pematang Hijau", "Green Terraces"], ["Desa Joglo", "Joglo Village"], ["Bukit Lumbung", "Granary Hill"]], bosses: [
     { id: "tumini", name: "Bu Tumini", car: "vw-beetle-1967", paint: "#3f7d4e", skill: 0.54, rim: "wire", prize: 600 },
     { id: "slamet", name: "Mas Slamet", car: "honda-brio-2019", paint: "#e8a317", skill: 0.63, engine: 1, fit: { body: "lip" }, prize: 1200 },
     { id: "larung", name: "Juragan Padi", car: "suzuki-jimny-2018", paint: "#f1f2f2", skill: 0.75, engine: 2, rim: "split", fit: { body: "rack", lights: "rally" }, prize: 2500 }] },
@@ -509,7 +512,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "gift_sent" | "gift_loved" | "gift_bow" | "drift_run" | "drift_won" | "drift_perfect" | "quiz_done" | "quiz_right" | "quiz_perfect" | "show_done" | "show_full" | "snack_sold" | "sponsor_signed" | "sponsor_paid" | "sponsor_done" | "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "block_cleared" | "trail_shop" | "gift_sent" | "gift_loved" | "gift_bow" | "drift_run" | "drift_won" | "drift_perfect" | "quiz_done" | "quiz_right" | "quiz_perfect" | "show_done" | "show_full" | "snack_sold" | "sponsor_signed" | "sponsor_paid" | "sponsor_done" | "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -578,6 +581,8 @@ export const missions: Mission[] = [
   { id: "say-cheese", title: ["Ambil satu foto garasi", "Take a photo of your garage"], event: "photo_taken", target: 1, coins: 200 },
   { id: "lucky", title: ["Buka 5 kotak kejutan", "Open 5 surprise boxes"], event: "box_opened", target: 5, coins: 500 },
   { id: "wanderer", title: ["Lewati 15 titik di petualangan", "Pass 15 stops on an adventure"], event: "trail_step", target: 15, coins: 400 },
+  { id: "road-crew", title: ["Bereskan 5 rintangan di petualangan", "Deal with 5 obstacles on an adventure"], event: "block_cleared", target: 5, coins: 600 },
+  { id: "road-shopper", title: ["Beli bekal di toko petualangan", "Buy something in a shop on an adventure"], event: "trail_shop", target: 1, coins: 200 },
   { id: "explorer", title: ["Tamatkan satu petualangan", "Finish an adventure"], event: "trail_done", target: 1, coins: 1000, credits: 2 },
   { id: "landlord", title: ["Perluas garasi 5 kali", "Expand your garage 5 times"], event: "garage_expanded", target: 5, coins: 5000, credits: 3 },
   { id: "more-power", title: ["Upgrade mesin 3 kali", "Upgrade an engine 3 times"], event: "engine_upgraded", target: 3, coins: 800 },
