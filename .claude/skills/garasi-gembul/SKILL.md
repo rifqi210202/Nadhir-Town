@@ -110,6 +110,8 @@ npm run e2e -- http://localhost:3000   # perlu Playwright. Di sesi cloud bisa le
 PART=people npm run e2e -- http://localhost:3000   # satu bagian saja: more, people, tune, start, keepUp, atau music
 ```
 
+Paling banyak dua uji browser sekaligus, dan jangan jalankan uji atau skrip gambar lain selama itu. Komputer yang penuh membuat klik melewati batas waktu, dan kata "satu" di hitungan start terlewat (game memang melewatinya kalau gambarnya telat 0,15 detik). Kalau ada yang gagal, ulangi seluruh bagian itu sendirian sebelum mengubah kode, dan jangan anggap lulus sebelum diulang.
+
 Setelah `npm run build`, hentikan dulu `next-server` yang lama, baru jalankan `npm start`. Server lama menyajikan file yang sudah tidak ada, dan semua uji gagal dengan pesan "Ada yang macet".
 
 Kegagalan baru dicetak di akhir, setelah semua bagian selesai. Untuk langkah uji yang baru ditulis, jalankan bagiannya saja dulu, baru uji penuh.
