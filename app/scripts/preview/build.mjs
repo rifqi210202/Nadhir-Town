@@ -11,7 +11,8 @@ const chunks = root + ".next/static/", files = (await readdir(chunks, { recursiv
 let css = ""; for (const f of files.filter((x) => x.endsWith(".css"))) css += await readFile(chunks + f, "utf8");
 css = css.replace(/url\(["']?[^)"']*?([^/)"']+\.woff2?)["']?\)/g, "url(fonts/$1)"); await writeFile(out + "style.css", css);
 for (const f of files.filter((x) => /woff2?$/.test(x))) await cp(chunks + f, out + "fonts/" + f.split("/").pop());
-for (const folder of ["cars", "story", "sound"]) await cp(root + "public/" + folder, out + folder, { recursive: true });
+// Every folder, so a new one cannot be forgotten: the game would then work here and lack its pictures on the public site.
+for (const x of await readdir(root + "public", { withFileTypes: true })) if (x.isDirectory()) await cp(root + "public/" + x.name, out + x.name, { recursive: true });
 await cp(root + "public/icon.png", out + "icon.png"); await writeFile(out + "manifest.webmanifest", (await readFile(root + "public/manifest.webmanifest", "utf8")).replace("./play", "./index.html#play"));
 await writeFile(out + "index.html", `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><title>Garasi Gembul</title>
