@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.69", date: "2026-12-28", name: ["Sponsor", "Sponsors"], changes: [
+    ["Mulai level 5, merek menawarkan kontrak. Setiap minggu ada 3 tawaran: kecil, sedang, dan besar. Buka Balapan, lalu Sponsor.", "From level 5 brands offer you contracts. There are 3 offers every week: small, medium and big. Open Races, then Sponsors."],
+    ["Stiker mereknya menempel di pintu dan kap mobil pilihanmu. Kelihatan di garasi, di balapan, di foto, dan di mobil 3D, juga di atas livery.", "The sticker of the brand goes on the doors and the hood of the car you choose. You see it in the garage, in races, in photos and on the car in 3D, also over a livery."],
+    ["Penuhi target balapan dengan mobil itu, lalu ambil bayarannya setiap minggu. Kontrak tanpa minggu yang terlewat memberi bonus gems.", "Reach the goal by racing that car, and collect your pay every week. A contract without a missed week ends with a bonus in gems."],
+    ["Ada 10 merek karangan dengan bintang kepercayaan. Makin dipercaya, makin besar bayarannya. Mulai level 25 kamu bisa punya 2 kontrak, dan mulai level 60 ada 3.", "There are 10 made-up brands with stars of trust. The more they trust you, the more they pay. From level 25 you can have 2 contracts, and from level 60 there are 3."],
+    ["Tiga misi baru dan dua gelar baru: Bintang Iklan dan Duta Merek.", "Three new missions and two new titles: Poster Star and Brand Ambassador."]] },
   { id: "1.68", date: "2026-12-28", name: ["Mobilio RS lebih rendah", "A lower Mobilio RS"], changes: [
     ["Bentuk Honda Mobilio RS diperbaiki. Sekarang bodinya panjang, atapnya rendah, dan jaraknya dekat ke jalan, seperti MPV aslinya.", "The Honda Mobilio RS has a better shape. It is now long, with a low roof, and sits close to the road like the real one."],
     ["Bemper dan sisi bawahnya sekarang sewarna bodi, dan ikut berubah kalau mobilnya dicat.", "Its bumper and side skirts now have the color of the body, and change with the paint."],

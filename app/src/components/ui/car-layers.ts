@@ -2,10 +2,13 @@ import { filmOf, liftOf, neons } from "./car-look";
 import plates from "./car-plates.json";
 import places from "./car-sheets.json";
 
+const added = (id?: string): id is string => !!id && id !== "standard";
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */
 export type CarView = "show" | "front" | "rear" | "side";
 /** Parts from the shop, one per slot. Missing or "standard" means what the car came with. */
-export type CarFit = { body?: string; lights?: string; tires?: string; suspension?: string; glass?: string; /** Covers the paint, see livery-paint.ts. */ livery?: string; /** What the number plate says, see plate-art.ts. */ plate?: string };
+export type CarFit = { body?: string; lights?: string; tires?: string; suspension?: string; glass?: string; /** Covers the paint, see livery-paint.ts. */ livery?: string; /** What the number plate says, see plate-art.ts. */ plate?: string; /** Whose sticker is on the doors and the hood, see sponsor-art.ts. */ sponsor?: string };
+/** What covers the paint, in one word: a livery, the sticker of a sponsor, or one on top of the other. Empty for plain paint. */
+export const coatOf = (fit?: CarFit) => `${added(fit?.livery) ? fit.livery : ""}${fit?.sponsor ? `+${fit.sponsor}` : ""}`;
 export type CarLook = { model: string; paint: string; /** A set from the shop. Leave it out for the rims the car came with. */ rim?: string; fit?: CarFit };
 
 /** Every picture of a car is this big. */
@@ -22,7 +25,6 @@ export type CarLayer = {
 };
 export const carSheet = (name: string) => `${process.env.NEXT_PUBLIC_ASSETS ?? "/"}cars/${name}.webp`;
 
-const added = (id?: string): id is string => !!id && id !== "standard";
 /** Written by scripts/cars/render.mjs. Sizes and places count in steps of 8 pixels. A place is x, y, width and height on the sheet, then left and top in the picture, or nothing when the part cannot be seen from there. */
 type Places = Record<string, Record<string, { size: number[]; at: Record<string, number[][]> }>>;
 const views: CarView[] = ["show", "front", "rear", "side"], STEP = 8;

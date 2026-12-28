@@ -230,7 +230,7 @@ export const rims: Rim[] = [
 
 /** Parts that change the look. They fit every car, each car wears one per slot, and like rims they are bought once per car. */
 export type Slot = "body" | "lights" | "tires" | "suspension" | "glass";
-export type Fit = Partial<Record<Slot | "livery" | "plate", string>>;
+export type Fit = Partial<Record<Slot | "livery" | "plate" | "sponsor", string>>;
 export type Part = { id: string; slot: Slot; name: Text; price: number; level: number };
 export const parts: Part[] = [
   { id: "lip", slot: "body", name: ["Bibir Rendah", "Low Lip"], price: 800, level: 1 },
@@ -503,7 +503,7 @@ export type RoomLook = { [K in RoomKind]: RoomStyleId<K> };
 export const DEFAULT_ROOM: RoomLook = { floor: "checker", wall: "brick" };
 export const isRoomStyle = <K extends RoomKind>(kind: K, id: unknown): id is RoomStyleId<K> => roomStyles.some((s) => s.kind === kind && s.id === id);
 
-export type EventName = "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
+export type EventName = "sponsor_signed" | "sponsor_paid" | "sponsor_done" | "sticker_bought" | "sticker_shop" | "sticker_stuck" | "dream_done" | "dream_perfect" | "dream_memory" | "celeb_ride" | "celeb_perfect" | "biz_built" | "biz_grown" | "biz_collected" | "stamp_made" | "passport_page" | "car_photo" | "album_page" | "tires_changed" | "tires_gold" | "set_done" | "pot_entered" | "pot_won" | "champ_race" | "champ_podium" | "champ_won" | "prix_won" | "prix_cup" | "meet_joined" | "friend_made" | "auction_won" | "auction_sold" | "pit_raced" | "car_washed" | "quick_collected" | "plate_on" | "job_started" | "job_collected" | "car_bought" | "car_painted" | "item_bought" | "garage_expanded" | "race_run" | "race_won" | "rim_bought" | "part_bought" | "livery_on" | "engine_upgraded" | "delivery_done" | "street_won" | "spot_cleared" | "perfect_shift" | "clothes_bought" | "style_bought" | "photo_taken" | "box_opened" | "trail_step" | "trail_done" | "crew_hired" | "tour_done" | "show_joined" | "show_won" | "bet_won" | "neighbor_helped" | "garage_shared" | "season_item" | "daily_done" | "story_won" | "story_chapter" | "car_restored";
 export type Mission = { id: string; title: Text; event: EventName; target: number; coins: number; credits?: number };
 export const missions: Mission[] = [
   { id: "first-pay", title: ["Terima bayaran pertama", "Get your first pay"], event: "job_collected", target: 1, coins: 150 },
@@ -526,6 +526,9 @@ export const missions: Mission[] = [
   { id: "sticker-first", title: ["Beli stiker di toko oleh-oleh", "Buy a sticker in a souvenir shop"], event: "sticker_bought", target: 1, coins: 300 },
   { id: "sticker-stick", title: ["Tempel 5 stiker di pintu garasi atau kotak perkakas", "Put 5 stickers on your garage door or toolbox"], event: "sticker_stuck", target: 5, coins: 800 },
   { id: "sticker-shops", title: ["Lengkapi stiker dari 4 toko oleh-oleh", "Collect all stickers of 4 souvenir shops"], event: "sticker_shop", target: 4, coins: 3000, credits: 2 },
+  { id: "sponsor-first", title: ["Tanda tangani kontrak sponsor", "Sign a contract with a sponsor"], event: "sponsor_signed", target: 1, coins: 400 },
+  { id: "sponsor-pay", title: ["Terima 6 bayaran mingguan dari sponsor", "Get 6 weekly payments from sponsors"], event: "sponsor_paid", target: 6, coins: 2500, credits: 1 },
+  { id: "sponsor-loyal", title: ["Selesaikan 5 kontrak tanpa minggu yang terlewat", "Finish 5 contracts without missing a week"], event: "sponsor_done", target: 5, coins: 5000, credits: 3 },
   { id: "dream-first", title: ["Wujudkan satu mobil impian", "Build a dream car"], event: "dream_done", target: 1, coins: 500 },
   { id: "dream-perfect", title: ["Dapat 3 bintang untuk 6 mobil impian", "Get 3 stars for 6 dream cars"], event: "dream_perfect", target: 6, coins: 3000, credits: 2 },
   { id: "dream-memory", title: ["Wujudkan 5 mobil impian dari ingatan", "Build 5 dream cars from memory"], event: "dream_memory", target: 5, coins: 4000, credits: 2 },

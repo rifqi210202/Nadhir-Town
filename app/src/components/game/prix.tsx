@@ -18,6 +18,7 @@ import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, useStopText } from "./car-care";
 import { PitReport, PitRow } from "./pit-crew";
+import { AdReport } from "./sponsor-window";
 import { PrixRace, pushNames } from "./prix-race";
 import { picture } from "./race-street";
 import { classNames } from "./windows";
@@ -137,6 +138,7 @@ function PrixResult({ open, out, onNext, onClose }: { open: Open; out: Outcome; 
       {!!out.reward?.coins && <p className="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins} currency="coins" />{!!out.reward.credits && <Price amount={out.reward.credits} currency="credits" />}</p>}
       <XpGain out={out} won={v.won} />
       {out.pit && <PitReport pit={out.pit} />}
+      <AdReport ads={out.ads} />
       <table className="mt-3 w-full text-sm tabular-nums"><thead><tr className="border-b-2 border-line text-left"><th className="py-1 font-semibold">{t("Putaran", "Lap")}</th><th className="font-semibold">{t("Timmu", "Yours")}</th><th className="font-semibold">{t("Lawan", "Theirs")}</th><th className="font-semibold">{t("Dorongan", "Push")}</th></tr></thead>
         <tbody>{v.laps.map((l, i) => <tr key={i} className="border-b border-line"><td className="py-1.5">{i + 1}</td><td className={clsx(l.me < l.foe && "font-bold text-success")}>{time(l.me)}</td><td className={clsx(l.foe < l.me && "font-bold text-danger")}>{time(l.foe)}</td><td>{t(...pushNames[l.push]).replace("!", "")}</td></tr>)}</tbody>
         <tfoot><tr className="font-bold"><td className="py-1.5">Total</td><td>{time(v.me)} s</td><td>{time(v.foe)} s</td><td /></tr></tfoot></table>

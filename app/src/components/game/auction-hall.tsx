@@ -106,7 +106,7 @@ function PriceBoard({ st, slow, children }: { st: Standing; slow?: boolean; chil
 }
 const split = "grid gap-3 md:grid-cols-[1.45fr_1fr] short:grid-cols-[1.35fr_1fr]", cell = (name: string, value: ReactNode) => <div className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="text-sm leading-4.5 font-bold">{value}</dd></div>;
 /** What is on a car, in words. */
-function useExtras() { const { t } = useLang(); return (c: Pick<OwnedCar, "rim" | "fit">) => [...(c.rim ? [t(`pelek ${cat.rim(c.rim).name[0]}`, `${cat.rim(c.rim).name[1]} rims`)] : []), ...Object.entries(c.fit ?? {}).flatMap(([slot, p]) => (slot === "livery" || slot === "plate" ? [] : [t(...cat.part(p).name)]))]; }
+function useExtras() { const { t } = useLang(); return (c: Pick<OwnedCar, "rim" | "fit">) => [...(c.rim ? [t(`pelek ${cat.rim(c.rim).name[0]}`, `${cat.rim(c.rim).name[1]} rims`)] : []), ...Object.entries(c.fit ?? {}).flatMap(([slot, p]) => (slot === "livery" || slot === "plate" || slot === "sponsor" ? [] : [t(...cat.part(p).name)]))]; }
 
 /** S63. One car of the hall: have a look at it, and take a seat. */
 export function LotWindow({ lot, over, onClose }: { lot: Lot; over: boolean; onClose: () => void }) {

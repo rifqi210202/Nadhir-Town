@@ -19,6 +19,7 @@ import { useGame, useNow } from "@/game/store";
 import { chapters } from "@/game/story";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { PitReport, PitRow } from "./pit-crew";
+import { AdReport } from "./sponsor-window";
 import { picture } from "./race-street";
 import { XpGain } from "./xp-gain";
 
@@ -137,6 +138,7 @@ export function ChampResult({ out, onNext, onClose }: { out: Outcome; onNext: ()
         <li key={x.who} className={clsx("flex items-center gap-2 border-b border-line px-1 py-1 text-sm last:border-0", !d && "rounded-sm bg-warning-soft font-bold")}><PlaceTag place={i} /><Avatar look={look} crop="face" className="size-7 shrink-0 rounded-pill bg-sky" /><span className="min-w-0 grow truncate">{name}{x.who === run.rounds[k].side && <span className="font-normal text-muted"> ({t("di sebelahmu", "beside you")})</span>}</span>
           <span className="tabular-nums">{x.score === null ? "-" : i ? `+${(seconds(x.score) - seconds(best)).toFixed(2)} s` : `${seconds(x.score).toFixed(2)} s`}</span><b className="w-8 text-right tabular-nums">{x.points}</b></li>); })}</ol>
       {out.pit && <PitReport pit={out.pit} />}
+      <AdReport ads={out.ads} />
       {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan berat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A hard race! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
     </GameWindow>
   );

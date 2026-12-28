@@ -2,6 +2,7 @@
 import { pages } from "./album.ts";
 import { BIZ, kinds, stars } from "./biz.ts";
 import { dreams, framed } from "./dream.ts";
+import { brands, SPONSOR, trustOf } from "./sponsor.ts";
 import { shops, stickers } from "./stickers.ts";
 import { bestFriends, celebs } from "./celeb.ts";
 import { places, stamped } from "./passport.ts";
@@ -107,6 +108,8 @@ export const titles: Title[] = [
   { id: "archipelago", name: ["Penjelajah Nusantara", "Archipelago Explorer"], rarity: "legendary", how: [`Kumpulkan semua ${places.length} cap di paspor`, `Collect all ${places.length} stamps in the passport`], target: places.length, of: (s) => stamped(s) },
   { id: "stickers", name: ["Tukang Tempel", "Sticker Fan"], rarity: "uncommon", how: ["Kumpulkan 12 stiker", "Collect 12 stickers"], target: 12, of: (s) => s.stickers.own.length },
   { id: "allstickers", name: ["Raja Stiker", "Sticker Champion"], rarity: "epic", how: [`Kumpulkan semua ${stickers.length} stiker dari ${shops.length} toko`, `Collect all ${stickers.length} stickers from ${shops.length} shops`], target: stickers.length, of: (s) => s.stickers.own.length },
+  { id: "sponsored", name: ["Bintang Iklan", "Poster Star"], rarity: "rare", how: ["Selesaikan 5 kontrak sponsor tanpa minggu yang terlewat", "Finish 5 sponsor contracts without missing a week"], target: 5, of: (s) => Object.values(s.sponsor.trust).reduce((n, x) => n + x, 0) },
+  { id: "ambassador", name: ["Duta Merek", "Brand Ambassador"], rarity: "legendary", how: [`Dapat ${SPONSOR.stars} bintang kepercayaan dari 5 merek`, `Earn ${SPONSOR.stars} stars of trust from 5 brands`], target: 5, of: (s) => brands.filter((b) => trustOf(s, b.id) === SPONSOR.stars).length },
   { id: "dreamer", name: ["Perancang Impian", "Dream Designer"], rarity: "rare", how: ["Wujudkan 10 mobil impian tetangga", "Build 10 dream cars for the neighbors"], target: 10, of: (s) => framed(s) },
   { id: "dreammaker", name: ["Tangan Ajaib", "Magic Hands"], rarity: "legendary", how: [`Dapat 3 bintang untuk semua ${dreams.length} mobil impian`, `Get 3 stars for all ${dreams.length} dream cars`], target: dreams.length, of: (s) => framed(s, 3) },
   { id: "chauffeur", name: ["Sopir Bintang", "Driver to the Stars"], rarity: "rare", how: [`Antar semua ${celebs.length} tamu istimewa`, `Drive all ${celebs.length} special guests`], target: celebs.length, of: (s) => Object.keys(s.celeb.book).length },

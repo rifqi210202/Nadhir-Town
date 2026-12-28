@@ -17,6 +17,7 @@ import { useGame, useNow } from "@/game/store";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { Says } from "./dare";
 import { PitReport, PitRow } from "./pit-crew";
+import { AdReport } from "./sponsor-window";
 import { picture } from "./race-street";
 import { XpGain } from "./xp-gain";
 
@@ -109,6 +110,7 @@ export function PotResult({ out, onNext, onClose }: { out: Outcome; onNext: () =
       {!v.falseStart && <p className="mt-2 flex justify-between text-sm text-muted"><span>{t("Waktumu", "Your time")} {seconds(v.score).toFixed(2)} s</span><span>{foe.name} {seconds(v.rivalScore).toFixed(2)} s</span></p>}
       <XpGain out={out} won={won} />
       {out.pit && <PitReport pit={out.pit} />}
+      <AdReport ads={out.ads} />
       {out.strain && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t("Balapan berat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A hard race! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
     </GameWindow>
   );

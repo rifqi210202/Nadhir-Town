@@ -1,6 +1,7 @@
 "use client";
 // The data layer. The save lives in this browser and there are no accounts, which is the owner's choice. A player could edit it.
 // Every call is async and named after a route in architecture.md, so a server could still replace this file without changing a screen.
+import { brand } from "./sponsor.ts";
 import * as cat from "./catalog";
 import { GameError, newGame, run, upgradeSave, type Actions, type Input, type Outcome, type State } from "./engine";
 import { uid } from "./i18n";
@@ -19,7 +20,7 @@ function read(): Loaded {
   try {
     const s = JSON.parse(text) as State;
     if (s.version !== 1 || !Number.isFinite(s.coins) || !cat.lots[s.lot]) return { status: "broken" };
-    s.cars.forEach((c) => cat.carModel(c.model)); s.items.forEach((i) => cat.item(i.item)); s.runs.forEach((r) => cat.job(r.job)); s.cars.forEach((c) => (c.rims ?? []).forEach((r) => cat.rim(r))); s.cars.forEach((c) => { const { livery, plate, ...fit } = c.fit ?? {}; [...(c.parts ?? []), ...Object.values(fit)].forEach((p) => cat.part(p)); if (livery) checkLivery(livery); if (plate) readPlate(plate); }); s.trips?.forEach((x) => cat.delivery(x.delivery));
+    s.cars.forEach((c) => cat.carModel(c.model)); s.items.forEach((i) => cat.item(i.item)); s.runs.forEach((r) => cat.job(r.job)); s.cars.forEach((c) => (c.rims ?? []).forEach((r) => cat.rim(r))); s.cars.forEach((c) => { const { livery, plate, sponsor, ...fit } = c.fit ?? {}; [...(c.parts ?? []), ...Object.values(fit)].forEach((p) => cat.part(p)); if (livery) checkLivery(livery); if (plate) readPlate(plate); if (sponsor) brand(sponsor); }); s.trips?.forEach((x) => cat.delivery(x.delivery));
     return s.cars.length ? { status: "ready", state: upgradeSave(s, Date.now()) } : { status: "broken" };
   } catch { return { status: "broken" }; }
 }

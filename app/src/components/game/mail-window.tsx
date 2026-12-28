@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FuelIcon, MailIcon } from "@/components/ui/game-icons";
+import { SponsorLogo } from "@/components/ui/sponsor-logo";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
 import { expoNow } from "@/game/expo";
@@ -39,7 +40,7 @@ export function MailWindow({ onClose, onMeet, onExpo, onCafe }: { onClose: () =>
       {list.length ? <ul className="space-y-2">{list.map((l) => { const w = written(l), on = open === l.id, gift = holds(l); return (
         <li key={l.id} className={clsx("overflow-hidden rounded-md border-2 shadow-card", on ? "border-accent" : l.read ? "border-line" : "border-cta-edge")}>
           <button type="button" aria-expanded={on} onClick={() => press(l)} className={clsx("flex w-full items-center gap-3 px-2.5 py-2 text-left -outline-offset-3", l.read ? "bg-surface" : "bg-warning-soft")}>
-            {w.look ? <Avatar look={w.look} crop="face" className="size-12 shrink-0 rounded-pill bg-sky" /> : <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-pill bg-accent-soft"><MailIcon className="size-9" /></span>}
+            {w.brand ? <SponsorLogo id={w.brand} quiet className="w-18 shrink-0" /> : w.look ? <Avatar look={w.look} crop="face" className="size-12 shrink-0 rounded-pill bg-sky" /> : <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-pill bg-accent-soft"><MailIcon className="size-9" /></span>}
             <span className="min-w-0 grow leading-5"><span className={clsx("line-clamp-2", !l.read && "font-bold")}>{!l.read && <span className="sr-only">{t("Belum dibaca: ", "Unread: ")}</span>}{t(...w.title)}</span><span className="block truncate text-sm text-muted">{w.from}, {days(l.at).toLowerCase()}</span></span>
             {gift && <Gift role="img" aria-label={t("Ada hadiahnya", "With a gift")} className="size-6 shrink-0 text-danger" strokeWidth={2.5} />}{!l.read && <span aria-hidden className="size-3.5 shrink-0 rounded-pill bg-danger" />}<ChevronDown aria-hidden className={clsx("size-5 shrink-0 text-muted transition-transform", on && "rotate-180")} /></button>
           {on && <div className="anim-fade border-t-2 border-line bg-surface p-3"><p className="leading-6">{t(...w.body)}</p>

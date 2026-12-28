@@ -3,6 +3,7 @@ import { pictures } from "@/game/pictures";
 import { carSheet, H, W, type CarView } from "./car-layers";
 import spans from "./car-skins.json";
 import { art, panels, type Panel, type Size } from "./livery-art";
+import { BADGE, LOGO, logoSheet } from "./sponsor-art";
 import { bend, marksOf, nets, places, SHEET } from "./livery-net";
 
 /**
@@ -59,6 +60,15 @@ function drawArt(g: CanvasRenderingContext2D, k: number, s: Meters, id: string) 
   });
 }
 
+/** The sticker of a sponsor, over whatever is on the car: on both sides on the doors, and on the hood, where somebody in front of the car can read it. */
+function drawSponsor(g: CanvasRenderingContext2D, k: number, s: Meters, logo: { wide: HTMLCanvasElement; badge: HTMLCanvasElement }) {
+  const [back, front] = marksOf(s.model).side[0];
+  each(g, k, s, (p, wide, high) => {
+    if (p === "left" || p === "right") { const room = s.sill - s.belt - 0.08, w = Math.min((front - back) * wide - 0.74, (room * BADGE.w) / BADGE.h), h = (w * BADGE.h) / BADGE.w, mid = ((back + front) / 2) * wide, x = p === "right" ? mid : wide - mid; g.drawImage(logo.badge, x - w / 2, s.belt + 0.02 + (room - h) / 2, w, h); }
+    if (p === "top") { const long = s.b - s.to, w = Math.min(s.w * 1.4, (long * 0.72 * LOGO.w) / LOGO.h), h = (w * LOGO.h) / LOGO.w; g.translate(s.to - s.a + long * 0.5, high / 2); g.rotate(-Math.PI / 2); g.drawImage(logo.wide, -w / 2, -h / 2, w, h); }
+  });
+}
+
 async function picture(url: string) { const img = new Image(); img.src = url; await img.decode(); return img; }
 const files = new Map<string, Promise<HTMLImageElement>>();
 /** Fetched first, so the pixels may be read, whatever address the file comes from. */
@@ -72,8 +82,9 @@ export function liverySheet(model: string, word: string, k = 1): Promise<HTMLCan
   const key = `${model} ${word} ${k}`; let p = sheets.get(key);
   if (!p) {
     p = (async () => {
-      const own = readOwn(word), { c, g } = canvas(SHEET[0] * k, SHEET[1] * k), s = sizeOf(model); g.imageSmoothingQuality = "high";
-      if (own) { const data = pictures.get(own.picture); if (!data) { sheets.delete(key); return null; } drawOwn(g, k, s, own, await picture(data)); } else { await document.fonts.load('40px "Lilita One"').catch(() => {}); drawArt(g, k, s, word); }
+      const [base, sponsor] = word.split("+"), own = readOwn(base), { c, g } = canvas(SHEET[0] * k, SHEET[1] * k), s = sizeOf(model); g.imageSmoothingQuality = "high";
+      if (own) { const data = pictures.get(own.picture); if (!data) { sheets.delete(key); if (!sponsor) return null; drawSponsor(g, k, s, await logoSheet(sponsor)); return c; } drawOwn(g, k, s, own, await picture(data)); } else if (base) { await document.fonts.load('40px "Lilita One"').catch(() => {}); drawArt(g, k, s, base); }
+      if (sponsor) drawSponsor(g, k, s, await logoSheet(sponsor));
       return c;
     })(); p.catch(() => sheets.delete(key)); sheets.set(key, p); if (sheets.size > 10) sheets.delete(sheets.keys().next().value!);
   }

@@ -1,5 +1,6 @@
 // A garage as a file for a friend. It holds what a visitor would see and nothing else: no coins, no gems, no progress.
 // Whatever a friend sends is checked field by field and copied piece by piece, so nothing unknown gets in.
+import { brand } from "./sponsor.ts";
 import * as cat from "./catalog.ts";
 import { livery, readOwn } from "./livery.ts";
 import { readPlate } from "./plates.ts";
@@ -34,7 +35,7 @@ export function cleanPal(g: Pal): Pal {
   const pal: Pal = { id: g.id, name: g.name, level: whole(g.level, 1, cat.MAX_LEVEL), made: g.made, avatar: { skin, face, hair, hairColor, beard, top, bottom, shoes, hat, glasses }, lot, room: { floor: g.room.floor, wall: g.room.wall },
     cars: g.cars.map((c) => {
       cat.carModel(c.model); need(typeof c.paint === "string" && /^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); const fit: cat.Fit = {};
-      for (const [slot, id] of Object.entries(c.fit ?? {})) { if (slot === "livery") livery(id); else if (slot === "plate") readPlate(id); else need(cat.part(id).slot === slot); fit[slot as cat.Slot] = id; }
+      for (const [slot, id] of Object.entries(c.fit ?? {})) { if (slot === "livery") livery(id); else if (slot === "plate") readPlate(id); else if (slot === "sponsor") brand(id); else need(cat.part(id).slot === slot); fit[slot as cat.Slot] = id; }
       return { model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(Object.keys(fit).length && { fit }), ...(c.engine && { engine: whole(+(c.engine * 10).toFixed(6), 0, cat.tunes.length * 10) / 10 }), at: spot(c.at) };
     }), items: g.items.map((i) => { cat.item(i.item); return { item: i.item, at: spot(i.at) }; }), ...(g.door !== undefined && { door: doorOf(g.door) }) };
   need(conflicts(palGarage(pal)).size === 0); return pal;

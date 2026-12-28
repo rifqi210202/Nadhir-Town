@@ -23,6 +23,7 @@ import { BetTab } from "./bet-tab";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { DarePick, DareRow, Says } from "./dare";
 import { PitReport, PitRow, PitSide, PitWindow } from "./pit-crew";
+import { AdReport, SponsorRow, SponsorWindow } from "./sponsor-window";
 import { helpOf } from "@/game/pit";
 import { StoryGains, StoryNext, StoryPage } from "./story-page";
 import { TownMap } from "./town-map";
@@ -146,7 +147,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
   const [tab, setTab] = useState(state.prix.open ? "prix" : state.pot.open ? "pot" : state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
   const waiting = dareNow(state, now), [level, setLevel] = useState<DareId>("medium");
   const own = free.find((c) => c.id === mine) ?? free[0], power = own ? carPower(own) : 0, stop = own ? carStop(state, own, now) : null, stuck = !own || !!stop, why = stop && say(stop, own);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState(false), [sponsors, setSponsors] = useState(false);
   const begin = (out: Outcome | null) => { if (out?.race) { setResult(null); setRace(out.race); } };
   const start = async (rival: string, practice: boolean, using = own?.id) => { if (!using) return; if (!story && !dare) setTab(champRace(rival) ? "champ" : cat.isBettor(rival) ? "bet" : cat.streetOf(rival) || practice ? "map" : "list"); const out = await act("openRace", { id: uid(), car: using, rival, practice, seed: newSeed() }, practice ? "practice" : rival); begin(out); };
   const finish = async (r: Open, inputs: RaceInputs) => { const out = await act("finishRace", { id: r.id, inputs }); setRace(null); if (out) { setResult({ race: r, out }); play(out.pot ? (out.pot.coins ? "prize" : out.pot.won ? "win" : "lose") : out.champ ? (out.champ.end && out.champ.end.place < 3 ? "prize" : out.champ.place < 3 ? "win" : "lose") : out.verdict?.won ? (out.prize || out.bet || (out.story && !out.story.again) ? "prize" : "win") : "lose"); } };
@@ -157,6 +158,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
   const [series, setSeries] = useState<string | null>(null);
   const prix = usePrix({ onClose, onTab: () => setTab("prix") });
 
+  if (sponsors) return <SponsorWindow onBack={() => setSponsors(false)} />;
   if (picking) return <PitWindow onBack={() => setPicking(false)} />;
   if (prix.window) return prix.window;
   if (race) return <GameWindow open onOpenChange={close} title={race.practice ? t("Latihan", "Practice") : potRace(race.rival) ? (potRace(race.rival)!.stage ? t(`Final, lawan ${racerOf(state, race.rival).name}`, `Final, against ${racerOf(state, race.rival).name}`) : t(`Semifinal, lawan ${racerOf(state, race.rival).name}`, `Semifinal, against ${racerOf(state, race.rival).name}`)) : champRace(race.rival) ? t(`Seri ${champRace(race.rival)!.round + 1}, lawan ${racerOf(state, race.rival).name}`, `Race ${champRace(race.rival)!.round + 1}, against ${racerOf(state, race.rival).name}`) : t(`Lawan ${racerOf(state, race.rival).name}`, `Against ${racerOf(state, race.rival).name}`)}><Track key={race.id} race={race} state={state} onDone={(i) => finish(race, i)} /></GameWindow>;
@@ -172,6 +174,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         {!v.falseStart && <p className="mt-2 flex justify-between text-sm text-muted"><span>{t("Waktumu", "Your time")} {seconds(v.score).toFixed(2)} s</span><span>{who} {seconds(v.rivalScore).toFixed(2)} s</span></p>}
         <XpGain out={result.out} won={won} />
         {result.out.pit && <PitReport pit={result.out.pit} />}
+        <AdReport ads={result.out.ads} />
       </GameWindow>
     );
   }
@@ -187,6 +190,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         {out.reward?.coins && !out.story && <p className="mt-3 flex items-center gap-2 rounded-md bg-success-soft p-3">{t("Hadiah", "Reward")} <Price amount={out.reward.coins} currency="coins" />{out.reward.credits && <Price amount={out.reward.credits} currency="credits" />}</p>}
         <XpGain out={out} won={v.won} />
         {out.pit && <PitReport pit={out.pit} />}
+        <AdReport ads={out.ads} />
         {v.falseStart ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
           <dl className="mt-3 divide-y divide-line">
             {[[t("Waktumu", "Your time"), `${time(v.score)} s`], [r.practice ? t("Pemandu", "Pacer") : racerOf(state, r.rival).name, `${time(v.rivalScore)} s`], [t("Reaksi", "Reaction"), `${(v.reaction / 1000).toFixed(2)} s`], [t("Ban saat start", "Tires at the start"), `${t(...startNames[v.start])}${v.grip ? `, ${v.grip > 0 ? "−" : "+"}${(Math.abs(v.grip) / 220).toFixed(2)} s` : ""}`],
@@ -210,7 +214,7 @@ export function RaceWindow({ car, boss, story, dare, onDare, onBack, onClose }: 
         <Button variant="secondary" disabled={!own || !!inShop(own, now)} loading={pending === "practice"} onClick={() => start("sari", true)}>{t("Latihan", "Practice")}</Button>
       </div>
       {own && <CarCare car={own} onUse={setMine} />}</div>
-      <PitRow onPick={() => setPicking(true)} />
+      <div className="lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-4 short:grid short:auto-cols-fr short:grid-flow-col short:gap-3"><PitRow onPick={() => setPicking(true)} /><SponsorRow car={own?.id} onUse={setMine} onOpen={() => setSponsors(true)} /></div>
     </>
   );
   if (story) return <GameWindow open onOpenChange={close} size="xl" title={t("Mode cerita", "Story mode")} footer={state.story.seed && storyNow(state, chapter).next ? <StoryNext own={own} spot={chapter} stuck={stuck} why={why} onRace={(r) => { setChapter({ mode: r.mode, chapter: r.chapter }); start(r.id, false); }} /> : undefined}><StoryPage own={own} spot={chapter} onSpot={setChapter} stuck={stuck} onRace={(id) => start(id, false)}>{top}</StoryPage></GameWindow>;

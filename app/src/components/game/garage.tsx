@@ -75,6 +75,7 @@ import { BizWindow } from "./biz-window";
 import { BIZ } from "@/game/biz";
 import { celebNow, townWaits } from "@/game/celeb";
 import { dreamCalls } from "@/game/dream";
+import { sponsorCalls } from "@/game/sponsor";
 import { DreamWindow } from "./dream-window";
 import { StickerWindow } from "./sticker-window";
 import { CelebCard, CelebWindow } from "./celeb-window";
@@ -132,7 +133,7 @@ export function Garage() {
     t("Buka Misi dan ambil hadiahmu.", "Open Missions and claim your reward."),
   ];
   const xp0 = cat.xpFor(state.level), xp1 = cat.xpFor(state.level + 1), fit = state.cars.filter((c) => !carStop(state, c, now)).length, ill = state.cars.some((c) => { const x = carStop(state, c, now); return x === "fuel" || x === "care"; });
-  const calls = passportCalls(state), leave = (way: Way) => setOpen(way === "visit" ? { w: "town" } : way === "tour" ? { w: "tour", car: (nextCar(state.cars, (c) => !!c.place && !carStop(state, c, now)) ?? state.cars[0]).id } : { w: way });
+  const ads = sponsorCalls(state), calls = passportCalls(state), leave = (way: Way) => setOpen(way === "visit" ? { w: "town" } : way === "tour" ? { w: "tour", car: (nextCar(state.cars, (c) => !!c.place && !carStop(state, c, now)) ?? state.cars[0]).id } : { w: way });
   const tools = <>{!learning && <><RoundTool label={state.spin.open ? t("Mystery Box, ada mobil menunggu", "Mystery Box, a car is waiting") : boxFree(state, now) ? t("Mystery Box, satu kotak kejutan gratis", "Mystery Box, one surprise box is free") : "Mystery Box"} dot={!!state.spin.open || boxFree(state, now)} onPress={() => setOpen({ w: "box" })}><GiftIcon className="size-8" /></RoundTool>
         <RoundTool label={`Gacha ${t(...gacha.name)}`} dot={!state.gacha.pulls} onPress={() => setOpen({ w: "gacha" })}><GachaIcon className="size-8" /></RoundTool>
         <RoundTool label={state.level < cat.TRAIL.level ? t(`Petualangan, terbuka di level ${cat.TRAIL.level}`, `Adventure, opens at level ${cat.TRAIL.level}`) : t("Petualangan", "Adventure")} dot={state.level >= cat.TRAIL.level && state.trail.season !== seasonOf(now)} onPress={() => setOpen({ w: "trail" })}><MapIcon className="size-8" /></RoundTool>
@@ -176,7 +177,7 @@ export function Garage() {
         <nav aria-label={t("Menu garasi", "Garage menu")} className="on-hud gloss-blue grid w-full grid-cols-7 justify-center border-t-4 border-surface pb-[var(--sb)] text-on-hud md:grid-cols-[repeat(7,112px)] short:border-t-3 short:pr-[var(--sr)] short:pl-[var(--sl)]">
           <MenuButton icon={<CarIcon className="size-9" />} label={t("Mobil", "Cars")} onClick={() => setOpen({ w: "shop" })} />
           <MenuButton icon={<Car3dIcon className="size-9" />} label={t("Koleksi", "My cars")} onClick={() => setOpen({ w: "mine" })} />
-          <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} badge={open?.w === "race" ? 0 : (state.bet.open ? 1 : 0) + (state.prix.open ? 1 : 0) + (state.pot.open ? 1 : 0) + (dare ? 1 : 0)} badgeText={[state.bet.open && t("taruhan belum selesai", "a bet is not settled"), state.pot.open && t("taruhan koin masih berjalan", "a coin race is still on"), state.prix.open && t("Grand Prix belum selesai", "a Grand Prix race is not finished"), dare && t("ada tantangan", "a challenge is waiting")].filter(Boolean).join(", ")} onClick={() => setOpen({ w: "race" })} />
+          <MenuButton icon={<FlagIcon className="size-9" />} label={t("Balapan", "Races")} lit={step === 3} badge={open?.w === "race" ? 0 : (state.bet.open ? 1 : 0) + (state.prix.open ? 1 : 0) + (state.pot.open ? 1 : 0) + (dare ? 1 : 0) + ads} badgeText={[ads > 0 && t("ada kabar dari sponsor", "news from a sponsor"), state.bet.open && t("taruhan belum selesai", "a bet is not settled"), state.pot.open && t("taruhan koin masih berjalan", "a coin race is still on"), state.prix.open && t("Grand Prix belum selesai", "a Grand Prix race is not finished"), dare && t("ada tantangan", "a challenge is waiting")].filter(Boolean).join(", ")} onClick={() => setOpen({ w: "race" })} />
           <MenuButton icon={<ListIcon className="size-9" />} label={t("Misi", "Missions")} lit={step === 5} badge={ready} badgeText={t(`${ready} hadiah siap diambil`, `${ready} ready to claim`)} onClick={() => setOpen({ w: "missions" })} />
           <MenuButton icon={<Avatar look={state.avatar} crop="face" className="size-full rounded-pill" />} label="Avatar" lit={step === 4} onClick={() => setOpen({ w: "avatar" })} />
           <MenuButton icon={<HammerIcon className="size-9" />} label={t("Tata", "Edit")} onClick={() => { setUp(false); setEditing(true); }} />

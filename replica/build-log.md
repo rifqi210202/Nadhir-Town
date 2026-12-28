@@ -716,6 +716,19 @@ Public sources only say that Car Town got a junkyard in 2011, where cars were re
 - The skirts and the front bumper have the color of the body, as in the photo. Before, every car got a dark edge below the doors.
 - Only pictures changed: the id, the price and the numbers of the car are the same, so saves and custom liveries still fit.
 
+## Sponsors (v1.69)
+
+The owner picked this one from a list of features the reference has and we did not. We only know that it has a place for sponsors, not how it works, so all of this is our own.
+
+- **Rules** are in `sponsor.ts`. Three offers a week follow from the calendar and the level, so nothing is stored until one is signed. A contract runs for one, two or three weeks, counted from the signature and not from Monday: whoever signs on a Sunday still gets seven days.
+- **The sticker is part of the look of the car** (`fit.sponsor`). That way every place that draws a car shows it without knowing about sponsors. `coatOf` in `car-layers.ts` makes one word out of livery and sponsor, and `liverySheet` draws the sticker over the livery. No new picture files.
+- The first sticker was wide and lay on the middle of the cabin. The rear wheel covered the mascot. Now the doors carry a badge that is higher than wide, between the two wheels (their places come from the livery nets), and the hood carries the wide one.
+- **Only races with that car count**, also in the story, the championship, the coin race and the team Grand Prix. Practice and a false start do not. `advertise` in `engine.ts` is the only place that counts.
+- A week that ends is written down by the next action, whatever it is (`settleSponsors`). Pay that was reached but not collected comes by mail, so nobody loses it. A missed goal costs nothing but the pay of that week.
+- When a car is sold, auctioned or lost in a bet, the sticker comes off and the contract waits for another car.
+- The race window opens with the strongest car, which is often not the one with the sticker. The row says so and swaps the car with one press.
+- The amounts are a guess that was only calculated: about as much as the weekly league and the weekly missions together for somebody with a big contract.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { plateSrc, readySrc } from "./plate-art";
 import { dirtKey, dirtOn } from "./dirt-art";
-import { carLayers, carPart, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
+import { carLayers, coatOf, carPart, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
 import { rimSheets, tireSheets } from "./car-look";
 import { coat, coatKey, type Coat } from "./livery-paint";
 
@@ -63,7 +63,7 @@ export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, 
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}>
       {(under ? [under] : []).map(({ key, ...x }) => <Layer key={key} {...x} shift={shift} />)}
       {ground.map(({ key, ...x }) => <Layer key={key} {...x} />)}
-      <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => (key === "paint" && added(fit?.livery) ? <LiveryPaint key={key} plain={{ key, ...x }} look={{ model, paint, livery: fit!.livery!, view, flip, small }} /> : <Layer key={key} {...x} />))}
+      <div className="absolute inset-0 transition-transform duration-300 motion-reduce:transition-none" style={{ transform: shift }}>{body.map(({ key, ...x }) => (key === "paint" && coatOf(fit) ? <LiveryPaint key={key} plain={{ key, ...x }} look={{ model, paint, livery: coatOf(fit), view, flip, small }} /> : <Layer key={key} {...x} />))}
         {plate && <Plate word={fit!.plate!} at={plate} />}{over.map(({ key, ...x }) => <Layer key={key} {...x} />)}</div>
       {!!dirt && <Dirt look={{ model, paint, rim, fit }} view={view} level={dirt} />}
     </div>

@@ -12,6 +12,7 @@ import { POT, table } from "./pot.ts";
 import { page, slotKeys } from "./album.ts";
 import { stampSpot, stampPage } from "./passport.ts";
 import { celeb } from "./celeb.ts";
+import { brand, isSponsors } from "./sponsor.ts";
 import { boardOk, sticker } from "./stickers.ts";
 import { choices, DREAM, dream, dreamKeys } from "./dream.ts";
 import { BIZ, kindOf, plotOf, ranks, rows, type Biz } from "./biz.ts";
@@ -43,7 +44,7 @@ const record = (x: unknown): x is Record<string, unknown> => typeof x === "objec
 const counts = (x: unknown) => { need(record(x)); Object.values(x).forEach(count); };
 const place = (p: Place | null) => need(p === null || (Number.isInteger(p.x) && Number.isInteger(p.y) && [0, 90, 180, 270].includes(p.turn)));
 
-const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) if (slot === "livery") checkLivery(p); else if (slot === "plate") readPlate(p); else need(cat.part(p).slot === slot); };
+const look = (c: Seen) => { cat.carModel(c.model); need(/^#[0-9a-f]{6}$/.test(c.paint)); if (c.rim !== undefined) cat.rim(c.rim); for (const [slot, p] of Object.entries(c.fit ?? {})) if (slot === "livery") checkLivery(p); else if (slot === "plate") readPlate(p); else if (slot === "sponsor") brand(p); else need(cat.part(p).slot === slot); };
 /** Throws on anything the game could not have written itself. The lookups in the catalog throw on unknown ids. */
 function check(s: State) {
   need(/^[\p{L}\p{N}_]{3,20}$/u.test(s.name)); [s.coins, s.credits, s.xp, s.lot, s.tutorial].forEach(count);
@@ -92,6 +93,7 @@ function check(s: State) {
   need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel); words(s.sets); s.sets.forEach(carSet); need(new Set(s.sets).size === s.sets.length); { const x = s.album; need(record(x) && record(x.slots)); words([x.last, ...Object.values(x.slots)]); need(Object.values(x.slots).every(isPictureId) && Object.keys(x.slots).every((k) => slotKeys.includes(k))); words(x.done); x.done.forEach(page); need(new Set(x.done).size === x.done.length); }
   { const x = s.passport; need(record(x)); words(x.been); x.been.forEach(stampSpot); counts(x.stamps); Object.keys(x.stamps).forEach(stampSpot); need(Object.values(x.stamps).every((t) => t > 0)); words(x.done); x.done.forEach(stampPage); need([x.been, x.done].every((l) => new Set(l).size === l.length)); }
+  need(isSponsors(s.sponsor)); { const worn = s.cars.flatMap((c) => c.fit?.sponsor ?? []); need(new Set(worn).size === worn.length && worn.every((id) => s.sponsor.deals.some((d) => d.brand === id))); }
   { const x = s.stickers; need(record(x)); words(x.own); x.own.forEach(sticker); need(new Set(x.own).size === x.own.length && [x.door, x.box].every((b) => boardOk(b) && b.every((p) => x.own.includes(p.id)))); }
   { const x = s.dream; need(record(x) && record(x.wall)); [x.seed, x.done].forEach(count); need(x.seed > 0 && x.done <= DREAM.perDay); words([x.day]); for (const [id, w] of Object.entries(x.wall)) { dream(id); need(record(w)); [w.stars, w.n].forEach(count); time(w.at); need(w.stars >= 1 && w.stars <= 3 && w.n >= 1); }
     const o = x.open; if (o) { need(record(o) && record(o.dress)); dream(o.id); [o.peeks, o.asked].forEach(count); time(o.until); words(o.hints); need(typeof o.memory === "boolean" && o.peeks <= DREAM.peeks && o.hints.length <= o.asked && o.hints.every((k) => dreamKeys.includes(k)) && Object.keys(o.dress).length === dreamKeys.length && dreamKeys.every((k) => choices(k).some((c) => c.id === o.dress[k]))); } else need(o === null); }

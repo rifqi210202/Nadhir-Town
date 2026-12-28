@@ -1,4 +1,4 @@
-import { carLayers, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
+import { carLayers, coatOf, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
 import { sheetBitmap } from "@/components/ui/sheet-bitmap";
 import { coat } from "@/components/ui/livery-paint";
 import { plateSheet } from "@/components/ui/plate-art";
@@ -22,7 +22,7 @@ async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer, { car
   const spot = plateMatrix(l.car.model, l.view, l.flip), plate = spot && l.car.fit?.plate ? await plateSheet(l.car.fit.plate).catch(() => null) : null;
   // No larger than this car needs, in steps of an eighth, so every picture on the sheet still starts on a whole pixel.
   const k = Math.min(1, Math.ceil((w / W) * 8) / 8), sizes = new Map(list.map(([x]) => [x.sheet, x.size])), names = [...sizes.keys()], sheets = await Promise.all(names.map((n) => sheetBitmap(n, sizes.get(n)!, k)));
-  const images = list.map(([x]) => sheets[names.indexOf(x.sheet)]), livery = l.car.fit?.livery, dressed = livery ? await coat({ model: l.car.model, paint: l.car.paint, livery, view: l.view, flip: l.flip }).catch(() => null) : null;
+  const images = list.map(([x]) => sheets[names.indexOf(x.sheet)]), livery = coatOf(l.car.fit), dressed = livery ? await coat({ model: l.car.model, paint: l.car.paint, livery, view: l.view, flip: l.flip }).catch(() => null) : null;
   g.save(); g.translate(l.at.x + l.at.w / 2, l.at.y); if (l.flip) g.scale(-1, 1); g.translate(-l.at.w / 2, 0);
   list.forEach(([x, dy], i) => {
     const img = images[i], s = spare.g, [left, top, wide, high] = x.only ?? [0, 0, W, H], q = img.width / x.size[0], put = () => s.drawImage(img, (x.from[0] + left) * q, (x.from[1] + top) * q, wide * q, high * q, (left / W) * w, (top / H) * h, (wide / W) * w, (high / H) * h);
