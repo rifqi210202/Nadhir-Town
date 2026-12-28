@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.90", date: "2026-12-29", name: ["Sekolah mengemudi", "Driving school"], changes: [
+    ["Ada gedung baru di Peta kunjungan: Sekolah mengemudi, mulai level 2. Kamu menyetir mobilmu sendiri di lapangan latihan 3D.", "There is a new building on the map of Places to visit: the driving school, from level 2. You drive your own car on a 3D training ground."],
+    ["Dua belas pelajaran: zig-zag, rem mendadak, parkir maju, mundur, dan paralel, rambu dan lampu merah, putar balik, angka delapan, sampai ujian akhir.", "Twelve lessons: slalom, emergency stop, parking forwards, in reverse and parallel, signs and red lights, turning around, a figure eight, and the final exam."],
+    ["Setir, gas, rem, dan mundur kamu pegang sendiri, dengan jari atau papan ketik. Kameranya bisa dari belakang mobil atau dari atas.", "Steering, gas, brake and reverse are all yours, by finger or keyboard. The camera looks from behind the car or from above."],
+    ["Bingung? Tekan Contoh, dan Pak Sabar menyetir dulu di depanmu.", "Not sure how? Press Watch, and Pak Sabar drives it for you first."],
+    ["Nilai mulai dari 100 dan berkurang kalau menyenggol kerucut atau menerobos lampu. Setiap bintang baru dibayar koin.", "Your score starts at 100 and drops when you hit a cone or run a light. Every new star pays coins."],
+    ["Kumpulkan SIM Perunggu, Perak, dan Emas dengan fotomu sendiri. Ada juga 3 misi, 3 gelar, dan tugas harian baru.", "Collect the Bronze, Silver and Gold License with your own photo on them. There are also 3 new missions, 3 titles, and new daily tasks."]] },
   { id: "1.89", date: "2026-12-29", name: ["Uji tenaga", "Power test"], changes: [
     ["Mobilmu naik ke atas rol di bengkel uji 3D. Tahan gasnya, dan roda penggeraknya berputar di atas rol sementara grafik tenaganya digambar di layar besar. Buka Acara, tab Uji tenaga, mulai level 5.", "Your car goes on the rollers in a 3D test workshop. Hold the gas, and its driven wheels turn on the rollers while the big screen draws the power chart. Open Events, tab Power test, from level 5."],
     ["Lepas gasnya di kotak hijau untuk tiga bintang. Kalau terlalu lama, mesinnya kena pembatas putaran dan knalpotnya meletup.", "Let go of the gas in the green box for three stars. Hold it too long, and the engine hits its limiter and the exhaust pops."],

@@ -2,6 +2,7 @@
 import { RENT } from "./rent.ts";
 import { BENCH, engines } from "./bench.ts";
 import { DYNO } from "./dyno.ts";
+import { licenses } from "./school.ts";
 import { TOW, trucks } from "./tow.ts";
 import { tracks } from "./drift.ts";
 import { GIFT, gifts } from "./gifts.ts";
@@ -51,6 +52,7 @@ export function opensAt(level: number): Opened {
     { what: ["Pekerjaan", "Jobs"], names: names(cat.jobs) }, { what: ["Karyawan", "Employees"], names: crew.filter((x) => x.level === level).map((x) => same(x.name)) },
     { what: ["Kru balap", "Race crew"], names: PIT_LEVELS.includes(level) ? [[`bisa ${placesAt(level)} orang`, placesAt(level) === 1 ? "1 person" : `up to ${placesAt(level)} people`]] : [] },
     { what: ["Rakit mesin", "Engine bench"], names: level === BENCH.level ? [["Buka", "Open"]] : engines.filter((x) => x.level === level).map((x) => x.name) },
+    { what: ["Sekolah mengemudi", "Driving school"], names: names(licenses) },
     { what: ["Uji tenaga", "Power test"], names: level === DYNO.level ? [["Buka", "Open"]] : [] },
     { what: ["Mobil derek", "Tow truck"], names: level === TOW.level ? [["Buka", "Open"]] : trucks.filter((x) => x.level === level).map((x) => x.name) },
     { what: ["Sewa mobil", "Car rental"], names: level === RENT.level ? [["Buka", "Open"]] : (RENT.slots as readonly number[]).includes(level) ? [["Satu mobil lagi", "One more car"]] : [] },

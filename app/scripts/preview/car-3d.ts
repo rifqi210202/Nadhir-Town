@@ -6,3 +6,4 @@ export const createViewer = async (...a: Parameters<Live["createViewer"]>) => (a
 export const createBench = async (...a: Parameters<Live["createBench"]>) => (await load()).createBench(...a);
 export const createStrip = async (...a: Parameters<Live["createStrip"]>) => (await load()).createStrip(...a);
 export const createDyno = async (...a: Parameters<Live["createDyno"]>) => (await load()).createDyno(...a);
+export const createSchool = async (...a: Parameters<Live["createSchool"]>) => (await load()).createSchool(...a);

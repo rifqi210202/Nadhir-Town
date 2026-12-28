@@ -3,3 +3,4 @@ export { createViewer } from "../cars/live.js";
 export { createBench } from "../bench/live.js";
 export { createStrip } from "../strip/live.js";
 export { createDyno } from "../dyno/live.js";
+export { createSchool } from "../school/live.js";

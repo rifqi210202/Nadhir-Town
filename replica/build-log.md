@@ -969,6 +969,20 @@ The owner asked for the dyno I had offered, and it had to be in 3D. Upgrading an
 - **Fixed prizes.** Three paid tests a day and seven marks that pay once, so testing the same car all day earns nothing.
 
 
+## Driving school (v1.90, 2026-12-29)
+
+The owner picked it from a list of buildings I had offered, on the map and in 3D. It is the first part of the game where the player really steers: the races are about timing, and the drift has one pedal.
+
+- **The whole drive is done again.** `school.ts` runs 60 steps a second. Only the keys are sent, as pairs of a tick and what was held from then on, and `finishLesson` drives the lesson again. A lesson that went wrong is never sent, so failing costs nothing.
+- **Every lesson is proven.** A lesson carries the way of the instructor, as distances and turns. `instructor` follows it with the same four keys as the player. The test wants 100 points from it in all twelve, well inside the time. The player can watch the same drive with the Watch button.
+- **One size for all cars.** What counts for a crash is 2.5 by 1.64 for every car, so a Mini has no easier exam than an Alphard. A long car can look as if it touches a little before it does.
+- **The clock waits** for the first key, so a slow phone that is still loading does not cost points.
+- **Reverse is the brake pressed again** after a full stop. A separate gear lever would have been a fifth button on a phone. The button says which of the two it will do.
+- **Three licenses with made-up names.** In an earlier message I wrote "SIM C sampai A", but in Indonesia C is for motorcycles, so they are bronze, silver and gold.
+- **The ground is live 3D** (`scripts/school/live.js`), with the player's own car, a learner sign on its roof, cones that fly off, working lights and four parked cars. No new picture files. Without WebGL the lesson is a plan from above.
+- **The map got taller**, from 1010 to 1100, because the school stands behind the other houses. The rest of the map is drawn about 8% smaller on a wide screen.
+- **Not known yet:** how hard it is for a person. The times and prizes are a first guess, and nobody has driven it on a real phone.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

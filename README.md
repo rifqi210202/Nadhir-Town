@@ -65,6 +65,18 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Sekolah mengemudi
+
+Gedung kuning di **Peta kunjungan**, terbuka di level 2. Kamu menyetir mobilmu sendiri di lapangan latihan 3D.
+
+1. Buka **Peta kunjungan**, tekan **Sekolah**, lalu pilih pelajaran. Ada dua belas, dari jalan lurus sampai ujian akhir.
+2. Tekan **Contoh** kalau ingin melihat Pak Sabar menyetir dulu.
+3. Pegang **setir, gas, dan rem** sendiri. Untuk **mundur**: berhenti, lepas rem, lalu tekan lagi. Papan ketik: tombol panah atau WASD, V untuk ganti kamera, R untuk mengulang.
+4. Nilai mulai dari 100. Kerucut, tabrakan, lampu merah, dan terlambat mengurangi nilai. Lulus mulai 60, tiga bintang mulai 95.
+5. Empat pelajaran lulus berarti satu SIM: **Perunggu** (level 2), **Perak** (level 6), dan **Emas** (level 12).
+
+Belajar tidak memakai bensin dan mobilmu tidak rusak. Setiap bintang baru dibayar koin sekali, dan tiga latihan ulang sehari dibayar koin.
+
 ## Uji tenaga
 
 Mobilmu naik ke atas rol di bengkel uji 3D, lalu grafik tenaganya muncul. Terbuka di level 5.
