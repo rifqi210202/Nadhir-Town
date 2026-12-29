@@ -169,7 +169,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/chest-window.tsx` | 10 | openChest | The golden chest, our own drawing. Open, the lid leans back and the coins show. |
 | `game/cinema-lot.tsx` | 11 |  | The drive-in at night: a big screen, lanes of cars in front of it, the snack stand on the right and the projector at the back. |
 | `game/cinema-window.tsx` | 30 | startShow, growCinema, endShow | S96 to S99. The drive-in: choose a film, park the audience, bring the snacks, and count the stars. A show that is open goes on where it was. |
-| `game/city-map.tsx` | 37 |  | S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. |
+| `game/city-map.tsx` | 38 |  | S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. |
 | `game/climate-looks.ts` | 3 |  | The colors a season gives the town. `leaves` go from the dark side of a tree to its light spot, and the trees take turns with the sets. |
 | `game/climate-window.tsx` | 11 |  | Which light the garage is in. By itself it follows the clock of this device. |
 | `game/dare.tsx` | 5 | refuseDare | S40. A challenger rings. |

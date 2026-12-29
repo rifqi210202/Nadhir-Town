@@ -1092,6 +1092,12 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **A hall of its own.** Up to 20 trucks do not fit on the garage floor, so they stand in a hall behind a button there, three to a page.
 - **Not in the garage scene.** The floor of the garage itself still holds only your own cars.
 
+## Browser test of the EV District (v2.03, 2026-12-29)
+
+- **Missing.** v2.03 came without a browser test. `e2e/ev.mjs` (`PART=electric`) now goes through the map, all 36 dealers, buying, paint, rims, a race, the market and the gallery.
+- **Found.** The district made the map about twice as tall, so with the whole map in view the pins of the town lay on top of each other. They are smaller there now and leave out their names. `people.mjs` counts 56 places, and checks that no pin hides another.
+- **Still open.** An electric car runs on gasoline: its window and the races say Bensin, like any other car.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -120,7 +120,7 @@ npm test            # aturan game
 npm run typecheck
 npm run build
 npm run e2e -- http://localhost:3000   # perlu Playwright. Di sesi cloud bisa lebih dari 15 menit, jadi jalankan di latar
-PART=people npm run e2e -- http://localhost:3000   # satu bagian saja: more, people, tune, start, keepUp, atau music
+PART=people npm run e2e -- http://localhost:3000   # satu bagian saja: more, people, tune, electric, start, keepUp, atau music
 ```
 
 Paling banyak dua uji browser sekaligus, dan jangan jalankan uji atau skrip gambar lain selama itu. Komputer yang penuh membuat klik melewati batas waktu, dan kata "satu" di hitungan start terlewat (game memang melewatinya kalau gambarnya telat 0,15 detik). Kalau ada yang gagal, ulangi seluruh bagian itu sendirian sebelum mengubah kode, dan jangan anggap lulus sebelum diulang.
