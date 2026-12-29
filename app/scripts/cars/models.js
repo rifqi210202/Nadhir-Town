@@ -182,3 +182,23 @@ export const vans = Object.fromEntries(Object.entries({
     top: [[-2.7, 1.2], [1.4, 1.2], [1.9, 1.17], [2.35, 1.1], [2.7, 0.96]],
     cabin: { belt: 1.16, tumble: 0.9, roof: [[-2.67, 1.22], [-2.6, 1.8], [-2.46, 2.06], [-2.1, 2.15], [0.3, 2.17], [0.8, 2.1], [1.12, 1.94], [2.12, 1.2]], glass: [-2.45, 0.95], pillars: [] } },
 }).map(([id, c]) => [id, chubby(c, ways.bus)]));
+
+/** The ambulances of the hospital, from the first one to the best. Also not for sale in the shop. Photographed by scripts/ambulance/render.mjs. */
+export const ambulances = Object.fromEntries(Object.entries({
+  // The driver sits on the front wheels: a flat face, and a windscreen that starts right above it.
+  l300: { length: 4.5, squash: 0.68, tall: 0.88, high: 1.3, wheels: [-1.2, 1.36], half: 0.82, corner: 0.1, round: 0.42, flare: 0.01, sill: 0.2, rim: 0, neat: 1, panels: "l300",
+    top: [[-2.25, 1.14], [2.25, 1.12]],
+    cabin: { belt: 1.12, tumble: 0.9, roof: [[-2.22, 1.15], [-2.16, 1.7], [-2.06, 1.9], [-1.8, 1.97], [0.85, 1.98], [1.2, 1.92], [1.42, 1.78], [2.14, 1.13]], glass: [-2.04, 1.28], pillars: [] } },
+  // A small van with a short round nose: hood and windscreen are nearly one line.
+  apv: { length: 4.2, squash: 0.72, tall: 0.88, high: 1.3, wheels: [-1.24, 1.3], half: 0.82, corner: 0.16, round: 0.54, flare: 0.02, sill: 0.18, rim: 3, neat: 1, panels: "apv",
+    top: [[-2.1, 1.1], [0.9, 1.1], [1.4, 1.07], [1.8, 0.98], [2.1, 0.84]],
+    cabin: { belt: 1.06, tumble: 0.87, roof: [[-2.06, 1.12], [-1.98, 1.58], [-1.84, 1.78], [-1.5, 1.86], [0.05, 1.87], [0.45, 1.8], [0.72, 1.66], [1.56, 1.09]], glass: [-1.84, 0.58], pillars: [] } },
+  // A square box with a stub of a nose, and a face that is taller than it is wide.
+  granmax: { length: 4.1, squash: 0.74, tall: 0.9, high: 1.3, wheels: [-1.22, 1.28], half: 0.82, corner: 0.12, round: 0.46, flare: 0.005, sill: 0.19, rim: 0, neat: 1, panels: "granmax",
+    top: [[-2.05, 1.12], [1.3, 1.12], [1.75, 1.08], [2.05, 0.98]],
+    cabin: { belt: 1.1, tumble: 0.93, roof: [[-2.02, 1.13], [-1.97, 1.7], [-1.88, 1.88], [-1.6, 1.94], [0.55, 1.95], [0.86, 1.88], [1.06, 1.74], [1.78, 1.1]], glass: [-1.84, 0.92], pillars: [] } },
+  // Long, wide and round, with a real hood in front.
+  starex: { length: 5.1, squash: 0.64, tall: 0.86, high: 1.3, wheels: [-1.48, 1.62], half: 0.92, corner: 0.18, round: 0.56, flare: 0.03, sill: 0.17, rim: 2, neat: 1, panels: "starex",
+    top: [[-2.55, 1.16], [0.9, 1.16], [1.5, 1.13], [2.1, 1.02], [2.55, 0.84]],
+    cabin: { belt: 1.1, tumble: 0.86, roof: [[-2.5, 1.18], [-2.42, 1.66], [-2.26, 1.86], [-1.9, 1.93], [-0.1, 1.94], [0.4, 1.86], [0.72, 1.72], [1.72, 1.14]], glass: [-2.24, 0.56], pillars: [] } },
+}).map(([id, c]) => [id, chubby(c, ways.bus)]).concat([["hiace", { ...vans.hiace, panels: "hiaceAid" }], ["alphard", { ...cars["toyota-alphard-2026"], panels: "alphardAid", high: 1.3 }]]));

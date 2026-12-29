@@ -38,6 +38,7 @@ const messages: Record<ErrorCode, Text> = {
   dealer: ["Mobil di dealer baru saja berganti. Lihat susunan barunya.", "The dealer just changed the cars. Have a look at the new ones."],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
   land: ["Beli dulu lahannya di Toko", "Buy the land in the shop first"], building: ["Gedungnya masih dibangun", "The building is not finished yet"],
+  aid_need: ["Pesanan ini butuh ambulans yang lebih bagus", "This request needs a better ambulance"], aid_rentals: ["Ambulansmu belum cukup sering disewa", "Your ambulances have not been rented often enough yet"],
   travel_few: ["Penumpangnya belum cukup untuk menutup biaya jalan", "Not enough riders yet to pay for the trip"], travel_profit: ["Untung travelmu belum cukup", "Your travel business has not made enough profit yet"],
   name: ["Pakai 3 sampai 20 huruf atau angka", "Use 3 to 20 letters or numbers"], ended: ["Ini sudah berakhir", "This is over"], claimed: ["Sudah diambil", "Already claimed"], race: ["Balapan ini tidak bisa dinilai", "This race could not be scored"],
   tutorial: ["Selesaikan panduan dulu", "Finish the tutorial first"],

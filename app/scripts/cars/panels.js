@@ -410,6 +410,42 @@ const art = {
     box(-0.2, 0.17, 0.95, 0.39, 0.03, "#2b3034"); box(-0.2, 0.25, 0.24, 0.335, 0.015, "#101214"); disc(0.56, 0.285, 0.045, "#8b9499"); disc(0.56, 0.285, 0.034, "#eef3f5"); plate(0.245); line([[0.3, T - 0.05], [0.76, T - 0.05]], "#24282b", 0.012);
     tail(() => { box(-0.2, 0.17, 0.95, 0.33, 0.03, "#2b3034"); brakeBox(0.68, 0.42, 0.79, 0.66, 0.015); box(0.68, 0.5, 0.79, 0.56, 0, AMBER); box(0.68, 0.42, 0.79, 0.47, 0, "#f3f3ee"); line([[0, D], [0, 0.35]], GAP, 0.01); line([[0.6, D], [0.6, 0.36], [0, 0.36]], GAP, 0.008); line([[0.05, 0.66], [0.05, 0.8]], "#24282b", 0.022); box(0.2, 0.44, 0.46, 0.55, 0.012, PLATE); });
   },
+  /** The first ambulance: a flat face with square lamps in one long black grille, black bumpers, and bare metal everywhere else. */
+  l300(k) {
+    const { box, line, headBox, brakeBox, tail, crease, flanks, plate, bars, front, back, side, T, D } = k;
+    crease([[1.2, 0.6], [-1.2, 0.6]]); flanks({ doors: [front + 0.26, front - 0.42], top: 0.98, handles: [front - 0.3], handleY: 0.76, low: 0.21, handle: "#24282b" });
+    line(side([[front - 0.5, 0.95], [front - 0.5, 0.28], [back + 0.46, 0.28]]), GAP, 0.007); line(side([[back + 0.56, 0.95], [back + 0.56, 0.28]]), GAP, 0.007); line(side([[front - 0.56, 0.72], [front - 0.56, 0.8]]), "#24282b", 0.022);
+    box(-0.2, 0.49, 0.78, 0.7, 0.025, "#15181a"); bars(0.44, 0.5, 0.69, 4, "#59636a", 0.009); line([[-0.1, 0.7], [0.77, 0.7]], "#c3ccd1", 0.012); headBox(0.48, 0.515, 0.74, 0.675, 0.02, "#30363a"); box(0.795, 0.5, 0.87, 0.69, 0.014, AMBER);
+    box(-0.2, 0.18, 0.96, 0.4, 0.035, "#24282b"); box(-0.2, 0.2, 0.3, 0.255, 0.012, "#0c0e0f"); box(0.5, 0.3, 0.68, 0.35, 0.012, AMBER); plate(0.285); line([[0.2, T - 0.07], [0.7, T - 0.07]], "#24282b", 0.01);
+    tail(() => { box(-0.2, 0.18, 0.96, 0.33, 0.03, "#24282b"); brakeBox(0.66, 0.4, 0.78, 0.74, 0.015); box(0.66, 0.54, 0.78, 0.63, 0, AMBER); box(0.66, 0.4, 0.78, 0.46, 0, "#f3f3ee"); line([[0.6, D], [0.6, 0.38], [0, 0.38]], GAP, 0.008); line([[0, 0.55], [0.12, 0.55]], "#24282b", 0.022); box(-0.2, 0.41, 0.17, 0.5, 0.012, PLATE); });
+  },
+  /** Big clear lamps that lean back, a small grille with one bright bar, and a wide mouth in a painted bumper. */
+  apv(k) {
+    const { box, shape, line, disc, headShape, brakeBox, tail, crease, flanks, plate, bars, front, back, side, chrome } = k, T = k.T, D = k.D;
+    crease([[1.0, 0.64], [-1.1, 0.7]], 2); flanks({ doors: [front - 0.06, front - 0.5], top: 0.96, handles: [front - 0.4, front - 0.6], handleY: 0.75, low: 0.19, handle: "#eef1f2" }); line(side([[front - 0.5, 0.27], [back + 0.46, 0.27]]), GAP, 0.007); line(side([[front - 0.52, 0.88], [back + 0.12, 0.88]]), GAP, 0.007); line(side([[front - 0.44, 0.42], [back + 0.46, 0.42]]), "#24282b", 0.03);
+    shape([[0, T - 0.05], [0.33, T - 0.05], [0.37, T - 0.1], [0.32, T - 0.22], [0, T - 0.22]], "#15181a"); bars(0.33, T - 0.22, T - 0.1, 2, "#59636a", 0.008); line([[-0.1, T - 0.075], [0.34, T - 0.075]], chrome(T - 0.1, T - 0.05), 0.026);
+    const eye = [[0.42, T - 0.2], [0.43, T - 0.03], [0.62, T + 0.05], [0.82, T + 0.1], [0.86, T + 0.0], [0.78, T - 0.17]]; shape(eye.map(([x, y]) => [x + (x - 0.63) * 0.05, y + (y - T + 0.05) * 0.1]), "#1a1e21"); headShape(eye, [[0.54, T - 0.1, 0.05]]); disc(0.54, T - 0.09, 0.062, "#6d7981"); disc(0.54, T - 0.09, 0.046, "#fff"); disc(0.67, T - 0.05, 0.045, "#7e8a92"); disc(0.67, T - 0.05, 0.032, "#fff"); shape([[0.76, T - 0.13], [0.8, T + 0.07], [0.83, T + 0.07], [0.85, T - 0.01], [0.8, T - 0.13]], AMBER);
+    shape([[0, 0.41], [0.46, 0.41], [0.54, 0.22], [0, 0.22]], "#15181a"); bars(0.46, 0.23, 0.4, 3, "#3b4247", 0.009); disc(0.69, 0.32, 0.056, "#15181a"); disc(0.69, 0.32, 0.04, "#eef3f5"); plate(0.33); line([[0.8, T - 0.2], [0.86, 0.46], [0.9, 0.46]], GAP, 0.006);
+    tail(() => { brakeBox(0.7, D - 0.42, 0.84, D - 0.04, 0.03); box(0.71, D - 0.24, 0.83, D - 0.16, 0.01, "#f3e9e4"); line([[0.64, D], [0.62, 0.42], [0, 0.42]], GAP, 0.008); box(-0.2, D - 0.3, 0.28, D - 0.25, 0.01, chrome(D - 0.3, D - 0.25)); plate(D - 0.43); box(-0.2, 0.15, 0.95, 0.24, 0.02, "#2b3034"); box(0.6, 0.3, 0.76, 0.335, 0.01, "#d3231d"); });
+  },
+  /** A square box: upright lamps out at the corners, a thin grille between them, and a big black mouth down to the ground. */
+  granmax(k) {
+    const { box, shape, line, disc, headShape, brakeBox, tail, crease, flanks, plate, bars, front, back, side, chrome } = k, T = k.T, D = k.D;
+    crease([[1.1, 0.56], [-1.1, 0.56]]); flanks({ doors: [front + 0.1, front - 0.46], top: 0.98, handles: [front - 0.34], handleY: 0.76, low: 0.2, handle: "#24282b" }); line(side([[front - 0.52, 0.27], [back + 0.46, 0.27]]), GAP, 0.007); line(side([[back + 0.56, 0.95], [back + 0.56, 0.27]]), GAP, 0.007); line(side([[front - 0.5, 0.84], [back + 0.1, 0.84]]), GAP, 0.009); line(side([[front - 0.57, 0.68], [front - 0.57, 0.77]]), "#24282b", 0.022);
+    box(-0.2, T - 0.25, 0.45, T - 0.12, 0.02, "#15181a"); line([[-0.1, T - 0.15], [0.43, T - 0.15]], chrome(T - 0.17, T - 0.13), 0.022); bars(0.43, T - 0.25, T - 0.16, 2, "#59636a", 0.008);
+    const eye = [[0.5, T - 0.3], [0.5, T - 0.1], [0.62, T - 0.04], [0.8, T - 0.0], [0.86, T - 0.06], [0.84, T - 0.3]]; shape(eye.map(([x, y]) => [x + (x - 0.67) * 0.07, y + (y - T + 0.16) * 0.08]), "#1a1e21"); headShape(eye, [[0.62, T - 0.17, 0.05]]); disc(0.62, T - 0.17, 0.066, "#6d7981"); disc(0.62, T - 0.17, 0.05, "#fff"); shape([[0.79, T - 0.29], [0.79, T - 0.02], [0.81, T - 0.015], [0.85, T - 0.07], [0.835, T - 0.29]], AMBER);
+    shape([[0, 0.48], [0.5, 0.48], [0.62, 0.42], [0.62, 0.24], [0, 0.24]], "#15181a"); bars(0.58, 0.25, 0.47, 4, "#3b4247", 0.009); disc(0.75, 0.34, 0.05, "#15181a"); disc(0.75, 0.34, 0.036, "#eef3f5"); box(-0.2, 0.15, 0.95, 0.21, 0.01, "#24282b"); plate(0.35);
+    tail(() => { brakeBox(0.7, 0.44, 0.83, 0.84, 0.02); box(0.7, 0.58, 0.83, 0.67, 0, AMBER); box(0.7, 0.44, 0.83, 0.51, 0, "#f3f3ee"); line([[0.64, D], [0.63, 0.4], [0, 0.4]], GAP, 0.008); box(-0.2, 0.15, 0.95, 0.24, 0.02, "#24282b"); line([[0, 0.7], [0.14, 0.7]], "#24282b", 0.024); plate(0.5); });
+  },
+  /** Wide and calm: lamps that sweep up into the fenders, a grille of bright bars that gets narrower below, and round lamps for fog. */
+  starex(k) {
+    const { box, shape, line, disc, headShape, brakeBox, tail, crease, flanks, plate, bars, front, back, side, chrome } = k, T = k.T, D = k.D;
+    crease([[1.3, 0.6], [0.1, 0.62], [-1.3, 0.72]], 2); flanks({ doors: [front - 0.2, front - 0.52], top: 1.0, handles: [front - 0.42, front - 0.62], handleY: 0.78, low: 0.18, handle: "#eef1f2" }); line(side([[front - 0.52, 0.27], [back + 0.46, 0.27]]), GAP, 0.007); line(side([[front - 0.54, 0.9], [back + 0.12, 0.9]]), GAP, 0.007); line(side([[front - 0.44, 0.38], [back + 0.46, 0.38]]), "#dfe5e8", 0.02);
+    shape([[0, T - 0.02], [0.38, T - 0.01], [0.42, T - 0.06], [0.3, T - 0.25], [0, T - 0.25]], chrome(T - 0.25, T - 0.01)); shape([[0, T - 0.045], [0.36, T - 0.04], [0.385, T - 0.07], [0.285, T - 0.23], [0, T - 0.23]], "#15181a"); for (const [i, w] of [[0, 0.35], [1, 0.31]]) line([[-0.1, T - 0.1 - i * 0.065], [w, T - 0.1 - i * 0.065]], "#dfe5e8", 0.018);
+    const eye = [[0.42, T - 0.2], [0.47, T - 0.04], [0.68, T + 0.08], [0.94, T + 0.18], [0.96, T + 0.1], [0.84, T - 0.08], [0.66, T - 0.2]]; shape(eye.map(([x, y]) => [x + (x - 0.68) * 0.05, y + (y - T + 0.03) * 0.1]), "#1a1e21"); headShape(eye, [[0.56, T - 0.1, 0.055]]); disc(0.56, T - 0.095, 0.07, "#59656d"); disc(0.56, T - 0.095, 0.05, "#fff"); disc(0.71, T - 0.03, 0.05, "#7e8a92"); disc(0.71, T - 0.03, 0.034, "#fff"); shape([[0.8, T - 0.06], [0.86, T + 0.13], [0.93, T + 0.16], [0.94, T + 0.1], [0.84, T - 0.06]], AMBER);
+    shape([[0, 0.42], [0.46, 0.42], [0.58, 0.24], [0, 0.24]], "#15181a"); bars(0.5, 0.25, 0.41, 2, "#3b4247", 0.01); disc(0.74, 0.35, 0.056, "#15181a"); disc(0.74, 0.35, 0.042, "#eef3f5"); plate(0.35); line([[0, 0.17], [0.86, 0.17]], "#2b3034", 0.04);
+    tail(() => { const red = [[0.74, D - 0.46], [0.72, D - 0.06], [0.8, D + 0.02], [0.92, D + 0.02], [0.94, D - 0.46]]; shape(red, "#c21c17"); shape([[0.76, D - 0.44], [0.745, D - 0.32], [0.93, D - 0.32], [0.93, D - 0.44]], "#ff5a48"); shape([[0.745, D - 0.28], [0.74, D - 0.19], [0.93, D - 0.19], [0.93, D - 0.28]], "#f3e9e4"); k.lit((c) => shape(red, "#00ff00", c)); line([[0.68, D], [0.66, 0.42], [0, 0.42]], GAP, 0.008); box(-0.2, D - 0.34, 0.34, D - 0.28, 0.012, chrome(D - 0.34, D - 0.28)); plate(D - 0.48); box(-0.2, 0.14, 0.98, 0.23, 0.02, "#2b3034"); box(0.6, 0.3, 0.78, 0.335, 0.01, "#d3231d"); });
+  },
   /** The newer travel van: eyes that climb the fenders, a chrome bar between them, and a wide dark mouth that opens downwards. */
   hiace(k) {
     const { box, shape, line, disc, headShape, tail, crease, flanks, plate, bars, front, back, side, lit, fade, chrome } = k, T = k.T - 0.03, D = k.D;
@@ -424,11 +460,16 @@ const art = {
 /** Every car gets { draw } for the body; the bus also has its own windows. */
 export const panels = Object.fromEntries(Object.entries(art).map(([id, draw]) => [id, { draw: (o) => draw(kit(o)) }]));
 
+/** Milky glass with a blue star of six arms, so nobody can look in where the patient lies. */
+function frosted(g, p, s, tall, poly) {
+  poly(p, "#dcebf3"); const xs = p.map((q) => q[0] * s), ys = p.map((q) => q[1] * tall), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2, r = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 0.38;
+  g.save(); g.translate(x, y); g.fillStyle = "#1f63c4"; for (let i = 0; i < 3; i++) { g.rotate(Math.PI / 3); g.fillRect(-r * 0.2, -r, r * 0.4, r * 2); } g.restore();
+}
 /** Windows in one black frame, in metres of the real car: x along it, y above the ground. `line` is a bright trim. */
-const windows = ({ frame, panes, trims = [] }) => (g, s, { tall }) => {
+const windows = ({ frame, panes, trims = [], milk = [] }) => (g, s, { tall }) => {
   const poly = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x * s, y * tall) : g.moveTo(x * s, y * tall))); g.closePath(); g.fillStyle = fill; g.fill(); };
   const low = Math.min(...frame.map((p) => p[1])) * tall, top = Math.max(...frame.map((p) => p[1])) * tall, f = g.createLinearGradient(0, low, 0, top); f.addColorStop(0, "#4a555d"); f.addColorStop(0.55, "#2b343a"); f.addColorStop(1, "#191e22");
-  poly(frame, "#101214"); for (const p of panes) { poly(p, f); g.save(); g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x * s, y * tall) : g.moveTo(x * s, y * tall))); g.clip(); const x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), m = x0 + (x1 - x0) * 0.42, w = (x1 - x0) * 0.2; poly([[m + 0.2, 0.9], [m + 0.2 + w, 0.9], [m + w - 0.2, 2.1], [m - 0.2, 2.1]], "rgba(205,222,232,.13)"); g.restore(); }
+  poly(frame, "#101214"); for (const [i, p] of panes.entries()) { if (milk.includes(i)) { frosted(g, p, s, tall, poly); continue; } poly(p, f); g.save(); g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x * s, y * tall) : g.moveTo(x * s, y * tall))); g.clip(); const x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), m = x0 + (x1 - x0) * 0.42, w = (x1 - x0) * 0.2; poly([[m + 0.2, 0.9], [m + 0.2 + w, 0.9], [m + w - 0.2, 2.1], [m - 0.2, 2.1]], "rgba(205,222,232,.13)"); g.restore(); }
   for (const { pts, color = "#dfe5e8", width = 0.016 } of trims) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x * s, y * tall) : g.moveTo(x * s, y * tall))); g.lineJoin = g.lineCap = "round"; g.strokeStyle = color; g.lineWidth = width; g.stroke(); }
 };
 // The last window dips below the others.
@@ -448,6 +489,14 @@ panels.kombi.drawCabin = (g, s, { roof, belt }) => {
 };
 
 /** Square panes in one long dark band, as on a bus. Every pane is [back, front], and `y` the lower and the upper edge. */
-const band = ({ y: [y0, y1], from, to, panes, door }) => windows({ frame: [...door, [to, y1], [from + 0.1, y1], [from, y1 - 0.1], [from, y0]], panes });
+const band = ({ y: [y0, y1], from, to, panes, door, milk }) => windows({ milk, frame: [...door, [to, y1], [from + 0.1, y1], [from, y1 - 0.1], [from, y0]], panes });
 panels.elf.drawCabin = band({ y: [1.36, 2.02], from: -2.5, to: 1.86, door: [[1.2, 1.36], [1.24, 1.27], [2.3, 1.27]], panes: [[[2.14, 1.33], [1.8, 1.95], [1.34, 1.95], [1.34, 1.33]], ...[[0.22, 1.08], [-1.02, -0.02], [-2.36, -1.26]].map(([a, b]) => [[a, 1.43], [b, 1.43], [b, 1.95], [a, 1.95]])] });
 panels.hiace.drawCabin = band({ y: [1.32, 1.94], from: -2.42, to: 0.86, door: [[0.16, 1.32], [0.2, 1.25], [1.86, 1.25]], panes: [[[1.6, 1.31], [1.24, 1.58], [1.2, 1.31]], [[1.08, 1.31], [1.08, 1.66], [0.82, 1.87], [0.32, 1.87], [0.32, 1.31]], [[0.06, 1.39], [0.06, 1.87], [-1.06, 1.87], [-1.06, 1.39]], [[-1.24, 1.39], [-1.24, 1.87], [-2.2, 1.87], [-2.3, 1.8], [-2.3, 1.39]]] });
+// The ambulances: clear glass for the driver, milky glass for the patient.
+const milky = (y0, y1, ...at) => at.map(([a, b]) => [[a, y0], [b, y0], [b, y1], [a, y1]]);
+panels.l300.drawCabin = band({ y: [1.24, 1.8], from: -2.06, to: 1.1, door: [[0.66, 1.24], [0.7, 1.18], [1.88, 1.18]], milk: [2, 3], panes: [[[1.66, 1.23], [1.12, 1.73], [0.8, 1.73], [0.8, 1.23]], ...milky(1.3, 1.73, [-0.02, 0.6], [-0.98, -0.14], [-1.94, -1.1])] });
+panels.apv.drawCabin = band({ y: [1.19, 1.68], from: -1.84, to: 0.36, door: [[-0.12, 1.19], [-0.08, 1.14], [1.24, 1.14]], milk: [3, 4], panes: [[[1.04, 1.18], [0.72, 1.4], [0.68, 1.18]], [[0.58, 1.18], [0.58, 1.45], [0.3, 1.62], [0.04, 1.62], [0.04, 1.18]], ...milky(1.25, 1.62, [-0.62, -0.18], [-1.2, -0.74], [-1.74, -1.32])] });
+panels.granmax.drawCabin = band({ y: [1.23, 1.78], from: -1.86, to: 0.76, door: [[0.36, 1.23], [0.4, 1.17], [1.5, 1.17]], milk: [2, 3], panes: [[[1.3, 1.22], [0.78, 1.71], [0.5, 1.71], [0.5, 1.22]], ...milky(1.29, 1.71, [-0.3, 0.3], [-1.02, -0.42], [-1.74, -1.14])] });
+panels.starex.drawCabin = band({ y: [1.25, 1.75], from: -2.26, to: 0.36, door: [[-0.24, 1.25], [-0.2, 1.2], [1.38, 1.2]], milk: [3, 4], panes: [[[1.16, 1.24], [0.82, 1.45], [0.78, 1.24]], [[0.66, 1.24], [0.66, 1.52], [0.32, 1.69], [-0.08, 1.69], [-0.08, 1.24]], ...milky(1.31, 1.69, [-0.86, -0.3], [-1.52, -0.98], [-2.14, -1.64])] });
+panels.hiaceAid = { ...panels.hiace, drawCabin: band({ y: [1.32, 1.94], from: -2.42, to: 0.86, door: [[0.16, 1.32], [0.2, 1.25], [1.86, 1.25]], milk: [2, 3], panes: [[[1.6, 1.31], [1.24, 1.58], [1.2, 1.31]], [[1.08, 1.31], [1.08, 1.66], [0.82, 1.87], [0.32, 1.87], [0.32, 1.31]], ...milky(1.39, 1.87, [-1.06, 0.06], [-2.3, -1.24])] }) };
+panels.alphardAid = { ...panels.alphard, drawCabin: windows({ milk: [2, 3], frame: [[1.78, 1.27], [0.92, 1.72], [0.66, 1.79], [-1.9, 1.8], [-2.2, 1.7], [-2.32, 1.4], [-2.28, 1.33], [-0.2, 1.33], [0.1, 1.27]], panes: [[[1.46, 1.31], [1.02, 1.55], [0.98, 1.31]], [[0.88, 1.31], [0.88, 1.63], [0.62, 1.73], [0.24, 1.73], [0.24, 1.31]], [[0.02, 1.38], [0.02, 1.74], [-1.14, 1.745], [-1.24, 1.38]], [[-1.44, 1.39], [-1.34, 1.745], [-1.9, 1.74], [-2.08, 1.66], [-2.16, 1.4]]], trims: [{ pts: [[1.76, 1.262], [0.12, 1.262], [0.0, 1.32], [-2.26, 1.322]], width: 0.02 }, { pts: [[1.72, 1.29], [0.92, 1.71], [0.66, 1.785], [-1.9, 1.795], [-2.2, 1.695], [-2.3, 1.42]], width: 0.01 }] }) };

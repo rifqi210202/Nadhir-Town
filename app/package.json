@@ -16,6 +16,7 @@
     "bench": "node scripts/bench/render.mjs",
     "tow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tow/render.mjs",
     "travel": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/travel/render.mjs",
+    "ambulance": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ambulance/render.mjs",
     "contrast": "python3 scripts/contrast.py ../replica/design/tokens.json"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Ada 43 mobil gembul, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Ada 43 mobil gembul, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
@@ -76,17 +76,38 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 
 ## Beli lahan untuk usahamu
 
-Usaha milikmu, yaitu taxi online, travel, dan derek, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
+Usaha milikmu, yaitu taxi online, travel, derek, dan rumah sakit, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
 
 | Usaha | Terbuka di level | Harga lahan | Lama dibangun |
 |---|---|---|---|
 | Taxi online | 3 | 1.000 koin | 3 jam |
 | Travel | 4 | 2.500 koin | 12 jam |
 | Derek | 5 | 1.200 koin | 6 jam |
+| Rumah sakit (sewa ambulans) | 6 | 2.000 koin | 8 jam |
 
 Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 6 tempat kosong. Di sana terlihat proyeknya lengkap dengan derek bangunan dan sisa waktunya. Pembangunan tetap berjalan walau gamenya ditutup, dan usahanya bisa dipakai setelah gedungnya jadi. Tidak mau menunggu? Tekan **Percepat** di Toko atau di proyeknya: 1 gems untuk setiap jam yang tersisa.
 
 Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi dan tetap di tempatnya. Tempat lain, seperti bioskop dan sekolah mengemudi, selalu ada di peta.
+
+## Sewa ambulans
+
+Rumah sakit di **Peta kunjungan**, terbuka di level 6 setelah lahannya dibeli di Toko dan gedungnya jadi. Kamu menyewakan ambulans dari halamannya.
+
+1. Tekan **Rumah sakit** di peta, lalu beli ambulans pertamamu, **Mitsubishi Colt L300**, seharga 4.500 koin. Itu modalnya.
+2. Selalu ada tiga orang yang mau menyewa: antar pasien, siaga lomba, siaga konser, sampai jaga malam di klinik. Tekan **Sewakan**, dan ambulansnya keluar 10 menit sampai 8 jam, juga waktu gamenya ditutup. Tidak ada yang cocok? Tekan **Cari yang lain**.
+3. Setelah kembali, **ambil hasilnya**. Bensin dan kru sudah dipotong.
+4. Ganti mobilnya selangkah demi selangkah:
+
+| Ambulans | Harga ganti | Terbuka setelah | Bayaran |
+|---|---|---|---|
+| Mitsubishi Colt L300 | 4.500 koin (beli pertama) | langsung | x1 |
+| Suzuki APV | 5.000 koin | 4 kali sewa | x1,25 |
+| Daihatsu Gran Max | 8.000 koin | 10 kali sewa | x1,55 |
+| Hyundai Starex Mover | 15.000 koin | 22 kali sewa | x1,95 |
+| Toyota Hiace | 26.000 koin | 40 kali sewa | x2,5 |
+| Toyota Alphard 2026 | 45.000 koin | 70 kali sewa | x3,2 |
+
+Mobil yang lebih bagus juga boleh mengambil pesanan yang lebih besar. Ambulans ke-2 terbuka setelah 8 kali sewa (6.000 koin) dan ke-3 setelah 30 kali (9.000 koin). Lima pangkat menaikkan bayaran sampai 30%.
 
 ## Usaha travel
 

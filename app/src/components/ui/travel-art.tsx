@@ -18,7 +18,7 @@ export type RoadVan = { id: number; kind: VanKind; /** Where it is heading. */ t
 const LARGE = 1.45;
 export function RoadPicture({ vans, className, children }: { vans: RoadVan[]; className?: string; children?: React.ReactNode }) {
   return (
-    <div className={clsx("relative w-full overflow-hidden rounded-lg border-3 border-hud bg-[#86cf5c] bg-cover", className)} style={{ aspectRatio: `${size[0]} / ${size[1]}`, backgroundImage: `url(${picture("route")})` }}>
+    <div className={clsx("relative mx-auto w-full max-w-[calc(46dvh*var(--shape))] overflow-hidden rounded-lg short:max-w-[calc(62dvh*var(--shape))] border-3 border-hud bg-[#86cf5c] bg-cover", className)} style={{ ["--shape" as string]: size[0] / size[1], aspectRatio: `${size[0]} / ${size[1]}`, backgroundImage: `url(${picture("route")})` }}>
       {[...vans].sort((a, b) => a.to.localeCompare(b.to) * -1).map((v) => {
         const lane = lanes[v.to], [a, b] = v.to === "right" ? lane.stops : [...lane.stops].reverse(), way = v.to === "right" ? 1 : -1, wide = ((lane.metre * W) / metre) * LARGE, high = (wide * H * size[0]) / (W * size[1]), x = a + (b - a) * v.done - way * v.back * 0.045;
         return <div key={v.id} data-road={v.id} data-done={Math.round(v.done * 100)} className={clsx("absolute", v.moving && "transition-[left] duration-1000 ease-linear motion-reduce:transition-none")} style={{ width: part(wide), left: part(x - wide / 2), top: part(lane.y - (high * ground) / H) }}><VanPicture kind={v.kind} view={v.to} className={clsx("w-full", v.moving && "anim-road")} /></div>;

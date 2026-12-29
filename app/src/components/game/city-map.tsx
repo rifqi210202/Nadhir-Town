@@ -12,9 +12,10 @@ import { BIZ } from "@/game/biz";
 import { CINEMA, cinemaCalls } from "@/game/cinema";
 import { SCHOOL, schoolCalls } from "@/game/school";
 import { TAXI } from "@/game/taxi";
+import { aidCalls } from "@/game/ambulance";
 import { TRAVEL, travelCalls } from "@/game/travel";
 import { TOW, towCalls } from "@/game/tow";
-import { TravelIcon, TaxiIcon, SchoolIcon, TowIcon } from "@/components/ui/game-icons";
+import { AmbulanceIcon, TravelIcon, TaxiIcon, SchoolIcon, TowIcon } from "@/components/ui/game-icons";
 import { townWaits } from "@/game/celeb";
 import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
@@ -108,7 +109,7 @@ const Ground = memo(function Ground({ own }: { /** Your businesses as id:spot:st
 });
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
-export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onGifts }: { onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onAid, onGifts }: { onAid: () => void; onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
   const [site, setSite] = useState<LandId | undefined>(), /* The second half of a double click on Finish now would land on the map behind it. */ [hold, setHold] = useState(false);
   useEffect(() => { if (!hold) return; const id = setTimeout(() => setHold(false), 1500); return () => clearTimeout(id); }, [hold]);
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
@@ -116,7 +117,7 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
   const middle = ([x, y]: [number, number, number]) => { const p = iso(x, y, 0.5); return { x: (p.x - VIEW.x) / VIEW.w, y: (p.y - VIEW.y) / VIEW.h }; };
   const /* On a phone the whole town at once is small, so the pins shrink with it. */ pin = "origin-bottom max-md:in-data-[step=0]:scale-70 absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
   const tag = (text: ReactNode) => <span aria-hidden className="-mt-1 flex items-center gap-0.5 rounded-pill border-2 border-surface bg-hud px-1.5 text-xs leading-4 font-bold whitespace-nowrap text-on-hud md:px-2 md:text-sm md:leading-5 short:text-xs! short:leading-4!">{text}</span>;
-  const icons: Record<LandId, typeof BizIcon> = { taxi: TaxiIcon, travel: TravelIcon, tow: TowIcon };
+  const icons: Record<LandId, typeof BizIcon> = { taxi: TaxiIcon, travel: TravelIcon, tow: TowIcon, hospital: AmbulanceIcon };
   /** A building site has a pin too, with the time it still needs. */
   const works = (p: Plot, name: string) => { const Icon = icons[p.id], left = formatTime((p.ready - now) / 1000, lang); return (
     <button type="button" data-works={p.id} onClick={() => setSite(p.id)} style={put(pinAt(p))} className={clsx("group", pin)} aria-label={t(`${name}, sedang dibangun, selesai dalam ${left}`, `${name}, being built, done in ${left}`)}>
@@ -150,6 +151,9 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
         {(() => { const low = state.level < CINEMA.level, calls = cinemaCalls(state, dayOf(now)); return (
           <button type="button" disabled={low} onClick={onCinema} style={put(at.cinema)} className={clsx("group", pin)} aria-label={low ? t(`Bioskop drive-in, terbuka di level ${CINEMA.level}`, `Drive-in cinema, opens at level ${CINEMA.level}`) : calls ? t("Bioskop drive-in, penonton sudah menunggu", "Drive-in cinema, the audience is waiting") : t("Bioskop drive-in", "Drive-in cinema")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><CinemaIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {CINEMA.level}</> : t("Bioskop", "Cinema"))}</button>); })()}
+        {(() => { const plot = plotOf(state, "hospital"); if (!plot) return null; if (!standing(state, "hospital", now)) return works(plot, t("Rumah sakit", "Hospital")); const calls = aidCalls(state, now); return (
+          <button type="button" onClick={onAid} style={put(pinAt(plot))} className={clsx("group", pin)} aria-label={calls ? t("Rumah sakit, ada yang menunggu", "Hospital, something is waiting") : t("Rumah sakit", "Hospital")}>
+            <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><AmbulanceIcon className={"size-8 md:size-10 short:size-7!"} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(t("Rumah sakit", "Hospital"))}</button>); })()}
         {(() => { const plot = plotOf(state, "travel"); if (!plot) return null; if (!standing(state, "travel", now)) return works(plot, t("Kantor travel", "Travel office")); const calls = travelCalls(state, now); return (
           <button type="button" onClick={onTravel} style={put(pinAt(plot))} className={clsx("group", pin)} aria-label={calls ? t("Kantor travel, ada yang menunggu", "Travel office, something is waiting") : t("Kantor travel", "Travel office")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><TravelIcon className={"size-8 md:size-10 short:size-7!"} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag("Travel")}</button>); })()}

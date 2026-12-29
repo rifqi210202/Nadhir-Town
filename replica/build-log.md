@@ -1057,6 +1057,14 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Older saves.** Who already ran a business keeps it for free, where it always was. Prices and times are a first guess.
 - **Also.** The menu Cars is now called Shop, since it sells land too.
 
+## Ambulances for hire (v1.99, 2026-12-29)
+
+- **Asked for.** A business that rents out ambulances, with a hospital on the map. The player needs money for the first car, a Mitsubishi Colt L300, and trades up in this order: Suzuki APV, Daihatsu Gran Max, Hyundai Starex Mover, Toyota Hiace, Toyota Alphard 2026. All with an ambulance livery, chubby, and shaped after the real car.
+- **How.** The land is sold in the shop like the others (level 6, 2000 coins, 8 hours). Three people always want to rent, for 10 minutes up to 8 hours; a better car earns more and may take bigger requests. Up to three ambulances, five ranks, an own window with the yard of the hospital.
+- **Cars.** Four new shapes; the Hiace and the Alphard were there. Milky windows at the back, a bar of lights, and AMBULANCE in mirror writing on the hood. The sign is a blue star with six arms, since the red cross is protected by law.
+- **Found on the way.** The wide pictures of the travel road and the yard were cut off on wide, low screens, so cars stood beside their lane. Both now keep their shape. Requests used to change when a car was traded up; the list is now fixed until it is used.
+- **First guess.** Prices, pay, times and the number of rentals for each step.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

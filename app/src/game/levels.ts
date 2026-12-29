@@ -5,6 +5,7 @@ import { DYNO } from "./dyno.ts";
 import { licenses } from "./school.ts";
 import { TAXI } from "./taxi.ts";
 import { TRAVEL } from "./travel.ts";
+import { AID } from "./ambulance.ts";
 import { TOW, trucks } from "./tow.ts";
 import { tracks } from "./drift.ts";
 import { GIFT, gifts } from "./gifts.ts";
@@ -54,6 +55,7 @@ export function opensAt(level: number): Opened {
     { what: ["Pekerjaan", "Jobs"], names: names(cat.jobs) }, { what: ["Karyawan", "Employees"], names: crew.filter((x) => x.level === level).map((x) => same(x.name)) },
     { what: ["Kru balap", "Race crew"], names: PIT_LEVELS.includes(level) ? [[`bisa ${placesAt(level)} orang`, placesAt(level) === 1 ? "1 person" : `up to ${placesAt(level)} people`]] : [] },
     { what: ["Rakit mesin", "Engine bench"], names: level === BENCH.level ? [["Buka", "Open"]] : engines.filter((x) => x.level === level).map((x) => x.name) },
+    { what: ["Sewa ambulans", "Ambulances for hire"], names: level === AID.level ? [["Lahan rumah sakitnya dijual di Toko", "Land for the hospital, for sale in the shop"]] : [] },
     { what: ["Usaha travel", "Travel business"], names: level === TRAVEL.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
     { what: ["Taxi online", "Online taxi"], names: level === TAXI.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
     { what: ["Sekolah mengemudi", "Driving school"], names: names(licenses) },

@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.99", date: "2026-12-29", name: ["Sewa ambulans", "Ambulances for hire"], changes: [
+    ["Usaha baru: rumah sakit dengan ambulans untuk disewakan. Lahannya dijual di Toko mulai level 6, lalu rumah sakitnya dibangun di Peta kunjungan.", "A new business: a hospital with ambulances for hire. Its land is for sale in the Shop from level 6, and the hospital goes up on the map of Places to visit."],
+    ["Beli ambulans pertamamu, Mitsubishi Colt L300, lalu sewakan: antar pasien, siaga konser, sampai jaga malam di klinik.", "Buy your first ambulance, a Mitsubishi Colt L300, and rent it out: to patients, to concerts, or for the night watch at the clinic."],
+    ["Ganti ke Suzuki APV, Daihatsu Gran Max, Hyundai Starex Mover, Toyota Hiace, sampai Toyota Alphard 2026. Semakin bagus mobilnya, semakin mahal sewanya.", "Trade up to a Suzuki APV, a Daihatsu Gran Max, a Hyundai Starex Mover, a Toyota Hiace and at last a Toyota Alphard 2026. The better the car, the more it brings."]] },
   { id: "1.98", date: "2026-12-29", name: ["Beli lahan dulu", "Land comes first"], changes: [
     ["Usahamu sendiri, taxi online, travel, dan derek, sekarang butuh lahan. Belinya di Toko, tab Lahan usaha. Menu Mobil sekarang bernama Toko.", "Your own businesses, the online taxi, the travel vans and the tow truck, now need land. Buy it in the Shop, on the tab Land. The menu Cars is now called Shop."],
     ["Setelah dibeli, gedungnya dibangun di tempat acak di Peta kunjungan. Tunggu 3 sampai 12 jam dan lihat dindingnya naik, atau percepat dengan gems.", "Once you pay, the building goes up on a random spot of the map of Places to visit. Wait 3 to 12 hours and watch the walls rise, or finish it at once with gems."],
