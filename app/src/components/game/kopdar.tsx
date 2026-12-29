@@ -21,6 +21,7 @@ import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, useStopText } from "./car-care";
 import { Notice } from "./notice";
+import { useEnergy } from "./energy";
 
 const SOON = 700, dayNames: Text[] = [["Minggu", "Sunday"], ["Senin", "Monday"], ["Selasa", "Tuesday"], ["Rabu", "Wednesday"], ["Kamis", "Thursday"], ["Jumat", "Friday"], ["Sabtu", "Saturday"]];
 export const meetName = (x: Meet): Text => (x.kind === "sunmori" ? [`Sunmori ${x.route!.name[0]}`, `Sunmori to ${x.route!.name[1]}`] : [`Kopdar ${x.theme!.name[0]}`, `Kopdar: ${x.theme!.name[1]}`]);
@@ -43,16 +44,16 @@ export function MeetCard({ meet, onJoin, onHide }: { meet: Meet; onJoin: () => v
 const seenOf = (c: Seen): Seen => ({ model: c.model, paint: c.paint, ...(c.rim && { rim: c.rim }), ...(c.fit && { fit: c.fit }) });
 /** S67. Which car comes along, and for a Sunmori the ride there. */
 export function MeetWindow({ onClose, onArrive }: { onClose: () => void; /** You are at the coffee shop. */ onArrive: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), live = meetNow(now), [riding, setRiding] = useState<{ meet: Meet; car: Seen } | null>(null);
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), live = meetNow(now), [riding, setRiding] = useState<{ meet: Meet; car: Seen } | null>(null);
   const units = live ? KOPDAR.fuel[live.kind] : 0, home = state.cars.filter((c) => { const x = carStop(state, c, now, units); return x !== "trip" && x !== "bet"; }), worth = (c: Seen) => (live ? arrival(live, c).total : 0);
   const [pick, setPick] = useState(() => [...home].sort((a, b) => Number(!!carStop(state, a, now, units)) - Number(!!carStop(state, b, now, units)) || worth(b) - worth(a))[0]?.id ?? "");
-  const own = home.find((c) => c.id === pick) ?? home[0], stop = own && carStop(state, own, now, units);
+  const own = home.find((c) => c.id === pick) ?? home[0], stop = own && carStop(state, own, now, units), Power = energy(own).Icon;
   if (riding) return <GameWindow open onOpenChange={(o) => !o && onArrive()} title={t(...meetName(riding.meet))}><SunmoriRide meet={riding.meet} car={riding.car} onDone={onArrive} /></GameWindow>;
   if (!live) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={t("Kopdar", "Car meet")}><p>{t("Kopdar hari ini sudah selesai.", "Today's meet is over.")}</p><Upcoming now={now} /></GameWindow>;
   const get = own && arrival(live, own), who = hostOf(live);
   const join = async () => { if (!own || !get) return; const out = await act("joinMeet", { n: live.n, car: own.id }, "join-meet"); if (!out) return; if (live.kind === "sunmori") setRiding({ meet: live, car: seenOf(own) }); else onArrive(); };
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t(...meetName(live))} footer={<><p className="mr-auto flex items-center gap-1.5 text-sm"><FuelIcon className="size-6" />{t(`${units} bensin`, `${units} fuel`)}</p><Button confirm disabled={!own || !!stop} loading={pending === "join-meet"} onClick={join}>{live.kind === "sunmori" ? t("Berangkat", "Let's ride") : t("Datang ke kedai", "Go to the shop")}</Button></>}>
+    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t(...meetName(live))} footer={<><p className="mr-auto flex items-center gap-1.5 text-sm"><Power className="size-6" />{units} {energy(own).word}</p><Button confirm disabled={!own || !!stop} loading={pending === "join-meet"} onClick={join}>{live.kind === "sunmori" ? t("Berangkat", "Let's ride") : t("Datang ke kedai", "Go to the shop")}</Button></>}>
       <div className="flex items-center gap-3"><Avatar look={who.look} crop="face" className="size-14 shrink-0 rounded-pill bg-sky short:size-11" /><p className="min-w-0 leading-5"><b>{who.name}:</b> {live.theme ? t(`“Malam ini temanya ${live.theme.ask[0]}. Kalau punya, bawa! Yang lain juga boleh.”`, `“The theme is ${live.theme.ask[1]}. Bring one if you have it! Anything else is fine too.”`) : t(`“Semua mobil boleh ikut. Rutenya ${live.route!.name[0]}, pelan-pelan saja.”`, `“Every car is welcome. We go past ${live.route!.name[1]}, nice and slow.”`)}</p></div>
       <fieldset className="mt-3"><legend className="wide mb-1.5 text-lg">{t("Bawa mobil yang mana?", "Which car do you bring?")}</legend>
         <div className="flex gap-2 overflow-x-auto pb-1">{home.map((c) => { const x = carStop(state, c, now, units); return (

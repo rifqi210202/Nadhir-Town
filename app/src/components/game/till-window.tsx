@@ -14,6 +14,7 @@ import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { earnerIn, earners, full, tillSum, tillWait, type Earner } from "@/game/till";
 import { ItemPicture } from "./art";
+import { isCharger } from "@/game/charge";
 
 /** "60 coins every 2 h" for a thing that earns. */
 export function useEarns() {
@@ -25,7 +26,7 @@ export function useEarns() {
 export const jobNames = (id: string, k: 0 | 1) => (specialOf(id)?.jobs ?? []).map((j) => job(j).name[k]).join(", ");
 export function useItemDetail() {
   const { t } = useLang(), { state } = useGame(), earns = useEarns(), size = (m: Item) => `${m.w} x ${m.d} ${t("petak", "tiles")}`;
-  return (m: Item) => (specialOf(m.id) ? `${size(m)}. ${t(`${jobNames(m.id, 0)}: ${BAY_FASTER * 100}% lebih cepat`, `${jobNames(m.id, 1)}: ${BAY_FASTER * 100}% faster`)}` : !m.earns ? size(m) : state.items.some((i) => i.item === m.id) ? t(`${size(m)}. Sudah punya, yang kedua hanya pajangan`, `${size(m)}. You have one, a second is just for show`) : `${size(m)}. ${t("Menghasilkan", "Earns")} ${earns(m as Earner)}`);
+  return (m: Item) => (specialOf(m.id) ? `${size(m)}. ${t(`${jobNames(m.id, 0)}: ${BAY_FASTER * 100}% lebih cepat`, `${jobNames(m.id, 1)}: ${BAY_FASTER * 100}% faster`)}` : !m.earns ? (isCharger(m.id) ? `${size(m)}. ${t("Mengecas 1 mobil listrik", "Charges 1 electric car")}` : size(m)) : state.items.some((i) => i.item === m.id) ? t(`${size(m)}. Sudah punya, yang kedua hanya pajangan`, `${size(m)}. You have one, a second is just for show`) : `${size(m)}. ${t("Menghasilkan", "Earns")} ${earns(m as Earner)}${isCharger(m.id) ? t(". Juga mengecas 1 mobil listrik", ". Charges 1 electric car too") : ""}`);
 }
 
 /** S56. Everything that earns coins by itself: what is full, how long the rest takes, and what you could add. */

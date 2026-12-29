@@ -64,7 +64,7 @@ export function RentTab({ onPick }: { onPick: (ask: string) => void }) {
               : <><p className="mt-1 flex min-h-6 items-center justify-between gap-2 text-sm text-muted">{best ? <><span>{t("Mobil terbaikmu", "Your best car")}</span><Stars n={stars} /></> : t("Semua mobilmu sedang keluar.", "All of your cars are out.")}</p>
                 <Button className="mt-1.5 w-full" disabled={full || !best} aria-label={t(`Pilih mobil untuk ${who.name}`, `Pick a car for ${who.name}`)} onClick={() => onPick(a.key)}>{full ? t("Tempat sewa penuh", "No more cars can go") : <>{t("Pilih mobil", "Pick a car")}{best && <Price amount={best.q.coins} currency="coins" className="text-on-cta" />}</>}</Button></>}
           </li>); })}</ul>
-        <p className="mt-3 text-sm text-muted">{t("Mobil yang disewa tidak bisa kamu pakai sampai kembali. Mobilnya selalu pulang, hanya agak kotor dan bensinnya berkurang. Bayarannya menunggu selama apa pun.", "You cannot use a rented car until it is back. It always comes home, only a little dirty and with less fuel. The pay waits as long as you like.")}</p>
+        <p className="mt-3 text-sm text-muted">{t("Mobil yang disewa tidak bisa kamu pakai sampai kembali. Mobilnya selalu pulang, hanya agak kotor dan bensin atau baterainya berkurang. Bayarannya menunggu selama apa pun.", "You cannot use a rented car until it is back. It always comes home, only a little dirty and with less fuel or charge. The pay waits as long as you like.")}</p>
       </section>
     </div>
   );

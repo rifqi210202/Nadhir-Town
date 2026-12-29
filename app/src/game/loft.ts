@@ -1,6 +1,7 @@
 // The second floor: a showroom with fixed places. What stands there has no place downstairs, so the garage, its photo and visits never see it.
 import { CAR_SIZE, item, type RoomLook } from "./catalog.ts";
 import type { Place, State } from "./engine.ts";
+import { isCharger } from "./charge.ts";
 import { isEarner } from "./till.ts";
 
 export type Loft = { /** 0 is not built yet, then how many of `lofts` are yours. */ size: number; spots: Record<string, { id: string; turn: Place["turn"] }>; room: RoomLook };
@@ -17,8 +18,8 @@ export function spotsOf(size: number): Spot[] {
 export const spotOf = (s: Pick<State, "loft">, id: string) => spotsOf(s.loft.size).find((x) => x.id === id);
 /** Where something stands upstairs, or undefined. */
 export const upstairs = (s: Pick<State, "loft">, id: string) => spotsOf(s.loft.size).find((x) => s.loft.spots[x.id]?.id === id);
-/** Work bays need a street, and what earns coins needs customers. Both stay downstairs. */
-export const forLoft = (id: string) => item(id).kind !== "bay" && !isEarner(id);
+/** Work bays need a street, and what earns coins needs customers. A charger has to stand by the cars. All of them stay downstairs. */
+export const forLoft = (id: string) => item(id).kind !== "bay" && !isEarner(id) && !isCharger(id);
 export const sizeOn = (s: Pick<State, "items">, spot: Spot, id: string) => { if (spot.kind === "car") return CAR_SIZE; const i = s.items.find((x) => x.id === id); return i ? item(i.item) : { w: 1, d: 1 }; };
 /** Clears the places of what was sold, or carried down in Edit. */
 export function settleLoft(s: State) {

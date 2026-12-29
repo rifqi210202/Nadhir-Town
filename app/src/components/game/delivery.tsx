@@ -13,12 +13,13 @@ import { useGame, useNow } from "@/game/store";
 import { CarCare, useStopText } from "./car-care";
 import { seasonPay } from "@/game/climate";
 import { SeasonBonus } from "./climate-window";
+import { useEnergy } from "./energy";
 
 /** Pick an errand for one of your cars. */
 export function DeliveryWindow({ car, onClose, onGone, onCar }: { car: string; onCar: (id: string) => void; onClose: () => void; onGone: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), own = state.cars.find((c) => c.id === car);
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), own = state.cars.find((c) => c.id === car);
   if (!own) return null;
-  const stage = cat.tuned(own), quick = Math.round(Math.min(5, stage) * 5);
+  const Power = energy(own).Icon, stage = cat.tuned(own), quick = Math.round(Math.min(5, stage) * 5);
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Antar barang", "Deliveries")}>
       <CarCare car={own} units={cat.deliveries[0].fuel} onUse={onCar} placed />
@@ -29,7 +30,7 @@ export function DeliveryWindow({ car, onClose, onGone, onCar }: { car: string; o
             <p className="font-semibold">{name}</p>
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
               <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{formatTime(cat.deliveryMs(d, stage) / 1000, lang)}</span>
-              <span className="inline-flex items-center gap-1"><FuelIcon className="size-4" /><span className="sr-only">{t("Bensin", "Fuel")}</span>{d.fuel}</span><span>+{d.xp} XP</span><SeasonBonus now={now} kind="delivery" id={d.id} /></p>
+              <span className="inline-flex items-center gap-1"><Power className="size-4" /><span className="sr-only">{energy(own).Word}</span>{d.fuel}</span><span>+{d.xp} XP</span><SeasonBonus now={now} kind="delivery" id={d.id} /></p>
           </div>
           <Price amount={seasonPay(now, "delivery", d.id, d.coins)} currency="coins" />
           {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {d.level}</p>

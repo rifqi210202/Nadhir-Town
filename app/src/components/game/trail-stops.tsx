@@ -16,6 +16,7 @@ import { useGame, useNow } from "@/game/store";
 import { block, boughtKey, CLEAR, crosses, goodsAt, GOODS, greens, isHit, needleAt, trailNow, type BlockId, type Good, type Stop } from "@/game/trail";
 import { ItemPicture } from "./art";
 import { CarCare, CarSelect, useStopText } from "./car-care";
+import { useEnergy } from "./energy";
 
 type MapId = cat.TrailMap["id"];
 export type Spot = { season: number; step: number; pick: number; stop: Stop };
@@ -81,9 +82,9 @@ function RoadPicture({ map, id, gone, car, go, children }: { map: MapId; id: Blo
 type Played = { how: Way; hits?: number; coins: number; xp: number; fed: boolean };
 /** S114. Something lies on the road: drive straight over it with the right car, use a tow rope, clear it by hand, or take the long way around. */
 export function BlockWindow({ spot, map, driver, onDriver, onClose }: { spot: Spot; map: cat.TrailMap; driver: string; onDriver: (id: string) => void; onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText(), { stop, season, step, pick } = spot, b = block(stop.block!), car = state.cars.find((c) => c.id === driver) ?? state.cars[0], able = crosses(car, b.id);
+  const { state, act, pending } = useGame(), { t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), { stop, season, step, pick } = spot, b = block(stop.block!), car = state.cars.find((c) => c.id === driver) ?? state.cars[0], able = crosses(car, b.id);
   const [presses, setPresses] = useState<number[] | null>(null), [out, setOut] = useState<Played | null>(null), [ready, setReady] = useState(false), far = stop.fuel + CLEAR.around;
-  const why = (units: number) => { const s = carStop(state, car, now, units); return s && (s === "fuel" ? t("Bensin kurang", "Not enough fuel") : say(s, car)); }, stuck = why(stop.fuel), other = able ? undefined : state.cars.find((c) => c.id !== car.id && crosses(c, b.id) && !carStop(state, c, now, stop.fuel));
+  const why = (units: number) => { const s = carStop(state, car, now, units); return s && (s === "fuel" ? energy(car).short : say(s, car)); }, stuck = why(stop.fuel), other = able ? undefined : state.cars.find((c) => c.id !== car.id && crosses(c, b.id) && !carStop(state, c, now, stop.fuel));
   const green = greens(season, step, pick), hits = (presses ?? []).filter((x, i) => isHit(x, i, green[i])).length;
   useEffect(() => { if (!out) return; const wait = setTimeout(() => setReady(true), 700); return () => clearTimeout(wait); }, [out]);
   const pass = async (how: Way, list?: number[]) => {
@@ -111,7 +112,7 @@ export function BlockWindow({ spot, map, driver, onDriver, onClose }: { spot: Sp
               <Choice icon={<Hand aria-hidden className="size-8 text-accent" strokeWidth={2.500} />} name={t("Bereskan sendiri", "Clear it yourself")} note={t("Tekan tiga kali saat jarum di hijau. Makin pas, makin besar hadiahnya.", "Press three times while the needle is in the green. The better you do, the more you get.")} action={<Button size="sm" disabled={!!stuck} onClick={() => setPresses([])}>{stuck || t("Mulai", "Start")}</Button>} />
               <Choice icon={<CarIcon className="size-9" />} name={t("Terobos langsung", "Drive straight on")} good={able} note={able ? t(`${cat.carModel(car.model).name} cocok untuk ini. Hadiah penuh.`, `Your ${cat.carModel(car.model).name} is right for this. Full prize.`) : t(`Butuh: ${b.wants[0]}.`, `Needs: ${b.wants[1]}.`)} action={other ? <Button size="sm" variant="secondary" onClick={() => onDriver(other.id)}>{t("Ganti mobil", "Switch cars")}</Button> : <Button size="sm" disabled={!able || !!stuck} loading={pending === "block-car"} onClick={() => pass("car")}>{able ? stuck || t("Terobos", "Go") : t("Belum cocok", "Wrong car")}</Button>} />
               <Choice icon={<Rope className="size-9" />} name={t(`Tali derek (${state.pack.rope})`, `Tow rope (${state.pack.rope})`)} note={state.pack.rope ? t("Sekali pakai. Hadiah penuh.", "Used up after this. Full prize.") : t("Dijual di toko di sepanjang peta.", "Sold in the shops along the map.")} action={<Button size="sm" disabled={!state.pack.rope || !!stuck} loading={pending === "block-rope"} onClick={() => pass("rope")}>{state.pack.rope ? stuck || t("Pakai", "Use") : t("Tidak punya", "None left")}</Button>} />
-              <Choice icon={<Route aria-hidden className="size-8 text-muted" strokeWidth={2.500} />} name={t("Jalan memutar", "The long way around")} note={t(`Biaya ${far} bensin, tanpa koin.`, `Costs ${far} fuel, no coins.`)} action={<Button size="sm" variant="secondary" disabled={!!why(far)} loading={pending === "block-around"} onClick={() => pass("around")}>{why(far) || t("Memutar", "Go around")}</Button>} />
+              <Choice icon={<Route aria-hidden className="size-8 text-muted" strokeWidth={2.500} />} name={t("Jalan memutar", "The long way around")} note={t(`Biaya ${far} ${energy(car).word}, tanpa koin.`, `Costs ${far} ${energy(car).word}, no coins.`)} action={<Button size="sm" variant="secondary" disabled={!!why(far)} loading={pending === "block-around"} onClick={() => pass("around")}>{why(far) || t("Memutar", "Go around")}</Button>} />
             </ul><CarCare car={car} units={stop.fuel} onUse={onDriver} /></>}
         </div>
       </div>
@@ -151,8 +152,8 @@ export function PackLine({ className }: { className?: string }) {
 }
 /** S115. A shop along the road, with three things. The road only goes on when you press the button at the bottom. */
 export function TrailShop({ spot, map, driver, onDriver, onClose }: { spot: Spot; map: cat.TrailMap; driver: string; onDriver: (id: string) => void; onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText(), { season, step, stop } = spot, who = keepers[map.id], car = state.cars.find((c) => c.id === driver) ?? state.cars[0], halt = carStop(state, car, now, stop.fuel), goods = goodsAt(season, step);
-  const here = trailNow(state, now), left = here.season !== season || here.at !== step, short = halt && (halt === "fuel" ? t("Bensin kurang", "Not enough fuel") : say(halt, car));
+  const { state, act, pending } = useGame(), { t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), { season, step, stop } = spot, who = keepers[map.id], car = state.cars.find((c) => c.id === driver) ?? state.cars[0], halt = carStop(state, car, now, stop.fuel), goods = goodsAt(season, step);
+  const here = trailNow(state, now), left = here.season !== season || here.at !== step, short = halt && (halt === "fuel" ? energy(car).short : say(halt, car));
   const go = async () => { if (await act("travel", { season, step, pick: 0, car: car.id }, "trail")) onClose(); };
   const about = (g: Good): [string, string, ReactNode] => g.id === "fuel" ? [t(`Jeriken isi ${GOODS.fuel}`, `Jerrycan with ${GOODS.fuel} fuel`), t("Masuk ke jeriken garasimu.", "Goes into the jerrycan of your garage."), <CanIcon key="i" className="size-16" />]
     : g.id === "rope" ? [t("Tali derek", "Tow rope"), t("Lewati satu rintangan dengan hadiah penuh.", "Gets you past one obstacle with the full prize."), <Rope key="i" className="size-16" />]
@@ -173,7 +174,7 @@ export function TrailShop({ spot, map, driver, onDriver, onClose }: { spot: Spot
           <Button size="sm" className="shrink-0 sm:w-full short:w-full" variant={had || own ? "secondary" : "primary"} disabled={had || own || left || state.coins < g.price} loading={pending === `shop-${g.id}`} aria-label={had ? t(`${name}, sudah dibeli`, `${name}, bought`) : own ? t(`${name}, sudah punya`, `${name}, you have it`) : t(`Beli ${name}, ${g.price} koin`, `Buy ${name}, ${g.price} coins`)} onClick={() => act("trailBuy", { season, step, good: g.id, price: g.price, id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}` }, `shop-${g.id}`)}>{had ? <><Check aria-hidden className="size-4" strokeWidth={4} />{t("Dibeli", "Bought")}</> : own ? t("Sudah punya", "You have it") : <Price amount={g.price} currency="coins" className="text-sm" />}</Button></li>; })}</ul>
       <PackLine className="mt-3" />
       <div className="mt-3 flex"><CarSelect value={car.id} onChange={onDriver} units={stop.fuel} /></div><CarCare car={car} units={stop.fuel} onUse={onDriver} />
-      <Button className="mt-3 w-full" disabled={!!short || left} loading={pending === "trail"} onClick={go}>{short || t(`Lanjut jalan, biaya ${stop.fuel} bensin`, `Drive on, costs ${stop.fuel} fuel`)}</Button>
+      <Button className="mt-3 w-full" disabled={!!short || left} loading={pending === "trail"} onClick={go}>{short || t(`Lanjut jalan, biaya ${stop.fuel} ${energy(car).word}`, `Drive on, costs ${stop.fuel} ${energy(car).word}`)}</Button>
     </GameWindow>
   );
 }

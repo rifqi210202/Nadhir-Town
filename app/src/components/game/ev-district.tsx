@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { brands } from "@/game/ev";
 import { depthSort } from "@/game/iso";
+import { spkluParts } from "./spklu-art";
 import { Area, box as B, can as C, Shape, Tree, type Part } from "./art";
 
 const W = "#f7fafc", G = "#8fd6f5", K = "#2b3742", GOLD = "#e2b64a", GREY = "#c9d2da", WOOD = "#9a6236";
@@ -49,11 +50,13 @@ const buildings: Record<string, (c: string) => Part[]> = {
   dfsk: (c) => [B(-1.4, -1.3, 0, 1, 1.4, 0.75, W), B(-1.3, 0.1, 0.1, 0.8, 0.04, 0.5, G), C(0.4, 0.9, 0, 0.1, 1, GREY), C(1.1, -0.7, 0, 0.1, 1, GREY), B(-0.3, -1.3, 1, 1.75, 2.7, 0.22, c), B(0.2, -0.4, 0, 0.35, 0.6, 0.5, K)],   // drive in under the canopy
 };
 
-/** The plots lie on a slant, three and four in a row, with a street of two lanes between all of them. The first row keeps two for trees. */
+/** The plots lie on a slant, three and four in a row, with a street of two lanes between all of them. The first row keeps two: one for trees, one for the charging station. */
 const FROM = 31.7, STEP = 5.2, PLOT = 3.6;
 const plots = Array.from({ length: 11 }, (_, s) => (s % 2 ? [-3, -1, 1, 3] : [-2, 0, 2]).map((d) => ({ x: FROM + ((s + d) / 2) * STEP, y: FROM + ((s - d) / 2) * STEP }))).flat();
 const parks = [plots[0], plots[2]], sites = plots.filter((p) => !parks.includes(p));
 export const evAt = brands.map((b, i) => ({ brand: b, ...sites[i] }));
+/** The charging station stands on one of the two plots without a dealer, the other one has trees. */
+export const spkluAt = parks[0];
 /** The middle of what you see first, and how far down the map goes, both in pixels of the drawing. */
 export const EV_LOOK: [number, number, number] = [FROM + 1.6 * STEP, FROM + 1.6 * STEP, 0], EV_END = (FROM * 2 + 10 * STEP) * 16 + 130;
 const ring = (p: { x: number; y: number }, w: number, c: string) => <Area key={`${p.x} ${p.y} ${w}`} x={p.x - w / 2} y={p.y - w / 2} w={w} d={w} c={c} />;
@@ -65,8 +68,9 @@ export function EvDistrict() {
       <Area x={-10} y={lane - 0.95} w={lane + 10} d={1.9} c="#c3ccd4" />{plots.map((p) => ring(p, STEP + 1.9, "#c3ccd4"))}
       <Area x={-10} y={lane - 0.7} w={lane + 10} d={1.4} c="#59636e" />{plots.map((p) => ring(p, STEP + 1.4, "#59636e"))}
       {plots.map(({ x, y }) => <Fragment key={`${x} ${y}`}>{[-1.5, -0.3, 0.9].map((u) => <Fragment key={u}><Area x={x + u} y={y + half - 0.05} w={0.6} d={0.1} c="#ffd23f" /><Area x={x + u} y={y - half - 0.05} w={0.6} d={0.1} c="#ffd23f" /><Area x={x + half - 0.05} y={y + u} w={0.1} d={0.6} c="#ffd23f" /><Area x={x - half - 0.05} y={y + u} w={0.1} d={0.6} c="#ffd23f" /></Fragment>)}</Fragment>)}
-      {plots.map((p) => ring(p, PLOT + 0.2, "#c3ccd4"))}{plots.map((p) => ring(p, PLOT - 0.1, parks.includes(p) ? "#a5dc6c" : "#e9eff3"))}
-      {parks.map((p) => <g key={p.x}>{[[-1, -1], [0.9, -0.8], [-0.8, 0.9], [0.9, 0.9]].map(([a, b]) => <Tree key={`${a}${b}`} x={p.x + a} y={p.y + b} k={0.7} />)}</g>)}
+      {plots.map((p) => ring(p, PLOT + 0.2, "#c3ccd4"))}{plots.map((p) => ring(p, PLOT - 0.1, p === parks[1] ? "#a5dc6c" : "#e9eff3"))}
+      <g>{depthSort(spkluParts).map((p, i) => <Shape key={i} p={{ ...p, x: p.x + spkluAt.x, y: p.y + spkluAt.y }} />)}</g>
+      {parks.slice(1).map((p) => <g key={p.x}>{[[-1, -1], [0.9, -0.8], [-0.8, 0.9], [0.9, 0.9]].map(([a, b]) => <Tree key={`${a}${b}`} x={p.x + a} y={p.y + b} k={0.7} />)}</g>)}
       {evAt.map(({ brand, x, y }) => <g key={brand.id}>{depthSort([...(buildings[brand.id] ?? buildings.byd)(brand.color), B(-1.68, 1.5, 0, 0.14, 0.14, 0.45, K), B(-1.68, 1.5, 0.45, 0.14, 0.14, 0.1, "#58d64a")]).map((p, i) => <Shape key={i} p={{ ...p, x: p.x + x, y: p.y + y }} />)}</g>)}
     </g>
   );

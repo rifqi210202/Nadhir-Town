@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.04", date: "2026-12-29", name: ["Baterai dan SPKLU", "Batteries and charging"], changes: [
+    ["Mobil listrik sekarang memakai baterai, bukan bensin. Isinya sama seperti sebelumnya, dan jeriken hanya untuk mobil bensin.", "Electric cars now have a battery instead of fuel. What was in the tank is in the battery, and the jerrycan is only for the other cars."],
+    ["SPKLU berdiri di Distrik EV pada Peta kunjungan, dengan tiga kecepatan: Biasa, Cepat, dan Kilat. Makin cepat makin mahal, dan bisa dibayar dengan koin atau gems.", "A public charging station stands in the EV District on the map, with three speeds: Normal, Fast and Ultra. The quicker, the more it costs, in coins or in gems."],
+    ["Alat cas mobil listrik untuk garasimu, 3.000 koin atau 6 gems. Listriknya prabayar: beli token 20, 50, atau 100 kWh, dan isinya masuk ke meteran garasi. Kamu mulai dengan 20 kWh gratis.", "An EV charger for your garage, for 3,000 coins or 6 gems. Its electricity is prepaid: buy a token of 20, 50 or 100 kWh for the meter of your garage. You start with 20 kWh for free."],
+    ["Mau gratis dan cepat? Bawa mobil listrikmu ke dealer mereknya sendiri, misalnya BYD ke Dealer BYD.", "Free and quick? Take an electric car to the dealer of its own brand, a BYD to the BYD dealer for example."]] },
   { id: "2.03", date: "2026-12-29", name: ["Distrik EV", "EV District"], changes: [
     ["Distrik EV di peta: 36 dealer mobil listrik, tiap merek dengan gedungnya sendiri. Setiap dealer memajang 1 sampai 3 mobil, dan berganti tiap hari.", "An EV District on the map: 36 dealers of electric cars, each brand in a building of its own. Every dealer shows 1 to 3 cars, and others the next day."],
     ["107 mobil listrik gembul dalam 3D. Pasar mobil punya tab Mobil Listrik, dan di galeri mobil yang belum kamu punya berwarna abu-abu.", "107 chubby electric cars in 3D. The car market has a tab for them, and in the gallery those you never had are gray."],

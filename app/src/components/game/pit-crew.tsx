@@ -21,7 +21,7 @@ const icons: Record<Duty, ComponentType<{ className?: string }>> = { start: Tire
 function dutyText(duty: Duty, gain: number, t: T) {
   const n = Math.round(gain * 100);
   return { start: t(`Kotak hijau saat start ${n}% lebih lebar`, `Green box at the start ${n}% wider`), shift: t(`Oper gigi ${n}% lebih longgar`, `Shifts ${n}% more forgiving`), coins: t(`Hadiah koin +${n}%`, `Prize coins +${n}%`), xp: t(`XP balapan +${n}%`, `Race XP +${n}%`),
-    fuel: t(`Setiap ${gain} balapan, 1 tanpa bensin`, `1 race in ${gain} without fuel`), care: t(`Setiap ${gain} balapan berat, 1 tanpa aus`, `1 hard race in ${gain} without wear`) }[duty];
+    fuel: t(`Setiap ${gain} balapan, 1 tanpa bensin atau baterai`, `1 race in ${gain} without fuel or charge`), care: t(`Setiap ${gain} balapan berat, 1 tanpa aus`, `1 hard race in ${gain} without wear`) }[duty];
 }
 
 /** Who comes along, in one line above the rivals. Nothing to see before the tutorial is over. */
@@ -31,7 +31,7 @@ export function PitRow({ onPick }: { onPick: () => void }) {
   return (
     <section aria-label={t("Kru balap", "Race crew")} className="mb-3 flex items-center gap-2 rounded-md border-2 border-line bg-surface-sunken py-1.5 pr-2 pl-3">
       <div aria-hidden className="flex shrink-0 -space-x-3">{Array.from({ length: places }, (_, i) => team[i] ? <Avatar key={i} look={worker(team[i]).look} crop="face" className={clsx("size-10 rounded-pill border-2 border-surface bg-sky", away.includes(team[i]) && "opacity-60 grayscale")} /> : <span key={i} className="grid size-10 place-items-center rounded-pill border-2 border-dashed border-line-input bg-surface text-muted"><Plus className="size-5" /></span>)}</div>
-      <p className="min-w-0 grow text-sm leading-4.5"><b className="block">{t("Kru balap", "Race crew")}</b>{free ? <span className="font-semibold text-success">{t("Balapan ini tanpa bensin!", "This race burns no fuel!")}</span> : here.length ? names(here) : away.length ? <span className="text-muted">{t(`${names(away)} sedang kerja di lapak`, `${names(away)} at work in the bay`)}</span> : <span className="text-muted">{t("Belum ada yang ikut", "Nobody comes along yet")}</span>}</p>
+      <p className="min-w-0 grow text-sm leading-4.5"><b className="block">{t("Kru balap", "Race crew")}</b>{free ? <span className="font-semibold text-success">{t("Balapan ini tanpa bensin atau baterai!", "This race takes no fuel or charge!")}</span> : here.length ? names(here) : away.length ? <span className="text-muted">{t(`${names(away)} sedang kerja di lapak`, `${names(away)} at work in the bay`)}</span> : <span className="text-muted">{t("Belum ada yang ikut", "Nobody comes along yet")}</span>}</p>
       <Button size="sm" variant="secondary" className="shrink-0" onClick={onPick}>{t("Pilih kru", "Pick crew")}</Button>
     </section>
   );
@@ -76,7 +76,7 @@ export const PitSide = ({ ids, cheer }: { ids: readonly string[]; cheer: boolean
 /** What the crew did in the race that just ended. */
 export function PitReport({ pit }: { pit: NonNullable<Outcome["pit"]> }) {
   const { state } = useGame(), { t } = useLang(), help = helpOf(pit.crew, state.pit.races), left = help.fuel - state.pit.turns.fuel;
-  const lines = [pit.coins > 0 && t(`+${pit.coins} koin`, `+${pit.coins} coins`), pit.xp > 0 && `+${pit.xp} XP`, pit.free && t("bensin gratis", "free fuel"), pit.spared && t("mobil tidak ikut aus", "no wear on the car"), help.start > 0 && t("start lebih mudah", "an easier start"), help.shift > 0 && t("oper gigi lebih longgar", "more forgiving shifts"), help.fuel > 0 && !pit.free && (left <= 1 ? t("balapan berikutnya tanpa bensin", "no fuel for the next race") : t(`${left - 1} balapan lagi, lalu 1 tanpa bensin`, `${left - 1} more races, then one without fuel`))].filter(Boolean);
+  const lines = [pit.coins > 0 && t(`+${pit.coins} koin`, `+${pit.coins} coins`), pit.xp > 0 && `+${pit.xp} XP`, pit.free && t("bensin atau baterai gratis", "free fuel or charge"), pit.spared && t("mobil tidak ikut aus", "no wear on the car"), help.start > 0 && t("start lebih mudah", "an easier start"), help.shift > 0 && t("oper gigi lebih longgar", "more forgiving shifts"), help.fuel > 0 && !pit.free && (left <= 1 ? t("balapan berikutnya tanpa bensin atau baterai", "no fuel or charge for the next race") : t(`${left - 1} balapan lagi, lalu 1 tanpa bensin atau baterai`, `${left - 1} more races, then one without fuel or charge`))].filter(Boolean);
   return (
     <section aria-label={t("Bantuan kru", "Help from the crew")} className="mt-3 flex items-center gap-3 rounded-md border-2 border-line p-2">
       <div aria-hidden className="flex shrink-0 -space-x-4">{pit.crew.map((id) => <Avatar key={id} look={{ ...worker(id).look, face: "grin" }} crop="face" className="size-11 rounded-pill border-2 border-surface bg-sky" />)}</div>

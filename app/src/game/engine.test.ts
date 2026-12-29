@@ -19,6 +19,7 @@ import * as tk from "./trucks.ts";
 import * as ld from "./land.ts";
 import * as wk from "./works.ts";
 import * as ev from "./ev.ts";
+import { chargingAt, DEALER_CHARGE, freePlugs, HOME, homeDealer, NEW_POWER, plugsIn, speeds, stationGems, tokenDigits, tokens, WALLBOX } from "./charge.ts";
 import { evNumbers, lookOf } from "../../scripts/cars/ev.js";
 import { bodyOf } from "../../scripts/cars/models.js";
 import * as du from "./duel.ts";
@@ -2091,4 +2092,33 @@ test("36 electric brands, one dealer each, with 1 to 3 cars a day", () => {
   assert.equal(run({ ...out.state, coins: 1e6 }, "evBuy", ask, T).state.coins, 1e6, "asked twice, paid once");
   refuses("level", () => run({ ...rich, level: 1 }, "evBuy", ask, T)); refuses("coins", () => run({ ...rich, coins: m.price - 1 }, "evBuy", ask, T)); const away = ev.brandOf("byd").models.find((x) => !today.includes(x))!; refuses("dealer", () => run({ ...rich, coins: 1e6 }, "evBuy", { id: "e2", model: away }, T)); refuses("dealer", () => run(rich, "evBuy", { id: "e3", model: "toyota-supra-1994" }, T));
   refuses("ev_livery", () => run(out.state, "fitLivery", { car: "e1", livery: "stripes" }, T));
+});
+
+test("electric cars charge at the station for coins or gems, at home on tokens, and for free at their dealer", () => {
+  const m = ev.evCars[0], base = game({ coins: 1000, credits: 10 }), spot = base.cars[0]; let s: State = { ...base, power: { ...NEW_POWER, kwh: 60 }, can: 9, cars: [...base.cars, { ...spot, id: "e1", model: m.id, place: null, fuel: 1 }, { ...spot, id: "e2", model: m.id, place: null, fuel: m.tank - 2 }] };
+  const charge = (st: State, car: string, from: "spklu" | "home" | "dealer" | "pump" | "can", more = {}, now = T) => run(st, "refuel", { car, from, ...more }, now).state, of = (st: State, car: string) => st.cars.find((c) => c.id === car)!, n = m.tank - 1;
+  assert.equal(carStop(s, of(s, "e1"), T), "fuel"); refuses("ev_fuel", () => charge(s, "e1", "pump")); refuses("ev_fuel", () => charge(s, "e1", "can")); const dry = { ...s, cars: s.cars.map((c) => (c.id === spot.id ? { ...c, fuel: 1 } : c)) }; refuses("ev_fuel", () => charge(dry, spot.id, "spklu")); refuses("ev_fuel", () => charge(dry, spot.id, "home"));
+  // The station: coins, quick, as much as the coins allow, and paid once.
+  const at = charge(s, "e1", "spklu"), ends = T + n * speeds[0].ms; assert.equal(at.coins, 1000 - n * speeds[0].price); assert.equal(at.can, 9); assert.equal(carStop(at, of(at, "e1"), ends - 1), "pump"); assert.equal(carStop(at, of(at, "e1"), ends), null); assert.equal(tank(of(at, "e1")).missing, 0); assert.deepEqual(charge(at, "e1", "spklu"), at, "a double click pays once"); assert.equal(chargingAt(at, "spklu", T).length, 1); assert.equal(chargingAt(at, "spklu", ends).length, 0); assert.equal(at.counts.ev_charged, 1);
+  const poor = charge({ ...s, coins: 45 }, "e1", "spklu"); assert.equal(poor.coins, 5); assert.equal(of(poor, "e1").fuel, 3); refuses("coins", () => charge({ ...s, coins: 19 }, "e1", "spklu"));
+  // The quicker, the more it costs, for either money. The speed is bought up front, so there is no finishing it with gems.
+  speeds.forEach((v, k) => { const c = charge({ ...s, coins: 1e5 }, "e1", "spklu", { speed: v.id }), g = charge(s, "e1", "spklu", { speed: v.id, gems: true }); assert.equal(c.coins, 1e5 - n * v.price); assert.equal(of(c, "e1").shop!.endsAt, T + n * v.ms); assert.deepEqual([g.coins, g.credits, of(g, "e1").shop!.endsAt], [1000, 10 - stationGems(n, v.id), T + n * v.ms]); if (k) assert.ok(v.price > speeds[k - 1].price && v.ms < speeds[k - 1].ms && stationGems(20, v.id) > stationGems(20, speeds[k - 1].id)); });
+  refuses("credits", () => charge({ ...s, credits: 0 }, "e1", "spklu", { gems: true })); refuses("shop", () => run(at, "rushCar", { car: "e1" }, T));
+  // Its own dealer: free and quick.
+  const free = charge({ ...s, coins: 0, credits: 0 }, "e1", "dealer"); assert.deepEqual([free.coins, free.credits, free.power.kwh], [0, 0, 60]); assert.equal(of(free, "e1").shop!.endsAt, T + n * DEALER_CHARGE.ms); assert.ok(DEALER_CHARGE.ms < speeds[0].ms); for (const c of ev.evCars) assert.ok(homeDealer(c.id), c.id); refuses("ev_fuel", () => charge(dry, spot.id, "dealer"));
+  // Home: first the charger, for coins or for gems.
+  refuses("no_charger", () => charge(s, "e1", "home")); const w = cat.item(WALLBOX), rich = { ...s, coins: w.price, credits: w.either! }, coin = run(rich, "buyItem", { id: "w1", item: WALLBOX }, T).state, gem = run(rich, "buyItem", { id: "w1", item: WALLBOX, gems: true }, T).state;
+  assert.deepEqual([coin.coins, coin.credits, plugsIn(coin)], [0, w.either, 1]); assert.deepEqual([gem.coins, gem.credits, plugsIn(gem)], [w.price, 0, 1]); assert.equal(run(gem, "buyItem", { id: "w1", item: WALLBOX, gems: true }, T).state.credits, 0, "asked twice, paid once");
+  refuses("coins", () => run({ ...rich, coins: w.price - 1 }, "buyItem", { id: "w", item: WALLBOX }, T)); refuses("credits", () => run({ ...rich, credits: w.either! - 1 }, "buyItem", { id: "w", item: WALLBOX, gems: true }, T)); refuses("gone", () => run({ ...rich, credits: 99, coins: 1e6 }, "buyItem", { id: "w", item: "cone", gems: true }, T));
+  assert.ok(w.price / 2 < w.either! * cat.GEMS.coins, "nobody gets rich by selling one that was bought with gems");
+  // On the meter, slow, and one car at a time. A charger in storage does nothing, and a second one takes a second car.
+  const home = charge(gem, "e1", "home"); assert.equal(home.coins, gem.coins); assert.deepEqual(home.power, { kwh: 60 - n, used: n, last: "" }); assert.equal(of(home, "e1").shop!.endsAt, T + n * HOME.ms); assert.equal(freePlugs(home, T), 0); refuses("plugs", () => charge(home, "e2", "home")); assert.ok(charge(home, "e2", "spklu")); assert.equal(freePlugs(home, T + n * HOME.ms), 1); assert.deepEqual(charge(home, "e1", "home"), home);
+  const two = run({ ...home, coins: w.price }, "buyItem", { id: "w2", item: WALLBOX }, T).state; assert.equal(chargingAt(charge(two, "e2", "home"), "home", T).length, 2); refuses("no_charger", () => charge({ ...gem, items: gem.items.map((i) => (i.id === "w1" ? { ...i, place: null } : i)) }, "e1", "home"));
+  const quick = run({ ...home, credits: 5 }, "rushCar", { car: "e1" }, T).state; assert.equal(carStop(quick, of(quick, "e1"), T), null); assert.equal(freePlugs(quick, T), 1);
+  // The meter: tokens are paid once, an empty one charges nothing, and a low one gives what it has.
+  const flat = { ...home, coins: 1000, power: { kwh: 0, used: 5, last: "" }, cars: home.cars.map((c) => (c.id === "e1" ? { ...c, fuel: 1, shop: undefined } : c)) }; refuses("token", () => charge(flat, "e1", "home")); const some = charge({ ...flat, power: { ...flat.power, kwh: 3 } }, "e1", "home"); assert.deepEqual([of(some, "e1").fuel, some.power.kwh, some.power.used], [4, 0, 8]);
+  for (const k of tokens) { const b = run(flat, "buyToken", { id: "t1", kwh: k.kwh }, T).state; assert.deepEqual([b.coins, b.power.kwh, b.power.last], [1000 - k.price, k.kwh, "t1"]); assert.equal(run(b, "buyToken", { id: "t1", kwh: k.kwh }, T).state.coins, b.coins, "asked twice, paid once"); refuses("coins", () => run({ ...flat, coins: k.price - 1 }, "buyToken", { id: "t", kwh: k.kwh }, T)); assert.ok(k.price / k.kwh < speeds[0].price, "cheaper than the station"); }
+  refuses("gone", () => run(flat, "buyToken", { id: "t", kwh: 7 }, T)); assert.match(tokenDigits("t1"), /^(\d{4} ){4}\d{4}$/); assert.equal(tokenDigits("t1"), tokenDigits("t1")); assert.notEqual(tokenDigits("t1"), tokenDigits("t2")); assert.equal(newGame("tester", id).power.kwh, 20);
+  // The save: a car that charges can be kept, one from before v2.04 too, and nonsense is refused.
+  for (const st of [home, at, free]) assert.ok(readBackup(makeBackup(st, T), T)); const old = JSON.parse(makeBackup(at, T)); delete old.save.cars[1].shop.at; delete old.save.power; assert.ok(readBackup(JSON.stringify(old), T)); old.save.cars[1].shop.at = "moon"; assert.equal(readBackup(JSON.stringify(old), T), null); assert.ok(!forLoft(WALLBOX) && !forLoft("charger"));
 });

@@ -29,6 +29,7 @@ import { dirtLevel } from "@/game/wash";
 import { earnerIn, full, tillSum } from "@/game/till";
 import { TillButton } from "./till-window";
 import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
+import { useEnergy } from "./energy";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
 export const facing = { 0: { view: "front", flip: false }, 90: { view: "front", flip: true }, 180: { view: "rear", flip: true }, 270: { view: "rear", flip: false } } as const;
@@ -54,7 +55,7 @@ type Props = { /** Shows another season than the one of now. */ climate?: Climat
 type Thing = { id: string; name: string; place: Place; x: number; y: number; w: number; d: number; car?: { dirt?: number; model: string; paint: string; rim?: string; fit?: cat.Fit }; away?: boolean; item?: string };
 
 export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onLand, onTill, onDoor, tools, edit, point, visit, climate: other }: Props) {
-  const sky = useDayPart(now), { lang, t } = useLang(), say = useStopText(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
+  const sky = useDayPart(now), { lang, t } = useLang(), energy = useEnergy(), say = useStopText(), n = lotSize(state), plot = visit ? undefined : cat.lots[state.lot + 1], view = edit || !plot ? n : plot.size, frame = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 }), [zoom, setZoom] = useState(1), [pan, setPan] = useState({ x: 0, y: 0 });
   useEffect(() => { const o = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height })); o.observe(frame.current!); return () => o.disconnect(); }, []);
   // Room for the counters on top and the menu below.
@@ -215,11 +216,11 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           {!edit && !visit && things.map((x) => {
             const stop = x.car && stops.get(x.id), c = iso(x.x + x.w / 2, x.y + x.d / 2), shop = own(x.id)?.shop;
             if (!stop && x.car && (x.car.dirt ?? 0) > 1) return <div key={`dirt-${x.id}`} aria-hidden className="pointer-events-none absolute w-max" style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}><span className="grid size-8 place-items-center rounded-pill border-2 border-accent bg-surface shadow-pop"><SpongeIcon className="size-6" /></span></div>;
-            if (!stop || stop === "trip" || stop === "bet") return null; const Icon = stop === "fuel" || stop === "pump" ? FuelIcon : stop === "hit" ? DentIcon : WrenchIcon;
+            if (!stop || stop === "trip" || stop === "bet") return null; const Icon = stop === "fuel" || stop === "pump" ? energy(x.car).Icon : stop === "hit" ? DentIcon : WrenchIcon;
             return (
               <div key={`care-${x.id}`} className={clsx("absolute w-max", ill(x.id) && "pointer-events-none")} style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
                 {ill(x.id) ? <span aria-hidden className="grid size-10 place-items-center rounded-pill border-3 border-danger bg-surface shadow-pop"><Icon className="size-6" /></span>
-                  : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? t("isi bensin", "filling up") : shop!.what === "fix" ? t("perbaikan", "repair") : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
+                  : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? (energy(x.car).electric ? t("mengecas", "charging") : t("isi bensin", "filling up")) : shop!.what === "fix" ? t("perbaikan", "repair") : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
               </div>);
           })}
           {/* A coin over everything that is full. It hangs over the front corner of a tall thing. */}

@@ -20,6 +20,7 @@ import { dirtLevel } from "@/game/wash";
 import { CarCare, useStopText } from "./car-care";
 import { CelebRide } from "./celeb-ride";
 import { Notice } from "./notice";
+import { useEnergy } from "./energy";
 
 /** What can be done about a car that is not right yet. */
 export type Fix = Wish["fix"] | "wash";
@@ -35,9 +36,9 @@ export function CelebCard({ visit, onTake, onHide }: { visit: Visit; onTake: () 
 type Trip = { visit: Visit; car: OwnedCar; level: number; stars: number; hearts: number; bonds: number[]; reward?: Reward };
 /** S84. What the guest wants, and which of your cars will do. */
 export function CelebWindow({ car, onClose, onFix, onTown }: { /** The car that was just changed for this guest. */ car?: string; onClose: () => void; onFix: (fix: Fix, car: string, slot?: Wish["slot"]) => void; onTown: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), visit = celebNow(state, now), [tab, setTab] = useState("now"), [picked, setPicked] = useState(car), [trip, setTrip] = useState<Trip | null>(null), [there, setThere] = useState(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined), left = useRef(0);
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), visit = celebNow(state, now), [tab, setTab] = useState("now"), [picked, setPicked] = useState(car), [trip, setTrip] = useState<Trip | null>(null), [there, setThere] = useState(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined), left = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const met = Object.keys(state.celeb.book).length, home = state.cars.filter((c) => !["trip", "bet"].includes(carStop(state, c, now, CELEB.fuel) ?? "")), rank = (c: OwnedCar) => (visit ? starsOf(visit, c) : 0) * 2 + +!carStop(state, c, now, CELEB.fuel), list = visit ? [...home].sort((a, b) => rank(b) - rank(a) || carPower(b) - carPower(a)) : [], own = list.find((c) => c.id === picked) ?? list[0], stars = visit && own ? starsOf(visit, own) : 0, stop = own && carStop(state, own, now, CELEB.fuel);
+  const met = Object.keys(state.celeb.book).length, home = state.cars.filter((c) => !["trip", "bet"].includes(carStop(state, c, now, CELEB.fuel) ?? "")), rank = (c: OwnedCar) => (visit ? starsOf(visit, c) : 0) * 2 + +!carStop(state, c, now, CELEB.fuel), list = visit ? [...home].sort((a, b) => rank(b) - rank(a) || carPower(b) - carPower(a)) : [], own = list.find((c) => c.id === picked) ?? list[0], stars = visit && own ? starsOf(visit, own) : 0, stop = own && carStop(state, own, now, CELEB.fuel), Power = energy(own).Icon;
   const pay = visit ? celebPay(visit, Math.max(1, stars), state.level) : null, arrive = () => { clearTimeout(timer.current); setThere(true); };
   const go = async () => {
     if (!visit || !own) return; const before = { ...own }, out = await act("driveCeleb", { n: visit.n, car: own.id }, "celeb"); if (!out?.ride) return;
@@ -77,7 +78,7 @@ export function CelebWindow({ car, onClose, onFix, onTown }: { /** The car that 
     : <Quiet at={state.celeb.at} now={now} onTown={onTown} onBook={() => setTab("book")} />;
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Tamu istimewa", "Special guests")} tab={tab} onTab={setTab} tabs={[{ value: "now", label: t("Yang datang", "In town"), content: request }, { value: "book", label: t(`Buku tamu ${met}/${celebs.length}`, `Guest book ${met}/${celebs.length}`), content: <Book lang={lang} /> }]}
-      footer={tab === "now" && visit && own ? <><p className="mr-auto flex flex-wrap items-center gap-x-3 text-sm max-sm:w-full"><span className="sr-only">{t("Bayaran", "Pay")}</span><Price amount={pay!.coins} currency="coins" className="text-base" />{visit.gem && <span className={clsx("inline-flex items-center gap-1", stars < 3 && "opacity-60")}><Price amount={1} currency="credits" />{stars < 3 && <span className="text-xs">{t("kalau 3 bintang", "for 3 stars")}</span>}</span>}<span className="inline-flex items-center gap-1"><FuelIcon className="size-5" /><span className="sr-only">{t("Bensin", "Fuel")}</span>{CELEB.fuel}</span></p>
+      footer={tab === "now" && visit && own ? <><p className="mr-auto flex flex-wrap items-center gap-x-3 text-sm max-sm:w-full"><span className="sr-only">{t("Bayaran", "Pay")}</span><Price amount={pay!.coins} currency="coins" className="text-base" />{visit.gem && <span className={clsx("inline-flex items-center gap-1", stars < 3 && "opacity-60")}><Price amount={1} currency="credits" />{stars < 3 && <span className="text-xs">{t("kalau 3 bintang", "for 3 stars")}</span>}</span>}<span className="inline-flex items-center gap-1"><Power className="size-5" /><span className="sr-only">{energy(own).Word}</span>{CELEB.fuel}</span></p>
         <Button variant="secondary" loading={pending === "wave"} onClick={() => act("waveCeleb", { n: visit.n }, "wave")}>{t("Lain kali", "Next time")}</Button><Button disabled={!stars || !!stop} loading={pending === "celeb"} onClick={go}>{!stars ? t("Mobil belum cocok", "Not the right car") : stop ? say(stop, own) : t("Antar", "Drive")}</Button></> : undefined} />
   );
 }

@@ -13,22 +13,15 @@ export type ShopState =
   | { status: "owned" }
   | { status: "buying" };
 
-type Props = { /** Lies on the corner of the picture. */ badge?: ReactNode; name: string; detail: string; image: ReactNode; price: number; currency: Currency; state: ShopState; onBuy?: () => void };
+type Props = { /** Lies on the corner of the picture. */ badge?: ReactNode; name: string; detail: string; image: ReactNode; price: number; currency: Currency; state: ShopState; onBuy?: () => void; /** The same thing for the other money. */ also?: { price: number; currency: Currency; state: ShopState; onBuy: () => void } };
 
-export function ShopCard({ badge, name, detail, image, price, currency, state, onBuy }: Props) {
+export function ShopCard({ badge, name, detail, image, price, currency, state, onBuy, also }: Props) {
   const { lang, t } = useLang();
-  return (
-    <article className="select-none flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
-      <div className="relative">{image}{badge && <div className="absolute top-1.5 left-1.5 flex">{badge}</div>}</div>
-      <div className="flex grow flex-col gap-3 p-3">
-        <div className="grow">
-          <h3 className="leading-5 font-bold">{name}</h3>
-          <p className="text-sm text-muted">{detail}</p>
-        </div>
+  const row = (price: number, currency: Currency, state: ShopState, onBuy?: () => void, label = `${t("Beli", "Buy")} ${name}`) => (
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
           <Price amount={price} currency={currency} />
           {state.status === "available" || state.status === "buying" ? (
-            <Button size="sm" loading={state.status === "buying"} onClick={onBuy} aria-label={`${t("Beli", "Buy")} ${name}`}>{t("Beli", "Buy")}</Button>
+            <Button size="sm" loading={state.status === "buying"} onClick={onBuy} aria-label={label}>{t("Beli", "Buy")}</Button>
           ) : (
             <p className="inline-flex items-center gap-1 text-sm font-semibold text-muted">
               {state.status === "locked" && <><Lock aria-hidden className="size-4" />Level {state.level}</>}
@@ -37,6 +30,17 @@ export function ShopCard({ badge, name, detail, image, price, currency, state, o
             </p>
           )}
         </div>
+  );
+  return (
+    <article className="select-none flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
+      <div className="relative">{image}{badge && <div className="absolute top-1.5 left-1.5 flex">{badge}</div>}</div>
+      <div className="flex grow flex-col gap-3 p-3">
+        <div className="grow">
+          <h3 className="leading-5 font-bold">{name}</h3>
+          <p className="text-sm text-muted">{detail}</p>
+        </div>
+        {row(price, currency, state, onBuy)}
+        {also && row(also.price, also.currency, also.state, also.onBuy, t(`Beli ${name} dengan gems`, `Buy ${name} with gems`))}
       </div>
     </article>
   );

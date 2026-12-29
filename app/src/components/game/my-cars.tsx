@@ -29,6 +29,7 @@ import { EngineWork, Pips, tuneIcons } from "./engine-parts";
 import { liveryName, wordFor } from "./livery";
 import { words, type Kind } from "./parts";
 import { classNames } from "./windows";
+import { useEnergy } from "./energy";
 
 type Shelf = "paint" | "engine" | Kind;
 /** What the player tries on. Nothing is paid until the button under it is pressed. */
@@ -45,7 +46,7 @@ const inner = "grid h-11 w-full max-w-13 place-items-center rounded-t-md -outlin
 
 /** S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. */
 export function MyCars({ car, onWork, onClose, onOpen, onLivery, onPlate }: { /** Into the business garage, to this vehicle. */ onWork: (key: string) => void; car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onPlate: (id: string) => void; onOpen: (id: string) => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = cat.tuned(own);
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = cat.tuned(own);
   const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | "livery" | null>(null), [draft, setDraft] = useState<string | null>(null);
   const reset = () => { setTrial(null); setMixing(null); setDraft(null); };
   useWindowKeys(true, (o) => !o && onClose());
@@ -127,7 +128,7 @@ export function MyCars({ car, onWork, onClose, onOpen, onLivery, onPlate }: { /*
     {cell(t("Mesin", "Engine"), own.work ? t("Sedang di-upgrade", "Being upgraded") : stage ? t(`Level ${Math.round(stage * cat.TUNE.max)} dari ${cat.tunes.length * cat.TUNE.max}`, `Level ${Math.round(stage * cat.TUNE.max)} of ${cat.tunes.length * cat.TUNE.max}`) : stock)}
     {cell(dressed !== none ? "Livery" : t("Cat", "Paint"), dressed !== none ? t(...liveryName(state, dressed)) : <><span aria-hidden className="size-4 rounded-pill border border-line-input" style={{ background: own.paint }} />{own.paint.toLowerCase() === m.paint ? stock : t("Warna pilihanmu", "Your own color")}</>)}
     {cell(t("Pelek", "Rims"), wearing("rims") !== none ? t(...cat.rim(wearing("rims")).name) : stock)}{slots.map((s) => cell(t(...words[s]), wearing(s) !== none ? t(...cat.part(wearing(s)).name) : stock))}
-    {cell(t("Bensin", "Fuel"), t(`${fuel.amount} dari ${fuel.cap}`, `${fuel.amount} of ${fuel.cap}`))}{cell(t("Servis", "Service"), stop === "pump" || stop === "workshop" ? say(stop) : due ? <span className="text-danger">{t("Perlu servis", "Needs service")}</span> : t("Kondisi bagus", "In good shape"))}
+    {cell(energy(own).Word, t(`${fuel.amount} dari ${fuel.cap}`, `${fuel.amount} of ${fuel.cap}`))}{cell(t("Servis", "Service"), stop === "pump" || stop === "workshop" ? say(stop, own) : due ? <span className="text-danger">{t("Perlu servis", "Needs service")}</span> : t("Kondisi bagus", "In good shape"))}
     {cell(t("Nilai mobil", "Worth"), <Price amount={carWorth(own)} currency="coins" className="text-sm" />)}{cell(t("Harga jual", "Sells for"), <Price amount={salePrice(carWorth(own))} currency="coins" className="text-sm" />)}</dl>
     <Button size="sm" className="h-full! min-h-9 px-1! md:col-span-3" onClick={() => onOpen(own.id)}>{t("Antar, balapan, jual", "Deliver, race, sell")}</Button></div>;
   const real = <><h3 className="wide text-lg text-accent">{t("Mobil aslinya", "The real car")}</h3><p className="leading-5">{t(...facts.story)}</p>

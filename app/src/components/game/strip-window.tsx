@@ -31,6 +31,7 @@ import { AdReport, SponsorRow } from "./sponsor-window";
 import { TireSmoke } from "./tire-smoke";
 import { Weather } from "./weather";
 import { XpGain } from "./xp-gain";
+import { useEnergy } from "./energy";
 
 type Scene = Awaited<ReturnType<typeof import("../../../scripts/strip/live.js")["createStrip"]>>;
 /** 750 m, 1 km, 1,25 km. */
@@ -40,7 +41,7 @@ const Stars = ({ n }: { n: number }) => <span className="flex">{rungs.map((_, i)
 
 /** S129. Seven distances, each with three rivals. */
 export function StripTab({ onGo, onSponsors, children }: { onGo: (id: string, car: string) => void; onSponsors: () => void; /** The row of the race crew. */ children: ReactNode }) {
-  const { state, pending } = useGame(), { t } = useLang(), far = useMeters(), sec = useSeconds(), now = useNow(1000), say = useStopText(), free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
+  const { state, pending } = useGame(), { t } = useLang(), energy = useEnergy(), far = useMeters(), sec = useSeconds(), now = useNow(1000), say = useStopText(), free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
   const own = free.find((c) => c.id === mine) ?? free[0], stop = own ? carStop(state, own, now) : null, left = stripsLeft(state, dayOf(now)), all = strips.reduce((n, x) => n + (state.strip.won[x.id] ?? 0), 0), most = strips.length * rungs.length, trophy = cat.item(STRIP.trophy);
   return (
     <>
@@ -55,7 +56,7 @@ export function StripTab({ onGo, onSponsors, children }: { onGo: (id: string, ca
           <div className="flex grow items-center gap-2 p-3 short:p-2"><Avatar look={who.look} crop="face" className={clsx("size-12 shrink-0 rounded-pill bg-sky", low && "grayscale")} /><div className="min-w-0 grow text-sm leading-5"><p className="truncate font-bold">{first ? t(`Lawan ${rung + 1}: ${who.name}`, `Rival ${rung + 1}: ${who.name}`) : t(`Ulang: ${who.name}`, `Again: ${who.name}`)}</p><p className="flex flex-wrap items-center gap-x-1.5"><Price amount={coinsOf(x, rung, first)} currency="coins" className="text-sm" />{won === rungs.length - 1 && <Price amount={x.gems} currency="credits" className="text-sm" />}</p>{best && <p className="text-muted">{t(`Rekor ${sec(best)} detik`, `Best ${sec(best)} s`)}</p>}</div>
             {low ? <p className="flex shrink-0 items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {x.level}</p> : <Button size="sm" disabled={!own || !!stop} loading={pending === `strip-${x.id}`} aria-label={t(`Balapan ${name}`, `Race ${name}`)} onClick={() => onGo(x.id, own.id)}>{t("Balapan", "Race")}</Button>}</div></li>); })}</ul>
       {own && stop && <p className="mt-2 text-sm font-semibold text-warning">{say(stop, own)}</p>}
-      <p className="mt-3 text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} bensin. Mobil lawan dipilih yang secepat mobilmu di jarak itu, jadi mobil apa pun bisa menang. Mobil yang lebih kencang membuat rekormu lebih cepat.`, `A race uses ${cat.FUEL.perRace} fuel. The rival brings a car that is as quick as yours over that distance, so any car can win. A faster car gives you faster records.`)}</p>
+      <p className="mt-3 text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} ${energy(own).word}. Mobil lawan dipilih yang secepat mobilmu di jarak itu, jadi mobil apa pun bisa menang. Mobil yang lebih kencang membuat rekormu lebih cepat.`, `A race uses ${cat.FUEL.perRace} ${energy(own).word}. The rival brings a car that is as quick as yours over that distance, so any car can win. A faster car gives you faster records.`)}</p>
     </>
   );
 }

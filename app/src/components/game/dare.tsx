@@ -1,5 +1,6 @@
 "use client";
 import clsx from "clsx";
+import { useEnergy } from "./energy";
 import { Star } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function Says({ who, line }: { who: Challenger; line: Text }) {
 
 /** Who it is, and the three ways to race them. The rival is matched to the car that is picked below. */
 export function DarePick({ dare, own, value, now, onChange }: { now: number; dare: NonNullable<ReturnType<typeof dareNow>>; own?: OwnedCar; value: DareId; onChange: (id: DareId) => void }) {
-  const { state } = useGame(), { t } = useLang(), left = DARE.perDay - (state.dare.day === dayOf(now) ? state.dare.done : 0), power = own ? carPower(own) : 0;
+  const { state } = useGame(), { t } = useLang(), energy = useEnergy(), left = DARE.perDay - (state.dare.day === dayOf(now) ? state.dare.done : 0), power = own ? carPower(own) : 0;
   return (
     <>
       <Says who={dare.who} line={dare.who.hello} />
@@ -50,7 +51,7 @@ export function DarePick({ dare, own, value, now, onChange }: { now: number; dar
               <span className="block text-sm text-muted max-sm:hidden short:hidden">{t(...m.note)}</span>
               {race && <span className="flex flex-wrap items-center gap-x-2 sm:mt-1 sm:justify-center short:mt-0 short:justify-start!"><span className="sr-only">{t("Hadiah", "Prize")} </span><Price amount={darePrize(race, state.level).coins} currency="coins" />{race.gem && <Price amount={1} currency="credits" />}<span className="text-sm">+{m.xp} XP</span></span>}
             </span></label>); })}</div></fieldset>
-      <p className="mb-3 text-sm text-muted">{t(`Satu balapan untuk satu tantangan, memakai ${cat.FUEL.perRace} bensin. Hari ini masih ada ${left} tantangan.`, `One race per challenge, for ${cat.FUEL.perRace} fuel. There are ${left} challenges left today.`)}</p>
+      <p className="mb-3 text-sm text-muted">{t(`Satu balapan untuk satu tantangan, memakai ${cat.FUEL.perRace} ${energy(own).word}. Hari ini masih ada ${left} tantangan.`, `One race per challenge, for ${cat.FUEL.perRace} ${energy(own).word}. There are ${left} challenges left today.`)}</p>
     </>
   );
 }

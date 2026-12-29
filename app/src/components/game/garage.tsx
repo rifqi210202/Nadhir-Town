@@ -323,8 +323,8 @@ function EditGarage({ onDone }: { onDone: () => void }) {
   const turn = (id: string) => { const x = [...draft.cars, ...draft.items].find((y) => y.id === id); if (x?.place) move(id, { ...x.place, turn: ((x.place.turn + 90) % 360) as Place["turn"] }); };
   const putBack = (id: string, size: { w: number; d: number }) => { const p = freeSpot(draft, size); if (!p) return toast({ tone: "error", title: t("Garasi penuh", "The garage is full"), detail: t("Pindahkan sesuatu atau beli lahan di sebelahnya.", "Move something or buy the land next door.") }); move(id, p); select(id); setAdding(null); };
   const save = async () => { if (!changed || (await act("saveLayout", { places: moved }, "save"))) { if (changed) toast({ tone: "reward", title: t("Tata letak tersimpan", "Layout saved") }); onDone(); } };
-  const buy = async (m: cat.Item) => {
-    const id = uid(); if (!(await act("buyItem", { id, item: m.id }, m.id))) return;
+  const buy = async (m: cat.Item, gems?: boolean) => {
+    const id = uid(); if (!(await act("buyItem", { id, item: m.id, ...(gems && { gems }) }, gems ? `${m.id}-gems` : m.id))) return;
     const spot = freeSpot(draft, m); move(id, spot); select(spot ? id : null); setAdding(null);
     toast(spot ? { tone: "reward", title: t(`${t(...m.name)} dibeli`, `${m.name[1]} bought`), detail: t("Geser ke tempat yang kamu mau, lalu simpan.", "Drag it where you want it, then save.") } : { tone: "error", title: t("Dibeli, tapi garasi penuh", "Bought, but the garage is full"), detail: t("Barangnya ada di gudang.", "You will find it in storage.") });
   };
@@ -361,7 +361,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       </div>
       {room && <RoomWindow onClose={() => setRoom(false)} />}
       {adding && <GameWindow open onOpenChange={(o) => !o && setAdding(null)} title={t("Tambah ke garasi", "Add to garage")} defaultTab={adding} tabs={[
-        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift && !m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={detail(m)} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} />)}</div> },
+        { value: "buy", label: t("Beli", "Buy"), content: <div className={grid}>{cat.items.filter((m) => !m.gift && !m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={detail(m)} image={<ItemPicture item={m.id} />} price={m.price} currency="coins" state={stateOf(m.price, m.level, m.id)} onBuy={() => buy(m)} also={m.either ? { price: m.either, currency: "credits", state: state.level < m.level ? { status: "locked", level: m.level } : pending === `${m.id}-gems` ? { status: "buying" } : state.credits < m.either ? { status: "short", missing: m.either - state.credits } : { status: "available" }, onBuy: () => buy(m, true) } : undefined} />)}</div> },
         { value: "stored", label: t(`Gudang (${stored.length})`, `Storage (${stored.length})`), content: stored.length ? <ul className={grid}>{stored.map((x) => <li key={x.id} className="overflow-hidden rounded-md border-2 border-line pb-3 text-center shadow-card">{x.image}<p className="my-2 font-bold">{x.name}</p><Button size="sm" variant="secondary" aria-label={t(`Taruh ${x.name}`, `Place ${x.name}`)} onClick={() => putBack(x.id, x.size)}>{t("Taruh", "Place")}</Button></li>)}</ul>
           : <EmptyState icon={PackageOpen} title={t("Gudang kosong", "Storage is empty")}>{t("Barang dan mobil yang tidak dipajang ada di sini.", "Items and cars that are not on show end up here.")}</EmptyState> },
         { value: "lot", label: t("Lahan", "Land"), content: <LandOffer onBought={() => setAdding(null)} /> },

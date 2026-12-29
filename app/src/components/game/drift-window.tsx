@@ -24,6 +24,7 @@ import { drawCar } from "./photo";
 import { AdReport, SponsorRow } from "./sponsor-window";
 import { Weather } from "./weather";
 import { XpGain } from "./xp-gain";
+import { useEnergy } from "./energy";
 
 const grades: Record<Grade, { name: [string, string]; tone: string }> = { perfect: { name: ["Sempurna!", "Perfect!"], tone: "bg-success text-on-success" }, good: { name: ["Bagus!", "Good!"], tone: "bg-coins text-hud" }, fair: { name: ["Lumayan", "Not bad"], tone: "bg-hud text-on-hud" }, miss: { name: ["Kurang miring", "Too straight"], tone: "bg-hud text-on-hud" }, spin: { name: ["Melintir!", "Spun out!"], tone: "bg-danger text-on-danger" } };
 const driveNames = { rear: ["roda belakang", "rear-wheel drive"], front: ["roda depan", "front-wheel drive"], all: ["empat roda", "all-wheel drive"] } as const;
@@ -37,7 +38,7 @@ export const Stars = ({ n, big }: { n: number; big?: boolean }) => { const { t }
 
 /** S104. The five courses, with your car on top. */
 export function DriftTab({ onGo, onSponsors }: { onGo: (track: string, car: string) => void; onSponsors: () => void }) {
-  const { state, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
+  const { state, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
   const own = free.find((c) => c.id === mine) ?? free[0], stop = own ? carStop(state, own, now) : null, left = driftLeft(state, dayOf(now)), drive = own && driveOf(own.model), num = (n: number) => n.toLocaleString(lang === "id" ? "id-ID" : "en-US");
   return (
     <>
@@ -51,7 +52,7 @@ export function DriftTab({ onGo, onSponsors }: { onGo: (track: string, car: stri
           <div className="flex grow items-center gap-2 p-3 short:p-2"><div className="min-w-0 grow text-sm leading-5"><h4 className="wide text-base leading-5">{name}</h4><p>{t(...x.note)}</p><p className="flex flex-wrap items-center gap-x-1.5">{t("Juara 1", "First place")} <Price amount={x.coins} currency="coins" className="text-sm" /></p>{stars < 3 && <p className="flex flex-wrap items-center gap-x-1.5">{t("3 bintang", "3 stars")} <Price amount={x.gems} currency="credits" className="text-sm" /></p>}{best && <p className="font-bold">{t(`Rekormu ${num(best)}`, `Your record ${num(best)}`)}</p>}</div>
             {low ? <p className="flex shrink-0 items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {x.level}</p> : <Button size="sm" disabled={!own || !!stop} loading={pending === `drift-${x.id}`} aria-label={`${t("Drift di", "Drift at")} ${name}`} onClick={() => onGo(x.id, own.id)}>Drift</Button>}</div></li>); })}</ul>
       {own && stop && <p className="mt-2 text-sm font-semibold text-warning">{say(stop, own)}</p>}
-      <p className="mt-3 text-sm text-muted">{t(`Satu balapan drift memakai ${cat.FUEL.perRace} bensin. Tiga lawannya menjalani lintasan yang sama dengan aturan yang sama. Lawannya tokoh buatan.`, `A drift race uses ${cat.FUEL.perRace} fuel. The three others drive the same course by the same rules. They are made up.`)}</p>
+      <p className="mt-3 text-sm text-muted">{t(`Satu balapan drift memakai ${cat.FUEL.perRace} ${energy(own).word}. Tiga lawannya menjalani lintasan yang sama dengan aturan yang sama. Lawannya tokoh buatan.`, `A drift race uses ${cat.FUEL.perRace} ${energy(own).word}. The three others drive the same course by the same rules. They are made up.`)}</p>
     </>
   );
 }

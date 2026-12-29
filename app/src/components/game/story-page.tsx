@@ -15,6 +15,7 @@ import { useLang } from "@/game/i18n";
 import { useGame } from "@/game/store";
 import { AGAIN, chapters, darma, insteadOf, journeyOf, journeys, LAST, modes, PART, storyAt, storyNow, type Chapter, type Line, type Prize, type PlaceId, type StoryRace, type StorySpot } from "@/game/story";
 import { ItemPicture } from "./art";
+import { useEnergy } from "./energy";
 
 const krom = chapters[PART - 1].champ, slotIcon = { body: BodyIcon, lights: LampIcon, glass: GlassIcon, suspension: SpringIcon, tires: null };
 
@@ -73,7 +74,7 @@ export function StoryNext({ own, spot, stuck, why, onRace }: { own?: OwnedCar; s
 
 /** S37. The three difficulties, the two journeys of ten chapters and the races of the one that is open. */
 export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?: OwnedCar; spot: StorySpot | null; onSpot: (s: StorySpot) => void; stuck: boolean; onRace: (id: string) => void; /** Your car and your fuel. */ children: ReactNode }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), begun = state.story.seed > 0;
+  const { state, act, pending } = useGame(), { t } = useLang(), energy = useEnergy(), begun = state.story.seed > 0;
   if (!begun) return (
     <div className="mx-auto max-w-150 space-y-3">
       <div className="relative h-44 overflow-hidden rounded-lg border-3 border-line sm:h-60"><Town place="circuit" wide className="bg-center" /><p className="wide absolute inset-x-0 bottom-2 mx-auto w-fit rounded-md bg-hud px-4 py-1 text-2xl text-on-hud">{t("Piala Khatulistiwa", "The Equator Cup")}</p></div>
@@ -134,7 +135,7 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
         </section>
       </div>
       <div className="mt-3">{children}</div>
-      <p className="text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} bensin. Hadiah penuh hanya untuk kemenangan pertama, tanding ulang memberi ${AGAIN.coins} koin. Pelek dan part menjadi milik mobil yang menang. Semua tokoh cerita ini rekaan.`, `A race uses ${cat.FUEL.perRace} fuel. Full rewards are for the first win, a rematch pays ${AGAIN.coins} coins. Rims and parts go to the car that won. Everybody in this story is made up.`)}</p>
+      <p className="text-sm text-muted">{t(`Satu balapan memakai ${cat.FUEL.perRace} ${energy(own).word}. Hadiah penuh hanya untuk kemenangan pertama, tanding ulang memberi ${AGAIN.coins} koin. Pelek dan part menjadi milik mobil yang menang. Semua tokoh cerita ini rekaan.`, `A race uses ${cat.FUEL.perRace} ${energy(own).word}. Full rewards are for the first win, a rematch pays ${AGAIN.coins} coins. Rims and parts go to the car that won. Everybody in this story is made up.`)}</p>
     </div>
   );
 }

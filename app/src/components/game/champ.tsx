@@ -22,6 +22,7 @@ import { PitReport, PitRow } from "./pit-crew";
 import { AdReport } from "./sponsor-window";
 import { picture } from "./race-street";
 import { XpGain } from "./xp-gain";
+import { useEnergy } from "./energy";
 
 const metals = [["#ffe36b", "#d18a00"], ["#f2f6fa", "#8497a8"], ["#f0a96b", "#9c5423"]] as const;
 /** Gold, silver or bronze on a ribbon in the color of the class. */
@@ -63,7 +64,7 @@ const Medals = ({ l, state }: { l: League; state: State }) => { const { t } = us
 
 /** S72. The four classes, then the season of one of them. */
 export function ChampTab({ pick, onPick, onRace, onCrew }: { pick: string | null; onPick: (id: string | null) => void; onRace: (rival: string, car: string) => void; onCrew: () => void }) {
-  const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), left = formatTime(Math.ceil((weekEnd(weekOf(now)) - now) / 60000) * 60, lang);
+  const { state } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), left = formatTime(Math.ceil((weekEnd(weekOf(now)) - now) / 60000) * 60, lang);
   if (pick && state.level >= league(pick).level) return <Season key={pick} l={league(pick)} now={now} left={left} onBack={() => onPick(null)} onRace={onRace} onCrew={onCrew} />;
   return (
     <>
@@ -79,7 +80,7 @@ export function ChampTab({ pick, onPick, onRace, onCrew }: { pick: string | null
             <p className="flex flex-wrap items-center gap-x-2">{t("Juara umum", "Champion")} <Price amount={l.prize[0]} currency="coins" className="text-sm" />{!state.champ.medals[l.id]?.[0] && <Price amount={l.credits} currency="credits" className="text-sm" />}</p></div>
             {low ? <p className="flex h-9 items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {l.level}</p> : <Button size="sm" variant={end ? "secondary" : "primary"} aria-label={`${end ? t("Lihat hasil", "See the result") : n ? t("Lanjut", "Go on") : t("Ikut", "Join")}, ${t(...l.name)}`} onClick={() => onPick(l.id)}>{end ? t("Lihat hasil", "See the result") : n ? t("Lanjut", "Go on") : t("Ikut", "Join")}</Button>}
             {!low && !fits && !end && <p className="w-full text-sm font-semibold text-warning">{t(`Belum ada mobilmu yang tenaganya ${l.max} HP atau kurang.`, `None of your cars has ${l.max} HP or less.`)}</p>}</div></li>); })}</ul>
-      <p className="mt-3 text-sm text-muted">{t(`Ikut kejuaraan gratis. Satu seri memakai ${cat.FUEL.perRace} bensin. Gems hanya untuk gelar pertama di setiap kelas. Lawannya orang-orang dari kedai kopi, dan mereka tokoh buatan.`, `Joining is free. A race uses ${cat.FUEL.perRace} fuel. Gems come with the first title of each class. The rivals are the people from the coffee shop, and they are made up.`)}</p>
+      <p className="mt-3 text-sm text-muted">{t(`Ikut kejuaraan gratis. Satu seri memakai ${cat.FUEL.perRace} ${energy().word}. Gems hanya untuk gelar pertama di setiap kelas. Lawannya orang-orang dari kedai kopi, dan mereka tokoh buatan.`, `Joining is free. A race uses ${cat.FUEL.perRace} ${energy().word}. Gems come with the first title of each class. The rivals are the people from the coffee shop, and they are made up.`)}</p>
     </>
   );
 }

@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Hand, Lock, Zap } from "lucide-react";
 import { useState } from "react";
+import { BatteryRow } from "./charge";
 import { Button } from "@/components/ui/button";
 import { Car3D } from "@/components/ui/car-3d";
 import { CarStage } from "@/components/ui/car-stage";
@@ -26,6 +27,7 @@ export function EvBadge({ className }: { className?: string }) {
 export function EvDealer({ brand, onBrand, onClose }: { brand: string; onBrand: (id: string) => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), now = useNow(1000), day = dayOf(now), b = brandOf(brand), today = evToday(brand, day), [pick, setPick] = useState<string | null>(null), id = pick && today.includes(pick) ? pick : today[0], m = evModel(id)!;
   const own = state.cars.filter((c) => c.model === id).length, low = state.level < m.level, short = Math.max(0, m.price - state.coins), left = Date.parse(`${day}T00:00:00Z`) + 86_400_000 - now, at = brands.indexOf(b), go = (d: number) => { setPick(null); onBrand(brands[(at + d + brands.length) % brands.length].id); };
+  const mine = state.cars.filter((c) => b.models.includes(c.model));
   const buy = async () => {
     const out = await act("evBuy", { id: uid(), model: id }, `ev-${id}`); if (!out) return;
     toast({ tone: "reward", title: t(`${m.name} jadi milikmu`, `${m.name} is yours`), detail: out.stored ? t("Garasimu penuh, jadi mobilnya masuk gudang.", "Your garage is full, so it went to storage.") : t("Mobilnya sudah menunggu di garasimu.", "It is waiting in your garage.") });
@@ -51,6 +53,7 @@ export function EvDealer({ brand, onBrand, onClose }: { brand: string; onBrand: 
           <p className="mt-1 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1"><RarityBadge rarity={m.rarity} /><span className="text-sm">{t(...shapeNames[m.shape])} · {t(`Kelas ${cat.gradeOf(m.power)}`, `Class ${cat.gradeOf(m.power)}`)}{b.luxury && ` · ${t("Mewah", "Luxury")}`}</span></p>
           <dl className="grid grid-cols-3 gap-1.5">{cell(t("Tenaga", "Power"), `${m.power} HP`)}{cell(t("Puncak", "Top speed"), `${m.top} km/h`)}{cell(t("Asal merek", "Brand from"), t(...b.from))}</dl></div>
       </div>
+      {mine.length > 0 && <section aria-labelledby="ev-charge" className="mt-3 border-t-2 border-line pt-3"><h3 id="ev-charge" className="wide text-lg text-accent">{t(`Cas gratis untuk ${b.name}-mu`, `Free charging for your ${b.name}`)}</h3><p className="mb-2 text-sm text-muted">{t(`Setiap mobil ${b.name} mengecas cepat di sini tanpa bayar.`, `Every ${b.name} charges quickly here and pays nothing.`)}</p><ul className="grid gap-2 md:grid-cols-2">{mine.map((c) => <BatteryRow key={c.id} car={c} now={now} />)}</ul></section>}
     </GameWindow>
   );
 }

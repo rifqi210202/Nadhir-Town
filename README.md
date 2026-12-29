@@ -100,6 +100,19 @@ Taxi online memakai mobil pribadimu, jadi tidak punya kendaraan sendiri.
 3. Di **Pasar mobil** ada tab **Mobil Listrik** berisi semua 107 mobil dengan harga pasar yang naik turun.
 4. Mobil listrik bisa dicat, dimodifikasi, dan balapan seperti mobil lain, tapi belum bisa memakai livery atau stiker sponsor.
 
+### Baterai dan SPKLU
+
+Mobil listrik memakai **baterai**, bukan bensin. Satu balapan memakai 2 baterai. Jeriken hanya untuk mobil bensin. Ada tiga cara mengecas:
+
+| Tempat | Biaya | Waktu per baterai |
+|---|---|---|
+| **SPKLU** di Distrik EV | Biasa 20, Cepat 40, atau Kilat 80 koin per baterai, atau bayar dengan gems | 1 menit, 20 detik, atau 5 detik |
+| **Di garasi**, dengan alat cas | 1 kWh per baterai dari meteran garasi | 4 menit |
+| **Dealer merek mobilnya sendiri** | Gratis | 20 detik |
+
+- **Alat cas mobil listrik** dibeli di Tata, di SPKLU, atau di jendela mobilnya: 3.000 koin atau 6 gems. Satu alat untuk satu mobil sekali cas, dan alatnya harus berdiri di garasi.
+- Listrik garasi memakai **token prabayar**: 20 kWh 200 koin, 50 kWh 475 koin, atau 100 kWh 900 koin. Setiap token punya nomor 20 angka dan langsung masuk ke meteran. Setiap garasi mulai dengan 20 kWh gratis.
+
 ## Asuransi mobil
 
 **Menara Asuransi** ada di **Peta kunjungan**, terbuka di level 5. Ini usaha orang lain: kamu nasabahnya, jadi tidak perlu lahan.

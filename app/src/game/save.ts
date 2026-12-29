@@ -1,5 +1,6 @@
 // Backups: the save as a file the player keeps. Plain functions, so the tests can run them.
 // A file can come from anywhere, so it is checked field by field before the game opens it.
+import { isPlug, isPower } from "./charge.ts";
 import { engines } from "./bench.ts";
 import { road as prizeRoad } from "./party.ts";
 import { trucks } from "./tow.ts";
@@ -80,7 +81,7 @@ function check(s: State) {
     if (c.dirt !== undefined) { count(c.dirt); need(c.dirt <= WASH.max); } if (c.fuel !== undefined) count(c.fuel); need(record(c.care)); for (const k of cat.care) { const x = c.care[k.id]; need(x); time(x.at); count(x.races); } need(Object.keys(c.care).length === cat.care.length);
     need(c.gems === undefined || c.gems === true);
     if (c.policy !== undefined) need(isPolicy(c.policy)); if (c.hit !== undefined) need(isHit(c.hit));
-    if (c.shop !== undefined) { need(c.shop.what === "fuel" || c.shop.what === "care" || c.shop.what === "fix"); [c.shop.startedAt, c.shop.endsAt].forEach(time); }
+    if (c.shop !== undefined) { need(c.shop.what === "fuel" || c.shop.what === "care" || c.shop.what === "fix"); need(c.shop.at === undefined || isPlug(c.shop.at)); [c.shop.startedAt, c.shop.endsAt].forEach(time); }
   }
   for (const i of s.items) { cat.item(i.item); need(!cat.yardThings.some((x) => x.id === i.item)); place(i.place); }
   for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
@@ -117,7 +118,7 @@ function check(s: State) {
   need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel); words(s.sets); s.sets.forEach(carSet); need(new Set(s.sets).size === s.sets.length); { const x = s.album; need(record(x) && record(x.slots)); words([x.last, ...Object.values(x.slots)]); need(Object.values(x.slots).every(isPictureId) && Object.keys(x.slots).every((k) => slotKeys.includes(k))); words(x.done); x.done.forEach(page); need(new Set(x.done).size === x.done.length); }
   { const x = s.passport; need(record(x)); words(x.been); x.been.forEach(stampSpot); counts(x.stamps); Object.keys(x.stamps).forEach(stampSpot); need(Object.values(x.stamps).every((t) => t > 0)); words(x.done); x.done.forEach(stampPage); need([x.been, x.done].every((l) => new Set(l).size === l.length)); }
-  need(isInsure(s.insure)); need(isDuels(s.duel) && Object.keys(s.duel.book).every(isBuddy)); need(isCinema(s.cinema)); need(isQuiz(s.quiz)); need(isDrift(s.drift)); need(isOvals(s.oval)); need(isStrips(s.strip)); need(isDyno(s.dyno)); need(isSchool(s.school)); need(isTaxi(s.taxi)); need(isTravel(s.travel)); need(isAid(s.aid)); need(isFleet(s.fleet)); need(isLand(s.land)); need(isGifts(s.gifts)); need(isStats(s.stats)); need(isSponsors(s.sponsor)); { const worn = s.cars.flatMap((c) => c.fit?.sponsor ?? []); need(new Set(worn).size === worn.length && worn.every((id) => s.sponsor.deals.some((d) => d.brand === id))); }
+  need(isInsure(s.insure)); need(isPower(s.power)); need(isDuels(s.duel) && Object.keys(s.duel.book).every(isBuddy)); need(isCinema(s.cinema)); need(isQuiz(s.quiz)); need(isDrift(s.drift)); need(isOvals(s.oval)); need(isStrips(s.strip)); need(isDyno(s.dyno)); need(isSchool(s.school)); need(isTaxi(s.taxi)); need(isTravel(s.travel)); need(isAid(s.aid)); need(isFleet(s.fleet)); need(isLand(s.land)); need(isGifts(s.gifts)); need(isStats(s.stats)); need(isSponsors(s.sponsor)); { const worn = s.cars.flatMap((c) => c.fit?.sponsor ?? []); need(new Set(worn).size === worn.length && worn.every((id) => s.sponsor.deals.some((d) => d.brand === id))); }
   { const x = s.stickers; need(record(x)); words(x.own); x.own.forEach(sticker); need(new Set(x.own).size === x.own.length && [x.door, x.box].every((b) => boardOk(b) && b.every((p) => x.own.includes(p.id)))); }
   { const x = s.dream; need(record(x) && record(x.wall)); [x.seed, x.done].forEach(count); need(x.seed > 0 && x.done <= DREAM.perDay); words([x.day]); for (const [id, w] of Object.entries(x.wall)) { dream(id); need(record(w)); [w.stars, w.n].forEach(count); time(w.at); need(w.stars >= 1 && w.stars <= 3 && w.n >= 1); }
     const o = x.open; if (o) { need(record(o) && record(o.dress)); dream(o.id); [o.peeks, o.asked].forEach(count); time(o.until); words(o.hints); need(typeof o.memory === "boolean" && o.peeks <= DREAM.peeks && o.hints.length <= o.asked && o.hints.every((k) => dreamKeys.includes(k)) && Object.keys(o.dress).length === dreamKeys.length && dreamKeys.every((k) => choices(k).some((c) => c.id === o.dress[k]))); } else need(o === null); }

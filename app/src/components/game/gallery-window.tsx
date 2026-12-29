@@ -115,7 +115,7 @@ function Exhibit({ onBrand, id, set, onPick, onBack, onSet, onMine, onShop, onGa
         <div className="min-w-0">
           <h3 className="wide text-xl leading-6 text-accent">{m.name}</h3>
           <p className="mt-2 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1"><RarityBadge rarity={m.rarity} />{electric && <EvBadge />}<span className="text-sm">{m.year} · {t(...classNames[m.class])} · {t(`Kelas ${cat.gradeOf(m.power)}`, `Class ${cat.gradeOf(m.power)}`)}</span></p>
-          <dl className="grid gap-1.5">{bar(t("Tenaga", "Power"), m.power, most.power, " HP")}{bar(t("Kecepatan tertinggi", "Top speed"), m.top, most.top, " km/h")}{bar(t("Isi tangki", "Tank"), m.tank, most.tank)}</dl>
+          <dl className="grid gap-1.5">{bar(t("Tenaga", "Power"), m.power, most.power, " HP")}{bar(t("Kecepatan tertinggi", "Top speed"), m.top, most.top, " km/h")}{bar(electric ? t("Baterai", "Battery") : t("Isi tangki", "Tank"), m.tank, most.tank)}</dl>
           <section className="mt-3 rounded-md border-2 border-line p-2"><h4 className="font-bold">{t("Cara mendapatkan", "How to get it")}</h4>
             <ul className="mt-1 list-disc pl-5 text-sm">
               {sold && <li>{t("Toko mobil", "Car shop")}: <Price amount={m.price} currency="coins" className="inline-flex! align-bottom text-sm" />{state.level < m.level && `, ${t(`mulai level ${m.level}`, `from level ${m.level}`)}`}</li>}
@@ -131,7 +131,7 @@ function Exhibit({ onBrand, id, set, onPick, onBack, onSet, onMine, onShop, onGa
           {!electric && <section className="mt-3"><h4 className="font-bold">{t("Termasuk koleksi", "Part of these sets")}</h4><ul className="mt-1 flex flex-wrap gap-1.5">{setsOf(id).map((x) => <li key={x.id}><button type="button" onClick={() => onSet(x.id)} className="gloss-plain flex h-11 items-center gap-1.5 rounded-pill pr-3 pl-1 text-sm font-bold text-accent hover:brightness-97"><SetBadge id={x.id} className="size-8" />{t(...x.name)} <span className="tabular-nums">{setCount(state, x)}/{x.cars.length}</span></button></li>)}</ul></section>}
           <section className="mt-3"><h4 className="font-bold">{t("Mobil aslinya", "The real car")}</h4><p className="mt-0.5 leading-5">{t(...facts.story)}</p>
             <dl className="mt-2 grid gap-1.5">{cell(t("Asal merek", "Brand from"), t(...facts.from))}{cell(t("Mesin", "Engine"), `${t(...facts.engine)}, ${t(...seats[facts.sits])}`)}{cell(t("Penggerak", "Driven by"), t(...drives[facts.drive]))}</dl>
-            <p className="mt-2 text-xs text-muted">{t("Tenaga, kelas, dan isi tangki hanya angka permainan, bukan milik mobil aslinya.", "Power, class and tank are numbers of the game, not of the real car.")}</p></section>
+            <p className="mt-2 text-xs text-muted">{t("Tenaga, kelas, dan isi tangki atau baterai hanya angka permainan, bukan milik mobil aslinya.", "Power, class and tank or battery are numbers of the game, not of the real car.")}</p></section>
         </div>
       </div>
     </>

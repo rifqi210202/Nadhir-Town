@@ -11,6 +11,7 @@ import { carPower, dayOf, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, CarSelect } from "./car-care";
+import { useEnergy } from "./energy";
 
 export type DuelPick = { pal?: string; car?: number; way: Way };
 const choice = "relative cursor-pointer rounded-md border-3 border-line bg-surface p-2 select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
@@ -43,7 +44,7 @@ function Poster({ own, race, pal }: { own?: OwnedCar; race: DuelRace | null; pal
 
 /** S116. Races against the neighbors and the people from the coffee meets. */
 export function DuelTab({ pick, onPick, own, onOwn, stuck, why, onRace, children }: { pick: DuelPick; onPick: (p: DuelPick) => void; own?: OwnedCar; onOwn: (id: string) => void; stuck: boolean; why?: string | null; onRace: (id: string) => void; /** The race crew and the sponsors. */ children: ReactNode }) {
-  const { state, pending } = useGame(), { t } = useLang(), now = useNow(1000), day = dayOf(now), pals = friendsNow(state), pal = pals.find((p) => p.id === pick.pal) ?? pals[0], later = buddies().find((b) => b.level && b.level > state.level);
+  const { state, pending } = useGame(), { t } = useLang(), energy = useEnergy(), now = useNow(1000), day = dayOf(now), pals = friendsNow(state), pal = pals.find((p) => p.id === pick.pal) ?? pals[0], later = buddies().find((b) => b.level && b.level > state.level);
   const n = pal.cars[pick.car ?? 0] ? pick.car ?? 0 : 0, power = own ? carPower(own) : 0, raceFor = (way: Way) => (own ? duelRace(state, duelId(pal.id, n, way, power)) : null), race = raceFor(pick.way), id = duelId(pal.id, n, pick.way, power), pays = duelPays(state, pal.id, day);
   const care = own && <CarCare car={own} onUse={onOwn} />;
   // On a phone the choices come right after the poster. The fuel only comes before them when it keeps the car from racing.
@@ -73,7 +74,7 @@ export function DuelTab({ pick, onPick, own, onOwn, stuck, why, onRace, children
           <div className="grid gap-2 sm:grid-cols-2 short:grid-cols-1">{ways.map((w) => { const r = raceFor(w.id); return (
             <label key={w.id} className={clsx(choice, "leading-5")}><input type="radio" name="duel-way" className="sr-only top-4 left-4" checked={pick.way === w.id} onChange={() => onPick({ ...pick, way: w.id })} />
               <span className="flex justify-between gap-2 font-bold"><span>{t(...w.name)}</span>{r && <span>{cat.rivalPower(r.rival)} HP</span>}</span><span className="block text-sm text-muted">{t(...w.note)}</span></label>); })}</div></fieldset>
-        <p className="text-sm text-muted">{t(`Setiap kali kalah darimu, temanmu berlatih dan menyetir sedikit lebih baik. Setiap teman memberi koin sekali sehari, paling banyak ${DUEL.perDay} teman. Satu balapan memakai ${cat.FUEL.perRace} bensin.`, `Every time a friend loses to you, they practice and drive a little better. Each friend pays coins once a day, up to ${DUEL.perDay} friends. A race uses ${cat.FUEL.perRace} fuel.`)}</p>
+        <p className="text-sm text-muted">{t(`Setiap kali kalah darimu, temanmu berlatih dan menyetir sedikit lebih baik. Setiap teman memberi koin sekali sehari, paling banyak ${DUEL.perDay} teman. Satu balapan memakai ${cat.FUEL.perRace} ${energy(own).word}.`, `Every time a friend loses to you, they practice and drive a little better. Each friend pays coins once a day, up to ${DUEL.perDay} friends. A race uses ${cat.FUEL.perRace} ${energy(own).word}.`)}</p>
         <p className="rounded-md bg-accent-soft p-3 text-sm">{t("Mau lawan lebih banyak? Datang ke kopdar di Kopi Gembul dan ajak orang mengobrol. Setiap kenalan baru muncul di sini.", "Want more rivals? Go to a meet at Kopi Gembul and talk to people. Everybody you get to know shows up here.")}{later && ` ${t(`Tetangga berikutnya, ${later.name}, terbuka di level ${later.level}.`, `Your next neighbor, ${later.name}, opens at level ${later.level}.`)}`}</p>
       </div>
       <div className="min-w-0 lg:col-start-2 short:col-start-2">{!stuck && care}{children}</div>

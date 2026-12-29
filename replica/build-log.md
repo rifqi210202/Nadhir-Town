@@ -1096,7 +1096,17 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 
 - **Missing.** v2.03 came without a browser test. `e2e/ev.mjs` (`PART=electric`) now goes through the map, all 36 dealers, buying, paint, rims, a race, the market and the gallery.
 - **Found.** The district made the map about twice as tall, so with the whole map in view the pins of the town lay on top of each other. They are smaller there now and leave out their names. `people.mjs` counts 56 places, and checks that no pin hides another.
-- **Still open.** An electric car runs on gasoline: its window and the races say Bensin, like any other car.
+- **Still open then, done in v2.04.** An electric car ran on gasoline: its window and the races said Bensin, like any other car.
+
+## Batteries and charging (v2.04, 2026-12-29)
+
+- **Asked for.** Baterai instead of Bensin, a charger for the garage for coins or gems, and an SPKLU on the map. While it was built: quicker charging at the station for more money, prepaid tokens like those of PLN for the garage, and free, quick charging at the dealer of the car's own brand.
+- **Same number, other words.** The charge is `car.fuel`, so every save opens and every race costs the same. `useEnergy` picks the word and the icon for a car. The only new thing in a save is `state.power`, the meter.
+- **The station sells its speed up front.** Finish now for 2 gems would have been cheaper than the quickest speed, so it is gone there and at the dealers. It stays for charging at home.
+- **Free at the dealer** makes the station the convenient choice, not the cheap one: it charges every brand, and the race windows offer it directly. The dealer means a visit to the map.
+- **The name PLN** and its logo are not in the game, the tokens are just called token listrik.
+- **A double click bought too much.** After the charger was bought, the button moved and the second click landed on a token. What was opened now stays open, and the token buttons rest for a moment after a purchase. Found by `PART=electric`.
+- **Still odd.** Service of an electric car still lists engine oil and spark plugs.
 
 ## Known limits
 
