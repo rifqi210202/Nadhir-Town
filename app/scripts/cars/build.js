@@ -364,7 +364,7 @@ function sheet(x, y, w, h, fill) {
 }
 function drawnPanels(c) {
   if (!c.panels) return { body: {}, cabin: {} };
-  const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, 0.9);
+  const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, c.high ?? 0.9);
   const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top), above = {}, high = (id) => (above[id] ??= sheet(c.ends[0], 0, c.ends[1] - c.ends[0], 1.1));
   if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, ends: c.ends, high: (id) => high(id).g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
   cab.g.translate(0, c.cabin.belt * (1 - c.loft)); cab.g.scale(1, c.loft);   // the windows grow with a taller cabin

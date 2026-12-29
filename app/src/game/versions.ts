@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.97", date: "2026-12-29", name: ["Usaha travel", "Your travel business"], changes: [
+    ["Kamu punya usaha travel! Kantornya ada di Peta kunjungan, terbuka di level 4. Berangkatkan mobil dari Jakarta ke Bandung atau sebaliknya, lalu ambil untungnya.", "You own a travel business! Its office is on the map of Places to visit, from level 4. Send vans from Jakarta to Bandung or back, and collect the profit."],
+    ["Mulai dengan satu Isuzu Elf gembul. Dari untungnya kamu bisa menambah sampai lima mobil dan menggantinya dengan Toyota Hiace.", "Start with one chubby Isuzu Elf. The profit gets you up to five vans, and the Toyota Hiace."],
+    ["Ongkosnya murah di hari biasa, lebih mahal di akhir pekan dan hari libur, dan ada promo dengan tanggal dan potongan acak.", "Seats are cheap on normal days and cost more on weekends and holidays, and promos come on random days with random discounts."],
+    ["Peta kunjungan sekarang bisa digeser, diperbesar, dan diperkecil, jadi gedungnya tidak berdesakan lagi.", "You can drag the map of Places to visit and zoom in or out, so the places are no longer crowded."]] },
   { id: "1.96", date: "2026-12-29", name: ["Makin gembul", "Chubbier than ever"], changes: [
     ["Semua mobil sekarang lebih gembul: badannya lebih pendek dan menggembung, atapnya melengkung, ban dan peleknya lebih besar.", "Every car is chubbier now: a shorter, puffed body, a round roof, and bigger tires and rims."],
     ["Gembulnya mengikuti jenis mobilnya: Alphard dan Kombi tinggi, Fortuner dan SUV lain besar, Ferrari dan mobil sport rendah dan lebar, mobil kecil bulat seperti bola.", "Each kind is chubby in its own way: the Alphard and the Kombi are tall, the Fortuner and other SUVs big, Ferraris and sports cars low and wide, small cars round as a ball."],

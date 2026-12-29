@@ -1041,6 +1041,14 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Put right on the way.** The wheels of low cars stuck out of the rounder nose, so they sit deeper (`tuck`). Roof rails follow the narrower roof. The rear windows of the Jimny and the Kombi had shrunk to a line.
 - **The reference.** The site the owner named still answers automated visits with 403, also after the owner allowed it in the network settings (29 December 2026), and that was respected. So the cars follow the owner's words and general knowledge of the style. Nothing was copied.
 
+## Travel business and a map you can drag (v1.97, 2026-12-29)
+
+- **Asked for.** A travel business with an office on the map, first with an Elf, later more vans or the Hiace from the profit; only Jakarta to Bandung and back; cheap on normal days, dearer on weekends and holidays, promos on random days with random discounts.
+- **The money.** One trip pays the fares and tips minus fuel, toll and the driver. A van leaves only when the riders cover the costs, so nobody loses money. Prices are a first guess and not played for days.
+- **The calendar.** Jakarta time. Holidays that move with the moon are listed until 2036 from the calendars in the browser and can be a day off. Nyepi and Waisak are missing, because they could not be worked out reliably.
+- **The vans.** New 3D models of their own (`vans`), chubby with the shape of the real ones. They are not for sale in the shop.
+- **The map.** With 17 places the map was full. The owner asked to be able to move it: it now opens larger, around your garage, and can be dragged and zoomed.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

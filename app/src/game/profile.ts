@@ -2,6 +2,7 @@
 import { rungs, strips } from "./strip.ts";
 import { marks } from "./dyno.ts";
 import { ranks as taxiRanks } from "./taxi.ts";
+import { ranks as travelRanks, spots as vanSpots } from "./travel.ts";
 import { lessons, lessonStars, licenses, licensesOf } from "./school.ts";
 import { specials } from "./bays.ts";
 import { pages } from "./album.ts";
@@ -126,6 +127,8 @@ export const titles: Title[] = [
   { id: "beloved", name: ["Kesayangan Warga", "Darling of the Block"], rarity: "legendary", how: [`Kumpulkan ${BOWS.length} pita dari semua ${neighbors.length} tetangga`, `Collect all ${BOWS.length} bows from each of the ${neighbors.length} neighbors`], target: neighbors.length, of: (s) => Object.values(s.gifts.points).filter((p) => bowsFor(p) === BOWS.length).length },
   { id: "sideways", name: ["Jagoan Miring", "Sideways Ace"], rarity: "rare", how: ["Menangkan 10 balapan drift", "Win 10 drift races"], target: 10, of: n("drift_won") },
   { id: "leftturn", name: ["Raja Belok Kiri", "King of Left Turns"], rarity: "rare", how: ["Menangkan 10 balapan oval", "Win 10 oval races"], target: 10, of: n("oval_won") },
+  { id: "travelboss", name: ["Juragan Travel", "Travel Boss"], rarity: "rare", how: [`Antar ${travelRanks[2].at} penumpang travel`, `Take ${travelRanks[2].at} riders with your travel vans`], target: travelRanks[2].at, of: (s) => s.travel.riders },
+  { id: "tollking", name: ["Raja Jalan Tol", "King of the Toll Road"], rarity: "legendary", how: [`Punya ${vanSpots.length} travel yang semuanya Toyota Hiace`, `Own ${vanSpots.length} travel vans, all of them a Toyota Hiace`], target: vanSpots.length, of: (s) => s.travel.vans.filter((v) => v.kind === "hiace").length },
   { id: "taxidriver", name: ["Sopir Taxi Online", "Online Taxi Driver"], rarity: "uncommon", how: ["Antar 10 penumpang taxi online", "Drive 10 online taxi passengers"], target: 10, of: (s) => s.taxi.rides },
   { id: "taxilegend", name: ["Raja Taxi Online", "Online Taxi King"], rarity: "legendary", how: [`Antar ${taxiRanks[4].at} penumpang dengan rating 4,5 ke atas`, `Drive ${taxiRanks[4].at} passengers with a rating of 4.5 or more`], target: taxiRanks[4].at, of: (s) => s.taxi.good },
   { id: "licensed", name: ["Sopir Bersertifikat", "Licensed Driver"], rarity: "uncommon", how: ["Dapatkan SIM Perunggu di sekolah mengemudi", "Earn the Bronze License at the driving school"], target: 1, of: (s) => Math.min(1, licensesOf(s)) },

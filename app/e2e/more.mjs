@@ -1,6 +1,7 @@
 import { callOf } from "../src/game/tow.ts";
 import { ordersOf, showRide } from "../src/game/taxi.ts";
 import { byTheClock } from "./open.mjs";
+import { travel } from "./travel.mjs";
 import { roadOf } from "../src/game/story.ts";
 import { rivalAt } from "../src/game/prix.ts";
 import { guestsOf, parkRest, seatsOf } from "../src/game/cinema.ts";
@@ -11,7 +12,8 @@ import { weekOf } from "../src/game/league.ts";
 import { orderOf, placeOf, sideOf, tableOf } from "../src/game/champ.ts";
 import { dayNumber, guestsAt, meetOn, topic } from "../src/game/kopdar.ts";
 // Features that do not need the long game: each starts from a garage of its own.
-export async function more({ on, url, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio }) {
+export async function more(helpers) {
+  const { on, url, ctx, page, errors, check, shot, save, patch, menu, button, tab, close, fits, drive, radio } = helpers;
   const settle = (ms = 250) => page.waitForTimeout(ms), dialog = page.getByRole("dialog");
   // Counts what the page asks of the sound card, since nobody can listen here
   await page.addInitScript(() => { const Real = window.AudioContext, heard = (window.heard = { made: 0, notes: 0, all: [] }); window.AudioContext = class extends Real { constructor() { super(); heard.made++; heard.all.push(this); } createOscillator() { heard.notes++; return super.createOscillator(); } }; });
@@ -634,6 +636,7 @@ export async function more({ on, url, ctx, page, errors, check, shot, save, patc
 
   // Building a 3D town or training ground holds the page for seconds on a machine without a graphics card, so a click there may take longer.
   page.setDefaultTimeout(40000);
+  { const before = await save(); await travel(helpers); await patch((s, a) => { for (const k of Object.keys(s)) delete s[k]; Object.assign(s, a); }, before); }
   // S138 to S140 the online taxi: the office on the map, a whole ride by the keys, the receipt, a passenger who gets out, and the town without a graphics card
   { const before = await save(), town = dialog.locator("[data-taxi]"), up = () => dialog.locator('[data-taxi="wait"]').waitFor({ state: "attached", timeout: 40000 }), office = async () => { await button(/^Peta kunjungan/).first().click(); await button(/^Kantor taxi online/).click(); await dialog.getByText(/^Order di dekat/).waitFor(); };
     await patch((s) => { Object.assign(s, { level: 10, xp: 100, coins: 0, credits: 0 }); s.taxi = { seed: 77, n: 3, at: 0, rides: 7, good: 7, last: [50, 45, 48], earned: 0, day: "", used: 0 }; }); await office(); await settle(300); await shot("S138"); await fits("the taxi office"); check((await dialog.locator("[data-order]").count()) === 3 && (await dialog.locator('[data-rating="48"]').count()) === 1, "three people want a ride, and your rating is there");

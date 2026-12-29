@@ -1,0 +1,1 @@
+{"vans":{"frame":[800,640],"views":["show","right","left"],"ids":["elf","hiace"],"metre":216.2162,"ground":504,"ends":{"elf":[-1.275,1.275],"hiace":[-1.303,1.303]}},"road":{"size":[1680,700],"lanes":{"right":{"y":0.8116,"metre":0.0382,"stops":[0.103,0.897]},"left":{"y":0.8955,"metre":0.0409,"stops":[0.0742,0.9258]}}}}

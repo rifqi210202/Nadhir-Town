@@ -149,6 +149,7 @@ const ways = {
   van: { loft: 1.12, long: 0.93, wide: 0, wheel: 0, crown: -0.02 },
   big: { loft: 1.03, long: 1, wide: 0.045, wheel: 0.035, crown: -0.005 },
   low: { loft: 0.96, long: 1, wide: 0.03, wheel: 0, crown: 0 },
+  bus: { loft: 1.04, long: 0.97, wide: 0.1, wheel: 0.01, crown: 0.02 },
   small: { loft: 1.04, long: 0.96, wide: 0.02, wheel: 0, crown: 0.02 },
 };
 const kinds = {
@@ -169,3 +170,15 @@ function chubby(c, way) {
   };
 }
 export const cars = Object.fromEntries(Object.entries(real).map(([slug, c]) => [slug, chubby(c, wayOf(slug))]));
+
+/** The vans of the travel office. Nobody can buy them in the shop, so they are not in `cars`. Photographed by scripts/travel/render.mjs. */
+export const vans = Object.fromEntries(Object.entries({
+  // A truck underneath: the driver sits above the front wheels, a flat upright face, and a tall square box behind it.
+  elf: { length: 5.4, squash: 0.6, tall: 0.86, high: 1.3, wheels: [-1.2, 1.9], half: 0.9, corner: 0.12, round: 0.46, flare: 0.0, sill: 0.2, rim: 0, neat: 1, panels: "elf",
+    top: [[-2.7, 1.24], [2.7, 1.24]],
+    cabin: { belt: 1.22, tumble: 0.93, roof: [[-2.68, 1.25], [-2.64, 1.9], [-2.56, 2.14], [-2.3, 2.24], [1.5, 2.24], [1.95, 2.16], [2.2, 2.0], [2.62, 1.25]], glass: [-2.5, 2.0], pillars: [] } },
+  // A van with a short hood in front of a big slanted windscreen, and a high roof.
+  hiace: { length: 5.4, squash: 0.62, tall: 0.86, high: 1.3, wheels: [-1.55, 1.75], half: 0.9, corner: 0.16, round: 0.5, flare: 0.015, sill: 0.17, rim: 4, neat: 1, panels: "hiace",
+    top: [[-2.7, 1.2], [1.4, 1.2], [1.9, 1.17], [2.35, 1.1], [2.7, 0.96]],
+    cabin: { belt: 1.16, tumble: 0.9, roof: [[-2.67, 1.22], [-2.6, 1.8], [-2.46, 2.06], [-2.1, 2.15], [0.3, 2.17], [0.8, 2.1], [1.12, 1.94], [2.12, 1.2]], glass: [-2.45, 0.95], pillars: [] } },
+}).map(([id, c]) => [id, chubby(c, ways.bus)]));
