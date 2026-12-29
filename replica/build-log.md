@@ -1045,7 +1045,7 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 
 - **Asked for.** A travel business with an office on the map, first with an Elf, later more vans or the Hiace from the profit; only Jakarta to Bandung and back; cheap on normal days, dearer on weekends and holidays, promos on random days with random discounts.
 - **The money.** One trip pays the fares and tips minus fuel, toll and the driver. A van leaves only when the riders cover the costs, so nobody loses money. Prices are a first guess and not played for days.
-- **The calendar.** Jakarta time. Holidays that move with the moon are listed until 2036 from the calendars in the browser and can be a day off. Nyepi and Waisak are missing, because they could not be worked out reliably.
+- **The calendar.** Jakarta time. Holidays that move with the moon are listed until 2036, Nyepi and Waisak included (the owner asked for them). 2027 was checked against press reports of the government's official list; its own page could not be opened from here. Later years are calculated and can be a day off.
 - **The vans.** New 3D models of their own (`vans`), chubby with the shape of the real ones. They are not for sale in the shop.
 - **The map.** With 17 places the map was full. The owner asked to be able to move it: it now opens larger, around your garage, and can be dragged and zoomed.
 

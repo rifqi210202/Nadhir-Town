@@ -85,7 +85,7 @@ Kantor berwarna hijau toska di **Peta kunjungan**, terbuka di level 4. Usahanya 
 
 Ongkos satu kursi Elf: 18 koin di hari biasa, 28 di akhir pekan, 36 di hari libur. **Promo** muncul di tanggal acak dengan potongan acak 10% sampai 50%, dan hari itu penumpangnya lebih ramai. Kalender di kantornya menunjukkan ongkos dan promo 14 hari ke depan.
 
-Hari liburnya dihitung sampai 2036 dan bisa berbeda sehari dari pengumuman resmi. Nyepi dan Waisak belum ada.
+Hari libur 2027 mengikuti SKB pemerintah, termasuk Nyepi dan Waisak. Tahun 2028 sampai 2036 masih perkiraan dan bisa berbeda sehari dari pengumuman resmi.
 
 ## Peta kota bisa digeser
 

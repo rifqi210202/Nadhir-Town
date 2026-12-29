@@ -28,14 +28,18 @@ export const wib = (now: number) => new Date(now + 7 * HOUR).toISOString().slice
 export const startOf = (day: string) => Date.parse(day) - 7 * HOUR;
 const plus = (day: string, n: number) => new Date(Date.parse(day) + n * DAY).toISOString().slice(0, 10);
 const fixed: Record<string, Text> = { "01-01": ["Tahun Baru", "New Year"], "05-01": ["Hari Buruh", "Labor Day"], "06-01": ["Hari Lahir Pancasila", "Pancasila Day"], "08-17": ["Hari Kemerdekaan", "Independence Day"], "12-25": ["Hari Natal", "Christmas"] };
-/** Days that move with the moon, by the calendars built into the browser (Umm al-Qura and Chinese). The official day can be one off. The first day of Syawal is in season.ts. */
+/** Days that move with the moon. 2027 follows the official list of the government (SKB of September 2026). Later years follow the Umm al-Qura, Chinese and Balinese calendars and the full moon of Waisak in Jakarta time, so the official day can be one off. */
 const moving: [Text, string[]][] = [
-  [["Tahun Baru Imlek", "Lunar New Year"], ["2027-02-07", "2028-01-26", "2029-02-13", "2030-02-02", "2031-01-23", "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08", "2036-01-28"]],
-  [["Isra Mikraj", "Isra Mi'raj"], ["2027-01-05", "2027-12-25", "2028-12-14", "2029-12-04", "2030-11-23", "2031-11-13", "2032-11-01", "2033-10-21", "2034-10-10", "2035-09-29", "2036-09-18"]],
-  [["Iduladha", "Eid al-Adha"], ["2027-05-16", "2028-05-05", "2029-04-24", "2030-04-13", "2031-04-02", "2032-03-22", "2033-03-12", "2034-03-01", "2035-02-19", "2036-02-08"]],
+  [["Tahun Baru Imlek", "Lunar New Year"], ["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08", "2036-01-28"]],
+  [["Hari Suci Nyepi", "Nyepi, the Day of Silence"], ["2027-03-08", "2028-03-26", "2029-03-15", "2030-03-05", "2031-03-24", "2032-03-12", "2033-03-31", "2034-03-20", "2035-03-10", "2036-03-28"]],
+  [["Hari Raya Waisak", "Vesak Day"], ["2027-05-20", "2028-05-09", "2029-05-28", "2030-05-17", "2031-05-07", "2032-05-25", "2033-05-14", "2034-06-02", "2035-05-22", "2036-05-10"]],
+  [["Isra Mikraj", "Isra Mi'raj"], ["2027-01-05", "2027-12-26", "2028-12-14", "2029-12-04", "2030-11-23", "2031-11-13", "2032-11-01", "2033-10-21", "2034-10-10", "2035-09-29", "2036-09-18"]],
+  [["Iduladha", "Eid al-Adha"], ["2027-05-17", "2028-05-05", "2029-04-24", "2030-04-13", "2031-04-02", "2032-03-22", "2033-03-12", "2034-03-01", "2035-02-19", "2036-02-08"]],
   [["Tahun Baru Islam", "Islamic New Year"], ["2027-06-06", "2028-05-25", "2029-05-14", "2030-05-04", "2031-04-23", "2032-04-11", "2033-04-01", "2034-03-22", "2035-03-11", "2036-02-29"]],
-  [["Maulid Nabi", "Birthday of the Prophet"], ["2027-08-14", "2028-08-03", "2029-07-24", "2030-07-13", "2031-07-02", "2032-06-20", "2033-06-10", "2034-05-30", "2035-05-20", "2036-05-09"]],
+  [["Maulid Nabi", "Birthday of the Prophet"], ["2027-08-15", "2028-08-03", "2029-07-24", "2030-07-13", "2031-07-02", "2032-06-20", "2033-06-10", "2034-05-30", "2035-05-20", "2036-05-09"]],
 ];
+/** The first day of Syawal: season.ts, but 2027 as the government set it. */
+const eid = EID.map((e) => (e === "2027-03-09" ? "2027-03-10" : e));
 /** Easter Sunday, by the well-known recipe of Meeus. */
 export function easter(y: number) {
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
@@ -43,10 +47,10 @@ export function easter(y: number) {
 }
 /** The name of the holiday, or null. Around Lebaran and at the end of the year everybody travels, so those weeks count as well. */
 export function holidayOn(day: string): Text | null {
-  for (const e of EID) { if (day === e || day === plus(e, 1)) return ["Idulfitri", "Eid al-Fitr"]; }
+  for (const e of eid) { if (day === e || day === plus(e, 1)) return ["Idulfitri", "Eid al-Fitr"]; }
   const one = fixed[day.slice(5)] ?? moving.find(([, days]) => days.includes(day))?.[0]; if (one) return one;
   const sunday = easter(Number(day.slice(0, 4))); if (day === plus(sunday, -2)) return ["Jumat Agung", "Good Friday"]; if (day === sunday) return ["Paskah", "Easter"]; if (day === plus(sunday, 39)) return ["Kenaikan Yesus Kristus", "Ascension Day"];
-  for (const e of EID) if (day >= plus(e, -4) && day <= plus(e, 6)) return ["Musim mudik", "Going home for Eid"];
+  for (const e of eid) if (day >= plus(e, -4) && day <= plus(e, 6)) return ["Musim mudik", "Going home for Eid"];
   return day.slice(5) >= "12-24" ? ["Libur akhir tahun", "Year-end holidays"] : null;
 }
 export type DayKind = "work" | "weekend" | "holiday";
