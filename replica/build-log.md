@@ -1005,7 +1005,17 @@ The owner sent a picture of a taxi ride that was a flat plan from above, and ask
 - **It holds on.** WebGL is tried twice, the second time with less. A graphics card that gives up during a ride is replaced after a second, and the ride goes on. A livery that will not load no longer costs the 3D view.
 - **Simpler there:** all cars have one round shape in their own color, without livery, rims or neon.
 - **Not known yet:** how smooth `soft.js` is on a real slow phone. It lowers its sharpness and how far you can see when it falls behind.
-- The driving school still shows a plan from above without WebGL.
+- The driving school still showed a plan from above without WebGL. That changed in v1.93.
+
+## The driving school is always in 3D (v1.93, 2026-12-29)
+
+The owner wanted the same for the driving school.
+
+- **One set of tools.** The camera, the faces, the round things and the chubby car moved out of the taxi into `scripts/cars/pen.js`. The taxi and the school each keep a `soft.js` that says what stands where.
+- **One ground.** Trees, tires, walls and the edges of the road are in `scripts/school/plan.js`, which `live.js` and `soft.js` both read.
+- **New in the pen:** `tube`, for poles, tires and cones, also when a cone lies on its side.
+- The plan from above is now only the small picture on a lesson card.
+- Strip races and the dyno still show ordinary pictures of the cars without WebGL.
 
 ## Known limits
 

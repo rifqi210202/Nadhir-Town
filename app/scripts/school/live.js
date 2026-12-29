@@ -4,19 +4,16 @@ import * as THREE from "three";
 import { drop, makeStand, skinOf, wearLook } from "../cars/live.js";
 import { ARC, blur, seen } from "../cars/roll.js";
 import { detail, eye, ghost, layer, live } from "../cars/build.js";
+import { layout, parked, rad, round, word } from "./plan.js";
+export { word };
 
-const rad = (d) => (d * Math.PI) / 180, dice = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const parked = [["honda-brio-2019", "#ffc21a"], ["vw-beetle-1967", "#4fb4ff"], ["honda-brio-2019", "#e8443a"], ["vw-beetle-1967", "#7cc84a"]];
 /** A drawing as a material, for signs. */
 export function sign(w, h, draw, soft = false) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshBasicMaterial({ map: t, transparent: soft }); }
-export const word = (text, back, front) => (x, w, h) => { x.fillStyle = back; x.fillRect(0, 0, w, h); x.strokeStyle = "#ffffff"; x.lineWidth = h * 0.06; x.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12); x.fillStyle = front; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `${h * 0.62}px "Lilita One", sans-serif`; x.fillText(text, w / 2, h * 0.54, w * 0.9); };
-const round = (text, back, edge, front, sides) => (x, w) => { const r = w / 2, shape = (k) => { x.beginPath(); if (sides) for (let i = 0; i < sides; i++) { const a = ((i + 0.5) * 2 * Math.PI) / sides; x.lineTo(r + Math.cos(a) * k, r + Math.sin(a) * k); } else x.arc(r, r, k, 0, 7); x.closePath(); x.fill(); }; x.fillStyle = edge; shape(r * 0.98); x.fillStyle = back; shape(r * 0.84); x.fillStyle = front; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `${w * (text.length > 2 ? 0.3 : 0.5)}px "Lilita One", sans-serif`; x.fillText(text, r, w * 0.53); };
-
-/** Throws when the browser has no WebGL.
+/** Throws when the browser has no WebGL. Then soft.js draws the same ground.
  * @param {HTMLCanvasElement} canvas
  * @param {{ lesson: import("../../src/game/school.ts").Lesson; poses: { x: number; z: number; h: number; back: boolean }[]; picture: string; school: string; learner: string; guide: boolean; car: { look: any; skin?: HTMLCanvasElement | null; plate?: HTMLCanvasElement | null; spots?: { nose?: number[]; tail?: number[] } }; calm?: boolean }} o */
 export function createSchool(canvas, { lesson, poses, picture, school, learner, guide, car, calm = false }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.autoClear = false; detail.value = 420; layer.value = 9; ghost.value = 0;
+  let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, precision: "mediump", powerPreference: "low-power" }); } renderer.autoClear = false; detail.value = 420; layer.value = 9; ghost.value = 0;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(46, 1, 0.3, 420), trash = [], keep = (x) => (trash.push(x), x), sky = new THREE.Color("#8ad6ff"); scene.background = sky; scene.fog = new THREE.Fog(sky, 60, 210);
   const sun = new THREE.DirectionalLight("#fff4dc", 2.2); sun.position.set(-5, 10, 6); scene.add(sun, new THREE.HemisphereLight("#ffffff", "#86d95c", 1.5));
   const matte = (color, more) => keep(new THREE.MeshLambertMaterial({ color, ...more })), glossy = (color) => keep(new THREE.MeshPhongMaterial({ color, shininess: 80, specular: "#8899aa" })), glow = (color, more) => keep(new THREE.MeshBasicMaterial({ color, ...more }));
@@ -27,32 +24,30 @@ export function createSchool(canvas, { lesson, poses, picture, school, learner, 
   /** Something flat on the ground. Every kind has a height of its own, so they never flicker. */
   const flat = (material, x, z, l, w, h, y) => { const m = new THREE.Mesh(pad, material), g = new THREE.Group(); m.rotation.x = -Math.PI / 2; m.scale.set(l, w, 1); g.add(m); g.position.set(x, y, z); g.rotation.y = -h; return g; };
 
-  const spots = [...lesson.cones, ...poses.map((p) => [p.x, p.z]), ...lesson.solids.map((s) => s.at)], xs = spots.map((p) => p[0]), zs = spots.map((p) => p[1]), x0 = Math.min(...xs) - 9, x1 = Math.max(...xs) + 9, z0 = Math.min(...zs) - 8, z1 = Math.max(...zs) + 8, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const { x0, x1, z0, z1, cx, cz, road, trunks, crowns, tires, bits } = layout(lesson, poses);
   // Far away: the picture of the town, on the inside of a big drum.
   let ready = false; const far = keep(new THREE.TextureLoader().load(picture, () => { ready = true; }, undefined, () => { ready = true; })); far.colorSpace = THREE.SRGBColorSpace; far.wrapS = THREE.MirroredRepeatWrapping; far.repeat.set(8, 0.8); far.offset.set(0, 0.2);
   const drum = new THREE.Mesh(keep(new THREE.CylinderGeometry(200, 200, 46, 64, 1, true)), glow("#ffffff", { map: far, side: THREE.BackSide, fog: false })); drum.position.set(cx, 20, cz); scene.add(drum);
   scene.add(flat(matte("#86d95c"), cx, cz, 900, 900, 0, -0.06), flat(matte("#e9edf1"), cx, cz, x1 - x0 + 0.8, z1 - z0 + 0.8, 0, -0.04), flat(matte("#7d8894"), cx, cz, x1 - x0, z1 - z0, 0, -0.03));
   // The road under the way, with a white edge.
   if (lesson.road) for (const [wide, color, y] of [[lesson.road + 0.3, "#ffffff", -0.02], [lesson.road, "#5d6773", -0.012]]) {
-    const p = [], idx = [], row = [{ ...poses[0], x: poses[0].x - Math.cos(poses[0].h) * 3, z: poses[0].z - Math.sin(poses[0].h) * 3 }, ...poses], e = poses[poses.length - 1]; row.push({ ...e, x: e.x + Math.cos(e.h) * 4, z: e.z + Math.sin(e.h) * 4 });
-    row.forEach((q, i) => { for (const s of [-0.5, 0.5]) p.push(q.x - Math.sin(q.h) * wide * s, y, q.z + Math.cos(q.h) * wide * s); if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1); });
+    const p = [], idx = [];
+    road.forEach((q, i) => { for (const s of [-0.5, 0.5]) p.push(q.x - Math.sin(q.h) * wide * s, y, q.z + Math.cos(q.h) * wide * s); if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1); });
     const g = keep(new THREE.BufferGeometry()); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); scene.add(new THREE.Mesh(g, matte(color, { side: THREE.DoubleSide })));
   }
   // Arrows along the way, for a first try: blue forwards, orange backwards.
   if (guide) { const arrow = keep(new THREE.ShapeGeometry(new THREE.Shape([[-0.3, -0.34], [0.02, 0], [-0.3, 0.34], [0, 0.34], [0.34, 0], [0, -0.34]].map(([x, y]) => new THREE.Vector2(x, y))))); arrow.rotateX(-Math.PI / 2); const list = poses.flatMap((p, i) => (i % 14 === 7 ? [[p.x, p.back ? 0.012 : 0.008, p.z, 1, 1, 1, p.back ? "#ff9a2e" : "#8fdcff", p.h + (p.back ? Math.PI : 0)]] : [])); scene.add(many(arrow, glow("#ffffff", { transparent: true, opacity: 0.8 }), list)); }
 
   // The school: a yellow building with a blue roof, windows, and its name. It stands past the end of the ground, where you see it from the start.
-  const r = dice(lesson.id.length * 811 + 7), house = new THREE.Group(), glass = glossy("#a9e2fb"), name = sign(1024, 160, word(school, "#0b4c9e", "#ffd23f")); keep(name.map); keep(name);
+  const house = new THREE.Group(), glass = glossy("#a9e2fb"), name = sign(1024, 160, word(school, "#0b4c9e", "#ffd23f")); keep(name.map); keep(name);
   house.add(one(cube, matte("#ffd36b"), 0, 2.6, 0, 6, 5.2, 18), one(cube, glossy("#1767c4"), 0, 5.35, 0, 6.8, 0.5, 18.8), one(cube, matte("#ff8a3d"), 0, 0.35, 0, 6.2, 0.7, 18.2), one(cube, glossy("#ffffff"), -3.05, 1.5, 0, 0.2, 3, 2.8), one(cube, glass, -3.16, 1.45, 0, 0.1, 2.7, 2.3), one(cube, matte("#e8443a"), -3.8, 3.2, 0, 1.8, 0.2, 3.8)); house.add(many(cube, glass, [-7.2, -4.4, 4.4, 7.2].flatMap((z) => [[-3.05, 1.7, z, 0.12, 1.3, 1.7], [-3.05, 4.1, z, 0.12, 1, 1.7]])));
   const board = new THREE.Mesh(keep(new THREE.PlaneGeometry(13, 2)), name); board.rotation.y = -Math.PI / 2; board.position.set(-3.1, 6.7, 0); house.add(board, one(cube, glossy("#0b3a73"), -2.95, 6.7, 0, 0.2, 2.2, 13.3)); house.add(one(pole, glossy("#dfe7ee"), -4.5, 4, 8.4, 0.08, 8, 0.08), one(cube, matte("#e8352b"), -4.5, 7.6, 7.5, 0.05, 0.45, 1.7), one(cube, matte("#ffffff"), -4.5, 7.15, 7.5, 0.05, 0.45, 1.7));
   house.position.set(x1 + 9, 0, cz); scene.add(house);
-  const trunks = [], crowns = [], tree = (x, z) => { const k = 0.8 + r() * 0.7, c = ["#3fae3c", "#58c247", "#2f9a48"][Math.floor(r() * 3)]; trunks.push([x, 0.9 * k, z, 0.17 * k, 1.8 * k, 0.17 * k]); crowns.push([x, 2.5 * k, z, 1.25 * k, 1.15 * k, 1.25 * k, c], [x + 0.5 * k, 3.3 * k, z + 0.2, 0.85 * k, 0.8 * k, 0.85 * k, c]); };
-  for (let x = x0; x < x1 + 4; x += 5 + r() * 3) { tree(x, z0 - 2.5 - r() * 4); tree(x + 2, z1 + 3.5 + r() * 5); } for (let z = z0; z < z1; z += 5 + r() * 2) tree(x0 - 3 - r() * 4, z); scene.add(many(pole, matte("#94623a"), trunks), many(ball, matte("#ffffff"), crowns));
+  scene.add(many(pole, matte("#94623a"), trunks), many(ball, matte("#ffffff"), crowns));
   // Tires along the edge, like on a real training ground.
-  const tires = []; for (let x = x0 + 1; x < x1; x += 2.6) for (const z of [z0 + 0.7, z1 - 0.7]) tires.push([x, 0.18, z, 0.42, 0.36, 0.42, Math.round(x) % 2 ? "#ffffff" : "#e8443a"]); scene.add(many(pole, matte("#ffffff"), tires));
+    scene.add(many(pole, matte("#ffffff"), tires));
 
   // Walls, in red and white, or the walls of a garage.
-  const bits = []; for (const s of lesson.solids) if (s.car === undefined) { const along = s.l >= s.w, long = along ? s.l : s.w, n = Math.max(1, Math.round(long / 1.4)), high = s.tall ? 1.5 : 0.75; for (let i = 0; i < n; i++) { const d = ((i + 0.5) / n - 0.5) * long; bits.push([s.at[0] + (along ? d : 0), high / 2, s.at[1] + (along ? 0 : d), along ? long / n - 0.02 : s.l, high, along ? s.w : long / n - 0.02, s.tall ? (i % 2 ? "#4c9be0" : "#5fb0f2") : i % 2 ? "#ffffff" : "#e8352b"]); } if (s.tall) bits.push([s.at[0], 1.56, s.at[1], s.l + 0.12, 0.12, s.w + 0.12, "#ffffff"]); }
   if (bits.length) scene.add(many(cube, matte("#ffffff"), bits));
 
   // The cones. One that was hit flies off and lies there.
@@ -83,7 +78,7 @@ export function createSchool(canvas, { lesson, poses, picture, school, learner, 
   const others = lesson.solids.filter((s) => s.car !== undefined), crew = {}; for (const s of others) crew[parked[s.car][0]] ??= makeCar({ model: parked[s.car][0], paint: parked[s.car][1], lift: 0 });
 
   let ratio = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, w = 0, h = 0, frames = 0, gone = false, yaw = null, high = lesson.above ? 1 : 0, spin = [0, 0], swing = 0, triangles = 0;
-  const lost = (e) => e.preventDefault(); canvas.addEventListener("webglcontextlost", lost);
+  let away = 0; const lost = (e) => { e.preventDefault(); away = performance.now(); }, found = () => { away = 0; }; canvas.addEventListener("webglcontextlost", lost); canvas.addEventListener("webglcontextrestored", found);
   const resize = () => { const a = canvas.clientWidth, b = canvas.clientHeight; if (!a || !b) return false; const W = Math.round(a * ratio), H = Math.round(b * ratio); if (canvas.width !== W || canvas.height !== H) renderer.setSize(W, H, false); w = a; h = b; return true; };
   return {
     /** Draws one moment. `down` are the cones that were hit, `above` looks from high up, and `over` is for how many seconds the lesson is done.
@@ -107,7 +102,7 @@ export function createSchool(canvas, { lesson, poses, picture, school, learner, 
     },
     /** Back behind the car at once, for a new try. */
     home() { yaw = null; swing = 0; stand(); },
-    get load() { return triangles; }, get ready() { return ready; }, get ratio() { return ratio; },
-    dispose() { gone = true; canvas.removeEventListener("webglcontextlost", lost); drop(mine.own); for (const c of Object.values(crew)) drop(c.own); scene.traverse((o) => o.isInstancedMesh && o.dispose()); for (const x of trash) x.dispose(); live.skin.value = null; live.skinned.value = 0; live.whirl.value = 0; renderer.dispose(); },
+    get load() { return triangles; }, get ready() { return ready; }, get ratio() { return ratio; }, /** The graphics card took the picture away and did not give it back within a second. */ get lost() { return !!away && performance.now() - away > 1000; },
+    dispose() { gone = true; canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", found); drop(mine.own); for (const c of Object.values(crew)) drop(c.own); scene.traverse((o) => o.isInstancedMesh && o.dispose()); for (const x of trash) x.dispose(); live.skin.value = null; live.skinned.value = 0; live.whirl.value = 0; renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.93", date: "2026-12-29", name: ["Sekolah selalu 3D", "The school is always in 3D"], changes: [
+    ["Lapangan sekolah mengemudi sekarang tampil 3D juga di HP dan browser yang kartu grafisnya tidak bisa dipakai, dengan kerucut, rambu, lampu merah, dan garasinya.", "The training ground of the driving school is now in 3D as well on phones and browsers whose graphics card can not be used, with its cones, signs, lights and garages."],
+    ["Kalau gambar 3D berhenti di tengah pelajaran, pelajaranmu tetap lanjut.", "When the 3D picture stops during a lesson, your lesson goes on."]] },
   { id: "1.92", date: "2026-12-29", name: ["Taxi selalu 3D", "The taxi is always in 3D"], changes: [
     ["Kota taxi online sekarang tampil 3D juga di HP dan browser yang kartu grafisnya tidak bisa dipakai. Denah datar dari atas sudah tidak ada.", "The town of the online taxi is now in 3D as well on phones and browsers whose graphics card can not be used. The flat plan from above is gone."],
     ["Kalau gambar 3D berhenti di tengah jalan, perjalananmu tetap lanjut.", "When the 3D picture stops during a ride, your ride goes on."]] },
