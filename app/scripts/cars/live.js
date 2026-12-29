@@ -3,6 +3,8 @@
 import * as THREE from "three";
 import { bodyKits, build, common, detail, eye, ghost, layer, lightKits, live, mat, podLamps, shadow, tint } from "./build.js";
 import { cars } from "./models.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { makeWork } from "../works/models.js";
 
 const rimIds = ["star", "mesh", "turbine", "dish", "split", "wire"], tireIds = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];   // the order of the shader
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);   // no color management, just like the pictures
@@ -45,7 +47,7 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
   const scene = new THREE.Scene(), table = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); scene.add(table); const circle = ring(); table.add(circle);
   const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-  let model = "", stand = null, boards = [], turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false;
+  let model = "", stand = null, boards = [], turn = 0, tilt = 9, zoom = 1, speed = 0, goal = null, dirty = true, frame = 0, last = 0, hold = false, gone = false, room = 1, lamps = null;
   detail.value = 700; layer.value = 9; ghost.value = 0; live.whirl.value = 0;
 
   const draw = () => {
@@ -53,7 +55,7 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
   };
   const paint = (w, h, ratio) => {
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
-    const t = THREE.MathUtils.degToRad(tilt), high = Math.max((4.65 * h) / w, 3.9) / zoom, away = high / 2 / Math.tan(THREE.MathUtils.degToRad(10)), y = Math.max(0.55, 0.26 * high);   // the wheels stand low in the picture, with sky above the roof
+    const t = THREE.MathUtils.degToRad(tilt), high = (Math.max((4.65 * h) / w, 3.9) * room) / zoom, away = high / 2 / Math.tan(THREE.MathUtils.degToRad(10)), y = Math.max(0.55, 0.26 * high);   // the wheels stand low in the picture, with sky above the roof
     eye.set(0, Math.sin(t), Math.cos(t)); cam.aspect = w / h; cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, y, 0)); cam.lookAt(0, y, 0); cam.updateProjectionMatrix();
     table.rotation.y = THREE.MathUtils.degToRad(turn) - 0.72; renderer.render(scene, cam);
   };
@@ -69,6 +71,12 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
   const watch = new ResizeObserver(stir); watch.observe(canvas);
   const lost = (e) => { e.preventDefault(); }, back = () => stir(); canvas.addEventListener("webglcontextlost", lost); canvas.addEventListener("webglcontextrestored", back);
 
+  /** Lamps for what is made of the materials of three.js. The cars bring their own light. */
+  const light = (on) => {
+    renderer.outputColorSpace = on ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace; if (lamps) lamps.group.visible = on; scene.environment = on && lamps ? lamps.room.texture : null; if (!on || lamps) return;
+    const maker = new THREE.PMREMGenerator(renderer), sun = new THREE.DirectionalLight("#fff4de", 1.75), group = new THREE.Group().add(new THREE.HemisphereLight("#eaf5ff", "#9ab487", 0.7), sun); sun.position.set(-3, 9, 4.5); lamps = { group, room: maker.fromScene(new RoomEnvironment(), 0.04) }; maker.dispose(); scene.add(group); scene.environment = lamps.room.texture; scene.environmentIntensity = 0.42;
+  };
+  const size = (k) => { room = k; circle.scale.setScalar(k); };
   const unplate = () => { for (const m of boards) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } boards = []; };
 
   return {
@@ -83,9 +91,15 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     },
     /** @param {{ model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
     show(look) {
-      if (look.model !== model) { if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = look.model; live.skinned.value = 0; stand = makeStand(model); table.add(stand.all); }
+      if (look.model !== model) { if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = look.model; live.skinned.value = 0; light(false); size(1); stand = makeStand(model); table.add(stand.all); }
       wearLook(stand, look);
       stir();
+    },
+    /** A vehicle of a business, see scripts/works/models.js. It wears what it wears: there is nothing to put on. @param {{ type: string; kind: string; body?: string; paint?: string }} work */
+    work(work) {
+      const id = `work ${work.type} ${work.kind} ${work.body ?? ""}`; if (id === model) return; if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = id; const made = makeWork(work); stand = { all: made.all, up: made.all, kits: {}, pods: made.all, glow: made.all, wheels: [], ends: [0, 0], wheelR: 0, deep: 0 };
+      live.rimKit.value = live.tireKit.value = live.lampOn.value = 0; live.film.value.set(0, 0, 0, 0); live.skin.value?.dispose(); live.skin.value = made.skin; live.skinned.value = made.skin ? 1 : 0; if (typeof made.paint === "function") made.paint(); else live.paint.value.set(...made.paint);
+      light(made.lit); size(made.room); table.add(made.all); stir();
     },
     /** Puts on the sheet of a livery, see livery-paint.ts, or takes it off. @param {HTMLCanvasElement | null} sheet */
     dress(sheet) {
@@ -134,6 +148,6 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     zoom(x) { zoom = Math.min(near, Math.max(far, zoom * x)); stir(); return zoom; },
     /** The whole car again, seen from the front corner. */
     home() { zoom = 1; goal = null; turn = 0; tilt = 9; speed = 0; stir(); },
-    dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); unplate(); drop(table); live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = 0; renderer.dispose(); },
+    dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); unplate(); drop(table); live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = 0; lamps?.room.dispose(); renderer.dispose(); },
   };
 }

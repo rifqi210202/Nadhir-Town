@@ -62,7 +62,7 @@ import { SeasonPill } from "./season-tab";
 import { RoundTool, Scene } from "./scene";
 import { LoftScene } from "./loft";
 import { LoftWindow, SpotWindow } from "./loft-window";
-import { FloorsIcon } from "@/components/ui/game-icons";
+import { FloorsIcon, TruckIcon } from "@/components/ui/game-icons";
 import { rentBack } from "@/game/rent";
 import { useCollect } from "./rent-window";
 import { TourWindow } from "./tour-window";
@@ -86,6 +86,9 @@ import { TaxiWindow } from "./taxi-window";
 import { AmbulanceWindow } from "./ambulance-window";
 import { TruckWindow } from "./truck-window";
 import { InsureWindow } from "./insure-window";
+import { WorksWindow } from "./works-window";
+import { businessCalls } from "./work-exhibit";
+import { fleetOf, type WorkType } from "@/game/works";
 import { TravelWindow } from "./travel-window";
 import { SchoolWindow } from "./school-window";
 import { CityMap } from "./city-map";
@@ -108,7 +111,7 @@ import { ProfilePage, profileCalls } from "./profile-page";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "dyno" | "dynotab"; car: string; n: number } | { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "tow" } | { w: "school" } | { w: "taxi" } | { w: "travel" } | { w: "aid" } | { w: "truck" } | { w: "insure"; car?: string } | { w: "fireworks"; n: number } | { w: "bench"; kind?: string; n: number } | { w: "quiz" | "quiztab" | "benchtab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop" | "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; rent?: boolean; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "town"; show?: LandId } | { w: "spot"; spot: string } | null;
+type Open = { w: "dyno" | "dynotab"; car: string; n: number } | { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "tow" } | { w: "school" } | { w: "taxi" } | { w: "travel" } | { w: "aid" } | { w: "truck" } | { w: "insure"; car?: string } | { w: "works"; pick?: string } | { w: "fireworks"; n: number } | { w: "bench"; kind?: string; n: number } | { w: "quiz" | "quiztab" | "benchtab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop"; tab?: string } | { w: "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; rent?: boolean; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "town"; show?: LandId } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -166,6 +169,7 @@ export function Garage() {
         <RoundTool label={wanted ? t("Peta kunjungan, ada tetangga yang butuh bantuan", "Places to visit, a neighbor needs a hand") : yardCalls(state, now) ? t("Peta kunjungan, ada pencarian gratis di tempat rongsokan", "Places to visit, free searches at the junkyard") : cafeCalls(state, now) ? t("Peta kunjungan, hari ini ada kopdar", "Places to visit, there is a meet today") : towCalls(state, now) ? t("Peta kunjungan, ada mobil mogok", "Places to visit, a car broke down") : dreams ? t("Peta kunjungan, ada mobil impian tetangga", "Places to visit, a neighbor has a dream car") : t("Peta kunjungan", "Places to visit")} dot={dreams || towCalls(state, now) || wanted || yardCalls(state, now) || cafeCalls(state, now)} onPress={() => setOpen({ w: "town" })}><NeighborIcon className="size-8" /></RoundTool>
         <RoundTool label={calls ? t("Paspor, ada yang menunggu", "Passport, something is waiting") : t("Paspor", "Passport")} dot={calls > 0} onPress={() => setOpen({ w: "passport" })}><PassportIcon className="size-8" /></RoundTool>
         <RoundTool label={loud ? t("Matikan suara", "Mute") : t("Nyalakan suara", "Turn sound on")} onPress={() => chooseSound({ music: !loud, effects: !loud })}>{loud ? <Volume2 aria-hidden className="size-6" strokeWidth={2.5} /> : <VolumeX aria-hidden className="size-6" strokeWidth={2.5} />}</RoundTool></>}{learning && <ScreenTools />}</>;
+  const toBusiness = (type: WorkType) => setOpen({ w: ({ travel: "travel", ambulance: "aid", truck: "truck", tow: "tow" } as const)[type] });
   const lift = () => { if (!state.loft.size) return setOpen({ w: "loft" }); setUp(!up); };
   return (
     <main className="relative h-dvh overflow-hidden">
@@ -184,7 +188,7 @@ export function Garage() {
       </div>
       {/* The empty corner, so the garage stays in view. While learning they stand with the tools, where the guide does not cover them. */}
       {!learning && <div className="absolute bottom-[calc(6.75rem+var(--sb))] left-3 z-10 flex flex-col gap-2 short:gap-1 md:left-4 short:bottom-[calc(4.1rem+var(--sb))] short:left-[calc(max(0.5rem,var(--sl))+3.5rem)] short:flex-row"><ChestButton onPress={() => setOpen({ w: "chest" })} /><div className="flex gap-2 short:gap-1"><RoundTool label={up ? t("Turun ke lantai 1", "Go down to the first floor") : state.loft.size ? t("Naik ke lantai 2", "Go up to the second floor") : t("Lantai 2, belum dibangun", "Second floor, not built yet")} onPress={lift}><FloorsIcon className={clsx("size-9", up && "-scale-y-100")} /></RoundTool><MailButton onPress={() => setOpen({ w: "mail" })} />
-        <RoundTool label={state.level < BIZ.level ? t(`Kota usaha, terbuka di level ${BIZ.level}`, `Business town, opens at level ${BIZ.level}`) : townWaits(state, now) ? t("Kota usaha, ada yang menunggu", "Business town, something is waiting") : t("Kota usaha", "Business town")} dot={townWaits(state, now)} onPress={() => { if (state.level < BIZ.level) return toast({ tone: "error", title: t(`Kota usaha terbuka di level ${BIZ.level}`, `The business town opens at level ${BIZ.level}`) }); setOpen({ w: "biz" }); }}><BizIcon className="size-8" /></RoundTool></div><div className="flex gap-2 empty:hidden short:gap-1"><ScreenTools /></div></div>}
+        <RoundTool label={state.level < BIZ.level ? t(`Kota usaha, terbuka di level ${BIZ.level}`, `Business town, opens at level ${BIZ.level}`) : townWaits(state, now) ? t("Kota usaha, ada yang menunggu", "Business town, something is waiting") : t("Kota usaha", "Business town")} dot={townWaits(state, now)} onPress={() => { if (state.level < BIZ.level) return toast({ tone: "error", title: t(`Kota usaha terbuka di level ${BIZ.level}`, `The business town opens at level ${BIZ.level}`) }); setOpen({ w: "biz" }); }}><BizIcon className="size-8" /></RoundTool></div><div className="flex gap-2 empty:hidden short:gap-1">{fleetOf(state, now).length > 0 && <RoundTool label={businessCalls(state, now) ? t("Garasi usaha, ada kendaraan yang kembali", "Business garage, a vehicle is back") : t("Garasi usaha", "Business garage")} dot={businessCalls(state, now)} onPress={() => setOpen({ w: "works" })}><TruckIcon className="size-8" /></RoundTool>}<ScreenTools /></div></div>}
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 ">
         {learning && (
           <section aria-label={t("Panduan", "Tutorial")} className="mx-3 mb-3 flex max-w-130 items-center gap-3 rounded-lg border-4 border-accent bg-surface py-2 pr-2 pl-3 shadow-pop short:mb-4 short:py-0.5 short:text-sm">
@@ -214,7 +218,7 @@ export function Garage() {
       {open?.w === "dare" && <RaceWindow dare onClose={close} />}
       {open?.w === "jobs" && <JobsWindow bay={open.bay} onClose={close} />}
       {open?.w === "car" && <CarWindow car={open.car} onInsure={() => setOpen({ w: "insure", car: open.car })} onRent={() => setOpen({ w: "market", car: open.car, rent: true })} onClose={close} onPaint={() => setOpen({ w: "paint", car: open.car })} onLivery={() => setOpen({ w: "livery", car: open.car })} onPlate={() => setOpen({ w: "plate", car: open.car })} onWash={() => setOpen({ w: "wash", car: open.car })} onDeliver={() => setOpen({ w: "delivery", car: open.car })} onTour={() => setOpen({ w: "tour", car: open.car })} onPart={(kind) => setOpen({ w: "part", kind, car: open.car })} onEngine={() => setOpen({ w: "engine", car: open.car })} onRace={() => setOpen({ w: "race", car: open.car })} onLook={() => setOpen({ w: "mine", car: open.car })} onCare={() => setOpen({ w: "care", car: open.car })} onMarket={() => setOpen({ w: "market", car: open.car })} />}
-      {open?.w === "mine" && <MyCars car={open.car} onClose={close} onOpen={(car) => setOpen({ w: "car", car })} onLivery={(car) => setOpen({ w: "livery", car, from: "mine" })} onPlate={(car) => setOpen({ w: "plate", car, from: "mine" })} />}
+      {open?.w === "mine" && <MyCars car={open.car} onWork={(pick) => setOpen({ w: "works", pick })} onClose={close} onOpen={(car) => setOpen({ w: "car", car })} onLivery={(car) => setOpen({ w: "livery", car, from: "mine" })} onPlate={(car) => setOpen({ w: "plate", car, from: "mine" })} />}
       {open?.w === "livery" && <LiveryWindow car={open.car} own={open.from === "mine"} onClose={() => back({ w: open.from ?? "car", car: open.car })} />}
       {open?.w === "plate" && <PlateWindow car={open.car} onClose={() => back({ w: open.from ?? "car", car: open.car })} />}
       {open?.w === "wash" && <WashWindow key={open.car} car={open.car} onClose={() => back(null)} onNext={(car) => setOpen({ w: "wash", car })} />}
@@ -225,7 +229,7 @@ export function Garage() {
       {open?.w === "paint" && <PaintWindow car={open.car} onClose={() => back(null)} />}
       {open?.w === "story" && <RaceWindow story onClose={close} />}
       {open?.w === "race" && <RaceWindow car={open.car} pal={open.pal} onDare={() => setOpen({ w: "dare" })} onClose={close} />}
-      {open?.w === "shop" && <CarShop onClose={close} onCar={(car) => setOpen({ w: "car", car })} onMarket={() => setOpen({ w: "market" })} onMap={(show) => setOpen({ w: "town", show })} />}
+      {open?.w === "shop" && <CarShop tab={open.tab} onClose={close} onCar={(car) => setOpen({ w: "car", car })} onMarket={() => setOpen({ w: "market" })} onMap={(show) => setOpen({ w: "town", show })} />}
       {open?.w === "market" && <MarketWindow car={open.car} rent={open.rent} onClose={close} />}
       {open?.w === "missions" && <MissionsWindow onClose={close} />}
       {open?.w === "daily" && <LoginWindow onClose={close} onCar={(car) => setOpen({ w: "car", car })} />}
@@ -252,9 +256,10 @@ export function Garage() {
       {open?.w === "chest" && <ChestWindow onClose={close} />}
       {open?.w === "box" && <MysteryWindow onClose={close} />}
       {open?.w === "gacha" && <GachaWindow onClose={close} onLook={(car) => setOpen({ w: "mine", car })} />}
-      {open?.w === "gallery" && <GalleryWindow onClose={close} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} onDealer={() => { close(); setUp(false); setVisiting(DEALER); }} />}
+      {open?.w === "gallery" && <GalleryWindow onClose={close} onBusiness={toBusiness} onLand={() => setOpen({ w: "shop", tab: "land" })} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} onDealer={() => { close(); setUp(false); setVisiting(DEALER); }} />}
       {open?.w === "tow" && <TowWindow onClose={close} />}
       {open?.w === "truck" && <TruckWindow onClose={close} />}
+      {open?.w === "works" && <WorksWindow start={open.pick} onClose={close} onBusiness={toBusiness} onLand={() => setOpen({ w: "shop", tab: "land" })} />}
       {open?.w === "insure" && <InsureWindow car={open.car} onClose={close} />}
       {open?.w === "aid" && <AmbulanceWindow onClose={close} />}
       {open?.w === "travel" && <TravelWindow onClose={close} />}

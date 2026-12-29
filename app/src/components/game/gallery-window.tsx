@@ -16,7 +16,10 @@ import { useLang } from "@/game/i18n";
 import { JUNK, wreckLevel, yardNow } from "@/game/junkyard";
 import { carSet, setCount, setsOf, setsReady } from "@/game/sets";
 import { spinBoxes } from "@/game/spin";
-import { useGame } from "@/game/store";
+import { useGame, useNow } from "@/game/store";
+import { knownWorks, works, workTypes, type WorkType } from "@/game/works";
+import { WorkPicture, workLook } from "@/components/ui/work-art";
+import { WorkExhibit } from "./work-exhibit";
 import { SetBadge } from "./set-badge";
 import { SetsTab } from "./sets-tab";
 import { classNames } from "./windows";
@@ -25,26 +28,31 @@ import { classNames } from "./windows";
 const wall = cat.rarities.map((r) => ({ ...r, cars: cat.allCars.filter((c) => c.rarity === r.id).sort((a, b) => a.price - b.price) })), order = wall.flatMap((r) => r.cars);
 const most = { power: Math.max(...order.map((c) => c.power)), top: Math.max(...order.map((c) => c.top)), tank: Math.max(...order.map((c) => c.tank)) };
 type Show = "all" | "open" | "locked";
+type Sort = "all" | "car" | WorkType;
 
 /** S53. Every car of the game on one wall, and on the second tab the sets they belong to. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it. */
-export function GalleryWindow({ onClose, onMine, onShop, onGacha, onDealer }: { onClose: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
-  const { state } = useGame(), { t } = useLang(), [show, setShow] = useState<Show>("all"), [kind, setKind] = useState<cat.Rarity | "all">("all"), [pick, setPick] = useState<string | null>(null), last = useRef<string | null>(null), list = useRef<HTMLDivElement>(null);
+export function GalleryWindow({ onClose, onBusiness, onLand, onMine, onShop, onGacha, onDealer }: { onBusiness: (type: WorkType) => void; onLand: () => void; onClose: () => void; onMine: (car: string) => void; onShop: () => void; onGacha: () => void; onDealer: () => void }) {
+  const { state } = useGame(), { t } = useLang(), now = useNow(5000), [sort, setSort] = useState<Sort>("all"), [work, setWork] = useState<string | null>(null), [show, setShow] = useState<Show>("all"), [kind, setKind] = useState<cat.Rarity | "all">("all"), [pick, setPick] = useState<string | null>(null), last = useRef<string | null>(null), list = useRef<HTMLDivElement>(null);
   const waits = setsReady(state), [tab, setTab] = useState(waits ? "sets" : "cars"), [from, setFrom] = useState<string | null>(null);
-  const isOpen = (id: string) => state.known.includes(id), open = order.filter((c) => isOpen(c.id)).length;
-  const here = order.filter((c) => kind === "all" || c.rarity === kind), openHere = here.filter((c) => isOpen(c.id)).length, shown = (c: cat.CarModel) => show === "all" || isOpen(c.id) === (show === "open");
+  const known = knownWorks(state, now), isOpen = (id: string) => state.known.includes(id) || known.has(id), open = order.filter((c) => isOpen(c.id)).length, total = order.length + works.length;
+  // The stars are for cars only; the vehicles of the businesses are sorted by what they do.
+  const cars1 = sort === "all" || sort === "car", works1 = works.filter((w) => (sort === "all" && kind === "all") || sort === w.type), here = [...(cars1 ? order.filter((c) => kind === "all" || c.rarity === kind) : []), ...works1], openHere = here.filter((c) => isOpen(c.id)).length, shown = (c: { id: string }) => show === "all" || isOpen(c.id) === (show === "open");
   // Back on the wall, the car you looked at is where you left it.
   useEffect(() => { if (pick) { last.current = pick; return; } if (last.current && !from) list.current?.querySelector<HTMLElement>(`[data-car="${last.current}"]`)?.focus(); }, [pick, from]);
   if (pick) return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><Exhibit id={pick} set={from} onPick={setPick} onBack={() => setPick(null)} onSet={(id) => { last.current = null; setFrom(id); setTab("sets"); setPick(null); }} onMine={onMine} onShop={onShop} onGacha={onGacha} onDealer={onDealer} /></GameWindow>;
+  if (work) { const row = works.filter((w) => sort === "all" || sort === "car" || w.type === sort), at = Math.max(0, row.findIndex((w) => w.id === work)); return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Galeri mobil", "Car gallery")} size="xl"><WorkExhibit id={work} place={[at, row.length]} onStep={(d) => setWork(row[(at + d + row.length) % row.length].id)} onBack={() => setWork(null)} back={t("Semua mobil", "All cars")} onBusiness={onBusiness} onLand={onLand} /></GameWindow>; }
   const choices: [Show, string, number][] = [["all", t("Semua", "All"), here.length], ["open", t("Terbuka", "Unlocked"), openHere], ["locked", t("Terkunci", "Locked"), here.length - openHere]];
   const cars = (
       <div ref={list}>
-        <p className="mb-2">{t(`${open} dari ${order.length} mobil terbuka. Mobil terbuka begitu pernah jadi milikmu. Ketuk mobil untuk melihatnya dari segala arah.`, `${open} of ${order.length} cars unlocked. A car unlocks once it has been yours. Tap a car to see it from all sides.`)}</p>
-        <fieldset className="mb-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6"><legend className="sr-only">{t("Kategori", "Category")}</legend>{[null, ...wall].map((r) => (
+        <p className="mb-2">{t(`${open + known.size} dari ${total} mobil terbuka. Mobil terbuka begitu pernah jadi milikmu. Ketuk mobil untuk melihatnya dari segala arah.`, `${open + known.size} of ${total} cars unlocked. A car unlocks once it has been yours. Tap a car to see it from all sides.`)}</p>
+        <fieldset className="mb-2 flex flex-wrap gap-2"><legend className="mb-1 text-sm font-bold">{t("Jenis kendaraan", "Type of vehicle")}</legend>{[{ id: "all" as Sort, name: ["Semua jenis", "All types"] as const, have: open + known.size, of: total }, { id: "car" as Sort, name: ["Mobil pribadi", "Your own cars"] as const, have: open, of: order.length }, ...workTypes.map((x) => { const l = works.filter((w) => w.type === x.id); return { id: x.id as Sort, name: x.name, have: l.filter((w) => known.has(w.id)).length, of: l.length }; })].map((x) => (
+          <label key={x.id} className="relative flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border-2 border-line-input bg-surface px-3 text-sm font-bold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="radio" name="gallery-sort" className="sr-only" checked={sort === x.id} onChange={() => { setSort(x.id); setKind("all"); }} />{t(...x.name)} <span className="text-xs tabular-nums">{x.have}/{x.of}</span></label>))}</fieldset>
+        {cars1 && <fieldset className="mb-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6"><legend className="sr-only">{t("Kategori", "Category")}</legend>{[null, ...wall].map((r) => (
           <label key={r?.id ?? "all"} className={clsx("flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-md border-2 bg-surface px-1 text-center text-sm leading-4 font-bold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent", r ? [rarityCard[r.id].edge, rarityCard[r.id].chip] : "border-hud has-checked:bg-hud has-checked:text-on-hud")}>
-            <input type="radio" name="gallery-kind" className="sr-only" checked={kind === (r?.id ?? "all")} onChange={() => setKind(r?.id ?? "all")} />{r ? <RarityStars rarity={r.id} className={clsx("mb-0.5", kind !== r.id && rarityCard[r.id].ink)} /> : null}<span>{r ? t(...r.name) : t("Semua kategori", "All categories")}</span>{r && <span className="text-xs tabular-nums"><span className="sr-only">, </span>{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}<span className="sr-only"> {t("terbuka", "unlocked")}</span></span>}</label>))}</fieldset>
+            <input type="radio" name="gallery-kind" className="sr-only" checked={kind === (r?.id ?? "all")} onChange={() => setKind(r?.id ?? "all")} />{r ? <RarityStars rarity={r.id} className={clsx("mb-0.5", kind !== r.id && rarityCard[r.id].ink)} /> : null}<span>{r ? t(...r.name) : t("Semua kategori", "All categories")}</span>{r && <span className="text-xs tabular-nums"><span className="sr-only">, </span>{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}<span className="sr-only"> {t("terbuka", "unlocked")}</span></span>}</label>))}</fieldset>}
         <fieldset className="mb-3 flex flex-wrap gap-2"><legend className="sr-only">{t("Tampilkan", "Show")}</legend>{choices.map(([id, name, n]) => (
           <label key={id} className="flex h-11 cursor-pointer items-center rounded-pill border-2 border-line-input bg-surface px-3 text-sm sm:px-4 font-bold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="radio" name="gallery-show" className="sr-only" checked={show === id} onChange={() => setShow(id)} />{name} ({n})</label>))}</fieldset>
-        {wall.map((r) => { const cars = kind === "all" || kind === r.id ? r.cars.filter(shown) : [], look = rarityCard[r.id]; if (!cars.length) return null; return (
+        {wall.map((r) => { const cars = cars1 && (kind === "all" || kind === r.id) ? r.cars.filter(shown) : [], look = rarityCard[r.id]; if (!cars.length) return null; return (
           <section key={r.id} aria-label={t(...r.name)} className={clsx("mb-3 rounded-md border-3 bg-surface-sunken p-2", look.edge)}>
             <p className="mb-2 flex items-center justify-between"><RarityBadge rarity={r.id} className="px-3! text-base! leading-7!" /><b className="text-sm tabular-nums">{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}</b></p>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(140px,45%),1fr))] gap-2">{cars.map((c) => { const has = isOpen(c.id); return (
@@ -52,6 +60,15 @@ export function GalleryWindow({ onClose, onMine, onShop, onGacha, onDealer }: { 
                 <span aria-hidden className={clsx("mb-1.5 flex w-full justify-center bg-linear-to-b", look.glow)}><CarSprite model={c.id} paint={c.paint} className={clsx("w-full max-w-40", !has && pale)} /></span>
                 {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
                 <RarityStars rarity={r.id} className={clsx("mb-1", look.ink)} /><span className={clsx("px-1.5 text-sm leading-4 font-bold", !has && "text-muted")}>{c.name}</span><span className="text-xs text-muted">{c.year}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
+          </section>); })}
+        {workTypes.map((x) => { const all = works.filter((w) => w.type === x.id), list = works1.filter((w) => w.type === x.id && shown(w)); return list.length > 0 && (
+          <section key={x.id} data-type={x.id} aria-label={t(...x.name)} className="mb-3 rounded-md border-3 border-accent bg-surface-sunken p-2">
+            <p className="mb-2 flex items-center justify-between"><span className="rounded-pill bg-accent px-3 text-base leading-7 font-bold text-on-accent">{t(...x.name)}</span><b className="text-sm tabular-nums">{all.filter((w) => known.has(w.id)).length}/{all.length}</b></p>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(140px,45%),1fr))] gap-2">{list.map((w) => { const has = known.has(w.id); return (
+              <li key={w.id}><button type="button" data-work={w.id} onClick={() => setWork(w.id)} className={clsx("relative flex h-full w-full flex-col items-center overflow-hidden rounded-md border-3 border-accent bg-surface pb-2 text-center hover:brightness-105", has ? "shadow-card" : "border-dashed")}>
+                <span aria-hidden className="mb-1.5 flex w-full grow items-end justify-center bg-linear-to-b from-accent-soft to-surface"><WorkPicture {...workLook(w, w.type === "truck" ? "goods" : undefined)} className={clsx("w-full max-w-40", !has && pale)} /></span>
+                {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
+                <span className={clsx("px-1.5 text-sm leading-4 font-bold", !has && "text-muted")}>{t(...w.name)}</span><span className="text-xs text-muted">{t(...x.business)}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
           </section>); })}
         {!here.some(shown) && <p className="py-8 text-center text-muted">{show === "open" ? t("Belum ada mobil yang terbuka di sini.", "No car is unlocked here yet.") : t("Semua mobil di sini sudah terbuka. Hebat!", "Every car here is unlocked. Well done!")}</p>}
       </div>

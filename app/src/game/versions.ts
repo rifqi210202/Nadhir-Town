@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.02", date: "2026-12-29", name: ["Garasi usaha", "Business garage"], changes: [
+    ["Mobil travel, ambulans, truk Nadh Truck, dan mobil derekmu sekarang punya tempat di garasimu: tekan tombol truk di kiri bawah. Yang sedang disewa tetap terlihat, lengkap dengan sisa waktunya.", "Your travel vans, ambulances, Nadh Truck trucks and tow truck now have a place in your garage: press the button with the truck at the bottom left. What is rented out stays in sight, with the time that is left."],
+    ["Kendaraan usahamu juga masuk ke Koleksi, tab Koleksi mobil, dipisah menurut jenisnya.", "They are in your collection too, sorted by type."],
+    ["Galeri mobil bertambah 18 kendaraan usaha, jadi semuanya 61. Pilih jenisnya di atas: mobil pribadi, mobil travel, ambulans, truk sewa, atau mobil derek.", "The car gallery has 18 more: the vehicles of the businesses, which makes 61. Choose a type at the top: your own cars, travel vans, ambulances, rental trucks or tow trucks."],
+    ["Semuanya bisa diputar dan diperbesar dalam 3D.", "All of them can be turned and enlarged in 3D."]] },
   { id: "2.01", date: "2026-12-29", name: ["Asuransi mobil", "Car insurance"], changes: [
     ["Menara Asuransi berdiri di Peta kunjungan mulai level 5. Ada enam perusahaan dengan maskot 3D: Hemat Aman, Payung Teduh, Tameng Gajah, Gembul Proteksi, Kilat Klaim, dan Sultan Proteksi.", "Insurance Tower stands on the map of Places to visit from level 5. Six companies with 3D mascots work there: Hemat Aman, Payung Teduh, Tameng Gajah, Gembul Proteksi, Kilat Klaim and Sultan Proteksi."],
     ["Sesekali mobilmu kena musibah di jalan: lecet, kaca retak, spion dicuri, bumper penyok, tertimpa dahan, kebanjiran, atau tabrakan. Kira-kira sekali setiap 8 sampai 15 kali jalan.", "Now and then something happens to your car on the road: a scratch, a cracked windshield, a stolen mirror, a dent, a branch, a flood or a pile-up. About once every 8 to 15 drives."],

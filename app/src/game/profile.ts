@@ -4,6 +4,7 @@ import { marks } from "./dyno.ts";
 import { ranks as taxiRanks } from "./taxi.ts";
 import { aidRanks } from "./ambulance.ts";
 import { truckRanks } from "./trucks.ts";
+import { fleetOf } from "./works.ts";
 import { ranks as travelRanks, spots as vanSpots } from "./travel.ts";
 import { lessons, lessonStars, licenses, licensesOf } from "./school.ts";
 import { specials } from "./bays.ts";
@@ -130,6 +131,7 @@ export const titles: Title[] = [
   { id: "sideways", name: ["Jagoan Miring", "Sideways Ace"], rarity: "rare", how: ["Menangkan 10 balapan drift", "Win 10 drift races"], target: 10, of: n("drift_won") },
   { id: "leftturn", name: ["Raja Belok Kiri", "King of Left Turns"], rarity: "rare", how: ["Menangkan 10 balapan oval", "Win 10 oval races"], target: 10, of: n("oval_won") },
   { id: "insured", name: ["Nasabah Teladan", "Model Customer"], rarity: "rare", how: ["Ajukan 5 klaim asuransi", "Make 5 insurance claims"], target: 5, of: (s) => s.insure.claims },
+  { id: "fleetboss", name: ["Raja Armada", "King of the Fleet"], rarity: "epic", how: ["Punya 12 kendaraan usaha", "Own 12 business vehicles"], target: 12, of: (s) => fleetOf(s, Infinity).length },
   { id: "truckboss", name: ["Juragan Truk", "Truck Boss"], rarity: "rare", how: [`Sewakan truk ${truckRanks[2].at} kali`, `Rent out trucks ${truckRanks[2].at} times`], target: truckRanks[2].at, of: (s) => s.fleet.rentals },
   { id: "bigrig", name: ["Raja Jalan Raya", "King of the Highway"], rarity: "legendary", how: ["Punya UD Trucks di Nadh Truck", "Own a UD at Nadh Truck"], target: 1, of: (s) => s.fleet.cars.filter((c) => c.kind === "ud").length },
   { id: "sirens", name: ["Juragan Ambulans", "Ambulance Boss"], rarity: "rare", how: [`Sewakan ambulans ${aidRanks[2].at} kali`, `Rent out ambulances ${aidRanks[2].at} times`], target: aidRanks[2].at, of: (s) => s.aid.rentals },

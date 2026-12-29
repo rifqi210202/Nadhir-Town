@@ -117,7 +117,7 @@ export function PaintWindow({ car, onClose }: Win & { car: string }) {
 }
 
 /** S08 and S143, with the land for your businesses, and your own cars on the last tab so stored cars stay reachable. */
-export function CarShop({ onClose, onCar, onMarket, onMap }: Win & { /** Shows a business of yours on the map. */ onMap: (id: LandId) => void; onMarket: () => void; onCar: (id: string) => void }) {
+export function CarShop({ tab, onClose, onCar, onMarket, onMap }: Win & { /** The shelf it opens on. */ tab?: string; /** Shows a business of yours on the map. */ onMap: (id: LandId) => void; onMarket: () => void; onCar: (id: string) => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), toast = useToast();
   const buy = async (m: cat.CarModel) => {
     const id = uid(); if (!(await act("buyCar", { id, model: m.id }, m.id))) return;
@@ -131,7 +131,7 @@ export function CarShop({ onClose, onCar, onMarket, onMap }: Win & { /** Shows a
   const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
   const shop = (list: cat.CarModel[]) => <div className={grid}>{list.map(card)}</div>;
   return (
-    <GameWindow open onOpenChange={closer(onClose)} title={t("Toko", "Shop")} footer={state.tutorial < TUTORIAL_DONE ? undefined : <><p className="mr-auto text-sm">{t("Harga di toko selalu tetap. Di pasar bisa lebih murah.", "Shop prices never change. The market can be cheaper.")}</p><Button size="sm" variant="secondary" onClick={onMarket}><MarketIcon className="size-7" />{t("Pasar mobil", "Car market")}</Button></>} tabs={[
+    <GameWindow open onOpenChange={closer(onClose)} title={t("Toko", "Shop")} footer={state.tutorial < TUTORIAL_DONE ? undefined : <><p className="mr-auto text-sm">{t("Harga di toko selalu tetap. Di pasar bisa lebih murah.", "Shop prices never change. The market can be cheaper.")}</p><Button size="sm" variant="secondary" onClick={onMarket}><MarketIcon className="size-7" />{t("Pasar mobil", "Car market")}</Button></>} defaultTab={tab} tabs={[
       { value: "all", label: t("Semua", "All"), content: shop(cat.cars) },
       ...(state.tutorial < TUTORIAL_DONE ? [] : [{ value: "land", label: t("Lahan usaha", "Land"), content: <LandShelf onMap={onMap} /> }]),
       ...(["street", "classic", "muscle", "sport"] as const).map((c) => ({ value: c, label: t(...classNames[c]), content: shop(cat.cars.filter((m) => m.class === c)) })),

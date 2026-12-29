@@ -1084,6 +1084,14 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Found on the way.** A row of cars in a fieldset made the window slide sideways on a phone; the test looks for that now.
 - **First guess.** Prices, the share of the bills and how often something happens.
 
+## Business garage (v2.02, 2026-12-29)
+
+- **Asked for.** The vehicles of the player's businesses belong in the garage too, also while they are rented out, and in the list of cars and the gallery, by type.
+- **Nothing saved.** What you own follows from the businesses, so old saves have it at once. Trades go one step at a time, so the gallery knows what you had before.
+- **One model for two uses.** The vehicles were built inside the scripts that photograph them. They moved to `parts.js` files, and the viewer in the game builds the same ones. The pictures came out byte for byte the same.
+- **A hall of its own.** Up to 20 trucks do not fit on the garage floor, so they stand in a hall behind a button there, three to a page.
+- **Not in the garage scene.** The floor of the garage itself still holds only your own cars.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

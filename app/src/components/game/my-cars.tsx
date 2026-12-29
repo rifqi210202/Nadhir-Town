@@ -22,7 +22,9 @@ import { useLang, type Text } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { liveries } from "@/game/livery";
 import { readPlate } from "@/game/plates";
+import { fleetOf, workTypes } from "@/game/works";
 import { useStopText } from "./car-care";
+import { WorkTiles } from "./works-window";
 import { EngineWork, Pips, tuneIcons } from "./engine-parts";
 import { liveryName, wordFor } from "./livery";
 import { words, type Kind } from "./parts";
@@ -42,7 +44,7 @@ const grid = "grid grid-cols-4 gap-x-2 gap-y-2 md:grid-cols-[repeat(auto-fill,96
 const inner = "grid h-11 w-full max-w-13 place-items-center rounded-t-md -outline-offset-3 hover:brightness-110 data-[state=active]:bg-surface";
 
 /** S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. */
-export function MyCars({ car, onClose, onOpen, onLivery, onPlate }: { car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onPlate: (id: string) => void; onOpen: (id: string) => void }) {
+export function MyCars({ car, onWork, onClose, onOpen, onLivery, onPlate }: { /** Into the business garage, to this vehicle. */ onWork: (key: string) => void; car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onPlate: (id: string) => void; onOpen: (id: string) => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = cat.tuned(own);
   const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | "livery" | null>(null), [draft, setDraft] = useState<string | null>(null);
   const reset = () => { setTrial(null); setMixing(null); setDraft(null); };
@@ -111,11 +113,12 @@ export function MyCars({ car, onClose, onOpen, onLivery, onPlate }: { car?: stri
     </div>);
 
   const models = new Set(state.cars.map((c) => c.model)).size, worth = state.cars.reduce((a, c) => a + carWorth(c), 0);
-  const collection = <><p className="mb-2 flex flex-wrap items-center justify-between gap-x-4 text-sm"><span><b>{t(`${state.cars.length} mobil`, `${state.cars.length} ${state.cars.length > 1 ? "cars" : "car"}`)}</b> · {t(`${models} dari ${cat.allCars.length} model`, `${models} of ${cat.allCars.length} models`)}</span><span className="flex items-center gap-1.5">{t("Nilai koleksi", "Collection worth")} <Price amount={worth} currency="coins" className="text-sm" /></span></p>
+  const fleet = fleetOf(state, now), collection = <><p className="mb-2 flex flex-wrap items-center justify-between gap-x-4 text-sm"><span><b>{t(`${state.cars.length} mobil`, `${state.cars.length} ${state.cars.length > 1 ? "cars" : "car"}`)}</b> · {t(`${models} dari ${cat.allCars.length} model`, `${models} of ${cat.allCars.length} models`)}</span><span className="flex items-center gap-1.5">{t("Nilai koleksi", "Collection worth")} <Price amount={worth} currency="coins" className="text-sm" /></span></p>
     <ul aria-label={t("Koleksi per kategori", "Collection by category")} className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">{cat.rarities.map((r) => { const all = cat.allCars.filter((x) => x.rarity === r.id); return <li key={r.id} className="flex items-center gap-1"><RarityBadge rarity={r.id} /><b className="tabular-nums">{all.filter((x) => state.cars.some((c) => c.model === x.id)).length}/{all.length}</b></li>; })}</ul>
     <fieldset className={grid}><legend className="sr-only">{t("Pilih mobil", "Pick a car")}</legend>{state.cars.map((c) => { const x = cat.carModel(c.model); return (
       <div key={c.id} className="min-w-0">{Tile({ group: "mine", full: x.name, checked: c.id === own.id, onPick: () => { reset(); setPick(c.id); }, label: x.name.split(" ").slice(1).join(" ").replace("-", "\u2011"), children: <CarSprite model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} className="w-full" /> })}
-        <p className="flex min-h-7 items-center justify-center text-center text-xs text-muted">{t(...where(state, c))}</p></div>); })}</fieldset></>;
+        <p className="flex min-h-7 items-center justify-center text-center text-xs text-muted">{t(...where(state, c))}</p></div>); })}</fieldset>
+    {fleet.length > 0 && <section aria-label={t("Kendaraan usahaku", "My business vehicles")} className="mt-3 border-t-2 border-line pt-2"><h3 className="font-bold">{t(`Kendaraan usahaku (${fleet.length})`, `My business vehicles (${fleet.length})`)}</h3>{workTypes.map((x) => { const l = fleet.filter((o) => o.work.type === x.id); return l.length > 0 && <div key={x.id} data-type={x.id} className="mt-2"><h4 className="mb-1 text-sm font-bold text-accent">{t(...x.name)} ({l.length})</h4><WorkTiles list={l} onPick={onWork} /></div>; })}</section>}</>;
   const cell = (name: string, value: ReactNode) => <div key={name} className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="flex items-center gap-1.5 text-sm leading-4.5 font-bold">{value}</dd></div>;
   const fuel = tank(own), stop = carStop(state, own, now), due = careDue(own, now).length > 0;
   const details = <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4"><dl className="contents">

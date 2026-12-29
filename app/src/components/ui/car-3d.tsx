@@ -1,11 +1,12 @@
 "use client";
 import clsx from "clsx";
 import { Minus, Plus } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { useLang } from "@/game/i18n";
 import { coatOf, plateSpots, type CarLook } from "./car-layers";
 import { filmOf, liftOf, neons } from "./car-look";
 import { CarSprite } from "./car-sprite";
+import type { WorkLook } from "./work-art";
 import { TurnIcon } from "./game-icons";
 import { liverySheet } from "./livery-paint";
 import { plateSheet } from "./plate-art";
@@ -14,6 +15,7 @@ type Viewer = Awaited<ReturnType<typeof import("../../../scripts/cars/live.js")[
 const zoomKey = "grid size-11 place-items-center rounded-pill hover:brightness-110 disabled:opacity-45";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const NOTHING: CarLook = { model: "", paint: "#ffffff" };
 const REACH = { far: 0.6, near: 3 }, STEP = 1.3;
 /** Washed out but not see-through, for a car that was never yours. The order matters: brighter comes last. */
 export const pale = "[filter:saturate(.4)_contrast(.42)_brightness(1.5)]";
@@ -25,28 +27,30 @@ export type CarCamera = { photo: (w: number, h: number) => HTMLCanvasElement; tu
  * `stand` is for the profile: the car stands on a round platform, so it only turns and shows no buttons for its size.
  * `camera` is for taking photos: there are no buttons on the picture, whoever holds the ref turns the car and gets the photo. `onCamera` says when it is ready, or that there is no 3D.
  * `inspect` is for the gallery: the car stands in the middle, goes further away and much closer, and has buttons for that. `faded` is a car you never had.
+ * `work` is a vehicle of a business in place of `look`, with `picture` for while it is being made.
  */
-export function Car3D({ look, name, inspect, faded, stand, camera, onCamera }: { camera?: RefObject<CarCamera | null>; onCamera?: (ready: boolean) => void; look: CarLook; name: string; inspect?: boolean; faded?: boolean; stand?: boolean }) {
-  const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), viewer = useRef<Viewer | null>(null), latest = useRef(look), from = useRef<{ x: number; y: number; at: number; v: number } | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>());
+export function Car3D({ look = NOTHING, work, picture, name, inspect, faded, stand, camera, onCamera }: { camera?: RefObject<CarCamera | null>; onCamera?: (ready: boolean) => void; look?: CarLook; work?: WorkLook; picture?: ReactNode; name: string; inspect?: boolean; faded?: boolean; stand?: boolean }) {
+  const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), viewer = useRef<Viewer | null>(null), latest = useRef(look), gear = useRef(work), from = useRef<{ x: number; y: number; at: number; v: number } | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>());
   const [status, setStatus] = useState<"loading" | "ready" | "none">("loading"), [angle, setAngle] = useState(0), [near, setNear] = useState(1), closer = (x: number) => { if (viewer.current) setNear(viewer.current.zoom(x)); }, [dressed, setDressed] = useState("");
   const show = (v: Viewer, { model, paint, rim, fit = {} }: CarLook) => v.show({ model, paint, rim, body: fit.body, lights: fit.lights, tires: fit.tires, lift: liftOf(fit.suspension), film: filmOf(fit.glass), neon: neons[fit.lights ?? ""] });
+  const put = (v: Viewer) => { if (gear.current) return v.work(gear.current); show(v, latest.current); dress(v, latest.current); hang(v, latest.current); };
   /** The livery comes a moment later. An answer for a car that is no longer shown is dropped. */
   const dress = (v: Viewer, look: CarLook) => { const word = coatOf(look.fit), still = () => viewer.current === v && latest.current.model === look.model && coatOf(latest.current.fit) === word; if (!word) { v.dress(null); return; } liverySheet(look.model, word, 2).then((c) => { if (still()) { v.dress(c); setDressed(word); } }, (e) => { console.warn(e); if (still()) v.dress(null); }); };
   const hang = (v: Viewer, look: CarLook) => { const word = look.fit?.plate, still = () => viewer.current === v && latest.current.model === look.model && latest.current.fit?.plate === word; if (!word || word === "standard") { v.plate(null); return; } plateSheet(word).then((c) => { if (still()) v.plate(c, plateSpots(look.model)); }, (e) => console.warn(e)); };
   useEffect(() => {
     let off = false; const el = canvas.current!, wheel = (e: WheelEvent) => { if (!viewer.current) return; e.preventDefault(); setNear(viewer.current.zoom(Math.exp(-e.deltaY / 600))); };
     import("../../../scripts/cars/live.js").then(({ createViewer }) => createViewer(el, setAngle, inspect ? REACH : undefined)).then((v) => {
-      if (off) return v.dispose(); viewer.current = v; show(v, latest.current); dress(v, latest.current); hang(v, latest.current); setStatus("ready");
+      if (off) return v.dispose(); viewer.current = v; put(v); setStatus("ready");
       if (camera) { v.circle(false); camera.current = { photo: v.photo, turn: (d) => v.turnBy(d, !calm()), closer: (x) => setNear(v.zoom(x)) }; onCamera?.(true); }
     }).catch((e) => { console.warn(e); if (!off) { setStatus("none"); onCamera?.(false); } });
     el.addEventListener("wheel", wheel, { passive: false });
     return () => { off = true; el.removeEventListener("wheel", wheel); viewer.current?.dispose(); viewer.current = null; if (camera) camera.current = null; };
   }, [inspect]); // eslint-disable-line react-hooks/exhaustive-deps
   // Compared by content, because the state is a new object after every action.
-  const key = JSON.stringify(look);
-  useEffect(() => { latest.current = JSON.parse(key); if (viewer.current) { show(viewer.current, latest.current); dress(viewer.current, latest.current); hang(viewer.current, latest.current); } }, [key]);
+  const key = JSON.stringify({ look, work });
+  useEffect(() => { const now = JSON.parse(key); latest.current = now.look; gear.current = now.work; if (viewer.current) put(viewer.current); }, [key]);
   // The next car in the gallery starts as a whole car again.
-  useEffect(() => { if (inspect && viewer.current) { viewer.current.home(); setNear(1); } }, [inspect, look.model]);
+  useEffect(() => { if (inspect && viewer.current) { viewer.current.home(); setNear(1); } }, [inspect, look.model, work?.type, work?.kind]);
   const spread = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   const down = (e: PointerEvent) => {
     if (!viewer.current) return; canvas.current!.setPointerCapture(e.pointerId); fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -68,7 +72,7 @@ export function Car3D({ look, name, inspect, faded, stand, camera, onCamera }: {
   const by = (d: number) => viewer.current?.turnBy(d, !calm());
   return (
     <div className="absolute inset-0 select-none">
-      {status !== "ready" && <div className={clsx("absolute", camera ? "bottom-[20%]" : "bottom-[6%]", inspect ? "inset-x-0 mx-auto w-[min(80%,60cqh)]" : "left-[2%] w-[56%]", faded && pale)}><CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" /></div>}
+      {status !== "ready" && <div className={clsx("absolute", camera ? "bottom-[20%]" : "bottom-[6%]", inspect ? "inset-x-0 mx-auto w-[min(80%,60cqh)]" : "left-[2%] w-[56%]", faded && pale)}>{picture ?? <CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" />}</div>}
       <canvas ref={canvas} data-status={status} data-zoom={inspect ? near.toFixed(2) : undefined} data-livery={dressed && dressed === coatOf(look.fit) ? "ready" : undefined} tabIndex={status === "ready" ? 0 : -1} role="slider" aria-label={t(`Putar ${name}`, `Turn the ${name}`)} aria-valuemin={0} aria-valuemax={359} aria-valuenow={angle} aria-valuetext={t(`${angle} derajat`, `${angle} degrees`)}
         className={clsx("absolute inset-y-0 h-full touch-none transition-[filter,opacity] duration-300 focus-visible:outline-0", inspect ? "left-0 w-full" : "left-[-15%] w-[88%]", faded && pale, status === "ready" ? "peer cursor-grab active:cursor-grabbing" : "invisible")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onKeyDown={(e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key], z = { "+": 1.2, "=": 1.2, "-": 1 / 1.2 }[e.key]; if (d) { e.preventDefault(); by(d); } else if (z) closer(z); else if (e.key === "Home") { e.preventDefault(); viewer.current?.face(0); } }} />
