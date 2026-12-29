@@ -24,7 +24,7 @@ import { drawCar } from "./photo";
 import { AdReport, SponsorRow } from "./sponsor-window";
 import { Weather } from "./weather";
 import { XpGain } from "./xp-gain";
-import { useEnergy } from "./energy";
+import { useEnergy, useWorn } from "./energy";
 
 const grades: Record<Grade, { name: [string, string]; tone: string }> = { perfect: { name: ["Sempurna!", "Perfect!"], tone: "bg-success text-on-success" }, good: { name: ["Bagus!", "Good!"], tone: "bg-coins text-hud" }, fair: { name: ["Lumayan", "Not bad"], tone: "bg-hud text-on-hud" }, miss: { name: ["Kurang miring", "Too straight"], tone: "bg-hud text-on-hud" }, spin: { name: ["Melintir!", "Spun out!"], tone: "bg-danger text-on-danger" } };
 const driveNames = { rear: ["roda belakang", "rear-wheel drive"], front: ["roda depan", "front-wheel drive"], all: ["empat roda", "all-wheel drive"] } as const;
@@ -120,7 +120,7 @@ function DriftRun({ open, car, onDone }: { open: OpenDrift; car: OwnedCar; onDon
 
 /** S106. The four drivers in order, your corners, and what it paid. */
 function DriftResult({ out, onClose, onNext, onAgain, stuck }: { out: Outcome; onClose: () => void; onNext: () => void; onAgain: () => void; stuck: string | null }) {
-  const { state, pending } = useGame(), { lang, t } = useLang(), d = out.drift!, x = track(d.track), lines = starLines(x.id), num = (n: number) => n.toLocaleString(lang === "id" ? "id-ID" : "en-US"), list = [...d.field.slice(0, d.place), null, ...d.field.slice(d.place)], names = [t("Juara 1!", "First place!"), t("Juara 2", "Second place"), t("Juara 3", "Third place"), t("Peringkat 4", "Fourth place")], last = state.cars.length > 0;
+  const { state, pending } = useGame(), { lang, t } = useLang(), worn = useWorn(), d = out.drift!, x = track(d.track), lines = starLines(x.id), num = (n: number) => n.toLocaleString(lang === "id" ? "id-ID" : "en-US"), list = [...d.field.slice(0, d.place), null, ...d.field.slice(d.place)], names = [t("Juara 1!", "First place!"), t("Juara 2", "Second place"), t("Juara 3", "Third place"), t("Peringkat 4", "Fourth place")], last = state.cars.length > 0;
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Hasil drift", "Drift result")} footer={<><Button variant="secondary" onClick={onNext}>{t("Pilih lintasan", "Other courses")}</Button><Button disabled={!!stuck || !last} loading={!!pending} onClick={onAgain}>{stuck ?? t("Drift lagi", "Drift again")}</Button></>}>
       <div className="grid gap-4 md:grid-cols-2 short:grid-cols-2">
@@ -131,7 +131,7 @@ function DriftResult({ out, onClose, onNext, onAgain, stuck }: { out: Outcome; o
         <div className="min-w-0"><ol aria-label={t("Urutan juara", "Final order")} className="space-y-1.5">{list.map((f, i) => <li key={i} className={clsx("flex items-center gap-2 rounded-md border-2 px-2 py-1", f ? "border-line" : "border-cta bg-warning-soft")}><span className={clsx("wide grid size-7 shrink-0 place-items-center rounded-pill text-sm", ["bg-coins text-hud", "bg-line text-ink", "bg-[#d98b4a] text-hud", "bg-surface-sunken text-muted"][i])}>{i + 1}</span><Avatar look={f?.who.look ?? state.avatar} crop="face" className="size-9 shrink-0 rounded-pill bg-sky" /><span className="min-w-0 grow leading-4.5"><b className="block truncate">{f?.who.name ?? t("Kamu", "You")}</b><span className="block truncate text-sm text-muted">{f ? cat.carModel(f.car).name : t(`Terbaik ${num(d.run.longest | 0)} m sekali meluncur`, `Longest slide ${num(d.run.longest | 0)} m`)}</span></span>{f && <CarSprite small model={f.car} paint={f.paint} rim={f.rim} view="side" className="w-15! shrink-0 max-sm:hidden" />}<b className="shrink-0 tabular-nums">{num(f?.points ?? d.run.points)}</b></li>)}</ol>
           <h4 className="mt-3 text-sm font-bold">{t("Tikunganmu", "Your corners")}</h4><ol className="mt-1 flex flex-wrap gap-1.5">{d.run.grades.map((g, i) => <li key={i} title={t(...grades[g].name)} className={clsx("rounded-pill px-2 text-sm leading-6 font-semibold", grades[g].tone)}>{i + 1}. {t(...grades[g].name).replace("!", "")}</li>)}</ol>
           <p className="mt-2 text-sm text-muted">{t(`${d.run.clips} kerucut dalam didapat, ${d.run.spins} kali melintir.`, `${d.run.clips} inner cones caught, ${d.run.spins} ${d.run.spins === 1 ? "spin" : "spins"}.`)}</p>
-          {out.strain && <p className="mt-2 flex items-center gap-2 rounded-md bg-warning-soft p-2 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan ketat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A close race! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}</div></div>
+          {out.strain && <p className="mt-2 flex items-center gap-2 rounded-md bg-warning-soft p-2 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan ketat!", "A close race!")} {worn(out.strain)}</p>}</div></div>
     </GameWindow>
   );
 }

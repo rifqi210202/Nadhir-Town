@@ -46,7 +46,7 @@ import { champRace } from "@/game/champ";
 import { PotResult, PotTab } from "./pot";
 import { potRace } from "@/game/pot";
 import { XpGain } from "./xp-gain";
-import { useEnergy } from "./energy";
+import { useEnergy, useWorn } from "./energy";
 
 const startNames: Record<Start, [string, string]> = { bite: ["Menggigit", "They bit"], safe: ["Aman", "Safe"], slip: ["Selip", "They spun"] };
 type Open = NonNullable<State["race"]>;
@@ -156,7 +156,7 @@ const LockedAt = ({ level }: { level: number }) => <p className="inline-flex shr
 
 /** S12, S13 and S14: the town map, the list of rivals, the race and its result. */
 export function RaceWindow({ car, pal, boss, story, dare, onDare, onBack, onClose }: { car?: string; /** Opens at the races against friends, with this car of theirs. */ pal?: { id: string; car?: number }; /** Answers the challenger who is waiting. */ dare?: boolean; onDare?: () => void; /** Opens the story instead of the town. */ story?: boolean; /** Someone who blocks the road on the map adventure. */ boss?: string; onBack?: () => void; onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), energy = useEnergy(), now = useNow(1000);
+  const { state, act, pending } = useGame(), { t } = useLang(), worn = useWorn(), energy = useEnergy(), now = useNow(1000);
   const free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), say = useStopText(), [mine, setMine] = useState(() => car ?? (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id), [race, setRace] = useState<Open | null>(null), [result, setResult] = useState<{ race: Open; out: Outcome } | null>(null);
   const [tab, setTab] = useState(pal ? "duel" : state.prix.open ? "prix" : state.pot.open ? "pot" : state.bet.open ? "bet" : "map"), [chapter, setChapter] = useState<StorySpot | null>(null), [spotId, setSpot] = useState(() => (cat.spots.filter((s) => state.level >= s.level).find((s) => (state.street[s.id] ?? 0) < 3) ?? cat.spots[0]).id);
   const [duel, setDuel] = useState<DuelPick>({ pal: pal?.id, car: pal?.car, way: "real" });
@@ -223,7 +223,7 @@ export function RaceWindow({ car, pal, boss, story, dare, onDare, onBack, onClos
           </dl>)}
         {out.prize && <Souvenir prize={out.prize} />}
         {out.reward?.credits && cat.streetOf(r.rival) && <p className="mt-3 rounded-md bg-accent-soft p-3 text-sm font-bold">{t(`${cat.streetOf(r.rival)!.spot.name[0]} sudah kamu taklukkan.`, `You have cleared the ${cat.streetOf(r.rival)!.spot.name[1]}.`)}</p>}
-        {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{out.strain.tight ? t("Balapan ketat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A close race! It wore on the oil, plugs, brakes and air filter of your car.") : t("Lawan yang berat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A tough rival! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
+        {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{out.strain.tight ? t("Balapan ketat!", "A close race!") : t("Lawan yang berat!", "A tough rival!")} {worn(out.strain)}</p>}
         {!r.practice && own && stop && <div className="mt-3"><CarCare car={own} onUse={setMine} /></div>}
         {out.capped && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t(`Kamu sudah menang ${cat.RACE.perDay} kali dari lawan ini hari ini. Koinnya ada lagi besok, XP tetap kamu dapat.`, `You have beaten this rival ${cat.RACE.perDay} times today. The coins return tomorrow, the XP stays.`)}</p>}
         {r.practice && <p className="mt-3 text-sm text-muted">{t(`Latihan hanya memberi sedikit XP, untuk ${cat.PRACTICE.perDay} latihan pertama setiap hari.`, `Practice gives a little XP, for the first ${cat.PRACTICE.perDay} runs of a day.`)}</p>}

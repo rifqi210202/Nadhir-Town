@@ -7,7 +7,7 @@ import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatTime } from "@/components/ui/format";
-import { BrakeIcon, CanIcon, FilterIcon, OilIcon, PlugIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BatteryCheckIcon, BrakeIcon, CanIcon, FilterIcon, OilIcon, PlugIcon, RadiatorIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { upstairs } from "@/game/loft";
 import * as cat from "@/game/catalog";
@@ -19,7 +19,7 @@ import { ChargeButtons, ChargerOffer, ChargeTimes, PowerMeter } from "./charge";
 import { useEnergy } from "./energy";
 import { HitPanel } from "./hit-panel";
 
-const icons: Record<cat.CareId, ComponentType<{ className?: string }>> = { oil: OilIcon, plugs: PlugIcon, brakes: BrakeIcon, filter: FilterIcon };
+const icons: Record<cat.CareId, ComponentType<{ className?: string }>> = { oil: OilIcon, plugs: PlugIcon, brakes: BrakeIcon, filter: FilterIcon }, evIcons: typeof icons = { ...icons, oil: BatteryCheckIcon, plugs: RadiatorIcon };
 const nameOf = (c: OwnedCar) => cat.carModel(c.model).name;
 
 /** Why a car has to stay, in two or three words. */
@@ -76,11 +76,11 @@ export function CarCare({ car, units = cat.FUEL.perRace, onUse, placed, full }: 
           {can > 0 && <Button size="sm" variant="secondary" loading={pending === "can"} onClick={() => act("refuel", { car: car.id, from: "can" }, "can")}><CanIcon className="size-6" />{t(`Jeriken +${can}`, `Jerrycan +${can}`)}</Button>}
           <Button size="sm" variant={low ? "primary" : "secondary"} disabled={state.coins < cat.FUEL.price} loading={pending === "pump"} onClick={() => act("refuel", { car: car.id, from: "pump" }, "pump")}>{state.coins < cat.FUEL.price ? t("Koin kurang", "Not enough coins") : buy < f.missing ? t(`Isi ${buy}`, `Add ${buy}`) : t("Isi penuh", "Fill up")} <Price amount={buy * cat.FUEL.price} currency="coins" className={low && state.coins >= cat.FUEL.price ? "text-on-cta" : undefined} /></Button></div>)}
       </div>
-      {full && <div className="mt-3 border-t border-line pt-3"><ul className="grid gap-2 sm:grid-cols-2">{parts.map((x) => { const Icon = icons[x.k.id], label = t(...x.k.name); return (
+      {full && <div className="mt-3 border-t border-line pt-3"><ul className="grid gap-2 sm:grid-cols-2">{parts.map((x) => { const Icon = (e.electric ? evIcons : icons)[x.k.id], label = t(...x.k.name); return (
         <li key={x.k.id} className={clsx("flex items-center gap-2 rounded-md border-2 bg-surface p-2", x.due ? "border-danger" : "border-line")}><Icon className="size-9 shrink-0" />
           <div className="min-w-0 grow leading-5"><p className="font-bold">{label}</p><p className={clsx("text-sm leading-4", x.due ? "font-semibold text-danger" : "text-muted")}>{x.due ? t("Waktunya servis", "Time for service") : t(`${x.races} balapan berat atau ${x.days} hari lagi`, `${x.races} hard races or ${x.days} days to go`)}</p>
-            <Meter share={1 - x.worn} look={x.due ? "bg-danger" : x.worn > 0.7 ? "bg-fuel" : "bg-tile-valid"} label={t(`Kondisi ${label}`, `Condition: ${label}`)} now={Math.round((1 - x.worn) * 100)} max={100} /></div>
-          {!out && (x.worn > 0.02 ? <Button size="sm" variant={x.due ? "primary" : "secondary"} className="shrink-0 px-2!" disabled={state.coins < x.k.price} loading={pending === `serve-${x.k.id}`} aria-label={t(`Servis ${label}, ${x.k.price} koin`, `Service ${label}, ${x.k.price} coins`)} onClick={() => serve([x], `serve-${x.k.id}`)}><Price amount={x.k.price} currency="coins" className={x.due && state.coins >= x.k.price ? "text-on-cta" : undefined} /></Button> : <Check aria-label={t("Bagus", "Good")} className="size-6 shrink-0 text-success" strokeWidth={3.5} />)}</li>); })}</ul>
+            <Meter share={1 - x.worn} look={x.due ? "bg-danger" : x.worn > 0.7 ? "bg-fuel" : "bg-tile-valid"} label={t(`Kondisi: ${label}`, `Condition: ${label}`)} now={Math.round((1 - x.worn) * 100)} max={100} /></div>
+          {!out && (x.worn > 0.02 ? <Button size="sm" variant={x.due ? "primary" : "secondary"} className="shrink-0 px-2!" disabled={state.coins < x.k.price} loading={pending === `serve-${x.k.id}`} aria-label={e.electric ? t(`${label}, ${x.k.price} koin`, `${label}, ${x.k.price} coins`) : t(`Servis ${label}, ${x.k.price} koin`, `Service ${label}, ${x.k.price} coins`)} onClick={() => serve([x], `serve-${x.k.id}`)}><Price amount={x.k.price} currency="coins" className={x.due && state.coins >= x.k.price ? "text-on-cta" : undefined} /></Button> : <Check aria-label={t("Bagus", "Good")} className="size-6 shrink-0 text-success" strokeWidth={3.5} />)}</li>); })}</ul>
         {!out && worn.length > 1 && <Button size="sm" className="mt-2 w-full" disabled={state.coins < cost(worn)} loading={pending === "serve"} onClick={() => serve(worn, "serve")}>{t(`Servis semuanya, ${wait(worn)}`, `Service it all, ${wait(worn)}`)} <Price amount={cost(worn)} currency="coins" className={state.coins >= cost(worn) ? "text-on-cta" : undefined} /></Button>}</div>}
       {other && <Other car={other} onUse={onUse!} />}
     </section>
@@ -106,7 +106,7 @@ export function CareWindow({ car, onClose }: { car?: string; onClose: () => void
       <div className="items-start gap-4 md:grid md:grid-cols-[210px_1fr]">
         <CarStage model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={nameOf(own)} className="rounded-md max-md:hidden" />
         <div><h3 className="wide mb-1.5 text-lg">{nameOf(own)} {stop && <span className="text-base text-muted">· {say(stop, own)}</span>}</h3><CarCare car={own} full /></div></div>
-      {e.electric ? <><div className="space-y-2"><PowerMeter /><ChargerOffer /></div><p className="mt-2 text-sm text-muted">{t(`Satu baterai di SPKLU ${speeds.map((x) => x.price).join(", ")} koin, makin cepat makin mahal. Di garasi 1 kWh dari token listrik, dan ${HOME.ms / 60_000} menit. Di dealer mereknya sendiri gratis, ${DEALER_CHARGE.ms / 1000} detik. Jeriken hanya untuk mobil bensin.`, `One unit of battery is ${speeds.map((x) => x.price).join(", ")} coins at the station, the quicker the more. At home it takes 1 kWh of your electricity and ${HOME.ms / 60_000} minutes. The dealer of its own brand charges it for free, in ${DEALER_CHARGE.ms / 1000} seconds. The jerrycan is only for cars with a tank.`)}</p></> : <>
+      {e.electric ? <><div className="space-y-2"><PowerMeter /><ChargerOffer /></div><p className="mt-2 text-sm text-muted">{t(`Satu baterai di SPKLU ${speeds.map((x) => x.price).join(", ")} koin, makin cepat makin mahal. Di garasi 1 kWh dari token listrik, dan ${HOME.ms / 60_000} menit. Di dealer mereknya sendiri gratis, ${DEALER_CHARGE.ms / 1000} detik. Jeriken hanya untuk mobil bensin. Servis perlu setelah 3 bulan, atau setelah beberapa balapan berat: lawan yang jauh lebih kuat, atau selisih finis paling banyak 0,2 detik.`, `One unit of battery is ${speeds.map((x) => x.price).join(", ")} coins at the station, the quicker the more. At home it takes 1 kWh of your electricity and ${HOME.ms / 60_000} minutes. The dealer of its own brand charges it for free, in ${DEALER_CHARGE.ms / 1000} seconds. The jerrycan is only for cars with a tank. A car needs service after 3 months, or after a few hard races: a much stronger rival, or a finish within 0.2 seconds.`)}</p></> : <>
       <p className="flex items-center gap-2 rounded-md bg-accent-soft p-2 text-sm"><CanIcon className="size-8 shrink-0" /><span><b>{t(`Jeriken: ${state.can} bensin.`, `Jerrycan: ${state.can} fuel.`)}</b> {t("Terisi dari hadiah, dan bisa dituang ke mobil bensin mana saja, langsung dan gratis.", "Prizes fill it, and it pours into any car with a tank at once and for free.")}</span></p>
       <p className="mt-2 text-sm text-muted">{t(`Satu bensin ${cat.FUEL.price} koin dan ${cat.FUEL.ms / 60_000} menit di pom. Servis perlu setelah 3 bulan, atau setelah beberapa balapan berat: lawan yang jauh lebih kuat, atau selisih finis paling banyak 0,2 detik.`, `One fuel is ${cat.FUEL.price} coins and ${cat.FUEL.ms / 60_000} minutes at the pump. A car needs service after 3 months, or after a few hard races: a much stronger rival, or a finish within 0.2 seconds.`)}</p>
       </>}

@@ -20,7 +20,7 @@ import { PitReport, PitRow } from "./pit-crew";
 import { AdReport } from "./sponsor-window";
 import { picture } from "./race-street";
 import { XpGain } from "./xp-gain";
-import { useEnergy } from "./energy";
+import { useEnergy, useWorn } from "./energy";
 
 /** A racing helmet turned over and filled with coins. The dearer the table, the higher the heap. */
 export function PotIcon({ x, className }: { x: Table; className?: string }) {
@@ -100,7 +100,7 @@ function Knockout({ spot, stage, onBack, onEnter, onRace, onResume, onCrew }: Go
 
 /** After the semifinal the way to the final, and after the final who takes the pot. */
 export function PotResult({ out, onNext, onClose }: { out: Outcome; onNext: () => void; onClose: () => void }) {
-  const { state } = useGame(), { t } = useLang(), { spot, stage, won, coins } = out.pot!, x = table(spot.table), v = out.verdict!, f = field(spot), foe: Challenger = stage ? f.last : f.first, taker = takerOf(spot, stage);
+  const { state } = useGame(), { t } = useLang(), worn = useWorn(), { spot, stage, won, coins } = out.pot!, x = table(spot.table), v = out.verdict!, f = field(spot), foe: Challenger = stage ? f.last : f.first, taker = takerOf(spot, stage);
   return (
     <GameWindow open onOpenChange={(o) => { if (!o) onClose(); }} size="sm" title={stage ? t("Hasil final", "Result of the final") : t("Hasil semifinal", "Result of the semifinal")} footer={<Button onClick={onNext}>{won && !stage ? t("Lanjut ke final", "On to the final") : t("Selesai", "Done")}</Button>}>
       <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><h3 role="status" className="wide text-xl">{coins ? t("Semua koinnya milikmu!", "All the coins are yours!") : won ? t("Kamu masuk final!", "You are in the final!") : v.falseStart ? t("Start terlalu cepat", "You jumped the start") : t("Kamu kalah", "You lost")}</h3></div>
@@ -112,7 +112,7 @@ export function PotResult({ out, onNext, onClose }: { out: Outcome; onNext: () =
       <XpGain out={out} won={won} />
       {out.pit && <PitReport pit={out.pit} />}
       <AdReport ads={out.ads} />
-      {out.strain && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t("Balapan berat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A hard race! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
+      {out.strain && <p className="mt-3 rounded-md bg-warning-soft p-3 text-sm text-warning">{t("Balapan berat!", "A hard race!")} {worn(out.strain)}</p>}
     </GameWindow>
   );
 }

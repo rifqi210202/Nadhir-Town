@@ -22,6 +22,7 @@ import { INSURE } from "@/game/insure";
 import { usePolicyText } from "./insure-window";
 import { InsureIcon } from "@/components/ui/game-icons";
 import * as cat from "@/game/catalog";
+import { isElectric } from "@/game/charge";
 import { carStop, carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { member } from "@/game/kopdar";
@@ -84,7 +85,7 @@ export function CarWindow({ onInsure, car, onClose, onPaint, onLivery, onPlate, 
           <Button variant="secondary" disabled={learning || !own.place} onClick={onTour}><MapIcon className="size-6" />{t("Jalan-jalan", "Long trip")}</Button>
           <Button variant="secondary" onClick={onRace}><Flag aria-hidden className="size-5" />{t("Balapan", "Race")}</Button>
           <Button variant="secondary" onClick={onLook}><Car3dIcon className="size-6" />{t("Lihat 3D", "See in 3D")}</Button>
-          <Button variant="secondary" className="px-2!" onClick={onCare}><WrenchIcon className="size-6" />{t("Bensin dan servis", "Fuel, service")}</Button>
+          <Button variant="secondary" className="px-2!" onClick={onCare}><WrenchIcon className="size-6" />{isElectric(own) ? t("Baterai dan servis", "Battery, service") : t("Bensin dan servis", "Fuel, service")}</Button>
           <Button variant="secondary" disabled={!washable} onClick={onWash}><SpongeIcon className="size-6" />{dirty ? t("Cuci mobil", "Wash car") : t("Masih bersih", "Still clean")}</Button>
           <Button variant="secondary" className={clsx(last && "col-span-2")} disabled={learning || state.level < RENT.level} onClick={onRent}><RentIcon className="size-6" />{state.level < RENT.level ? t(`Sewakan, level ${RENT.level}`, `Rent out, level ${RENT.level}`) : t("Sewakan", "Rent out")}</Button>
           <Button variant="ghost" className={clsx(last && "col-span-2")} disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>

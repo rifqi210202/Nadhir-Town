@@ -19,7 +19,7 @@ import * as tk from "./trucks.ts";
 import * as ld from "./land.ts";
 import * as wk from "./works.ts";
 import * as ev from "./ev.ts";
-import { chargingAt, DEALER_CHARGE, freePlugs, HOME, homeDealer, NEW_POWER, plugsIn, speeds, stationGems, tokenDigits, tokens, WALLBOX } from "./charge.ts";
+import { careFor, chargingAt, DEALER_CHARGE, freePlugs, HOME, homeDealer, NEW_POWER, plugsIn, speeds, stationGems, tokenDigits, tokens, WALLBOX } from "./charge.ts";
 import { evNumbers, lookOf } from "../../scripts/cars/ev.js";
 import { bodyOf } from "../../scripts/cars/models.js";
 import * as du from "./duel.ts";
@@ -2121,4 +2121,15 @@ test("electric cars charge at the station for coins or gems, at home on tokens, 
   refuses("gone", () => run(flat, "buyToken", { id: "t", kwh: 7 }, T)); assert.match(tokenDigits("t1"), /^(\d{4} ){4}\d{4}$/); assert.equal(tokenDigits("t1"), tokenDigits("t1")); assert.notEqual(tokenDigits("t1"), tokenDigits("t2")); assert.equal(newGame("tester", id).power.kwh, 20);
   // The save: a car that charges can be kept, one from before v2.04 too, and nonsense is refused.
   for (const st of [home, at, free]) assert.ok(readBackup(makeBackup(st, T), T)); const old = JSON.parse(makeBackup(at, T)); delete old.save.cars[1].shop.at; delete old.save.power; assert.ok(readBackup(JSON.stringify(old), T)); old.save.cars[1].shop.at = "moon"; assert.equal(readBackup(JSON.stringify(old), T), null); assert.ok(!forLoft(WALLBOX) && !forLoft("charger"));
+});
+
+test("electric cars have a battery and coolant to look at, not oil and plugs", () => {
+  const day = 86_400_000, late = T + cat.WEAR.days * day, g = game({ coins: 5000 }), ev1 = { ...g.cars[0], id: "e1", model: ev.evCars[0].id, place: null }, s = upgradeSave({ ...g, level: 14, cars: [...g.cars, ev1] }, T), of = (st: State) => st.cars.find((c) => c.id === "e1")!;
+  const names = (c: { model: string }) => careFor(c).map((k) => k.name[0]); assert.deepEqual(names(ev1), ["Cek baterai", "Cek pendingin", "Kampas rem", "Saringan kabin"]); assert.deepEqual(names(s.cars[0]), cat.care.map((k) => k.name[0])); assert.equal(cat.care[0].name[0], "Oli mesin");
+  // Only the words differ: ids, prices, times and races stay, so old saves keep what they know.
+  assert.deepEqual(careFor(ev1).map(({ name: _, ...k }) => k), cat.care.map(({ name: _, ...k }) => k)); assert.deepEqual(careDue(of(s), late).map((x) => x.k.name[1]), ["Battery check", "Coolant check", "Brake pads", "Cabin filter"]);
+  const done = run(s, "service", { car: "e1", parts: ["oil", "plugs"] }, late).state; assert.equal(done.coins, 5000 - 200); assert.deepEqual(careDue(of(done), late).map((x) => x.k.id), ["brakes", "filter"]);
+  // A hard race says which parts wore.
+  const slow = { launch: 9000, shifts: [9001, 9002, 9003] }, boss = cat.rivals.toSorted((a, b) => cat.powerAt(b.car, b.engine) - cat.powerAt(a.car, a.engine)).find((r) => r.level <= 14)!, weak = ev.evCars.toSorted((a, b) => a.power - b.power)[0].id, st = { ...s, cars: s.cars.map((c) => (c.id === "e1" ? { ...c, model: weak } : c)) };
+  const out = run(run(st, "openRace", { id: "r", car: "e1", rival: boss.id, practice: false, seed: 7 }, T).state, "finishRace", { id: "r", inputs: slow }, T); assert.deepEqual(out.strain, { hard: true, tight: false, electric: true });
 });

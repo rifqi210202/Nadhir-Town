@@ -1106,7 +1106,14 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Free at the dealer** makes the station the convenient choice, not the cheap one: it charges every brand, and the race windows offer it directly. The dealer means a visit to the map.
 - **The name PLN** and its logo are not in the game, the tokens are just called token listrik.
 - **A double click bought too much.** After the charger was bought, the button moved and the second click landed on a token. What was opened now stays open, and the token buttons rest for a moment after a purchase. Found by `PART=electric`.
-- **Still odd.** Service of an electric car still lists engine oil and spark plugs.
+- **Still odd then, done in v2.05.** Service of an electric car listed engine oil and spark plugs.
+
+## Service for electric cars (v2.05, 2026-12-29)
+
+- **Asked for.** A check of the battery and the coolant instead of oil and plugs. The air filter became a cabin filter, since an electric car has no intake either.
+- **Same ids, other names.** `careFor` gives the parts of a car under their own names. The ids, prices, times and wear stay, so no save changes.
+- **After a hard race** the result says what wore. The result windows do not know the car, so `strain.electric` tells them.
+- **Still odd.** The engine window of an electric car still sells a turbo, injectors and other parts of a gasoline engine.
 
 ## Known limits
 

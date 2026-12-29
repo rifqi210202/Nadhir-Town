@@ -24,7 +24,7 @@ import { createOval, type OvalScene } from "./oval-scene";
 import { AdReport, SponsorRow } from "./sponsor-window";
 import { Weather } from "./weather";
 import { XpGain } from "./xp-gain";
-import { useEnergy } from "./energy";
+import { useEnergy, useWorn } from "./energy";
 
 const wheels: Record<Wheel, { name: Text; tone: string }> = { perfect: { name: ["Sempurna", "Perfect"], tone: "bg-success text-on-success" }, good: { name: ["Bagus", "Good"], tone: "bg-coins text-hud" }, slow: { name: ["Lambat", "Slow"], tone: "bg-danger text-on-danger" } };
 const useTime = () => { const { lang } = useLang(), f = (n: number) => n.toLocaleString(lang === "id" ? "id-ID" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return { gap: (s: number) => `+${f(s)}`, lap: (ticks: number) => { const s = ticks / OVAL.hz, m = Math.floor(s / 60); return m ? `${m}:${s % 60 < 10 ? "0" : ""}${f(s % 60)}` : f(s); } }; };
@@ -139,7 +139,7 @@ function OvalRun({ open, car, onDone }: { open: OpenOval; car: OwnedCar; onDone:
 
 /** S120. All eight in order, your stop, and what it paid. */
 function OvalResult({ out, onClose, onNext, onAgain, stuck }: { out: Outcome; onClose: () => void; onNext: () => void; onAgain: () => void; stuck: string | null }) {
-  const { state, pending } = useGame(), { t } = useLang(), time = useTime(), d = out.oval!, x = oval(d.oval), lap = ringOf(d.oval).lap, tones = ["bg-coins text-hud", "bg-line text-ink", "bg-[#d98b4a] text-hud"];
+  const { state, pending } = useGame(), { t } = useLang(), worn = useWorn(), time = useTime(), d = out.oval!, x = oval(d.oval), lap = ringOf(d.oval).lap, tones = ["bg-coins text-hud", "bg-line text-ink", "bg-[#d98b4a] text-hud"];
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Hasil balapan oval", "Oval race result")} footer={<><Button variant="secondary" onClick={onNext}>{t("Pilih sirkuit", "Other ovals")}</Button><Button disabled={stuck !== null} loading={!!pending} onClick={onAgain}>{stuck || t("Balapan lagi", "Race again")}</Button></>}>
       <div className="grid gap-4 md:grid-cols-2 short:grid-cols-2">
@@ -150,7 +150,7 @@ function OvalResult({ out, onClose, onNext, onAgain, stuck }: { out: Outcome; on
           <h4 className="mt-3 text-sm font-bold">Pit stop</h4>{d.stops ? <ul className="mt-1 flex flex-wrap gap-1.5">{d.wheels.map((w, i) => <li key={i} className={clsx("rounded-pill px-2 text-sm leading-6 font-semibold", wheels[w].tone)}>{t(`Ban ${i + 1}`, `Tire ${i + 1}`)}: {t(...wheels[w].name)}</li>)}</ul> : <p className="text-sm text-muted">{t("Kamu tidak masuk pit, jadi bensin atau baterainya habis di jalan. Tekan Masuk pit sebelum putaran terakhir.", "You did not stop, so you ran out of energy. Press Pit stop before the last lap.")}</p>}
           <XpGain out={out} won={!d.place} /><AdReport ads={out.ads} /></div>
         <div className="min-w-0"><ol aria-label={t("Urutan finis", "Finishing order")} className="space-y-1">{d.order.map(({ who, gap }, i) => { const f = d.field[who]; return <li key={who} className={clsx("flex items-center gap-2 rounded-md border-2 px-2 py-0.5", f ? "border-line" : "border-cta bg-warning-soft")}><span className={clsx("wide grid size-7 shrink-0 place-items-center rounded-pill text-sm", tones[i] ?? "bg-surface-sunken text-muted")}>{i + 1}</span><Avatar look={f?.look ?? state.avatar} crop="face" className="size-8 shrink-0 rounded-pill bg-sky" /><span className="min-w-0 grow leading-4.5"><b className="block truncate">{f?.name ?? t("Kamu", "You")}</b>{f && <span className="block truncate text-sm text-muted">{cat.carModel(f.car).name}</span>}</span>{f && <CarSprite small model={f.car} paint={f.paint} rim={f.rim} view="side" className="w-13! shrink-0 max-sm:hidden" />}<span className="shrink-0 text-sm font-semibold tabular-nums">{i ? (gap * 24 >= lap ? t(`+${Math.floor((gap * 24) / lap)} putaran`, `+${Math.floor((gap * 24) / lap)} ${gap * 24 >= lap * 2 ? "laps" : "lap"}`) : time.gap(gap)) : t("Juara", "Winner")}</span></li>; })}</ol>
-          {out.strain && <p className="mt-2 flex items-center gap-2 rounded-md bg-warning-soft p-2 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan ketat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A close race! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}</div></div>
+          {out.strain && <p className="mt-2 flex items-center gap-2 rounded-md bg-warning-soft p-2 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan ketat!", "A close race!")} {worn(out.strain)}</p>}</div></div>
     </GameWindow>
   );
 }

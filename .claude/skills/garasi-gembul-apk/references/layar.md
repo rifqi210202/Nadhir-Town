@@ -12,11 +12,11 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S02 | `Start` | `game/play.tsx:31` | The game has no accounts by choice: a name is all it asks, and the save stays in this browser |
 | S04 | `Garage` | `game/garage.tsx:117` | the home of the game |
 | S06 | `JobsWindow` | `game/jobs-window.tsx:46` | Pick a job and who does it, or look at the one that is running |
-| S07 | `CarWindow` | `game/windows.tsx:46` |  |
-| S08 | `CarShop` | `game/windows.tsx:119` | with the land for your businesses, and your own cars on the last tab so stored cars stay reachable |
+| S07 | `CarWindow` | `game/windows.tsx:47` |  |
+| S08 | `CarShop` | `game/windows.tsx:120` | with the land for your businesses, and your own cars on the last tab so stored cars stay reachable |
 | S09 | `EngineWindow` | `game/engine-parts.tsx:53` | performance. Eight parts with five levels each. Every level costs coins and takes hours |
 | S09 | `PartWindow` | `game/parts.tsx:19` | everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on |
-| S09 | `PaintWindow` | `game/windows.tsx:98` | paint only. The preview is free; paying happens on the check button |
+| S09 | `PaintWindow` | `game/windows.tsx:99` | paint only. The preview is free; paying happens on the check button |
 | S10 | `EditGarage` | `game/garage.tsx:313` | Moves are a draft until Save. Buying and selling happen at once |
 | S10 | `RoomWindow` | `game/room-window.tsx:17` | the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor |
 | S12 | `RaceWindow` | `game/race.tsx:157` | : the town map, the list of rivals, the race and its result |
@@ -136,7 +136,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S141 | `TravelWindow` | `game/travel-window.tsx:73` | The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos |
 | S142 | `TravelWindow` | `game/travel-window.tsx:73` | The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos |
 | S143 | `LandShelf` | `game/plot-window.tsx:28` | The land for your own businesses, in the shop. You do not pick the spot; the town gives you one |
-| S143 | `CarShop` | `game/windows.tsx:119` | with the land for your businesses, and your own cars on the last tab so stored cars stay reachable |
+| S143 | `CarShop` | `game/windows.tsx:120` | with the land for your businesses, and your own cars on the last tab so stored cars stay reachable |
 | S144 | `AmbulanceWindow` | `game/ambulance-window.tsx:64` | The hospital: the yard with your ambulances, what people ask for, every car, and the ladder up to the Alphard |
 | S145 | `AmbulanceWindow` | `game/ambulance-window.tsx:64` | The hospital: the yard with your ambulances, what people ask for, every car, and the ladder up to the Alphard |
 | S146 | `TruckWindow` | `game/truck-window.tsx:64` | Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD |
@@ -183,7 +183,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/drift-window.tsx` | 27 | startDrift, finishDrift | The course as a small map. |
 | `game/duel.tsx` | 11 |  | S116. Races against the neighbors and the people from the coffee meets. |
 | `game/dyno-window.tsx` | 24 | finishDyno | S132. Which car goes on the rollers, what it showed last time, and the marks that pay a prize. |
-| `game/energy.tsx` | 1 |  | What a car runs on, in words and as an icon. Electric cars have a battery, the others a tank. Without a car it names both. |
+| `game/energy.tsx` | 2 |  | What a car runs on, in words and as an icon. Electric cars have a battery, the others a tank. Without a car it names both. |
 | `game/engine-parts.tsx` | 9 | tuneRush, tuneDone, tuneUp | The level of a part as five lamps. The one that is being worked on blinks. |
 | `game/ev-dealer.tsx` | 8 | evBuy | The mark of an electric car. |
 | `game/ev-district.tsx` | 12 |  | The charging station stands on one of the two plots without a dealer, the other one has trees. |

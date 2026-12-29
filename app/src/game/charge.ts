@@ -1,5 +1,5 @@
 // Charging electric cars: at the public station (SPKLU) for coins or gems, at home on prepaid electricity, and for free at the dealer of its own brand. What is in the battery is kept in `car.fuel`, like the tank of any other car.
-import { GEMS } from "./catalog.ts";
+import { care, GEMS, type Care, type CareId } from "./catalog.ts";
 import type { OwnedCar, State } from "./engine.ts";
 import { brands, isEv } from "./ev.ts";
 import type { Text } from "./i18n.tsx";
@@ -35,6 +35,10 @@ export const stationGems = (units: number, id: SpeedId) => Math.max(1, Math.ceil
 export const WALLBOX = "wallbox", chargers: readonly string[] = [WALLBOX, "charger"];
 export const isCharger = (item: string) => chargers.includes(item);
 export const isElectric = (c: Pick<OwnedCar, "model">) => isEv(c.model);
+/** What an electric car has instead of oil, plugs and an air filter. The ids, prices and times stay the same, so a car keeps what is known about it. */
+const evCare: Partial<Record<CareId, Text>> = { oil: ["Cek baterai", "Battery check"], plugs: ["Cek pendingin", "Coolant check"], filter: ["Saringan kabin", "Cabin filter"] }, careEv: Care[] = care.map((k) => ({ ...k, name: evCare[k.id] ?? k.name }));
+/** What wears on this car, each part under its own name. */
+export const careFor = (c: Pick<OwnedCar, "model">) => (isElectric(c) ? careEv : care);
 /** The dealer where this car charges for free. */
 export const homeDealer = (model: string) => brands.find((b) => b.models.includes(model));
 /** How many chargers stand in the garage. One in storage does nothing. */

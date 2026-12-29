@@ -15,7 +15,7 @@ import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { dealerNow } from "./dealer.ts";
 import { evModel, evToday } from "./ev.ts";
-import { DEALER_CHARGE, freePlugs, HOME, isElectric, isPlug, NEW_POWER, plugsIn, speedOf, stationGems, type Plug, type Power, type SpeedId, tokens } from "./charge.ts";
+import { careFor, DEALER_CHARGE, freePlugs, HOME, isElectric, isPlug, NEW_POWER, plugsIn, speedOf, stationGems, type Plug, type Power, type SpeedId, tokens } from "./charge.ts";
 import { AUCTION, isSpan, isStart, liveNow, lotCar, mineNow, readLot, sessionOf, slotsLeft, valueOf, yours, YOU, type Live, type Mine, type SpanId, type StartId } from "./auction.ts";
 import { dig, finds, isKind, JUNK, kinds, lacks, progress, searches, spareCount, spares, yardNow, type Count, type Dug, type PartKind, type Project } from "./junkyard.ts";
 import { questNow, weekly } from "./quest.ts";
@@ -229,7 +229,7 @@ export type Reward = { coins?: number; credits?: number; xp?: number; levels: nu
 /** The ways past an obstacle on the map. */
 export type Way = "car" | "rope" | "hand" | "around";
 export type Outcome = { /** Something happened to this car on the way, see insure.ts. */ hit?: { car: string; id: ins.HitId; co?: ins.CoId }; /** What the trucks that came back earned, see trucks.ts. */ fleet?: tk.FleetResult; /** What the ambulances that came back earned, see ambulance.ts. */ aid?: am.AidResult; /** What the vans that came in earned, see travel.ts. */ travel?: tv.TravelResult; /** How a taxi ride went, see taxi.ts. */ taxi?: tx.TaxiResult; /** How a driving lesson went, see school.ts. */ lesson?: sc.SchoolResult; /** What the dyno showed, see dyno.ts. */ dyno?: dy.DynoResult; /** How a drag race over a distance ended, see strip.ts. */ strip?: sr.StripResult; reward?: Reward; /** How a tow job went. `rank` is the new step, when the stars reached one. */ tow?: TowResult; /** How an engine turned out. `rank` is the new step, when the stars reached one. */ bench?: BenchResult; /** How the fireworks show went. */ fireworks?: ShowResult; /** Who brought a rented car back. `fame` is the new step, when the stars reached one. */ rent?: Lease & { id: string; fame?: number }; /** How you got past an obstacle. `hits` are the good presses, by hand. */ cleared?: { how: Way; hits?: number }; /** The lunch box made this stop pay more. */ fed?: true; /** Records of yours that this race broke. */ records?: BestId[]; /** How a gift was received. The coins and gems of new bows are in the reward. */ given?: GiftResult; /** How a drift race ended. */ drift?: DriftResult; /** How an oval race ended. */ oval?: ov.OvalResult; /** How a quiz ended. The coins, gems and XP are in the reward. */ quiz?: QuizResult; /** How a show at the drive-in went. `first`: three stars for this film for the first time. */ show?: Bill & { film: string; first: boolean; /** More stars than ever for this film. */ record: boolean }; /** What the race did for the brands on the cars that were in it. `full` when it reached the goal of the week. */ ads?: { deal: string; add: number; full: boolean }[]; /** A sponsor paid. `end` is the end of the contract, "full" when no week was missed. */ deal?: { brand: string; end?: "full" | "part" }; /** A sticker was bought. `full` brought the gift for all stickers of that shop, which is in the reward. */ sticker?: { id: string; full: boolean }; /** A dream car was shown. Without stars it is not alike enough and nothing was paid. `full` brought the gift for all dreams of this neighbor, which is in the reward. */ dream?: { id: string; stars: number; dress: Dress; wrong: DreamKey[]; memory: boolean; again: boolean; full: boolean }; /** The part that is still wrong, or null when nothing is. */ hint?: DreamKey | null; /** A ride with a special guest. The gifts of new friendships are in the reward. */ ride?: { who: string; stars: number; hearts: number; bonds: number[] }; /** The pages of the album that a photo helped to fill. */ pages?: string[]; /** What a talk at the coffee shop brought. `bond` is set when you got closer. */ talk?: { good: boolean; fame: number; fresh: boolean; bond?: number; all?: true }; /** How many of the coins were for collecting quickly. */ quick?: number; /** How a tire change ended. The coins and the XP are in the reward. */ tires?: TireResult; race?: State["race"]; verdict?: Verdict; capped?: boolean; prize?: Drawn; /** This job got you to the next level of mastery. The prize is in the reward. */ mastery?: { job: string; level: number }; /** Which bonus was in the golden chest. The coins and the XP are in the reward. */ chest?: { bonus: string }; /** A coin race. `coins` is the pot, only for the winner of the final. */ pot?: { spot: Spot; stage: 0 | 1; won: boolean; coins?: number }; /** A race of a championship: the place in it, and in the end the place in the season. */ champ?: { id: string; run: Season; place: number; end?: { place: number; first: boolean } }; /** A finished team race. `cup` is set when it brought the cup, `first` when it was the first one of its kind. */ prix?: PrixVerdict & { id: string; stage: number; cup?: true; first?: true }; /** The car that changed hands. */ bet?: { won: boolean; car: OwnedCar }; /** The heart a neighbor just gave, counted from 1. */ heart?: number; /** The garage was full, so the new thing went to storage. */ stored?: boolean; /** What a search in the junkyard brought. */ dug?: Dug; /** Cars from the daily gifts. */ cars?: { id: string; model: string; stored: boolean }[];
-  /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean };
+  /** The race was hard on the car, because the rival was much stronger or the finish was close. */ strain?: { hard: boolean; tight: boolean; /** The car is electric, so other parts wore. */ electric?: true };
   /** The race crew that was there, and what they added. It is already in the reward. `spared` means the strain did no harm. */ pit?: { crew: string[]; coins: number; xp: number; free: boolean; spared: boolean };
   /** The car that came out of the gacha, how many of that model you had before, and whether it went to storage. */ gacha?: { model: string; had: number; stored: boolean };
   /** How a sale in the auction hall ended: the price, and whether the car went to storage. */ sale?: { won: boolean; price: number; stored?: boolean };
@@ -264,11 +264,11 @@ export function tank(c: Pick<OwnedCar, "model" | "fuel">) { const cap = cat.carM
 /** Where the car is being worked on, or null once that is done. */
 export const inShop = (c: Pick<OwnedCar, "shop">, now: number) => (c.shop && now < c.shop.endsAt ? c.shop : null);
 /** How each part of the car is doing. `worn` goes from 0 to 1, and at 1 it needs service. */
-export const careOf = (c: Pick<OwnedCar, "care">, now: number) => cat.care.map((k) => {
+export const careOf = (c: Pick<OwnedCar, "care" | "model">, now: number) => careFor(c).map((k) => {
   const { at, races } = c.care?.[k.id] ?? { at: now, races: 0 }, ms = cat.WEAR.days * 86_400_000, worn = Math.min(1, Math.max(races / k.races, (now - at) / ms, 0));
   return { k, worn, due: worn >= 1, races: Math.max(0, k.races - races), days: Math.max(0, Math.ceil((at + ms - now) / 86_400_000)) };
 });
-export const careDue = (c: Pick<OwnedCar, "care">, now: number) => careOf(c, now).filter((x) => x.due);
+export const careDue = (c: Pick<OwnedCar, "care" | "model">, now: number) => careOf(c, now).filter((x) => x.due);
 /** Why this car cannot go out for that much fuel, or null when it is ready. */
 export type Stop = "trip" | "bet" | "pump" | "workshop" | "hit" | "care" | "fuel";
 export function carStop(s: Pick<State, "trips" | "bet">, c: OwnedCar, now: number, units = cat.FUEL.perRace): Stop | null {
@@ -417,6 +417,7 @@ export const pitSaves = (s: State, ids: readonly string[], what: "fuel" | "care"
 /** Takes the fuel for a race or a drive out of this car. One that needs service stays home. */
 const drive = (s: State, c: OwnedCar, units: number, now: number, free = false) => { need(!c.hit, "damaged"); need(!careDue(c, now).length, "care"); const { amount } = tank(c); need(amount >= units, "fuel"); if (!free) c.fuel = amount - units; c.dirt = mud(c, units, now); };
 /** One hard race more for every part. */
+const volts = (c: OwnedCar) => (isElectric(c) ? { electric: true as const } : {});
 const wear = (c: OwnedCar, now: number) => { c.care ??= {}; for (const k of cat.care) { const x = (c.care[k.id] ??= { at: now, races: 0 }); x.races++; } };
 
 export function newGame(name: string, id: () => string): State {
@@ -531,7 +532,7 @@ function raceResult(s: State, r: NonNullable<State["race"]>, i: { inputs: RaceIn
     const own = r.power ?? carPower(car), theirs = cat.rivalPower(who), verdict = judge(r.seed, own, { power: theirs, skill: who.skill }, i.inputs, helpOf(r.crew ?? [], s.pit.races));
     need(times.every(Number.isFinite) && (lift === undefined || (Number.isFinite(lift) && lift >= launch)) && (verdict.falseStart || (shifts.length === 3 && times.every((t, k) => k === 0 || t > times[k - 1]))), "race");
     s.race = null; happened(s, "race_run", now); if (!verdict.falseStart) s.duel.form = formAfter(s.duel.form, verdict.score, own, theirs); happened(s, "perfect_shift", now, verdict.perfect);
-    const strain = { hard: theirs >= own * cat.WEAR.stronger, tight: Math.abs(verdict.score - verdict.rivalScore) <= cat.WEAR.close }, worn = !r.practice && !verdict.falseStart && (strain.hard || strain.tight);
+    const strain = { hard: theirs >= own * cat.WEAR.stronger, tight: Math.abs(verdict.score - verdict.rivalScore) <= cat.WEAR.close, ...volts(car) }, worn = !r.practice && !verdict.falseStart && (strain.hard || strain.tight);
     // The knockout goes on with the same car, and a car at stake may be gone: nothing happens to those.
     if (!r.practice && !r.stake && !potRace(r.rival)) ins.outing(s, car, now, true);
     // A race mechanic takes the wear of a hard race, once every so many.
@@ -982,7 +983,7 @@ export const actions = {
     if (d.day !== day) { d.day = day; d.used = 0; } if (paid) d.used++; d.open = null; d.n++; d.best[x.id] = Math.max(d.best[x.id] ?? 0, run.points); d.stars[x.id] = Math.max(had, stars);
     happened(s, "race_run", now); happened(s, "drift_run", now); const good = run.grades.filter((g) => g === "perfect").length; if (good) happened(s, "drift_perfect", now, good); if (!place) { happened(s, "race_won", now); happened(s, "drift_won", now); }
     const tight = Math.abs(run.points - field[0].points) <= field[0].points * 0.08; if (tight) wear(c, now); ins.outing(s, c, now, true); const coins = paid ? Math.round(x.coins * DRIFT.prize[place]) : 0;
-    const out: Outcome = { drift: { track: x.id, run, place, field, stars, first, record, paid }, ...(tight && { strain: { hard: false, tight } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * DRIFT.xpShare[place]), ...(first && { credits: x.gems }) }) };
+    const out: Outcome = { drift: { track: x.id, run, place, field, stars, first, record, paid }, ...(tight && { strain: { hard: false, tight, ...volts(c) } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * DRIFT.xpShare[place]), ...(first && { credits: x.gems }) }) };
     return advertise(s, out, [c.fit?.sponsor], { run: 1, win: Number(!place), perfect: 0, bite: 0, street: 0 });
   },
   /** Puts a car on the grid of an oval. The fuel is gone, and so is a race that was not finished. */
@@ -997,7 +998,7 @@ export const actions = {
     if (v.day !== day) { v.day = day; v.used = 0; } if (paid) v.used++; v.open = null; v.n++; v.best[x.id] = Math.min(had ?? ov.OVAL.cars, r.place); if (record) v.lap[x.id] = me.best;
     happened(s, "race_run", now); happened(s, "oval_run", now); if (place < 3) happened(s, "oval_podium", now); if (me.wheels.length === 4 && me.wheels.every((w) => w === "perfect")) happened(s, "pit_perfect", now); if (!place) { happened(s, "race_won", now); happened(s, "oval_won", now); }
     const tight = place < 2 && order[1].gap < 0.4; if (tight) wear(c, now); ins.outing(s, c, now, true); const coins = paid ? Math.round(x.coins * ov.OVAL.prize[place]) : 0;
-    const out: Outcome = { oval: { oval: x.id, place, order, field, time: r.tick, best: me.best, record, first, paid, wheels: me.wheels, stops: me.stops, passed: r.passed, walls: r.walls }, ...(tight && { strain: { hard: false, tight } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * ov.OVAL.xpShare[place]), ...(first && { credits: x.gems }) }) };
+    const out: Outcome = { oval: { oval: x.id, place, order, field, time: r.tick, best: me.best, record, first, paid, wheels: me.wheels, stops: me.stops, passed: r.passed, walls: r.walls }, ...(tight && { strain: { hard: false, tight, ...volts(c) } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * ov.OVAL.xpShare[place]), ...(first && { credits: x.gems }) }) };
     return advertise(s, out, [c.fit?.sponsor], { run: 1, win: Number(!place), perfect: 0, bite: 0, street: 0 });
   },
   /** Buys the plot of a business in town. From then on its building stands on the map. */
@@ -1099,7 +1100,7 @@ export const actions = {
     happened(s, "race_run", now); happened(s, "strip_run", now); const perfect = r.calls.filter((k) => k === "Perfect").length; if (perfect) happened(s, "perfect_shift", now, perfect); if (won) { happened(s, "race_won", now); happened(s, "strip_won", now); }
     const trophy = cleared && sr.strips.every((y) => v.won[y.id] === sr.rungs.length); if (trophy) give(s, i.id, sr.STRIP.trophy);
     const tight = ms !== null && Math.abs(ms - foeMs) <= sr.STRIP.tight * 1000; if (tight) wear(c, now); ins.outing(s, c, now, true); const coins = paid ? sr.coinsOf(x, o.rung, first) : 0;
-    const out: Outcome = { strip: { strip: x.id, rung: o.rung, foe, ms, foeMs, early: r.early, won, first, cleared, trophy, paid, record, reaction: r.launch === null ? 0 : Math.round(((r.launch - r.green) * 1000) / sr.STRIP.hz), start: r.start, calls: r.calls, fast }, ...(tight && { strain: { hard: false, tight } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * (won ? 1 : sr.STRIP.xpLost)), ...(cleared && { credits: x.gems }) }) };
+    const out: Outcome = { strip: { strip: x.id, rung: o.rung, foe, ms, foeMs, early: r.early, won, first, cleared, trophy, paid, record, reaction: r.launch === null ? 0 : Math.round(((r.launch - r.green) * 1000) / sr.STRIP.hz), start: r.start, calls: r.calls, fast }, ...(tight && { strain: { hard: false, tight, ...volts(c) } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * (won ? 1 : sr.STRIP.xpLost)), ...(cleared && { credits: x.gems }) }) };
     return advertise(s, out, [c.fit?.sponsor], { run: 1, win: Number(won), perfect, bite: Number(r.start === "bite"), street: 0 });
   },
   /** Opens a quiz. It uses up one of today at once, and stays open until the last answer. After the paid ones of a day it is practice. */

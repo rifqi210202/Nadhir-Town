@@ -31,7 +31,7 @@ import { AdReport, SponsorRow } from "./sponsor-window";
 import { TireSmoke } from "./tire-smoke";
 import { Weather } from "./weather";
 import { XpGain } from "./xp-gain";
-import { useEnergy } from "./energy";
+import { useEnergy, useWorn } from "./energy";
 
 type Scene = Awaited<ReturnType<typeof import("../../../scripts/strip/live.js")["createStrip"]>>;
 /** 750 m, 1 km, 1,25 km. */
@@ -151,7 +151,7 @@ function StripRun({ open, car, onDone }: { open: OpenStrip; car: OwnedCar; onDon
 
 /** S131. Both times, your shifts, and what it paid. */
 function StripResult({ out, onClose, onNext, onAgain, stuck }: { out: Outcome; onClose: () => void; onNext: () => void; onAgain: () => void; stuck: string | null }) {
-  const { state, pending } = useGame(), { t } = useLang(), far = useMeters(), sec = useSeconds(), d = out.strip!, x = strip(d.strip), who = d.foe.who, trophy = cat.item(STRIP.trophy), next = d.won && d.first && !d.cleared, good = d.calls.filter((c) => c === "Perfect").length;
+  const { state, pending } = useGame(), { t } = useLang(), worn = useWorn(), far = useMeters(), sec = useSeconds(), d = out.strip!, x = strip(d.strip), who = d.foe.who, trophy = cat.item(STRIP.trophy), next = d.won && d.first && !d.cleared, good = d.calls.filter((c) => c === "Perfect").length;
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={t(`Hasil ${far(x.meters)}`, `Result, ${far(x.meters)}`)} footer={<><Button variant="secondary" onClick={onNext}>{t("Pilih jarak", "Other distances")}</Button><Button disabled={stuck !== null} loading={!!pending} onClick={onAgain}>{stuck || (next ? t("Lawan berikutnya", "Next rival") : t("Balapan lagi", "Race again"))}</Button></>}>
       <div className="flex items-center gap-3"><Avatar look={{ ...state.avatar, face: d.won ? "grin" : "calm" }} crop="face" className="size-18 shrink-0 rounded-pill bg-sky" /><div><h3 role="status" data-final={d.won ? "won" : "lost"} className="wide flex items-center gap-2 text-xl">{d.won && <Trophy aria-hidden className="size-7 text-coins-ink" />}{d.early ? t("Start terlalu cepat", "You jumped the start") : d.won ? t("Kamu menang", "You won") : t("Belum menang", "Not this time")}</h3><span className="mt-1 flex w-fit rounded-pill bg-hud/70 px-1.5 py-0.5"><Stars n={state.strip.won[x.id] ?? 0} /></span></div></div>
@@ -162,7 +162,7 @@ function StripResult({ out, onClose, onNext, onAgain, stuck }: { out: Outcome; o
       {d.early ? <p className="mt-2 text-muted">{t("Tunggu sampai lampunya hijau, baru tekan.", "Wait until the light is green, then press.")}</p> : (
         <dl className="mt-3 divide-y divide-line">{[[t("Waktumu", "Your time"), d.ms === null ? t("Belum sampai finis", "Did not finish") : `${sec(d.ms, 3)} ${t("detik", "s")}`], [who.name, `${sec(d.foeMs, 3)} ${t("detik", "s")}`], [t("Kecepatan tertinggi", "Top speed"), `${d.fast} km/h`], [t("Reaksi", "Reaction"), `${sec(d.reaction)} ${t("detik", "s")}`], [t("Ban saat start", "Tires at the start"), d.start ? t(...(calls[d.start] as unknown as Text)) : "-"], [t("Oper gigi sempurna", "Perfect shifts"), t(`${good} dari ${d.calls.length}`, `${good} of ${d.calls.length}`)]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-muted">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>)}</dl>)}
       {d.record && <p className="mt-1 w-fit rounded-pill bg-success px-3 text-sm leading-6 font-bold text-on-success">{t("Rekor barumu di jarak ini!", "Your new record on this distance!")}</p>}
-      {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan ketat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A close race! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
+      {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan ketat!", "A close race!")} {worn(out.strain)}</p>}
     </GameWindow>
   );
 }

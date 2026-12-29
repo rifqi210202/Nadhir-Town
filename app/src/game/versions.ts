@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.05", date: "2026-12-29", name: ["Servis mobil listrik", "Service for electric cars"], changes: [
+    ["Mobil listrik tidak lagi ganti oli dan busi. Yang diservis sekarang: cek baterai, cek pendingin, kampas rem, dan saringan kabin. Harga dan lamanya tetap.", "Electric cars no longer need oil and spark plugs. Their service is now a battery check, a coolant check, brake pads and a cabin filter. Prices and times stay the same."],
+  ] },
   { id: "2.04", date: "2026-12-29", name: ["Baterai dan SPKLU", "Batteries and charging"], changes: [
     ["Mobil listrik sekarang memakai baterai, bukan bensin. Isinya sama seperti sebelumnya, dan jeriken hanya untuk mobil bensin.", "Electric cars now have a battery instead of fuel. What was in the tank is in the battery, and the jerrycan is only for the other cars."],
     ["SPKLU berdiri di Distrik EV pada Peta kunjungan, dengan tiga kecepatan: Biasa, Cepat, dan Kilat. Makin cepat makin mahal, dan bisa dibayar dengan koin atau gems.", "A public charging station stands in the EV District on the map, with three speeds: Normal, Fast and Ultra. The quicker, the more it costs, in coins or in gems."],

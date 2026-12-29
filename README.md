@@ -112,6 +112,7 @@ Mobil listrik memakai **baterai**, bukan bensin. Satu balapan memakai 2 baterai.
 
 - **Alat cas mobil listrik** dibeli di Tata, di SPKLU, atau di jendela mobilnya: 3.000 koin atau 6 gems. Satu alat untuk satu mobil sekali cas, dan alatnya harus berdiri di garasi.
 - Listrik garasi memakai **token prabayar**: 20 kWh 200 koin, 50 kWh 475 koin, atau 100 kWh 900 koin. Setiap token punya nomor 20 angka dan langsung masuk ke meteran. Setiap garasi mulai dengan 20 kWh gratis.
+- **Servis** mobil listrik berbeda: cek baterai, cek pendingin, kampas rem, dan saringan kabin. Tidak ada oli dan busi. Harga dan lamanya sama dengan mobil bensin.
 
 ## Asuransi mobil
 

@@ -22,7 +22,7 @@ import { PitReport, PitRow } from "./pit-crew";
 import { AdReport } from "./sponsor-window";
 import { picture } from "./race-street";
 import { XpGain } from "./xp-gain";
-import { useEnergy } from "./energy";
+import { useEnergy, useWorn } from "./energy";
 
 const metals = [["#ffe36b", "#d18a00"], ["#f2f6fa", "#8497a8"], ["#f0a96b", "#9c5423"]] as const;
 /** Gold, silver or bronze on a ribbon in the color of the class. */
@@ -116,7 +116,7 @@ function Season({ l, now, left, onBack, onRace, onCrew }: { l: League; now: numb
 
 /** First the times of this race, then the table. After the last race, the podium. */
 export function ChampResult({ out, onNext, onClose }: { out: Outcome; onNext: () => void; onClose: () => void }) {
-  const { state } = useGame(), { t } = useLang(), driver = useDriver(), { id, run, place, end } = out.champ!, l = league(id), k = run.rounds.length - 1, order = orderOf(id, run, k), early = run.rounds[k].score === null, [page, setPage] = useState<"race" | "table" | "end">("race"), table = tableOf(id, run);
+  const { state } = useGame(), { t } = useLang(), worn = useWorn(), driver = useDriver(), { id, run, place, end } = out.champ!, l = league(id), k = run.rounds.length - 1, order = orderOf(id, run, k), early = run.rounds[k].score === null, [page, setPage] = useState<"race" | "table" | "end">("race"), table = tableOf(id, run);
   const town = chapters[seasonOf(id, run.week).stops[k]], best = order[0].score!, shut = (x: boolean) => { if (!x) onClose(); };
   if (page === "table") return (
     <GameWindow open onOpenChange={shut} size="sm" title={t(`Klasemen setelah seri ${k + 1}`, `The table after race ${k + 1}`)} footer={<Button onClick={end ? () => setPage("end") : onNext}>{end ? t("Ke podium", "To the podium") : t("Seri berikutnya", "Next race")}</Button>}><Standings l={l} run={run} moved /></GameWindow>);
@@ -140,7 +140,7 @@ export function ChampResult({ out, onNext, onClose }: { out: Outcome; onNext: ()
           <span className="tabular-nums">{x.score === null ? "-" : i ? `+${(seconds(x.score) - seconds(best)).toFixed(2)} s` : `${seconds(x.score).toFixed(2)} s`}</span><b className="w-8 text-right tabular-nums">{x.points}</b></li>); })}</ol>
       {out.pit && <PitReport pit={out.pit} />}
       <AdReport ads={out.ads} />
-      {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan berat! Oli, busi, rem, dan saringan udara mobilmu ikut aus.", "A hard race! It wore on the oil, plugs, brakes and air filter of your car.")}</p>}
+      {out.strain && <p className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning"><WrenchIcon className="size-7 shrink-0" />{t("Balapan berat!", "A hard race!")} {worn(out.strain)}</p>}
     </GameWindow>
   );
 }
