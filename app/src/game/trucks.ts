@@ -18,8 +18,10 @@ export const truckKinds: { id: TruckKind; name: string; price: number; pay: numb
 ];
 export const truckStep = (k: TruckKind) => truckKinds.findIndex((x) => x.id === k);
 export const HAUL = { level: 7, xp: 8, perHour: 10 } as const;
-/** Every place in the yard, and what the Colt L300 for it costs. The first one comes with the business. */
-export const truckBays: number[] = [0, 7000, 11_000, 16_000];
+/** Every place in the yard, and what the Colt L300 for it costs. The first one comes with the business; the owner wants room for 20. */
+export const truckBays: number[] = [0, 7000, 11_000, 16_000, ...Array.from({ length: 16 }, (_, i) => 17_000 + i * 1000)];
+/** The picture of the yard shows this many places at a time. */
+export const ROW = 4;
 
 /** What stands behind the cab, in the livery of whoever rents it: Nadh Truck is only the name of the business. `bed` is the empty one; the pictures have a column for each. */
 export type TruckBody = "bed" | "veg" | "goods" | "live" | "parcel" | "mart" | "super" | "moving" | "fish" | "stage" | "coffee" | "snack";
@@ -95,6 +97,12 @@ export const truckStories: { says: Text; tip: number; food?: true }[] = [
 export function truckOut(a: Fleet, c: Truck, o: TruckOrder, now: number) {
   const { pay, cost } = truckOffer(a, c, o), j = truckJob(o.job), r = random((a.seed % 1_000_000_007) + a.n * 104_729 + c.id); r(); const fits = truckStories.flatMap((s, i) => (!!s.food === isFood(j.body) ? [i] : [])), story = fits[Math.floor(r() * fits.length)];
   c.body = j.body; c.job = { job: o.job, start: now, end: now + j.min * MIN, pay, cost, tip: Math.round(pay * truckStories[story].tip), story }; nextHauls(a);
+}
+/** Sends every truck that stands still to the request of the moment that brings it the most, the biggest truck first. The first request suits any truck, so none stays behind. */
+export function allOut(a: Fleet, now: number): Truck[] {
+  const free = a.cars.filter((c) => !c.job).sort((x, y) => truckStep(y.kind) - truckStep(x.kind));
+  for (const c of free) truckOut(a, c, truckOrders(a).filter((o) => truckOffer(a, c, o).able).sort((x, y) => truckOffer(a, c, y).profit - truckOffer(a, c, x).profit)[0], now);
+  return free;
 }
 export const haulProfit = (x: Haul) => x.pay + x.tip - x.cost;
 export const trucksBack = (a: Pick<Fleet, "cars">, now: number) => a.cars.filter((c) => c.job && now >= c.job.end);

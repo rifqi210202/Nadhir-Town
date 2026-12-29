@@ -1071,6 +1071,7 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Changed while building.** The first pictures had the name of the business on every truck. The owner wants the livery of whoever rents it, so the name is now only on the warehouse, and the box trucks and food trucks are painted for the renter, cab included.
 - **Start.** The owner wants one Colt L300 from the beginning and money as the only condition for a bigger truck, so there is no number of rentals to reach, unlike the ambulances.
 - **How.** Seven cabs times twelve bodies on two sheets. Four requests at a time, the second always for a food truck. The names of shops and couriers are made up.
+- **Twenty at once.** Asked for later: up to 20 trucks. The yard turns pages of four, and one button rents out every truck that stands still.
 - **Found on the way.** Four cards in a row were too narrow on a phone held sideways; there are two now.
 - **First guess.** Prices, pay and times.
 
