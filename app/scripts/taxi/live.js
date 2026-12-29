@@ -5,51 +5,28 @@ import { drop, makeStand, skinOf, wearLook } from "../cars/live.js";
 import { ARC, blur, seen } from "../cars/roll.js";
 import { detail, eye, ghost, layer, live } from "../cars/build.js";
 import { sign, word } from "../school/live.js";
+import { layout } from "./plan.js";
 
-const dice = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const walls = ["#ffd9a0", "#ffb3a0", "#bfe3f7", "#d8c7f5", "#c5ecc9", "#fff0c9", "#f7c6da", "#b9d4ea", "#f4a261", "#e9edf1"], roofs = ["#c8431a", "#1f6fc4", "#7a4320", "#2f9a48", "#6d3fdc", "#59636e"], shades = ["#e8443a", "#1f6fc4", "#2f9a48", "#ff8a1f", "#8a5cf0"];
 /** Rows of windows on a white wall, so the wall can still get any color. */
 function windows(rows) { const c = document.createElement("canvas"); c.width = 256; c.height = 64 * rows; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 256, c.height); for (let r = 0; r < rows; r++) for (let i = 0; i < 4; i++) { const y = r * 64 + 14, a = i * 64 + 15; x.fillStyle = "#e4e4e4"; x.fillRect(a - 4, y - 4, 42, 44); const g = x.createLinearGradient(a, y, a + 34, y + 36); g.addColorStop(0, "#9fdcf8"); g.addColorStop(0.5, "#d9f3ff"); g.addColorStop(0.52, "#7fc3e8"); g.addColorStop(1, "#5da6d2"); x.fillStyle = g; x.fillRect(a, y, 34, 36); x.fillStyle = "#fff"; x.fillRect(a + 15, y, 4, 36); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-/** Throws when the browser has no WebGL.
+/** Throws when the browser has no WebGL. Then soft.js draws the same town.
  * @param {HTMLCanvasElement} canvas
  * @param {{ town: { wide: number; deep: number; wall: number; block: number; road: number; line: number; cols: number; rows: number }; lights: (readonly [number, number])[]; places: { name: string; x: number; z: number; door: readonly [number, number]; color: string; along: "x" | "z"; side: number }[]; looks: (readonly [string, string])[]; picture: string; roof: string; rider: import("../../src/game/catalog.ts").Look; car: { look: any; skin?: HTMLCanvasElement | null; plate?: HTMLCanvasElement | null; spots?: { nose?: number[]; tail?: number[] } }; calm?: boolean }} o */
 export function createTaxi(canvas, { town, lights, places, looks, picture, roof: roofText, rider, car, calm = false }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.autoClear = false; detail.value = 420; layer.value = 9; ghost.value = 0;
+  let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, precision: "mediump", powerPreference: "low-power" }); } renderer.autoClear = false; detail.value = 420; layer.value = 9; ghost.value = 0;
   const { block: B, road: R, wide, deep, wall } = town, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.3, 420), trash = [], keep = (x) => (trash.push(x), x), sky = new THREE.Color("#9adcff"); scene.background = sky; scene.fog = new THREE.Fog(sky, 55, 150);
   const sun = new THREE.DirectionalLight("#fff4dc", 2.1); sun.position.set(-5, 10, 7); scene.add(sun, new THREE.HemisphereLight("#ffffff", "#b9cbd6", 1.55));
   const matte = (color, more) => keep(new THREE.MeshLambertMaterial({ color, ...more })), glossy = (color) => keep(new THREE.MeshPhongMaterial({ color, shininess: 80, specular: "#8899aa" })), glow = (color, more) => keep(new THREE.MeshBasicMaterial({ color, ...more }));
   const cube = keep(new THREE.BoxGeometry(1, 1, 1)), ball = keep(new THREE.SphereGeometry(1, 14, 10)), pole = keep(new THREE.CylinderGeometry(1, 1, 1, 12)), pad = keep(new THREE.PlaneGeometry(1, 1)), tent = keep(new THREE.ConeGeometry(0.72, 1, 4)), at = new THREE.Object3D(), tint = new THREE.Color(); tent.rotateY(Math.PI / 4);
   /** Many copies of one shape in one go: [x, y, z, sx, sy, sz, color, turn]. */
   const many = (shape, material, list) => { const m = new THREE.InstancedMesh(shape, material, Math.max(1, list.length)); m.count = list.length; list.forEach(([x, y, z, sx, sy, sz, c, h = 0], i) => { at.position.set(x, y, z); at.rotation.set(0, -h, 0); at.scale.set(sx, sy, sz); at.updateMatrix(); m.setMatrixAt(i, at.matrix); if (c) m.setColorAt(i, tint.set(c)); }); m.frustumCulled = false; scene.add(m); return m; };
-  const flats = { road: [], walk: [], white: [], yellow: [], grass: [] }, flat = (to, x, z, l, w, y) => flats[to].push([x, y, z, l, 1, w]), ground = keep(new THREE.PlaneGeometry(1, 1)); ground.rotateX(-Math.PI / 2);
+  const ground = keep(new THREE.PlaneGeometry(1, 1)); ground.rotateX(-Math.PI / 2);
 
   let ready = false; const far = keep(new THREE.TextureLoader().load(picture, () => { ready = true; }, undefined, () => { ready = true; })); far.colorSpace = THREE.SRGBColorSpace; far.wrapS = THREE.MirroredRepeatWrapping; far.repeat.set(8, 0.8); far.offset.set(0, 0.2);
   const drum = new THREE.Mesh(keep(new THREE.CylinderGeometry(210, 210, 56, 64, 1, true)), glow("#ffffff", { map: far, side: THREE.BackSide, fog: false, transparent: true, opacity: 0.75 })); drum.position.set(wide / 2, 22, deep / 2); scene.add(drum);
 
-  // Streets: dark asphalt over a light sidewalk, a dashed line in the middle, crossings where the lights are.
-  flats.walk.push([wide / 2, -0.03, deep / 2, wide + 90, 1, deep + 90]);
-  for (let c = 0; c < town.cols; c++) flat("road", c * B, deep / 2, R * 2, deep + R * 2, -0.012); for (let r = 0; r < town.rows; r++) flat("road", wide / 2, r * B, wide + R * 2, R * 2, -0.01);
-  for (let r = 0; r < town.rows; r++) for (let c = 0; c < town.cols - 1; c++) for (let i = 0; i < 6; i++) flat("white", c * B + R + 1.9 + i * 2.1, r * B, 1.1, 0.13, 0.004);
-  for (let c = 0; c < town.cols; c++) for (let r = 0; r < town.rows - 1; r++) for (let i = 0; i < 6; i++) flat("white", c * B, r * B + R + 1.9 + i * 2.1, 0.13, 1.1, 0.004);
-  // A yellow edge where nobody may park.
-  for (let c = 0; c < town.cols; c++) for (let r = 0; r < town.rows; r++) for (const [dx, dz] of [[1, 0], [0, 1]]) { if (c + dx >= town.cols || r + dz >= town.rows) continue; const x = c * B + (dx * B) / 2, z = r * B + (dz * B) / 2; for (const k of [-1, 1]) flat("yellow", x + dz * k * (R - 0.15), z + dx * k * (R - 0.15), dx ? B - 2 * R - 0.6 : 0.12, dz ? B - 2 * R - 0.6 : 0.12, 0.003); }
-
-  // Every block: four houses around a yard, or a park. Outside the last street stands one more row, so the town never ends in a field.
-  const r = dice(4711), small = [], tall = [], tops = [], pointed = [], awnings = [], doors = [], trunks = [], crowns = [], lamps = [], bulbs = [], benches = [], water = [];
-  const tree = (x, z, k = 0.8 + r() * 0.5) => { const c = ["#3fae3c", "#58c247", "#2f9a48"][Math.floor(r() * 3)]; trunks.push([x, 0.8 * k, z, 0.15 * k, 1.6 * k, 0.15 * k]); crowns.push([x, 2.2 * k, z, 1.1 * k, 1 * k, 1.1 * k, c], [x + 0.4 * k, 2.9 * k, z + 0.2, 0.75 * k, 0.7 * k, 0.75 * k, c]); };
-  const house = (x, z, l, w) => { const high = r() < 0.4 ? 6.5 + r() * 5 : 3.6 + r() * 1.6, c = walls[Math.floor(r() * walls.length)], top = roofs[Math.floor(r() * roofs.length)]; (high > 6 ? tall : small).push([x, high / 2, z, l, high, w, c]); if (high < 6 && r() < 0.6) pointed.push([x, high + 0.8, z, l * 1.02, 1.6, w * 1.02, top]); else tops.push([x, high + 0.12, z, l + 0.3, 0.28, w + 0.3, top]); if (high > 6 && r() < 0.5) tops.push([x + 0.8, high + 0.8, z - 0.5, 1.4, 1.2, 1.4, "#dfe7ee"]);
-    // A striped awning and a door on the street side.
-    const s = shades[Math.floor(r() * shades.length)]; for (const [dx, dz, ow] of [[1, 0, w], [-1, 0, w], [0, 1, l], [0, -1, l]]) { const n = 5; for (let i = 0; i < n; i++) { const q = ((i + 0.5) / n - 0.5) * ow * 0.8; awnings.push([x + dx * (l / 2 + 0.24) + dz * q, 1.62, z + dz * (w / 2 + 0.24) + dx * q, dx ? 0.5 : (ow * 0.8) / n, 0.14, dz ? 0.5 : (ow * 0.8) / n, i % 2 ? "#ffffff" : s]); } doors.push([x + dx * (l / 2 + 0.01), 0.65, z + dz * (w / 2 + 0.01), dx ? 0.05 : 0.9, 1.3, dz ? 0.05 : 0.9, "#5e3820"]); } };
-  const inner = B - 2 * wall - 0.9;
-  for (let c = -1; c < town.cols; c++) for (let q = -1; q < town.rows; q++) {
-    const x = (c + 0.5) * B, z = (q + 0.5) * B, edge = c < 0 || q < 0 || c === town.cols - 1 || q === town.rows - 1, park = (c === 1 && q === 1) || (c === 4 && q === 2);
-    if (park) { flat("grass", x, z, inner + 1, inner + 1, -0.02); water.push([x, 0.02, z, 2.6, 0.06, 1.9]); for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; tree(x + Math.cos(a) * 4.3, z + Math.sin(a) * 4.3); } for (const k of [-1, 1]) benches.push([x + k * 3.3, 0.3, z, 0.5, 0.14, 1.6, "#a8693a"]); continue; }
-    for (const a of [-1, 1]) for (const b of [-1, 1]) house(x + (a * (inner + 0.4)) / 4, z + (b * (inner + 0.4)) / 4, inner / 2 - 0.5, inner / 2 - 0.5); if (!edge) tree(x, z, 1.1);
-  }
-  // Lamps and small trees on the sidewalks.
-  for (let c = 0; c < town.cols; c++) for (let q = 0; q < town.rows; q++) for (const [a, b] of [[1, 0], [0, 1]]) { if (c + a >= town.cols || q + b >= town.rows) continue; for (const k of [-1, 1]) for (const f of [0.31, 0.69]) { const x = c * B + a * B * f + b * k * (R + 0.45), z = q * B + b * B * f + a * k * (R + 0.45); if (f < 0.5 === k > 0) { lamps.push([x, 1.7, z, 0.055, 3.4, 0.055, "#3a4653"], [x - b * k * 0.35, 3.4, z - a * k * 0.35, b ? 0.4 : 0.05, 0.05, a ? 0.4 : 0.05, "#3a4653"]); bulbs.push([x - b * k * 0.7, 3.32, z - a * k * 0.7, 0.18, 0.1, 0.18, "#fff3c4"]); } else tree(x + b * k * 0.15, z + a * k * 0.15, 0.62); } }
-
+  const { flats, small, tall, tops, pointed, awnings, doors, trunks, crowns, lamps, bulbs, benches, water } = layout(town);
   const brick = (rows, list) => { const t = keep(windows(rows)); many(cube, matte("#ffffff", { map: t }), list); };
   many(ground, matte("#c9d2da"), flats.walk); many(ground, matte("#5d6773"), flats.road); many(ground, glow("#eef3f7"), flats.white); many(ground, glow("#f2c230"), flats.yellow); many(ground, matte("#86d95c"), flats.grass);
   brick(2, small); brick(5, tall); many(cube, matte("#ffffff"), [...tops, ...awnings, ...doors, ...benches]); many(tent, matte("#ffffff", { flatShading: true }), pointed); many(pole, matte("#94623a"), trunks); many(ball, matte("#ffffff"), crowns); many(pole, matte("#ffffff"), lamps); many(ball, glow("#ffffff"), bulbs); many(pole, glossy("#58c8ee"), water);
@@ -78,7 +55,7 @@ export function createTaxi(canvas, { town, lights, places, looks, picture, roof:
   const crew = {}; for (const [model, paint] of looks) crew[model] ??= makeCar({ model, paint, lift: 0 });
 
   let ratio = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, w = 0, h = 0, frames = 0, gone = false, yaw = null, high = 0, spin = 0, triangles = 0;
-  const lost = (e) => e.preventDefault(); canvas.addEventListener("webglcontextlost", lost);
+  let away = 0; const lost = (e) => { e.preventDefault(); away = performance.now(); }, found = () => { away = 0; }; canvas.addEventListener("webglcontextlost", lost); canvas.addEventListener("webglcontextrestored", found);
   const resize = () => { const a = canvas.clientWidth, b = canvas.clientHeight; if (!a || !b) return false; const W = Math.round(a * ratio), H = Math.round(b * ratio); if (canvas.width !== W || canvas.height !== H) renderer.setSize(W, H, false); w = a; h = b; return true; };
   return {
     /** Draws one moment. `way` are the arrows, `goal` is where to stop, `lit` tells what a light shows, and `aboard` is true with the passenger in the car.
@@ -99,7 +76,7 @@ export function createTaxi(canvas, { town, lights, places, looks, picture, roof:
       const front = [Math.cos(yaw), Math.sin(yaw)]; for (const o of f.cars) { const dx = o.x - f.x, dz = o.z - f.z; if (Math.hypot(dx, dz) > 58 || (!f.above && dx * front[0] + dz * front[1] < -9)) continue; const [model, color] = looks[o.look], one = crew[model]; one.g.position.set(o.x, 0, o.z); one.g.rotation.y = -o.h; for (const q of one.s.wheels) q.rotation.set(0, 0, o.v < 0.1 ? 0 : -(now / 1000) * (o.v / one.s.wheelR)); paint(one, { ...one.look, paint: color }, null, 0); }
       const rate = f.v / mine.s.wheelR; spin = (spin - seen(Math.abs(rate)) * Math.sign(rate) * dt) % (Math.PI * 2); mine.s.wheels.forEach((q, i) => { q.rotation.set(0, i > 1 ? -f.steer : 0, spin); }); mine.g.position.set(f.x, 0, f.z); mine.g.rotation.y = -f.h; mine.s.up.rotation.x = calm ? 0 : Math.max(-0.05, Math.min(0.05, -f.steer * f.v * 0.016)); paint(mine, car.look, skinned, blur(Math.abs(rate)) * ARC); triangles = renderer.info.render.triangles;
     },
-    get load() { return triangles; }, get ready() { return ready; }, get ratio() { return ratio; },
-    dispose() { gone = true; canvas.removeEventListener("webglcontextlost", lost); drop(mine.own); for (const c of Object.values(crew)) drop(c.own); scene.traverse((o) => o.isInstancedMesh && o.dispose()); for (const x of trash) x.dispose(); live.skin.value = null; live.skinned.value = 0; live.whirl.value = 0; renderer.dispose(); },
+    get load() { return triangles; }, get ready() { return ready; }, get ratio() { return ratio; }, /** The graphics card took the picture away and did not give it back within a second. */ get lost() { return !!away && performance.now() - away > 1000; },
+    dispose() { gone = true; canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", found); drop(mine.own); for (const c of Object.values(crew)) drop(c.own); scene.traverse((o) => o.isInstancedMesh && o.dispose()); for (const x of trash) x.dispose(); live.skin.value = null; live.skinned.value = 0; live.whirl.value = 0; renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

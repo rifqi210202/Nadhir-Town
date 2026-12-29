@@ -74,6 +74,8 @@ Gedung hijau di **Peta kunjungan**, terbuka di level 3. Kamu bisa menarik penump
 3. Rating mulai dari **5,0**. Menabrak, menerobos lampu merah, naik trotoar, dan terlambat menurunkannya. Di bawah 2,5 penumpangnya turun.
 4. Rating 4,5 ke atas mendapat **tip**. Penumpang yang **buru-buru** atau **minta santai** memberi dua kali lipat.
 
+Kotanya selalu 3D, juga di HP yang kartu grafisnya tidak bisa dipakai. Di sana gambarnya sedikit lebih sederhana: livery mobilmu tidak ikut terlihat.
+
 Papan ketik: tombol panah atau WASD, dan V untuk ganti kamera. Tarif naik di jam sibuk (6 sampai 9 dan 16 sampai 19) dan malam hari. Penumpang ke-3, ke-6, dan ke-10 setiap hari memberi bonus, dan lima pangkat mitra menaikkan tarifmu sampai 50%.
 
 ## Sekolah mengemudi

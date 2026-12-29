@@ -996,6 +996,17 @@ The owner asked for an online taxi with an office on the map, and passengers "at
 - **One older check changed.** "The wheels turn on the oval" compared two moments 0.2 seconds apart and failed once at phone size. It now waits until the wheels have turned, and still fails when they never do. The market check sold two cars about 0.6 seconds apart, which the game takes for a double tap on a fast machine, so it now waits a little longer. Clicks that build a 3D place may take 40 seconds instead of 6, because the test machine has no graphics card.
 - **Not known yet:** what a person earns in ten minutes. With no limit a day the fares may turn out too high or too low next to other work.
 
+## The taxi is always in 3D (v1.92, 2026-12-29)
+
+The owner sent a picture of a taxi ride that was a flat plan from above, and asked for 3D. That was the view for browsers without WebGL.
+
+- **A second painter.** `soft.js` draws the same town without a graphics card. It turns every wall, roof and wheel into flat faces, leaves out what looks away from the camera, and fills the rest from far to near on a plain canvas. It takes the same input as `live.js`, so the window does not know the difference.
+- **One town.** The places of houses, trees and lamps moved to `plan.js`, which both painters read.
+- **It holds on.** WebGL is tried twice, the second time with less. A graphics card that gives up during a ride is replaced after a second, and the ride goes on. A livery that will not load no longer costs the 3D view.
+- **Simpler there:** all cars have one round shape in their own color, without livery, rims or neon.
+- **Not known yet:** how smooth `soft.js` is on a real slow phone. It lowers its sharpness and how far you can see when it falls behind.
+- The driving school still shows a plan from above without WebGL.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

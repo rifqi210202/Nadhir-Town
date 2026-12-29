@@ -3,6 +3,9 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.92", date: "2026-12-29", name: ["Taxi selalu 3D", "The taxi is always in 3D"], changes: [
+    ["Kota taxi online sekarang tampil 3D juga di HP dan browser yang kartu grafisnya tidak bisa dipakai. Denah datar dari atas sudah tidak ada.", "The town of the online taxi is now in 3D as well on phones and browsers whose graphics card can not be used. The flat plan from above is gone."],
+    ["Kalau gambar 3D berhenti di tengah jalan, perjalananmu tetap lanjut.", "When the 3D picture stops during a ride, your ride goes on."]] },
   { id: "1.91", date: "2026-12-29", name: ["Taxi online", "Online taxi"], changes: [
     ["Kantor taxi online berdiri di Peta kunjungan, mulai level 3. Kamu bisa menarik penumpang kapan saja, sebanyak yang kamu mau.", "The online taxi office opened on the map of Places to visit, from level 3. Drive passengers at any time, as many as you like."],
     ["Kamu menyetir mobilmu sendiri di kota 3D, dengan lampu merah, mobil lain, dan peta mini yang menunjukkan jalan.", "You drive your own car through a 3D town with red lights, other cars, and a little map that shows the way."],
