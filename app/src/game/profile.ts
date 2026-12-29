@@ -3,6 +3,7 @@ import { rungs, strips } from "./strip.ts";
 import { marks } from "./dyno.ts";
 import { ranks as taxiRanks } from "./taxi.ts";
 import { aidRanks } from "./ambulance.ts";
+import { truckRanks } from "./trucks.ts";
 import { ranks as travelRanks, spots as vanSpots } from "./travel.ts";
 import { lessons, lessonStars, licenses, licensesOf } from "./school.ts";
 import { specials } from "./bays.ts";
@@ -128,6 +129,8 @@ export const titles: Title[] = [
   { id: "beloved", name: ["Kesayangan Warga", "Darling of the Block"], rarity: "legendary", how: [`Kumpulkan ${BOWS.length} pita dari semua ${neighbors.length} tetangga`, `Collect all ${BOWS.length} bows from each of the ${neighbors.length} neighbors`], target: neighbors.length, of: (s) => Object.values(s.gifts.points).filter((p) => bowsFor(p) === BOWS.length).length },
   { id: "sideways", name: ["Jagoan Miring", "Sideways Ace"], rarity: "rare", how: ["Menangkan 10 balapan drift", "Win 10 drift races"], target: 10, of: n("drift_won") },
   { id: "leftturn", name: ["Raja Belok Kiri", "King of Left Turns"], rarity: "rare", how: ["Menangkan 10 balapan oval", "Win 10 oval races"], target: 10, of: n("oval_won") },
+  { id: "truckboss", name: ["Juragan Truk", "Truck Boss"], rarity: "rare", how: [`Sewakan truk ${truckRanks[2].at} kali`, `Rent out trucks ${truckRanks[2].at} times`], target: truckRanks[2].at, of: (s) => s.fleet.rentals },
+  { id: "bigrig", name: ["Raja Jalan Raya", "King of the Highway"], rarity: "legendary", how: ["Punya UD Trucks di Nadh Truck", "Own a UD at Nadh Truck"], target: 1, of: (s) => s.fleet.cars.filter((c) => c.kind === "ud").length },
   { id: "sirens", name: ["Juragan Ambulans", "Ambulance Boss"], rarity: "rare", how: [`Sewakan ambulans ${aidRanks[2].at} kali`, `Rent out ambulances ${aidRanks[2].at} times`], target: aidRanks[2].at, of: (s) => s.aid.rentals },
   { id: "firstclassaid", name: ["Penolong Kelas Atas", "First Class Helper"], rarity: "legendary", how: ["Punya ambulans Toyota Alphard 2026", "Own a Toyota Alphard 2026 ambulance"], target: 1, of: (s) => s.aid.cars.filter((c) => c.kind === "alphard").length },
   { id: "travelboss", name: ["Juragan Travel", "Travel Boss"], rarity: "rare", how: [`Antar ${travelRanks[2].at} penumpang travel`, `Take ${travelRanks[2].at} riders with your travel vans`], target: travelRanks[2].at, of: (s) => s.travel.riders },

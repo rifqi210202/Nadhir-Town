@@ -1065,6 +1065,14 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Found on the way.** The wide pictures of the travel road and the yard were cut off on wide, low screens, so cars stood beside their lane. Both now keep their shape. Requests used to change when a car was traded up; the list is now fixed until it is used.
 - **First guess.** Prices, pay, times and the number of rentals for each step.
 
+## Nadh Truck (v2.00, 2026-12-29)
+
+- **Asked for.** A business that rents out trucks: small and large boxes, pickups and food trucks, based on the Colt L300, Toyota Rangga, Hino Dutro, Isuzu Elf Giga, UD Trucks, Toyota Dyna and Mitsubishi Fuso, starting with the L300. Every job its own purpose, land from the shop, a long build that gems can finish, and a random place on the map.
+- **Changed while building.** The first pictures had the name of the business on every truck. The owner wants the livery of whoever rents it, so the name is now only on the warehouse, and the box trucks and food trucks are painted for the renter, cab included.
+- **How.** Seven cabs times twelve bodies on two sheets. Four requests at a time, the second always for a food truck. The names of shops and couriers are made up.
+- **Found on the way.** Four cards in a row were too narrow on a phone held sideways; there are two now.
+- **First guess.** Prices, pay, times and the number of rentals for each step.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -47,6 +47,11 @@ const popUps = ({ line, hood }, x0, x1) => hood(() => { line([[0.04, x0 + 0.01],
 const rounds = ({ disc, brakeDisc, chrome }, xs, y, r, ring = "#30363a") => { for (const x of xs) { disc(x, y, r, ring === "chrome" ? chrome(y - r, y + r) : ring); brakeDisc(x, y, r * 0.84); } };
 const pipes = ({ disc }, xs, y, r) => { for (const x of xs) { disc(x, y, r, "#c3c9cd"); disc(x, y, r * 0.7, BLACK); } };
 
+/** The side of a cab that sits on its front wheel: one door, a step under it, and the arch. */
+const cabSide = ({ line, side, crease, front, R, T, band }) => {
+  const back = front - 1.0; band(0.1, 0.33, "#33383c"); crease([[front + 0.5, T - 0.34], [back, T - 0.34]]); line(side([[front + 0.38, T - 0.02], [front + 0.38, 0.6]]), GAP, 0.009); line(side([[back + 0.5, T - 0.02], [back + 0.5, 0.42]]), GAP, 0.009); line(side([[back + 0.56, T - 0.2], [back + 0.7, T - 0.2]]), "#24282b", 0.03);
+  line(side(Array.from({ length: 25 }, (_, i) => { const a = -0.2 + (i / 24) * 3.54; return [front + (R + 0.05) * Math.cos(a), R + (R + 0.05) * Math.sin(a)]; })), "#24282b", 0.05);
+};
 const art = {
   /** Square eyes in a black grille, steel bumper, plain flat sides. */
   kijang(k) {
@@ -446,6 +451,50 @@ const art = {
     shape([[0, 0.42], [0.46, 0.42], [0.58, 0.24], [0, 0.24]], "#15181a"); bars(0.5, 0.25, 0.41, 2, "#3b4247", 0.01); disc(0.74, 0.35, 0.056, "#15181a"); disc(0.74, 0.35, 0.042, "#eef3f5"); plate(0.35); line([[0, 0.17], [0.86, 0.17]], "#2b3034", 0.04);
     tail(() => { const red = [[0.74, D - 0.46], [0.72, D - 0.06], [0.8, D + 0.02], [0.92, D + 0.02], [0.94, D - 0.46]]; shape(red, "#c21c17"); shape([[0.76, D - 0.44], [0.745, D - 0.32], [0.93, D - 0.32], [0.93, D - 0.44]], "#ff5a48"); shape([[0.745, D - 0.28], [0.74, D - 0.19], [0.93, D - 0.19], [0.93, D - 0.28]], "#f3e9e4"); k.lit((c) => shape(red, "#00ff00", c)); line([[0.68, D], [0.66, 0.42], [0, 0.42]], GAP, 0.008); box(-0.2, D - 0.34, 0.34, D - 0.28, 0.012, chrome(D - 0.34, D - 0.28)); plate(D - 0.48); box(-0.2, 0.14, 0.98, 0.23, 0.02, "#2b3034"); box(0.6, 0.3, 0.78, 0.335, 0.01, "#d3231d"); });
   },
+  // The trucks. Their cabs are short, so the lines on the side run to the end of the strip.
+  /** A square hood over a black face: thin lamps joined by bright bars, and a grey bumper up to the wheels. */
+  rangga(k) {
+    const { box, shape, line, disc, headShape, crease, plate, bars, front, side, T, chrome } = k, back = front - 0.99;
+    crease([[front + 0.4, 0.72], [back, 0.72]]); k.band(0.1, 0.32, "#33383c"); line(side([[front - 0.44, T - 0.06], [front - 0.44, 0.34]]), GAP, 0.008); line(side([[back + 0.06, T - 0.04], [back + 0.06, 0.34]]), GAP, 0.008); line(side([[back + 0.12, 0.84], [back + 0.24, 0.84]]), "#24282b", 0.026);
+    for (let i = 0; i < 24; i++) { const a = -0.1 + (i / 23) * 3.35, b = -0.1 + ((i + 1) / 23) * 3.35, R = k.R + 0.07; line(side([[front + R * Math.cos(a), k.R + R * Math.sin(a)], [front + R * Math.cos(b), k.R + R * Math.sin(b)]]), "#33383c", 0.07); }
+    box(-0.2, T - 0.4, 0.5, T - 0.1, 0.03, "#15181a"); for (const y of [0.16, 0.25, 0.34]) line([[-0.1, T - y], [0.49, T - y]], y === 0.25 ? "#dfe5e8" : "#7e878c", y === 0.25 ? 0.026 : 0.012); shape([[0.48, T - 0.36], [0.48, T - 0.12], [0.9, T - 0.08], [0.9, T - 0.24], [0.78, T - 0.32]], "#1a1e21");
+    headShape([[0.52, T - 0.32], [0.52, T - 0.15], [0.86, T - 0.11], [0.86, T - 0.22], [0.76, T - 0.29]], [[0.61, T - 0.22, 0.05]]); disc(0.61, T - 0.225, 0.06, "#6d7981"); disc(0.61, T - 0.225, 0.044, "#fff"); shape([[0.78, T - 0.27], [0.8, T - 0.13], [0.86, T - 0.12], [0.86, T - 0.22]], AMBER);
+    box(-0.2, 0.2, 1.0, 0.5, 0.04, "#33383c"); box(-0.2, 0.26, 0.46, 0.35, 0.02, "#101214"); bars(0.45, 0.26, 0.35, 2, "#59636a", 0.008); disc(0.69, 0.34, 0.056, "#101214"); disc(0.69, 0.34, 0.04, "#eef3f5"); plate(0.38);
+  },
+  /** Lamps in the bumper, one long chrome bar with a hexagon of slats under it. */
+  dyna(k) {
+    const { box, shape, line, headBox, plate, bars, front, side, T, chrome } = k; cabSide(k);
+    shape([[0, T - 0.15], [0.66, T - 0.15], [0.7, T - 0.21], [0.52, T - 0.44], [0, T - 0.44]], "#15181a"); bars(0.5, T - 0.44, T - 0.2, 4, "#59636a", 0.01); line([[-0.1, T - 0.17], [0.67, T - 0.17]], chrome(T - 0.2, T - 0.14), 0.036); line([[0.2, T - 0.06], [0.72, T - 0.06]], "#24282b", 0.012);
+    box(-0.2, 0.25, 1.05, 0.62, 0.04, "#e3e8ea"); headBox(0.5, 0.42, 0.78, 0.57, 0.03, "#24282b"); box(0.805, 0.42, 0.9, 0.57, 0.02, AMBER); box(-0.2, 0.3, 0.42, 0.42, 0.02, "#24282b"); box(0.52, 0.31, 0.72, 0.36, 0.014, "#24282b"); plate(0.31);
+  },
+  /** A wide smile of chrome between lamps that lean outwards. */
+  giga(k) {
+    const { box, shape, line, disc, headShape, plate, bars, side, front, T, chrome } = k; cabSide(k);
+    shape([[0, T - 0.13], [0.74, T - 0.11], [0.68, T - 0.25], [0, T - 0.3]], "#15181a"); line([[-0.1, T - 0.2], [0.68, T - 0.17]], chrome(T - 0.23, T - 0.15), 0.034); line([[-0.1, T - 0.275], [0.66, T - 0.235]], "#7e878c", 0.012); shape([[0, T - 0.38], [0.56, T - 0.36], [0.5, T - 0.5], [0, T - 0.5]], "#15181a"); bars(0.5, T - 0.5, T - 0.38, 2, "#59636a", 0.01);
+    const eye = [[0.54, 0.44], [0.6, 0.64], [0.92, 0.74], [0.95, 0.58], [0.84, 0.44]]; shape(eye.map(([x, y]) => [x + (x - 0.74) * 0.1, y + (y - 0.58) * 0.12]), "#24282b"); headShape(eye, [[0.68, 0.55, 0.06]]); disc(0.68, 0.545, 0.074, "#6d7981"); disc(0.68, 0.545, 0.054, "#fff"); shape([[0.83, 0.46], [0.84, 0.7], [0.92, 0.72], [0.94, 0.58], [0.86, 0.46]], AMBER);
+    box(-0.2, 0.25, 1.05, 0.42, 0.03, "#33383c"); box(-0.2, 0.29, 0.44, 0.36, 0.015, "#101214"); disc(0.66, 0.33, 0.045, "#eef3f5"); plate(0.44);
+  },
+  /** Two slots high on the face, and wide lamps low beside a deep mouth. */
+  dutro(k) {
+    const { box, shape, line, disc, headShape, plate, bars, T, chrome } = k; cabSide(k);
+    box(-0.2, T - 0.2, 0.6, T - 0.12, 0.03, "#15181a"); box(-0.2, T - 0.34, 0.54, T - 0.25, 0.03, "#15181a"); line([[-0.1, T - 0.225], [0.58, T - 0.225]], chrome(T - 0.24, T - 0.21), 0.026); for (const x of [0.09, 0.2, 0.31, 0.42]) line([[x, T - 0.33], [x, T - 0.26]], "#59636a", 0.012);
+    const eye = [[0.5, 0.5], [0.5, 0.66], [0.72, 0.72], [0.96, 0.72], [0.94, 0.56], [0.8, 0.48]]; shape(eye.map(([x, y]) => [x + (x - 0.73) * 0.08, y + (y - 0.6) * 0.14]), "#24282b"); headShape(eye, [[0.61, 0.59, 0.055]]); disc(0.61, 0.59, 0.066, "#6d7981"); disc(0.61, 0.59, 0.048, "#fff"); disc(0.745, 0.61, 0.05, "#7e8a92"); disc(0.745, 0.61, 0.034, "#fff"); shape([[0.83, 0.52], [0.84, 0.71], [0.94, 0.71], [0.93, 0.57]], AMBER);
+    box(-0.2, 0.25, 1.06, 0.46, 0.04, "#dfe4e7"); shape([[0, 0.5], [0.42, 0.5], [0.46, 0.3], [0, 0.3]], "#15181a"); bars(0.42, 0.42, 0.5, 1, "#59636a", 0.012); box(0.56, 0.31, 0.74, 0.37, 0.016, "#24282b"); disc(0.65, 0.34, 0.034, "#eef3f5"); plate(0.31);
+  },
+  /** A black belt right across the face with the lamps in its ends. */
+  fuso(k) {
+    const { box, shape, line, disc, headShape, plate, bars, T, chrome } = k; cabSide(k);
+    shape([[0, T - 0.17], [0.4, T - 0.17], [0.98, T - 0.22], [0.98, T - 0.5], [0.44, T - 0.5], [0.36, T - 0.42], [0, T - 0.42]], "#15181a"); line([[-0.1, T - 0.24], [0.42, T - 0.24]], chrome(T - 0.26, T - 0.22), 0.026); line([[-0.1, T - 0.34], [0.38, T - 0.34]], "#7e878c", 0.014);
+    headShape([[0.5, T - 0.44], [0.48, T - 0.27], [0.92, T - 0.29], [0.92, T - 0.44]], [[0.6, T - 0.36, 0.055]]); disc(0.6, T - 0.355, 0.07, "#6d7981"); disc(0.6, T - 0.355, 0.05, "#fff"); disc(0.745, T - 0.36, 0.055, "#7e8a92"); disc(0.745, T - 0.36, 0.038, "#fff"); box(0.84, T - 0.44, 0.92, T - 0.3, 0.01, AMBER);
+    box(-0.2, 0.27, 1.08, 0.56, 0.04, "#33383c"); box(-0.2, 0.34, 0.46, 0.5, 0.02, "#101214"); bars(0.45, 0.34, 0.5, 3, "#59636a", 0.01); disc(0.7, 0.42, 0.05, "#101214"); disc(0.7, 0.42, 0.036, "#eef3f5"); plate(0.37);
+  },
+  /** The big one: a tall ladder of bright slats, a second mouth below, and lamps in a heavy bumper. */
+  ud(k) {
+    const { box, shape, line, disc, headShape, plate, bars, T, chrome } = k; cabSide(k);
+    shape([[0, T - 0.12], [0.6, T - 0.12], [0.66, T - 0.2], [0.56, T - 0.62], [0, T - 0.62]], "#15181a"); for (const [i, w] of [0.6, 0.6, 0.58, 0.55].entries()) line([[-0.1, T - 0.2 - i * 0.115], [w, T - 0.2 - i * 0.115]], chrome(T - 0.23 - i * 0.115, T - 0.17 - i * 0.115), 0.04);
+    box(-0.2, 0.26, 1.12, 0.66, 0.05, "#e3e8ea"); const eye = [[0.58, 0.46], [0.6, 0.62], [0.96, 0.7], [1.0, 0.56], [0.9, 0.46]]; shape(eye.map(([x, y]) => [x + (x - 0.78) * 0.08, y + (y - 0.57) * 0.14]), "#24282b"); headShape(eye, [[0.69, 0.545, 0.055]]); disc(0.69, 0.545, 0.064, "#6d7981"); disc(0.69, 0.545, 0.046, "#fff"); disc(0.82, 0.565, 0.05, "#7e8a92"); disc(0.82, 0.565, 0.034, "#fff"); shape([[0.9, 0.48], [0.91, 0.68], [0.96, 0.68], [0.99, 0.56]], AMBER);
+    box(-0.2, 0.32, 0.5, 0.56, 0.03, "#15181a"); bars(0.48, 0.33, 0.55, 3, "#59636a", 0.012); disc(0.7, 0.36, 0.042, "#24282b"); disc(0.7, 0.36, 0.03, "#eef3f5"); plate(0.38);
+  },
   /** The newer travel van: eyes that climb the fenders, a chrome bar between them, and a wide dark mouth that opens downwards. */
   hiace(k) {
     const { box, shape, line, disc, headShape, tail, crease, flanks, plate, bars, front, back, side, lit, fade, chrome } = k, T = k.T - 0.03, D = k.D;
@@ -500,3 +549,6 @@ panels.granmax.drawCabin = band({ y: [1.23, 1.78], from: -1.86, to: 0.76, door: 
 panels.starex.drawCabin = band({ y: [1.25, 1.75], from: -2.26, to: 0.36, door: [[-0.24, 1.25], [-0.2, 1.2], [1.38, 1.2]], milk: [3, 4], panes: [[[1.16, 1.24], [0.82, 1.45], [0.78, 1.24]], [[0.66, 1.24], [0.66, 1.52], [0.32, 1.69], [-0.08, 1.69], [-0.08, 1.24]], ...milky(1.31, 1.69, [-0.86, -0.3], [-1.52, -0.98], [-2.14, -1.64])] });
 panels.hiaceAid = { ...panels.hiace, drawCabin: band({ y: [1.32, 1.94], from: -2.42, to: 0.86, door: [[0.16, 1.32], [0.2, 1.25], [1.86, 1.25]], milk: [2, 3], panes: [[[1.6, 1.31], [1.24, 1.58], [1.2, 1.31]], [[1.08, 1.31], [1.08, 1.66], [0.82, 1.87], [0.32, 1.87], [0.32, 1.31]], ...milky(1.39, 1.87, [-1.06, 0.06], [-2.3, -1.24])] }) };
 panels.alphardAid = { ...panels.alphard, drawCabin: windows({ milk: [2, 3], frame: [[1.78, 1.27], [0.92, 1.72], [0.66, 1.79], [-1.9, 1.8], [-2.2, 1.7], [-2.32, 1.4], [-2.28, 1.33], [-0.2, 1.33], [0.1, 1.27]], panes: [[[1.46, 1.31], [1.02, 1.55], [0.98, 1.31]], [[0.88, 1.31], [0.88, 1.63], [0.62, 1.73], [0.24, 1.73], [0.24, 1.31]], [[0.02, 1.38], [0.02, 1.74], [-1.14, 1.745], [-1.24, 1.38]], [[-1.44, 1.39], [-1.34, 1.745], [-1.9, 1.74], [-2.08, 1.66], [-2.16, 1.4]]], trims: [{ pts: [[1.76, 1.262], [0.12, 1.262], [0.0, 1.32], [-2.26, 1.322]], width: 0.02 }, { pts: [[1.72, 1.29], [0.92, 1.71], [0.66, 1.785], [-1.9, 1.795], [-2.2, 1.695], [-2.3, 1.42]], width: 0.01 }] }) };
+/** The window of the door of a truck, a bit lower in front. x is counted from the middle of the cab. */
+const door = (belt, roof, back, front, lean) => windows({ frame: [[back, belt + 0.06], [back, roof - 0.13], [front - lean, roof - 0.13], [front, belt + 0.06]], panes: [[[back + 0.05, belt + 0.1], [back + 0.05, roof - 0.18], [front - lean - 0.03, roof - 0.18], [front - 0.1, belt + 0.1]]] });
+export const truckDoor = (c) => { const [b, f] = c.ends, foot = c.cabin.roof.at(-1)[0], top = c.cabin.roof.at(-2)[0]; return door(c.cabin.belt, Math.max(...c.cabin.roof.map((q) => q[1])), b + 0.16, foot - 0.06, foot - top + 0.0); };

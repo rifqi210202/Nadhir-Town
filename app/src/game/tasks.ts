@@ -40,6 +40,7 @@ const kinds: Kind[] = [
   { event: "drift_won", say: (n) => [`Menangkan ${n} balapan drift`, `Win ${many(n, "drift race")}`], day: [[1, 240, 5], [2, 360, 12]], week: [[4, 1500, 5], [8, 2500, 12]] },
   { event: "drift_perfect", say: (n) => [`Ngedrift sempurna di ${n} tikungan`, `Drift perfectly through ${many(n, "bend")}`], day: [[3, 170, 4], [6, 280, 9]], week: [[20, 1400, 5], [40, 2400, 12]] },
   { event: "strip_run", say: (n) => [`Ikut ${n} drag jarak`, `Run ${many(n, "distance drag race")}`], day: [[1, 160, 3], [3, 300, 4]], week: [[8, 1500, 3], [15, 2600, 8]] },
+  { event: "truck_rented", say: (n) => [`Sewakan truk ${n} kali`, `Rent out ${many(n, "truck")}`], day: [[1, 190, 6], [3, 420, 9]], week: [[8, 1800, 6], [16, 3000, 11]] },
   { event: "ambulance_rented", say: (n) => [`Sewakan ambulans ${n} kali`, `Rent out ${many(n, "ambulance")}`], day: [[1, 180, 6], [3, 400, 9]], week: [[8, 1700, 6], [16, 2900, 11]] },
   { event: "travel_trip", say: (n) => [`Berangkatkan travel ${n} kali`, `Send out ${many(n, "travel van")}`], day: [[2, 180, 4], [4, 380, 8]], week: [[14, 1700, 4], [28, 2900, 10]] },
   { event: "travel_full", say: (n) => [`Berangkatkan ${n} travel yang penuh`, `Send out ${many(n, "full travel van")}`], day: [[2, 220, 5]], week: [[10, 1700, 5]] },

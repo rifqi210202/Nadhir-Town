@@ -368,8 +368,8 @@ function drawnPanels(c) {
   const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top), above = {}, high = (id) => (above[id] ??= sheet(c.ends[0], 0, c.ends[1] - c.ends[0], 1.1));
   if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, ends: c.ends, high: (id) => high(id).g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
   cab.g.translate(0, c.cabin.belt * (1 - c.loft)); cab.g.scale(1, c.loft);   // the windows grow with a taller cabin
-  art.drawCabin?.(cab.g, c.scaleX, { tall: c.tall, belt: c.cabin.belt, roof: c.cabin.belt + (Math.max(...c.cabin.roof.map((q) => q[1])) - c.cabin.belt) / c.loft });
-  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame, ...(above.ink ? { topped: 1, over: above.ink.texture(), overLamps: high("lamps").texture(), frameTop: above.ink.frame } : { topped: 0 }) }, cabin: art.drawCabin ? { drawn: 1, ink: cab.texture(), frame: cab.frame } : {} };
+  const drawCabin = c.drawCabin ?? art.drawCabin; drawCabin?.(cab.g, c.scaleX, { tall: c.tall, belt: c.cabin.belt, roof: c.cabin.belt + (Math.max(...c.cabin.roof.map((q) => q[1])) - c.cabin.belt) / c.loft });
+  return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame, ...(above.ink ? { topped: 1, over: above.ink.texture(), overLamps: high("lamps").texture(), frameTop: above.ink.frame } : { topped: 0 }) }, cabin: drawCabin ? { drawn: 1, ink: cab.texture(), frame: cab.frame } : {} };
 }
 
 /** A rounded box: softer than a cube, squarer than an egg. */
@@ -385,12 +385,12 @@ const letters = (() => { const cv = document.createElement("canvas"); cv.width =
 const kitGhost = { ghost: { value: 0 } };
 /** Tells shell.js the color of a part without its shader. No color means the paint of the car. */
 const plainly = (m, flat, dim = 1) => { m.userData = { flat, dim }; return m; };
-const painted = (dim = 1) => plainly(mat(common + `void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m) * ${dim.toFixed(2)}, gloss(m)); }`, {}, kitGhost), null, dim);
+export const painted = (dim = 1) => plainly(mat(common + `void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m) * ${dim.toFixed(2)}, gloss(m)); }`, {}, kitGhost), null, dim);
 export const colored = (r, g, b, shine = 0.5) => plainly(mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${[r, g, b].map((v) => v.toFixed(3))}) * (light(m) + .3) + gloss(m) * ${shine.toFixed(2)}, 1.), 1., .2, 0.); }`, {}, kitGhost), [r, g, b]);
 /** A shape cut from a plate: points in x and z for a flat one, x and y for an upright one. */
 const cut = (pts, depth, bevel, flat) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 24 }); g.translate(0, 0, bevel); if (flat) g.rotateX(-Math.PI / 2); return g; };
 export const place = (geometry, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); return m; };
-const tube = (pts, r, material, closed = false) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, "catmullrom", 0.12), 80, r, 12, closed), material);
+export const tube = (pts, r, material, closed = false) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, "catmullrom", 0.12), 80, r, 12, closed), material);
 export const softBox = (x, y, z, r = 0.02) => cut([[-x / 2 + r, -y / 2 + r], [x / 2 - r, -y / 2 + r], [x / 2 - r, y / 2 - r], [-x / 2 + r, y / 2 - r]], z, r).translate(0, 0, -z / 2);
 
 /** Body kits. They only ever add to a car, so each one is an overlay that is hidden correctly by the car itself. */

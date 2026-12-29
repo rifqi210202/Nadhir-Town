@@ -202,3 +202,22 @@ export const ambulances = Object.fromEntries(Object.entries({
     top: [[-2.55, 1.16], [0.9, 1.16], [1.5, 1.13], [2.1, 1.02], [2.55, 0.84]],
     cabin: { belt: 1.1, tumble: 0.86, roof: [[-2.5, 1.18], [-2.42, 1.66], [-2.26, 1.86], [-1.9, 1.93], [-0.1, 1.94], [0.4, 1.86], [0.72, 1.72], [1.72, 1.14]], glass: [-2.24, 0.56], pillars: [] } },
 }).map(([id, c]) => [id, chubby(c, ways.bus)]).concat([["hiace", { ...vans.hiace, panels: "hiaceAid" }], ["alphard", { ...cars["toyota-alphard-2026"], panels: "alphardAid", high: 1.3 }]]));
+
+/** The trucks of Nadh Truck, from the first to the best. Only the cab is a "car": its ends are the ends of the cab, the rear wheels stand behind it, and scripts/trucks/scene.js puts the bed, the box or the kitchen on top.
+ * `cab` is how long the cab is, `load` how long the part behind it, `deck` how high that stands. These are metres of the game already, so nothing here goes through chubby(). */
+const truck = ({ cab: L, load, deck, R, belt, roof, half, foot = 0.05, lean = 0.3, nose = 0, noseY = belt, sill = 0.24, corner = 0.12, round = 0.3, rim, panels, paint, axles = 1 }) => {
+  const f = L / 2, b = -f, rear = b - 0.07 - load, foot2 = f - nose - foot, axle = rear + (axles > 1 ? 0.96 : 0.24) + R + (axles > 1 ? 0 : load * 0.12);
+  return { cab: L, load, deck, paint, axles, rear, sill, spoiler: 0, lip: null, hood: null, stripe: 0, twoTone: 0, whiteRoof: 0, rails: 0, neat: 1, round, corner, tuck: 0.09, flare: 0.015, half, crown: 0.1, loft: 1, tall: 1, tire: 0.36, wheelR: R, scaleX: 1, high: 1.75, rim, panels, length: L,
+    ends: [b, f], bed: null, wheels: [axle, f - R - 0.17, ...(axles > 1 ? [axle - R * 2 - 0.07] : [])],
+    top: nose ? [[b, belt], [foot2 - 0.02, belt], [f - nose * 0.45, noseY + (belt - noseY) * 0.6], [f, noseY]] : [[b, belt], [f, belt]],
+    cabin: { belt, tumble: 0.94, half: half - 0.05, roof: [[b + 0.02, belt], [b + 0.04, roof - 0.16], [b + 0.1, roof - 0.05], [b + 0.24, roof], [foot2 - lean - 0.16, roof], [foot2 - lean + 0.02, roof - 0.07], [foot2 - lean + 0.1, roof - 0.18], [foot2, belt]], glass: [b + 0.1, foot2 - lean - 0.02], pillars: [] } };
+};
+export const trucks = Object.fromEntries(Object.entries({
+  l300: { cab: 1.36, load: 1.34, deck: 0.8, R: 0.37, belt: 1.0, roof: 1.68, half: 0.84, lean: 0.36, rim: 0, panels: "l300", paint: "#2c3238" },
+  rangga: { cab: 1.66, load: 1.4, deck: 0.82, R: 0.4, belt: 1.06, roof: 1.72, half: 0.88, nose: 0.42, noseY: 0.96, lean: 0.34, corner: 0.13, rim: 3, panels: "rangga", paint: "#c2a77c" },
+  dyna: { cab: 1.34, load: 1.76, deck: 0.98, R: 0.41, belt: 1.12, roof: 1.92, half: 0.9, lean: 0.26, sill: 0.27, rim: 0, panels: "dyna", paint: "#2467b8" },
+  giga: { cab: 1.38, load: 1.86, deck: 1.0, R: 0.42, belt: 1.15, roof: 2.02, half: 0.94, lean: 0.22, sill: 0.28, rim: 0, panels: "giga", paint: "#f3f3ee" },
+  dutro: { cab: 1.4, load: 1.96, deck: 1.02, R: 0.43, belt: 1.17, roof: 2.06, half: 0.95, lean: 0.24, sill: 0.28, rim: 0, panels: "dutro", paint: "#2f9150" },
+  fuso: { cab: 1.44, load: 2.08, deck: 1.06, R: 0.45, belt: 1.21, roof: 2.16, half: 0.98, lean: 0.2, sill: 0.3, rim: 0, panels: "fuso", paint: "#f2a51c" },
+  ud: { cab: 1.52, load: 2.5, deck: 1.12, R: 0.46, belt: 1.32, roof: 2.5, half: 1.02, lean: 0.15, sill: 0.3, rim: 0, panels: "ud", paint: "#c9281f", axles: 2 },
+}).map(([id, o]) => [id, truck(o)]));

@@ -5,9 +5,9 @@ import { Area, box, can, Shape, type Part } from "./art";
 
 export const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
 /** Where every building was drawn, in tiles. The map moves it to the spot it got. */
-const plots: Record<LandId, [x: number, y: number, w: number, d: number]> = { travel: [-8.2, -7.6, 6.6, 6], taxi: [-6.6, 0.1, 6.4, 5.7], tow: [-5, 7.8, 4.6, 4], hospital: [0, 0, 6.6, 5.8] };
+const plots: Record<LandId, [x: number, y: number, w: number, d: number]> = { travel: [-8.2, -7.6, 6.6, 6], taxi: [-6.6, 0.1, 6.4, 5.7], tow: [-5, 7.8, 4.6, 4], hospital: [0, 0, 6.6, 5.8], truck: [0, 0, 6.6, 5.8] };
 
-/** What stands there once the land is yours: the travel office with two vans, the taxi office with a phone on its roof, the shed of the tow truck, and the hospital with an ambulance in front. */
+/** What stands there once the land is yours: the travel office with two vans, the taxi office with a phone on its roof, the shed of the tow truck, the hospital with an ambulance in front, and the warehouse of Nadh Truck. */
 const buildings: Record<LandId, ReactNode> = {
   travel: <>
       <Area x={-8.2} y={-7.6} w={6.6} d={6} c="#e9edf1" /><Area x={-8.050} y={-7.450} w={6.3} d={5.7} c="#7d8894" />{[-6.9, -5.6, -4.3, -3].map((y) => <Area key={y} x={-4.1} y={y} w={2.2} d={0.08} c="#ffffff" />)}
@@ -26,6 +26,14 @@ const buildings: Record<LandId, ReactNode> = {
         ...[0.6, 1.3, 4.1, 4.8].flatMap((y) => [0.35, 1.05].map((z) => box(3.2, y, z, 0.04, 0.42, 0.42, "#8fd6f5"))), ...[0.7, 1.5, 2.3].flatMap((x) => [0.35, 1.05].map((z) => box(x, 5.4, z, 0.46, 0.04, 0.42, "#8fd6f5"))), can(1.8, 2.9, 2.84, 0.72, 0.08, "#59636e"), can(1.8, 2.9, 2.92, 0.5, 0.03, "#ffd23f"),
         ...[1.05, 3.85].flatMap((y) => [box(4.2, y, 0.1, 1.9, 0.95, 0.22, "#ffffff"), box(4.2, y, 0.32, 1.9, 0.95, 0.12, "#e0261c"), box(4.2, y, 0.44, 1.86, 0.95, 0.24, "#ffffff"), box(4.23, y + 0.03, 0.68, 1.68, 0.89, 0.32, "#2b3742"), box(4.23, y + 0.03, 1, 1.6, 0.89, 0.12, "#ffffff"), box(5.35, y + 0.1, 1.12, 0.26, 0.36, 0.14, "#2f7ff0"), box(5.35, y + 0.49, 1.12, 0.26, 0.36, 0.14, "#f0382c")])]} />
   </>,
+  truck: <>
+      <Area x={0} y={0} w={6.6} d={5.8} c="#e9edf1" /><Area x={0.15} y={0.15} w={6.3} d={5.5} c="#7d8894" />{[0.35, 2.05, 3.75, 5.4].map((y) => <Area key={y} x={3.8} y={y} w={2.5} d={0.08} c="#ffd23f" />)}
+      <Parts list={[box(0.4, 0.4, 0, 2.8, 5, 1.9, "#1a5aa8"), box(0.25, 0.25, 1.9, 3.1, 5.3, 0.26, "#ff8a1c"), ...[0.7, 2.3, 3.9].flatMap((y) => [box(3.2, y, 0, 0.05, 1.2, 1.3, "#dfe7ee"), ...[0.3, 0.6, 0.9].map((z) => box(3.25, y, z, 0.01, 1.2, 0.05, "#a9b7c2"))]), ...[0.7, 1.6, 2.5].map((x) => box(x, 5.4, 0.9, 0.5, 0.04, 0.5, "#8fd6f5")),
+        box(1.6, 1.5, 2.16, 0.2, 2.8, 0.9, "#ffffff"), box(1.8, 1.7, 2.32, 0.03, 2.4, 0.24, "#ff8a1c"), box(1.8, 1.7, 2.62, 0.03, 2.4, 0.28, "#0b3a73"),
+        box(3.9, 0.72, 0.1, 2.4, 0.95, 0.22, "#2b3034"), box(3.9, 0.72, 0.32, 1.6, 0.95, 1.1, "#ffffff"), box(3.9, 1.67, 0.5, 1.6, 0.02, 0.3, "#ff8a1c"), box(5.55, 0.72, 0.2, 0.85, 0.95, 0.5, "#e8402c"), box(5.55, 0.75, 0.7, 0.72, 0.89, 0.42, "#2b3742"), box(5.55, 0.72, 1.12, 0.72, 0.95, 0.12, "#e8402c"),
+        box(3.9, 2.42, 0.1, 2.4, 0.95, 0.22, "#2b3034"), box(3.9, 2.42, 0.32, 1.6, 0.95, 0.34, "#2467b8"), ...[0, 1, 2].flatMap((i) => [0, 1].map((k) => box(3.98 + i * 0.5, 2.5 + k * 0.42, 0.66, 0.42, 0.36, 0.2, ["#ff8a1c", "#58b947", "#e8402c"][(i + k) % 3]))), box(5.55, 2.42, 0.2, 0.85, 0.95, 0.5, "#2467b8"), box(5.55, 2.45, 0.7, 0.72, 0.89, 0.42, "#2b3742"), box(5.55, 2.42, 1.12, 0.72, 0.95, 0.12, "#2467b8"),
+        box(3.9, 4.12, 0.1, 2.4, 0.95, 0.22, "#2b3034"), box(3.9, 4.12, 0.32, 1.6, 0.95, 1.05, "#ffc92e"), box(3.82, 4.05, 1.37, 1.72, 1.1, 0.14, "#e8301f"), box(5.55, 4.12, 0.2, 0.85, 0.95, 0.5, "#ffffff"), box(5.55, 4.15, 0.7, 0.72, 0.89, 0.42, "#2b3742"), box(5.55, 4.12, 1.12, 0.72, 0.95, 0.12, "#ffffff")]} />
+  </>,
   tow: <>
       <Area x={-5} y={7.8} w={4.6} d={4} c="#8b97a3" /><Area x={-4.85} y={7.95} w={4.3} d={3.7} c="#a3afba" />
       <Parts list={[box(-4.6, 8.1, 0, 2.6, 1.3, 1.4, "#ffc823"), box(-4.75, 7.95, 1.4, 2.9, 1.6, 0.2, "#c8431a"), box(-4.3, 9.4, 0, 1.4, 0.05, 1.05, "#e6edf3"), box(-3.9, 10.3, 0.12, 2, 0.8, 0.28, "#59636e"), box(-2.4, 10.3, 0.12, 0.9, 0.8, 0.85, "#e8402c"), box(-2.2, 10.35, 0.6, 0.74, 0.72, 0.3, "#c4ecff"), ...Array.from({ length: 5 }, (_, i) => box(-3.1 - i * 0.2, 10.62, 0.4 + i * 0.17, 0.22, 0.16, 0.18, "#26333f")), can(-1, 8.4, 0, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.16, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.32, 0.32, 0.16, "#3d4852")]} />
@@ -38,7 +46,7 @@ const spots: { at: [number, number]; w: number; d: number }[] = [{ at: [-3.4, 2.
 /** This one lies in front of everything else, so it is drawn last. */
 export const FRONT = 5;
 const fit = (id: LandId, spot: number) => Math.min(1, spots[spot].w / plots[id][2], spots[spot].d / plots[id][3]);
-const high: Record<LandId, number> = { taxi: 2.7, travel: 1.7, tow: 1.9, hospital: 3.4 };
+const high: Record<LandId, number> = { taxi: 2.7, travel: 1.7, tow: 1.9, hospital: 3.4, truck: 3.1 };
 /** Where the pin of a business floats. */
 export const pinAt = (p: Plot): [number, number, number] => [...spots[p.spot].at, high[p.id] * fit(p.id, p.spot)];
 
