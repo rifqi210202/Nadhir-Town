@@ -9,6 +9,7 @@ import { cpus } from "node:os";
 import { music } from "./music.mjs";
 import { more } from "./more.mjs";
 import { people } from "./people.mjs";
+import { electric } from "./ev.mjs";
 import { chromium, devices, GL, open, score } from "./open.mjs";
 /** Whatever a daily mission can ask for, so a new kind is never forgotten here. */
 const everyEvent = [...new Set([...dailyPool, ...dailyMore, ...dayTasks.flat()].map((m) => m.event))];
@@ -139,11 +140,11 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
   await page.goto(url + (process.env.GUIDE ?? "/how-to-play")); await shot("S24"); await fits("guide");
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ").slice(0, 400)}`); await ctx.close();
 }
-// Five parts of the game, each on both sizes and with a save of its own. As many run side by side as the machine has cores: with more at once a slow machine misses the times that are measured. The long ones go first. The music comes after them: it listens to real sound, and races are driven in real time, so fewer windows at once is better.
+// Six parts of the game, each on both sizes and with a save of its own. As many run side by side as the machine has cores: with more at once a slow machine misses the times that are measured. The long ones go first. The music comes after them: it listens to real sound, and races are driven in real time, so fewer windows at once is better.
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
 const lanes = Number(process.env.LANES) || Math.max(2, cpus().length);
 // PART=people plays only that part.
-for (const parts of [[more, people, tune, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
+for (const parts of [[more, people, tune, electric, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
   const queue = parts.flatMap((part) => sizes.map((size) => [part, size])), runs = [], run = async (part, [kind, options]) => {
     const helpers = await open(part === people ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
     if (part !== more && part !== music) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
