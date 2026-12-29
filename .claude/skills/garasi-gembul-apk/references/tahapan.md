@@ -50,7 +50,7 @@ Pesta Tahun Baru (v1.86, S127 dan S128) memakai `party.ts` dan `season.ts` apa a
 
 Drag jarak (v1.87, S129 sampai S131) memakai `strip.ts` apa adanya: `startStrip`, lalu `newRun`, `press`, dan `step` 60 kali sedetik untuk mobil pemain, dan `foeOf(open).moves` untuk lawannya. Sebelum menghitung tekanan, majukan dulu simulasinya sampai saat itu (lihat `advance` di `strip-window.tsx`). Kirim semua tekanan ke `finishStrip`. Mulailah dengan tampilan samping (`flat` di layar itu), karena hanya memakai gambar yang sudah ada; lintasan 3D bisa menyusul.
 
-Usaha travel (v1.97, S141 dan S142) memakai `travel.ts` apa adanya: `calendar` untuk kalender ongkos, `waiting` dan `offerOf` untuk setiap mobil, lalu `departVan`, `collectVans`, `buyVan`, dan `upgradeVan`. Posisi mobil di jalan dihitung dari `start` dan `end` perjalanannya, jadi tetap benar setelah app ditutup. Gambarnya dua file di `public/travel/`, potongannya di `travel-sheet.json`. Layar ini tidak butuh 3D langsung, jadi termasuk yang mudah.
+Usaha travel (v1.97, S141 dan S142) memakai `travel.ts` apa adanya: `calendar` untuk kalender ongkos, `waiting` dan `offerOf` untuk setiap mobil, lalu `departVan`, `collectVans`, `buyVan`, dan `upgradeVan`. Posisi mobil di jalan dihitung dari `start` dan `end` perjalanannya, jadi tetap benar setelah app ditutup. Gambarnya dua file di `public/travel/`, potongannya di `travel-sheet.json`. Hari liburnya, termasuk Nyepi dan Waisak, sudah ada di `travel.ts` sampai 2036. Layar ini tidak butuh 3D langsung, jadi termasuk yang mudah.
 
 Peta kunjungan bisa digeser sejak v1.97 (`drag-map.tsx`): di APK pakai cubit untuk memperbesar dan seret untuk menggeser, dengan tiga tombol yang sama di pojok.
 
