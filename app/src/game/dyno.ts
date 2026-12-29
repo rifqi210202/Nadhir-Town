@@ -1,7 +1,7 @@
 // The dyno: your car stands on rollers, you hold the gas until its engine is past its best, and a sheet shows its power.
 // How a pull goes follows from the car and from how long the gas was held, so that one number is all the engine needs.
 import type { State } from "./engine.ts";
-import { motors, type Motor } from "./motors.ts";
+import { hum, motors, type Motor } from "./motors.ts";
 
 type Text = readonly [string, string];
 /** `perDay` good tests pay coins. `green` is where to let go, as a share of the highest revs, and `limit` is how long an engine stands the limiter, in ticks. */
@@ -13,7 +13,7 @@ export const marks: { hp: number; name: Text; coins: number; credits: number }[]
 ];
 
 const plain: Motor = { cylinders: 4, red: 6500, pipe: 200, rough: 0.2 };
-export const motorOf = (model: string) => motors[model] ?? plain;
+export const motorOf = (model: string) => motors[model] ?? (model.startsWith("ev-") ? hum : plain);
 /** How hard the engine pulls at a share of its highest revs, as a number without a unit. A turbo wakes up late, a diesel pulls low, and a rotary likes it high. */
 function pull(m: Motor, u: number) {
   const best = m.kind === "diesel" ? 0.48 : m.kind === "v8" ? 0.58 : m.kind === "rotary" ? 0.72 : 0.66, low = m.kind === "v8" || m.kind === "diesel" ? 0.85 : 0.68, high = m.kind === "diesel" ? 0.62 : m.kind === "rotary" ? 0.42 : 0.5;

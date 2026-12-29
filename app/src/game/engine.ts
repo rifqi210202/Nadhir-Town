@@ -14,6 +14,7 @@ import { AGAIN, insteadOf, modeOf, racerOf, storyRace, type ModeId, type Prize, 
 import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { dealerNow } from "./dealer.ts";
+import { evModel, evToday } from "./ev.ts";
 import { AUCTION, isSpan, isStart, liveNow, lotCar, mineNow, readLot, sessionOf, slotsLeft, valueOf, yours, YOU, type Live, type Mine, type SpanId, type StartId } from "./auction.ts";
 import { dig, finds, isKind, JUNK, kinds, lacks, progress, searches, spareCount, spares, yardNow, type Count, type Dug, type PartKind, type Project } from "./junkyard.ts";
 import { questNow, weekly } from "./quest.ts";
@@ -233,7 +234,7 @@ export type Outcome = { /** Something happened to this car on the way, see insur
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "damaged" | "insured" | "not_covered" | "truck_need" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "ev_livery" | "damaged" | "insured" | "not_covered" | "truck_need" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -620,6 +621,12 @@ export const actions = {
     s.cars.push({ id: i.id, model: m.id, paint: m.paint, place: freeSpot(s, cat.CAR_SIZE) }); happened(s, "car_bought", now); return {};
   },
   /** `paint` is what the player saw. When a new week began in between, nothing happens. */
+  /** A new electric car from the dealer of its brand, on a day when it is on show. */
+  evBuy(s: State, i: { id: string; model: string }, now: number): Outcome {
+    if (s.cars.some((c) => c.id === i.id)) return {};
+    const m = evModel(i.model); need(m && evToday(m.brand, dayOf(now)).includes(m.id), "dealer"); need(s.level >= m.level, "level"); pay(s, { coins: -m.price });
+    const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: i.id, model: m.id, paint: m.paint, place }); happened(s, "car_bought", now); return { stored: !place };
+  },
   dealerBuy(s: State, i: { id: string; model: string; paint: string }, now: number): Outcome {
     if (s.cars.some((c) => c.id === i.id)) return {};
     const o = dealerNow(now).offers.find((x) => x.model === i.model && x.paint === i.paint); need(o, "dealer");
@@ -737,7 +744,7 @@ export const actions = {
   },
   /** Puts a livery on, or takes it off. A ready-made one is paid once and then fits every car in the garage. */
   fitLivery(s: State, i: { car: string; livery: string }, now: number): Outcome {
-    const c = s.cars.find((x) => x.id === i.car); need(c, "gone");
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(!evModel(c.model), "ev_livery");
     if (i.livery === cat.STANDARD_RIM) { if (c.fit) delete c.fit.livery; return {}; }
     const own = readOwn(i.livery); if (own) need(s.prints.some((p) => p.id === own.picture), "gone");
     else if (!s.liveries.includes(i.livery)) { const l = livery(i.livery); need(s.level >= l.level, "level"); pay(s, { ...(l.coins && { coins: -l.coins }), ...(l.credits && { credits: -l.credits }) }); s.liveries = [...s.liveries, l.id]; happened(s, "livery_on", now); }
@@ -758,7 +765,7 @@ export const actions = {
   },
   /** A picture from the device. It is on the car at once, and costs nothing. */
   addPrint(s: State, i: { car: string; print: Print; livery: string }, now: number): Outcome {
-    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); if (s.prints.some((p) => p.id === i.print.id)) return {};
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(!evModel(c.model), "ev_livery"); if (s.prints.some((p) => p.id === i.print.id)) return {};
     need(isPrint(i.print) && readOwn(i.livery)?.picture === i.print.id, "gone"); need(s.prints.length < PRINTS, "prints");
     s.prints = [...s.prints, { id: i.print.id, name: i.print.name, ...(readOwn(i.livery)!.way === "net" && { net: true as const }) }]; c.fit = { ...c.fit, livery: i.livery }; happened(s, "livery_on", now); return {};
   },
@@ -1526,13 +1533,13 @@ export const actions = {
   signSponsor(s: State, i: { brand: string; week: number; car: string }, now: number): Outcome {
     const id = `${i.brand}-${i.week}`; if (s.sponsor.deals.some((d) => d.id === id)) return {};
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= SPONSOR.level, "level"); const offer = i.week === weekOf(now) ? offersNow(s.level, now).find((o) => o.brand === i.brand) : undefined; need(offer, "ended");
-    need(!takenNow(s, i.brand, now) && !s.sponsor.deals.some((d) => d.brand === i.brand), "claimed"); need(s.sponsor.deals.length < slotsAt(s.level), "sponsors"); const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(!c.fit?.sponsor, "sponsor_car");
+    need(!takenNow(s, i.brand, now) && !s.sponsor.deals.some((d) => d.brand === i.brand), "claimed"); need(s.sponsor.deals.length < slotsAt(s.level), "sponsors"); const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(!evModel(c.model), "ev_livery"); need(!c.fit?.sponsor, "sponsor_car");
     const d: Deal = { id, ...offer, level: s.level, stars: trustOf(s, i.brand), at: now, week: 0, n: 0, got: false, paid: 0 }; s.sponsor.deals.push(d); s.sponsor.signed = { week: i.week, ids: [...(s.sponsor.signed.week === i.week ? s.sponsor.signed.ids : []), i.brand] };
     c.fit = { ...c.fit, sponsor: i.brand }; happened(s, "sponsor_signed", now); return { reward: earn(s, { coins: termsOf(d).fee }) };
   },
   /** Puts the sticker on another car. What was reached this week stays. */
   moveSponsor(s: State, i: { deal: string; car: string }): Outcome {
-    const d = s.sponsor.deals.find((x) => x.id === i.deal), c = s.cars.find((x) => x.id === i.car); need(d && c, "gone"); if (c.fit?.sponsor === d.brand) return {}; need(!c.fit?.sponsor, "sponsor_car");
+    const d = s.sponsor.deals.find((x) => x.id === i.deal), c = s.cars.find((x) => x.id === i.car); need(d && c, "gone"); need(!evModel(c.model), "ev_livery"); if (c.fit?.sponsor === d.brand) return {}; need(!c.fit?.sponsor, "sponsor_car");
     const old = wearer(s.cars, d.brand); if (old) delete old.fit!.sponsor; c.fit = { ...c.fit, sponsor: d.brand }; return {};
   },
   /** The pay of a week. `week` is the one the player saw, so a second click pays nothing. After the last week the contract is done. */

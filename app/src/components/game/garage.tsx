@@ -86,6 +86,7 @@ import { TaxiWindow } from "./taxi-window";
 import { AmbulanceWindow } from "./ambulance-window";
 import { TruckWindow } from "./truck-window";
 import { InsureWindow } from "./insure-window";
+import { EvDealer } from "./ev-dealer";
 import { WorksWindow } from "./works-window";
 import { businessCalls } from "./work-exhibit";
 import { fleetOf, type WorkType } from "@/game/works";
@@ -111,7 +112,7 @@ import { ProfilePage, profileCalls } from "./profile-page";
 import { CarShop, CarWindow, PaintWindow, SettingsWindow } from "./windows";
 import { dailyReady, LoginWindow } from "./login-window";
 
-type Open = { w: "dyno" | "dynotab"; car: string; n: number } | { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "tow" } | { w: "school" } | { w: "taxi" } | { w: "travel" } | { w: "aid" } | { w: "truck" } | { w: "insure"; car?: string } | { w: "works"; pick?: string } | { w: "fireworks"; n: number } | { w: "bench"; kind?: string; n: number } | { w: "quiz" | "quiztab" | "benchtab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop"; tab?: string } | { w: "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; rent?: boolean; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "town"; show?: LandId } | { w: "spot"; spot: string } | null;
+type Open = { w: "dyno" | "dynotab"; car: string; n: number } | { w: "profile"; tab?: "stats" } | { w: "stats" } | { w: "gifts"; who?: string } | { w: "cinema" } | { w: "tow" } | { w: "school" } | { w: "taxi" } | { w: "travel" } | { w: "aid" } | { w: "truck" } | { w: "insure"; car?: string } | { w: "works"; pick?: string } | { w: "ev"; brand: string } | { w: "fireworks"; n: number } | { w: "bench"; kind?: string; n: number } | { w: "quiz" | "quiztab" | "benchtab" } | { w: "stickers"; tab?: "stick" } | { w: "dream" } | { w: "celeb"; car?: string } | { w: "tires"; cls: string; car: string; n: number } | { w: "tirestab"; car: string } | { w: "livery" | "plate"; car: string; from?: "mine" } | { w: "wash"; car: string } | { w: "mine"; car?: string } | { w: "jobs"; bay: string } | { w: "car" | "paint" | "engine" | "delivery" | "tour"; car: string } | { w: "part"; kind: Kind; car: string } | { w: "race"; car?: string; pal?: { id: string; car?: number } } | { w: "boss"; boss: string } | { w: "story" } | { w: "shop"; tab?: string } | { w: "missions" | "daily" | "settings" | "avatar" | "photo" | "box" | "gacha" | "gallery" | "trail" | "land" | "gems" | "till" | "events" | "season" | "music" | "chest" | "climate" } | { w: "avatar" | "photo" | "settings" | "friends"; back: true } | { w: "care" | "market"; rent?: boolean; car?: string } | { w: "dare" | "expo" | "meet" | "mail" | "biz" | "passport" | "friends" | "loft" | "loftroom" | "levels" } | { w: "town"; show?: LandId } | { w: "spot"; spot: string } | null;
 
 /** S04, the home of the game. */
 export function Garage() {
@@ -256,9 +257,10 @@ export function Garage() {
       {open?.w === "chest" && <ChestWindow onClose={close} />}
       {open?.w === "box" && <MysteryWindow onClose={close} />}
       {open?.w === "gacha" && <GachaWindow onClose={close} onLook={(car) => setOpen({ w: "mine", car })} />}
-      {open?.w === "gallery" && <GalleryWindow onClose={close} onBusiness={toBusiness} onLand={() => setOpen({ w: "shop", tab: "land" })} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} onDealer={() => { close(); setUp(false); setVisiting(DEALER); }} />}
+      {open?.w === "gallery" && <GalleryWindow onClose={close} onBrand={(brand) => setOpen({ w: "ev", brand })} onBusiness={toBusiness} onLand={() => setOpen({ w: "shop", tab: "land" })} onMine={(car) => setOpen({ w: "mine", car })} onShop={() => setOpen({ w: "shop" })} onGacha={() => setOpen({ w: "gacha" })} onDealer={() => { close(); setUp(false); setVisiting(DEALER); }} />}
       {open?.w === "tow" && <TowWindow onClose={close} />}
       {open?.w === "truck" && <TruckWindow onClose={close} />}
+      {open?.w === "ev" && <EvDealer brand={open.brand} onBrand={(brand) => setOpen({ w: "ev", brand })} onClose={close} />}
       {open?.w === "works" && <WorksWindow start={open.pick} onClose={close} onBusiness={toBusiness} onLand={() => setOpen({ w: "shop", tab: "land" })} />}
       {open?.w === "insure" && <InsureWindow car={open.car} onClose={close} />}
       {open?.w === "aid" && <AmbulanceWindow onClose={close} />}

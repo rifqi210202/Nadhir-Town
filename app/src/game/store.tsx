@@ -36,6 +36,7 @@ const messages: Record<ErrorCode, Text> = {
   dream_open: ["Selesaikan dulu mobil yang masih kamu kerjakan", "Finish the car you are working on first"],
   wish: ["Mobil ini belum sesuai permintaan tamunya", "This car is not what the guest asked for"],
   meet: ["Ikut kopdarnya dulu, baru mengobrol", "Join the meet first, then talk to people"],
+  ev_livery: ["Mobil listrik belum bisa memakai livery atau stiker sponsor.", "Electric cars cannot wear a livery or a sponsor's sticker yet."],
   dealer: ["Mobil di dealer baru saja berganti. Lihat susunan barunya.", "The dealer just changed the cars. Have a look at the new ones."],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
   land: ["Beli dulu lahannya di Toko", "Buy the land in the shop first"], building: ["Gedungnya masih dibangun", "The building is not finished yet"],

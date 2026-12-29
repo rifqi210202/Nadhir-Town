@@ -10,6 +10,8 @@ import type { Roll } from "./wheel-art";
 import { Wheels } from "./wheels";
 
 export type { CarFit, CarView } from "./car-layers";
+import { EvPicture } from "./ev-picture";
+import { isEv } from "@/game/ev";
 type Props = CarLook & { view?: CarView; /** Mirrors the car, so two angles cover all four directions. */ flip?: boolean; label?: string; className?: string; style?: CSSProperties; /** Shown small, so a livery may be drawn at half the size. */ small?: boolean; /** 1 dusty to 3 covered in mud, see dirt-art.ts. */ dirt?: number; /** The car drives: its wheels turn at this speed. Not for the view "show". */ roll?: RefObject<Roll> };
 
 const url = (name: string) => `url("${carSheet(name)}")`;
@@ -59,7 +61,12 @@ function Dirt({ look, view, level }: { look: CarLook; view: CarView; level: numb
 }
 
 /** A car on the page. What it is made of is in car-layers.ts. */
-export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt, roll }: Props) {
+export function CarSprite(props: Props) {
+  if (!isEv(props.model)) return <DrawnSprite {...props} />;
+  const { label, className, style, flip, view = "show", dirt } = props, look = { model: props.model, paint: props.paint, rim: props.rim, fit: props.fit };
+  return <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}><EvPicture look={look} view={view} flip={flip} />{!!dirt && <Dirt look={look} view={view} level={dirt} />}</div>;
+}
+function DrawnSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt, roll }: Props) {
   const { lift, arches: under, ground, body, over } = carLayers({ model, paint, rim, fit }, view), plate = added(fit?.plate) && plateMatrix(model, view, flip), shift = lift ? `translateY(${-lift}%)` : undefined;
   return (
     <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}>
@@ -76,7 +83,7 @@ export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, 
 const RIM = 192;
 /** One wheel, seen straight on, in a square. The standard set differs per car. */
 export function RimPicture({ rim, tires, model, className }: { rim: string; tires?: string; model: string; className?: string }) {
-  const close = (sheet: string, all: string[], id: string) => ({ sheet, ...cut([RIM * all.length, RIM], [RIM * all.indexOf(id), 0], [RIM, RIM]) }), own = carPart(model, "standard", 0)!;
-  const list = [...(added(tires) ? [close("tires", tireSheets, tires!)] : []), added(rim) ? close("rims", rimSheets, rim) : { sheet: own.sheet, ...cut(own.size, [own.from[0], own.from[1]], [RIM, RIM]) }];
+  const close = (sheet: string, all: string[], id: string) => ({ sheet, ...cut([RIM * all.length, RIM], [RIM * all.indexOf(id), 0], [RIM, RIM]) }), own = carPart(model, "standard", 0);
+  const list = [...(added(tires) ? [close("tires", tireSheets, tires!)] : []), added(rim) ? close("rims", rimSheets, rim) : own ? { sheet: own.sheet, ...cut(own.size, [own.from[0], own.from[1]], [RIM, RIM]) } : close("rims", rimSheets, "dish")];
   return <div aria-hidden className={className} style={{ backgroundImage: list.map((x) => url(x.sheet)).join(", "), backgroundSize: list.map((x) => x.size).join(", "), backgroundPosition: list.map((x) => x.at).join(", ") }} />;
 }

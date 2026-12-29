@@ -18,6 +18,9 @@ import * as am from "./ambulance.ts";
 import * as tk from "./trucks.ts";
 import * as ld from "./land.ts";
 import * as wk from "./works.ts";
+import * as ev from "./ev.ts";
+import { evNumbers, lookOf } from "../../scripts/cars/ev.js";
+import { bodyOf } from "../../scripts/cars/models.js";
 import * as du from "./duel.ts";
 import * as gf from "./gifts.ts";
 import * as ss from "./stats.ts";
@@ -250,6 +253,7 @@ test("every car has all its pictures, and the wheel sheets follow the catalog", 
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
   }
   const flat = JSON.parse(readFileSync(new URL("../components/ui/car-flat.json", import.meta.url), "utf8")) as string[]; assert.deepEqual([...flat].sort(), cat.allCars.map((c) => c.id).sort(), "run render.mjs flat after a change of the cars"); for (let i = 0; i * 23 < flat.length; i++) assert.ok(files.delete(`flat-${i + 1}.webp`), `flat-${i + 1}`);
+  assert.ok(files.delete("ev.webp"), "the electric cars share one sheet, see ev-sheet.mjs");
   assert.deepEqual([...files], [], "no pictures that nobody uses");
   // Every car has its marks for the pattern, in order, as many as the pattern for all cars has.
   type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.allCars.map((c) => c.id).sort());
@@ -716,7 +720,7 @@ test("daily gifts: every day differs from the one before, a car ends the week an
   const old = JSON.parse(JSON.stringify(six)); old.daily = { day: "2026-01-09", streak: 4 }; assert.deepEqual(upgradeSave(old, T).daily, { day: "2026-01-09", days: 4 });
 });
 test("the collection knows the real car behind every model", () => {
-  assert.deepEqual(Object.keys(carFacts).sort(), cat.allCars.map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
+  assert.deepEqual(Object.keys(carFacts).sort(), [...cat.allCars, ...ev.evCars].map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
 });
 
 test("the class of a car follows its power", () => {
@@ -2074,4 +2078,17 @@ test("the business garage: every vehicle of a business is yours, also while it i
   const list = wk.fleetOf(all, T); assert.deepEqual(list.map((o) => o.work.id), ["travel-elf", "travel-hiace", "ambulance-granmax", "truck-dyna", "truck-l300", "tow-2"]); assert.equal(new Set(list.map((o) => o.key)).size, 6);
   assert.deepEqual([T, T + 999, T + 1000].map((at) => wk.whereIs(list[3], at)), ["out", "out", "back"]); assert.equal(wk.whereIs(list[4], T), "home"); assert.equal(list[3].body, "goods");
   assert.deepEqual([...wk.knownWorks(all, T)].sort(), ["ambulance-apv", "ambulance-granmax", "ambulance-l300", "tow-1", "tow-2", "travel-elf", "travel-hiace", "truck-dyna", "truck-l300", "truck-rangga"].sort(), "what you traded up from was yours too");
+});
+
+test("36 electric brands, one dealer each, with 1 to 3 cars a day", () => {
+  assert.equal(ev.brands.length, 36); assert.equal(new Set(ev.brands.map((b) => b.id)).size, 36); assert.equal(new Set(ev.evCars.map((c) => c.id)).size, ev.evCars.length); assert.equal(new Set(ev.evCars.map((c) => c.name)).size, ev.evCars.length);
+  assert.deepEqual(ev.brands.flatMap((b) => b.models), ev.evCars.map((c) => c.id)); for (const c of ev.evCars) { assert.ok(c.isElectric && cat.carModel(c.id) === c && !cat.allCars.includes(c), c.id); assert.ok(c.price >= 3000 && c.price <= 65_000 && c.level >= 2 && c.level <= 17 && Number.isInteger(c.power), c.name); assert.match(c.paint, /^#[0-9a-f]{6}$/); assert.ok(asks(c.id, 5) > 0 && carFacts[c.id].story[0].length > 20); }
+  const cheap = (l: string) => Math.min(...ev.evCars.filter((c) => c.shape === l).map((c) => c.price)); assert.ok(cheap("H") < cheap("S") && cheap("D") < cheap("C"));
+  for (const b of ev.brands) { const seen = new Set<string>(); for (let d = 0; d < 120; d++) { const day = dayOf(T + d * 86_400_000), l = ev.evToday(b.id, day); assert.deepEqual(ev.evToday(b.id, day), l); assert.ok(l.length >= 1 && l.length <= 3 && new Set(l).size === l.length && l.every((x) => b.models.includes(x))); l.forEach((x) => seen.add(x)); } assert.equal(seen.size, b.models.length, `${b.name} shows all of its cars`); }
+  // Its body follows from its id: a car on its wheels, no longer than the ground tile, and never the same twice.
+  const shapes = new Set<string>(); for (const c of ev.evCars) { const n = evNumbers(c.id), body = bodyOf(c.id); shapes.add(JSON.stringify(n)); assert.ok(body.ends[1] - body.ends[0] < 3.3 && body.wheels.length === 2 && body.wheels[0] > body.ends[0] && body.wheels[1] < body.ends[1], c.id); assert.ok(lookOf(c.id), `${c.id} has a face of its own`); assert.ok([...body.top, ...body.cabin.roof].flat().every(Number.isFinite), c.id); } assert.ok(shapes.size > 85, "variants may share a body, models do not"); assert.equal(readFileSync(new URL("../../public/cars/ev.webp", import.meta.url)).subarray(8, 12).toString(), "WEBP");
+  const today = ev.evToday("byd", dayOf(T)), m = ev.evModel(today[0])!, rich = { ...game(), level: 20, xp: cat.xpFor(20), coins: m.price + 5 }, ask = { id: "e1", model: m.id }, out = run(rich, "evBuy", ask, T); assert.equal(out.state.coins, 5); assert.ok(out.state.known.includes(m.id) && out.state.cars.some((c) => c.id === "e1" && c.model === m.id)); assert.ok(readBackup(makeBackup(out.state, T), T));
+  assert.equal(run({ ...out.state, coins: 1e6 }, "evBuy", ask, T).state.coins, 1e6, "asked twice, paid once");
+  refuses("level", () => run({ ...rich, level: 1 }, "evBuy", ask, T)); refuses("coins", () => run({ ...rich, coins: m.price - 1 }, "evBuy", ask, T)); const away = ev.brandOf("byd").models.find((x) => !today.includes(x))!; refuses("dealer", () => run({ ...rich, coins: 1e6 }, "evBuy", { id: "e2", model: away }, T)); refuses("dealer", () => run(rich, "evBuy", { id: "e3", model: "toyota-supra-1994" }, T));
+  refuses("ev_livery", () => run(out.state, "fitLivery", { car: "e1", livery: "stripes" }, T));
 });

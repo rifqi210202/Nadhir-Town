@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.03", date: "2026-12-29", name: ["Distrik EV", "EV District"], changes: [
+    ["Distrik EV di peta: 36 dealer mobil listrik, tiap merek dengan gedungnya sendiri. Setiap dealer memajang 1 sampai 3 mobil, dan berganti tiap hari.", "An EV District on the map: 36 dealers of electric cars, each brand in a building of its own. Every dealer shows 1 to 3 cars, and others the next day."],
+    ["107 mobil listrik gembul dalam 3D. Pasar mobil punya tab Mobil Listrik, dan di galeri mobil yang belum kamu punya berwarna abu-abu.", "107 chubby electric cars in 3D. The car market has a tab for them, and in the gallery those you never had are gray."],
+  ] },
   { id: "2.02", date: "2026-12-29", name: ["Garasi usaha", "Business garage"], changes: [
     ["Mobil travel, ambulans, truk Nadh Truck, dan mobil derekmu sekarang punya tempat di garasimu: tekan tombol truk di kiri bawah. Yang sedang disewa tetap terlihat, lengkap dengan sisa waktunya.", "Your travel vans, ambulances, Nadh Truck trucks and tow truck now have a place in your garage: press the button with the truck at the bottom left. What is rented out stays in sight, with the time that is left."],
     ["Kendaraan usahamu juga masuk ke Koleksi, tab Koleksi mobil, dipisah menurut jenisnya.", "They are in your collection too, sorted by type."],

@@ -1,8 +1,9 @@
 // What the real cars were like, for the collection. Our own words. The power in the game is a number of the game.
+import { evCars, evFacts } from "./ev.ts";
 type Text = readonly [string, string];
 export type CarFacts = { /** Where the brand comes from. */ from: Text; engine: Text; /** Where the engine sits. */ sits: "front" | "middle" | "rear"; drive: "front" | "rear" | "all" | "both"; story: Text };
 const jp: Text = ["Jepang", "Japan"], de: Text = ["Jerman", "Germany"], it: Text = ["Italia", "Italy"], us: Text = ["Amerika Serikat", "United States"];
-export const carFacts: Record<string, CarFacts> = {
+const told: Record<string, CarFacts> = {
   "vw-beetle-1967": { from: de, engine: ["4 silinder boxer, 1,5 liter", "Flat-four, 1.5 liters"], sits: "rear", drive: "rear", story: ["Mesinnya di belakang dan didinginkan udara, jadi tidak perlu radiator. Bagasinya justru ada di depan.", "The engine sits in the back and is cooled by air, so it needs no radiator. The luggage goes in the front."] },
   "mini-cooper-1965": { from: ["Inggris", "United Kingdom"], engine: ["4 silinder, 1 liter", "Four cylinders, 1 liter"], sits: "front", drive: "front", story: ["Mesinnya dipasang melintang supaya kabinnya lega. Si kecil ini menang Reli Monte Carlo sampai tiga kali.", "The engine is mounted sideways to leave room inside. This little car won the Monte Carlo Rally three times."] },
   "toyota-kijang-1992": { from: jp, engine: ["4 silinder, 1,5 liter", "Four cylinders, 1.5 liters"], sits: "front", drive: "rear", story: ["Kijang pertama lahir di Indonesia tahun 1977. Muat banyak orang dan gampang dirawat, jadi andalan mudik keluarga.", "The first Kijang came out in Indonesia in 1977. Roomy and easy to fix, it became the family car for the trip home."] },
@@ -49,3 +50,5 @@ export const carFacts: Record<string, CarFacts> = {
 };
 export const seats: Record<CarFacts["sits"], Text> = { front: ["di depan", "in the front"], middle: ["di tengah", "in the middle"], rear: ["di belakang", "in the back"] };
 export const drives: Record<CarFacts["drive"], Text> = { front: ["Roda depan", "Front wheels"], rear: ["Roda belakang", "Rear wheels"], all: ["Keempat roda", "All four wheels"], both: ["Roda belakang atau keempat roda", "Rear or all four wheels"] };
+/** The electric cars are described from their table. */
+export const carFacts: Record<string, CarFacts> = { ...told, ...Object.fromEntries(evCars.map((c) => [c.id, evFacts(c)])) };

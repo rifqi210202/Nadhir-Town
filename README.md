@@ -80,17 +80,25 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 
 - **Garasi usaha**: semua kendaraan usahamu berdiri menurut jenisnya. Yang sedang disewa tetap terlihat, dengan tanda **Disewa** (travel: **Di jalan**) dan sisa waktunya. Ketuk satu untuk memutarnya dalam 3D atau membuka usahanya.
 - **Koleksi**, tab Koleksi mobil: daftar yang sama, di bawah mobil pribadimu.
-- **Galeri mobil**: 61 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha yang terkunci berwarna abu-abu.
+- **Galeri mobil**: 168 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha dan mobil listrik yang terkunci berwarna abu-abu.
 
 | Jenis | Jumlah | Kendaraan |
 |---|---|---|
 | Mobil pribadi | 43 | daftar lengkapnya di Galeri mobil |
+| Mobil listrik | 107 | 36 merek, lihat Distrik EV di bawah |
 | Mobil travel | 2 | Isuzu Elf, Toyota Hiace |
 | Ambulans | 6 | Mitsubishi Colt L300, Suzuki APV, Daihatsu Gran Max, Hyundai Starex Mover, Toyota Hiace, Toyota Alphard 2026 |
 | Truk sewa | 7 | Mitsubishi Colt L300, Toyota Hilux Rangga, Toyota Dyna, Isuzu Elf Giga, Hino Dutro, Mitsubishi Fuso, UD Trucks |
 | Mobil derek | 3 | Derek Si Tua, Derek Si Kekar, Derek Raja Jalan |
 
 Taxi online memakai mobil pribadimu, jadi tidak punya kendaraan sendiri.
+
+## Distrik EV
+
+1. Buka **Peta kunjungan**, lalu ketuk **Distrik EV**. Ada 36 dealer mobil listrik, satu per merek, masing-masing dengan bentuk gedung sendiri.
+2. Setiap dealer memajang 1 sampai 3 mobil dan berganti tiap hari. Susunannya sama untuk semua pemain. Harganya tetap.
+3. Di **Pasar mobil** ada tab **Mobil Listrik** berisi semua 107 mobil dengan harga pasar yang naik turun.
+4. Mobil listrik bisa dicat, dimodifikasi, dan balapan seperti mobil lain, tapi belum bisa memakai livery atau stiker sponsor.
 
 ## Asuransi mobil
 

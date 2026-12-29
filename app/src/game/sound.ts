@@ -1,7 +1,7 @@
 "use client";
 // Starts and stops the sound. Browsers only allow it after a click, so nothing is created before the first one.
 import { useSyncExternalStore } from "react";
-import { motors, startMotor, startSqueal, type Running } from "./motors";
+import { hum, motors, startMotor, startSqueal, type Running } from "./motors";
 import { measure, shelf, songAfter, songName, SONGS, SONG_SIZE, type Song } from "./songs";
 import { barLength, effects, playBar, type Effect, type Mood } from "./synth";
 
@@ -116,7 +116,7 @@ export type Racer = { model: string; engine: number };
 /** The music stops at once and comes back where it was with `leaveRace`. On a drift course you drive alone. */
 export function enterRace(me: Racer, foe?: Racer, /** In a workshop nobody cheers. */ quiet = false) {
   leaveRace(); racing = { crowd: null, hum: null, cars: [], tires: null }; wake(); if (!ctx || !get().effects) return; if (!quiet) { readTrack(); fillStands(); }
-  try { racing.cars = [startMotor(ctx, bus!.track, motors[me.model], 1.25, me.engine), ...(foe ? [startMotor(ctx, bus!.track, motors[foe.model], 0.8, foe.engine)] : [])]; racing.tires = startSqueal(ctx, bus!.track); } catch {}
+  try { racing.cars = [startMotor(ctx, bus!.track, (motors[me.model] ?? hum), 1.25, me.engine), ...(foe ? [startMotor(ctx, bus!.track, (motors[foe.model] ?? hum), 0.8, foe.engine)] : [])]; racing.tires = startSqueal(ctx, bus!.track); } catch {}
 }
 /** Every picture of the race: the rev bar, how hard it pulls and the place on the road, for both cars. */
 export const revs = (...cars: [rev: number, load: number, place: number][]) => cars.forEach((x, i) => racing?.cars[i]?.set(...x));
@@ -138,7 +138,7 @@ export function hush() { if (!ear) return; clearInterval(ear.tick); ear.motor.st
 export function listen(model: string): boolean {
   hush(); wake(); if (!heard()) return false;
   try {
-    const motor = startMotor(ctx!, bus!.track, motors[model], 1.4, 0), from = ctx!.currentTime; let last = 0.15;
+    const motor = startMotor(ctx!, bus!.track, (motors[model] ?? hum), 1.4, 0), from = ctx!.currentTime; let last = 0.15;
     ear = { motor, tick: setInterval(() => { const k = ((ctx!.currentTime - from) * 1000) / LISTEN; if (k >= 1) return hush(); const rev = Math.min(1, gas(k)); motor.set(rev, rev > last ? 0.9 : 0.15, 0.5); last = rev; }, 40) }; motor.set(0.15, 0.3, 0.5); wake(); return true;
   } catch { ear = null; return false; }
 }

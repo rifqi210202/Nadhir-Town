@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { cars } from "./models.js";
 import * as veloz from "./veloz.js";
-import { panels as drawn } from "./panels.js";
+import { kit as pens, panels as drawn } from "./panels.js";
+import { blind, electric } from "./ev-face.js";
 
 /** Cars with hand-drawn panels instead of the generic nose, side and tail. */
 const panels = { veloz, ...drawn };
@@ -363,8 +364,8 @@ function sheet(x, y, w, h, fill) {
   return { g, frame: new THREE.Vector4(x, y, w, h), texture: () => { const t = new THREE.CanvasTexture(cv); t.premultiplyAlpha = !fill; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; return t; } };
 }
 function drawnPanels(c) {
-  if (!c.panels) return { body: {}, cabin: {} };
-  const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, c.high ?? 0.9);
+  if (!c.panels && !c.face) return { body: {}, cabin: {} };
+  const o = outline(c), art = c.face ? { draw: (x) => electric(pens(x), c.face), drawCabin: c.face.blind ? blind(c.face) : undefined } : panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, c.high ?? 0.9);
   const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top), above = {}, high = (id) => (above[id] ??= sheet(c.ends[0], 0, c.ends[1] - c.ends[0], 1.1));
   if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, ends: c.ends, high: (id) => high(id).g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
   cab.g.translate(0, c.cabin.belt * (1 - c.loft)); cab.g.scale(1, c.loft);   // the windows grow with a taller cabin
@@ -489,6 +490,7 @@ export function build(c) {
       g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.016, 10), dark));
     }
   }
+  if (c.spare) { const x = c.ends[0] - 0.035, y = curve(c.top)(c.ends[0]) - 0.17, disc = (r, d, m, off) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.96, d, 48), m); w.rotation.z = Math.PI / 2; w.position.set(x - off, y, 0); g.add(w); }; disc(0.215, 0.13, colored(0.1, 0.105, 0.115, 0.35), 0); disc(0.16, 0.03, painted(0.95), 0.07); }   // on the back door
   if (c.fin) { const roof = curve(k.roof), x = k.glass[0] + 0.24, y = roof(x) + c.crown; g.add(place(cut([[-0.07, -0.03], [0.1, -0.03], [0.06, 0.012], [-0.045, 0.062], [-0.07, 0.05]], 0.034, 0.01), plain, x, y, -0.017)); }
   for (const s of [-1, 1]) { const mirror = new THREE.Mesh(mirrorShape, c.mirrors ? colored(0.1, 0.105, 0.115, 0.5) : plain); mirror.position.set(k.glass[1] + 0.2, k.belt + 0.1, s * (cabinHalf(c, plan(c))(k.glass[1] + 0.2) + 0.08)); g.add(mirror);
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.1), mat(common + "void main(){ emit(vec3(.1, .105, .11) * (light(N()) + .4), 1., .2, 0.); }", {})); foot.position.copy(mirror.position).add(new THREE.Vector3(0, -0.065, -s * 0.05)); g.add(foot); }

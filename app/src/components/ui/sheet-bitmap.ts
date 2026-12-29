@@ -1,8 +1,10 @@
 import { carSheet } from "./car-layers";
+import { shotBlob } from "./ev-shots";
 
 // The files stay in memory as they came, packed, so they are small. Fetched first, so the pixels may be read, whatever address they come from.
 const files = new Map<string, Promise<Blob>>();
 function file(name: string) {
+  if (name.startsWith("shot|")) return shotBlob(name);
   let p = files.get(name);
   if (!p) { p = fetch(carSheet(name)).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.blob(); }); p.catch(() => files.delete(name)); files.set(name, p); }
   return p;

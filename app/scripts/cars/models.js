@@ -1,3 +1,4 @@
+import { evNumbers } from "./ev.js";
 // Real cars, modelled by us from their well-known shapes, with no badges or logos.
 // Makers own the names and designs: get licences before any public or paid release.
 // Profiles are in metres ([x, y], front is +x). chubby() turns them into the squashed game shape.
@@ -170,6 +171,11 @@ function chubby(c, way) {
   };
 }
 export const cars = Object.fromEntries(Object.entries(real).map(([slug, c]) => [slug, chubby(c, wayOf(slug))]));
+const electric = new Map();
+/** Any car by its id. The electric ones are made from their id the first time somebody looks at them. @param {string} id */
+export function bodyOf(id) {
+  if (cars[id] || !id.startsWith("ev-")) return cars[id]; let c = electric.get(id); if (!c) { const { way, real: r } = evNumbers(id); c = chubby(r, ways[way]); electric.set(id, c); } return c;
+}
 
 /** The vans of the travel office. Nobody can buy them in the shop, so they are not in `cars`. Photographed by scripts/travel/render.mjs. */
 export const vans = Object.fromEntries(Object.entries({

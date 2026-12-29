@@ -2,13 +2,14 @@
 type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN;
 
+import { evCars } from "./ev.ts";
 export type CarClass = "street" | "classic" | "muscle" | "sport";
 /** How special a car is. Only for show: it changes no price and no race. */
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 export const rarities: { id: Rarity; name: Text }[] = [
   { id: "common", name: ["Common", "Common"] }, { id: "uncommon", name: ["Uncommon", "Uncommon"] }, { id: "rare", name: ["Rare", "Rare"] }, { id: "epic", name: ["Epic", "Epic"] }, { id: "legendary", name: ["Legendary", "Legendary"] },
 ];
-export type CarModel = { id: string; name: string; year: number; class: CarClass; rarity: Rarity; price: number; level: number; power: number; /** How much fuel fits. Every model has its own size, from small city cars to big sports cars, and all can make the longest drive. */ tank: number; /** Top speed in km/h, close to what the real car did. Only for the speedometer: `power` decides a race. */ top: number; paint: string };
+export type CarModel = { /** Runs on electricity, see ev.ts. */ isElectric?: true; id: string; name: string; year: number; class: CarClass; rarity: Rarity; price: number; level: number; power: number; /** How much fuel fits. Every model has its own size, from small city cars to big sports cars, and all can make the longest drive. */ tank: number; /** Top speed in km/h, close to what the real car did. Only for the speedometer: `power` decides a race. */ top: number; paint: string };
 export const cars: CarModel[] = [
   { id: "vw-beetle-1967", name: "Volkswagen Beetle", year: 1967, class: "classic", rarity: "common", price: 900, level: 1, power: 150, top: 130, tank: 11, paint: "#a9d8c0" },
   { id: "mini-cooper-1965", name: "Mini Cooper", year: 1965, class: "classic", rarity: "common", price: 1200, level: 1, power: 180, top: 145, tank: 9, paint: "#a63a2b" },
@@ -60,7 +61,7 @@ export const dealerCars: CarModel[] = [
   { id: "ferrari-enzo-2002", name: "Ferrari Enzo", year: 2002, class: "sport", rarity: "legendary", price: 72000, level: 16, power: 650, top: 350, tank: 44, paint: "#c9141c" },
   { id: "ferrari-laferrari-2013", name: "Ferrari LaFerrari", year: 2013, class: "sport", rarity: "legendary", price: 85000, level: 17, power: 680, top: 352, tank: 42, paint: "#e8b90f" },
 ];
-/** Every car there is. */
+/** Every car there is, except the electric ones: those have their own list in ev.ts, so the quiz, the sets and the races stay as they were. */
 export const allCars: CarModel[] = [...cars, ...eventCars, ...dealerCars];
 export const STARTER_CAR = "toyota-veloz-2022";
 export const CAR_SIZE = { w: 3, d: 2 };
@@ -746,7 +747,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find(allCars, "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
+export const carModel = find([...allCars, ...evCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
 /** Anyone you can race, from the list or from the map. */
 export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...bettors], "racer"), bettor = find(bettors, "bettor");
 export const isBettor = (id: string) => bettors.some((b) => b.id === id);

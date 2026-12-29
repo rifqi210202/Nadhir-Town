@@ -3,7 +3,7 @@
 // Both halves of the car share the strip, so everything drawn at u is mirrored for free.
 const DARK = "#1d2023", BLACK = "#101214", GAP = "#3a3f42", AMBER = "#ff9a1f", PLATE = "#f1f0e8";
 
-function kit({ ink, shade, lamps, high, ends, at, length: L, wheels: [back, front], wheelR: R, noseTop: T, tailTop: D }) {
+export function kit({ ink, shade, lamps, high, ends, at, length: L, wheels: [back, front], wheelR: R, noseTop: T, tailTop: D }) {
   let g = ink, h = lamps;
   const shape = (pts, fill, c = g) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = fill; c.fill(); };
   const box = (x0, y0, x1, y1, r, fill, c = g) => { c.beginPath(); c.roundRect(x0, y0, x1 - x0, y1 - y0, r); c.fillStyle = fill; c.fill(); };

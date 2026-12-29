@@ -2,6 +2,8 @@
 type Ctx = BaseAudioContext;
 /** `red` is the highest speed in turns a minute, `pipe` the note the exhaust adds (a big car has a low one), `rough` how uneven it runs. */
 export type Motor = { cylinders: number; red: number; pipe: number; rough: number; kind?: "v8" | "boxer" | "diesel" | "rotary"; turbo?: true };
+/** An electric car hums, high and smooth. */
+export const hum: Motor = { cylinders: 12, red: 12000, pipe: 420, rough: 0.02 };
 export const motors: Record<string, Motor> = {
   "vw-beetle-1967": { cylinders: 4, red: 4600, pipe: 210, rough: 0.45, kind: "boxer" }, "mini-cooper-1965": { cylinders: 4, red: 6000, pipe: 260, rough: 0.22 },
   "toyota-kijang-1992": { cylinders: 4, red: 5400, pipe: 170, rough: 0.25 }, "vw-kombi-1965": { cylinders: 4, red: 4300, pipe: 180, rough: 0.5, kind: "boxer" },

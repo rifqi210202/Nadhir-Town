@@ -2,6 +2,8 @@ import { filmOf, liftOf, neons } from "./car-look";
 import plates from "./car-plates.json";
 import places from "./car-sheets.json";
 
+import { isEv } from "@/game/ev";
+
 const added = (id?: string): id is string => !!id && id !== "standard";
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */
 export type CarView = "show" | "front" | "rear" | "side";
@@ -43,17 +45,21 @@ export type PlateSpots = Partial<Record<"nose" | "tail" | "show" | "front" | "re
 export const plateSpots = (model: string) => (plates as Record<string, PlateSpots>)[model];
 /** From a drawing of a plate, one by one, to its place in the picture, for SVG and canvas. In a picture that is shown mirrored the letters still read from left to right. */
 export function plateMatrix(model: string, view: CarView, flip?: boolean): [number, number, number, number, number, number] | null {
-  const p = view !== "side" && plateSpots(model)[view]; if (!p) return null; const [x, y, ax, ay, bx, by] = p; return flip ? [-ax, -ay, bx, by, x + ax, y + ay] : [ax, ay, bx, by, x, y];
+  const p = view !== "side" && !isEv(model) && plateSpots(model)[view]; if (!p) return null; const [x, y, ax, ay, bx, by] = p; return flip ? [-ax, -ay, bx, by, x + ax, y + ay] : [ax, ay, bx, by, x, y];
 }
 /** One metre up, as a share of the height of the picture, for the angle of each view. */
 const metre: Record<CarView, number> = { show: 33.7, front: 30, rear: 30, side: 34.4 };
 
+/** The picture of an electric car has no file. Its name says what is on it, and ev-shots.ts takes it. */
+export const evSheet = ({ model, paint, rim, fit = {} }: CarLook, view: CarView, flip?: boolean) => ["shot", model, paint, rim ?? "", fit.body ?? "", fit.lights ?? "", fit.tires ?? "", fit.suspension ?? "", fit.glass ?? "", fit.plate ?? "", view, flip ? "flip" : ""].join("|");
 /**
  * A car from public/cars, from the ground up: glow, wheels with shop tires and rims, then the body, which the suspension moves up by `lift` percent:
  * grey paint tinted here, glass and trim, window film, lights and the body kit. The body has holes where the wheels show.
  * A kit has two layers, its paint and the rest. Between `body` and `over` comes the number plate. The page and the garage photo both draw from this list.
  */
 export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarView) {
+  // One picture with everything on it.
+  if (isEv(model)) return { lift: 0, arches: null, ground: [] as CarLayer[], body: [{ key: "trim", sheet: evSheet({ model, paint, rim, fit }, view), size: [W, H], from: [0, 0] }] as CarLayer[], over: [] as CarLayer[] };
   const turned = view !== "show", neon = neons[fit.lights ?? ""], film = filmOf(fit.glass), lift = liftOf(fit.suspension) * metre[view];
   const base = (n: number) => ({ sheet: `${model}-${turned ? "turn" : "show"}`, size: [turned ? W * 3 : W, H * 3] as [number, number], from: [turned ? turns.indexOf(view) * W : 0, n * H] as [number, number] });
   /** Nothing when the car does not wear it, or when it is hidden from this side. */

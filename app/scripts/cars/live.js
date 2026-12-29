@@ -2,7 +2,7 @@
 // This file and three.js are only loaded when somebody opens the collection.
 import * as THREE from "three";
 import { bodyKits, build, common, detail, eye, ghost, layer, lightKits, live, mat, podLamps, shadow, tint } from "./build.js";
-import { cars } from "./models.js";
+import { bodyOf } from "./models.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { makeWork } from "../works/models.js";
 
@@ -20,10 +20,24 @@ function neon(c) {
     fragmentShader: "varying vec2 q; uniform vec2 h; uniform vec3 color; void main(){ vec2 d = abs(q) - h + .3; float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .3, f = 1. - clamp((s + .05) / .43, 0., 1.); gl_FragColor = vec4(color, f * (1.6 - .6 * f) * .92); }" });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set((a + b) / 2, 0.006, 0); return mesh;
 }
+/** Where the plates of an electric car hang: straight ahead of the skin, low in the nose and higher in the tail. The other cars have theirs in car-plates.json. */
+function plateSpotsOf(c, up) {
+  up.updateMatrixWorld(true); const look = (side, y) => { const hit = new THREE.Raycaster(new THREE.Vector3(side * 6, y, 0), new THREE.Vector3(-side, 0, 0)).intersectObjects(up.children.filter((m) => m.isMesh && m.visible), false)[0]; return [hit ? hit.point.x + side * 0.004 : side * c.ends[1], y, 0.45, 0.14]; };
+  return { nose: look(1, c.sill + 0.21), tail: look(-1, c.sill + 0.36) };
+}
+/** Two boards with the picture of a number plate, for `stand.up`. */
+function boardsOf(picture, spots) {
+  const boards = []; for (const [end, side] of [["nose", 1], ["tail", -1]]) if (spots[end]) {
+    const [x, y, wide, high] = spots[end], map = new THREE.CanvasTexture(picture); map.anisotropy = 8;
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshBasicMaterial({ map, transparent: true })), back = new THREE.Mesh(new THREE.BoxGeometry(0.03, high * 0.94, wide * 0.98), new THREE.MeshBasicMaterial({ color: 0x2b3036 }));
+    face.position.set(x + side * 0.012, y, 0); face.rotation.y = (side * Math.PI) / 2; back.position.set(x - side * 0.006, y, 0); boards.push(back, face);
+  }
+  return boards;
+}
 /** One car with everything that can be put on it, hidden until `wearLook`. @param {string} id */
 export function makeStand(id) {
-  const c = cars[id], car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
-  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); all.add(shadow(c), glow, car, up); return { all, up, kits, pods, glow, wheels, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
+  const c = bodyOf(id), car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
+  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const spots = id.startsWith("ev-") ? plateSpotsOf(c, up) : undefined; all.add(shadow(c), glow, car, up); return { all, up, kits, pods, glow, wheels, spots, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
 }
 /** Paint and parts. The colors are shared by all cars, so with two cars this runs before each of them is drawn.
  * @param {ReturnType<typeof makeStand>} stand @param {{ paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
@@ -82,11 +96,7 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
   return {
     /** Hangs a number plate on both ends, or takes them off. The places are in car-plates.json. @param {HTMLCanvasElement | null} picture @param {{ nose?: number[]; tail?: number[] }} [spots] */
     plate(picture, spots = {}) {
-      unplate(); if (picture && stand) for (const [end, side] of [["nose", 1], ["tail", -1]]) if (spots[end]) {
-        const [x, y, wide, high] = spots[end], map = new THREE.CanvasTexture(picture); map.anisotropy = 8;
-        const face = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshBasicMaterial({ map, transparent: true })), back = new THREE.Mesh(new THREE.BoxGeometry(0.03, high * 0.94, wide * 0.98), new THREE.MeshBasicMaterial({ color: 0x2b3036 }));
-        face.position.set(x + side * 0.012, y, 0); face.rotation.y = (side * Math.PI) / 2; back.position.set(x - side * 0.006, y, 0); for (const m of [back, face]) { stand.up.add(m); boards.push(m); }
-      }
+      unplate(); if (picture && stand) for (const m of boardsOf(picture, stand.spots ?? spots)) { stand.up.add(m); boards.push(m); }
       stir();
     },
     /** @param {{ model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
@@ -150,4 +160,22 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     home() { zoom = 1; goal = null; turn = 0; tilt = 9; speed = 0; stir(); },
     dispose() { gone = true; cancelAnimationFrame(frame); watch.disconnect(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); unplate(); drop(table); live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = 0; lamps?.room.dispose(); renderer.dispose(); },
   };
+}
+
+// The pictures of the electric cars on the page are not files: they are taken here, one at a time, from the same corners as those of scripts/cars/scene.js.
+const corners = { show: { turn: -0.72, tilt: 13, lens: 20 }, front: { turn: -Math.PI / 4, tilt: 30 }, rear: { turn: Math.PI / 4, tilt: 30 }, side: { turn: 0, tilt: 7 } }, stands = new Map(); let studio = null;
+/** A picture of 640 by 560. Throws without WebGL. The paint is shared with a car that is on the stage now, so everything goes back afterwards.
+ * @param {Parameters<typeof wearLook>[1] & { model: string }} look @param {keyof typeof corners} view @param {HTMLCanvasElement | null} [plate] @returns {Promise<HTMLCanvasElement>} */
+export async function shootCar(look, view, plate = null) {
+  if (!studio || studio.getContext().isContextLost()) { studio?.dispose(); stands.clear(); studio = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); studio.outputColorSpace = THREE.LinearSRGBColorSpace; studio.setClearColor(0, 0); studio.setPixelRatio(1); studio.setSize(1280, 1120, false); }
+  const shared = [...Object.values(live), tint, eye, detail, layer, ghost], values = (u) => (u === eye ? eye : u.value), was = shared.map((u) => { const v = values(u); return v?.isTexture ? v : (v?.clone?.() ?? v); });
+  try {
+    detail.value = 700; layer.value = 9; ghost.value = 0; live.whirl.value = 0; live.skinned.value = 0; live.skin.value = null;
+    let stand = stands.get(look.model); if (!stand) { stand = makeStand(look.model); stands.set(look.model, stand); if (stands.size > 6) { const [old, s] = stands.entries().next().value; stands.delete(old); drop(s.all); } }
+    wearLook(stand, look); const boards = plate ? boardsOf(plate, stand.spots ?? {}) : []; for (const m of boards) stand.up.add(m);
+    const v = corners[view], scene = new THREE.Scene().add(stand.all), wide = 3.3, high = (wide * 560) / 640, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? high / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20, cam = v.lens ? new THREE.PerspectiveCamera(v.lens, 640 / 560, 0.1, 50) : new THREE.OrthographicCamera(-wide / 2, wide / 2, high / 2, -high / 2, 0.1, 50);
+    eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); stand.all.rotation.y = v.turn; studio.render(scene, cam); scene.remove(stand.all);
+    const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 640; c.height = 560; g.imageSmoothingQuality = "high"; g.drawImage(studio.domElement, 0, 0, 640, 560);
+    for (const m of boards) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } return c;
+  } finally { shared.forEach((u, i) => { const v = values(u); if (v?.copy && was[i] && !v.isTexture) v.copy(was[i]); else u.value = was[i]; }); }
 }
