@@ -1029,7 +1029,7 @@ The owner asked whether the car in the driving school could be chubby like the r
 
 ## Room for the map (v1.95, 2026-12-29)
 
-On the owner's phone the small map of the taxi touched the rating above it: the map had a fixed place, and the rating was as high as that. The rating, the map and the words of the passenger now stand in rows that follow each other with 8 px between them. A browser test measures the gap.
+On the owner's phone the small map of the taxi touched the rating above it: the map had a fixed place, and the rating was as high as that. The rating, the map and the words of the passenger now stand in rows that follow each other with 8 px between them. A browser test measures the gap. The owner then asked for a smaller rating: it is one line now, a star and the number, and the word is only there for screen readers.
 
 ## Known limits
 
