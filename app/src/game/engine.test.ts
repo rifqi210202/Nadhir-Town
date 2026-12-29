@@ -243,11 +243,16 @@ test("every car has all its pictures, and the wheel sheets follow the catalog", 
     const sheets = places[c.id]; for (const x of ["show", "turn", "skin", "net", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
   }
+  const flat = JSON.parse(readFileSync(new URL("../components/ui/car-flat.json", import.meta.url), "utf8")) as string[]; assert.deepEqual([...flat].sort(), cat.allCars.map((c) => c.id).sort(), "run render.mjs flat after a change of the cars"); for (let i = 0; i * 23 < flat.length; i++) assert.ok(files.delete(`flat-${i + 1}.webp`), `flat-${i + 1}`);
   assert.deepEqual([...files], [], "no pictures that nobody uses");
   // Every car has its marks for the pattern, in order, as many as the pattern for all cars has.
   type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.allCars.map((c) => c.id).sort());
   for (const [id, m] of Object.entries(nets.cars)) for (const [side, lines] of Object.entries(nets.any)) lines.forEach((line, i) => { const own = m[side][i]; assert.equal(own.length, line.length, `${id} ${side}`); [0, ...own, 1].forEach((v, k, all) => assert.ok(!k || v > all[k - 1], `${id} ${side} in order`)); });
   assert.equal(run(game(), "snap", { id: "photo-0001", shot: { kind: "garage", shape: "square", mood: "day", me: true } }, T).state.counts.photo_taken, 1);
+});
+test("every 3D window waits for its scene", () => {   // the one-page version loads it with a script tag, so there it always comes later
+  const folder = new URL("../components/", import.meta.url), names = [...readFileSync(new URL("../../scripts/preview/car-3d.ts", import.meta.url), "utf8").matchAll(/export const (\w+) = async/g)].map((m) => m[1]); assert.ok(names.length >= 7);
+  for (const f of readdirSync(folder, { recursive: true }) as string[]) if (f.endsWith(".tsx")) for (const m of readFileSync(new URL(f, folder), "utf8").matchAll(new RegExp(`(.{6})\\b(${names.join("|")})\\(`, "g"))) assert.ok(m[1] === "await " || m[1].endsWith(" => "), `${f}: ${m[2]}`);   // or it hands the promise on to the next `then`
 });
 test("a look is bought as a whole, and clothes are paid once", () => {
   const s0 = game({ coins: 2000, level: 3 }), base = s0.avatar, price = cat.cloth("batik").price + cat.cloth("cap").price;

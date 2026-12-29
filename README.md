@@ -88,7 +88,7 @@ Gedung kuning di **Peta kunjungan**, terbuka di level 2. Kamu menyetir mobilmu s
 4. Nilai mulai dari 100. Kerucut, tabrakan, lampu merah, dan terlambat mengurangi nilai. Lulus mulai 60, tiga bintang mulai 95.
 5. Empat pelajaran lulus berarti satu SIM: **Perunggu** (level 2), **Perak** (level 6), dan **Emas** (level 12).
 
-Lapangannya selalu 3D, juga di HP yang kartu grafisnya tidak bisa dipakai. Di sana livery mobilmu tidak ikut terlihat.
+Lapangannya selalu 3D, juga di HP yang kartu grafisnya tidak bisa dipakai. Mobilmu tetap gembul di sana, dengan livery, pelek, dan body kitnya. Hanya warna kaca film dan lampunya yang tidak ikut.
 
 Belajar tidak memakai bensin dan mobilmu tidak rusak. Setiap bintang baru dibayar koin sekali, dan tiga latihan ulang sehari dibayar koin.
 

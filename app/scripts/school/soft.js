@@ -9,9 +9,10 @@ const arrow = [[-0.3, -0.34], [0, -0.34], [0.34, 0], [0, 0.34], [-0.3, 0.34], [0
 
 /** Takes and gives the same as createSchool in live.js.
  * @param {HTMLCanvasElement} canvas
- * @param {Parameters<typeof import("./live.js")["createSchool"]>[1]} o
- * @returns {ReturnType<typeof import("./live.js")["createSchool"]>} */
-export function createSoft(canvas, { lesson, poses, picture, school, learner, guide, car, calm = false }) {
+ * @param {Parameters<typeof import("./live.js")["createSchool"]>[1] & { makeShell: typeof import("../cars/shell.js")["makeShell"]; folder: string }} o
+ * @returns {Promise<ReturnType<typeof import("./live.js")["createSchool"]>>} */
+export async function createSoft(canvas, { lesson, poses, picture, school, learner, guide, car, calm = false, makeShell, folder }) {
+  const mine = await makeShell(car, folder), crew = {}; for (const s of lesson.solids) if (s.car !== undefined) crew[s.car] ??= await makeShell({ look: { model: parked[s.car][0], paint: parked[s.car][1], lift: 0 } }, folder);
   const { x0, x1, z0, z1, cx, cz, road, trunks, crowns, tires, bits } = layout(lesson, poses), pen = createPen(canvas, { picture, fov: 48, tall: 0.23, pale: 1, land: "#8fdc68" }), { see, shows, fill, ground, box, ball, paste, tube, mark, slab, needle, tree, put } = pen;
   const plate = { img: card(learner, "#ffd23f", "#0b3a73", 330), half: 0.56, dark: "#ffc21a", light: "#ffe07a" }, name = card(school, "#0b4c9e", "#ffd23f", 560), stop = disc(round("STOP", "#d92b20", "#ffffff", "#ffffff", 8)), forty = disc(round("40", "#ffffff", "#1767c4", "#1767c4"));
   const trees = trunks.map((t, i) => [t, crowns[i * 2], crowns[i * 2 + 1]]), rows = road.filter((_, i) => i % 5 === 0 || i === road.length - 1), others = lesson.solids.filter((s) => s.car !== undefined), dots = guide ? poses.filter((_, i) => i % 14 === 7) : [], away = { x: 0, z: 0 };
@@ -53,9 +54,9 @@ export function createSoft(canvas, { lesson, poses, picture, school, learner, gu
 
       put(hx, cz, 12, home, 4, 3); for (const t of trees) put(t[0][0], t[0][2], 2, (d) => tree(t, d)); for (const [x, , z, r, h, , color] of tires) put(x, z, 1, (d) => d < 70 && tube([x, 0, z], r, [x, h, z], r, color, d), 0, 0.2); for (const b of bits) put(b[0], b[2], 1.5, (d) => wall(b, d), 0, 0.5); for (const q of cones) put(q.x, q.z, 1, (d) => d < 75 && cone(q, d), 0, 0.3);
       goals.forEach((q, i) => { if (q.s.kind === "gate" || q.s.kind === "box") return; for (const k of [-1, 1]) { const [x, z] = q.at(q.s.kind === "light" ? 3.4 : 0.1, k * (q.s.w / 2 + 0.5)); put(x, z, 2, (d) => post(q, k, f.step > i || (f.step === i && f.clear), d)); } });
-      for (const o of others) put(o.at[0], o.at[1], 3, (d) => pen.drive({ x: o.at[0], z: o.at[1], h: rad(o.h ?? 0), paint: parked[o.car][1] }, d), 0, 0.5);
+      for (const o of others) put(o.at[0], o.at[1], 3, (d) => pen.drive({ x: o.at[0], z: o.at[1], h: rad(o.h ?? 0), shell: crew[o.car] }, d), 0, 0.5);
       const goal = goals[f.step]; if (goal && !f.over && Math.hypot(goal.s.at[0] - f.x, goal.s.at[1] - f.z) > 5) put(goal.s.at[0], goal.s.at[1], 3, () => needle(goal.s.at[0], goal.high + 0.6 + beat * 0.25, goal.s.at[1], now / 700), 0, 2);
-      spin -= (f.v / 0.31) * dt; put(f.x, f.z, 3, () => pen.drive({ x: f.x, z: f.z, h: f.h, steer: f.steer, paint: car.look.paint, spin, sign: plate, stops: Math.abs(f.v) < 0.1 }, 0), 0, 0.5); count = pen.finish();
+      spin -= (f.v / mine.R) * dt; put(f.x, f.z, 3, () => pen.drive({ x: f.x, z: f.z, h: f.h, steer: f.steer, lean: calm ? 0 : Math.max(-0.05, Math.min(0.05, -f.steer * f.v * 0.016)), shell: mine, spin, sign: plate }, 0), 0, 0.5); count = pen.finish();
     },
     home() { yaw = null; stand(); },
     get load() { return count; }, get ready() { return pen.ready; }, get ratio() { return pen.ratio; }, get lost() { return false; }, dispose() { gone = true; },

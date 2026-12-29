@@ -86,8 +86,8 @@ function Drive({ o, car, from, onDone, onFail }: { o: Order; car: OwnedCar; from
       const [look] = await Promise.all([dress(car).catch(() => ({ look: { model: car.model, paint: car.paint, lift: 0 } })), document.fonts.load('40px "Lilita One"').catch(() => null)]); if (off) return;
       const o = { town: { ...town, block: TAXI.block, road: TAXI.road, line: LINE, cols: TAXI.cols, rows: TAXI.rows }, lights, places: places.map((p) => ({ name: t(...p.name), ...placeAt(p), color: p.color, along: p.along, side: p.side })), looks: [...looks], picture: picture("home-back").slice(4, -1), roof, rider: rider.look, car: look, calm };
       // Without the graphics card the same town is painted by hand, also when the card gives up in the middle of a ride.
-      const soft = async () => { const { createSoft } = await import("../../../scripts/taxi/soft.js"); if (off) return; l.scene?.dispose(); l.scene = createSoft(plain.current!, o); setReady("soft"); }; l.soft = () => { l.soft = null; soft().catch(console.warn); };
-      try { const { createTaxi } = await import("../../../scripts/taxi/live.js"); if (off) return; l.scene = createTaxi(canvas.current!, o); setReady("3d"); } catch (e) { if (off) return; console.warn(e); l.soft(); }
+      const soft = async () => { const [{ createSoft }, { makeShell }] = await Promise.all([import("../../../scripts/taxi/soft.js"), import("../../../scripts/cars/shell.js")]), scene = await createSoft(plain.current!, { ...o, makeShell, folder: `${process.env.NEXT_PUBLIC_ASSETS ?? "/"}cars/` }); if (off) return scene.dispose(); l.scene?.dispose(); l.scene = scene; setReady("soft"); }; l.soft = () => { l.soft = null; soft().catch(console.warn); };
+      try { const { createTaxi } = await import("../../../scripts/taxi/live.js"); if (off) return; const scene = await createTaxi(canvas.current!, o); if (off) return scene.dispose(); l.scene = scene; setReady("3d"); } catch (e) { if (off) return; console.warn(e); l.soft(); }
     })();
     return () => { off = true; l.scene?.dispose(); l.scene = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

@@ -99,8 +99,8 @@ function Drive({ x, car, demo, guide, onDone, onFail, onTry, onSwap }: { x: Less
       const [look] = await Promise.all([dress(car).catch(() => ({ look: { model: car.model, paint: car.paint, lift: 0 } })), document.fonts.load('40px "Lilita One"').catch(() => null)]); if (off) return;
       const o = { lesson: x, poses: legsOf(x).flatMap((g) => g.poses.map((p) => ({ ...p, back: g.back }))), picture: picture("home-back").slice(4, -1), school, learner, guide, car: look, calm };
       // Without the graphics card the same ground is painted by hand, also when the card gives up in the middle of a lesson.
-      const soft = async () => { const { createSoft } = await import("../../../scripts/school/soft.js"); if (off) return; l.scene?.dispose(); l.scene = createSoft(plain.current!, o); setReady("soft"); }; l.soft = () => { l.soft = null; soft().catch(console.warn); };
-      try { const { createSchool } = await import("../../../scripts/school/live.js"); if (off) return; l.scene = createSchool(canvas.current!, o); setReady("3d"); } catch (e) { if (off) return; console.warn(e); l.soft(); }
+      const soft = async () => { const [{ createSoft }, { makeShell }] = await Promise.all([import("../../../scripts/school/soft.js"), import("../../../scripts/cars/shell.js")]), scene = await createSoft(plain.current!, { ...o, makeShell, folder: `${process.env.NEXT_PUBLIC_ASSETS ?? "/"}cars/` }); if (off) return scene.dispose(); l.scene?.dispose(); l.scene = scene; setReady("soft"); }; l.soft = () => { l.soft = null; soft().catch(console.warn); };
+      try { const { createSchool } = await import("../../../scripts/school/live.js"); if (off) return; const scene = await createSchool(canvas.current!, o); if (off) return scene.dispose(); l.scene = scene; setReady("3d"); } catch (e) { if (off) return; console.warn(e); l.soft(); }
     })();
     return () => { off = true; l.scene?.dispose(); l.scene = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

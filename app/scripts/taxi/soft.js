@@ -7,9 +7,10 @@ const tau = Math.PI * 2, RING = round(0, 0, 1, 1, 2, 16);
 
 /** Takes and gives the same as createTaxi in live.js.
  * @param {HTMLCanvasElement} canvas
- * @param {Parameters<typeof import("./live.js")["createTaxi"]>[1]} o
- * @returns {ReturnType<typeof import("./live.js")["createTaxi"]>} */
-export function createSoft(canvas, { town, lights, places, looks, picture, roof, rider, car, calm = false }) {
+ * @param {Parameters<typeof import("./live.js")["createTaxi"]>[1] & { makeShell: typeof import("../cars/shell.js")["makeShell"]; folder: string }} o
+ * @returns {Promise<ReturnType<typeof import("./live.js")["createTaxi"]>>} */
+export async function createSoft(canvas, { town, lights, places, looks, picture, roof, rider, car, calm = false, makeShell, folder }) {
+  const mine = await makeShell(car, folder), crew = await Promise.all(looks.map(([model, paint]) => makeShell({ look: { model, paint, lift: 0 } }, folder)));
   const { block: B, road: R } = town, plan = layout(town), pen = createPen(canvas, { picture, fov: 50, tall: 0.24, pale: 0.75, land: "#c3d3dd" }), { g, see, deep, sx, sy, shows, fill, ground, box, part, line, ball, paste, needle, tree, put } = pen, plate = { img: card(roof, "#22b573", "#ffffff", 270), half: 0.46, dark: "#0f7a4b", light: "#2fd08a" }; let cx = 0, cz = 0;
   // Each house keeps its own roof, doors and awnings, so they are painted right after its walls.
   const near = (h, list) => list.filter((a) => Math.abs(a[0] - h[0]) < h[3] / 2 + 0.6 && Math.abs(a[2] - h[2]) < h[5] / 2 + 0.6), sideOf = (h, a) => { const x = (a[0] - h[0]) / (h[3] / 2), z = (a[2] - h[2]) / (h[5] / 2); return Math.abs(x) > Math.abs(z) ? (x < 0 ? 0 : 1) : z < 0 ? 2 : 3; };
@@ -49,10 +50,10 @@ export function createSoft(canvas, { town, lights, places, looks, picture, roof,
 
       // Everything that stands up, from far to near. A house counts as a little farther, because lamps and trees stand in front of it.
       for (const h of houses) put(h.h[0], h.h[2], 7, (d) => house(h, d), 2.5, 3); for (const t of trees) put(t[0][0], t[0][2], 2, (d) => d < 80 && tree(t, d)); for (const l of lamps) put(l[0][0], l[0][2], 2, (d) => d < 60 && lamp(l, d)); for (const q of plan.benches) put(q[0], q[2], 1.5, (d) => d < 40 && box(q, d)); for (const s of signs) put(s.x, s.z, 4, (d) => board(s, d)); for (const l of posts) put(l.x, l.z, 2, (d) => d < 75 && post(l, d, f.lit(l.node, l.alongX)));
-      f.cars.forEach((o, i) => { spins[i] = (spins[i] ?? 0) - (o.v / 0.31) * dt; put(o.x, o.z, 3, (d) => d < 62 && pen.drive({ x: o.x, z: o.z, h: o.h, paint: looks[o.look][1], spin: spins[i], stops: o.v < 1 }, d), 0, 0.5); });
+      f.cars.forEach((o, i) => { spins[i] = (spins[i] ?? 0) - (o.v / crew[o.look].R) * dt; put(o.x, o.z, 3, (d) => d < 62 && pen.drive({ x: o.x, z: o.z, h: o.h, shell: crew[o.look], spin: spins[i] }, d), 0, 0.5); });
       if (!f.over) put(p.door[0], p.door[1], 5, () => { const [x, z] = p.door, foot = see(x, 0, z), head = see(x, 7, z); if (foot[2] > 1 && head[2] > 1) { const k = pen.focal * 0.9, l = g.createLinearGradient(0, sy(foot), 0, sy(head)), dim = Math.min(1, Math.max(0.15, (Math.hypot(p.x - f.x, p.z - f.z) - 4) / 14)); l.addColorStop(0, `rgba(61,220,106,${(0.3 + beat * 0.25) * dim})`); l.addColorStop(1, "rgba(61,220,106,0)"); g.fillStyle = l; g.beginPath(); g.moveTo(sx(foot) - k / foot[2], sy(foot)); g.lineTo(sx(foot) + k / foot[2], sy(foot)); g.lineTo(sx(head) + k / head[2], sy(head)); g.lineTo(sx(head) - k / head[2], sy(head)); g.fill(); } needle(x, 4.4 + beat * 0.3, z, now / 700); }, 0.4);
       if (!f.aboard || f.over) put(p.door[0], p.door[1], 2, (d) => d < 60 && person(p.door[0], p.door[1], calm || f.over ? 0 : Math.abs(Math.sin(now / 240)) * 0.07, Math.atan2(f.z - p.door[1], f.x - p.door[0]), calm ? 0.4 : Math.sin(now / 130), d));
-      spin -= (f.v / 0.31) * dt; put(f.x, f.z, 3, () => pen.drive({ x: f.x, z: f.z, h: f.h, steer: f.steer, paint: car.look.paint, spin, sign: plate, stops: Math.abs(f.v) < 0.1 }, 0), 0, 0.5);
+      spin -= (f.v / mine.R) * dt; put(f.x, f.z, 3, () => pen.drive({ x: f.x, z: f.z, h: f.h, steer: f.steer, lean: calm ? 0 : Math.max(-0.05, Math.min(0.05, -f.steer * f.v * 0.016)), shell: mine, spin, sign: plate }, 0), 0, 0.5);
       count = pen.finish();
     },
     get load() { return count; }, get ready() { return pen.ready; }, get ratio() { return pen.ratio; }, get lost() { return false; }, dispose() { gone = true; },

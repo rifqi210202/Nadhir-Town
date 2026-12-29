@@ -238,7 +238,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/sticker-window.tsx` | 19 | buySticker, stickBoard |  |
 | `game/story-page.tsx` | 19 | beginStory | What a story race just paid, on the result window. |
 | `game/strip-window.tsx` | 32 | startStrip, finishStrip | 750 m, 1 km, 1,25 km. |
-| `game/taxi-window.tsx` | 34 | passTaxi, finishTaxi | S138 to S140. The online taxi, from the office to the receipt. |
+| `game/taxi-window.tsx` | 35 | passTaxi, finishTaxi | S138 to S140. The online taxi, from the office to the receipt. |
 | `game/till-window.tsx` | 8 | buyItem, saveLayout, emptyTill | "60 coins every 2 h" for a thing that earns. |
 | `game/tire-art.tsx` | 8 |  | The color that goes with a kind of tire: its stripe, the sign and the label. |
 | `game/tire-smoke.tsx` | 1 |  | Smoke from the back tires, in the box of a car seen from the side, so it grows with the car. 0 is none, 1 is a start and 2 is a wheelspin. |

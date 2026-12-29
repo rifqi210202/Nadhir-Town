@@ -1,5 +1,6 @@
 // Everything in 3D for the one-page version, in one file with one copy of three.js.
 export { createViewer } from "../cars/live.js";
+export { makeShell } from "../cars/shell.js";
 export { createBench } from "../bench/live.js";
 export { createStrip } from "../strip/live.js";
 export { createDyno } from "../dyno/live.js";

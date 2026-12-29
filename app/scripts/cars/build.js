@@ -26,9 +26,9 @@ function curve(pts) {
 
 /** Grid of section(x) polylines, closed at both ends. info(x) goes to the shader as (top, half width). */
 function loft(xs, section, info, around = () => 0) {
-  const pos = [], inf = [], idx = [], wrap = [];
+  const pos = [], inf = [], idx = [], wrap = [], grids = [];
   const add = (rows) => {
-    const start = pos.length / 3, cols = rows[0].pts.length;
+    const start = pos.length / 3, cols = rows[0].pts.length; grids.push({ start, rows: rows.length, cols });
     for (const { x, pts, k } of rows) for (const [y, z] of pts) { pos.push(x, y, z); inf.push(...info(x)); wrap.push(around(x, k, z)); }
     for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < cols - 1; j++) {
       const a = start + i * cols + j, b = a + cols;
@@ -45,7 +45,7 @@ function loft(xs, section, info, around = () => 0) {
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("info", new THREE.Float32BufferAttribute(inf, 2));
   g.setAttribute("wrap", new THREE.Float32BufferAttribute(wrap, 1));
-  g.setIndex(idx); g.computeVertexNormals();
+  g.setIndex(idx); g.computeVertexNormals(); g.userData.grids = grids;
   return g;
 }
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
@@ -382,8 +382,10 @@ const mirrorShape = (() => {
 const letters = (() => { const cv = document.createElement("canvas"); cv.width = 2048; cv.height = 110; const g = cv.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 2048, 110); g.fillStyle = "#fff"; g.font = "900 128px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; for (const x of [512, 1536]) g.fillText("GEMBUL", x, 60, 620); return new THREE.CanvasTexture(cv); })();
 
 const kitGhost = { ghost: { value: 0 } };
-const painted = (dim = 1) => mat(common + `void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m) * ${dim.toFixed(2)}, gloss(m)); }`, {}, kitGhost);
-const colored = (r, g, b, shine = 0.5) => mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${[r, g, b].map((v) => v.toFixed(3))}) * (light(m) + .3) + gloss(m) * ${shine.toFixed(2)}, 1.), 1., .2, 0.); }`, {}, kitGhost);
+/** Tells shell.js the color of a part without its shader. No color means the paint of the car. */
+const plainly = (m, flat, dim = 1) => { m.userData = { flat, dim }; return m; };
+const painted = (dim = 1) => plainly(mat(common + `void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m) * ${dim.toFixed(2)}, gloss(m)); }`, {}, kitGhost), null, dim);
+const colored = (r, g, b, shine = 0.5) => plainly(mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${[r, g, b].map((v) => v.toFixed(3))}) * (light(m) + .3) + gloss(m) * ${shine.toFixed(2)}, 1.), 1., .2, 0.); }`, {}, kitGhost), [r, g, b]);
 /** A shape cut from a plate: points in x and z for a flat one, x and y for an upright one. */
 const cut = (pts, depth, bevel, flat) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 24 }); g.translate(0, 0, bevel); if (flat) g.rotateX(-Math.PI / 2); return g; };
 const place = (geometry, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); return m; };
@@ -455,7 +457,7 @@ export function build(c) {
   g.add(new THREE.Mesh(bodyGeometry(c), mat(bodyFragment, { ...body, ...dress })));
   const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, tower: c.tower ? new THREE.Vector4(c.tower[0] * c.tall, c.tower[1] * c.tall, c.tower[2], k.roof[0][0] + 0.13) : new THREE.Vector4(), belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
   g.add(new THREE.Mesh(cabinGeometry(c), cab));
-  const plain = mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", dress);
+  const plain = plainly(mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", dress), null);
   const inside = new THREE.Mesh(new THREE.BoxGeometry(c.ends[1] - c.ends[0] - 0.3, c.bed ? 0.28 : 0.5, (c.half - c.tire - 0.02) * 2), mat(common + "void main(){ emit(vec3(.05, .055, .06), 1., .1, 0.); }", {}));
   inside.position.y = c.sill + (c.bed ? 0.17 : 0.28); g.add(inside); const chassis = [inside];          // blocks the view through the wheel arches
   if (c.spoiler === 2) {                                   // one hoop across the whole tail, growing out of the flanks
@@ -472,7 +474,7 @@ export function build(c) {
   if (c.lip === "deck") { const x = c.ends[0] + 0.12, w = c.half * 0.8; g.add(place(cut([[-0.08, 0.018], [-0.06, 0.036], [0.12, -0.01], [0.12, -0.05], [-0.05, -0.05]], w * 2, 0.012), plain, x, curve(c.top)(x) + c.crown * 0.6, -w)); }
   if (c.lip === "tail") { const x = c.ends[0] + 0.13, foot = curve(c.top)(x), w = c.half * 0.88; g.add(place(cut([[-0.13, 0.02], [-0.11, 0.04], [0.08, 0.02], [0.11, -0.006], [-0.02, -0.014]], w * 2, 0.012), plain, x, foot + 0.095, -w)); for (const s of [-1, 1]) g.add(place(cut([[-0.12, 0.11], [0.08, 0.095], [0.24, -0.02], [-0.1, -0.05]], 0.05, 0.016), plain, x, foot, s * (w - 0.03) - 0.025)); }
   if (c.hood) {
-    const from = k.roof.at(-1)[0], b = c.ends[1], len = clamp((b - from) * 0.5, 0.2, 0.34), x = from + (b - from) * 0.42, y = curve(c.top)(x) + c.crown, solid = (r, v, bl, shine) => mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${r}, ${v}, ${bl}) * (light(m) + .3) + gloss(m) * ${shine}, 1.), 1., .2, 0.); }`, {});
+    const from = k.roof.at(-1)[0], b = c.ends[1], len = clamp((b - from) * 0.5, 0.2, 0.34), x = from + (b - from) * 0.42, y = curve(c.top)(x) + c.crown, solid = (r, v, bl, shine) => plainly(mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${r}, ${v}, ${bl}) * (light(m) + .3) + gloss(m) * ${shine}, 1.), 1., .2, 0.); }`, {}), [+r, +v, +bl]);
     if (c.hood === "bulge") g.add(place(cut([[-len * 0.9, -0.05], [len * 0.95, -0.06], [len * 0.7, 0.03], [-len * 0.5, 0.055], [-len * 0.9, 0.02]], 0.46, 0.025), plain, x, y, -0.23));
     if (c.hood === "scoop") { g.add(place(cut([[-len / 2, -0.06], [len / 2 - 0.03, -0.06], [len / 2 - 0.02, 0.06], [len / 2 - 0.1, 0.082], [-len / 2, 0.01]], 0.42, 0.022), plain, x, y, -0.21)); g.add(place(softBox(0.03, 0.055, 0.33, 0.012), solid("0.03", "0.03", "0.035", "0."), x + len / 2 - 0.012, y + 0.018)); }
     if (c.hood === "blower") { const steel = solid("0.62", "0.65", "0.69", ".7"), dark = solid("0.12", "0.125", "0.135", ".4");   // the case, its ribs, and the box of air intakes on top
@@ -480,7 +482,7 @@ export function build(c) {
       g.add(place(cut([[-0.15, 0], [0.12, 0], [0.18, 0.13], [0.1, 0.15], [-0.15, 0.08]], 0.4, 0.018), steel, x, y + 0.16, -0.2)); for (const z of [-0.12, 0, 0.12]) g.add(place(softBox(0.03, 0.075, 0.095, 0.012), solid("0.75", "0.12", "0.09", ".3"), x + 0.155, y + 0.232, z)); }
   }
   if (c.rails) {
-    const dark = c.rails === 2 ? colored(0.72, 0.75, 0.78, 0.6) : mat(common + "void main(){ emit(vec3(.2, .21, .22) * (light(N()) + .4), 1., .2, 0.); }", {}), roof = curve(k.roof), from = k.glass[0] + 0.12, to = k.glass[1] - 0.02;
+    const dark = c.rails === 2 ? colored(0.72, 0.75, 0.78, 0.6) : plainly(mat(common + "void main(){ emit(vec3(.2, .21, .22) * (light(N()) + .4), 1., .2, 0.); }", {}), [0.2, 0.21, 0.22]), roof = curve(k.roof), from = k.glass[0] + 0.12, to = k.glass[1] - 0.02;
     for (const s of [-1, 1]) {
       const path = new THREE.CatmullRomCurve3(range(0, 1, 12).map((t) => { const x = from + (to - from) * t; return new THREE.Vector3(x, roof(x) + 0.03 * Math.min(1, 6 * Math.min(t, 1 - t)), s * (k.half * k.tumble - 0.1)); }));
       g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.016, 10), dark));

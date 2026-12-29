@@ -1017,6 +1017,16 @@ The owner wanted the same for the driving school.
 - The plan from above is now only the small picture on a lesson card.
 - Strip races and the dyno still show ordinary pictures of the cars without WebGL.
 
+## Chubby cars without a graphics card (v1.94, 2026-12-29)
+
+The owner asked whether the car in the driving school could be chubby like the rest of the game. The painted fallback had one boxy car for all models.
+
+- **The real models.** `scripts/cars/shell.js` takes the shape from `build.js` with some of its rows and columns, about 2,000 to 5,000 faces near by and fewer than half far away. Body kits, mirrors and racks are simplified by joining points that lie close together.
+- **Photographs for skin.** The colors come from shaders, which need a graphics card. So `node scripts/cars/render.mjs flat` photographs all 43 cars from the side, the tail, the nose and above, in white, with a map of what is paint. Two files, 1.2 MB, only loaded without WebGL. The panels are those of a livery, so liveries fit without extra work.
+- **Dot by dot.** `drive` in `pen.js` fills the faces in memory with a depth for each dot, then lays the car on the canvas.
+- **Left out:** the color of window film and of shop lamps.
+- **A bug found on the way:** in the one-page version (`app/preview`) the taxi since v1.92 and the school since v1.93 did not wait for their 3D scene, so driving never started there. The browser tests play the normal version and did not notice. A rule test now checks that every window waits.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
