@@ -5,6 +5,7 @@ import { travel } from "./travel.mjs";
 import { ambulance } from "./ambulance.mjs";
 import { trucks } from "./trucks.mjs";
 import { angkot } from "./angkot.mjs";
+import { bus } from "./bus.mjs";
 import { insurance } from "./insurance.mjs";
 import { works } from "./works.mjs";
 import { land } from "./land.mjs";
@@ -642,7 +643,7 @@ export async function more(helpers) {
 
   // Building a 3D town or training ground holds the page for seconds on a machine without a graphics card, so a click there may take longer.
   page.setDefaultTimeout(40000);
-  { const before = await save(); await travel(helpers); await ambulance(helpers); await trucks(helpers); await angkot(helpers); await insurance(helpers); await works(helpers); await land(helpers); await patch((s, a) => { for (const k of Object.keys(s)) delete s[k]; Object.assign(s, a); }, before); }
+  { const before = await save(); await travel(helpers); await ambulance(helpers); await trucks(helpers); await angkot(helpers); await bus(helpers); await insurance(helpers); await works(helpers); await land(helpers); await patch((s, a) => { for (const k of Object.keys(s)) delete s[k]; Object.assign(s, a); }, before); }
   // S138 to S140 the online taxi: the office on the map, a whole ride by the keys, the receipt, a passenger who gets out, and the town without a graphics card
   { const before = await save(), town = dialog.locator("[data-taxi]"), up = () => dialog.locator('[data-taxi="wait"]').waitFor({ state: "attached", timeout: 40000 }), office = async () => { await button(/^Peta kunjungan/).first().click(); await button(/^Kantor taxi online/).click(); await dialog.getByText(/^Order di dekat/).waitFor(); };
     await patch((s) => { Object.assign(s, { level: 10, xp: 100, coins: 0, credits: 0 }); s.taxi = { seed: 77, n: 3, at: 0, rides: 7, good: 7, last: [50, 45, 48], earned: 0, day: "", used: 0 }; }); await office(); await settle(300); await shot("S138"); await fits("the taxi office"); check((await dialog.locator("[data-order]").count()) === 3 && (await dialog.locator('[data-rating="48"]').count()) === 1, "three people want a ride, and your rating is there");

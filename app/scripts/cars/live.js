@@ -49,7 +49,7 @@ export function wearLook(stand, look) {
 /** The sheet of a livery as the car shader wants it. @param {HTMLCanvasElement} sheet */
 export function skinOf(sheet) { const t = new THREE.CanvasTexture(sheet); t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4; return t; }
 /** Gives the memory of a car back. The lettering on the tires is shared by all cars and stays. */
-export function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps", "over", "overLamps"]) u?.[k]?.value?.dispose(); o.material?.dispose(); }); }
+export function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps", "over", "overLamps"]) u?.[k]?.value?.dispose(); for (const m of [o.material ?? []].flat()) { m.map?.dispose(); m.dispose(); } }); }
 
 /**
  * Throws when the browser has no WebGL.
@@ -105,9 +105,9 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
       wearLook(stand, look);
       stir();
     },
-    /** A vehicle of a business, see scripts/works/models.js. It wears what it wears: there is nothing to put on. @param {{ type: string; kind: string; body?: string; paint?: string }} work */
+    /** A vehicle of a business, see scripts/works/models.js. It wears what it wears: there is nothing to put on. @param {{ type: string; kind: string; body?: string; paint?: string; skin?: string; no?: string }} work */
     work(work) {
-      const id = `work ${work.type} ${work.kind} ${work.body ?? ""}`; if (id === model) return; if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = id; const made = makeWork(work); stand = { all: made.all, up: made.all, kits: {}, pods: made.all, glow: made.all, wheels: [], ends: [0, 0], wheelR: 0, deep: 0 };
+      const id = `work ${work.type} ${work.kind} ${work.body ?? ""} ${work.skin ?? ""} ${work.no ?? ""}`; if (id === model) return; if (stand) { unplate(); table.remove(stand.all); drop(stand.all); } model = id; const made = makeWork(work); stand = { all: made.all, up: made.all, kits: {}, pods: made.all, glow: made.all, wheels: [], ends: [0, 0], wheelR: 0, deep: 0 };
       live.rimKit.value = live.tireKit.value = live.lampOn.value = 0; live.film.value.set(0, 0, 0, 0); live.skin.value?.dispose(); live.skin.value = made.skin; live.skinned.value = made.skin ? 1 : 0; if (typeof made.paint === "function") made.paint(); else live.paint.value.set(...made.paint);
       light(made.lit); size(made.room); table.add(made.all); stir();
     },

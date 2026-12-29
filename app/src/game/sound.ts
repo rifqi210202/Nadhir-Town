@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { hum, motors, startMotor, startSqueal, type Running } from "./motors";
 import { measure, shelf, songAfter, songName, SONGS, SONG_SIZE, type Song } from "./songs";
-import { barLength, effects, playBar, type Effect, type Mood } from "./synth";
+import { telolet, teloletLength, telolets, barLength, effects, playBar, type Effect, type Mood } from "./synth";
 
 /** `song` is the player's own song that plays, or null for the tunes of the game. `volume` is for own songs only, from 0 to 100. */
 export type SoundChoice = { music: boolean; effects: boolean; song: string | null; volume: number };
@@ -93,6 +93,13 @@ function plan() {
 }
 export function setMood(m: Mood) { if (mood !== m) { mood = m; bar = 0; } }
 export function play(e: Effect) { if (!ctx || !get().effects || ctx.state !== "running") return; try { effects[e](ctx, bus!.effects, ctx.currentTime + 0.005); } catch {} }
+
+let horn = 0, blown = 0;
+/** The telolet of a coach, one at a time. Without a number it goes through all the tunes. Returns how long it lasts in seconds, or 0 when nothing is heard. */
+export function honk(tune?: number) {
+  if (!ctx || !get().effects || ctx.state !== "running") return 0; if (ctx.currentTime < blown) return 0; const i = tune ?? horn++ % telolets.length;
+  try { telolet(ctx, bus!.effects, ctx.currentTime + 0.02, i); } catch { return 0; } blown = ctx.currentTime + teloletLength(i); return teloletLength(i);
+}
 
 // The race: the music stops, the crowd waits, the announcer counts, and both cars can be heard.
 type Take = "count" | "cheer" | "crowd";

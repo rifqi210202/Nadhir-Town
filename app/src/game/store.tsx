@@ -43,6 +43,7 @@ const messages: Record<ErrorCode, Text> = {
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
   land: ["Beli dulu lahannya di Toko", "Buy the land in the shop first"], building: ["Gedungnya masih dibangun", "The building is not finished yet"],
   damaged: ["Mobil ini rusak. Perbaiki dulu", "This car is damaged. Have it fixed first"], insured: ["Mobil ini masih diasuransikan", "This car is still insured"], not_covered: ["Asuransinya tidak menanggung ini", "The insurance does not cover this"],
+  bus_line: ["Trayek ini belum terbuka", "This line is not open yet"], bus_place: ["Bus itu tidak berada di trayek ini", "That coach does not stand on this line"],
   angkot_need: ["Angkot ini tidak cocok untuk pesanan itu", "This angkot does not fit that request"],
   truck_need: ["Pesanan ini butuh truk yang lebih besar", "This request needs a bigger truck"],
   aid_need: ["Pesanan ini butuh ambulans yang lebih bagus", "This request needs a better ambulance"], aid_rentals: ["Ambulansmu belum cukup sering disewa", "Your ambulances have not been rented often enough yet"],

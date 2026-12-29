@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.09", date: "2026-12-29", name: ["Terminal Bus", "The Bus Terminal"], changes: [
+    ["Usaha baru di Toko, tab Lahan usaha: Terminal Bus, terbuka di level 7. Satu bus biasa gratis, dan PO-mu bisa punya sampai 20 bus.", "A new business in the Shop, tab Land: the Bus Terminal, from level 7. One ordinary coach is free, and your company can own up to 20."],
+    ["Trayek AKAP Jakarta – Bandung bolak-balik, lalu Cirebon, Semarang, Yogyakarta, Solo, Surabaya, dan Malang. Berangkatkan 1–1, 2–2, 3–3, atau semuanya sekaligus.", "Coach lines Jakarta – Bandung both ways, then Cirebon, Semarang, Yogyakarta, Solo, Surabaya and Malang. Send them out 1–1, 2–2, 3–3, or all at once."],
+    ["90 bus 3D dalam lima kelas: SDD, UHD, SHD / XHD, MHD / HD, dan Sleeper. Beli atau tukar tambah dengan koin atau gems.", "90 coaches in 3D in five classes: SDD, UHD, SHD / XHD, MHD / HD and Sleeper. Buy them or trade up, with coins or gems."],
+    ["Enam livery yang bisa diganti gratis, dari Mega Mendung sampai Elang Emas, dan telolet dengan enam nada.", "Six liveries to change for free, from Rain Clouds to Golden Eagle, and a telolet with six tunes."],
+    ["Semua bus ada di Galeri mobil menurut kelasnya, abu-abu sampai kamu punya. Bus yang sedang di jalan mengosongkan tempatnya di Garasi usaha sampai kembali.", "Every coach is in the car gallery by class, gray until you own it. A coach on the road leaves its place in the Business garage empty until it is back."]] },
   { id: "2.08", date: "2026-12-29", name: ["Garasi Angkot", "The Angkot Garage"], changes: [
     ["Usaha baru di Toko, tab Lahan usaha: Garasi Angkot, terbuka di level 5. Satu Oplet Morris gratis, dan kamu bisa punya sampai 20 angkot.", "A new business in the Shop, tab Land: the Angkot Garage, from level 5. One Morris oplet is free, and you can own up to 20 angkots."],
     ["19 model angkot 3D, dari Oplet dan Bemo sampai HiAce dan MAB Niaga EV. Beli atau tukar tambah dengan koin atau gems.", "19 angkots in 3D, from the oplet and the bemo to the HiAce and the MAB Niaga EV. Buy them or trade up, with coins or gems."],

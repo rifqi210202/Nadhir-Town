@@ -47,6 +47,24 @@ export const effects = {
 };
 export type Effect = keyof typeof effects;
 
+/** The tunes of the telolet, the horn of many notes on a coach. All our own: a note as a midi number, then how many beats it lasts. A 0 is a breath. */
+export const telolets: { bpm: number; notes: [number, number][] }[] = [
+  { bpm: 330, notes: [[67, 1], [72, 1], [76, 1], [79, 2], [76, 1], [79, 3]] },
+  { bpm: 300, notes: [[72, 1], [72, 1], [79, 1], [76, 1], [72, 1], [74, 1], [67, 1], [72, 3]] },
+  { bpm: 360, notes: [[76, 1], [79, 1], [76, 1], [79, 1], [81, 2], [79, 1], [76, 1], [74, 1], [72, 3]] },
+  { bpm: 280, notes: [[69, 1], [72, 1], [76, 2], [74, 1], [72, 1], [69, 1], [0, 0.5], [69, 0.5], [76, 3]] },
+  { bpm: 340, notes: [[79, 1], [74, 1], [79, 1], [74, 1], [71, 1], [74, 1], [79, 1], [83, 1], [79, 3]] },
+  { bpm: 310, notes: [[65, 1], [69, 1], [72, 1], [77, 1.5], [0, 0.5], [77, 1], [72, 1], [74, 1], [77, 3]] },
+];
+export const teloletLength = (i: number) => { const x = telolets[i % telolets.length]; return (x.notes.reduce((n, [, b]) => n + b, 0) * 60) / x.bpm; };
+/** Air through three trumpets: two rough waves a hair apart and one an octave up, with a voice around 1.6 kHz. */
+export function telolet(c: Ctx, out: AudioNode, t: number, i: number) {
+  const { bpm, notes } = telolets[i % telolets.length], beat = 60 / bpm, horn = c.createBiquadFilter(), low = c.createBiquadFilter(), all = c.createGain(); horn.type = "peaking"; horn.frequency.value = 1600; horn.Q.value = 0.9; horn.gain.value = 9; low.type = "lowpass"; low.frequency.value = 4200; all.gain.value = 0.5; horn.connect(low).connect(all).connect(out);
+  let at = t; for (const [n, b] of notes) { const len = b * beat; if (n) for (const [k, det, vol, type] of [[1, -7, 0.13, "sawtooth"], [1, 7, 0.13, "sawtooth"], [2, 0, 0.05, "square"]] as const) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = type; o.detune.value = det; o.frequency.setValueAtTime(hz(n) * k * 0.97, at); o.frequency.exponentialRampToValueAtTime(hz(n) * k, at + 0.03);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.018); g.gain.setValueAtTime(vol, at + len * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, at + len * 0.98); o.connect(g).connect(horn); o.start(at); o.stop(at + len); } at += len; }
+}
+
 const N: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, midi = (x: string) => 12 * (Number(x[1]) + 1) + N[x[0]];
 type Tune = { bpm: number; chords: string[]; melody: string[] };
 /** One word per bar for the chord, eight eighths per bar for the melody. A dot is a rest. */

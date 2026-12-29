@@ -1141,8 +1141,20 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Two kinds.** Gasoline pays 3 coins a kilometre. Electric ones pay for kWh at the price of the largest token, earn 10% more, and one request in four is for them alone. The Panther and the L300 are diesels, and count as gasoline here.
 - **Requests stay fair.** The first one can always be done by the oplet, and a new angkot does not chase away the list on screen.
 - **3D.** One builder with a row of numbers and a face per model. Places on the boards, no brands.
-- **Six businesses, six spots.** The map is full now: a seventh business needs a new block.
+- **Six businesses, six spots.** The map is full now: a seventh business needs a new block (added in v2.09).
 - **Checked** with the unit tests and with `e2e/angkot.mjs` at 1440 and 390 px. The full browser test was skipped, as the owner asked. Prices and pay are a first guess.
+
+## The Bus Terminal (v2.09, 2026-12-29)
+
+- **Asked for.** An intercity coach company: land with a building time, Jakarta - Bandung and back, 90 coaches in five classes, 1-1, 2-2, 3-3 or up to 20 at once, liveries in the style of Java, a telolet, and a gallery by class.
+- **Twenty bodies, ninety coaches.** A coach is a body on a chassis. The body is what you see, the chassis is power, axles, price and fare. So there are twenty models in 3D and six liveries, one sheet of pictures for each.
+- **A coach stands somewhere.** It stays in the town where it arrived, and `departBuses` sends each one to the other end of its line. That is what makes 1-1 and 3-3 real: the button takes as many from each town.
+- **What the button says is what happens.** `busPlan` is used by the screen and by the engine. Only the tip is a surprise. More coaches the same way share the riders, but no trip ever loses money; the unit test tries every coach on every line.
+- **Out of the hall.** Other businesses keep a rented vehicle in the garage. The owner asked for the opposite here, so only a coach on the road leaves its place, and a line says how many are away.
+- **A seventh spot.** The garden block of the town became `lot6`. The older spots kept their numbers, so saves are untouched.
+- **The horn.** Six tunes from code, no audio file. It rings on departure, at the terminal and next to the 3D coach.
+- **Found by the tests.** Sending 6 and then 14 coaches within 0.6 seconds was taken for a double click, because both used one tag. The tag now holds the coaches.
+- **Prices, fares and times** are a first guess.
 
 ## Known limits
 
