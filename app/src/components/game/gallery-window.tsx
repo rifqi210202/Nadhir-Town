@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Hand, Lock } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Car3D, pale } from "@/components/ui/car-3d";
+import { Car3D, grey, pale } from "@/components/ui/car-3d";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import { GameWindow } from "@/components/ui/game-window";
@@ -57,7 +57,7 @@ export function GalleryWindow({ onClose, onBusiness, onLand, onMine, onShop, onG
             <p className="mb-2 flex items-center justify-between"><RarityBadge rarity={r.id} className="px-3! text-base! leading-7!" /><b className="text-sm tabular-nums">{r.cars.filter((c) => isOpen(c.id)).length}/{r.cars.length}</b></p>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(140px,45%),1fr))] gap-2">{cars.map((c) => { const has = isOpen(c.id); return (
               <li key={c.id}><button type="button" data-car={c.id} onClick={() => { setFrom(null); setPick(c.id); }} className={clsx("relative flex h-full w-full flex-col items-center overflow-hidden rounded-md border-3 bg-surface pb-2 text-center hover:brightness-105", look.edge, has ? "shadow-card" : "border-dashed")}>
-                <span aria-hidden className={clsx("mb-1.5 flex w-full justify-center bg-linear-to-b", look.glow)}><CarSprite model={c.id} paint={c.paint} className={clsx("w-full max-w-40", !has && pale)} /></span>
+                <span aria-hidden className={clsx("mb-1.5 flex w-full justify-center bg-linear-to-b", look.glow)}><CarSprite model={c.id} paint={c.paint} className={clsx("w-full max-w-40", !has && grey)} /></span>
                 {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
                 <RarityStars rarity={r.id} className={clsx("mb-1", look.ink)} /><span className={clsx("px-1.5 text-sm leading-4 font-bold", !has && "text-muted")}>{c.name}</span><span className="text-xs text-muted">{c.year}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
           </section>); })}
@@ -66,7 +66,7 @@ export function GalleryWindow({ onClose, onBusiness, onLand, onMine, onShop, onG
             <p className="mb-2 flex items-center justify-between"><span className="rounded-pill bg-accent px-3 text-base leading-7 font-bold text-on-accent">{t(...x.name)}</span><b className="text-sm tabular-nums">{all.filter((w) => known.has(w.id)).length}/{all.length}</b></p>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(140px,45%),1fr))] gap-2">{list.map((w) => { const has = known.has(w.id); return (
               <li key={w.id}><button type="button" data-work={w.id} onClick={() => setWork(w.id)} className={clsx("relative flex h-full w-full flex-col items-center overflow-hidden rounded-md border-3 border-accent bg-surface pb-2 text-center hover:brightness-105", has ? "shadow-card" : "border-dashed")}>
-                <span aria-hidden className="mb-1.5 flex w-full grow items-end justify-center bg-linear-to-b from-accent-soft to-surface"><WorkPicture {...workLook(w, w.type === "truck" ? "goods" : undefined)} className={clsx("w-full max-w-40", !has && pale)} /></span>
+                <span aria-hidden className="mb-1.5 flex w-full grow items-end justify-center bg-linear-to-b from-accent-soft to-surface"><WorkPicture {...workLook(w, w.type === "truck" ? "goods" : undefined)} className={clsx("w-full max-w-40", !has && grey)} /></span>
                 {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
                 <span className={clsx("px-1.5 text-sm leading-4 font-bold", !has && "text-muted")}>{t(...w.name)}</span><span className="text-xs text-muted">{t(...x.business)}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
           </section>); })}

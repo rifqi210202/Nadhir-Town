@@ -80,7 +80,7 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 
 - **Garasi usaha**: semua kendaraan usahamu berdiri menurut jenisnya. Yang sedang disewa tetap terlihat, dengan tanda **Disewa** (travel: **Di jalan**) dan sisa waktunya. Ketuk satu untuk memutarnya dalam 3D atau membuka usahanya.
 - **Koleksi**, tab Koleksi mobil: daftar yang sama, di bawah mobil pribadimu.
-- **Galeri mobil**: 61 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci dan pucat.
+- **Galeri mobil**: 61 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha yang terkunci berwarna abu-abu.
 
 | Jenis | Jumlah | Kendaraan |
 |---|---|---|
