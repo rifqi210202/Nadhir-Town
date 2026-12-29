@@ -80,11 +80,11 @@ Usaha milikmu, yaitu taxi online, travel, dan derek, butuh lahan. Belinya di **T
 
 | Usaha | Terbuka di level | Harga lahan | Lama dibangun |
 |---|---|---|---|
-| Taxi online | 3 | 1.000 koin | 10 menit |
-| Travel | 4 | 2.500 koin | 30 menit |
-| Derek | 5 | 1.200 koin | 15 menit |
+| Taxi online | 3 | 1.000 koin | 3 jam |
+| Travel | 4 | 2.500 koin | 12 jam |
+| Derek | 5 | 1.200 koin | 6 jam |
 
-Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 6 tempat kosong. Di sana terlihat proyeknya lengkap dengan derek bangunan dan sisa waktunya. Pembangunan tetap berjalan walau gamenya ditutup, dan usahanya bisa dipakai setelah gedungnya jadi.
+Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 6 tempat kosong. Di sana terlihat proyeknya lengkap dengan derek bangunan dan sisa waktunya. Pembangunan tetap berjalan walau gamenya ditutup, dan usahanya bisa dipakai setelah gedungnya jadi. Tidak mau menunggu? Tekan **Percepat** di Toko atau di proyeknya: 1 gems untuk setiap jam yang tersisa.
 
 Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi dan tetap di tempatnya. Tempat lain, seperti bioskop dan sekolah mengemudi, selalu ada di peta.
 

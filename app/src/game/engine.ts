@@ -39,7 +39,7 @@ import * as dy from "./dyno.ts";
 import * as sc from "./school.ts";
 import * as tx from "./taxi.ts";
 import * as tv from "./travel.ts";
-import { landInUse, landOf, plotOf, spotFor, type LandId, type Plot } from "./land.ts";
+import { landInUse, landOf, landRush, plotOf, spotFor, type LandId, type Plot } from "./land.ts";
 import { areMoves, DRIFT, driftLeft, driveOf, driveRun, fieldOf, NO_DRIFT, starsFor, track, type Drift, type DriftResult } from "./drift.ts";
 import { dragOf, firstStats, money, NO_STATS, tally, type BestId, type Stats } from "./stats.ts";
 import { BOWS, bowsFor, dayAt, GIFT, gift, givenOn, giftsLeft, likes, NO_GIFTS, papers, ribbons, tastes, weigh, type GiftResult, type Gifts, type PaperId, type RibbonId } from "./gifts.ts";
@@ -950,6 +950,8 @@ export const actions = {
   },
   /** Buys the plot of a business in town. From then on its building stands on the map. */
   buyLand(s: State, i: { id: LandId; seed: number }, now: number): Outcome { const l = landOf(i.id); need(l && Number.isSafeInteger(i.seed) && i.seed >= 0, "gone"); if (plotOf(s, l.id)) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= l.level, "level"); pay(s, { coins: -l.price }); s.land.push({ id: l.id, spot: spotFor(s, i.seed), ready: now + l.ms }); return {}; },
+  /** The builders finish at once, for gems. */
+  rushLand(s: State, i: { id: LandId }, now: number): Outcome { const p = plotOf(s, i.id); need(p, "gone"); if (now >= p.ready) return {}; pay(s, { credits: -landRush(p, now) }); p.ready = now; return {}; },
   /** Sends a travel van to the other city with the people who wait there now. */
   departVan(s: State, i: { van: number }, now: number): Outcome {
     const t = s.travel, v = t.vans.find((x) => x.id === i.van); need(v, "gone"); if (v.trip) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= tv.TRAVEL.level, "level"); need(tv.offerOf(t, v, now).ready, "travel_few");

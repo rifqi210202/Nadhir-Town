@@ -1,7 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { Hammer, Home, Lock, UserPlus } from "lucide-react";
-import { memo, useState, type ReactNode } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { formatDays, formatTime } from "@/components/ui/format";
@@ -109,7 +109,8 @@ const Ground = memo(function Ground({ own }: { /** Your businesses as id:spot:st
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
 export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onGifts }: { onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
-  const [site, setSite] = useState<LandId | undefined>();
+  const [site, setSite] = useState<LandId | undefined>(), /* The second half of a double click on Finish now would land on the map behind it. */ [hold, setHold] = useState(false);
+  useEffect(() => { if (!hold) return; const id = setTimeout(() => setHold(false), 1500); return () => clearTimeout(id); }, [hold]);
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const middle = ([x, y]: [number, number, number]) => { const p = iso(x, y, 0.5); return { x: (p.x - VIEW.x) / VIEW.w, y: (p.y - VIEW.y) / VIEW.h }; };
@@ -121,12 +122,12 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
     <button type="button" data-works={p.id} onClick={() => setSite(p.id)} style={put(pinAt(p))} className={clsx("group", pin)} aria-label={t(`${name}, sedang dibangun, selesai dalam ${left}`, `${name}, being built, done in ${left}`)}>
       <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-cta-top to-cta")}><Icon className="size-8 opacity-60 md:size-10 short:size-7!" /><span className="absolute -right-1.5 -bottom-1 grid size-6 place-items-center rounded-pill border-2 border-surface bg-hud text-on-hud"><Hammer className="size-3.5" strokeWidth={2.75} /></span></span>{tag(<span className="tabular-nums">{left}</span>)}</button>); };
   const open = site && plotOf(state, site), from = plotOf(state, site ?? show ?? "taxi");
-  if (open && now < open.ready) return <SiteWindow plot={open} onClose={() => setSite(undefined)} />;
+  if (open && now < open.ready) return <SiteWindow plot={open} onClose={() => setSite(undefined)} onRush={() => setHold(true)} />;
   const star = dealer.offers[dealer.offers.length - 1], car = iso(at[DEALER][0] + 0.2, at[DEALER][1] + 2.5), wide = (SPRITE.w / VIEW.w) * 78;
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Peta kunjungan", "Places to visit")} size="xl">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 short:mb-1.5 short:justify-end"><p className="min-w-0 grow basis-60 short:hidden">{t("Mau ke mana hari ini? Geser petanya, lalu ketuk tempatnya.", "Where to today? Drag the map, then tap a place.")}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="relative" disabled={state.level < GIFT.level} aria-label={state.level < GIFT.level ? t(`Kado, terbuka di level ${GIFT.level}`, `Gifts, open at level ${GIFT.level}`) : giftCalls(state, dayAt(now)) ? t("Kado, ada tetangga yang sedang bahagia", "Gifts, a neighbor is having a happy day") : t("Kado", "Gifts")} onClick={onGifts}><GiftIcon className="size-6" />{t("Kado", "Gifts")}{giftCalls(state, dayAt(now)) && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</Button><Button size="sm" variant="secondary" onClick={onStickers}><StickerIcon className="size-6" />{t("Stiker", "Stickers")}</Button><Button size="sm" variant="secondary" className="relative" disabled={state.level < DREAM.level} aria-label={state.level < DREAM.level ? t(`Garasi impian, terbuka di level ${DREAM.level}`, `Dream garage, opens at level ${DREAM.level}`) : dreamCalls(state, dayOf(now)) ? t("Garasi impian, ada yang menunggu", "Dream garage, something is waiting") : t("Garasi impian", "Dream garage")} onClick={onDream}><PaletteIcon className="size-6" />{t("Garasi impian", "Dream garage")}{dreamCalls(state, dayOf(now)) && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</Button>{onPassport && <Button size="sm" variant="secondary" onClick={onPassport}><PassportIcon className="size-6" />{t("Paspor", "Passport")} {stamped(state)}/{places.length}</Button>}</div></div>
-      <DragMap ratio={VIEW.w / VIEW.h} home={middle(at[here && at[here] ? here : "home"])} start={(site || show) && from && middle(pinAt(from))} className="h-[min(50dvh,40rem)] md:h-[min(62dvh,40rem)] short:h-[calc(100dvh-7.5rem)]">
+      <div inert={hold}><DragMap ratio={VIEW.w / VIEW.h} home={middle(at[here && at[here] ? here : "home"])} start={(site || show) && from && middle(pinAt(from))} className="h-[min(50dvh,40rem)] md:h-[min(62dvh,40rem)] short:h-[calc(100dvh-7.5rem)]">
         <Ground own={state.land.map((p) => `${p.id}:${p.spot}:${stepOf(p, now)}`).join()} />
         <div aria-hidden className="pointer-events-none absolute" style={{ width: `${wide}%`, left: `${((car.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((car.y - VIEW.y) / VIEW.h) * 100}%`, transform: `translate(-50%, -${SPRITE.ground * 100 / 0.875}%)` }}><CarSprite model={star.model} paint={star.paint} rim={star.rim} view="front" /></div>
         <p className={clsx(pin, "pointer-events-none")} style={put(at.home)}><span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><Home className="size-6" strokeWidth={2.75} /></span>{tag(t("Garasimu", "You"))}<span className="sr-only">{t("Garasimu", "Your garage")}</span></p>
@@ -166,7 +167,7 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><BizIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {BIZ.level}</> : t("Kota usaha", "Your shops"))}</button>); })()}
         <button type="button" aria-current={here === DEALER ? "location" : undefined} onClick={() => onVisit(DEALER)} style={put(at[DEALER])} className={clsx("group z-10", pin)} aria-label={t("Dealer Ferrari", "Ferrari dealer")}>
           <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent max-md:size-13! md:size-17! short:size-12!", here === DEALER ? "border-coins" : "border-surface")}><DealerIcon className="size-9 md:size-12 short:size-8!" /></span>{tag(t("Dealer Ferrari", "Ferrari dealer"))}</button>
-      </DragMap>
+      </DragMap></div>
       <p className="mt-2 text-sm text-muted select-none">{t(`Dealer Ferrari memajang 5 mobil. Susunannya ganti dalam ${formatDays((dealer.ends - now) / 1000, lang)}.`, `The Ferrari dealer has 5 cars on show. The line-up changes in ${formatDays((dealer.ends - now) / 1000, lang)}.`)} {state.level >= AUCTION.level && t(`Balai lelang membawa 4 mobil baru dalam ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`, `The auction hall gets 4 new cars in ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`)}</p>
     </GameWindow>
   );

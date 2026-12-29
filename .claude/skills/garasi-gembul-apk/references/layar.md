@@ -135,7 +135,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S139 | `Drive` | `game/taxi-window.tsx:77` | The ride. Like in the driving school every change of the keys is written down, and the engine of the game drives it again from that |
 | S141 | `TravelWindow` | `game/travel-window.tsx:73` | The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos |
 | S142 | `TravelWindow` | `game/travel-window.tsx:73` | The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos |
-| S143 | `LandShelf` | `game/plot-window.tsx:22` | The land for your own businesses, in the shop. You do not pick the spot; the town gives you one |
+| S143 | `LandShelf` | `game/plot-window.tsx:28` | The land for your own businesses, in the shop. You do not pick the spot; the town gives you one |
 | S143 | `CarShop` | `game/windows.tsx:116` | with the land for your businesses, and your own cars on the last tab so stored cars stay reachable |
 
 ## Semua file tampilan
@@ -218,7 +218,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/plate-window.tsx` | 7 | fitPlate | S60. What the plate says and how it looks. The letters are free, a look is bought once for the whole garage. |
 | `game/play.tsx` | 4 |  |  |
 | `game/plot-art.tsx` | 8 |  | This one lies in front of everything else, so it is drawn last. |
-| `game/plot-window.tsx` | 7 | buyLand | What the builders show: three steps of work, and 3 for the finished building. |
+| `game/plot-window.tsx` | 8 | rushLand, buyLand | What the builders show: three steps of work, and 3 for the finished building. |
 | `game/pot.tsx` | 17 | leavePot | A racing helmet turned over and filled with coins. The dearer the table, the higher the heap. |
 | `game/prix-race.tsx` | 14 |  | The team race itself: two rows of cars on one road, and one push a lap. It decides nothing, the engine runs it again from the three moments. |
 | `game/prix.tsx` | 23 | startPrix, finishPrix | The cup itself, in the colors of its race. |

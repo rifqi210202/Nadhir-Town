@@ -5,7 +5,7 @@ import { TAXI } from "./taxi.ts";
 import { TOW } from "./tow.ts";
 import { TRAVEL } from "./travel.ts";
 
-const MIN = 60_000;
+const HOUR = 3_600_000;
 /** How many places in town a business can end up on. Where they lie is in plot-art.tsx. */
 export const SPOTS = 6;
 /** A plot you bought: which business, on which spot, and when the building is done. */
@@ -14,9 +14,9 @@ type Text = readonly [string, string];
 export type LandId = "taxi" | "travel" | "tow";
 export type Land = { id: LandId; name: Text; /** What you can do there. */ says: Text; level: number; price: number; /** How long the builders need. */ ms: number };
 export const lands: Land[] = [
-  { id: "taxi", name: ["Kantor taxi online", "Online taxi office"], says: ["Tarik penumpang kapan saja, tanpa batas dan tanpa bensin.", "Drive passengers whenever you like, without a limit and without fuel."], level: TAXI.level, price: 1000, ms: 10 * MIN },
-  { id: "travel", name: ["Kantor travel", "Travel office"], says: ["Antar orang dari Jakarta ke Bandung dan sebaliknya. Satu Isuzu Elf sudah termasuk.", "Take people from Jakarta to Bandung and back. One Isuzu Elf comes with it."], level: TRAVEL.level, price: 2500, ms: 30 * MIN },
-  { id: "tow", name: ["Garasi derek", "Tow truck yard"], says: ["Tolong mobil yang mogok di kota. Truk dereknya dibeli terpisah.", "Help cars that broke down in town. You buy the truck separately."], level: TOW.level, price: 1200, ms: 15 * MIN },
+  { id: "taxi", name: ["Kantor taxi online", "Online taxi office"], says: ["Tarik penumpang kapan saja, tanpa batas dan tanpa bensin.", "Drive passengers whenever you like, without a limit and without fuel."], level: TAXI.level, price: 1000, ms: 3 * HOUR },
+  { id: "travel", name: ["Kantor travel", "Travel office"], says: ["Antar orang dari Jakarta ke Bandung dan sebaliknya. Satu Isuzu Elf sudah termasuk.", "Take people from Jakarta to Bandung and back. One Isuzu Elf comes with it."], level: TRAVEL.level, price: 2500, ms: 12 * HOUR },
+  { id: "tow", name: ["Garasi derek", "Tow truck yard"], says: ["Tolong mobil yang mogok di kota. Truk dereknya dibeli terpisah.", "Help cars that broke down in town. You buy the truck separately."], level: TOW.level, price: 1200, ms: 6 * HOUR },
 ];
 export const landOf = (id: LandId) => lands.find((l) => l.id === id)!;
 export const plotOf = (s: Pick<State, "land">, id: LandId) => s.land.find((p) => p.id === id);
@@ -24,6 +24,8 @@ export const plotOf = (s: Pick<State, "land">, id: LandId) => s.land.find((p) =>
 export const standing = (s: Pick<State, "land">, id: LandId, now: number) => { const p = plotOf(s, id); return !!p && now >= p.ready; };
 /** How far the builders are, from 0 to 1. */
 export const built = (p: Plot, now: number) => Math.min(1, Math.max(0, 1 - (p.ready - now) / landOf(p.id).ms));
+/** What it costs in gems to have the building at once: one for every hour that has begun. */
+export const landRush = (p: Plot, now: number) => Math.max(1, Math.ceil((p.ready - now) / HOUR));
 /** The spot a new business gets: any one that is still empty. */
 export const spotFor = (s: Pick<State, "land">, seed: number) => { const free = Array.from({ length: SPOTS }, (_, i) => i).filter((i) => !s.land.some((p) => p.spot === i)); return free[seed % free.length]; };
 /** The land of a save from before land was sold: whoever already ran a business there keeps it for free, where it always was. */

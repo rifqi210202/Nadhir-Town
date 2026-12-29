@@ -1053,7 +1053,7 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 
 - **Asked for.** The land of the player's own businesses is sold in the shop, not on the map. The business then appears on a random spot of the map, after some time to build.
 - **Which ones.** Online taxi, travel and tow truck, as the owner named them. The drive-in belongs to somebody else; it and everything else on the map stay as they were.
-- **How.** The engine draws one of six free spots and notes when the building is done: 10, 30 and 15 minutes. The map shows three steps of work with a crane and the time left. The engine refuses the business before that.
+- **How.** The engine draws one of six free spots and notes when the building is done: 3 hours for the taxi, 12 for travel and 6 for the tow truck. The owner wanted a fairly long wait that gems can cut short: one gem per hour left. The map shows three steps of work with a crane and the time left. The engine refuses the business before that.
 - **Older saves.** Who already ran a business keeps it for free, where it always was. Prices and times are a first guess.
 - **Also.** The menu Cars is now called Shop, since it sells land too.
 

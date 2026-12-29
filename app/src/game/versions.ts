@@ -5,7 +5,7 @@ export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
   { id: "1.98", date: "2026-12-29", name: ["Beli lahan dulu", "Land comes first"], changes: [
     ["Usahamu sendiri, taxi online, travel, dan derek, sekarang butuh lahan. Belinya di Toko, tab Lahan usaha. Menu Mobil sekarang bernama Toko.", "Your own businesses, the online taxi, the travel vans and the tow truck, now need land. Buy it in the Shop, on the tab Land. The menu Cars is now called Shop."],
-    ["Setelah dibeli, gedungnya dibangun di tempat acak di Peta kunjungan. Tunggu 10 sampai 30 menit, dan lihat dindingnya naik sedikit demi sedikit.", "Once you pay, the building goes up on a random spot of the map of Places to visit. Wait 10 to 30 minutes and watch the walls rise."],
+    ["Setelah dibeli, gedungnya dibangun di tempat acak di Peta kunjungan. Tunggu 3 sampai 12 jam dan lihat dindingnya naik, atau percepat dengan gems.", "Once you pay, the building goes up on a random spot of the map of Places to visit. Wait 3 to 12 hours and watch the walls rise, or finish it at once with gems."],
     ["Usaha yang sudah kamu jalankan sebelumnya tidak perlu dibeli lagi.", "A business you were already running keeps its land for free."]] },
   { id: "1.97", date: "2026-12-29", name: ["Usaha travel", "Your travel business"], changes: [
     ["Kamu punya usaha travel! Kantornya ada di Peta kunjungan, terbuka di level 4. Berangkatkan mobil dari Jakarta ke Bandung atau sebaliknya, lalu ambil untungnya.", "You own a travel business! Its office is on the map of Places to visit, from level 4. Send vans from Jakarta to Bandung or back, and collect the profit."],
