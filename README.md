@@ -57,6 +57,15 @@ Buka repo ini di Claude Code, lalu tulis permintaanmu dengan bahasa biasa, misal
 
 Fitur yang sudah dan belum ada tercatat di `replica/features.csv`.
 
+## Mobilnya gembul
+
+Semua mobil dibuat gembul dan 3D, tapi tetap dikenali dari mobil aslinya. Gembulnya mengikuti jenisnya:
+
+- **Van** seperti Alphard dan Kombi: tinggi gembul
+- **SUV dan pikap** seperti Fortuner, CR-V, dan Hilux: besar gembul, dengan roda besar
+- **Mobil sport** seperti Ferrari dan Countach: rendah dan lebar
+- **Mobil kecil** seperti Mini, Fiat 500, dan Brio: bulat seperti bola
+
 ## Balapan lawan teman
 
 Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:

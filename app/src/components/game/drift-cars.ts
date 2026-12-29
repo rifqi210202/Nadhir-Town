@@ -41,7 +41,7 @@ export function rollOn(t: Turned, x: Turntable, v: number, slip: number, dt: num
 export function drawShot(g: CanvasRenderingContext2D, x: Turntable, yaw: number, left: number, top: number, w: number, t: Turned) {
   const n = shotNo(x, yaw), shot = x.shots[n], h = (w * shot.height) / shot.width; g.drawImage(shot, left, top, w, h); if (!x.wheels) return;
   // Only the rim turns: the tire around it stays as it lies under the arch.
-  const { art, at } = x.wheels, S = art.sharp.width, k = 0.74 / 2 / x.wheels.meters;
+  const { art, at } = x.wheels, S = art.sharp.width, k = 0.82 / 2 / x.wheels.meters;
   at[n].forEach(([a, b, nx, ny, dx, dy], i) => { g.save(); g.translate(left + a * w, top + b * h); g.transform(nx * w, ny * h, dx * w, dy * h, 0, 0); g.rotate(t.at[i]); g.beginPath(); g.arc(0, 0, RIM, 0, 7); g.clip(); g.drawImage(art.sharp, 0, 0, S, S, -k, -k, 2 * k, 2 * k); const soft = blur(t.w[i]); if (soft > 0) { g.globalAlpha = soft; g.drawImage(art.smear, 0, 0, S, S, -k, -k, 2 * k, 2 * k); } g.restore(); });
 }
 const RIM = 0.84;   // of the wheel, as in scripts/cars/build.js

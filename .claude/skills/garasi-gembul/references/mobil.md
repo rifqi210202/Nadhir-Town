@@ -24,6 +24,15 @@ Tulis dulu tiga sampai lima ciri yang membuat orang langsung mengenalinya, misal
 
 Isi ukuran mobil **asli** dalam meter. Fungsi `chubby()` yang membuatnya gembul, jadi jangan dipendekkan sendiri.
 
+Yang diatur `chubby()` untuk semua mobil sekaligus:
+
+- `kinds` memasukkan mobil ke jenisnya: `van`, `big` (SUV, pikap), `low` (sport), `small`, atau biasa kalau tidak ditulis. **Mobil baru harus dimasukkan ke jenis yang tepat.** `ways` berisi ukuran tiap jenis: `loft` tinggi kabin, `long` panjang, `wide` lebar, `wheel` besar roda, `crown` lengkung atap. Alphard hampir menyentuh tepi atas foto, jadi mobil yang ditinggikan harus dipendekkan juga.
+- `plump` memendekkan mobil panjang lebih banyak, supaya sedan besar segembul mobil kecil.
+- `crown` lengkung atap dan kap, `corner` serta `round` sudut yang membulat (dibatasi, supaya mobil kotak tetap kotak), `half` lebar bodi.
+- `tire` tebal ban, `WHEEL` besar roda, `tuck` seberapa dalam roda masuk ke fender. Kalau roda menonjol keluar bodi, naikkan `tuck` atau jauhkan roda dari ujung bodi, jangan mengubah mobilnya.
+- Setelah mengubahnya: `look` untuk semua mobil (kurang dari semenit), lihat semuanya, terutama kaca belakang mobil kotak (Jimny, Kombi, Kijang), rel atap, dan mobil rendah (Ferrari). Baru gambar ulang semuanya.
+- Kaca belakang mobil kotak yang tinggal segaris diperbaiki dengan menggeser angka pertama `glass` sedikit ke depan.
+
 - `length` panjang, `wheels` posisi roda belakang dan depan dari tengah, `half` setengah lebar.
 - `top` garis atas bodi dari belakang (x negatif) ke depan, `cabin.roof` garis atap, `cabin.belt` tinggi garis kaca bawah.
 - `glass` ujung belakang dan depan kaca samping, `pillars` posisi tiang di antaranya.

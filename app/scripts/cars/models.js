@@ -28,7 +28,7 @@ const real = {
     cabin: { belt: 0.99, tumble: 0.88, roof: [[-2.16, 1.02], [-2.11, 1.45], [-2.0, 1.6], [-1.6, 1.67], [0.25, 1.67], [0.55, 1.6], [1.22, 1.03]], glass: [-2.02, 0.46], pillars: [-0.12, -1.12] } },
   "suzuki-jimny-2018": { length: 3.6, squash: 0.64, tall: 0.93, wheels: [-1.12, 1.15], half: 0.8, corner: 0.06, round: 0.26, flare: 0.05, sill: 0.24, rim: 2, panels: "jimny",
     top: [[-1.8, 1.02], [0.9, 1.04], [1.4, 1.03], [1.8, 0.99]],
-    cabin: { belt: 1.0, tumble: 0.92, roof: [[-1.77, 1.04], [-1.75, 1.5], [-1.66, 1.63], [-1.3, 1.67], [0.15, 1.67], [0.34, 1.6], [0.68, 1.05]], glass: [-1.68, 0.3], pillars: [-0.52] } },
+    cabin: { belt: 1.0, tumble: 0.92, roof: [[-1.77, 1.04], [-1.75, 1.5], [-1.66, 1.63], [-1.3, 1.67], [0.15, 1.67], [0.34, 1.6], [0.68, 1.05]], glass: [-1.61, 0.3], pillars: [-0.52] } },
   "honda-brio-2019": { length: 3.8, squash: 0.6, tall: 1.06, wheels: [-1.2, 1.2], half: 0.82, corner: 0.11, round: 0.5, flare: 0.03, rim: 4, panels: "brio",
     top: [[-1.9, 0.92], [-1.4, 0.98], [-0.4, 0.96], [0.8, 0.93], [1.4, 0.89], [1.9, 0.82]],
     cabin: { belt: 0.92, tumble: 0.82, roof: [[-1.85, 0.95], [-1.62, 1.3], [-1.35, 1.43], [-0.3, 1.49], [0.1, 1.45], [0.32, 1.36], [1.25, 0.93]], glass: [-1.5, 0.22], pillars: [-0.28] } },
@@ -46,7 +46,7 @@ const real = {
     cabin: { belt: 0.89, tumble: 0.78, roof: [[-1.7, 0.86], [-1.2, 1.1], [-0.7, 1.26], [-0.2, 1.32], [0.1, 1.31], [0.32, 1.24], [0.9, 0.89]], glass: [-0.95, 0.2], pillars: [-0.42] } },
   "vw-kombi-1965": { length: 4.28, squash: 0.62, tall: 0.88, wheels: [-1.25, 1.2], half: 0.82, corner: 0.06, round: 0.5, flare: 0.0, sill: 0.17, rim: 0, whiteRoof: 1, panels: "kombi",
     top: [[-2.14, 1.13], [2.14, 1.13]],
-    cabin: { belt: 1.12, tumble: 0.86, roof: [[-2.1, 1.14], [-2.0, 1.55], [-1.85, 1.75], [-1.5, 1.87], [1.2, 1.87], [1.6, 1.76], [2.04, 1.14]], glass: [-1.9, 1.52], pillars: [] } },
+    cabin: { belt: 1.12, tumble: 0.86, roof: [[-2.1, 1.14], [-2.0, 1.55], [-1.85, 1.75], [-1.5, 1.87], [1.2, 1.87], [1.6, 1.76], [2.04, 1.14]], glass: [-1.83, 1.52], pillars: [] } },
   "dodge-charger-1969": { length: 5.1, wheels: [-1.45, 1.55], half: 0.86, corner: 0.13, round: 0.46, flare: 0.05, rim: 2, panels: "charger",
     top: [[-2.55, 0.92], [-2.0, 0.98], [-1.1, 0.99], [0.1, 0.92], [1.6, 0.93], [2.55, 0.86]],
     cabin: { belt: 0.92, tumble: 0.78, roof: [[-2.1, 0.99], [-1.0, 1.24], [-0.45, 1.32], [0.05, 1.32], [0.3, 1.24], [0.95, 0.93]], glass: [-1.08, 0.18], pillars: [] } },
@@ -136,15 +136,36 @@ const real = {
     cabin: { belt: 0.83, tumble: 0.67, roof: [[-1.95, 1.0], [-0.85, 1.12], [-0.3, 1.17], [0.15, 1.15], [0.45, 1.06], [1.35, 0.835]], glass: [-0.6, 0.34], pillars: [-0.22] } },
 };
 
-// Short, but not tall: low wide body, small cabin, big rims, very little overhang.
-const TALL = 1.03, WHEEL = 0.35;
-function chubby(c) {
-  const sx = c.squash ?? (0.9 + 0.325 * c.length) / c.length, tall = c.tall ?? TALL, scale = (pts) => pts.map(([x, y]) => [x * sx, y * tall]), end = (c.length * sx) / 2, k = c.cabin;
+// Short and round like a toy, but not tall: a puffed body, a domed roof, big rims, fat tires, very little overhang.
+const TALL = 1.03, WHEEL = 0.36;
+/** The longer the car, the more goes off, so a big one is as chubby as a small one. In metres, after the first squeeze. */
+const SHORT = 1.88, plump = (length) => SHORT + (length - SHORT) * 0.55;
+/**
+ * Every kind is chubby in its own way: a van is tall, an SUV or pickup is big, a sports car is low and wide, a small car is a ball.
+ * `loft` stretches the cabin above the windowsill, `long` the length; `wide`, `wheel` and `crown` are extra metres for half the width, the wheel and the dome.
+ */
+const ways = {
+  plain: { loft: 1, long: 1, wide: 0, wheel: 0, crown: 0 },
+  van: { loft: 1.12, long: 0.93, wide: 0, wheel: 0, crown: -0.02 },
+  big: { loft: 1.03, long: 1, wide: 0.045, wheel: 0.035, crown: -0.005 },
+  low: { loft: 0.96, long: 1, wide: 0.03, wheel: 0, crown: 0 },
+  small: { loft: 1.04, long: 0.96, wide: 0.02, wheel: 0, crown: 0.02 },
+};
+const kinds = {
+  van: ["toyota-alphard-2026", "vw-kombi-1965"],
+  big: ["toyota-fortuner-2016", "toyota-fortuner-2026", "honda-cr-v-2026", "toyota-hilux-1988", "ferrari-purosangue-2022"],
+  low: ["mazda-rx7-1993", "toyota-supra-1994", "lamborghini-countach-1985", "honda-nsx-2003", "ferrari-f40-1987", "ferrari-308-1975", "ferrari-f355-1994", "ferrari-testarossa-1984", "ferrari-458-2009", "ferrari-enzo-2002", "ferrari-laferrari-2013"],
+  small: ["mini-cooper-1965", "vw-beetle-1967", "fiat-500-1957", "honda-brio-2019", "suzuki-jimny-2018"],
+};
+const wayOf = (slug) => ways[Object.keys(kinds).find((k) => kinds[k].includes(slug)) ?? "plain"];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function chubby(c, way) {
+  const sx = way.long * plump(c.squash ? c.squash * c.length : 0.9 + 0.325 * c.length) / c.length, tall = c.tall ?? TALL, scale = (pts) => pts.map(([x, y]) => [x * sx, y * tall]), end = (c.length * sx) / 2, k = c.cabin, belt = k.belt * tall, R = WHEEL + way.wheel;
   return {
-    sill: 0.13, spoiler: 0, lip: null, hood: null, stripe: 0, twoTone: 0, whiteRoof: 0, rails: 0, round: 0.6, ...c, crown: 0.05, tire: 0.34, wheelR: WHEEL, scaleX: sx,
+    sill: 0.13, spoiler: 0, lip: null, hood: null, stripe: 0, twoTone: 0, whiteRoof: 0, rails: 0, ...c, round: clamp((c.round ?? 0.6) + 0.14, 0.5, 0.64), corner: clamp(c.corner + 0.06, 0.15, 0.25), tuck: 0.09, flare: c.flare + 0.015, half: c.half + 0.03 + way.wide, crown: 0.085 + way.crown, loft: way.loft, tire: 0.38, wheelR: R, scaleX: sx,
     ends: [-end, end], top: scale(c.top), bed: c.bed?.map((x) => x * sx) ?? null,
-    wheels: [Math.max(c.wheels[0] * sx, -end + 0.45), Math.min(c.wheels[1] * sx, end - 0.48)],
-    cabin: { ...k, belt: k.belt * tall, half: c.half * 0.94, roof: scale(k.roof), glass: k.glass.map((x) => x * sx), pillars: k.pillars.map((x) => x * sx) },
+    wheels: [Math.max(c.wheels[0] * sx, -end + R + 0.13), Math.min(c.wheels[1] * sx, end - R - 0.17)],
+    cabin: { ...k, belt, half: c.half * 0.95 + way.wide * 0.7, roof: scale(k.roof).map(([x, y]) => [x, belt + (y - belt) * way.loft]), glass: k.glass.map((x) => x * sx), pillars: k.pillars.map((x) => x * sx) },
   };
 }
-export const cars = Object.fromEntries(Object.entries(real).map(([slug, c]) => [slug, chubby(c)]));
+export const cars = Object.fromEntries(Object.entries(real).map(([slug, c]) => [slug, chubby(c, wayOf(slug))]));

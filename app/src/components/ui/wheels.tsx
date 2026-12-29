@@ -8,7 +8,7 @@ import { blur, seen, wheelArt, type Roll, type WheelArt } from "./wheel-art";
 const all = new Set<(dt: number) => void>(); let frame = 0, last = 0;
 const tick = (now: number) => { const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; all.forEach((f) => f(dt)); frame = all.size ? requestAnimationFrame(tick) : 0; };
 const join = (f: (dt: number) => void) => { all.add(f); if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } return () => { all.delete(f); }; };
-const PER_METER = W / 3.3, CLOSE = 0.74;   // a close-up is 0.74 m wide, see closeUp in scripts/cars/scene.js
+const PER_METER = W / 3.3, CLOSE = 0.82;   // a close-up is 0.82 m wide, see closeUp in scripts/cars/scene.js
 
 /** The two wheels on the near side, turning over the ones in the picture. The body lies on top and hides what it should. */
 export function Wheels({ look, view, roll }: { look: CarLook; view: CarView; roll: RefObject<Roll> }) {

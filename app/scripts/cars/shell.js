@@ -87,7 +87,7 @@ export async function makeShell(car, folder) {
     // One wheel, seen from its outer side, around its own middle.
     const wheel = (n) => { const to = heap(), h = c.tire / 2, R = c.wheelR, [X, Y, N] = at.wheel; to.pos.push(0, 0, h - 0.02); for (let i = 0; i < n; i++) { const w = (i / n) * Math.PI * 2, x = Math.cos(w), y = Math.sin(w); to.pos.push(x * R * 0.955, y * R * 0.955, h, x * R, y * R, h - 0.04, x * R, y * R, -h); } const uv = (v) => [X + (0.5 + (to.pos[v * 3] / R) * 0.5) * N, Y + (0.5 - (to.pos[v * 3 + 1] / R) * 0.5) * N];
       for (let i = 0; i < n; i++) { const s = 1 + i * 3, t = 1 + ((i + 1) % n) * 3, l = 26 + (i % 2) * 7; to.face(0, s, t, [...uv(0), ...uv(s), ...uv(t)]); to.face(s, s + 1, t + 1, [...uv(s), ...uv(s + 1), ...uv(t + 1)]); to.face(s, t + 1, t, [...uv(s), ...uv(t + 1), ...uv(t)]); to.face(s + 1, s + 2, t + 2, null, pack(l, l + 2, l + 4)); to.face(s + 1, t + 2, t + 1, null, pack(l, l + 2, l + 4)); to.face(1 + 2, t + 2, s + 2, null, pack(18, 19, 21)); } return to.done(); };
-    shape = { near: make(true), far: make(false), wheel: wheel(20), disc: wheel(10), ends: c.ends, half: c.half, wheels: c.wheels, R: c.wheelR, out: c.half + c.flare - c.tire / 2 - 0.065, roof: span[3] }; made.set(key, shape); g.traverse((m) => m.geometry?.dispose());
+    shape = { near: make(true), far: make(false), wheel: wheel(20), disc: wheel(10), ends: c.ends, half: c.half, wheels: c.wheels, R: c.wheelR, out: c.half + c.flare - c.tire / 2 - c.tuck, roof: span[3] }; made.set(key, shape); g.traverse((m) => m.geometry?.dispose());
   }
   return { ...shape, near: wear(shape.near, paint), far: wear(shape.far, paint), skin, wide: SKIN, lift: look.lift ?? 0, neon: look.neon };
 }

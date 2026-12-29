@@ -1031,6 +1031,16 @@ The owner asked whether the car in the driving school could be chubby like the r
 
 On the owner's phone the small map of the taxi touched the rating above it: the map had a fixed place, and the rating was as high as that. The rating, the map and the words of the passenger now stand in rows that follow each other with 8 px between them. A browser test measures the gap. The owner then asked for a smaller rating: it is one line now, a star and the number, and the word is only there for screen readers.
 
+## Chubbier cars (v1.96, 2026-12-29)
+
+The owner wants every car to follow the theme of the game: chubby, still 3D, in the way of the cars of Car Town. No cars were added.
+
+- **One place.** Only `chubby()` in `scripts/cars/models.js` and the outline in `build.js` changed, so all 43 cars and every screen follow: the photos, the live 3D and the drawn cars for browsers without a graphics card.
+- **The shape.** Long cars lose more length than short ones. The body bulges at the shoulders, roof and hood are domed, corners are rounder within limits, tires are wider and rims a little bigger.
+- **By kind.** The owner added: the Alphard is tall and chubby, the Fortuner big and chubby. So there are kinds: vans get a taller cabin and less length, SUVs and pickups more width and bigger wheels, sports cars stay low and wide, small cars become a ball. The pictures of the windows stretch with a taller cabin.
+- **Put right on the way.** The wheels of low cars stuck out of the rounder nose, so they sit deeper (`tuck`). Roof rails follow the narrower roof. The rear windows of the Jimny and the Kombi had shrunk to a line.
+- **The reference.** The site the owner named still answers automated visits with 403, also after the owner allowed it in the network settings (29 December 2026), and that was respected. So the cars follow the owner's words and general knowledge of the style. Nothing was copied.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

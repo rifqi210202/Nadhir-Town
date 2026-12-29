@@ -56,8 +56,8 @@ function camera(v) {
 }
 /** The front wheel seen straight on, cut out as a circle. Leaves the renderer at the small size. */
 function closeUp(scene, c) {
-  const S = 192, near = new THREE.OrthographicCamera(-0.37, 0.37, 0.37, -0.37, 0.1, 50), o = canvas(S, S), x = o.getContext("2d"); near.position.set(c.wheels[1], c.wheelR, 20); eye.set(0, 0, 1); near.updateMatrixWorld();
-  renderer.setSize(S * SS, S * SS, false); renderer.render(scene, near); x.beginPath(); x.arc(S / 2, S / 2, (S * c.wheelR) / 0.74, 0, 7); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, 0, 0, S, S); return o;
+  const S = 192, near = new THREE.OrthographicCamera(-0.41, 0.41, 0.41, -0.41, 0.1, 50), o = canvas(S, S), x = o.getContext("2d"); near.position.set(c.wheels[1], c.wheelR, 20); eye.set(0, 0, 1); near.updateMatrixWorld();
+  renderer.setSize(S * SS, S * SS, false); renderer.render(scene, near); x.beginPath(); x.arc(S / 2, S / 2, (S * c.wheelR) / 0.82, 0, 7); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, 0, 0, S, S); return o;
 }
 /** Returns { "slug-view-layer": dataURL }. Every image shares one scale and one ground point.
  *  With `only` set it returns the rims instead: one packed sheet with every design and a close-up of the car's own rim. */
@@ -175,7 +175,7 @@ window.findPlates = (slug) => {
 
 /** The wheels on the near side of the pictures that drive: the middle of the rear one and of the front one, then one radius to the nose and one radius down, all in dots. */
 window.findWheels = (slug) => {
-  const c = cars[slug], z = c.half + c.flare - 0.065, out = {};
+  const c = cars[slug], z = c.half + c.flare - c.tuck, out = {};
   for (const view of ["side", "front", "rear"]) {
     const cam = camera(views[view]), turn = new THREE.Matrix4().makeRotationY(views[view].turn), at = (x, y) => { const p = new THREE.Vector3(x, y, z).applyMatrix4(turn).project(cam); return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H]; };
     const R = c.wheelR, a = at(c.wheels[0], R), b = at(c.wheels[1], R), n = at(c.wheels[0] + R, R), d = at(c.wheels[0], 0); out[view] = [...a, ...b, n[0] - a[0], n[1] - a[1], d[0] - a[0], d[1] - a[1]].map((v) => Math.round(v * 10) / 10);

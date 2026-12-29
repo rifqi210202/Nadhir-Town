@@ -118,9 +118,9 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
      * then one radius to the nose and one radius down. Nothing when they are seen edge-on. @returns {{ face: HTMLCanvasElement; meters: number; at: (yaw: number) => number[][] }}
      */
     wheels() {
-      const S = 192, c = document.createElement("canvas"), g = c.getContext("2d"), near = new THREE.OrthographicCamera(-0.37, 0.37, 0.37, -0.37, 0.1, 50), R = stand.wheelR, on = circle.visible, x = stand.wheels[3].position.x; c.width = c.height = S;
+      const S = 192, c = document.createElement("canvas"), g = c.getContext("2d"), near = new THREE.OrthographicCamera(-0.41, 0.41, 0.41, -0.41, 0.1, 50), R = stand.wheelR, on = circle.visible, x = stand.wheels[3].position.x; c.width = c.height = S;
       circle.visible = stand.up.visible = false; const was = stand.glow.visible, ry = table.rotation.y; stand.glow.visible = false; renderer.setSize(S * 2, S * 2, false); table.rotation.y = 0; near.position.set(x, R, 20); eye.set(0, 0, 1); renderer.render(scene, near);
-      g.beginPath(); g.arc(S / 2, S / 2, (S * R) / 0.74, 0, 7); g.clip(); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, S, S); circle.visible = on; stand.up.visible = true; stand.glow.visible = was; table.rotation.y = ry; dirty = true;
+      g.beginPath(); g.arc(S / 2, S / 2, (S * R) / 0.82, 0, 7); g.clip(); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, S, S); circle.visible = on; stand.up.visible = true; stand.glow.visible = was; table.rotation.y = ry; dirty = true;
       const spots = [stand.wheels[1], stand.wheels[3]].map((m) => [m.position.x, m.position.z + stand.deep]), lean = Math.PI / 6, half = 3.2;
       return { face: c, meters: R, at: (yaw) => {
         const t = THREE.MathUtils.degToRad(yaw), side = Math.cos(t) >= 0 ? 1 : -1; if (Math.abs(Math.cos(t)) < 0.16) return [];

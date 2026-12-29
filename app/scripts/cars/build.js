@@ -75,7 +75,7 @@ function bodyGeometry(c) {
     for (const w of c.wheels) { const d = Math.abs(x - w); if (d < arch) low = Math.max(low, c.wheelR + Math.sqrt(arch * arch - d * d)); }
     low = Math.min(low, T - r - 0.02);
     const wing = c.flare * Math.max(...c.wheels.map((w) => Math.exp(-(((x - w) / 0.4) ** 4))));
-    const side = (y) => { const t = (y - c.sill) / (T - r - c.sill); return W * (1 - 0.06 * (1 - t) ** 2 - 0.05 * smooth(0.6, 1, t)) + wing * (1 - smooth(0.55, 1, t)) * e; };
+    const side = (y) => { const t = (y - c.sill) / (T - r - c.sill); return W * (1.03 - 0.1 * (1 - t) ** 2 - 0.1 * smooth(0.5, 1, t)) + wing * (1 - smooth(0.55, 1, t)) * e; };
     const pts = [];
     for (const y0 of range(c.sill, T - r, 34)) { const y = Math.max(y0, low); pts.push([y, side(y)]); }
     const zs = side(T - r);
@@ -99,7 +99,7 @@ function cabinGeometry(c) {
   const k = c.cabin, half = plan(c), deck = curve(c.top), ends = k.roof.map(([x, y], i) => [x, i === 0 || i === k.roof.length - 1 ? deck(x) + 0.012 : y]), top = curve(ends), a = k.roof[0][0], b = k.roof.at(-1)[0], peak = Math.max(...k.roof.map((p) => p[1]));
   const widthAt = (y, x) => cabinHalf(c, half)(x) * (1 - (1 - k.tumble) * clamp((y - k.belt) / (peak - k.belt), 0, 1));
   const section = (x) => {
-    const T = Math.max(top(x), k.belt + 0.002), low = k.belt - 0.2, r = Math.min(0.09, (T - k.belt) * 0.5 + 0.004), pts = [];
+    const T = Math.max(top(x), k.belt + 0.002), low = k.belt - 0.2, r = Math.min(0.15, (T - k.belt) * 0.5 + 0.004), pts = [];
     for (const y of range(low, T - r, 20)) pts.push([y, widthAt(y, x)]);
     const zs = widthAt(T - r, x);
     for (const t of range(0, Math.PI / 2, 10).slice(1)) pts.push([T - r + r * Math.sin(t), zs - r + r * Math.cos(t)]);
@@ -367,7 +367,8 @@ function drawnPanels(c) {
   const o = outline(c), art = panels[c.panels], ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, 0.9);
   const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top), above = {}, high = (id) => (above[id] ??= sheet(c.ends[0], 0, c.ends[1] - c.ends[0], 1.1));
   if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, ends: c.ends, high: (id) => high(id).g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
-  art.drawCabin?.(cab.g, c.scaleX, { tall: c.tall, belt: c.cabin.belt, roof: Math.max(...c.cabin.roof.map((q) => q[1])) });
+  cab.g.translate(0, c.cabin.belt * (1 - c.loft)); cab.g.scale(1, c.loft);   // the windows grow with a taller cabin
+  art.drawCabin?.(cab.g, c.scaleX, { tall: c.tall, belt: c.cabin.belt, roof: c.cabin.belt + (Math.max(...c.cabin.roof.map((q) => q[1])) - c.cabin.belt) / c.loft });
   return { body: { drawn: 1, ink: ink.texture(), shade: shade.texture(), lamps: lamps.texture(), frame: ink.frame, ...(above.ink ? { topped: 1, over: above.ink.texture(), overLamps: high("lamps").texture(), frameTop: above.ink.frame } : { topped: 0 }) }, cabin: art.drawCabin ? { drawn: 1, ink: cab.texture(), frame: cab.frame } : {} };
 }
 
@@ -455,7 +456,7 @@ export function build(c) {
   const P = [...k.pillars, 9, 9, 9, 9].slice(0, 4);
   const body = { ends: c.ends, wheels: c.wheels, doors: [k.pillars.at(-1) ?? k.glass[0] + 0.02, Math.min(k.glass[1] + 0.34, c.wheels[1] - c.wheelR - 0.12)], bed: c.bed ?? [1, -1], sill: c.sill, wheelR: c.wheelR, halfW: c.half, lamp: { round: 0, square: 1, wide: 2 }[c.lamp], grille: { none: 0, bars: 1, oval: 2, deep: 3, intake: 4 }[c.grille], tail: { round: 0, square: 1, bar: 2, quad: 3, triple: 4 }[c.tail], twoTone: c.twoTone, stripe: c.stripe, neat: c.neat ? 1 : 0, belt: k.belt, ...art.body };
   g.add(new THREE.Mesh(bodyGeometry(c), mat(bodyFragment, { ...body, ...dress })));
-  const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, tower: c.tower ? new THREE.Vector4(c.tower[0] * c.tall, c.tower[1] * c.tall, c.tower[2], k.roof[0][0] + 0.13) : new THREE.Vector4(), belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
+  const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, tower: c.tower ? new THREE.Vector4(c.tower[0] * c.tall, k.belt + (c.tower[1] * c.tall - k.belt) * c.loft, c.tower[2], k.roof[0][0] + 0.13) : new THREE.Vector4(), belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
   g.add(new THREE.Mesh(cabinGeometry(c), cab));
   const plain = plainly(mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", dress), null);
   const inside = new THREE.Mesh(new THREE.BoxGeometry(c.ends[1] - c.ends[0] - 0.3, c.bed ? 0.28 : 0.5, (c.half - c.tire - 0.02) * 2), mat(common + "void main(){ emit(vec3(.05, .055, .06), 1., .1, 0.); }", {}));
@@ -484,7 +485,7 @@ export function build(c) {
   if (c.rails) {
     const dark = c.rails === 2 ? colored(0.72, 0.75, 0.78, 0.6) : plainly(mat(common + "void main(){ emit(vec3(.2, .21, .22) * (light(N()) + .4), 1., .2, 0.); }", {}), [0.2, 0.21, 0.22]), roof = curve(k.roof), from = k.glass[0] + 0.12, to = k.glass[1] - 0.02;
     for (const s of [-1, 1]) {
-      const path = new THREE.CatmullRomCurve3(range(0, 1, 12).map((t) => { const x = from + (to - from) * t; return new THREE.Vector3(x, roof(x) + 0.03 * Math.min(1, 6 * Math.min(t, 1 - t)), s * (k.half * k.tumble - 0.1)); }));
+      const path = new THREE.CatmullRomCurve3(range(0, 1, 12).map((t) => { const x = from + (to - from) * t; return new THREE.Vector3(x, roof(x) + 0.022 * Math.min(1, 6 * Math.min(t, 1 - t)), s * (cabinHalf(c, plan(c))(x) * k.tumble - 0.12)); }));
       g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.016, 10), dark));
     }
   }
@@ -493,7 +494,7 @@ export function build(c) {
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.1), mat(common + "void main(){ emit(vec3(.1, .105, .11) * (light(N()) + .4), 1., .2, 0.); }", {})); foot.position.copy(mirror.position).add(new THREE.Vector3(0, -0.065, -s * 0.05)); g.add(foot); }
   const R = c.wheelR, h = c.tire / 2, tire = new THREE.LatheGeometry([[0, -h + 0.03], [R * 0.8, -h + 0.03], [R * 0.85, -h], [R * 0.95, -h], [R, -h + 0.04], [R, h - 0.04], [R * 0.95, h], [R * 0.85, h], [R * 0.8, h - 0.03], [0, h - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 64);
   tire.rotateX(Math.PI / 2);
-  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - 0.065)); g.add(m); chassis.push(m); }
+  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - c.tuck)); g.add(m); chassis.push(m); }
   // Mirrors and wings tell the livery where they are on the car, not where they are on themselves.
   for (const m of g.children) if (m.material === plain) { m.updateMatrix(); m.geometry = m.geometry.clone().applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); }
   g.userData.chassis = chassis; return g;

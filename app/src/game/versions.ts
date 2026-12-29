@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.96", date: "2026-12-29", name: ["Makin gembul", "Chubbier than ever"], changes: [
+    ["Semua mobil sekarang lebih gembul: badannya lebih pendek dan menggembung, atapnya melengkung, ban dan peleknya lebih besar.", "Every car is chubbier now: a shorter, puffed body, a round roof, and bigger tires and rims."],
+    ["Gembulnya mengikuti jenis mobilnya: Alphard dan Kombi tinggi, Fortuner dan SUV lain besar, Ferrari dan mobil sport rendah dan lebar, mobil kecil bulat seperti bola.", "Each kind is chubby in its own way: the Alphard and the Kombi are tall, the Fortuner and other SUVs big, Ferraris and sports cars low and wide, small cars round as a ball."],
+    ["Bentuk barunya tampil di mana-mana: garasi, toko, balapan, drift, sekolah mengemudi, taxi online, dan foto 3D.", "You see the new shape everywhere: garage, shop, races, drift, driving school, online taxi and the 3D photos."]] },
   { id: "1.95", date: "2026-12-29", name: ["Peta lebih lega", "Room for the map"], changes: [
     ["Peta kecil di taxi online tidak lagi menempel pada kotak rating.", "The small map of the online taxi no longer touches the rating."],
     ["Kotak ratingnya lebih kecil, jadi jalannya lebih terlihat.", "The rating is smaller, so you see more of the road."]] },

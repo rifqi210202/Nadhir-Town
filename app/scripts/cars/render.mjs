@@ -34,7 +34,9 @@ return page;
 const first = await open(), all = await first.evaluate(() => window.slugs), named = all.filter((s) => words.includes(s)), queue = [...(named.length ? named : all)]; let count = 0;
 const book = at("../../src/components/ui/car-sheets.json"), sheets = JSON.parse(await readFile(book, "utf8").catch(() => "{}"));
 const skinBook = at("../../src/components/ui/car-skins.json"), skins = JSON.parse(await readFile(skinBook, "utf8").catch(() => "{}")), mapped = !mode || mode === "base" || mode === "skins"; if (["nets", "plates", "wheels", "flat"].includes(mode)) queue.length = 0;
-const work = async (page) => { for (let slug; (slug = queue.shift()); ) {
+// The maps and parts of all cars together do not fit in 16 GB, so a page starts afresh after a few cars.
+const work = async (page) => { let done = 0; for (let slug; (slug = queue.shift()); ) {
+  if (done++ && done % 6 === 1) { await page.reload(); await page.waitForFunction(() => window.slugs, null, { timeout: 20000 }); }
   if (mapped) { const { url, span } = await page.evaluate((s) => window.renderSkin(s), slug); skins[slug] = span; await writeFile(at(`../../public/cars/${slug}-skin.webp`), Buffer.from(url.split(",")[1], "base64")); count++; if (mode === "skins") continue; }
   for (const [name, made] of Object.entries(await page.evaluate(([s, m, k]) => (m === "parts" ? window.renderParts(s, k) : window.renderCar(s, m === "rims")), [slug, mode, kinds.length ? kinds : undefined]))) { const { url, ...place } = typeof made === "string" ? { url: made } : made; if (place.at) (sheets[slug] ??= {})[name.slice(slug.length + 1)] = place; await writeFile(at(`../../public/cars/${name}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; } } };
 const pages = [first, ...(await Promise.all([open(), open()]))]; await Promise.all(pages.map(work));
