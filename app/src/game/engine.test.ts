@@ -83,7 +83,7 @@ import { CLIMATE, climateNow, climates, climatesAhead, inSeason, seasonPay, type
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
 /** All the land in town is bought, unless a test is about that. The postman stays away, unless a test asks for him with a `mail` of its own. */
-const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, land: ld.lands.map((l) => l.id), mail: { day: 1e6, list: [] }, ...patch });
+const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, land: ld.lands.map((l, spot) => ({ id: l.id, spot, ready: 0 })), mail: { day: 1e6, list: [] }, ...patch });
 /** Every car full and just serviced, so a test about something else never runs dry. */
 const ready = (s: State): State => ({ ...s, cars: s.cars.map(({ fuel: _f, care: _c, shop: _s, ...c }) => c) });
 /** What is in the tank of one car. */
@@ -1972,16 +1972,22 @@ test("travel: the office starts with an Elf, and the profit opens more vans and 
   for (const bad of [{ vans: [] }, { profit: -1 }, { vans: [{ id: 1, kind: "bus", at: "jakarta" }] }, { vans: [{ id: 2, kind: "elf", at: "jakarta" }] }, { queue: { jakarta: { n: 999, at: 0 }, bandung: { n: 0, at: 0 } } }, { vans: [{ id: 1, kind: "elf", at: "jakarta", trip: { ...trip, fare: 9999 } }] }]) assert.equal(tv.isTravel({ ...g.travel, ...bad }), false);
 });
 
-test("land: a business needs its plot first, paid once, and whoever already ran it keeps it", () => {
+test("land: bought in the shop, a random free spot, some time to build, and free for whoever already ran the business", () => {
   assert.deepEqual(newGame("Baru", id).land, []); const g = game({ level: 10, coins: 50_000, credits: 0, land: [] });
-  const works: [ld.LandId, () => unknown][] = [["taxi", () => run(g, "passTaxi", { n: g.taxi.n }, T)], ["travel", () => run(g, "departVan", { van: 1 }, T)], ["tow", () => run(g, "buyTow", { to: 1 }, T)]]; assert.equal(run(run(g, "buyLand", { id: "tow" }, T).state, "buyTow", { to: 1 }, T).state.tow.truck, 1); assert.ok(run(g, "buildBiz", { plot: "p0", id: "wash" }, T)); assert.ok(run(g, "startShow", { id: "a", film: "flat", seed: 1 }, T), "the others need no land");
-  assert.deepEqual(works.map(([x]) => x), ld.lands.map((l) => l.id)); for (const [, f] of works) refuses("land", f);
+  const works: Record<ld.LandId, (s: State, now: number) => unknown> = { taxi: (s, n) => run(s, "passTaxi", { n: s.taxi.n }, n), travel: (s, n) => run({ ...s, travel: { ...s.travel, queue: { ...s.travel.queue, jakarta: { n: 60, at: n } } } }, "departVan", { van: 1 }, n), tow: (s, n) => run(s, "buyTow", { to: 1 }, n) };
+  assert.ok(run(g, "buildBiz", { plot: "p0", id: "wash" }, T)); assert.ok(run(g, "startShow", { id: "a", film: "flat", seed: 1 }, T), "the others need no land");
   for (const l of ld.lands) {
-    refuses("tutorial", () => run({ ...g, tutorial: 1 }, "buyLand", { id: l.id }, T)); refuses("level", () => run({ ...g, level: l.level - 1 }, "buyLand", { id: l.id }, T)); refuses("coins", () => run({ ...g, coins: l.price - 1 }, "buyLand", { id: l.id }, T));
-    const a = run(g, "buyLand", { id: l.id }, T).state; assert.deepEqual([a.coins, a.land], [g.coins - l.price, [l.id]]); assert.deepEqual(run(a, "buyLand", { id: l.id }, T).state.land, a.land); assert.equal(run(a, "buyLand", { id: l.id }, T).state.coins, a.coins, "a double click pays once");
+    const buy = (s: State, seed = 4) => run(s, "buyLand", { id: l.id, seed }, T).state; refuses("land", () => works[l.id](g, T));
+    refuses("tutorial", () => buy({ ...g, tutorial: 1 })); refuses("level", () => buy({ ...g, level: l.level - 1 })); refuses("coins", () => buy({ ...g, coins: l.price - 1 })); refuses("gone", () => buy(g, -1)); refuses("gone", () => buy(g, 0.5));
+    const a = buy(g); assert.deepEqual([a.coins, a.land], [g.coins - l.price, [{ id: l.id, spot: 4, ready: T + l.ms }]]); const b = buy(a, 1); assert.deepEqual([b.coins, b.land], [a.coins, a.land], "a double click pays once and does not move it");
+    refuses("building", () => works[l.id](a, T + l.ms - 1)); assert.equal(ld.standing(a, l.id, T + l.ms - 1), false); assert.ok(works[l.id](a, T + l.ms)); assert.ok(ld.standing(a, l.id, T + l.ms));
+    assert.deepEqual([T - 9, T, T + l.ms / 2, T + l.ms * 2].map((n) => ld.built(a.land[0], n)), [0, 0, 0.5, 1]);
   }
-  refuses("gone", () => run(g, "buyLand", { id: "moon" as ld.LandId }, T));
+  const seen = new Set<string>(); for (let seed = 0; seed < 300; seed++) { let s = g; for (const l of ld.lands) s = run(s, "buyLand", { id: l.id, seed: Math.floor(((Math.sin(seed * 12.9 + l.level * 78.2) * 43758.5) % 1 + 1) * 1e6) }, T).state; const at = s.land.map((p) => p.spot); assert.equal(new Set(at).size, 3, "never two on one spot"); assert.ok(ld.isLand(s.land)); at.forEach((x, i) => seen.add(`${i}${x}`)); }
+  assert.equal(seen.size, 3 * ld.SPOTS, "every business can end up everywhere");
+  refuses("gone", () => run(g, "buyLand", { id: "moon" as ld.LandId, seed: 1 }, T));
   const older = (more: Partial<State>) => { const { land: _, ...old } = structuredClone({ ...g, ...more }); return upgradeSave(old as unknown as State, T).land; };
-  assert.deepEqual(older({}), []); assert.deepEqual(older({ taxi: { ...g.taxi, rides: 3 }, travel: { ...g.travel, trips: 1 } }), ["taxi", "travel"]); assert.deepEqual(older({ tow: { ...g.tow, truck: 1 } }), ["tow"]);
-  const mine = { ...g, land: ["travel", "taxi"] as ld.LandId[] }; assert.deepEqual(readBackup(makeBackup(mine, T), T)?.state?.land, mine.land); for (const bad of [null, ["moon"], ["taxi", "taxi"], "taxi"]) assert.equal(ld.isLand(bad), false);
+  assert.deepEqual(older({}), []); assert.deepEqual(older({ taxi: { ...g.taxi, rides: 3 }, travel: { ...g.travel, trips: 1 } }), [{ id: "taxi", spot: 0, ready: 0 }, { id: "travel", spot: 1, ready: 0 }]); assert.deepEqual(older({ tow: { ...g.tow, truck: 1 } }), [{ id: "tow", spot: 2, ready: 0 }]);
+  const mine = run(g, "buyLand", { id: "tow", seed: 3 }, T).state; assert.deepEqual(readBackup(makeBackup(mine, T), T)?.state?.land, mine.land);
+  const p = { id: "taxi", spot: 1, ready: 0 }; for (const bad of [null, "taxi", ["taxi"], [null], [{ ...p, id: "moon" }], [{ ...p, spot: 6 }], [{ ...p, ready: -1 }], [p, { ...p, spot: 2 }], [p, { ...p, id: "tow" }]]) assert.equal(ld.isLand(bad), false);
 });

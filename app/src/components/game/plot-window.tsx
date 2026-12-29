@@ -1,30 +1,57 @@
 "use client";
-import { MapPin } from "lucide-react";
-import type { ReactNode } from "react";
+import { Check, Clock, Lock, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
+import { formatAmount, formatTime } from "@/components/ui/format";
 import { GameWindow } from "@/components/ui/game-window";
-import { TUTORIAL_DONE } from "@/game/engine";
+import { useToast } from "@/components/ui/toast";
+import { newSeed } from "@/game/api";
 import { useLang } from "@/game/i18n";
-import { hasLand, landOf, type LandId } from "@/game/land";
+import { built, landOf, lands, plotOf, type LandId, type Plot } from "@/game/land";
 import { play } from "@/game/sound";
-import { useGame } from "@/game/store";
+import { useGame, useNow } from "@/game/store";
 import { LandPicture } from "./plot-art";
 
-/** S143. A plot for sale: what will stand there, and what it costs. */
-export function PlotWindow({ id, onClose, onBuy }: { id: LandId; onClose: () => void; /** Right when the button is pressed. */ onBuy?: () => void }) {
-  const { state, act, pending } = useGame(), { t } = useLang(), l = landOf(id);
+/** What the builders show: three steps of work, and 3 for the finished building. */
+export const stepOf = (p: Plot, now: number) => Math.floor(built(p, now) * 3);
+const Progress = ({ plot, now }: { plot: Plot; now: number }) => { const { lang, t } = useLang(); return (
+  <div><div className="h-3 overflow-hidden rounded-pill bg-surface-sunken" aria-hidden><div className="h-full rounded-pill bg-cta" style={{ width: `${built(plot, now) * 100}%` }} /></div>
+    <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold tabular-nums"><Clock aria-hidden className="size-4" />{t(`Selesai dalam ${formatTime((plot.ready - now) / 1000, lang)}`, `Done in ${formatTime((plot.ready - now) / 1000, lang)}`)}</p></div>); };
+
+/** S143. The land for your own businesses, in the shop. You do not pick the spot; the town gives you one. */
+export function LandShelf({ onMap }: { onMap: (id: LandId) => void }) {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), toast = useToast();
+  /** The second half of a double click must not land on the button that takes the place of Buy. */
+  const [fresh, setFresh] = useState<LandId>();
+  useEffect(() => { if (!fresh) return; const id = setTimeout(() => setFresh(undefined), 900); return () => clearTimeout(id); }, [fresh]);
+  const buy = async (id: LandId) => { if (!(await act("buyLand", { id, seed: newSeed() }, `land-${id}`))) return; setFresh(id); play("prize"); const l = landOf(id); toast({ tone: "reward", title: t("Lahannya milikmu", "The land is yours"), detail: t(`${l.name[0]} mulai dibangun. Selesai dalam ${formatTime(l.ms / 1000, "id")}.`, `The builders have started. Done in ${formatTime(l.ms / 1000, "en")}.`) }); };
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={t("Lahan dijual", "Land for sale")} footer={<><p className="flex min-w-0 grow items-center gap-1.5 text-sm">{t("Koinmu", "You have")} <Price amount={state.coins} currency="coins" /></p><Button loading={pending === `land-${id}`} onClick={async () => { onBuy?.(); if (await act("buyLand", { id }, `land-${id}`)) play("prize"); }}>{t("Beli lahan", "Buy the land")}<Price amount={l.price} currency="coins" className="text-on-cta!" /></Button></>}>
-      <div data-land={id}><div className="rounded-lg bg-linear-to-b from-sky to-[#8fce55] p-2"><LandPicture id={id} className="mx-auto h-44 max-w-full short:h-28" /></div>
-        <h3 className="wide mt-3 text-xl leading-7">{t(...l.name)}</h3><p className="mt-1">{t(...l.says)}</p>
-        <p className="mt-3 flex items-start gap-2 rounded-md bg-accent-soft p-2.5 text-sm"><MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />{t("Setelah lahannya kamu beli, gedungnya langsung berdiri di Peta kunjungan. Bayarnya cukup sekali.", "Once you buy the land, the building stands on the map of Places to visit right away. You pay only once.")}</p></div>
+    <div data-testid="land-shelf" className="select-none"><p className="mb-3 flex items-start gap-2 rounded-md bg-accent-soft p-2.5 text-sm"><MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />{t("Beli lahan untuk usahamu, cukup sekali. Letaknya di kota acak, dan gedungnya butuh waktu untuk dibangun, juga saat gamenya ditutup.", "Buy the land for your business, just once. It gets a random spot in town, and the building takes time, also while the game is closed.")}</p>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{lands.map((l) => { const plot = plotOf(state, l.id), done = plot && now >= plot.ready, short = l.price - state.coins; return (
+        <li key={l.id} data-land={l.id} className="flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
+          <div className="bg-linear-to-b from-sky to-[#8fce55] p-2"><LandPicture id={l.id} step={plot ? stepOf(plot, now) : 3} className="mx-auto h-36 max-w-full short:h-24" /></div>
+          <div className="flex grow flex-col gap-3 p-3"><div className="grow"><h3 className="wide text-lg leading-6">{t(...l.name)}</h3><p className="mt-0.5 text-sm">{t(...l.says)}</p>{!plot && <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted"><Clock aria-hidden className="size-4" />{t(`Dibangun ${formatTime(l.ms / 1000, "id")}`, `Takes ${formatTime(l.ms / 1000, "en")} to build`)}</p>}</div>
+            {plot && !done && <Progress plot={plot} now={now} />}
+            <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">{plot ? <>{done ? <p className="inline-flex items-center gap-1 text-sm font-semibold"><Check aria-hidden className="size-4 text-success" strokeWidth={3} />{t("Sudah berdiri", "It stands")}</p> : <p className="text-sm text-muted">{t("Sedang dibangun", "Being built")}</p>}<Button size="sm" variant="secondary" disabled={fresh === l.id} onClick={() => onMap(l.id)}><MapPin aria-hidden className="size-4" />{t("Lihat di peta", "See on the map")}</Button></>
+              : <><Price amount={l.price} currency="coins" />{state.level < l.level ? <p className="inline-flex items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {l.level}</p> : short > 0 ? <p className="text-sm font-semibold text-muted">{t(`Kurang ${formatAmount(short, "id")}`, `${formatAmount(short, "en")} short`)}</p> : <Button size="sm" loading={pending === `land-${l.id}`} onClick={() => buy(l.id)} aria-label={t(`Beli lahan ${l.name[0].toLowerCase()}`, `Buy the land: ${l.name[1].toLowerCase()}`)}>{t("Beli lahan", "Buy the land")}</Button>}</>}</div></div>
+        </li>); })}</ul></div>
+  );
+}
+
+/** From the map: a business that is still being built. */
+export function SiteWindow({ plot, onClose }: { plot: Plot; onClose: () => void }) {
+  const { lang, t } = useLang(), now = useNow(1000), l = landOf(plot.id);
+  return (
+    <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={t("Sedang dibangun", "Being built")} footer={<Button className="ml-auto" onClick={onClose}>{t("Kembali ke peta", "Back to the map")}</Button>}>
+      <div data-building-site={plot.id} lang={lang}><div className="rounded-lg bg-linear-to-b from-sky to-[#8fce55] p-2"><LandPicture id={plot.id} step={stepOf(plot, now)} className="mx-auto h-44 max-w-full short:h-28" /></div>
+        <h3 className="wide mt-3 text-xl leading-7">{t(...l.name)}</h3><p className="mt-1 mb-3">{t("Tukangnya tetap bekerja walau gamenya kamu tutup.", "The builders go on, also while the game is closed.")}</p><Progress plot={plot} now={now} /></div>
     </GameWindow>
   );
 }
 
-/** Shows a business only to somebody who owns its land. Below its level the window itself says when it opens. */
-export function LandGate({ id, onClose, children }: { id: LandId; onClose: () => void; children: ReactNode }) {
-  const { state } = useGame(), closed = state.tutorial < TUTORIAL_DONE || state.level < landOf(id).level;
-  return closed || hasLand(state, id) ? children : <PlotWindow id={id} onClose={onClose} />;
+/** Says so when a building is finished while you play. */
+export function useBuilt(now: number) {
+  const { state } = useGame(), { t } = useLang(), toast = useToast(), waiting = useRef<LandId[]>([]);
+  useEffect(() => { for (const id of waiting.current) { const p = plotOf(state, id); if (p && now >= p.ready) { const l = landOf(id); play("prize"); toast({ tone: "reward", title: t(`${l.name[0]} sudah jadi`, `Your ${l.name[1].toLowerCase()} is ready`), detail: t("Buka Peta kunjungan dan tekan gedungnya.", "Open the map of Places to visit and press it.") }); } } waiting.current = state.land.filter((p) => now < p.ready).map((p) => p.id); }, [now, state, t, toast]);
 }

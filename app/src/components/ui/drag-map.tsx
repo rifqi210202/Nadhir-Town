@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLang } from "@/game/i18n";
 
 /** How wide the map is on a phone and on a computer, in rem. The first step is the whole map at once. */
-const STEPS = [[0, 0], [42, 60], [58, 78]] as const;
+const STEPS = [[0, 0], [47, 67], [65, 87]] as const;
 /** A map larger than its window. A finger scrolls it like any page, a mouse drags it, and the keyboard and a wheel work by themselves. `ratio` is width over height; `home` is the place to start from, in parts of the map. */
 export function DragMap({ ratio, home, start, className, children }: { ratio: number; home: { x: number; y: number }; /** Where the map opens, if not at home. */ start?: { x: number; y: number }; className?: string; children: ReactNode }) {
   const { t } = useLang(), view = useRef<HTMLDivElement>(null), town = useRef<HTMLDivElement>(null), [step, setStep] = useState(1), aim = useRef(start ?? home), drag = useRef<{ x: number; y: number; left: number; top: number; far: boolean } | null>(null), dragged = useRef(false), [held, setHeld] = useState(false);

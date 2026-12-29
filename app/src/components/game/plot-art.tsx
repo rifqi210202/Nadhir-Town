@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { depthSort, iso, points } from "@/game/iso";
-import { landOf, type LandId } from "@/game/land";
+import { landOf, type LandId, type Plot } from "@/game/land";
 import { Area, box, can, Shape, type Part } from "./art";
 
 export const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
-/** Where every plot lies on the map, in tiles. */
+/** Where every building was drawn, in tiles. The map moves it to the spot it got. */
 const plots: Record<LandId, [x: number, y: number, w: number, d: number]> = { travel: [-8.2, -7.6, 6.6, 6], taxi: [-6.6, 0.1, 6.4, 5.7], tow: [-5, 7.8, 4.6, 4] };
 
 /** What stands there once the land is yours: the travel office with two vans, the taxi office with a phone on its roof, and the shed of the tow truck. */
@@ -24,25 +24,42 @@ const buildings: Record<LandId, ReactNode> = {
       <Parts list={[box(-4.6, 8.1, 0, 2.6, 1.3, 1.4, "#ffc823"), box(-4.75, 7.95, 1.4, 2.9, 1.6, 0.2, "#c8431a"), box(-4.3, 9.4, 0, 1.4, 0.05, 1.05, "#e6edf3"), box(-3.9, 10.3, 0.12, 2, 0.8, 0.28, "#59636e"), box(-2.4, 10.3, 0.12, 0.9, 0.8, 0.85, "#e8402c"), box(-2.2, 10.35, 0.6, 0.74, 0.72, 0.3, "#c4ecff"), ...Array.from({ length: 5 }, (_, i) => box(-3.1 - i * 0.2, 10.62, 0.4 + i * 0.17, 0.22, 0.16, 0.18, "#26333f")), can(-1, 8.4, 0, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.16, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.32, 0.32, 0.16, "#3d4852")]} />
   </>,
 };
-export const Building = ({ id }: { id: LandId }) => <g data-building={id}>{buildings[id]}</g>;
+const Building = ({ id }: { id: LandId }) => <g data-building={id}>{buildings[id]}</g>;
 
-/** An empty plot: bare ground with stakes and rope around it, and a sign. */
-export function Lot({ id }: { id: LandId }) {
-  const [x, y, w, d] = plots[id], sx = x + w / 2 - 1.5, sy = y + d * 0.62, a = iso(sx, sy + 0.14, 1.75), r = iso(sx + 1, sy + 0.14, 1.75), u = iso(sx, sy + 0.14, 2.75), stakes = [[x + 0.3, y + 0.3], [x + w / 2, y + 0.3], [x + w - 0.3, y + 0.3], [x + 0.3, y + d / 2], [x + w - 0.3, y + d / 2], [x + 0.3, y + d - 0.3], [x + w / 2, y + d - 0.3], [x + w - 0.3, y + d - 0.3]];
-  const rope = (p: number[], q: number[]) => <polyline key={`${p}${q}`} points={points([p[0], p[1], 0.42], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.3], [q[0], q[1], 0.42])} fill="none" stroke="#e8402c" strokeWidth="2.5" />, k = stakes;
+/** The places in town where a business can end up: the middle in tiles, and how much room there is. The first three are where the businesses stood before land was sold. */
+const spots: { at: [number, number]; w: number; d: number }[] = [{ at: [-3.4, 2.75], w: 6.6, d: 5.8 }, { at: [-4.9, -4.6], w: 6.6, d: 6 }, { at: [-3.6, 10.2], w: 6.4, d: 4.8 }, { at: [2.9, -10.6], w: 6, d: 6 }, { at: [-10.6, 2.75], w: 6, d: 5.8 }, { at: [25, 25.4], w: 6.4, d: 5.8 }];
+/** This one lies in front of everything else, so it is drawn last. */
+export const FRONT = 5;
+const fit = (id: LandId, spot: number) => Math.min(1, spots[spot].w / plots[id][2], spots[spot].d / plots[id][3]);
+const high: Record<LandId, number> = { taxi: 2.7, travel: 1.7, tow: 1.9 };
+/** Where the pin of a business floats. */
+export const pinAt = (p: Plot): [number, number, number] => [...spots[p.spot].at, high[p.id] * fit(p.id, p.spot)];
+
+/** What the builders have done so far, in three steps: the floor, half a wall, and the walls with a scaffold. A crane helps. */
+function Site({ id, step }: { id: LandId; step: number }) {
+  const [x, y, w, d] = plots[id], a = x + 0.7, b = y + 0.9, W = w * 0.5, D = d - 1.8, h = [0, 0.75, 1.5][step], brick = "#d98a5b", pole = "#f2b632", mast = [x + w - 1.3, y + 0.7], stakes = [[x + 0.2, y + d - 0.2], [x + w / 2, y + d - 0.2], [x + w - 0.2, y + d - 0.2], [x + w - 0.2, y + d / 2], [x + w - 0.2, y + 0.2]];
+  const rope = (p: number[], q: number[]) => <polyline key={`${p}${q}`} points={points([p[0], p[1], 0.42], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.32], [q[0], q[1], 0.42])} fill="none" stroke="#e8402c" strokeWidth="2.5" />;
   return (
-    <g data-lot={id}><Area x={x} y={y} w={w} d={d} c="#b98d57" /><Area x={x + 0.15} y={y + 0.15} w={w - 0.3} d={d - 0.3} c="#d2a870" />{[[0.2, 0.72, 1.1], [0.62, 0.2, 0.9], [0.68, 0.78, 1.2], [0.16, 0.3, 0.8]].map(([u, v, s]) => <Area key={u} x={x + u * w} y={y + v * d} w={s} d={s * 0.5} c="#c39660" />)}
-      {rope(k[0], k[1])}{rope(k[1], k[2])}{rope(k[0], k[3])}{rope(k[3], k[5])}
-      <Parts list={[...stakes.map(([p, q]) => box(p - 0.06, q - 0.06, 0, 0.12, 0.12, 0.5, "#fff6dd")), box(sx + 0.3, sy, 0, 0.16, 0.12, 1.1, "#8a5a30"), box(sx + 2.54, sy, 0, 0.16, 0.12, 1.1, "#8a5a30"), box(sx - 0.1, sy - 0.02, 1, 3.2, 0.16, 1.2, "#e8402c")]} />
-      <polygon points={points([sx + 0.02, sy + 0.14, 1.1], [sx + 2.98, sy + 0.14, 1.1], [sx + 2.98, sy + 0.14, 2.1], [sx + 0.02, sy + 0.14, 2.1])} fill="#fff6dd" />
-      <text transform={`matrix(${r.x - a.x} ${r.y - a.y} ${a.x - u.x} ${a.y - u.y} ${a.x} ${a.y})`} x={1.5} y={0.42} textAnchor="middle" fontSize={0.8} fontWeight={900} textLength={2.6} lengthAdjust="spacingAndGlyphs" fill="#c42838">DIJUAL</text>
-      {rope(k[2], k[4])}{rope(k[4], k[7])}{rope(k[5], k[6])}{rope(k[6], k[7])}
+    <g data-site={id} data-step={step}><Area x={x} y={y} w={w} d={d} c="#b98d57" /><Area x={x + 0.15} y={y + 0.15} w={w - 0.3} d={d - 0.3} c="#d2a870" />
+      <Parts list={[box(a - 0.2, b - 0.2, 0, W + 0.4, D + 0.4, 0.14, "#c3ccd4"),
+        ...(h ? [box(a, b, 0.14, W, 0.2, h, brick), box(a, b + 0.2, 0.14, 0.2, D - 0.4, h, brick), box(a, b + D - 0.2, 0.14, W, 0.2, h, brick), box(a + W - 0.2, b + 0.2, 0.14, 0.2, (D - 1.4) / 2, h, brick), box(a + W - 0.2, b + 0.2 + (D - 1.4) / 2 + 1, 0.14, 0.2, (D - 1.4) / 2, h, brick)] : [0, 1, 2].flatMap((i) => [0, 1, 2].map((k) => can(a + 0.2 + (i * (W - 0.4)) / 2, b + 0.2 + (k * (D - 0.4)) / 2, 0.14, 0.05, 0.7, "#8a5a30")))),
+        ...(step === 2 ? [0, 1, 2].map((i) => box(a + 0.1 + (i * (W - 0.3)) / 2, b + D + 0.32, 0, 0.1, 0.1, 2, pole)) : []), ...(step === 2 ? [box(a, b + D + 0.02, 0.85, W, 0.28, 0.08, "#a8693a")] : []),
+        ...Array.from({ length: 9 }, (_, i) => box(mast[0], mast[1], i * 0.42, 0.26, 0.26, 0.42, i % 2 ? "#26333f" : "#ffc823")), box(mast[0] - 3, mast[1] + 0.05, 3.78, 4, 0.16, 0.16, "#ffc823"), box(mast[0] + 0.7, mast[1], 3.4, 0.36, 0.26, 0.38, "#59636e"),
+        box(x + w - 1.7, y + d - 1.6, 0, 1, 0.7, 0.22, "#c9573f"), box(x + w - 1.6, y + d - 1.5, 0.22, 0.8, 0.5, 0.2, "#d98a5b"), can(x + w - 1.2, y + d / 2 + 0.1, 0, 0.42, 0.34, "#e8dab4", 0.2), ...stakes.map(([p, q]) => box(p - 0.06, q - 0.06, 0, 0.12, 0.12, 0.5, "#fff6dd"))]} />
+      {(() => { const q = iso(mast[0] - 2.4, mast[1] + 0.13, 3.78), z = iso(mast[0] - 2.4, mast[1] + 0.13, 2.6); return <g><line x1={q.x} y1={q.y} x2={z.x} y2={z.y} stroke="#26333f" strokeWidth="1.6" /><rect x={z.x - 7} y={z.y} width="14" height="7" rx="1.5" fill="#c9573f" /></g>; })()}
+      {stakes.slice(1).map((q, i) => rope(stakes[i], q))}
     </g>
   );
 }
 
-/** One plot by itself, for the window that sells it. */
-export function LandPicture({ id, className }: { id: LandId; className?: string }) {
+/** Your business on the spot it got: the finished building, or the site as far as it is. Smaller where there is less room. */
+export function OnSpot({ id, spot, step }: { id: LandId; spot: number; /** 3 is done. */ step: number }) {
+  const [x, y, w, d] = plots[id], k = fit(id, spot), to = iso(...spots[spot].at), from = iso(x + w / 2, y + d / 2);
+  return <g data-spot={spot} transform={`translate(${to.x - k * from.x} ${to.y - k * from.y}) scale(${k})`}>{step > 2 ? <Building id={id} /> : <Site id={id} step={step} />}</g>;
+}
+
+/** One plot by itself, for the shop and for the window that shows how far the builders are. */
+export function LandPicture({ id, step = 3, className }: { id: LandId; step?: number; className?: string }) {
   const [x, y, w, d] = plots[id], l = iso(x, y + d, 0).x, r = iso(x + w, y, 0).x, b = iso(x + w, y + d, 0).y, top = iso(x, y, 3.6).y, pad = 14;
-  return <svg role="img" aria-label={landOf(id).name[0]} viewBox={`${l - pad} ${top - pad} ${r - l + pad * 2} ${b - top + pad * 2}`} className={className}><Building id={id} /></svg>;
+  return <svg role="img" aria-label={landOf(id).name[0]} viewBox={`${l - pad} ${top - pad} ${r - l + pad * 2} ${b - top + pad * 2}`} className={className}>{step > 2 ? <Building id={id} /> : <Site id={id} step={step} />}</svg>;
 }

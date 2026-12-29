@@ -39,7 +39,7 @@ import * as dy from "./dyno.ts";
 import * as sc from "./school.ts";
 import * as tx from "./taxi.ts";
 import * as tv from "./travel.ts";
-import { hasLand, landInUse, landOf, type LandId } from "./land.ts";
+import { landInUse, landOf, plotOf, spotFor, type LandId, type Plot } from "./land.ts";
 import { areMoves, DRIFT, driftLeft, driveOf, driveRun, fieldOf, NO_DRIFT, starsFor, track, type Drift, type DriftResult } from "./drift.ts";
 import { dragOf, firstStats, money, NO_STATS, tally, type BestId, type Stats } from "./stats.ts";
 import { BOWS, bowsFor, dayAt, GIFT, gift, givenOn, giftsLeft, likes, NO_GIFTS, papers, ribbons, tastes, weigh, type GiftResult, type Gifts, type PaperId, type RibbonId } from "./gifts.ts";
@@ -145,7 +145,7 @@ export type State = {
   /** The travel business: your vans, who waits, and the profit so far, see travel.ts. */
   travel: tv.Travel;
   /** The plots in town you bought for your businesses, see land.ts. */
-  land: LandId[];
+  land: Plot[];
   /** The online taxi: where you are, your ratings and the rides of the day, see taxi.ts. */
   taxi: tx.Taxi;
   /** The dyno: the last sheet of every car, and which marks are paid, see dyno.ts. */
@@ -223,7 +223,7 @@ export type Outcome = { /** What the vans that came in earned, see travel.ts. */
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "land" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -949,7 +949,7 @@ export const actions = {
     return advertise(s, out, [c.fit?.sponsor], { run: 1, win: Number(!place), perfect: 0, bite: 0, street: 0 });
   },
   /** Buys the plot of a business in town. From then on its building stands on the map. */
-  buyLand(s: State, i: { id: LandId }): Outcome { const l = landOf(i.id); need(l, "gone"); if (hasLand(s, l.id)) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= l.level, "level"); pay(s, { coins: -l.price }); s.land.push(l.id); return {}; },
+  buyLand(s: State, i: { id: LandId; seed: number }, now: number): Outcome { const l = landOf(i.id); need(l && Number.isSafeInteger(i.seed) && i.seed >= 0, "gone"); if (plotOf(s, l.id)) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= l.level, "level"); pay(s, { coins: -l.price }); s.land.push({ id: l.id, spot: spotFor(s, i.seed), ready: now + l.ms }); return {}; },
   /** Sends a travel van to the other city with the people who wait there now. */
   departVan(s: State, i: { van: number }, now: number): Outcome {
     const t = s.travel, v = t.vans.find((x) => x.id === i.van); need(v, "gone"); if (v.trip) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= tv.TRAVEL.level, "level"); need(tv.offerOf(t, v, now).ready, "travel_few");
@@ -1511,13 +1511,13 @@ export const actions = {
 export type Actions = typeof actions;
 export type Input<K extends keyof Actions> = Parameters<Actions[K]>[1];
 
-/** What only works on land of your own. */
+/** What only works once the building stands on land of your own. */
 const onLand: Partial<Record<keyof Actions, LandId>> = { passTaxi: "taxi", finishTaxi: "taxi", departVan: "travel", buyVan: "travel", upgradeVan: "travel", buyTow: "tow", finishTow: "tow" };
 
 /** Runs one action on a copy. A refused action throws and leaves the original untouched. */
 export function run<K extends keyof Actions>(state: State, action: K, input: Input<K>, now: number): { state: State } & Outcome {
   const next = structuredClone(state); settleEngines(next, now); settleSponsors(next, now); settleMail(next, now);
-  const site = onLand[action]; need(!site || hasLand(next, site), "land");
+  const site = onLand[action]; if (site) { const p = plotOf(next, site); need(p, "land"); need(now >= p.ready, "building"); }
   const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
   // The first challenger sets out once the tutorial is over.
   if (!next.dare.at && next.tutorial >= TUTORIAL_DONE) next.dare.at = now + DARE.first;

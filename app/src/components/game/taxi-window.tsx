@@ -1,6 +1,5 @@
 "use client";
 import clsx from "clsx";
-import { LandGate } from "./plot-window";
 import { ArrowLeft, ArrowRight, Eye, Lock, RefreshCw, Star, Zap } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
@@ -162,7 +161,7 @@ function Bill({ faults, late, rating }: { faults: { id: FaultId }[]; late: numbe
 const thanks = (rating: number): Text => (rating >= 50 ? ["Bintang lima! Besok aku pesan lagi.", "Five stars! I will order again tomorrow."] : rating >= 45 ? ["Enak perjalanannya. Terima kasih!", "That was a nice ride. Thank you!"] : rating >= 35 ? ["Lumayan. Yang penting sampai.", "Not bad. We got here, that is what counts."] : ["Aku jalan kaki dulu sebentar, ya. Pusing.", "I will walk for a bit. My head is spinning."]);
 
 /** S138 to S140. The online taxi, from the office to the receipt. */
-function TaxiRoom({ onClose }: { onClose: () => void }) {
+export function TaxiWindow({ onClose }: { onClose: () => void }) {
   const { state, act, pending } = useGame(), { t, lang } = useLang(), [pick, setPick] = useState(() => (state.cars.find((c) => c.place) ?? state.cars[0]).id), car = state.cars.find((c) => c.id === pick) ?? state.cars[0];
   const [on, setOn] = useState<{ o: Order; i: number; key: number; from: { seed: number; n: number; at: number } } | null>(null), [out, setOut] = useState<Outcome | null>(null), [lost, setLost] = useState<{ r: Ride; o: Order } | null>(null), title = t("Taxi online", "Online taxi"), close = (o: boolean) => { if (!o) onClose(); }, office = () => { setOn(null); setOut(null); setLost(null); }, back = (o: boolean) => { if (!o) office(); };
   if (state.tutorial < TUTORIAL_DONE || state.level < TAXI.level) return <GameWindow open onOpenChange={close} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${TAXI.level}`, `Opens at level ${TAXI.level}`)}</p></GameWindow>;
@@ -186,6 +185,3 @@ function TaxiRoom({ onClose }: { onClose: () => void }) {
   const finish = async (moves: number[]) => { const r = await act("finishTaxi", { n: on.from.n, pick: on.i, moves }, "finish-taxi"); if (r?.taxi) { setOut(r); play(r.taxi.rank !== undefined || r.taxi.goal ? "prize" : r.taxi.rating >= TAXI.good ? "win" : "shift"); } else office(); };
   return <GameWindow open onOpenChange={back} size="xl" title={t(`${riders[on.o.rider].name} ke ${places[on.o.to].name[0]}`, `${riders[on.o.rider].name}, to: ${places[on.o.to].name[1]}`)}><Drive key={on.key} o={on.o} car={car} from={on.from} onDone={finish} onFail={(r) => setLost({ r, o: on.o })} /></GameWindow>;
 }
-
-/** The same window, or the offer for the land as long as it is not yours. */
-export const TaxiWindow = (p: Parameters<typeof TaxiRoom>[0]) => <LandGate id="taxi" onClose={p.onClose}><TaxiRoom {...p} /></LandGate>;

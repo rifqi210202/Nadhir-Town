@@ -1,6 +1,5 @@
 "use client";
 import clsx from "clsx";
-import { LandGate } from "./plot-window";
 import { Check, Clock, Lock, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
@@ -73,7 +72,7 @@ function Hook({ call, truck, hits, onHit }: { call: Call; truck: number; hits: n
 
 type Stage = "call" | "out" | "hook" | "home" | "done";
 /** S124. Calls from people whose car broke down, from the first ring until the car is in your garage. */
-function TowRoom({ onClose }: { onClose: () => void }) {
+export function TowWindow({ onClose }: { onClose: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), { tow } = state, waiting = callNow(state, now);
   const [job, setJob] = useState<Call | null>(null), [stage, setStage] = useState<Stage>("call"), [out, setOut] = useState<number[]>([]), [home, setHome] = useState<number[]>([]), [hits, setHits] = useState<number[]>([]), [step, setStep] = useState<number | null>(null), [end, setEnd] = useState<{ x: TowResult; coins: number; xp: number; credits: number } | null>(null);
   const call = job ?? waiting, leg: Leg = stage === "home" ? "home" : "out", way = leg === "out" ? out : home, setWay = leg === "out" ? setOut : setHome;
@@ -138,6 +137,3 @@ function Yard({ state, call, now, lang, title, pending, onClose, onGo, onSkip, o
     </GameWindow>
   );
 }
-
-/** The same window, or the offer for the land as long as it is not yours. */
-export const TowWindow = (p: Parameters<typeof TowRoom>[0]) => <LandGate id="tow" onClose={p.onClose}><TowRoom {...p} /></LandGate>;
