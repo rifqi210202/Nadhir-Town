@@ -1,5 +1,6 @@
 "use client";
 import clsx from "clsx";
+import { LandGate } from "./plot-window";
 import { ArrowRight, Check, Clock, Lock, Tag, TrendingUp, Users } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -71,7 +72,7 @@ function Calendar({ list }: { list: DayInfo[] }) {
 }
 
 /** S141 and S142. The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos. */
-export function TravelWindow({ onClose }: { onClose: () => void }) {
+function TravelRoom({ onClose }: { onClose: () => void }) {
   const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = "Gembul Travel", s = state.travel;
   if (state.tutorial < TUTORIAL_DONE || state.level < TRAVEL.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${TRAVEL.level}`, `Opens at level ${TRAVEL.level}`)}</p></GameWindow>;
   if (out?.travel) {
@@ -107,3 +108,6 @@ export function TravelWindow({ onClose }: { onClose: () => void }) {
     </GameWindow>
   );
 }
+
+/** The same window, or the offer for the land as long as it is not yours. */
+export const TravelWindow = (p: Parameters<typeof TravelRoom>[0]) => <LandGate id="travel" onClose={p.onClose}><TravelRoom {...p} /></LandGate>;

@@ -1,7 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { Home, Lock, UserPlus } from "lucide-react";
-import { memo, type ReactNode } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { formatDays } from "@/components/ui/format";
@@ -23,6 +23,10 @@ import { dayOf } from "@/game/engine";
 import { needHelp, neighbors } from "@/game/hood";
 import { dayAt, GIFT, giftCalls } from "@/game/gifts";
 import { useLang } from "@/game/i18n";
+import { hasLand, landOf, lands, type LandId } from "@/game/land";
+import { Price } from "@/components/ui/currency";
+import { Building, Lot, Parts } from "./plot-art";
+import { PlotWindow } from "./plot-window";
 import { places, stamped } from "@/game/passport";
 import { CAFE, CAFE_NAME, cafeCalls, KOPDAR } from "@/game/kopdar";
 import { JUNK, YARD, yardCalls } from "@/game/junkyard";
@@ -35,11 +39,10 @@ import { Area, box, can, Shape, Shop, Tree, type Part } from "./art";
 const VIEW = { x: -560, y: -436, w: 1120, h: 1246 };
 /** The middle of every plot in tiles, and how high its pin floats. */
 const at: Record<string, [x: number, y: number, z: number]> = { wayan: [3, 3, 1.9], mei: [10, 3, 3], tigor: [17.2, 3, 3], rina: [3, 10, 2.8], home: [10, 10, 2.5], sari: [17.2, 10, 2.8], bagas: [3, 17.2, 2.8], friends: [10, 17.2, 2.7], [DEALER]: [18.4, 18.4, 3.1], [YARD]: [9.9, 22.7, 2.6], [HALL]: [23.7, 11.4, 3.3], [CAFE]: [17.7, 25, 3.3], biz: [24.9, 19, 3.2], cinema: [9.4, -2.9, 2.3], tow: [-2.9, 9.4, 1.9], school: [3.2, -4.4, 2.7], taxi: [-4.4, 3.2, 2.7], travel: [-5.1, -5.1, 1.7] };
-const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
 /** A garage as you see it from the air: walls, a flat roof with an edge, and a door. */
 const garage = (x: number, y: number, c: string, roof: string): Part[] => [box(x - 1.5, y - 1.5, 0, 3, 2.7, 1.5, c), box(x - 1.7, y - 1.7, 1.5, 3.4, 3.1, 0.22, roof), box(x - 0.9, y + 1.2, 0, 1.8, 0.06, 1.1, "#e6edf3"), box(x - 1.1, y + 1.2, 1.15, 2.2, 0.12, 0.28, roof), box(x + 1.5, y - 0.9, 0.5, 0.06, 1.2, 0.6, "#a5dcf5")];
 
-const Ground = memo(function Ground() {
+const Ground = memo(function Ground({ own }: { /** The land you bought, joined, so the drawing is only made again when that changes. */ own: string }) {
   const roads = [6, 13], R = 30, w = 1.5, dashes = Array.from({ length: 40 }, (_, i) => i * 1.5 - R / 2), D = at[DEALER], Y = at[YARD], H = at[HALL], C = at[CAFE], glass = "#bfe6f7";
   return (
     <svg aria-hidden viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 size-full overflow-visible">
@@ -52,21 +55,12 @@ const Ground = memo(function Ground() {
       <Area x={7.9} y={-6.4} w={4.8} d={6.2} c="#6b7690" /><Area x={8.050} y={-6.250} w={4.5} d={5.9} c="#4a5570" />{[0, 1, 2, 3].map((i) => <Area key={i} x={8.4 + i * 1.25} y={-4.2} w={0.08} d={3.4} c="#e8eefc" />)}
       <Parts list={[box(8.8, -6.1, 0, 0.2, 0.2, 1.1, "#4d5d7a"), box(11.6, -6.1, 0, 0.2, 0.2, 1.1, "#4d5d7a"), box(8.3, -5.95, 1, 4, 0.16, 2.250, "#ffc823")]} /><polygon points={points([8.5, -5.79, 1.150], [12.1, -5.79, 1.150], [12.1, -5.79, 3.1], [8.5, -5.79, 3.1])} fill="#dff3ff" /><polygon points={points([9.8, -5.79, 1.6], [11, -5.79, 2.1], [9.8, -5.79, 2.7])} fill="#e8402c" />
       <Parts list={([[8.7, -3.9, "#e8402c"], [9.95, -3.9, "#ffc823"], [11.2, -3.9, "#35a5e0"], [8.7, -2.1, "#7cc84a"], [11.2, -2.1, "#ff8fb8"]] as const).flatMap(([x, y, c]) => [box(x, y, 0.06, 0.75, 1.35, 0.32, c), box(x + 0.08, y + 0.3, 0.38, 0.59, 0.7, 0.24, "#2b3742"), box(x + 0.08, y + 0.3, 0.62, 0.59, 0.7, 0.05, c)])} />
-      {/* The travel office: a white hall with a teal roof, a canopy to wait under, and two vans in front. */}
-      <Area x={-8.2} y={-7.6} w={6.6} d={6} c="#e9edf1" /><Area x={-8.050} y={-7.450} w={6.3} d={5.7} c="#7d8894" />{[-6.9, -5.6, -4.3, -3].map((y) => <Area key={y} x={-4.1} y={y} w={2.2} d={0.08} c="#ffffff" />)}
-      <Parts list={[box(-7.8, -7, 0, 2.6, 4.6, 1.6, "#fbfaf4"), box(-7.95, -7.15, 1.6, 2.9, 4.9, 0.1, "#ff9a1f"), box(-7.95, -7.15, 1.7, 2.9, 4.9, 0.24, "#12808d"), box(-5.2, -5.2, 0, 0.06, 1, 1.1, "#8fd6f5"), box(-5.2, -5.7, 1.2, 0.8, 2, 0.12, "#12808d"), ...[-6.7, -3.5].map((y) => box(-5.2, y, 0.55, 0.04, 0.8, 0.6, "#8fd6f5")), ...[-7.4, -6.6, -5.8].map((x) => box(x, -2.4, 0.55, 0.5, 0.04, 0.6, "#8fd6f5")),
-        ...[-6.65, -4.05].flatMap((y) => [box(-4, y, 0.1, 1.9, 0.95, 0.24, "#12808d"), box(-4, y, 0.34, 1.9, 0.95, 0.08, "#ff9a1f"), box(-4, y, 0.42, 1.86, 0.95, 0.24, "#ffffff"), box(-3.97, y + 0.03, 0.66, 1.68, 0.89, 0.34, "#2b3742"), box(-3.97, y + 0.03, 1, 1.6, 0.89, 0.1, "#ffffff")])]} />
-      {/* The office of the online taxi: a green building with a big phone on its roof, and three taxis in front. */}
-      <Area x={-6.6} y={0.1} w={6.4} d={5.7} c="#e9edf1" /><Area x={-6.45} y={0.25} w={6.1} d={5.4} c="#7d8894" />{[0.9, 2.2, 3.5, 4.8].map((y) => <Area key={y} x={-2.7} y={y} w={2.1} d={0.08} c="#ffffff" />)}
-      <Parts list={[box(-6.2, 0.7, 0, 2.6, 4.4, 1.7, "#eafff3"), box(-6.35, 0.55, 1.7, 2.9, 4.7, 0.24, "#12915a"), box(-3.6, 2.4, 0, 0.06, 1, 1.15, "#8fd6f5"), box(-3.6, 2.15, 1.2, 0.4, 1.5, 0.12, "#ffd23f"), ...[0.95, 1.65, 3.7, 4.4].map((y) => box(-3.6, y, 0.55, 0.04, 0.5, 0.65, "#8fd6f5")), ...[-5.8, -5, -4.2].map((x) => box(x, 5.1, 0.55, 0.5, 0.04, 0.65, "#8fd6f5")), box(-5.5, 2.3, 1.94, 0.24, 1.2, 1.7, "#26333f"), box(-5.26, 2.4, 2.1, 0.03, 1, 1.38, "#dffbe9"), box(-5.23, 2.55, 2.5, 0.03, 0.7, 0.36, "#22b573"), box(-5.23, 2.7, 2.86, 0.03, 0.4, 0.2, "#22b573"),
-        ...([[1.15, "#22b573"], [2.45, "#ffc21a"], [3.75, "#22b573"]] as const).flatMap(([y, c]) => [box(-2.5, y, 0.08, 1.6, 0.8, 0.34, c), box(-2.2, y + 0.08, 0.42, 0.8, 0.64, 0.26, "#2b3742"), box(-2.2, y + 0.08, 0.68, 0.8, 0.64, 0.05, c), box(-1.88, y + 0.2, 0.73, 0.16, 0.4, 0.16, "#ffffff")])]} />
+      {/* Your own businesses, or the empty plots they would stand on. */}
+      {lands.map((l) => (own.includes(l.id) ? <Building key={l.id} id={l.id} /> : <Lot key={l.id} id={l.id} />))}
       {/* The driving school: a yellow building with a blue roof, a sign, a practice ground with cones, and the yellow car. */}
       <Area x={0.1} y={-6.6} w={5.7} d={6.4} c="#e9edf1" /><Area x={0.25} y={-6.45} w={5.4} d={6.1} c="#7d8894" /><Area x={0.7} y={-3.1} w={4.5} d={0.1} c="#ffffff" />{[1.2, 2.2, 3.2, 4.2].map((x) => <Area key={x} x={x} y={-1.55} w={0.5} d={0.1} c="#ffd23f" />)}<Area x={4.3} y={-1.3} w={1.1} d={0.08} c="#ffffff" /><Area x={4.3} y={-2.9} w={0.08} d={1.6} c="#ffffff" />
       <Parts list={[box(0.7, -6.2, 0, 4.4, 2.4, 1.7, "#ffd36b"), box(0.55, -6.35, 1.7, 4.7, 2.7, 0.24, "#1767c4"), box(2.4, -3.8, 0, 1, 0.06, 1.15, "#e8f6ff"), box(2.15, -3.8, 1.2, 1.5, 0.4, 0.12, "#e8443a"), ...[0.95, 1.65, 3.7, 4.4].map((x) => box(x, -3.8, 0.55, 0.5, 0.04, 0.65, "#8fd6f5")), ...[-5.8, -4.8].map((y) => box(5.1, y, 0.55, 0.04, 0.6, 0.65, "#8fd6f5")), box(1.5, -4, 1.94, 2.8, 0.14, 0.75, "#0b4c9e"), box(1.65, -3.86, 2.1, 2.5, 0.02, 0.4, "#ffd23f"),
         ...([[1.1, -2.5], [2.1, -2.1], [3.1, -2.5], [4, -2.1]] as const).flatMap(([x, y]) => [box(x - 0.17, y - 0.17, 0, 0.34, 0.34, 0.05, "#d9480f"), can(x, y, 0.05, 0.13, 0.42, "#ff6a1a", 0.03)]), box(1.3, -1.35, 0.08, 1.5, 0.8, 0.34, "#ffc21a"), box(1.6, -1.27, 0.42, 0.75, 0.64, 0.26, "#2b3742"), box(1.6, -1.27, 0.68, 0.75, 0.64, 0.05, "#ffc21a"), box(1.88, -1.2, 0.73, 0.14, 0.5, 0.16, "#ffffff")]} />
-      {/* The yard of the tow truck: a shed, the truck itself, and a stack of tires. */}
-      <Area x={-5} y={7.8} w={4.6} d={4} c="#8b97a3" /><Area x={-4.85} y={7.95} w={4.3} d={3.7} c="#a3afba" />
-      <Parts list={[box(-4.6, 8.1, 0, 2.6, 1.3, 1.4, "#ffc823"), box(-4.75, 7.95, 1.4, 2.9, 1.6, 0.2, "#c8431a"), box(-4.3, 9.4, 0, 1.4, 0.05, 1.05, "#e6edf3"), box(-3.9, 10.3, 0.12, 2, 0.8, 0.28, "#59636e"), box(-2.4, 10.3, 0.12, 0.9, 0.8, 0.85, "#e8402c"), box(-2.2, 10.35, 0.6, 0.74, 0.72, 0.3, "#c4ecff"), ...Array.from({ length: 5 }, (_, i) => box(-3.1 - i * 0.2, 10.62, 0.4 + i * 0.17, 0.22, 0.16, 0.18, "#26333f")), can(-1, 8.4, 0, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.16, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.32, 0.32, 0.16, "#3d4852")]} />
       {/* Wayan: a tall house in batik brown. Mei: an arcade. Tigor: a workshop with a chimney. */}
       <Shop x={1.5} y={1.5} w={3} d={2.8} h={2.4} c="#c98b4e" roof="#7a4320" /><Tree x={5} y={1} k={0.7} /><Tree x={0.7} y={4.6} k={0.7} />
       <Parts list={[box(8.6, 1.6, 0, 2.8, 2.6, 2.1, "#ff8fb8"), box(8.4, 1.4, 2.1, 3.2, 3, 0.24, "#6d3fdc"), box(9, 4.2, 0, 1.2, 0.06, 1.1, "#fff"), box(8.8, 4.2, 1.3, 2.4, 0.2, 0.5, "#ffd23f"), box(11.4, 2.2, 0.6, 0.06, 1.2, 0.8, "#dff3fd")]} /><Tree x={12.2} y={1.2} k={0.7} />
@@ -100,8 +94,8 @@ const Ground = memo(function Ground() {
         can(C[0], C[1] - 0.6, 2.04, 0.95, 0.1, "#ffc823"), can(C[0], C[1] - 0.6, 2.14, 0.5, 0.75, "#ffffff", 1.45), can(C[0], C[1] - 0.6, 2.87, 0.6, 0.04, "#8f5128")]} />
       {[[C[0] - 3.4, C[1] + 1.8], [C[0] + 3, C[1] + 2.8]].map(([x, y]) => <Tree key={x} x={x} y={y} k={0.6} />)}
       {/* The business town: three little shops in a row. */}
-      <Area x={at.biz[0] - 2.7} y={at.biz[1] - 2} w={5.6} d={4.6} c="#c3ccd4" /><Area x={at.biz[0] - 2.55} y={at.biz[1] - 1.85} w={5.3} d={4.3} c="#d3dae0" />
-      <Parts list={([["#35a5e0", "#1f6fc4", 1.5], ["#ffb3c8", "#8a4a2a", 2.3], ["#ffd98a", "#c8431a", 1.7]] as const).flatMap(([c, roof, h], i) => { const x = at.biz[0] - 2.3 + i * 1.65, y = at.biz[1] - 1.5; return [box(x, y, 0, 1.45, 2, h, c), box(x - 0.06, y - 0.06, h, 1.57, 2.12, 0.16, roof), box(x + 0.2, y + 2, 0, 0.45, 0.04, 0.8, "#5e3820"), box(x + 0.78, y + 2, 0.35, 0.5, 0.04, 0.5, "#dff3fd"), ...Array.from({ length: 4 }, (_, k) => box(x + k * 0.3625, y + 2.04, 0.95, 0.3625, 0.4, 0.1, k % 2 ? "#ffffff" : roof))]; })} />
+      <Area x={24.9 - 2.7} y={19 - 2} w={5.6} d={4.6} c="#c3ccd4" /><Area x={24.9 - 2.55} y={19 - 1.85} w={5.3} d={4.3} c="#d3dae0" />
+      <Parts list={([["#35a5e0", "#1f6fc4", 1.5], ["#ffb3c8", "#8a4a2a", 2.3], ["#ffd98a", "#c8431a", 1.7]] as const).flatMap(([c, roof, h], i) => { const x = 24.9 - 2.3 + i * 1.65, y = 19 - 1.5; return [box(x, y, 0, 1.45, 2, h, c), box(x - 0.06, y - 0.06, h, 1.57, 2.12, 0.16, roof), box(x + 0.2, y + 2, 0, 0.45, 0.04, 0.8, "#5e3820"), box(x + 0.78, y + 2, 0.35, 0.5, 0.04, 0.5, "#dff3fd"), ...Array.from({ length: 4 }, (_, k) => box(x + k * 0.3625, y + 2.04, 0.95, 0.3625, 0.4, 0.1, k % 2 ? "#ffffff" : roof))]; })} />
       {/* The dealer: glass all round, a red roof, and a car on the square in front. */}
       <Area x={D[0] - 2.8} y={D[1] - 2.8} w={6.4} d={6.4} c="#dfe7ee" /><Area x={D[0] - 2.6} y={D[1] - 2.6} w={6} d={6} c="#eef3f7" />
       <Parts list={[box(D[0] - 2, D[1] - 2, 0, 4, 3, 0.12, "#8f9aa5"), box(D[0] - 1.9, D[1] - 1.9, 0.12, 3.8, 2.8, 1.9, glass), box(D[0] - 2.2, D[1] - 2.2, 2.02, 4.4, 3.4, 0.5, "#d3121d"), box(D[0] - 2, D[1] - 2, 2.52, 4, 3, 0.1, "#f4f7fa")]} />
@@ -114,17 +108,25 @@ const Ground = memo(function Ground() {
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
 export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onGifts }: { onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+  /** The plot you looked at last. Once it is yours, the map opens there. */
+  const [lot, setLot] = useState<LandId>(), /* The second half of a double click on Buy would land on the map behind it. */ [hold, setHold] = useState(false);
+  useEffect(() => { if (!hold) return; const id = setTimeout(() => setHold(false), 900); return () => clearTimeout(id); }, [hold]);
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const middle = ([x, y]: [number, number, number]) => { const p = iso(x, y, 0.5); return { x: (p.x - VIEW.x) / VIEW.w, y: (p.y - VIEW.y) / VIEW.h }; };
-  const pin = "absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
+  const /* On a phone the whole town at once is small, so the pins shrink with it. */ pin = "origin-bottom max-md:in-data-[step=0]:scale-70 absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
   const tag = (text: ReactNode) => <span aria-hidden className="-mt-1 flex items-center gap-0.5 rounded-pill border-2 border-surface bg-hud px-1.5 text-xs leading-4 font-bold whitespace-nowrap text-on-hud md:px-2 md:text-sm md:leading-5 short:text-xs! short:leading-4!">{text}</span>;
+  const icons: Record<LandId, typeof BizIcon> = { taxi: TaxiIcon, travel: TravelIcon, tow: TowIcon };
+  const sale = (id: LandId) => { const l = landOf(id), Icon = icons[id]; return (
+    <button key={id} type="button" data-sale={id} onClick={() => setLot(id)} style={put(at[id])} className={clsx("group", pin)} aria-label={t(`Lahan ${l.name[0].toLowerCase()} dijual, ${l.price} koin`, `Land for sale: ${l.name[1].toLowerCase()}, ${l.price} coins`)}>
+      <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-cta-top to-cta")}><Icon className="size-8 md:size-10 short:size-7!" /></span>{tag(<Price amount={l.price} currency="coins" className="text-on-hud!" />)}</button>); };
+  if (lot && !hasLand(state, lot)) return <PlotWindow id={lot} onClose={() => setLot(undefined)} onBuy={() => setHold(true)} />;
   const star = dealer.offers[dealer.offers.length - 1], car = iso(at[DEALER][0] + 0.2, at[DEALER][1] + 2.5), wide = (SPRITE.w / VIEW.w) * 78;
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Peta kunjungan", "Places to visit")} size="xl">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 short:mb-1.5 short:justify-end"><p className="min-w-0 grow basis-60 short:hidden">{t("Mau ke mana hari ini? Geser petanya, lalu ketuk tempatnya.", "Where to today? Drag the map, then tap a place.")}</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" className="relative" disabled={state.level < GIFT.level} aria-label={state.level < GIFT.level ? t(`Kado, terbuka di level ${GIFT.level}`, `Gifts, open at level ${GIFT.level}`) : giftCalls(state, dayAt(now)) ? t("Kado, ada tetangga yang sedang bahagia", "Gifts, a neighbor is having a happy day") : t("Kado", "Gifts")} onClick={onGifts}><GiftIcon className="size-6" />{t("Kado", "Gifts")}{giftCalls(state, dayAt(now)) && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</Button><Button size="sm" variant="secondary" onClick={onStickers}><StickerIcon className="size-6" />{t("Stiker", "Stickers")}</Button><Button size="sm" variant="secondary" className="relative" disabled={state.level < DREAM.level} aria-label={state.level < DREAM.level ? t(`Garasi impian, terbuka di level ${DREAM.level}`, `Dream garage, opens at level ${DREAM.level}`) : dreamCalls(state, dayOf(now)) ? t("Garasi impian, ada yang menunggu", "Dream garage, something is waiting") : t("Garasi impian", "Dream garage")} onClick={onDream}><PaletteIcon className="size-6" />{t("Garasi impian", "Dream garage")}{dreamCalls(state, dayOf(now)) && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</Button>{onPassport && <Button size="sm" variant="secondary" onClick={onPassport}><PassportIcon className="size-6" />{t("Paspor", "Passport")} {stamped(state)}/{places.length}</Button>}</div></div>
-      <DragMap ratio={VIEW.w / VIEW.h} home={middle(at[here && at[here] ? here : "home"])} className="h-[min(50dvh,40rem)] md:h-[min(62dvh,40rem)] short:h-[calc(100dvh-7.5rem)]">
-        <Ground />
+      <div inert={hold}><DragMap ratio={VIEW.w / VIEW.h} home={middle(at[here && at[here] ? here : "home"])} start={lot && middle(at[lot])} className="h-[min(50dvh,40rem)] md:h-[min(62dvh,40rem)] short:h-[calc(100dvh-7.5rem)]">
+        <Ground own={state.land.join()} />
         <div aria-hidden className="pointer-events-none absolute" style={{ width: `${wide}%`, left: `${((car.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((car.y - VIEW.y) / VIEW.h) * 100}%`, transform: `translate(-50%, -${SPRITE.ground * 100 / 0.875}%)` }}><CarSprite model={star.model} paint={star.paint} rim={star.rim} view="front" /></div>
         <p className={clsx(pin, "pointer-events-none")} style={put(at.home)}><span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent text-on-accent")}><Home className="size-6" strokeWidth={2.75} /></span>{tag(t("Garasimu", "You"))}<span className="sr-only">{t("Garasimu", "Your garage")}</span></p>
         {neighbors.map((n) => { const locked = state.level < n.level, wants = wanted.includes(n); return (
@@ -146,16 +148,16 @@ export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz, 
         {(() => { const low = state.level < CINEMA.level, calls = cinemaCalls(state, dayOf(now)); return (
           <button type="button" disabled={low} onClick={onCinema} style={put(at.cinema)} className={clsx("group", pin)} aria-label={low ? t(`Bioskop drive-in, terbuka di level ${CINEMA.level}`, `Drive-in cinema, opens at level ${CINEMA.level}`) : calls ? t("Bioskop drive-in, penonton sudah menunggu", "Drive-in cinema, the audience is waiting") : t("Bioskop drive-in", "Drive-in cinema")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><CinemaIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {CINEMA.level}</> : t("Bioskop", "Cinema"))}</button>); })()}
-        {(() => { const low = state.level < TRAVEL.level, calls = travelCalls(state, now); return (
+        {(() => { const low = state.level < TRAVEL.level; if (!low && !hasLand(state, "travel")) return sale("travel"); const calls = travelCalls(state, now); return (
           <button type="button" disabled={low} onClick={onTravel} style={put(at.travel)} className={clsx("group", pin)} aria-label={low ? t(`Kantor travel, terbuka di level ${TRAVEL.level}`, `Travel office, opens at level ${TRAVEL.level}`) : calls ? t("Kantor travel, ada yang menunggu", "Travel office, something is waiting") : t("Kantor travel", "Travel office")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><TravelIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {TRAVEL.level}</> : "Travel")}</button>); })()}
-        {(() => { const low = state.level < TAXI.level, calls = !state.taxi.rides && !low; return (
+        {(() => { const low = state.level < TAXI.level; if (!low && !hasLand(state, "taxi")) return sale("taxi"); const calls = !state.taxi.rides && !low; return (
           <button type="button" disabled={low} onClick={onTaxi} style={put(at.taxi)} className={clsx("group", pin)} aria-label={low ? t(`Kantor taxi online, terbuka di level ${TAXI.level}`, `Online taxi office, opens at level ${TAXI.level}`) : t("Kantor taxi online", "Online taxi office")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><TaxiIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {TAXI.level}</> : "Taxi")}</button>); })()}
         {(() => { const low = state.level < SCHOOL.level, calls = schoolCalls(state); return (
           <button type="button" disabled={low} onClick={onSchool} style={put(at.school)} className={clsx("group", pin)} aria-label={low ? t(`Sekolah mengemudi, terbuka di level ${SCHOOL.level}`, `Driving school, opens at level ${SCHOOL.level}`) : calls ? t("Sekolah mengemudi, ada pelajaran baru", "Driving school, a new lesson waits") : t("Sekolah mengemudi", "Driving school")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><SchoolIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {SCHOOL.level}</> : t("Sekolah", "School"))}</button>); })()}
-        {(() => { const low = state.level < TOW.level, calls = towCalls(state, now); return (
+        {(() => { const low = state.level < TOW.level; if (!low && !hasLand(state, "tow")) return sale("tow"); const calls = towCalls(state, now); return (
           <button type="button" disabled={low} onClick={onTow} style={put(at.tow)} className={clsx("group", pin)} aria-label={low ? t(`Mobil derek, terbuka di level ${TOW.level}`, `Tow truck, opens at level ${TOW.level}`) : calls ? t("Mobil derek, ada mobil mogok", "Tow truck, a car broke down") : t("Mobil derek", "Tow truck")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><TowIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {TOW.level}</> : t("Derek", "Tow truck"))}</button>); })()}
         {(() => { const low = state.level < BIZ.level, calls = townWaits(state, now); return (
@@ -163,8 +165,8 @@ export function CityMap({ here, onClose, onVisit, onFriends, onPassport, onBiz, 
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><BizIcon className={clsx("size-8 md:size-10 short:size-7!", low && "opacity-50 grayscale")} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(low ? <><Lock className="size-3" strokeWidth={3} />Lv {BIZ.level}</> : t("Kota usaha", "Your shops"))}</button>); })()}
         <button type="button" aria-current={here === DEALER ? "location" : undefined} onClick={() => onVisit(DEALER)} style={put(at[DEALER])} className={clsx("group z-10", pin)} aria-label={t("Dealer Ferrari", "Ferrari dealer")}>
           <span aria-hidden className={clsx(ball, "bg-linear-to-b from-sky to-accent max-md:size-13! md:size-17! short:size-12!", here === DEALER ? "border-coins" : "border-surface")}><DealerIcon className="size-9 md:size-12 short:size-8!" /></span>{tag(t("Dealer Ferrari", "Ferrari dealer"))}</button>
-      </DragMap>
-      <p className="mt-2 text-sm text-muted">{t(`Dealer Ferrari memajang 5 mobil. Susunannya ganti dalam ${formatDays((dealer.ends - now) / 1000, lang)}.`, `The Ferrari dealer has 5 cars on show. The line-up changes in ${formatDays((dealer.ends - now) / 1000, lang)}.`)} {state.level >= AUCTION.level && t(`Balai lelang membawa 4 mobil baru dalam ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`, `The auction hall gets 4 new cars in ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`)}</p>
+      </DragMap></div>
+      <p className="mt-2 text-sm text-muted select-none">{t(`Dealer Ferrari memajang 5 mobil. Susunannya ganti dalam ${formatDays((dealer.ends - now) / 1000, lang)}.`, `The Ferrari dealer has 5 cars on show. The line-up changes in ${formatDays((dealer.ends - now) / 1000, lang)}.`)} {state.level >= AUCTION.level && t(`Balai lelang membawa 4 mobil baru dalam ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`, `The auction hall gets 4 new cars in ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`)}</p>
     </GameWindow>
   );
 }

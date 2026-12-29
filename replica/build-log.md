@@ -1049,6 +1049,13 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **The vans.** New 3D models of their own (`vans`), chubby with the shape of the real ones. They are not for sale in the shop.
 - **The map.** With 17 places the map was full. The owner asked to be able to move it: it now opens larger, around your garage, and can be dragged and zoomed.
 
+## Land for your businesses (v1.98, 2026-12-29)
+
+- **Asked for.** Every business the player owns needs its land bought before it shows on the map.
+- **Which ones.** Online taxi, travel and tow truck, as the owner named them. The drive-in belongs to somebody else; it and everything else on the map stay as they were.
+- **Before and after.** An empty plot with a DIJUAL sign and its price; after buying, the building. The engine refuses the business without land, also when its window is opened from somewhere else.
+- **Older saves.** Who already ran a business keeps its land for free. The prices, 1,000 to 2,500 coins, are a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

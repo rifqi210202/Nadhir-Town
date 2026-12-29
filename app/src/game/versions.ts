@@ -3,6 +3,10 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.98", date: "2026-12-29", name: ["Beli lahan dulu", "Land comes first"], changes: [
+    ["Usahamu sendiri, taxi online, travel, dan derek, sekarang butuh lahan. Sebelum dibeli, di Peta kunjungan hanya ada tanah kosong dengan papan DIJUAL.", "Your own businesses, the online taxi, the travel vans and the tow truck, now need land. Until you buy it, the map of Places to visit shows an empty plot with a sign."],
+    ["Begitu lahannya kamu beli, gedungnya langsung berdiri di peta. Bayarnya cukup sekali.", "Once you buy the land, the building stands on the map right away. You pay only once."],
+    ["Usaha yang sudah kamu jalankan sebelumnya tidak perlu dibeli lagi.", "A business you were already running keeps its land for free."]] },
   { id: "1.97", date: "2026-12-29", name: ["Usaha travel", "Your travel business"], changes: [
     ["Kamu punya usaha travel! Kantornya ada di Peta kunjungan, terbuka di level 4. Berangkatkan mobil dari Jakarta ke Bandung atau sebaliknya, lalu ambil untungnya.", "You own a travel business! Its office is on the map of Places to visit, from level 4. Send vans from Jakarta to Bandung or back, and collect the profit."],
     ["Mulai dengan satu Isuzu Elf gembul. Dari untungnya kamu bisa menambah sampai lima mobil dan menggantinya dengan Toyota Hiace.", "Start with one chubby Isuzu Elf. The profit gets you up to five vans, and the Toyota Hiace."],

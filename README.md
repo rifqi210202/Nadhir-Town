@@ -74,9 +74,21 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
 
+## Beli lahan untuk usahamu
+
+Usaha milikmu, yaitu taxi online, travel, dan derek, baru berdiri di **Peta kunjungan** setelah lahannya kamu beli. Sebelum itu hanya ada tanah kosong dengan papan **DIJUAL**.
+
+| Usaha | Terbuka di level | Harga lahan |
+|---|---|---|
+| Taxi online | 3 | 1.000 koin |
+| Travel | 4 | 2.500 koin |
+| Derek | 5 | 1.200 koin |
+
+Tekan harganya di peta, lalu **Beli lahan**. Bayarnya cukup sekali. Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi. Tempat lain, seperti bioskop dan sekolah mengemudi, selalu ada di peta.
+
 ## Usaha travel
 
-Kantor berwarna hijau toska di **Peta kunjungan**, terbuka di level 4. Usahanya milikmu, rutenya Jakarta ke Bandung dan Bandung ke Jakarta.
+Kantor berwarna hijau toska di **Peta kunjungan**, terbuka di level 4 setelah lahannya dibeli. Usahanya milikmu, rutenya Jakarta ke Bandung dan Bandung ke Jakarta.
 
 1. Buka **Peta kunjungan**, geser petanya ke atas, lalu tekan **Travel**. Kamu mulai dengan satu **Isuzu Elf**.
 2. Penumpang berkumpul sendiri di dua kota, juga waktu gamenya ditutup. Tekan **Berangkat**, tunggu sampai mobilnya tiba, lalu **ambil hasilnya**.
@@ -93,7 +105,7 @@ Seret **Peta kunjungan** dengan jari atau mouse. Tombol di pojok kanan bawah mem
 
 ## Taxi online
 
-Gedung hijau di **Peta kunjungan**, terbuka di level 3. Kamu bisa menarik penumpang kapan saja, tanpa batas dan tanpa bensin.
+Gedung hijau di **Peta kunjungan**, terbuka di level 3 setelah lahannya dibeli. Kamu bisa menarik penumpang kapan saja, tanpa batas dan tanpa bensin.
 
 1. Buka **Peta kunjungan**, tekan **Taxi**, lalu pilih satu dari tiga order. Tidak ada yang cocok? Tekan **Cari order lain**.
 2. Ikuti **panah biru** di jalur kiri. Berhenti di **kotak hijau** untuk menjemput, lalu antar sampai tujuan. Peta kecil di bawah rating menunjukkan jalannya.
@@ -171,7 +183,7 @@ Ada lima mesin: 4 silinder segaris, Boxer 4 (level 9), V6 (level 13), V8 (level 
 
 Jemput mobil orang yang mogok, mulai level 5:
 
-1. Buka **Peta kunjungan**, tekan **Derek**, lalu beli truknya (1.500 koin).
+1. Buka **Peta kunjungan**, beli lahannya, tekan **Derek**, lalu beli truknya (1.500 koin).
 2. Kalau ada yang menelepon, tekan **Jemput**. Tekan titik kuning satu per satu untuk membuat jalan ke mobilnya. Angka di jalan adalah lamanya dalam menit, dan jalan bergaris merah putih ditutup.
 3. Kaitkan dua rantai: tekan saat jarumnya di bagian hijau.
 4. Cari jalan pulang. Gang sempit tidak muat lagi, karena ada mobil di belakangmu.

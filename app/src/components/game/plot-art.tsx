@@ -1,0 +1,48 @@
+import type { ReactNode } from "react";
+import { depthSort, iso, points } from "@/game/iso";
+import { landOf, type LandId } from "@/game/land";
+import { Area, box, can, Shape, type Part } from "./art";
+
+export const Parts = ({ list }: { list: Part[] }) => <>{depthSort(list).map((p, i) => <Shape key={i} p={p} />)}</>;
+/** Where every plot lies on the map, in tiles. */
+const plots: Record<LandId, [x: number, y: number, w: number, d: number]> = { travel: [-8.2, -7.6, 6.6, 6], taxi: [-6.6, 0.1, 6.4, 5.7], tow: [-5, 7.8, 4.6, 4] };
+
+/** What stands there once the land is yours: the travel office with two vans, the taxi office with a phone on its roof, and the shed of the tow truck. */
+const buildings: Record<LandId, ReactNode> = {
+  travel: <>
+      <Area x={-8.2} y={-7.6} w={6.6} d={6} c="#e9edf1" /><Area x={-8.050} y={-7.450} w={6.3} d={5.7} c="#7d8894" />{[-6.9, -5.6, -4.3, -3].map((y) => <Area key={y} x={-4.1} y={y} w={2.2} d={0.08} c="#ffffff" />)}
+      <Parts list={[box(-7.8, -7, 0, 2.6, 4.6, 1.6, "#fbfaf4"), box(-7.95, -7.15, 1.6, 2.9, 4.9, 0.1, "#ff9a1f"), box(-7.95, -7.15, 1.7, 2.9, 4.9, 0.24, "#12808d"), box(-5.2, -5.2, 0, 0.06, 1, 1.1, "#8fd6f5"), box(-5.2, -5.7, 1.2, 0.8, 2, 0.12, "#12808d"), ...[-6.7, -3.5].map((y) => box(-5.2, y, 0.55, 0.04, 0.8, 0.6, "#8fd6f5")), ...[-7.4, -6.6, -5.8].map((x) => box(x, -2.4, 0.55, 0.5, 0.04, 0.6, "#8fd6f5")),
+        ...[-6.65, -4.05].flatMap((y) => [box(-4, y, 0.1, 1.9, 0.95, 0.24, "#12808d"), box(-4, y, 0.34, 1.9, 0.95, 0.08, "#ff9a1f"), box(-4, y, 0.42, 1.86, 0.95, 0.24, "#ffffff"), box(-3.97, y + 0.03, 0.66, 1.68, 0.89, 0.34, "#2b3742"), box(-3.97, y + 0.03, 1, 1.6, 0.89, 0.1, "#ffffff")])]} />
+  </>,
+  taxi: <>
+      <Area x={-6.6} y={0.1} w={6.4} d={5.7} c="#e9edf1" /><Area x={-6.45} y={0.25} w={6.1} d={5.4} c="#7d8894" />{[0.9, 2.2, 3.5, 4.8].map((y) => <Area key={y} x={-2.7} y={y} w={2.1} d={0.08} c="#ffffff" />)}
+      <Parts list={[box(-6.2, 0.7, 0, 2.6, 4.4, 1.7, "#eafff3"), box(-6.35, 0.55, 1.7, 2.9, 4.7, 0.24, "#12915a"), box(-3.6, 2.4, 0, 0.06, 1, 1.15, "#8fd6f5"), box(-3.6, 2.15, 1.2, 0.4, 1.5, 0.12, "#ffd23f"), ...[0.95, 1.65, 3.7, 4.4].map((y) => box(-3.6, y, 0.55, 0.04, 0.5, 0.65, "#8fd6f5")), ...[-5.8, -5, -4.2].map((x) => box(x, 5.1, 0.55, 0.5, 0.04, 0.65, "#8fd6f5")), box(-5.5, 2.3, 1.94, 0.24, 1.2, 1.7, "#26333f"), box(-5.26, 2.4, 2.1, 0.03, 1, 1.38, "#dffbe9"), box(-5.23, 2.55, 2.5, 0.03, 0.7, 0.36, "#22b573"), box(-5.23, 2.7, 2.86, 0.03, 0.4, 0.2, "#22b573"),
+        ...([[1.15, "#22b573"], [2.45, "#ffc21a"], [3.75, "#22b573"]] as const).flatMap(([y, c]) => [box(-2.5, y, 0.08, 1.6, 0.8, 0.34, c), box(-2.2, y + 0.08, 0.42, 0.8, 0.64, 0.26, "#2b3742"), box(-2.2, y + 0.08, 0.68, 0.8, 0.64, 0.05, c), box(-1.88, y + 0.2, 0.73, 0.16, 0.4, 0.16, "#ffffff")])]} />
+  </>,
+  tow: <>
+      <Area x={-5} y={7.8} w={4.6} d={4} c="#8b97a3" /><Area x={-4.85} y={7.95} w={4.3} d={3.7} c="#a3afba" />
+      <Parts list={[box(-4.6, 8.1, 0, 2.6, 1.3, 1.4, "#ffc823"), box(-4.75, 7.95, 1.4, 2.9, 1.6, 0.2, "#c8431a"), box(-4.3, 9.4, 0, 1.4, 0.05, 1.05, "#e6edf3"), box(-3.9, 10.3, 0.12, 2, 0.8, 0.28, "#59636e"), box(-2.4, 10.3, 0.12, 0.9, 0.8, 0.85, "#e8402c"), box(-2.2, 10.35, 0.6, 0.74, 0.72, 0.3, "#c4ecff"), ...Array.from({ length: 5 }, (_, i) => box(-3.1 - i * 0.2, 10.62, 0.4 + i * 0.17, 0.22, 0.16, 0.18, "#26333f")), can(-1, 8.4, 0, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.16, 0.32, 0.16, "#3d4852"), can(-1, 8.4, 0.32, 0.32, 0.16, "#3d4852")]} />
+  </>,
+};
+export const Building = ({ id }: { id: LandId }) => <g data-building={id}>{buildings[id]}</g>;
+
+/** An empty plot: bare ground with stakes and rope around it, and a sign. */
+export function Lot({ id }: { id: LandId }) {
+  const [x, y, w, d] = plots[id], sx = x + w / 2 - 1.5, sy = y + d * 0.62, a = iso(sx, sy + 0.14, 1.75), r = iso(sx + 1, sy + 0.14, 1.75), u = iso(sx, sy + 0.14, 2.75), stakes = [[x + 0.3, y + 0.3], [x + w / 2, y + 0.3], [x + w - 0.3, y + 0.3], [x + 0.3, y + d / 2], [x + w - 0.3, y + d / 2], [x + 0.3, y + d - 0.3], [x + w / 2, y + d - 0.3], [x + w - 0.3, y + d - 0.3]];
+  const rope = (p: number[], q: number[]) => <polyline key={`${p}${q}`} points={points([p[0], p[1], 0.42], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.3], [q[0], q[1], 0.42])} fill="none" stroke="#e8402c" strokeWidth="2.5" />, k = stakes;
+  return (
+    <g data-lot={id}><Area x={x} y={y} w={w} d={d} c="#b98d57" /><Area x={x + 0.15} y={y + 0.15} w={w - 0.3} d={d - 0.3} c="#d2a870" />{[[0.2, 0.72, 1.1], [0.62, 0.2, 0.9], [0.68, 0.78, 1.2], [0.16, 0.3, 0.8]].map(([u, v, s]) => <Area key={u} x={x + u * w} y={y + v * d} w={s} d={s * 0.5} c="#c39660" />)}
+      {rope(k[0], k[1])}{rope(k[1], k[2])}{rope(k[0], k[3])}{rope(k[3], k[5])}
+      <Parts list={[...stakes.map(([p, q]) => box(p - 0.06, q - 0.06, 0, 0.12, 0.12, 0.5, "#fff6dd")), box(sx + 0.3, sy, 0, 0.16, 0.12, 1.1, "#8a5a30"), box(sx + 2.54, sy, 0, 0.16, 0.12, 1.1, "#8a5a30"), box(sx - 0.1, sy - 0.02, 1, 3.2, 0.16, 1.2, "#e8402c")]} />
+      <polygon points={points([sx + 0.02, sy + 0.14, 1.1], [sx + 2.98, sy + 0.14, 1.1], [sx + 2.98, sy + 0.14, 2.1], [sx + 0.02, sy + 0.14, 2.1])} fill="#fff6dd" />
+      <text transform={`matrix(${r.x - a.x} ${r.y - a.y} ${a.x - u.x} ${a.y - u.y} ${a.x} ${a.y})`} x={1.5} y={0.42} textAnchor="middle" fontSize={0.8} fontWeight={900} textLength={2.6} lengthAdjust="spacingAndGlyphs" fill="#c42838">DIJUAL</text>
+      {rope(k[2], k[4])}{rope(k[4], k[7])}{rope(k[5], k[6])}{rope(k[6], k[7])}
+    </g>
+  );
+}
+
+/** One plot by itself, for the window that sells it. */
+export function LandPicture({ id, className }: { id: LandId; className?: string }) {
+  const [x, y, w, d] = plots[id], l = iso(x, y + d, 0).x, r = iso(x + w, y, 0).x, b = iso(x + w, y + d, 0).y, top = iso(x, y, 3.6).y, pad = 14;
+  return <svg role="img" aria-label={landOf(id).name[0]} viewBox={`${l - pad} ${top - pad} ${r - l + pad * 2} ${b - top + pad * 2}`} className={className}><Building id={id} /></svg>;
+}

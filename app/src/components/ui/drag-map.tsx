@@ -7,13 +7,13 @@ import { useLang } from "@/game/i18n";
 /** How wide the map is on a phone and on a computer, in rem. The first step is the whole map at once. */
 const STEPS = [[0, 0], [42, 60], [58, 78]] as const;
 /** A map larger than its window. A finger scrolls it like any page, a mouse drags it, and the keyboard and a wheel work by themselves. `ratio` is width over height; `home` is the place to start from, in parts of the map. */
-export function DragMap({ ratio, home, className, children }: { ratio: number; home: { x: number; y: number }; className?: string; children: ReactNode }) {
-  const { t } = useLang(), view = useRef<HTMLDivElement>(null), town = useRef<HTMLDivElement>(null), [step, setStep] = useState(1), aim = useRef(home), drag = useRef<{ x: number; y: number; left: number; top: number; far: boolean } | null>(null), dragged = useRef(false), [held, setHeld] = useState(false);
+export function DragMap({ ratio, home, start, className, children }: { ratio: number; home: { x: number; y: number }; /** Where the map opens, if not at home. */ start?: { x: number; y: number }; className?: string; children: ReactNode }) {
+  const { t } = useLang(), view = useRef<HTMLDivElement>(null), town = useRef<HTMLDivElement>(null), [step, setStep] = useState(1), aim = useRef(start ?? home), drag = useRef<{ x: number; y: number; left: number; top: number; far: boolean } | null>(null), dragged = useRef(false), [held, setHeld] = useState(false);
   const show = (to: { x: number; y: number }, smooth = false) => { const v = view.current, m = town.current; if (!v || !m) return; v.scrollTo({ left: m.offsetLeft + to.x * m.offsetWidth - v.clientWidth / 2, top: m.offsetTop + to.y * m.offsetHeight - v.clientHeight / 2, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant" }); };
   /** What lies in the middle of the window stays there when the map grows or shrinks. */
   const zoom = (to: number) => { const v = view.current!, m = town.current!; if (step) aim.current = { x: (v.scrollLeft + v.clientWidth / 2 - m.offsetLeft) / m.offsetWidth, y: (v.scrollTop + v.clientHeight / 2 - m.offsetTop) / m.offsetHeight }; setStep(to); };
   useLayoutEffect(() => { show(aim.current); }, [step]);
-  const wide = (n: number) => `max(min(100cqw, ${ratio * 100}cqh), ${n}rem)`, tool = "grid size-11 place-items-center rounded-pill border-3 border-surface bg-accent text-on-accent shadow-pop transition hover:brightness-110 disabled:opacity-45 short:size-10";
+  const wide = (n: number) => `max(min(100cqw, ${ratio} * (100cqh - 2.5rem)), ${n}rem)`, tool = "grid size-11 place-items-center rounded-pill border-3 border-surface bg-accent text-on-accent shadow-pop transition hover:brightness-110 disabled:opacity-45 short:size-10";
   return (
     <div className="relative">
       <div ref={view} data-testid="map-view" data-step={step} tabIndex={0} role="group" aria-label={t("Peta kota, bisa digeser", "Map of the town, drag to move it")} style={{ containerType: "size" }} className={clsx("overflow-auto overscroll-contain rounded-md border-3 border-hud bg-[#8fce55] select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", held ? "cursor-grabbing" : step && "cursor-grab", className)}
@@ -21,7 +21,7 @@ export function DragMap({ ratio, home, className, children }: { ratio: number; h
         onPointerMove={(e) => { const d = drag.current, v = e.currentTarget; if (!d) return; if (!(e.buttons & 1)) { drag.current = null; setHeld(false); return; } const x = e.clientX - d.x, y = e.clientY - d.y; if (!d.far) { if (Math.hypot(x, y) < 5) return; d.far = dragged.current = true; v.setPointerCapture(e.pointerId); setHeld(true); } v.scrollLeft = d.left - x; v.scrollTop = d.top - y; }}
         onPointerUp={() => { drag.current = null; setHeld(false); }} onPointerCancel={() => { drag.current = null; setHeld(false); }} onDragStart={(e) => e.preventDefault()}
         onClickCapture={(e) => { if (dragged.current) { dragged.current = false; e.preventDefault(); e.stopPropagation(); } }}>
-        <div className="relative grid place-items-center overflow-hidden" style={{ width: "max-content", minWidth: "100cqw", minHeight: "100cqh" }}>
+        <div className="relative grid place-items-center overflow-hidden pt-10" /* room for the highest pin, which does not shrink with the map */ style={{ width: "max-content", minWidth: "100cqw", minHeight: "100cqh" }}>
           <div ref={town} data-testid="town" className="relative w-(--phone) md:w-(--desk) short:w-(--phone)" style={{ aspectRatio: ratio, "--phone": wide(STEPS[step][0]), "--desk": wide(STEPS[step][1]) } as React.CSSProperties}>{children}</div>
         </div>
       </div>

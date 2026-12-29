@@ -14,6 +14,7 @@ import * as dy from "./dyno.ts";
 import * as sc from "./school.ts";
 import * as tx from "./taxi.ts";
 import * as tv from "./travel.ts";
+import * as ld from "./land.ts";
 import * as du from "./duel.ts";
 import * as gf from "./gifts.ts";
 import * as ss from "./stats.ts";
@@ -81,8 +82,8 @@ import { blocks, CLEAR, crosses, goodsAt, GOODS, greens, isHit, needleAt as swin
 import { CLIMATE, climateNow, climates, climatesAhead, inSeason, seasonPay, type ClimateId } from "./climate.ts";
 
 let n = 0; const id = () => `id${++n}`, T = Date.UTC(2026, 0, 10, 12);
-/** The postman stays away, unless a test asks for him with a `mail` of its own. */
-const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, mail: { day: 1e6, list: [] }, ...patch });
+/** All the land in town is bought, unless a test is about that. The postman stays away, unless a test asks for him with a `mail` of its own. */
+const game = (patch: Partial<State> = {}): State => ({ ...newGame("tester", id), tutorial: TUTORIAL_DONE, land: ld.lands.map((l) => l.id), mail: { day: 1e6, list: [] }, ...patch });
 /** Every car full and just serviced, so a test about something else never runs dry. */
 const ready = (s: State): State => ({ ...s, cars: s.cars.map(({ fuel: _f, care: _c, shop: _s, ...c }) => c) });
 /** What is in the tank of one car. */
@@ -1969,4 +1970,18 @@ test("travel: the office starts with an Elf, and the profit opens more vans and 
   const near = structuredClone(a); near.travel.riders = 140; const rank = run(near, "collectVans", {}, T + 12 * M); assert.equal(rank.travel!.rank, 1); assert.equal(rank.state.credits, tv.ranks[1].credits);
   const { travel: _, ...old } = structuredClone(g); assert.ok(tv.isTravel(upgradeSave(old as unknown as State, T).travel)); assert.deepEqual(readBackup(makeBackup(a, T), T)?.state?.travel, a.travel);
   for (const bad of [{ vans: [] }, { profit: -1 }, { vans: [{ id: 1, kind: "bus", at: "jakarta" }] }, { vans: [{ id: 2, kind: "elf", at: "jakarta" }] }, { queue: { jakarta: { n: 999, at: 0 }, bandung: { n: 0, at: 0 } } }, { vans: [{ id: 1, kind: "elf", at: "jakarta", trip: { ...trip, fare: 9999 } }] }]) assert.equal(tv.isTravel({ ...g.travel, ...bad }), false);
+});
+
+test("land: a business needs its plot first, paid once, and whoever already ran it keeps it", () => {
+  assert.deepEqual(newGame("Baru", id).land, []); const g = game({ level: 10, coins: 50_000, credits: 0, land: [] });
+  const works: [ld.LandId, () => unknown][] = [["taxi", () => run(g, "passTaxi", { n: g.taxi.n }, T)], ["travel", () => run(g, "departVan", { van: 1 }, T)], ["tow", () => run(g, "buyTow", { to: 1 }, T)]]; assert.equal(run(run(g, "buyLand", { id: "tow" }, T).state, "buyTow", { to: 1 }, T).state.tow.truck, 1); assert.ok(run(g, "buildBiz", { plot: "p0", id: "wash" }, T)); assert.ok(run(g, "startShow", { id: "a", film: "flat", seed: 1 }, T), "the others need no land");
+  assert.deepEqual(works.map(([x]) => x), ld.lands.map((l) => l.id)); for (const [, f] of works) refuses("land", f);
+  for (const l of ld.lands) {
+    refuses("tutorial", () => run({ ...g, tutorial: 1 }, "buyLand", { id: l.id }, T)); refuses("level", () => run({ ...g, level: l.level - 1 }, "buyLand", { id: l.id }, T)); refuses("coins", () => run({ ...g, coins: l.price - 1 }, "buyLand", { id: l.id }, T));
+    const a = run(g, "buyLand", { id: l.id }, T).state; assert.deepEqual([a.coins, a.land], [g.coins - l.price, [l.id]]); assert.deepEqual(run(a, "buyLand", { id: l.id }, T).state.land, a.land); assert.equal(run(a, "buyLand", { id: l.id }, T).state.coins, a.coins, "a double click pays once");
+  }
+  refuses("gone", () => run(g, "buyLand", { id: "moon" as ld.LandId }, T));
+  const older = (more: Partial<State>) => { const { land: _, ...old } = structuredClone({ ...g, ...more }); return upgradeSave(old as unknown as State, T).land; };
+  assert.deepEqual(older({}), []); assert.deepEqual(older({ taxi: { ...g.taxi, rides: 3 }, travel: { ...g.travel, trips: 1 } }), ["taxi", "travel"]); assert.deepEqual(older({ tow: { ...g.tow, truck: 1 } }), ["tow"]);
+  const mine = { ...g, land: ["travel", "taxi"] as ld.LandId[] }; assert.deepEqual(readBackup(makeBackup(mine, T), T)?.state?.land, mine.land); for (const bad of [null, ["moon"], ["taxi", "taxi"], "taxi"]) assert.equal(ld.isLand(bad), false);
 });

@@ -39,6 +39,7 @@ import * as dy from "./dyno.ts";
 import * as sc from "./school.ts";
 import * as tx from "./taxi.ts";
 import * as tv from "./travel.ts";
+import { hasLand, landInUse, landOf, type LandId } from "./land.ts";
 import { areMoves, DRIFT, driftLeft, driveOf, driveRun, fieldOf, NO_DRIFT, starsFor, track, type Drift, type DriftResult } from "./drift.ts";
 import { dragOf, firstStats, money, NO_STATS, tally, type BestId, type Stats } from "./stats.ts";
 import { BOWS, bowsFor, dayAt, GIFT, gift, givenOn, giftsLeft, likes, NO_GIFTS, papers, ribbons, tastes, weigh, type GiftResult, type Gifts, type PaperId, type RibbonId } from "./gifts.ts";
@@ -143,6 +144,8 @@ export type State = {
   school: sc.School;
   /** The travel business: your vans, who waits, and the profit so far, see travel.ts. */
   travel: tv.Travel;
+  /** The plots in town you bought for your businesses, see land.ts. */
+  land: LandId[];
   /** The online taxi: where you are, your ratings and the rides of the day, see taxi.ts. */
   taxi: tx.Taxi;
   /** The dyno: the last sheet of every car, and which marks are paid, see dyno.ts. */
@@ -220,7 +223,7 @@ export type Outcome = { /** What the vans that came in earned, see travel.ts. */
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "land" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -301,6 +304,7 @@ export function upgradeSave(s: State, now: number): State {
   s.crew = Object.fromEntries(Object.entries(s.crew ?? {}).filter(([id]) => crew.some((w) => w.id === id))); for (const r of s.runs) if (r.crew && !(r.crew in s.crew)) delete r.crew;
   s.pit ??= structuredClone(NO_PIT); s.pit.team = s.pit.team.filter((id) => id in s.crew);
   s.wardrobe = (s.wardrobe ?? []).filter((id) => cat.clothes.some((c) => c.id === id));
+  s.land ??= landInUse(s);
   // VIP came with version 1.54. What stands in an older garage was paid for once, so it counts, up to a point.
   s.vip ??= { ...structuredClone(NO_VIP), spent: Math.min(VIP.old, s.cars.slice(1).reduce((sum, c) => sum + carWorth(c), 0) + cat.lots.slice(1, s.lot + 1).reduce((sum, l) => sum + l.price, 0)) };
   s.profile ??= structuredClone(NEW_PROFILE); s.kopdar ??= structuredClone(NO_CLUB); s.prix ??= structuredClone(NO_PRIX); s.champ ??= structuredClone(NO_CHAMP); s.pot ??= structuredClone(NO_POT); s.mail ??= structuredClone(NO_MAIL);
@@ -407,7 +411,7 @@ export function newGame(name: string, id: () => string): State {
     version: 1, name, profile: structuredClone(NEW_PROFILE), vip: structuredClone(NO_VIP), kopdar: structuredClone(NO_CLUB), prix: structuredClone(NO_PRIX), champ: structuredClone(NO_CHAMP), pot: structuredClone(NO_POT), mail: structuredClone(NO_MAIL), coins: 1200, credits: 3, xp: 0, level: 1, lot: 0,
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
-    travel: tv.newTravel(dareSeed(first)), taxi: tx.newTaxi(dareSeed(first)), school: structuredClone(sc.NO_SCHOOL), dyno: structuredClone(dy.NO_DYNO), strip: structuredClone(sr.NO_STRIPS), rent: structuredClone(NO_RENTALS), tow: newTow(dareSeed(first)), bench: newBench(dareSeed(first)), duel: structuredClone(NO_DUELS), runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), passport: structuredClone(NO_PASSPORT), stickers: structuredClone(NO_STICKERS), sponsor: structuredClone(NO_SPONSORS), cinema: structuredClone(NO_CINEMA), quiz: structuredClone(NO_QUIZ), drift: structuredClone(NO_DRIFT), oval: structuredClone(ov.NO_OVALS), gifts: structuredClone(NO_GIFTS), stats: structuredClone(NO_STATS), business: structuredClone(biz.NO_BUSINESS), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, celeb: { seed: dareSeed(first), n: 0, at: 0, level: 1, day: "", done: 0, book: {} }, dream: { seed: dareSeed(first), day: "", done: 0, open: null, wall: {} }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, pack: { rope: 0, lunch: 0, bought: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0, sum: 0, road: [], bell: false, show: "" }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    land: [], travel: tv.newTravel(dareSeed(first)), taxi: tx.newTaxi(dareSeed(first)), school: structuredClone(sc.NO_SCHOOL), dyno: structuredClone(dy.NO_DYNO), strip: structuredClone(sr.NO_STRIPS), rent: structuredClone(NO_RENTALS), tow: newTow(dareSeed(first)), bench: newBench(dareSeed(first)), duel: structuredClone(NO_DUELS), runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), passport: structuredClone(NO_PASSPORT), stickers: structuredClone(NO_STICKERS), sponsor: structuredClone(NO_SPONSORS), cinema: structuredClone(NO_CINEMA), quiz: structuredClone(NO_QUIZ), drift: structuredClone(NO_DRIFT), oval: structuredClone(ov.NO_OVALS), gifts: structuredClone(NO_GIFTS), stats: structuredClone(NO_STATS), business: structuredClone(biz.NO_BUSINESS), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, celeb: { seed: dareSeed(first), n: 0, at: 0, level: 1, day: "", done: 0, book: {} }, dream: { seed: dareSeed(first), day: "", done: 0, open: null, wall: {} }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, pack: { rope: 0, lunch: 0, bought: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0, sum: 0, road: [], bell: false, show: "" }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -944,6 +948,8 @@ export const actions = {
     const out: Outcome = { oval: { oval: x.id, place, order, field, time: r.tick, best: me.best, record, first, paid, wheels: me.wheels, stops: me.stops, passed: r.passed, walls: r.walls }, ...(tight && { strain: { hard: false, tight } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * ov.OVAL.xpShare[place]), ...(first && { credits: x.gems }) }) };
     return advertise(s, out, [c.fit?.sponsor], { run: 1, win: Number(!place), perfect: 0, bite: 0, street: 0 });
   },
+  /** Buys the plot of a business in town. From then on its building stands on the map. */
+  buyLand(s: State, i: { id: LandId }): Outcome { const l = landOf(i.id); need(l, "gone"); if (hasLand(s, l.id)) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= l.level, "level"); pay(s, { coins: -l.price }); s.land.push(l.id); return {}; },
   /** Sends a travel van to the other city with the people who wait there now. */
   departVan(s: State, i: { van: number }, now: number): Outcome {
     const t = s.travel, v = t.vans.find((x) => x.id === i.van); need(v, "gone"); if (v.trip) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= tv.TRAVEL.level, "level"); need(tv.offerOf(t, v, now).ready, "travel_few");
@@ -1505,9 +1511,13 @@ export const actions = {
 export type Actions = typeof actions;
 export type Input<K extends keyof Actions> = Parameters<Actions[K]>[1];
 
+/** What only works on land of your own. */
+const onLand: Partial<Record<keyof Actions, LandId>> = { passTaxi: "taxi", finishTaxi: "taxi", departVan: "travel", buyVan: "travel", upgradeVan: "travel", buyTow: "tow", finishTow: "tow" };
+
 /** Runs one action on a copy. A refused action throws and leaves the original untouched. */
 export function run<K extends keyof Actions>(state: State, action: K, input: Input<K>, now: number): { state: State } & Outcome {
   const next = structuredClone(state); settleEngines(next, now); settleSponsors(next, now); settleMail(next, now);
+  const site = onLand[action]; need(!site || hasLand(next, site), "land");
   const out = (actions[action] as (s: State, i: unknown, now: number) => Outcome)(next, input, now);
   // The first challenger sets out once the tutorial is over.
   if (!next.dare.at && next.tutorial >= TUTORIAL_DONE) next.dare.at = now + DARE.first;
