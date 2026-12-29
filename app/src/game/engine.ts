@@ -990,10 +990,6 @@ export const actions = {
   rentTruck(s: State, i: { n: number; pick: number; car: number }, now: number): Outcome {
     const a = s.fleet; if (i.n !== a.n) return {}; const c = a.cars.find((x) => x.id === i.car), o = tk.truckOrders(a)[i.pick]; need(c && o, "gone"); depot(s); need(!c.job, "busy"); need(tk.truckOffer(a, c, o).able, "truck_need"); tk.truckOut(a, c, o, now); happened(s, "truck_rented", now); if (tk.isFood(c.body)) happened(s, "food_truck", now); return {};
   },
-  /** Rents out every truck that stands still at once, each for the request that pays it best. */
-  rentAllTrucks(s: State, i: { n: number }, now: number): Outcome {
-    const a = s.fleet; if (i.n !== a.n) return {}; depot(s); const sent = tk.allOut(a, now); need(sent.length, "busy"); happened(s, "truck_rented", now, sent.length); const food = sent.filter((c) => tk.isFood(c.body)).length; if (food) happened(s, "food_truck", now, food); return {};
-  },
   /** The money of every truck that came back. */
   collectTrucks(s: State, _: unknown, now: number): Outcome {
     const a = s.fleet, list = tk.trucksBack(a, now); if (!list.length) return {}; const rentals = list.map((c) => ({ ...c.job!, car: c.id, kind: c.kind })), sum = (f: (x: tk.Haul) => number) => rentals.reduce((n, x) => n + f(x), 0), had = tk.truckRank(a.rentals), profit = sum(tk.haulProfit);
@@ -1566,7 +1562,7 @@ export type Actions = typeof actions;
 export type Input<K extends keyof Actions> = Parameters<Actions[K]>[1];
 
 /** What only works once the building stands on land of your own. */
-const onLand: Partial<Record<keyof Actions, LandId>> = { passTrucks: "truck", buyTruck: "truck", upgradeTruck: "truck", rentTruck: "truck", rentAllTrucks: "truck", passTaxi: "taxi", finishTaxi: "taxi", departVan: "travel", buyVan: "travel", upgradeVan: "travel", buyTow: "tow", finishTow: "tow", passAid: "hospital", buyAmbulance: "hospital", upgradeAmbulance: "hospital", rentAmbulance: "hospital" };
+const onLand: Partial<Record<keyof Actions, LandId>> = { passTrucks: "truck", buyTruck: "truck", upgradeTruck: "truck", rentTruck: "truck", passTaxi: "taxi", finishTaxi: "taxi", departVan: "travel", buyVan: "travel", upgradeVan: "travel", buyTow: "tow", finishTow: "tow", passAid: "hospital", buyAmbulance: "hospital", upgradeAmbulance: "hospital", rentAmbulance: "hospital" };
 
 /** Runs one action on a copy. A refused action throws and leaves the original untouched. */
 export function run<K extends keyof Actions>(state: State, action: K, input: Input<K>, now: number): { state: State } & Outcome {

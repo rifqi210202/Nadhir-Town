@@ -103,12 +103,6 @@ export function truckOut(a: Fleet, c: Truck, o: TruckOrder, now: number) {
   const { pay, cost } = truckOffer(a, c, o), j = truckJob(o.job), r = random((a.seed % 1_000_000_007) + a.n * 104_729 + c.id); r(); const fits = truckStories.flatMap((s, i) => (!!s.food === isFood(j.body) ? [i] : [])), story = fits[Math.floor(r() * fits.length)];
   c.body = j.body; c.job = { job: o.job, start: now, end: now + j.min * MIN, pay, cost, tip: Math.round(pay * truckStories[story].tip), story }; nextHauls(a);
 }
-/** Sends every truck that stands still to the request of the moment that brings it the most, the biggest truck first. The first request suits any truck, so none stays behind. */
-export function allOut(a: Fleet, now: number): Truck[] {
-  const free = a.cars.filter((c) => !c.job).sort((x, y) => truckStep(y.kind) - truckStep(x.kind));
-  for (const c of free) truckOut(a, c, truckOrders(a).filter((o) => truckOffer(a, c, o).able).sort((x, y) => truckOffer(a, c, y).profit - truckOffer(a, c, x).profit)[0], now);
-  return free;
-}
 export const haulProfit = (x: Haul) => x.pay + x.tip - x.cost;
 export const trucksBack = (a: Pick<Fleet, "cars">, now: number) => a.cars.filter((c) => c.job && now >= c.job.end);
 /** The red dot on the map: nothing was rented out yet, or a truck came back. */

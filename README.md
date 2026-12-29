@@ -116,7 +116,7 @@ Usaha sewa truk di **Peta kunjungan**, terbuka di level 7 setelah lahannya dibel
 | Mitsubishi Fuso | 40.000 koin atau 80 gems | x2,95 |
 | UD Trucks | 60.000 koin atau 120 gems | x3,7 |
 
-Kamu bisa punya sampai **20 truk**. Truk ke-2 harganya 7.000 koin, ke-3 11.000, ke-4 16.000, lalu naik 1.000 koin setiap truk sampai 32.000 untuk truk ke-20. Dengan gems: 14 untuk truk ke-2 sampai 64 untuk truk ke-20. Tekan **Sewakan semua** supaya semua truk yang diam berangkat sekaligus, masing-masing ke pesanan yang paling untung. Lima pangkat menaikkan bayaran sampai 30%.
+Kamu bisa punya sampai **20 truk**. Truk ke-2 harganya 7.000 koin, ke-3 11.000, ke-4 16.000, lalu naik 1.000 koin setiap truk sampai 32.000 untuk truk ke-20. Dengan gems: 14 untuk truk ke-2 sampai 64 untuk truk ke-20. Satu penyewa memakai satu truk, dan truk tanpa penyewa tetap di gudang. Setelah satu truk berangkat, penyewa baru datang, jadi ke-20 truk bisa jalan bersamaan. Lima pangkat menaikkan bayaran sampai 30%.
 
 ## Sewa ambulans
 
