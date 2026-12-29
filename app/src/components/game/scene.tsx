@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { Avatar } from "@/components/ui/avatar";
 import { BayMarker, type BayState } from "@/components/ui/bay-marker";
 import { CarSprite } from "@/components/ui/car-sprite";
-import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, RentIcon, SpongeIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { CoinIcon, FuelIcon, MapIcon, ParcelIcon, RentIcon, SpongeIcon, DentIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { Glow } from "@/components/ui/car-stage";
 import { presets } from "@/components/ui/color-picker";
 import { pagesReady } from "@/game/album";
@@ -127,7 +127,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
   };
   const season = seasonOn(now)?.season.id, climate = other ?? climateNow(now).climate.id, room = { n, next: plot?.size, grid: !!edit, name: state.name, floor: state.room.floor, wall: state.room.wall, season, climate, sky, door: visit ? visit.door : state.stickers.door };
   // Cars that can not go out: at the pump, in the workshop, or waiting for either.
-  const own = (id: string) => state.cars.find((c) => c.id === id), stops = new Map(edit || visit ? [] : state.cars.map((c) => [c.id, carStop(state, c, now)] as const)), ill = (id: string) => { const x = stops.get(id); return x === "care" || x === "fuel" ? x : null; };
+  const own = (id: string) => state.cars.find((c) => c.id === id), stops = new Map(edit || visit ? [] : state.cars.map((c) => [c.id, carStop(state, c, now)] as const)), ill = (id: string) => { const x = stops.get(id); return x === "care" || x === "fuel" || x === "hit" ? x : null; };
   const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
   const ripe = onTill && !edit && !visit ? full(state, now) : [];
   const firstCar = state.cars.find((c) => c.place)?.id;
@@ -215,11 +215,11 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           {!edit && !visit && things.map((x) => {
             const stop = x.car && stops.get(x.id), c = iso(x.x + x.w / 2, x.y + x.d / 2), shop = own(x.id)?.shop;
             if (!stop && x.car && (x.car.dirt ?? 0) > 1) return <div key={`dirt-${x.id}`} aria-hidden className="pointer-events-none absolute w-max" style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}><span className="grid size-8 place-items-center rounded-pill border-2 border-accent bg-surface shadow-pop"><SpongeIcon className="size-6" /></span></div>;
-            if (!stop || stop === "trip" || stop === "bet") return null; const Icon = stop === "fuel" || stop === "pump" ? FuelIcon : WrenchIcon;
+            if (!stop || stop === "trip" || stop === "bet") return null; const Icon = stop === "fuel" || stop === "pump" ? FuelIcon : stop === "hit" ? DentIcon : WrenchIcon;
             return (
               <div key={`care-${x.id}`} className={clsx("absolute w-max", ill(x.id) && "pointer-events-none")} style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
                 {ill(x.id) ? <span aria-hidden className="grid size-10 place-items-center rounded-pill border-3 border-danger bg-surface shadow-pop"><Icon className="size-6" /></span>
-                  : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? t("isi bensin", "filling up") : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
+                  : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? t("isi bensin", "filling up") : shop!.what === "fix" ? t("perbaikan", "repair") : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
               </div>);
           })}
           {/* A coin over everything that is full. It hangs over the front corner of a tall thing. */}

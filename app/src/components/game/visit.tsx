@@ -38,6 +38,7 @@ import { TowWindow } from "./tow-window";
 import { TaxiWindow } from "./taxi-window";
 import { AmbulanceWindow } from "./ambulance-window";
 import { TruckWindow } from "./truck-window";
+import { InsureWindow } from "./insure-window";
 import { TravelWindow } from "./travel-window";
 import { SchoolWindow } from "./school-window";
 import { CityMap } from "./city-map";
@@ -50,7 +51,7 @@ import { RoundTool, Scene } from "./scene";
 /** S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop. */
 export function VisitGarage({ start, shopping, onHome, onRace }: { /** Goes home and races this car of a friend. */ onRace: (pal: string, car?: number) => void; /** Walks straight into the souvenir shop. */ shopping?: boolean; /** Where to go first. */ start?: string; onHome: () => void }) {
   const { state, act, gain } = useGame(), { t } = useLang(), now = useNow(1000), toast = useToast(), day = dayOf(now), waiting = needHelp(state, day), first = (waiting[0] ?? openTo(state)[0]).id;
-  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [cinema, setCinema] = useState(false), [towing, setTowing] = useState(false), [aid, setAid] = useState(false), [truck, setTruck] = useState(false), [learning, setLearning] = useState(false), [taxi, setTaxi] = useState(false), [travel, setTravel] = useState(false), [dreaming, setDreaming] = useState(""), [giving, setGiving] = useState(""), [selling, setSelling] = useState<"shop" | "all" | null>(shopping ? "shop" : null), [model, setModel] = useState<string | null>(null);
+  const [wish, setAt] = useState(start ?? first), [last, setLast] = useState<string>(), [seen, setSeen] = useState<OwnedCar | null>(null), [friends, setFriends] = useState(false), [map, setMap] = useState(false), [shops, setShops] = useState(false), [cinema, setCinema] = useState(false), [towing, setTowing] = useState(false), [aid, setAid] = useState(false), [truck, setTruck] = useState(false), [insure, setInsure] = useState(false), [learning, setLearning] = useState(false), [taxi, setTaxi] = useState(false), [travel, setTravel] = useState(false), [dreaming, setDreaming] = useState(""), [giving, setGiving] = useState(""), [selling, setSelling] = useState<"shop" | "all" | null>(shopping ? "shop" : null), [model, setModel] = useState<string | null>(null);
   // Another week, other cars. A card that is open for one that left closes by itself.
   const { week, ends } = dealerNow(now), sale = useMemo(() => { const x = dealerNow(ends - 1); return { ...x, room: showroom(x.offers) }; }, [ends]), offer = sale.offers.find((o) => o.model === model);
   const yard = yardNow(state, now), [found, setFound] = useState<Dug | null>(null), [rack, setRack] = useState(false), [wreck, setWreck] = useState<string | null>(null), [heap, setHeap] = useState<string>(), dig = useDig(setFound), wrecks = JSON.stringify(yard.wrecks);
@@ -119,13 +120,14 @@ export function VisitGarage({ start, shopping, onHome, onRace }: { /** Goes home
       {dreaming && <DreamWindow who={dreaming} onClose={() => setDreaming("")} />}
       {selling && <StickerWindow key={`${selling}${at}`} shop={selling === "shop" && hasShop(at) ? at : undefined} here={at} onGo={(id) => { go(id); setSelling("shop"); }} onClose={() => setSelling(null)} />}
       {towing && <TowWindow onClose={() => setTowing(false)} />}
+      {insure && <InsureWindow onClose={() => setInsure(false)} />}
       {truck && <TruckWindow onClose={() => setTruck(false)} />}
       {aid && <AmbulanceWindow onClose={() => setAid(false)} />}
       {travel && <TravelWindow onClose={() => setTravel(false)} />}
       {taxi && <TaxiWindow onClose={() => setTaxi(false)} />}
       {learning && <SchoolWindow onClose={() => setLearning(false)} />}
       {cinema && <CinemaWindow onClose={() => setCinema(false)} />}
-      {map && <CityMap onTruck={() => { setMap(false); setTruck(true); }} onAid={() => { setMap(false); setAid(true); }} onTravel={() => { setMap(false); setTravel(true); }} onTaxi={() => { setMap(false); setTaxi(true); }} onSchool={() => { setMap(false); setLearning(true); }} onTow={() => { setMap(false); setTowing(true); }} onGifts={() => { setMap(false); setGiving(host ? at : "any"); }} onCinema={() => { setMap(false); setCinema(true); }} onStickers={() => { setMap(false); setSelling("all"); }} onDream={() => { setMap(false); setDreaming(at); }} onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
+      {map && <CityMap onTruck={() => { setMap(false); setTruck(true); }} onInsure={() => { setMap(false); setInsure(true); }} onAid={() => { setMap(false); setAid(true); }} onTravel={() => { setMap(false); setTravel(true); }} onTaxi={() => { setMap(false); setTaxi(true); }} onSchool={() => { setMap(false); setLearning(true); }} onTow={() => { setMap(false); setTowing(true); }} onGifts={() => { setMap(false); setGiving(host ? at : "any"); }} onCinema={() => { setMap(false); setCinema(true); }} onStickers={() => { setMap(false); setSelling("all"); }} onDream={() => { setMap(false); setDreaming(at); }} onBiz={() => { setMap(false); setShops(true); }} here={at} onClose={() => setMap(false)} onVisit={(id) => { go(id); setMap(false); }} onFriends={() => { setMap(false); setFriends(true); }} />}
       {friends && <FriendsWindow onClose={() => setFriends(false)} onVisit={(id) => { go(id); setFriends(false); }} />}
     </main>
   );

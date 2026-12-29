@@ -2,7 +2,7 @@
 import { Avatar } from "@/components/ui/avatar";
 import { Portrait } from "@/components/ui/portrait";
 import clsx from "clsx";
-import { Flag, Music, Tag, Volume2 } from "lucide-react";
+import { ChevronRight, Flag, Music, Tag, Volume2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,9 @@ import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { upstairs } from "@/game/loft";
+import { INSURE } from "@/game/insure";
+import { usePolicyText } from "./insure-window";
+import { InsureIcon } from "@/components/ui/game-icons";
 import * as cat from "@/game/catalog";
 import { carStop, carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
@@ -41,11 +44,11 @@ const closer = (f: () => void) => (open: boolean) => { if (!open) f(); };
 export const classNames: Record<cat.CarClass, readonly [string, string]> = { street: ["Jalanan", "Street"], classic: ["Klasik", "Classic"], muscle: ["Muscle", "Muscle"], sport: ["Sport", "Sport"] };
 
 /** S07. */
-export function CarWindow({ car, onClose, onPaint, onLivery, onPlate, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onWash, onMarket, onRent }: Win & { onRent: () => void; onWash: () => void; car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onLivery: () => void; onPlate: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast(), collect = useCollect();
+export function CarWindow({ onInsure, car, onClose, onPaint, onLivery, onPlate, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onWash, onMarket, onRent }: Win & { onInsure: () => void; onRent: () => void; onWash: () => void; car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onLivery: () => void; onPlate: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast(), collect = useCollect(), say = usePolicyText();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), offer = marketPays(state, own, now), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
-  const dirty = canWash(own), washable = dirty && !learning && !["trip", "bet", "pump", "workshop"].includes(carStop(state, own, now) ?? "");
+  const policy = say(own, now), dirty = canWash(own), washable = dirty && !learning && !["trip", "bet", "pump", "workshop"].includes(carStop(state, own, now) ?? "");
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
       <div className="relative"><CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} dirt={dirtLevel(own)} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
@@ -70,7 +73,7 @@ export function CarWindow({ car, onClose, onPaint, onLivery, onPlate, onPart, on
             <Button variant="danger" className="grow" loading={pending === "sell"} onClick={async () => { if (await act("sellCar", { car }, "sell")) { onClose(); toast({ tone: "reward", title: t(`${m.name} terjual`, `${m.name} sold`), detail: t(`${formatAmount(back, lang)} koin masuk.`, `${formatAmount(back, lang)} coins added.`) }); } }}>{t("Jual mobil", "Sell car")}</Button></div>
         </div>
       ) : (
-        <><div className="mt-3"><EngineWork car={own} /><CarCare car={own} /></div><div className="grid grid-cols-4 gap-2">
+        <><div className="mt-3"><EngineWork car={own} /><CarCare car={own} />{state.level >= INSURE.level && !learning && !own.hit && <button type="button" onClick={onInsure} className="mb-3 flex min-h-11 w-full items-center gap-2 rounded-md border-2 border-line bg-surface px-3 py-1 text-left hover:border-accent hover:bg-accent-soft"><InsureIcon className="size-8 shrink-0" /><span className="min-w-0 grow leading-5"><b className="block">{t("Asuransi", "Insurance")}</b><span className="block text-sm text-muted">{policy ? `${policy.name}, ${policy.left}` : t("Belum diasuransikan", "Not insured")}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></button>}</div><div className="grid grid-cols-4 gap-2">
           {([[PaintIcon, t("Cat", "Paint"), onPaint], [BodyIcon, t("Bodi", "Body"), () => onPart("body")], [GlassIcon, t("Kaca", "Windows"), () => onPart("glass")], [LampIcon, t("Lampu", "Lights"), () => onPart("lights")], [WheelIcon, t("Pelek", "Rims"), () => onPart("rims")], [TireIcon, t("Ban", "Tires"), () => onPart("tires")], [SpringIcon, t("Suspensi", "Ride"), () => onPart("suspension")], [EngineIcon, t("Mesin", "Engine"), onEngine]] as const).map(([Icon, name, open]) =>
             <Button key={name} className="h-18! flex-col gap-0.5! px-0! text-sm!" onClick={open}><Icon className="size-8" />{name}</Button>)}
           <Button className="col-span-2 px-2!" onClick={onLivery}><LiveryIcon className="size-8" />Livery</Button>

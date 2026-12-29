@@ -14,6 +14,7 @@ import * as cat from "@/game/catalog";
 import { careDue, careOf, carPower, carStop, inShop, tank, type OwnedCar, type Stop } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
+import { HitPanel } from "./hit-panel";
 
 const icons: Record<cat.CareId, ComponentType<{ className?: string }>> = { oil: OilIcon, plugs: PlugIcon, brakes: BrakeIcon, filter: FilterIcon };
 const nameOf = (c: OwnedCar) => cat.carModel(c.model).name;
@@ -21,7 +22,7 @@ const nameOf = (c: OwnedCar) => cat.carModel(c.model).name;
 /** Why a car has to stay, in two or three words. */
 export function useStopText() {
   const { t } = useLang(), { state } = useGame();
-  return (stop: Stop, c?: OwnedCar) => ({ trip: t("Sedang mengantar", "On a delivery"), bet: t("Sedang dipertaruhkan", "At stake"), pump: t("Sedang isi bensin", "At the pump"), workshop: t("Sedang diservis", "In service"), care: t("Perlu servis", "Needs service"),
+  return (stop: Stop, c?: OwnedCar) => ({ trip: t("Sedang mengantar", "On a delivery"), bet: t("Sedang dipertaruhkan", "At stake"), pump: t("Sedang isi bensin", "At the pump"), workshop: t("Sedang diservis", "In service"), hit: t("Rusak", "Damaged"), care: t("Perlu servis", "Needs service"),
     fuel: c && tank(c).amount >= cat.FUEL.perRace ? t("Bensin kurang", "Not enough fuel") : t("Bensin habis", "Out of fuel") })[stop];
 }
 /** The strongest car that can go right now. `placed` leaves out the ones in storage. */
@@ -51,13 +52,14 @@ export function CarCare({ car, units = cat.FUEL.perRace, onUse, placed, full }: 
   if (shop) return (
     <section aria-label={t(`Bensin dan servis ${name}`, `Fuel and service of the ${name}`)} className="mb-3 rounded-md border-2 border-accent bg-accent-soft px-3 py-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{shop.what === "fuel" ? <FuelIcon className="size-8 shrink-0" /> : <WrenchIcon className="size-8 shrink-0" />}
-        <div className="min-w-40 grow basis-0 leading-5"><p role="status" className="font-bold">{shop.what === "fuel" ? t("Sedang isi bensin", "At the pump") : t("Sedang diservis di bengkel", "In service at the workshop")}</p><p className="text-sm">{t(`Selesai dalam ${left}`, `Ready in ${left}`)}</p></div>
+        <div className="min-w-40 grow basis-0 leading-5"><p role="status" className="font-bold">{shop.what === "fuel" ? t("Sedang isi bensin", "At the pump") : shop.what === "fix" ? t("Sedang diperbaiki", "Being repaired") : t("Sedang diservis di bengkel", "In service at the workshop")}</p><p className="text-sm">{t(`Selesai dalam ${left}`, `Ready in ${left}`)}</p></div>
         {/* It appears right where the pump was pressed, so a double click must not spend gems. */}
         <Button size="sm" variant="secondary" disabled={state.credits < cat.RUSH_CREDITS || now - shop.startedAt < 1200} loading={pending === "rush-car"} onClick={() => act("rushCar", { car: car.id }, "rush-car")}>{t("Selesaikan sekarang", "Finish now")} <Price amount={cat.RUSH_CREDITS} currency="credits" /></Button></div>
       <Meter share={(now - shop.startedAt) / (shop.endsAt - shop.startedAt)} look="bg-accent" label={t("Pengerjaan", "Progress")} now={Math.round(((now - shop.startedAt) / (shop.endsAt - shop.startedAt)) * 100)} max={100} />
       {other && <Other car={other} onUse={onUse!} />}
     </section>
   );
+  if (car.hit && !out) return <><HitPanel car={car} />{other && <div className="-mt-1 mb-3"><Other car={other} onUse={onUse!} /></div>}</>;
   return (
     <section aria-label={t(`Bensin dan servis ${name}`, `Fuel and service of the ${name}`)} className={clsx("mb-3 rounded-md border-2 px-3 py-2", stop && !out ? "border-danger bg-danger-soft" : "border-line bg-surface-sunken")}>
       {!full && due.length > 0 && <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-danger/30 pb-2"><WrenchIcon className="size-8 shrink-0" />
@@ -88,7 +90,7 @@ function Other({ car, onUse }: { car: OwnedCar; onUse: (id: string) => void }) {
 
 /** S39. Every car with its tank and its service, and the jerrycan. */
 export function CareWindow({ car, onClose }: { car?: string; onClose: () => void }) {
-  const { state } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars.find((c) => { const x = carStop(state, c, now); return x === "care" || x === "fuel"; })?.id ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0];
+  const { state } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars.find((c) => { const x = carStop(state, c, now); return x === "care" || x === "fuel" || x === "hit"; })?.id ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0];
   const stop = carStop(state, own, now);
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Bensin dan servis", "Fuel and service")}>
@@ -97,7 +99,7 @@ export function CareWindow({ car, onClose }: { car?: string; onClose: () => void
           <label key={c.id} className="relative w-30 shrink-0 cursor-pointer rounded-md border-2 border-line bg-surface px-1.5 pb-1.5 text-center select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent">
             <input type="radio" name="care" className="sr-only top-6 left-6" checked={own.id === c.id} onChange={() => setPick(c.id)} /><CarSprite model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} className="w-full" />
             <span className="block truncate text-sm leading-5 font-bold">{nameOf(c)}</span>
-            <span className={clsx("flex min-h-5 items-center justify-center gap-1 text-xs leading-4 font-semibold", !why ? "text-success" : why === "care" || why === "fuel" ? "text-danger" : "text-muted")}>{why ? say(why, c) : <><FuelIcon className="size-4" />{f.amount}/{f.cap} · {t("Siap", "Ready")}</>}</span></label>); })}</div></fieldset>
+            <span className={clsx("flex min-h-5 items-center justify-center gap-1 text-xs leading-4 font-semibold", !why ? "text-success" : why === "care" || why === "fuel" || why === "hit" ? "text-danger" : "text-muted")}>{why ? say(why, c) : <><FuelIcon className="size-4" />{f.amount}/{f.cap} · {t("Siap", "Ready")}</>}</span></label>); })}</div></fieldset>
       <div className="items-start gap-4 md:grid md:grid-cols-[210px_1fr]">
         <CarStage model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} label={nameOf(own)} className="rounded-md max-md:hidden" />
         <div><h3 className="wide mb-1.5 text-lg">{nameOf(own)} {stop && <span className="text-base text-muted">· {say(stop, own)}</span>}</h3><CarCare car={own} full /></div></div>

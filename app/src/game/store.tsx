@@ -1,4 +1,5 @@
 "use client";
+import { company, hitOf } from "./insure";
 import { POT } from "./pot.ts";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useToast } from "@/components/ui/toast";
@@ -38,6 +39,7 @@ const messages: Record<ErrorCode, Text> = {
   dealer: ["Mobil di dealer baru saja berganti. Lihat susunan barunya.", "The dealer just changed the cars. Have a look at the new ones."],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
   land: ["Beli dulu lahannya di Toko", "Buy the land in the shop first"], building: ["Gedungnya masih dibangun", "The building is not finished yet"],
+  damaged: ["Mobil ini rusak. Perbaiki dulu", "This car is damaged. Have it fixed first"], insured: ["Mobil ini masih diasuransikan", "This car is still insured"], not_covered: ["Asuransinya tidak menanggung ini", "The insurance does not cover this"],
   truck_need: ["Pesanan ini butuh truk yang lebih besar", "This request needs a bigger truck"],
   aid_need: ["Pesanan ini butuh ambulans yang lebih bagus", "This request needs a better ambulance"], aid_rentals: ["Ambulansmu belum cukup sering disewa", "Your ambulances have not been rented often enough yet"],
   travel_few: ["Penumpangnya belum cukup untuk menutup biaya jalan", "Not enough riders yet to pay for the trip"], travel_profit: ["Untung travelmu belum cukup", "Your travel business has not made enough profit yet"],
@@ -83,6 +85,7 @@ export function GameProvider({ children, fallback }: { children: ReactNode; fall
         const up = out.reward.levels, level = up.at(-1), paid = up.map(levelReward), coins = formatAmount(paid.reduce((n, x) => n + x.coins, 0), lang), gems = paid.reduce((n, x) => n + (x.credits ?? 0), 0), cars = state.cars.filter((c) => up.some((l) => c.id === `level-${l}`)).map((c) => carModel(c.model).name).join(", ");
         if (level) toast({ tone: "level", title: t(`Naik ke level ${level}`, `You reached level ${level}`), detail: t(`Hadiah ${coins} koin${gems ? ` dan ${gems} gems` : ""}${cars ? `, ditambah mobil ${cars}` : ""}. Tangki semua mobil diisi penuh.`, `Reward: ${coins} coins${gems ? ` and ${gems} gems` : ""}${cars ? `, plus a car: ${cars}` : ""}. The tank is full again.`) });
       }
+      if (out.hit) { const h = out.hit, name = carModel(state.cars.find((c) => c.id === h.car)!.model).name; toast({ tone: "error", title: `${name}: ${t(...hitOf(h.id).name).toLowerCase()}`, detail: h.co ? t(`${company(h.co).name} menanggungnya. Tekan mobilnya untuk klaim.`, `${company(h.co).name} covers it. Press the car to make a claim.`) : t("Tekan mobilnya untuk memperbaiki.", "Press the car to have it fixed.") }); }
       return out;
     } catch (e) {
       play("no");

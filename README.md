@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Ada 43 mobil gembul, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Ada 43 mobil gembul, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
@@ -73,6 +73,29 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 1. Pilih **Balapan**, lalu tab **Lawan teman**. Di sana ada tetangga yang sudah terbuka dan semua orang yang kamu kenal dari kopdar.
 2. Pilih mobil mereka dan cara tandingnya: Apa adanya, atau Setara supaya tenaganya sama dengan mobilmu.
 3. Mau lawan lebih banyak? Naik level untuk membuka tetangga baru, dan ajak orang mengobrol di kopdar.
+
+## Asuransi mobil
+
+**Menara Asuransi** ada di **Peta kunjungan**, terbuka di level 5. Ini usaha orang lain: kamu nasabahnya, jadi tidak perlu lahan.
+
+Kira-kira sekali setiap 8 sampai 15 kali antar barang, jalan-jalan, atau balapan, satu mobilmu kena musibah: lecet, kaca retak, spion dicuri, bumper penyok, tertimpa dahan, kebanjiran, atau tabrakan beruntun. Mobil itu harus diperbaiki sebelum bisa jalan, dijual, atau diasuransikan lagi. Musibah hanya terjadi mulai level 5 kalau kamu punya 2 mobil atau lebih, dan tidak pernah pada mobil yang disewakan, latihan, atau mobil taruhan.
+
+Cara memperbaikinya:
+
+1. **Ajukan klaim**, kalau asuransinya menanggung musibah itu.
+2. **Bengkel**: bayar penuh, 1,5% sampai 10% dari nilai mobil, selesai 5 sampai 40 menit.
+3. **Perbaiki sendiri**: selalu gratis, tapi 1 sampai 4 jam.
+
+| Perusahaan | Yang ditanggung | Harga seminggu (dari nilai mobil) | Kamu bayar saat klaim | Lama | Batas klaim | Level |
+|---|---|---|---|---|---|---|
+| Hemat Aman | banjir, tabrakan | 0,6% | 10% | 40 menit | 1 | 5 |
+| Payung Teduh | kaca, dahan, banjir | 0,9% | tidak ada | 25 menit | 2 | 5 |
+| Tameng Gajah | lecet, spion, bumper, tabrakan | 1,2% | 10% | 20 menit | 2 | 5 |
+| Gembul Proteksi | semuanya | 1,8% | 10% | 15 menit | 3 | 6 |
+| Kilat Klaim | semuanya | 2,4% | 10% | 2 menit | 3 | 8 |
+| Sultan Proteksi | semuanya, ditambah uang jajan 20% | 3,4% | tidak ada | 5 menit | 5 | 10 |
+
+Satu asuransi untuk satu mobil, 7 atau 30 hari (30 hari lebih murah per harinya). Nilai mobil dihitung antara 2.000 dan 60.000 koin. Setiap masa asuransi tanpa klaim memotong harga berikutnya 10%, paling banyak 30%. Perpanjang atau ganti perusahaan bisa mulai 2 hari sebelum habis. Semua nama perusahaannya karangan.
 
 ## Beli lahan untuk usahamu
 

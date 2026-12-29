@@ -1075,6 +1075,15 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Found on the way.** Four cards in a row were too narrow on a phone held sideways; there are two now.
 - **First guess.** Prices, pay and times.
 
+## Car insurance (v2.01, 2026-12-29)
+
+- **Asked for.** An insurance system for cars with several companies, not one of the owner's businesses.
+- **Accidents came along.** Nothing in the game could damage a car, so insurance would have had no use. Now something small happens about once every 8 to 15 drives, from level 5 and with two cars or more. A damaged car waits until it is fixed.
+- **Never stuck.** Fixing it at home is free and takes 1 to 4 hours. Rented-out cars, practice, stakes and the knockout are left alone.
+- **How.** Six made-up companies differ in what they cover, the price, your own share, the speed and the number of claims. The policy sits on the car. Quiet policies make the next one up to 30% cheaper.
+- **Found on the way.** A row of cars in a fieldset made the window slide sideways on a phone; the test looks for that now.
+- **First guess.** Prices, the share of the bills and how often something happens.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
