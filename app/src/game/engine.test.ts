@@ -19,6 +19,7 @@ import * as tk from "./trucks.ts";
 import * as ld from "./land.ts";
 import * as wk from "./works.ts";
 import * as ev from "./ev.ts";
+import * as city from "../../scripts/city/plan.js";
 import { careFor, chargingAt, DEALER_CHARGE, freePlugs, HOME, homeDealer, NEW_POWER, plugsIn, speeds, stationGems, tokenDigits, tokens, WALLBOX } from "./charge.ts";
 import { evNumbers, lookOf } from "../../scripts/cars/ev.js";
 import { bodyOf } from "../../scripts/cars/models.js";
@@ -2171,4 +2172,11 @@ test("electric races keep a ladder of their own, and the adventure and the story
   // Nobody is out of reach: everybody on the town map can be beaten by a clean run with a car as strong as theirs.
   for (const r of [...cat.evRivals, ...cat.evBosses, ...cat.evSpots.flatMap((x) => x.racers)]) { const power = cat.rivalPower(r); assert.ok(ev.isEv(r.car) && judge(7, power, { power, skill: r.skill }, perfectRun(7, power)).won, r.id); }
   for (const x of cat.evSpots) assert.equal(new Set(x.racers.map((r) => r.car)).size, 3, x.id);
+});
+
+test("the town is one tidy plan: a block for every place, every lot and every dealer", () => {
+  assert.equal(city.LOTS, ld.SPOTS); assert.equal(city.evBlocks.length, ev.brands.length); const all = [...city.blocks, ...city.evBlocks];
+  assert.equal(new Set(all.map((b) => `${b.x},${b.y}`)).size, all.length, "no two on one block"); assert.equal(new Set(city.blocks.map((b) => b.id)).size, city.blocks.length);
+  for (const a of all) for (const b of all) if (a !== b) assert.ok(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) >= city.PITCH - 1e-9, "a street in between");
+  const { VIEW: V, PICTURE: P } = city; for (const b of all) { const x = (b.x - b.y) * 32, y = (b.x + b.y) * 16; assert.ok(x > V.x + 180 && x < V.x + V.w - 180 && y > V.y + 90 && y < V.y + V.h - 90, "whole on the map"); } assert.ok(P.x < V.x && P.y < V.y && P.x + P.w > V.x + V.w && P.y + P.h > V.y + V.h);
 });

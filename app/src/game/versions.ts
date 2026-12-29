@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.07", date: "2026-12-29", name: ["Kota baru", "A new town"], changes: [
+    ["Seluruh kota di Peta kunjungan dibangun ulang dalam 3D: jendela, pintu, etalase, AC di atap, pohon, lampu jalan, mobil, dan orang yang lewat. Tetap kartun dan gembul.", "The whole town on the map is built anew in 3D: windows, doors, shop fronts, coolers on the roofs, trees, street lamps, cars and people. Still a chubby cartoon."],
+    ["Tata letaknya rapi: setiap tempat punya bloknya sendiri di antara jalan dua lajur, dan Distrik EV menyambung langsung ke kota.", "A tidy plan: every place has a block of its own between streets with two lanes, and the EV District joins straight on to the town."],
+    ["Ke-36 dealer mobil listrik tetap berbeda bentuknya, sekarang jauh lebih detail. Ada juga taman, danau, dan taman bermain.", "The 36 dealers of electric cars still look all different, now with far more detail. There are parks, a lake and a playground too."],
+    ["Peta bisa diperbesar lebih dekat lagi. Usahamu tetap di tempatnya, dan progresmu tidak berubah.", "You can zoom in closer than before. Your businesses are still there, and nothing you own has changed."]] },
   { id: "2.06", date: "2026-12-29", name: ["Balapan mobil listrik", "Races for electric cars"], changes: [
     ["Mobil listrik dan mobil bensin sekarang balapan terpisah, di semua balapan. Pilih kelasnya di bagian atas jendela Balapan.", "Electric cars and gasoline cars now race apart, in every kind of race. Pick the kind at the top of the Races window."],
     ["Kelas listrik punya lawan, kejuaraan, piala, patungan, rekor, dan hadiah sendiri. Kemajuanmu di kelas bensin tetap ada.", "The electric kind has rivals, championships, cups, pots, records and prizes of its own. What you won with your other cars stays."],

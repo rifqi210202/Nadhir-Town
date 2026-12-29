@@ -215,7 +215,9 @@ Ongkos satu kursi Elf: 18 koin di hari biasa, 28 di akhir pekan, 36 di hari libu
 
 Hari libur 2027 mengikuti SKB pemerintah, termasuk Nyepi dan Waisak. Tahun 2028 sampai 2036 masih perkiraan dan bisa berbeda sehari dari pengumuman resmi.
 
-## Peta kota bisa digeser
+## Peta kota
+
+Sejak versi 2.07 seluruh kota di **Peta kunjungan** adalah model 3D: gedung dengan jendela dan etalase, jalan dua lajur dengan zebra cross, pohon, lampu, mobil, dan orang. Setiap tempat punya blok sendiri, dan Distrik EV menyambung langsung ke kota. Gambarnya dibuat dengan `npm run city` di folder `app`.
 
 Seret **Peta kunjungan** dengan jari atau mouse. Tombol di pojok kanan bawah memperbesar, memperkecil sampai seluruh kota terlihat, dan kembali ke garasimu.
 

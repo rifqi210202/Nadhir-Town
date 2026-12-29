@@ -52,7 +52,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S47 | `ClimateWindow` | `game/climate-window.tsx:50` | The five seasons, what each one does, and a look at the garage in any of them |
 | S52 | `GachaWindow` | `game/gacha-window.tsx:61` | The gacha: a pack of shadows on a night road, and one of them drives forward and is yours. The rules draw the car when you pay, so skipping the show changes nothing |
 | S53 | `GalleryWindow` | `game/gallery-window.tsx:37` | Every car of the game on one wall, and on the second tab the sets they belong to. A car that was never yours is locked and pale, but it can be looked at from all sides, and its card says where to get it |
-| S54 | `CityMap` | `game/city-map.tsx:125` | The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture |
+| S54 | `CityMap` | `game/city-map.tsx:63` | The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture |
 | S56 | `TillWindow` | `game/till-window.tsx:32` | Everything that earns coins by itself: what is full, how long the rest takes, and what you could add |
 | S57 | `LoftScene` | `game/loft.tsx:28` | the second floor. Look around, press a place to fill it |
 | S58 | `LevelWindow` | `game/level-window.tsx:30` | Every level with its prize and what opens there, ten at a time |
@@ -172,7 +172,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/chest-window.tsx` | 10 | openChest | The golden chest, our own drawing. Open, the lid leans back and the coins show. |
 | `game/cinema-lot.tsx` | 11 |  | The drive-in at night: a big screen, lanes of cars in front of it, the snack stand on the right and the projector at the back. |
 | `game/cinema-window.tsx` | 30 | startShow, growCinema, endShow | S96 to S99. The drive-in: choose a film, park the audience, bring the snacks, and count the stars. A show that is open goes on where it was. |
-| `game/city-map.tsx` | 39 |  | S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. |
+| `game/city-map.tsx` | 27 |  | S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. |
 | `game/climate-looks.ts` | 3 |  | The colors a season gives the town. `leaves` go from the dark side of a tree to its light spot, and the trees take turns with the sets. |
 | `game/climate-window.tsx` | 11 |  | Which light the garage is in. By itself it follows the clock of this device. |
 | `game/dare.tsx` | 6 | refuseDare | S40. A challenger rings. |
@@ -187,7 +187,6 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/energy.tsx` | 2 |  | What a car runs on, in words and as an icon. Electric cars have a battery, the others a tank. Without a car it names both. |
 | `game/engine-parts.tsx` | 9 | tuneRush, tuneDone, tuneUp | The level of a part as five lamps. The one that is being worked on blinks. |
 | `game/ev-dealer.tsx` | 8 | evBuy | The mark of an electric car. |
-| `game/ev-district.tsx` | 12 |  | The charging station stands on one of the two plots without a dealer, the other one has trees. |
 | `game/events-window.tsx` | 12 | enterShow | Everything that comes back by the calendar. |
 | `game/expo.tsx` | 17 | refuseExpo, claimExpo, enterExpo | S41. The committee writes: the hall opens, or the winners are known. |
 | `game/festive.tsx` | 6 |  | What an event hangs up around the garage. All drawn here. |
@@ -233,7 +232,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/pit-crew.tsx` | 11 | pickPit, hire | Who comes along, in one line above the rivals. Nothing to see before the tutorial is over. |
 | `game/plate-window.tsx` | 7 | fitPlate | S60. What the plate says and how it looks. The letters are free, a look is bought once for the whole garage. |
 | `game/play.tsx` | 4 |  |  |
-| `game/plot-art.tsx` | 12 |  | This one lies in front of everything else, so it is drawn last. |
+| `game/plot-art.tsx` | 2 |  | Where the pin of a business floats. |
 | `game/plot-window.tsx` | 8 | rushLand, buyLand | What the builders show: three steps of work, and 3 for the finished building. |
 | `game/pot.tsx` | 17 | leavePot | A racing helmet turned over and filled with coins. The dearer the table, the higher the heap. |
 | `game/prix-race.tsx` | 14 |  | The team race itself: two rows of cars on one road, and one push a lap. It decides nothing, the engine runs it again from the three moments. |
@@ -254,7 +253,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/season-tab.tsx` | 9 | seasonRest, seasonGift, seasonItem, seasonTask | S35. The event of the season: collect, do three tasks, trade for things that are never sold. |
 | `game/set-badge.tsx` | 4 |  | The colors and the sign of every car set. Our own drawings: no brand and no logo. |
 | `game/sets-tab.tsx` | 7 | claimSet | S74. The car sets: which cars belong together, which of them you have had, and the reward for all of them. |
-| `game/spklu-art.tsx` | 5 |  | The station on the map, around the middle of its plot: a canopy with solar panels, three chargers, a car that charges and a sign. |
+| `game/spklu-art.tsx` | 4 |  | The same station from close by, with your cars on the chargers. |
 | `game/spklu-window.tsx` | 3 |  | S151. The public charging station: every electric car you own with its battery, and the charger for at home. |
 | `game/sponsor-window.tsx` | 24 | checkSponsors, claimSponsor, quitSponsor, signSponsor, moveSponsor | The brands you race for, in one line above the rivals. Nothing to see before they know you. |
 | `game/stamps.tsx` | 15 |  | The stamps of the passport, the stamper and the paper. Everything is drawn here in one ink, with colors of its own. |

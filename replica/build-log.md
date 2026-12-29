@@ -1126,6 +1126,14 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Fixed on the way.** A save with an open distance race in an electric car was refused as damaged.
 - **Open races of before** run on: a cup or a bet that was started with an electric car can be finished. The final of an open pot for coins needs a car of the pot's own kind.
 
+## A new town (v2.07, 2026-12-29)
+
+- **Asked for.** A town that looks a little more realistic, with more detail, but still a cartoon, and a tidier plan for all of it.
+- **One photo instead of a drawing.** The boxes in SVG could not carry more detail: every window is a shape the browser has to lay out. The town is now a model in three.js, photographed once from the angle of the map. Only the pins, the car at the Ferrari dealer and your own businesses are drawn on top.
+- **One plan.** `scripts/city/plan.js` says where every block is. The model, the pins and the unit test all read it, so they cannot drift apart. Rows of five and four blocks, a street of two lanes between all of them, houses and fields around it.
+- **Nothing in a save changed.** A business keeps the number of its spot; that number is now a block.
+- **Size.** 1.6 MB for the town, loaded when the map opens, behind a small version of 0.2 MB that is there first.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

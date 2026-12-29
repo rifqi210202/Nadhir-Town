@@ -10,11 +10,6 @@ const roof = (x: number, y: number, w: number, d: number, z: number): Part[] => 
 /** Solar panels on the canopy. */
 const sun = (x: number, y: number, w: number, d: number, z: number, n: number): Part[] => Array.from({ length: n }, (_, i) => B(x + 0.12 + i * ((w - 0.12) / n), y + 0.14, z, (w - 0.12) / n - 0.12, d - 0.28, 0.06, PANEL));
 
-/** The station on the map, around the middle of its plot: a canopy with solar panels, three chargers, a car that charges and a sign. */
-export const spkluParts: Part[] = [...[-1.35, 1.2].map((x) => B(x, -1.15, 0, 0.14, 0.14, 1.3, K)), ...[-0.95, 0, 0.95].flatMap((x) => post(x, -0.75, 0.62)), ...roof(-1.6, -1.55, 3.2, 1.35, 1.3), ...sun(-1.6, -1.55, 3.2, 1.35, 1.54, 4),
-  B(-1.28, 0.1, 0.1, 0.72, 1.35, 0.3, "#35a5e0"), B(-1.2, 0.35, 0.4, 0.56, 0.75, 0.24, K), B(-1.2, 0.35, 0.64, 0.56, 0.75, 0.04, "#35a5e0"), B(-1.15, 1.45, 0.2, 0.16, 0.02, 0.1, GOLD), B(-0.85, 1.45, 0.2, 0.16, 0.02, 0.1, GOLD),
-  B(1.32, 1.2, 0, 0.2, 0.2, 1.5, K), B(1.05, 1.25, 1.05, 0.62, 0.14, 0.75, GREEN), B(1.3, 1.39, 1.38, 0.13, 0.01, 0.3, GOLD), B(1.2, 1.39, 1.34, 0.26, 0.01, 0.08, GOLD), B(1.24, 1.39, 1.12, 0.13, 0.01, 0.26, GOLD)];
-
 const LANE = 2.7, VIEW = { x: -330, y: -128, w: 800, h: 400 };
 const Bolt = ({ x, y, z, k }: { x: number; y: number; z: number; k: number }) => { const at = (u: number, v: number) => [x + u * k, y, z + v * k] as [number, number, number]; return <polygon points={points(at(0.16, 1), at(-0.3, 0.4), at(-0.02, 0.4), at(-0.16, -0.1), at(0.32, 0.56), at(0.04, 0.56))} fill={GOLD} />; };
 /** The same station from close by, with your cars on the chargers. */
