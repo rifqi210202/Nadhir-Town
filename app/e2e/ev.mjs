@@ -1,6 +1,6 @@
 import { brands, evCars, evModel, evToday } from "../src/game/ev.ts";
 /** S150 the EV District on the map, a dealer, buying and using an electric car, the market and the gallery. */
-export async function electric({ page, errors, ctx, check, shot, save, patch, menu, button, tab, close, fits, resume }) {
+export async function electric({ page, errors, ctx, check, shot, save, patch, menu, button, tab, close, fits, drive, resume }) {
   await resume("bought"); const dialog = page.getByRole("dialog"), settle = (ms = 300) => page.waitForTimeout(ms), stage = dialog.getByTestId("ev-stage"), ready = async (box = stage) => { await box.locator("canvas[data-status=ready]").first().waitFor({ timeout: 40_000 }); await settle(500); };
   const day = await page.evaluate(() => new Date().toISOString().slice(0, 10)), today = evToday("wuling", day), id = today[0], car = evModel(id), rich = () => patch((s) => { Object.assign(s, { level: 30, xp: 43_600, coins: 900_000, credits: 50, trips: [] }); });
   await rich(); await button(/^Peta kunjungan/).first().click(); await dialog.locator("[data-dealer]").first().waitFor(); check(await dialog.locator("[data-dealer]").count() === 36, "36 dealers on the map");
@@ -20,6 +20,7 @@ export async function electric({ page, errors, ctx, check, shot, save, patch, me
   // Races and the dyno, which all draw or measure the car in a way of their own.
   await menu("Balapan"); const uid = (await save()).cars.find((c) => c.model === id).id, choice = dialog.getByRole("combobox").first();
   for (const name of await dialog.getByRole("tab").allInnerTexts()) { await tab(name); await settle(500); if (await choice.count() && await choice.locator(`option[value="${uid}"]`).count()) await choice.selectOption(uid); await settle(900); await shot(`S12-listrik-${name.toLowerCase().replace(/\W+/g, "-")}`); check(await dialog.count() > 0 && await page.getByText("Ada yang macet").count() === 0, `races, ${name}: opens with an electric car`); } await close();
+  await menu("Balapan"); await tab("Peta kota"); await choice.selectOption(uid); await button("Latihan").click(); await page.getByText("Tunggu hijau").waitFor(); await drive(); await page.getByText("Reaksi", { exact: true }).waitFor({ timeout: 12000 }); await shot("S14-listrik"); check(true, "an electric car drives a race to the finish"); await close();
   // The market and the gallery.
   await rich(); await button(/^Pasar/).or(page.getByRole("navigation").getByRole("button", { name: /Pasar/ })).first().click(); await tab("Mobil Listrik"); await settle(800); await shot("S-pasar-listrik"); await fits("the market of electric cars"); check(await dialog.getByRole("article").count() > 0, "the market has a tab of electric cars"); await close();
   await button(/^Galeri mobil/).first().click(); await dialog.locator("[data-ev-car]").first().waitFor(); check(await dialog.locator("[data-ev-car]").count() === evCars.length, `${evCars.length} electric cars in the gallery`); await dialog.getByRole("radio", { name: /^Mobil listrik/ }).check({ force: true }); await settle(800); await shot("S53-listrik"); await fits("the gallery of electric cars");
