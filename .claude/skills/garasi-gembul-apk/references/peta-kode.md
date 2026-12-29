@@ -160,7 +160,7 @@ Semua di `app/src/game`. 74 modul dipakai langsung oleh APK lewat `@game/<nama>`
   Ekspor: seasonOf, blocks, block, crosses, CLEAR, needleAt, greens, isHit, GOODS, boughtKey, goodsAt, trailOf, trailNow. Tipe: Stop, Trail, BlockId, Block, GoodId, Good, Pack
 - **`travel.ts`** (15 KB). The travel business: your own vans take people from Jakarta to Bandung and back. The office starts with one Elf; the profit opens more vans and the Hiace. What kind of day it is, the promos and the people on a trip follow from the calendar and the seed, so only the vans and the queues are saved.
   Ekspor: cities, across, kinds, costOf, TRAVEL, spots, wib, startOf, easter, holidayOn, days, cuts, PROMO_DAYS, promoOn, dayInfo, calendar, newTravel, ranks, rankOf, waiting, fareOf, fewest, offerOf, stories, depart, profitOf, arrived, travelCalls, isTravel. Tipe: CityId, VanKind, DayKind, Promo, DayInfo, Trip, Van, Travel, Offer, TravelResult
-- **`trucks.ts`** (16 KB). Nadh Truck: trucks for hire. You need money for the first one, a Colt L300 pickup; every rental brings some back, and bigger trucks get bigger work. The same truck gets another body for every job: an open bed, a box, a cage for animals, or a kitchen. What people ask for follows from the seed and a counter, so only the trucks …
+- **`trucks.ts`** (16 KB). Nadh Truck: trucks for hire. The business starts with one truck, a Colt L300 pickup. Every rental brings money, and with money you trade up: nothing else is asked, as the owner wants it. The same truck gets another body for every job: an open bed, a box, a cage for animals, or a kitchen. What people ask for follows from the …
   Ekspor: truckKinds, truckStep, HAUL, truckBays, bodies, isFood, isBig, bodyName, truckJobs, truckJob, truckRanks, truckRank, newFleet, truckOrders, nextHauls, truckOffer, truckStories, truckOut, haulProfit, trucksBack, truckCalls, isFleet. Tipe: TruckKind, TruckBody, TruckJobId, Haul, Truck, Fleet, TruckOrder, FleetResult
 - **`versions.ts`** (96 KB). 
   Ekspor: versions. Tipe: Version
@@ -244,7 +244,7 @@ Dipanggil lewat `run(state, aksi, input, now)`. `now` adalah milidetik. Hasilnya
 | 977 | `buyVan` | `{ to: number }` | One more Elf. The profit so far decides whether the business can carry it. |
 | 979 | `upgradeVan` | `{ van: number }` | Trades an Elf that stands still for a Hiace. |
 | 981 | `passTrucks` | `{ n: number }` | Four other requests for a truck. Free, and as often as you like. |
-| 983 | `buyTruck` | `{ to: number }` | A Colt L300 for the next free place in the yard of Nadh Truck. The first one takes nothing but money. |
+| 983 | `buyTruck` | `{ to: number }` | Another Colt L300 for the next free place in the yard of Nadh Truck. The first one is there from the start. |
 | 985 | `upgradeTruck` | `{ car: number; to: tk.TruckKind }` | Trades a truck that stands still for the next one of the ladder. |
 | 990 | `rentTruck` | `{ n: number; pick: number; car: number }` | Rents a truck out for one of the four requests, with the body that the work needs. |
 | 1000 | `passAid` | `{ n: number }` | Three other requests for an ambulance. Free, and as often as you like. |
@@ -351,7 +351,7 @@ Dipanggil lewat `run(state, aksi, input, now)`. `now` adalah milidetik. Hasilnya
 
 ## Kode kesalahan
 
-"truck_need" \| "truck_rentals" \| "aid_need" \| "aid_rentals" \| "land" \| "building" \| "travel_few" \| "travel_profit" \| "block" \| "quiz_open" \| "cinema_day" \| "cinema_open" \| "sponsors" \| "sponsor_car" \| "sticker_others" \| "dream_day" \| "dream_open" \| "pot_day" \| "pot_open" \| "power" \| "team" \| "coins" \| "ended" \| "credits" \| "level" \| "workers" \| "bay_busy" \| "no_bay" \| "not_ready" \| "gone" \| "busy" \| "last_car" \| "layout" \| "no_room" \| "max" \| "color" \| "name" \| "claimed" \| "race" \| "fuel" \| "shop" \| "care" \| "engine_max" \| "tuning" \| "tutorial" \| "crew" \| "seats" \| "bet" \| "worth" \| "pals" \| "tokens" \| "price" \| "spin" \| "prints" \| "dealer" \| "yard" \| "parts" \| "projects" \| "outbid" \| "sale" \| "sales" \| "meet" \| "wish"
+"truck_need" \| "aid_need" \| "aid_rentals" \| "land" \| "building" \| "travel_few" \| "travel_profit" \| "block" \| "quiz_open" \| "cinema_day" \| "cinema_open" \| "sponsors" \| "sponsor_car" \| "sticker_others" \| "dream_day" \| "dream_open" \| "pot_day" \| "pot_open" \| "power" \| "team" \| "coins" \| "ended" \| "credits" \| "level" \| "workers" \| "bay_busy" \| "no_bay" \| "not_ready" \| "gone" \| "busy" \| "last_car" \| "layout" \| "no_room" \| "max" \| "color" \| "name" \| "claimed" \| "race" \| "fuel" \| "shop" \| "care" \| "engine_max" \| "tuning" \| "tutorial" \| "crew" \| "seats" \| "bet" \| "worth" \| "pals" \| "tokens" \| "price" \| "spin" \| "prints" \| "dealer" \| "yard" \| "parts" \| "projects" \| "outbid" \| "sale" \| "sales" \| "meet" \| "wish"
 
 Teks dua bahasanya ada di `messages` pada `store.tsx`.
 

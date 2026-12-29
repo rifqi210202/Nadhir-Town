@@ -1,4 +1,4 @@
-// Nadh Truck: trucks for hire. You need money for the first one, a Colt L300 pickup; every rental brings some back, and bigger trucks get bigger work.
+// Nadh Truck: trucks for hire. The business starts with one truck, a Colt L300 pickup. Every rental brings money, and with money you trade up: nothing else is asked, as the owner wants it.
 // The same truck gets another body for every job: an open bed, a box, a cage for animals, or a kitchen. What people ask for follows from the seed and a counter, so only the trucks and the counters are saved.
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
@@ -6,20 +6,20 @@ import { random } from "./race.ts";
 type Text = readonly [string, string];
 const MIN = 60_000;
 export type TruckKind = "l300" | "rangga" | "dyna" | "giga" | "dutro" | "fuso" | "ud";
-/** The ladder, from the first truck to the best. `price` is what you pay to trade the one before for it, `rentals` how often you must have rented out by then, and `pay` multiplies what a job brings. */
-export const truckKinds: { id: TruckKind; name: string; price: number; rentals: number; pay: number; says: Text }[] = [
-  { id: "l300", name: "Mitsubishi Colt L300", price: 0, rentals: 0, pay: 1, says: ["Pickup sejuta umat. Kecil, tapi baknya tidak pernah kosong.", "The pickup everybody knows. Small, but never empty for long."] },
-  { id: "rangga", name: "Toyota Hilux Rangga", price: 6000, rentals: 4, pay: 1.25, says: ["Hidungnya panjang, mukanya gagah, baknya lebih lega.", "A longer nose, a tougher face and a roomier bed."] },
-  { id: "dyna", name: "Toyota Dyna", price: 10_000, rentals: 10, pay: 1.55, says: ["Truk sungguhan pertamamu. Sapi pun muat.", "Your first real truck. Even cows fit."] },
-  { id: "giga", name: "Isuzu Elf Giga", price: 17_000, rentals: 22, pay: 1.95, says: ["Irit solar dan betah jalan malam.", "Sips its fuel, and loves the road at night."] },
-  { id: "dutro", name: "Hino Dutro", price: 27_000, rentals: 40, pay: 2.4, says: ["Kuat menanjak sambil membawa besi.", "Climbs any hill with a load of steel."] },
-  { id: "fuso", name: "Mitsubishi Fuso", price: 40_000, rentals: 65, pay: 2.95, says: ["Kepala kuning yang dihormati di semua terminal.", "The yellow face that every depot respects."] },
-  { id: "ud", name: "UD Trucks", price: 60_000, rentals: 100, pay: 3.7, says: ["Rodanya sepuluh, kabinnya setinggi rumah. Rajanya jalan raya.", "Ten wheels, and a cab as tall as a house. King of the highway."] },
+/** The ladder, from the first truck to the best. `price` is what you pay to trade the one before for it, and `pay` multiplies what a job brings. */
+export const truckKinds: { id: TruckKind; name: string; price: number; pay: number; says: Text }[] = [
+  { id: "l300", name: "Mitsubishi Colt L300", price: 0, pay: 1, says: ["Pickup sejuta umat. Kecil, tapi baknya tidak pernah kosong.", "The pickup everybody knows. Small, but never empty for long."] },
+  { id: "rangga", name: "Toyota Hilux Rangga", price: 6000, pay: 1.25, says: ["Hidungnya panjang, mukanya gagah, baknya lebih lega.", "A longer nose, a tougher face and a roomier bed."] },
+  { id: "dyna", name: "Toyota Dyna", price: 10_000, pay: 1.55, says: ["Truk sungguhan pertamamu. Sapi pun muat.", "Your first real truck. Even cows fit."] },
+  { id: "giga", name: "Isuzu Elf Giga", price: 17_000, pay: 1.95, says: ["Irit solar dan betah jalan malam.", "Sips its fuel, and loves the road at night."] },
+  { id: "dutro", name: "Hino Dutro", price: 27_000, pay: 2.4, says: ["Kuat menanjak sambil membawa besi.", "Climbs any hill with a load of steel."] },
+  { id: "fuso", name: "Mitsubishi Fuso", price: 40_000, pay: 2.95, says: ["Kepala kuning yang dihormati di semua terminal.", "The yellow face that every depot respects."] },
+  { id: "ud", name: "UD Trucks", price: 60_000, pay: 3.7, says: ["Rodanya sepuluh, kabinnya setinggi rumah. Rajanya jalan raya.", "Ten wheels, and a cab as tall as a house. King of the highway."] },
 ];
 export const truckStep = (k: TruckKind) => truckKinds.findIndex((x) => x.id === k);
 export const HAUL = { level: 7, xp: 8, perHour: 10 } as const;
-/** Every place in the yard: what the Colt L300 for it costs, and how often you must have rented out by then. */
-export const truckBays: { price: number; rentals: number }[] = [{ price: 5000, rentals: 0 }, { price: 7000, rentals: 8 }, { price: 11_000, rentals: 25 }, { price: 16_000, rentals: 60 }];
+/** Every place in the yard, and what the Colt L300 for it costs. The first one comes with the business. */
+export const truckBays: number[] = [0, 7000, 11_000, 16_000];
 
 /** What stands behind the cab, in the livery of whoever rents it: Nadh Truck is only the name of the business. `bed` is the empty one; the pictures have a column for each. */
 export type TruckBody = "bed" | "veg" | "goods" | "live" | "parcel" | "mart" | "super" | "moving" | "fish" | "stage" | "coffee" | "snack";
@@ -66,7 +66,7 @@ export const truckRank = (rentals: number) => truckRanks.findLastIndex((r) => re
 export type Haul = { job: TruckJobId; start: number; end: number; pay: number; cost: number; tip: number; story: number };
 export type Truck = { id: number; kind: TruckKind; /** What stood behind the cab on the last job. */ body: TruckBody; job?: Haul };
 export type Fleet = { seed: number; /** Counts the lists of requests seen so far. */ n: number; /** The best truck of the ladder when this list was drawn, so a new truck does not chase the requests away. */ top: number; cars: Truck[]; /** Rentals that came back. */ rentals: number; /** All pay and tips minus all costs. */ profit: number };
-export const newFleet = (seed: number): Fleet => ({ seed, n: 0, top: 0, cars: [], rentals: 0, profit: 0 });
+export const newFleet = (seed: number): Fleet => ({ seed, n: 0, top: 0, cars: [{ id: 1, kind: "l300", body: "bed" }], rentals: 0, profit: 0 });
 export type TruckOrder = { job: TruckJobId; pay: number };
 /** The four requests of now. The first can be done with any truck, the second is always for a food truck, and the last may ask for the next truck of the ladder. */
 export function truckOrders(a: Pick<Fleet, "seed" | "n" | "top">): TruckOrder[] {
@@ -98,12 +98,12 @@ export function truckOut(a: Fleet, c: Truck, o: TruckOrder, now: number) {
 }
 export const haulProfit = (x: Haul) => x.pay + x.tip - x.cost;
 export const trucksBack = (a: Pick<Fleet, "cars">, now: number) => a.cars.filter((c) => c.job && now >= c.job.end);
-/** The red dot on the map: the yard is still empty, or a truck came back. */
-export const truckCalls = (s: Pick<State, "fleet">, now: number) => !s.fleet.cars.length || trucksBack(s.fleet, now).length > 0;
+/** The red dot on the map: nothing was rented out yet, or a truck came back. */
+export const truckCalls = (s: Pick<State, "fleet">, now: number) => (!s.fleet.rentals && s.fleet.cars.every((c) => !c.job)) || trucksBack(s.fleet, now).length > 0;
 export type FleetResult = { rentals: (Haul & { car: number; kind: TruckKind })[]; pay: number; tips: number; cost: number; profit: number; /** The new rank. */ rank?: number };
 
 export const isFleet = (x: unknown): x is Fleet => {
-  const a = x as Fleet, whole = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0; if (!a || typeof a !== "object" || ![a.seed, a.n, a.top, a.rentals, a.profit].every(whole) || a.top >= truckKinds.length || !Array.isArray(a.cars) || a.cars.length > truckBays.length) return false;
+  const a = x as Fleet, whole = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0; if (!a || typeof a !== "object" || ![a.seed, a.n, a.top, a.rentals, a.profit].every(whole) || a.top >= truckKinds.length || !Array.isArray(a.cars) || !a.cars.length || a.cars.length > truckBays.length) return false;
   return a.cars.every((c, i) => { if (!c || typeof c !== "object" || c.id !== i + 1 || !truckKinds.some((k) => k.id === c.kind) || !bodies.includes(c.body)) return false; const v = c.job; if (v === undefined) return true;
     if (!v || typeof v !== "object") return false; const j = truckJobs.find((q) => q.id === v.job); return !!j && [v.start, v.end, v.pay, v.cost, v.tip, v.story].every(whole) && v.end > v.start && v.end - v.start <= j.min * MIN && v.pay <= j.pay * 7 && v.cost === j.cost && v.tip <= v.pay && v.story < truckStories.length; });
 };

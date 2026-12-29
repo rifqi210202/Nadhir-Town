@@ -94,10 +94,11 @@ Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi dan te
 
 Usaha sewa truk di **Peta kunjungan**, terbuka di level 7 setelah lahannya dibeli di Toko dan gudangnya jadi. Lama dibangunnya 14 jam, atau langsung jadi dengan gems.
 
-1. Tekan **Nadh Truck** di peta, lalu beli truk pertamamu, **Mitsubishi Colt L300**, seharga 5.000 koin.
+1. Tekan **Nadh Truck** di peta. Awalnya kamu punya satu truk, **Mitsubishi Colt L300**, dan itu gratis.
 2. Selalu ada empat pesanan. Satu di antaranya untuk **food truck**: kopi atau jajanan. Tekan **Sewakan**, dan truknya keluar 15 menit sampai 8 jam, juga waktu gamenya ditutup. Tidak ada yang cocok? Tekan **Cari yang lain**.
 3. Bak dan livery truknya otomatis mengikuti penyewanya. "Nadh Truck" hanya nama usahanya, jadi hanya tertulis di gudang.
 4. Setelah kembali, **ambil hasilnya**. Solar, kru, dan bahan sudah dipotong.
+5. Kalau uangnya cukup, ganti ke truk yang lebih besar. Tidak ada syarat lain selain uang.
 
 | Yang menyewa | Bentuk truk |
 |---|---|
@@ -105,17 +106,17 @@ Usaha sewa truk di **Peta kunjungan**, terbuka di level 7 setelah lahannya dibel
 | Paket, minimarket, supermarket, pindahan, ikan segar, panggung konser | Truk box kecil, atau truk box besar mulai Toyota Dyna |
 | Kopi susu, jajanan | Food truck |
 
-| Truk | Harga ganti | Terbuka setelah | Bayaran |
-|---|---|---|---|
-| Mitsubishi Colt L300 | 5.000 koin (beli pertama) | langsung | x1 |
-| Toyota Hilux Rangga | 6.000 koin | 4 kali sewa | x1,25 |
-| Toyota Dyna | 10.000 koin | 10 kali sewa | x1,55 |
-| Isuzu Elf Giga | 17.000 koin | 22 kali sewa | x1,95 |
-| Hino Dutro | 27.000 koin | 40 kali sewa | x2,4 |
-| Mitsubishi Fuso | 40.000 koin | 65 kali sewa | x2,95 |
-| UD Trucks | 60.000 koin | 100 kali sewa | x3,7 |
+| Truk | Harga ganti | Bayaran |
+|---|---|---|
+| Mitsubishi Colt L300 | gratis dari awal | x1 |
+| Toyota Hilux Rangga | 6.000 koin | x1,25 |
+| Toyota Dyna | 10.000 koin | x1,55 |
+| Isuzu Elf Giga | 17.000 koin | x1,95 |
+| Hino Dutro | 27.000 koin | x2,4 |
+| Mitsubishi Fuso | 40.000 koin | x2,95 |
+| UD Trucks | 60.000 koin | x3,7 |
 
-Truk ke-2 terbuka setelah 8 kali sewa (7.000 koin), ke-3 setelah 25 kali (11.000 koin), dan ke-4 setelah 60 kali (16.000 koin). Lima pangkat menaikkan bayaran sampai 30%.
+Kamu juga bisa menambah truk ke-2 (7.000 koin), ke-3 (11.000 koin), dan ke-4 (16.000 koin). Lima pangkat menaikkan bayaran sampai 30%.
 
 ## Sewa ambulans
 

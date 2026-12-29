@@ -229,7 +229,7 @@ export type Outcome = { /** What the trucks that came back earned, see trucks.ts
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "truck_need" | "truck_rentals" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "truck_need" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -979,11 +979,11 @@ export const actions = {
   upgradeVan(s: State, i: { van: number }): Outcome { const t = s.travel, v = t.vans.find((x) => x.id === i.van); need(v, "gone"); if (v.kind === "hiace") return {}; need(!v.trip, "busy"); need(t.profit >= tv.TRAVEL.upgrade.profit, "travel_profit"); pay(s, { coins: -tv.TRAVEL.upgrade.price }); v.kind = "hiace"; return {}; },
   /** Four other requests for a truck. Free, and as often as you like. */
   passTrucks(s: State, i: { n: number }): Outcome { if (i.n !== s.fleet.n) return {}; depot(s); tk.nextHauls(s.fleet); return {}; },
-  /** A Colt L300 for the next free place in the yard of Nadh Truck. The first one takes nothing but money. */
-  buyTruck(s: State, i: { to: number }): Outcome { const a = s.fleet; if (a.cars.length >= i.to) return {}; const x = tk.truckBays[a.cars.length]; need(x && i.to === a.cars.length + 1, "gone"); depot(s); need(a.rentals >= x.rentals, "truck_rentals"); pay(s, { coins: -x.price }); a.cars.push({ id: i.to, kind: "l300", body: "bed" }); return {}; },
+  /** Another Colt L300 for the next free place in the yard of Nadh Truck. The first one is there from the start. */
+  buyTruck(s: State, i: { to: number }): Outcome { const a = s.fleet; if (a.cars.length >= i.to) return {}; const x = tk.truckBays[a.cars.length]; need(x && i.to === a.cars.length + 1, "gone"); depot(s); pay(s, { coins: -x }); a.cars.push({ id: i.to, kind: "l300", body: "bed" }); return {}; },
   /** Trades a truck that stands still for the next one of the ladder. */
   upgradeTruck(s: State, i: { car: number; to: tk.TruckKind }, now: number): Outcome {
-    const c = s.fleet.cars.find((x) => x.id === i.car), to = tk.truckStep(i.to); need(c && to >= 0, "gone"); const at = tk.truckStep(c.kind); if (at >= to) return {}; need(to === at + 1, "gone"); depot(s); need(!c.job, "busy"); const k = tk.truckKinds[to]; need(s.fleet.rentals >= k.rentals, "truck_rentals");
+    const c = s.fleet.cars.find((x) => x.id === i.car), to = tk.truckStep(i.to); need(c && to >= 0, "gone"); const at = tk.truckStep(c.kind); if (at >= to) return {}; need(to === at + 1, "gone"); depot(s); need(!c.job, "busy"); const k = tk.truckKinds[to];
     pay(s, { coins: -k.price }); c.kind = k.id; happened(s, "truck_upgraded", now); return {};
   },
   /** Rents a truck out for one of the four requests, with the body that the work needs. */

@@ -139,8 +139,8 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S143 | `CarShop` | `game/windows.tsx:116` | with the land for your businesses, and your own cars on the last tab so stored cars stay reachable |
 | S144 | `AmbulanceWindow` | `game/ambulance-window.tsx:64` | The hospital: the yard with your ambulances, what people ask for, every car, and the ladder up to the Alphard |
 | S145 | `AmbulanceWindow` | `game/ambulance-window.tsx:64` | The hospital: the yard with your ambulances, what people ask for, every car, and the ladder up to the Alphard |
-| S146 | `TruckWindow` | `game/truck-window.tsx:64` | Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD |
-| S147 | `TruckWindow` | `game/truck-window.tsx:64` | Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD |
+| S146 | `TruckWindow` | `game/truck-window.tsx:58` | Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD |
+| S147 | `TruckWindow` | `game/truck-window.tsx:58` | Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD |
 
 ## Semua file tampilan
 
@@ -262,7 +262,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/trail-stops.tsx` | 29 | clearBlock, travel, trailBuy | S114. Something lies on the road: drive straight over it with the right car, use a tow rope, clear it by hand, or take the long way around. |
 | `game/trail-window.tsx` | 9 | travel | Shown after the last boss. |
 | `game/travel-window.tsx` | 18 | departVan, upgradeVan, buyVan, collectVans | S141 and S142. The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos. |
-| `game/truck-window.tsx` | 17 | upgradeTruck, buyTruck, rentTruck, collectTrucks, passTrucks | S146 and S147. Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD. |
+| `game/truck-window.tsx` | 15 | upgradeTruck, buyTruck, rentTruck, collectTrucks, passTrucks | S146 and S147. Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD. |
 | `game/visit.tsx` | 28 | visit, help | S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or … |
 | `game/wash-window.tsx` | 17 | washCar | S61. Wash a dirty car by hand: soap, then water. The coins come when it is clean. |
 | `game/weather.tsx` | 5 |  | What falls from the sky in each season. One small tile is repeated over the whole layer, and only the layer moves, so a phone has little to do. |
