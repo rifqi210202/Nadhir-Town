@@ -131,7 +131,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S135 | `SchoolWindow` | `game/school-window.tsx:171` | to S137. The driving school, from the hall to the report |
 | S136 | `Drive` | `game/school-window.tsx:90` | The lesson itself. Every change of the keys is written down, and the engine of the game drives the lesson again from that |
 | S138 | `Office` | `game/taxi-window.tsx:59` | The office: your rating and rank, the prizes of the day, and three people who want a ride now |
-| S138 | `TaxiWindow` | `game/taxi-window.tsx:160` | to S140. The online taxi, from the office to the receipt |
+| S138 | `TaxiWindow` | `game/taxi-window.tsx:163` | to S140. The online taxi, from the office to the receipt |
 | S139 | `Drive` | `game/taxi-window.tsx:77` | The ride. Like in the driving school every change of the keys is written down, and the engine of the game drives it again from that |
 
 ## Semua file tampilan

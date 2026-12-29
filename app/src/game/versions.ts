@@ -3,6 +3,8 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "1.95", date: "2026-12-29", name: ["Peta lebih lega", "Room for the map"], changes: [
+    ["Peta kecil di taxi online tidak lagi menempel pada kotak rating.", "The small map of the online taxi no longer touches the rating."]] },
   { id: "1.94", date: "2026-12-29", name: ["Gembul di mana-mana", "Chubby everywhere"], changes: [
     ["Di HP dan browser yang kartu grafisnya tidak bisa dipakai, mobil di sekolah mengemudi dan taxi online sekarang gembul seperti di garasi, dengan bentuk, livery, pelek, ban, body kit, dan pelatnya sendiri.", "On phones and browsers whose graphics card can not be used, the cars of the driving school and the online taxi are now as chubby as in the garage, with their own shape, livery, rims, tires, body kit and plate."],
     ["Sekolah mengemudi dan taxi online berjalan lagi di versi satu halaman.", "The driving school and the online taxi work again in the one-page version."]] },

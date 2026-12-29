@@ -1027,6 +1027,10 @@ The owner asked whether the car in the driving school could be chubby like the r
 - **Left out:** the color of window film and of shop lamps.
 - **A bug found on the way:** in the one-page version (`app/preview`) the taxi since v1.92 and the school since v1.93 did not wait for their 3D scene, so driving never started there. The browser tests play the normal version and did not notice. A rule test now checks that every window waits.
 
+## Room for the map (v1.95, 2026-12-29)
+
+On the owner's phone the small map of the taxi touched the rating above it: the map had a fixed place, and the rating was as high as that. The rating, the map and the words of the passenger now stand in rows that follow each other with 8 px between them. A browser test measures the gap.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -70,11 +70,11 @@ Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:
 Gedung hijau di **Peta kunjungan**, terbuka di level 3. Kamu bisa menarik penumpang kapan saja, tanpa batas dan tanpa bensin.
 
 1. Buka **Peta kunjungan**, tekan **Taxi**, lalu pilih satu dari tiga order. Tidak ada yang cocok? Tekan **Cari order lain**.
-2. Ikuti **panah biru** di jalur kiri. Berhenti di **kotak hijau** untuk menjemput, lalu antar sampai tujuan. Peta mini menunjukkan jalannya.
+2. Ikuti **panah biru** di jalur kiri. Berhenti di **kotak hijau** untuk menjemput, lalu antar sampai tujuan. Peta kecil di bawah rating menunjukkan jalannya.
 3. Rating mulai dari **5,0**. Menabrak, menerobos lampu merah, naik trotoar, dan terlambat menurunkannya. Di bawah 2,5 penumpangnya turun.
 4. Rating 4,5 ke atas mendapat **tip**. Penumpang yang **buru-buru** atau **minta santai** memberi dua kali lipat.
 
-Kotanya selalu 3D, juga di HP yang kartu grafisnya tidak bisa dipakai. Di sana gambarnya sedikit lebih sederhana: livery mobilmu tidak ikut terlihat.
+Kotanya selalu 3D, juga di HP yang kartu grafisnya tidak bisa dipakai. Mobilmu tetap gembul di sana, dengan livery, pelek, dan body kitnya. Hanya warna kaca film dan lampunya yang tidak ikut.
 
 Papan ketik: tombol panah atau WASD, dan V untuk ganti kamera. Tarif naik di jam sibuk (6 sampai 9 dan 16 sampai 19) dan malam hari. Penumpang ke-3, ke-6, dan ke-10 setiap hari memberi bonus, dan lima pangkat mitra menaikkan tarifmu sampai 50%.
 
