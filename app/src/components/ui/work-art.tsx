@@ -2,26 +2,31 @@ import clsx from "clsx";
 import type { AidKind } from "@/game/ambulance";
 import { trucks } from "@/game/tow";
 import type { VanKind } from "@/game/travel";
+import type { AngkotKind } from "@/game/angkot";
 import type { TruckBody, TruckKind } from "@/game/trucks";
 import type { Work, WorkType } from "@/game/works";
+import { AngkotPicture } from "./angkot-art";
 import { AmbulancePicture } from "./ambulance-art";
 import { TowTruck } from "./tow-art";
 import tow from "./tow-sheet.json";
+import angkotSheet from "./angkot-sheet.json";
 import { VanPicture } from "./travel-art";
 import { TruckPicture } from "./truck-art";
 import sheet from "./work-sheet.json";
 
+const angkots = angkotSheet.cars;
 export type WorkLook = { type: WorkType; kind: string; body?: TruckBody; paint?: string };
 export const workLook = (w: Pick<Work, "type" | "kind">, body?: TruckBody): WorkLook => ({ type: w.type, kind: w.kind, body, ...(w.type === "tow" && { paint: trucks[Number(w.kind) - 1].paint }) });
 
 /** Any vehicle of a business, from the front corner: the picture its own business uses. */
 export function WorkPicture({ type, kind, body, className }: WorkLook & { className?: string }) {
-  return type === "travel" ? <VanPicture kind={kind as VanKind} className={className} /> : type === "ambulance" ? <AmbulancePicture kind={kind as AidKind} className={className} /> : type === "truck" ? <TruckPicture kind={kind as TruckKind} body={body} className={className} /> : <TowTruck level={Number(kind)} className={className} />;
+  return type === "travel" ? <VanPicture kind={kind as VanKind} className={className} /> : type === "ambulance" ? <AmbulancePicture kind={kind as AidKind} className={className} /> : type === "angkot" ? <AngkotPicture kind={kind as AngkotKind} className={className} /> : type === "truck" ? <TruckPicture kind={kind as TruckKind} body={body} className={className} /> : <TowTruck level={Number(kind)} className={className} />;
 }
 
 /** How wide each picture is in metres, its height as a share of its width, and where the middle of the vehicle meets the ground in it. */
 const cut: Record<WorkType, { wide: number; tall: number; x: number; y: number }> = {
   travel: { wide: 3.7, tall: 0.8, x: 0.5, y: 0.782 }, ambulance: { wide: 3.5, tall: 0.875, x: 0.5, y: 0.791 }, truck: { wide: 4.75, tall: 411 / 420, x: 0.5, y: 0.833 },
+  angkot: { wide: angkots.wide, tall: angkots.frame[1] / angkots.frame[0], x: 0.5, y: angkots.foot },
   tow: { wide: tow.box[2] / tow.metre, tall: tow.box[3] / tow.box[2], x: (tow.mid[0] - tow.box[0]) / tow.box[2], y: (tow.mid[1] - tow.box[1]) / tow.box[3] },
 };
 const { size: [W, H], places, metre } = sheet, part = (v: number) => `${v * 100}%`;

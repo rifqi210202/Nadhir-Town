@@ -52,7 +52,7 @@ window.town = (brands) => {
 const SHARP = 1.25;
 /** The five businesses and the three steps of a building site, side by side, each on a ground that can be seen through. */
 window.lots = () => {
-  const names = ["travel", "taxi", "tow", "hospital", "truck", 0, 1, 2], k = 1.25, out = document.createElement("canvas"); out.width = CUT.w * k * 4; out.height = CUT.h * k * 2; const g = out.getContext("2d"); g.imageSmoothingQuality = "high";
-  names.forEach((n, i) => { const scene = new THREE.Scene(), b = new Bag(), r = random(i * 31 + 7); b.at(0, 0, (b) => { if (typeof n === "string") businesses[n](b, r); else site(b, n, r); }, 0, 0.98, H); scene.add(b.mesh(material)); lights(scene, 0, 0, 9); g.drawImage(shoot(scene, CUT, k * 2), (i % 4) * CUT.w * k, Math.floor(i / 4) * CUT.h * k, CUT.w * k, CUT.h * k); }); return [out.toDataURL("image/webp", 0.86)];
+  const names = ["travel", "taxi", "tow", "hospital", "truck", "angkot", 0, 1, 2], k = 1.25, out = document.createElement("canvas"); out.width = CUT.w * k * 5; out.height = CUT.h * k * 2; const g = out.getContext("2d"); g.imageSmoothingQuality = "high";
+  names.forEach((n, i) => { const scene = new THREE.Scene(), b = new Bag(), r = random(i * 31 + 7); b.at(0, 0, (b) => { if (typeof n === "string") businesses[n](b, r); else site(b, n, r); }, 0, 0.98, H); scene.add(b.mesh(material)); lights(scene, 0, 0, 9); g.drawImage(shoot(scene, CUT, k * 2), (i % 5) * CUT.w * k, Math.floor(i / 5) * CUT.h * k, CUT.w * k, CUT.h * k); }); return [out.toDataURL("image/webp", 0.86)];
 };
 window.ready = true;

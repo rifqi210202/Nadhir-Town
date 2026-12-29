@@ -1134,6 +1134,16 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Nothing in a save changed.** A business keeps the number of its spot; that number is now a block.
 - **Size.** 1.6 MB for the town, loaded when the map opens, behind a small version of 0.2 MB that is there first.
 
+## The Angkot Garage (v2.08, 2026-12-29)
+
+- **Asked for.** A business that rents out public minibuses, 19 models from the oplet to electric shuttles, up to 20 at once, gasoline and electric clearly apart, with routes in Jakarta and Tangerang.
+- **No ladder.** Any model can be bought for the next free place, or traded for one that stands still by paying the difference. So the models a player ever had are written down (`had`), for the gallery.
+- **Two kinds.** Gasoline pays 3 coins a kilometre. Electric ones pay for kWh at the price of the largest token, earn 10% more, and one request in four is for them alone. The Panther and the L300 are diesels, and count as gasoline here.
+- **Requests stay fair.** The first one can always be done by the oplet, and a new angkot does not chase away the list on screen.
+- **3D.** One builder with a row of numbers and a face per model. Places on the boards, no brands.
+- **Six businesses, six spots.** The map is full now: a seventh business needs a new block.
+- **Checked** with the unit tests and with `e2e/angkot.mjs` at 1440 and 390 px. The full browser test was skipped, as the owner asked. Prices and pay are a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

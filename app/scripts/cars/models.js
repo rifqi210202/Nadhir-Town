@@ -211,7 +211,7 @@ export const ambulances = Object.fromEntries(Object.entries({
 
 /** The trucks of Nadh Truck, from the first to the best. Only the cab is a "car": its ends are the ends of the cab, the rear wheels stand behind it, and scripts/trucks/scene.js puts the bed, the box or the kitchen on top.
  * `cab` is how long the cab is, `load` how long the part behind it, `deck` how high that stands. These are metres of the game already, so nothing here goes through chubby(). */
-const truck = ({ cab: L, load, deck, R, belt, roof, half, foot = 0.05, lean = 0.3, nose = 0, noseY = belt, sill = 0.24, corner = 0.12, round = 0.3, rim, panels, paint, axles = 1 }) => {
+export const truck = ({ cab: L, load, deck, R, belt, roof, half, foot = 0.05, lean = 0.3, nose = 0, noseY = belt, sill = 0.24, corner = 0.12, round = 0.3, rim, panels, paint, axles = 1 }) => {
   const f = L / 2, b = -f, rear = b - 0.07 - load, foot2 = f - nose - foot, axle = rear + (axles > 1 ? 0.96 : 0.24) + R + (axles > 1 ? 0 : load * 0.12);
   return { cab: L, load, deck, paint, axles, rear, sill, spoiler: 0, lip: null, hood: null, stripe: 0, twoTone: 0, whiteRoof: 0, rails: 0, neat: 1, round, corner, tuck: 0.09, flare: 0.015, half, crown: 0.1, loft: 1, tall: 1, tire: 0.36, wheelR: R, scaleX: 1, high: 1.75, rim, panels, length: L,
     ends: [b, f], bed: null, wheels: [axle, f - R - 0.17, ...(axles > 1 ? [axle - R * 2 - 0.07] : [])],

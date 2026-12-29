@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 61 kendaraan gembul: 18 kendaraan usaha dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, menjalankan Garasi Angkot dengan rute Jakarta dan Tangerang, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 187 kendaraan gembul: 107 mobil listrik, 37 kendaraan usaha, dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
@@ -80,7 +80,7 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 
 - **Garasi usaha**: semua kendaraan usahamu berdiri menurut jenisnya. Yang sedang disewa tetap terlihat, dengan tanda **Disewa** (travel: **Di jalan**) dan sisa waktunya. Ketuk satu untuk memutarnya dalam 3D atau membuka usahanya.
 - **Koleksi**, tab Koleksi mobil: daftar yang sama, di bawah mobil pribadimu.
-- **Galeri mobil**: 168 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha dan mobil listrik yang terkunci berwarna abu-abu.
+- **Galeri mobil**: 187 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha dan mobil listrik yang terkunci berwarna abu-abu.
 
 | Jenis | Jumlah | Kendaraan |
 |---|---|---|
@@ -89,6 +89,7 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 | Mobil travel | 2 | Isuzu Elf, Toyota Hiace |
 | Ambulans | 6 | Mitsubishi Colt L300, Suzuki APV, Daihatsu Gran Max, Hyundai Starex Mover, Toyota Hiace, Toyota Alphard 2026 |
 | Truk sewa | 7 | Mitsubishi Colt L300, Toyota Hilux Rangga, Toyota Dyna, Isuzu Elf Giga, Hino Dutro, Mitsubishi Fuso, UD Trucks |
+| Angkot | 19 | 15 bensin dan 4 listrik, lihat Garasi Angkot di bawah |
 | Mobil derek | 3 | Derek Si Tua, Derek Si Kekar, Derek Raja Jalan |
 
 Taxi online memakai mobil pribadimu, jadi tidak punya kendaraan sendiri.
@@ -140,19 +141,46 @@ Satu asuransi untuk satu mobil, 7 atau 30 hari (30 hari lebih murah per harinya)
 
 ## Beli lahan untuk usahamu
 
-Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, dan Nadh Truck, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
+Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, dan Garasi Angkot, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
 
 | Usaha | Terbuka di level | Harga lahan | Lama dibangun |
 |---|---|---|---|
 | Taxi online | 3 | 1.000 koin | 3 jam |
 | Travel | 4 | 2.500 koin | 12 jam |
 | Derek | 5 | 1.200 koin | 6 jam |
+| Garasi Angkot (sewa angkot bensin dan listrik) | 5 | 1.800 koin | 7 jam |
 | Rumah sakit (sewa ambulans) | 6 | 2.000 koin | 8 jam |
 | Nadh Truck (sewa truk dan food truck) | 7 | 3.000 koin | 14 jam |
 
 Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 6 tempat kosong. Di sana terlihat proyeknya lengkap dengan derek bangunan dan sisa waktunya. Pembangunan tetap berjalan walau gamenya ditutup, dan usahanya bisa dipakai setelah gedungnya jadi. Tidak mau menunggu? Tekan **Percepat** di Toko atau di proyeknya: 1 gems untuk setiap jam yang tersisa.
 
 Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi dan tetap di tempatnya. Tempat lain, seperti bioskop dan sekolah mengemudi, selalu ada di peta.
+
+## Garasi Angkot
+
+Usaha sewa angkot di **Peta kunjungan**, terbuka di level 5 setelah lahannya dibeli di Toko dan garasinya jadi.
+
+1. Tekan **Angkot** di peta. Satu **Morris Minor Traveler (Oplet)** sudah menunggu, gratis.
+2. Selalu ada empat pesanan dengan rute di **Jakarta** dan **Tangerang**, misalnya Blok M – Ciledug atau Poris Plawad – Bandara Soetta. Satu angkot untuk satu penyewa, keluar 15 menit sampai 8 jam, juga waktu gamenya ditutup.
+3. Setelah kembali, **ambil hasilnya**. Biaya jalannya sudah dipotong.
+4. **Tambah angkot** satu per satu sampai **20**, model apa saja, dengan **koin atau gems**. Angkot yang sedang berdiri bisa **ditukar tambah**: kamu hanya membayar selisihnya.
+
+| Tingkat | Model |
+|---|---|
+| 1 | Morris Minor Traveler (Oplet), Daihatsu Midget (Bemo), Honda TN360 |
+| 2 | Daihatsu Hijet 1000, Mitsubishi Jetstar, Mitsubishi Colt T120, Daihatsu Zebra (Espass) |
+| 3 | Suzuki Carry, Mitsubishi Colt T120SS, Toyota Kijang |
+| 4 | Daihatsu Gran Max, Wuling Formo, Isuzu Panther, Mitsubishi Colt L300 |
+| 5 bensin | Toyota HiAce |
+| 5 listrik | Foton eTruckMate, Wuling Mitra EV, DFSK Gelora E, MAB Niaga EV |
+
+| | Bensin | Listrik |
+|---|---|---|
+| Biaya jalan | 3 koin per km | 1 kWh (9 koin) per 8 km |
+| Bonus hijau | tidak ada | bayaran +10% |
+| Pesanan khusus | film jadul dan wisata kota tua untuk angkot tua | Mikrotrans EV, Feeder Kota, dan tiga lainnya |
+
+Semua angkot ada di **Galeri mobil**, abu-abu dan terkunci sampai kamu punya. Angkot milikmu berdiri di **Garasi usaha** dan **Koleksi**, juga selagi disewa, dengan tanda Disewa dan sisa waktunya.
 
 ## Nadh Truck
 

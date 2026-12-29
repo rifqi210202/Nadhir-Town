@@ -19,6 +19,7 @@ import { spinBoxes } from "@/game/spin";
 import { useGame, useNow } from "@/game/store";
 import { knownWorks, works, workTypes, type WorkType } from "@/game/works";
 import { WorkPicture, workLook } from "@/components/ui/work-art";
+import { FuelBadge } from "@/components/ui/angkot-art";
 import { WorkExhibit } from "./work-exhibit";
 import { SetBadge } from "./set-badge";
 import { SetsTab } from "./sets-tab";
@@ -81,6 +82,7 @@ export function GalleryWindow({ onClose, onBrand, onBusiness, onLand, onMine, on
               <li key={w.id}><button type="button" data-work={w.id} onClick={() => setWork(w.id)} className={clsx("relative flex h-full w-full flex-col items-center overflow-hidden rounded-md border-3 border-accent bg-surface pb-2 text-center hover:brightness-105", has ? "shadow-card" : "border-dashed")}>
                 <span aria-hidden className="mb-1.5 flex w-full grow items-end justify-center bg-linear-to-b from-accent-soft to-surface"><WorkPicture {...workLook(w, w.type === "truck" ? "goods" : undefined)} className={clsx("w-full max-w-40", !has && grey)} /></span>
                 {!has && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-pill bg-hud text-on-hud"><Lock className="size-4" strokeWidth={3} /></span>}
+                {w.fuel && <FuelBadge fuel={w.fuel} className="absolute top-1.5 left-1.5" />}
                 <span className={clsx("px-1.5 text-sm leading-4 font-bold", !has && "text-muted")}>{t(...w.name)}</span><span className="text-xs text-muted">{t(...x.business)}{!has && <span className="sr-only">, {t("terkunci", "locked")}</span>}</span></button></li>); })}</ul>
           </section>); })}
         {!here.some(shown) && <p className="py-8 text-center text-muted">{show === "open" ? t("Belum ada mobil yang terbuka di sini.", "No car is unlocked here yet.") : t("Semua mobil di sini sudah terbuka. Hebat!", "Every car here is unlocked. Well done!")}</p>}

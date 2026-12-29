@@ -2,11 +2,12 @@
 import * as THREE from "three";
 import { ball, box, bush, cloud, dice, group, lamp, land, mat, place, put, shop, tower, tree, tube } from "../towns/toys.js";
 
-const W = 1680, H = 760, N = 24, many = (n, f) => Array.from({ length: n }, (_, i) => f(i)), PLACES = [-7.35, -2.45, 2.45, 7.35], FRONT = 3.6;
-const letters = (text, w, h, back, ink, [x, y, z]) => { const o = document.createElement("canvas"); o.width = 1024; o.height = Math.round((1024 * h) / w); const g = o.getContext("2d"); g.fillStyle = back; g.fillRect(0, 0, o.width, o.height); g.fillStyle = ink; g.font = `900 ${o.height * 0.74}px Baloo, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, o.width / 2, o.height * 0.54, o.width * 0.94); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); m.position.set(x, y, z); return m; };
+export const PLACES = [-7.35, -2.45, 2.45, 7.35], FRONT = 3.6;
+const W = 1680, H = 760, N = 24, many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+export const letters = (text, w, h, back, ink, [x, y, z]) => { const o = document.createElement("canvas"); o.width = 1024; o.height = Math.round((1024 * h) / w); const g = o.getContext("2d"); g.fillStyle = back; g.fillRect(0, 0, o.width, o.height); g.fillStyle = ink; g.font = `900 ${o.height * 0.74}px Baloo, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, o.width / 2, o.height * 0.54, o.width * 0.94); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); m.position.set(x, y, z); return m; };
 /** A door that rolls up, open as far as `up`. */
-const gate = (x, up) => [box(3.3, 3.3, 0.1, "#1c2b3a", [x, 0.1, -2.98], { r: 0.03 }), box(3.5, 3.5, 0.06, "#ff8a1c", [x, 0.1, -3.02], { r: 0.05 }), many(9, (i) => (i * 0.36 >= up ? box(3.2, 0.32, 0.12, i % 2 ? "#dfe7ee" : "#cbd6df", [x, 0.12 + i * 0.36, -2.93], { r: 0.03 }) : null)).filter(Boolean), up ? [box(1.0, 0.8, 0.5, "#d29a5a", [x - 0.8, 0.1, -2.7], { r: 0.03 }), box(0.8, 0.6, 0.5, "#c98a4a", [x + 0.4, 0.1, -2.7], { r: 0.03 })] : []];
-const crate = (x, y, z, c = "#d29a5a", w = 0.9) => [box(w, w * 0.8, w, c, [x, y, z], { r: 0.03 }), box(w * 0.16, w * 0.82, w * 1.02, "#f3e2bd", [x, y, z], { r: 0.01 })];
+export const gate = (x, up) => [box(3.3, 3.3, 0.1, "#1c2b3a", [x, 0.1, -2.98], { r: 0.03 }), box(3.5, 3.5, 0.06, "#ff8a1c", [x, 0.1, -3.02], { r: 0.05 }), many(9, (i) => (i * 0.36 >= up ? box(3.2, 0.32, 0.12, i % 2 ? "#dfe7ee" : "#cbd6df", [x, 0.12 + i * 0.36, -2.93], { r: 0.03 }) : null)).filter(Boolean), up ? [box(1.0, 0.8, 0.5, "#d29a5a", [x - 0.8, 0.1, -2.7], { r: 0.03 }), box(0.8, 0.6, 0.5, "#c98a4a", [x + 0.4, 0.1, -2.7], { r: 0.03 })] : []];
+export const crate = (x, y, z, c = "#d29a5a", w = 0.9) => [box(w, w * 0.8, w, c, [x, y, z], { r: 0.03 }), box(w * 0.16, w * 0.82, w * 1.02, "#f3e2bd", [x, y, z], { r: 0.01 })];
 function world(r) {
   return [land(110, 70, "#86cf5c", () => 0, { at: [0, 0, -20], n: 60 }),
     box(90, 0.05, 3, "#59636e", [0, 0, 9.4], { r: 0.01, shade: false }), many(40, (i) => box(0.9, 0.02, 0.12, "#ffd23f", [-30 + i * 1.6, 0.045, 9.3], { r: 0.005, shade: false })), box(24, 0.08, 9.8, "#dfe7ee", [0, 0, 2.6], { r: 0.03 }), box(23.4, 0.1, 9.4, "#8c97a3", [0, 0, 2.8], { r: 0.03 }),
@@ -22,10 +23,10 @@ function world(r) {
     [[-9.6, 13, -24, 1.3], [10, 14, -26, 1.5]].map(([x, y, z, k]) => place(cloud(r, k), x, y, z))];
 }
 /** Many pictures with the sun and the camera moved a hair each time, added up, as in scripts/travel/route.js. */
-export function yard() {
+export function yard(view = world) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), o = document.createElement("canvas"); o.width = 4; o.height = 256; const g = o.getContext("2d"), s = g.createLinearGradient(0, 0, 0, 256); ["#2f9bea", "#9fdcfb", "#eefaff"].forEach((c, i) => s.addColorStop([0, 0.32, 0.5][i], c)); g.fillStyle = s; g.fillRect(0, 0, 4, 256); scene.background = new THREE.CanvasTexture(o); scene.background.colorSpace = THREE.SRGBColorSpace; scene.fog = new THREE.Fog("#d4effb", 50, 120);
-  scene.add(group(world(dice(23)))); const light = (c, p) => { const l = new THREE.DirectionalLight(c, p), k = l.shadow; l.castShadow = true; k.mapSize.set(4096, 2048); Object.assign(k.camera, { left: -24, right: 24, top: 17, bottom: -17, near: 1, far: 90 }); k.bias = -0.0006; k.normalBias = 0.03; l.target.position.set(0, 1, -3); scene.add(l, l.target); return l; };
+  scene.add(group(view(dice(23)))); const light = (c, p) => { const l = new THREE.DirectionalLight(c, p), k = l.shadow; l.castShadow = true; k.mapSize.set(4096, 2048); Object.assign(k.camera, { left: -24, right: 24, top: 17, bottom: -17, near: 1, far: 90 }); k.bias = -0.0006; k.normalBias = 0.03; l.target.position.set(0, 1, -3); scene.add(l, l.target); return l; };
   const sun = light("#fff1d0", 2.9), dome = light("#cfeaff", 1.2), cam = new THREE.PerspectiveCamera(17, W / H, 1, 160); scene.add(new THREE.HemisphereLight("#cfeaff", "#8fbf6a", 1.2)); cam.position.set(0, 15.5, 42); cam.lookAt(0, 2.7, 0); cam.updateMatrixWorld();
   /** Where the middle of every place lies in the picture, and how wide a metre is there, in parts of its size. */
   const seen = (x) => { const v = new THREE.Vector3(x, 0.1, FRONT).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; }, places = PLACES.map(seen), metre = seen(1)[0] - 0.5;
