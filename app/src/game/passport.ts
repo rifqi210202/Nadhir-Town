@@ -1,7 +1,7 @@
 // The adventure passport: one stamp for every place you have been to, and a reward for every full page.
 // Towns of the story and race places follow from what was won there, so old saves have them at once. Everything else is written down when it happens.
 import { AUCTION, HALL } from "./auction.ts";
-import { spots, tours, trails, TRAIL } from "./catalog.ts";
+import { EV, spots, tours, trails, TRAIL } from "./catalog.ts";
 import { DEALER } from "./dealer.ts";
 import type { State } from "./engine.ts";
 import { EXPO } from "./expo.ts";
@@ -51,7 +51,7 @@ function wins(s: Who, id: string, champion: boolean) {
   if (!s.story.seed) return 0; const chapter = chapters.findIndex((c) => `town:${c.place}` === id);
   return modes.filter((m) => s.story.done[m.id] > 0 && s.story.done[m.id] > roadOf(s.story.seed, m.id).chapters[chapter].at(champion ? -1 : 0)!.index).length;
 }
-export const wasAt = (s: Who, p: Place) => s.passport.been.includes(p.id) || (p.page === "street" ? (s.street[p.id.slice(7)] ?? 0) > 0 : p.way === "story" && wins(s, p.id, false) > 0);
+export const wasAt = (s: Who, p: Place) => s.passport.been.includes(p.id) || (p.page === "street" ? ((s.street[p.id.slice(7)] ?? 0) > 0 || (s.street[EV + p.id.slice(7)] ?? 0) > 0) : p.way === "story" && wins(s, p.id, false) > 0);
 /** Champions beaten in a town, one star for every difficulty. */
 export const starsOf = (s: Who, p: Place) => (p.way === "story" ? wins(s, p.id, true) : 0);
 export const stampOf = (s: Pick<State, "passport">, p: Place): number | undefined => s.passport.stamps[p.id];

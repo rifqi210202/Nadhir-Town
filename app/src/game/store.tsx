@@ -24,6 +24,7 @@ const messages: Record<ErrorCode, Text> = {
   yard: ["Mobil rongsokan ini sudah tidak ada. Lihat yang baru.", "This wreck is gone. Have a look at the new ones."], parts: ["Suku cadangnya belum cukup", "You do not have enough parts yet"], projects: ["Bengkel rongsokan penuh. Selesaikan satu mobil dulu.", "The workshop corner is full. Finish a car first."],
   outbid: ["Keduluan! Harganya sudah naik.", "Somebody was quicker. The price went up."], sale: ["Selesaikan dulu lelang yang sedang berjalan", "Finish the sale that is going on first"], sales: ["Jatah lelang mobilmu hari ini sudah habis", "You cannot bring more cars to the auction today"],
   pot_day: [`Balapan taruhan koin paling banyak ${POT.perDay} kali sehari`, `At most ${POT.perDay} coin races a day`], pot_open: ["Selesaikan dulu taruhan koinmu yang masih berjalan", "Finish the coin race you are in first"],
+  kind: ["Mobil listrik dan mobil bensin balapannya terpisah", "Electric cars and gasoline cars race apart from each other"],
   power: ["Tenaga mobil ini melebihi batas kelasnya", "This car is over the power limit of the class"],
   team: ["Jumlah mobil di tim belum pas", "The team does not have the right number of cars"],
   cinema_day: ["Bioskop tutup sampai besok", "The cinema is closed until tomorrow"],

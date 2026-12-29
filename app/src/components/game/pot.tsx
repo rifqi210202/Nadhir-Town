@@ -11,9 +11,10 @@ import * as cat from "@/game/catalog";
 import type { Challenger } from "@/game/dare";
 import { carPower, carStop, tripOf, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
-import { field, nextSpot, POT, potId, potOf, potRace, table, tables, takerOf, usedOn, type Spot, type Table } from "@/game/pot";
+import { field, nextSpot, POT, potId, potOf, potRace, table, tablesFor, takerOf, usedOn, type Spot, type Table } from "@/game/pot";
 import { seconds } from "@/game/race";
 import { useGame, useNow } from "@/game/store";
+import { useFreeCars, useKind } from "./race-kind";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { Says } from "./dare";
 import { PitReport, PitRow } from "./pit-crew";
@@ -24,7 +25,7 @@ import { useEnergy, useWorn } from "./energy";
 
 /** A racing helmet turned over and filled with coins. The dearer the table, the higher the heap. */
 export function PotIcon({ x, className }: { x: Table; className?: string }) {
-  const id = useId(), rows = [7, 6, 5, 3, 2].slice(0, 2 + Math.min(3, tables.indexOf(x)));
+  const id = useId(), rows = [7, 6, 5, 3, 2].slice(0, 2 + Math.min(3, tablesFor(!!x.ev).indexOf(x)));
   return (
     <svg aria-hidden viewBox="0 0 120 104" className={className} strokeLinejoin="round" strokeLinecap="round">
       <defs><linearGradient id={`${id}a`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={x.color[0]} /><stop offset="1" stopColor={x.color[1]} /></linearGradient><linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff6b8" /><stop offset=".45" stopColor="#ffce2e" /><stop offset="1" stopColor="#d18a00" /></linearGradient></defs>
@@ -55,15 +56,15 @@ function Bracket({ spot, stage, over, small }: { /** In a narrow window. */ smal
 type Go = { onEnter: (table: string, car: string) => void; onRace: (car: string) => void; onResume: () => void; onCrew: () => void };
 /** S73. The five tables, or the knockout that is on. */
 export function PotTab({ pick, onPick, ...go }: Go & { pick: string | null; onPick: (id: string | null) => void }) {
-  const { state } = useGame(), { t } = useLang(), energy = useEnergy(), now = useNow(1000), left = POT.perDay - usedOn(state, now), open = state.pot.open;
+  const { state } = useGame(), { t } = useLang(), energy = useEnergy(), ev = !!useKind()?.ev, now = useNow(1000), left = POT.perDay - usedOn(state, now), open = state.pot.open;
   if (open) return <Knockout spot={open} stage={open.stage} {...go} />;
-  if (pick && left > 0 && state.level >= table(pick).level) return <Knockout key={pick} spot={nextSpot(state, pick, now)} stage={0} onBack={() => onPick(null)} {...go} />;
+  if (pick && !!table(pick).ev === ev && left > 0 && state.level >= table(pick).level) return <Knockout key={pick} spot={nextSpot(state, pick, now)} stage={0} onBack={() => onPick(null)} {...go} />;
   return (
     <>
       <div className="mb-3 rounded-md border-2 border-accent bg-accent-soft p-3"><h3 className="wide text-lg text-accent">{t("Pemenang membawa pulang semua koin", "The winner takes all the coins")}</h3>
         <p className="text-sm">{t(`Empat pembalap patungan koin yang sama banyak, lalu adu gugur: semifinal, kemudian final. Menang dua kali, semua koinnya milikmu. Kalah sekali, koin patunganmu hilang.`, `Four drivers put in the same number of coins and race a knockout: a semifinal, then the final. Win twice and all the coins are yours. Lose once and your entry is gone.`)}</p>
         <p role="status" className={clsx("mt-1 text-sm font-bold", !left && "text-warning")}>{left ? t(`Sisa hari ini: ${left} dari ${POT.perDay}`, `Left today: ${left} of ${POT.perDay}`) : t("Jatah hari ini habis. Besok boleh ikut lagi.", "That was all for today. You can enter again tomorrow.")}</p></div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tables.map((x) => { const low = state.level < x.level, poor = state.coins < x.entry; return (
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tablesFor(ev).map((x) => { const low = state.level < x.level, poor = state.coins < x.entry; return (
         <li key={x.id} className="flex flex-col overflow-hidden rounded-md border-2 border-line shadow-card"><div className="relative h-24 bg-cover bg-center short:h-18" style={{ backgroundImage: picture(`${x.place}-wide`) }}><div className={clsx("absolute inset-0 bg-linear-to-t from-hud/80 to-hud/5", low && "backdrop-grayscale")} /><PotIcon x={x} className={clsx("absolute top-1 right-2 h-20 drop-shadow-[0_2px_0_rgb(0_0_0/.3)] short:h-14", low && "opacity-60 grayscale")} />
           <h4 className="wide lettering absolute bottom-1.5 left-3 text-lg leading-5 text-surface">{t(...x.name)}</h4></div>
           <div className="flex grow items-center gap-2 p-3 short:p-2"><div className="min-w-0 grow text-sm leading-5"><p className="flex flex-wrap items-center gap-x-1.5">{t("Bayar", "Entry")} <Price amount={x.entry} currency="coins" className="text-sm" /></p><p className="flex flex-wrap items-center gap-x-1.5 font-bold">{t("Isi", "Pot")} <Price amount={potOf(x)} currency="coins" className="text-sm" /></p><p className="text-muted">{t(...x.mood)}</p></div>
@@ -75,7 +76,7 @@ export function PotTab({ pick, onPick, ...go }: Go & { pick: string | null; onPi
 
 function Knockout({ spot, stage, onBack, onEnter, onRace, onResume, onCrew }: Go & { spot: Spot; stage: 0 | 1; onBack?: () => void }) {
   const { state, act, pending } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText(), x = table(spot.table), open = state.pot.open, run = open?.run ?? null, [leaving, setLeaving] = useState(false);
-  const cars = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(() => (nextCar(cars, (c) => !carStop(state, c, now)) ?? cars[0])?.id), own = cars.find((c) => c.id === mine) ?? cars[0], stop = own ? carStop(state, own, now) : null, foe = own ? potRace(potId(spot, stage, run?.power ?? carPower(own)))! : null;
+  const cars = useFreeCars(), [mine, setMine] = useState(() => (nextCar(cars, (c) => !carStop(state, c, now)) ?? cars[0])?.id), own = cars.find((c) => c.id === mine) ?? cars[0], stop = own ? carStop(state, own, now) : null, foe = own ? potRace(potId(spot, stage, run?.power ?? carPower(own)))! : null;
   const top = useRef<HTMLDivElement>(null); useEffect(() => { top.current?.parentElement?.scrollTo(0, 0); }, []);
   const lost = run && (run.again || !state.cars.some((c) => c.id === run.car)), leave = () => act("leavePot", {}, "leave");
   return (
@@ -89,7 +90,7 @@ function Knockout({ spot, stage, onBack, onEnter, onRace, onResume, onCrew }: Go
       ) : (
         <div className="mt-3 grid items-start gap-3 md:grid-cols-2 short:grid-cols-2">
           {foe && <section aria-labelledby="foe" className="rounded-md border-2 border-line p-3"><h4 id="foe" className="wide mb-2 text-base">{stage ? t("Lawan di final", "Your rival in the final") : t("Lawan di semifinal", "Your rival in the semifinal")}</h4><Says who={foe.person} line={foe.person.hello} />
-            <div className="mt-2 flex items-center gap-3"><span aria-hidden className="w-28 shrink-0"><CarSprite model={foe.rival.car} paint={foe.rival.paint} rim={foe.rival.rim} view="side" className="-my-[8%]" /></span><p className="min-w-0 text-sm"><b className="block">{cat.carModel(foe.rival.car).name}</b>{cat.powerAt(foe.rival.car, foe.rival.engine)} HP</p></div></section>}
+            <div className="mt-2 flex items-center gap-3"><span aria-hidden className="w-28 shrink-0"><CarSprite model={foe.rival.car} paint={foe.rival.paint} rim={foe.rival.rim} view="side" className="-my-[8%]" /></span><p className="min-w-0 text-sm"><b className="block">{cat.carModel(foe.rival.car).name}</b>{cat.rivalPower(foe.rival)} HP</p></div></section>}
           <section aria-label={t("Mobilmu", "Your car")} className="rounded-md border-2 border-line bg-surface-sunken p-3"><div className="mb-2 flex items-end gap-2"><CarSelect value={own?.id} onChange={setMine} /></div>{own && <CarCare car={own} onUse={setMine} />}<PitRow onPick={onCrew} />
             <Button className="w-full" disabled={!own || !!stop || (!open && state.coins < x.entry)} loading={pending === "pot"} onClick={() => (open ? onRace(own!.id) : onEnter(x.id, own!.id))}>{own && stop ? say(stop, own) : open ? t("Mulai final", "Start the final") : t(`Bayar ${x.entry.toLocaleString("id-ID")} koin dan balapan`, `Pay ${x.entry.toLocaleString("en-US")} coins and race`)}</Button>
             <p className="mt-2 text-sm text-muted">{open ? t("Finalnya menunggu. Kamu boleh isi bensin, cas baterai, atau servis dulu.", "The final waits for you. You can fill up, charge or have your car serviced first.") : t("Koinnya dibayar sekarang dan tidak kembali kalau kamu kalah. Start terlalu cepat juga dihitung kalah.", "You pay now, and the coins do not come back if you lose. A jumped start counts as lost too.")}</p></section>

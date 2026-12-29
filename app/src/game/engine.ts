@@ -237,7 +237,7 @@ export type Outcome = { /** Something happened to this car on the way, see insur
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "ev_livery" | "ev_fuel" | "no_charger" | "plugs" | "token" | "damaged" | "insured" | "not_covered" | "truck_need" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "kind" | "ev_livery" | "ev_fuel" | "no_charger" | "plugs" | "token" | "damaged" | "insured" | "not_covered" | "truck_need" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -494,11 +494,13 @@ function advertise(s: State, out: Outcome, on: (string | undefined)[], did: Part
   const ads = s.sponsor.deals.flatMap((d) => { const { target } = termsOf(d), add = on.includes(d.brand) && !d.got ? Math.min(did[d.goal] ?? 0, target - d.n) : 0; if (!on.includes(d.brand) || d.got || d.n >= target) return []; d.n += add; return [{ deal: d.id, add, full: d.n >= target }]; });
   return ads.length ? { ...out, ads } : out;
 }
+/** A car for a race of its own kind: electric cars never race the others. */
+function raceCar(s: State, id: string, now: number, ev: boolean): OwnedCar { const c = freeCar(s, id, now); need(isElectric(c) === ev, "kind"); return c; }
 /** Ends the open bet. The loser's car goes with everything on it. */
 function settle(s: State, won: boolean, now: number): Outcome {
   const o = s.bet.open; need(o, "race"); s.bet.open = null; s.bet = betNow(s, now);
   // Somebody from last week is not on this week's list, so there is nothing to tick off.
-  if (bettorsIn(s.bet.week).some((b) => b.id === o.rival)) s.bet.done[o.rival] = won ? "won" : "lost";
+  if (bettorsIn(s.bet.week, cat.isEvRace(o.rival)).some((b) => b.id === o.rival)) s.bet.done[o.rival] = won ? "won" : "lost";
   if (!won) { const car = s.cars.find((c) => c.id === o.car)!; s.cars = s.cars.filter((c) => c !== car); return { bet: { won, car }, reward: earn(s, { xp: cat.lossXp(cat.BET.xp) }) }; }
   const car: OwnedCar = structuredClone({ id: `won-${o.id}`, place: freeSpot(s, cat.CAR_SIZE), ...carOf(cat.bettor(o.rival)) }); s.cars.push(car);
   happened(s, "race_won", now); happened(s, "bet_won", now); return { bet: { won, car }, reward: earn(s, { xp: cat.BET.xp }) };
@@ -513,7 +515,7 @@ function knockout(s: State, o: OpenPot, won: boolean, now: number): Outcome {
 }
 /** Puts the car at the line for the next race of the open knockout. */
 function potStart(s: State, o: OpenPot, i: { id: string; car: string; seed: number }, now: number): Outcome {
-  const c = freeCar(s, i.car, now), crew = pitNow(s, now), free = pitSaves(s, crew, "fuel"), power = carPower(c); drive(s, c, cat.FUEL.perRace, now, free);
+  const c = raceCar(s, i.car, now, !!table(o.table).ev), crew = pitNow(s, now), free = pitSaves(s, crew, "fuel"), power = carPower(c); drive(s, c, cat.FUEL.perRace, now, free);
   o.run = { id: i.id, car: c.id, seed: i.seed, power, again: false }; s.race = { id: i.id, seed: i.seed, car: c.id, rival: potId(o, o.stage, power), practice: false, power, ...withPit(crew, free) }; return { race: s.race };
 }
 /** Writes one race into its season. The last one also gives the medal. */
@@ -565,7 +567,7 @@ function raceResult(s: State, r: NonNullable<State["race"]>, i: { inputs: RaceIn
     if (cat.isBoss(who.id)) {
       happened(s, "race_won", now); const stop = trailNow(s, now).here?.[0];
       // The map can change while the race is on. The win still pays like any other.
-      return stop?.boss === who.id ? { ...how, ...walk(s, stop, 0, now) } : { ...how, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
+      return stop?.boss === cat.plainId(who.id) ? { ...how, ...walk(s, stop, 0, now) } : { ...how, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
     }
     const won = (s.wins.by[who.id] = (s.wins.by[who.id] ?? 0) + 1); happened(s, "race_won", now);
     return won > cat.RACE.perDay ? { ...how, capped: true, reward: earn(s, { xp: cat.RACE.xp }) } : { ...how, reward: earn(s, { coins: cat.RACE.coins, xp: cat.RACE.xp }) };
@@ -873,14 +875,14 @@ export const actions = {
   openRace(s: State, i: { id: string; car: string; rival: string; practice: boolean; seed: number }, now: number): Outcome {
     if (s.race?.id === i.id) return { race: s.race };
     need(i.practice || !cat.isBettor(i.rival), "gone");
-    const c = freeCar(s, i.car, now), street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival), story = storyRace(s, i.rival), dare = dareRace(s, i.rival), champ = champRace(i.rival), duel = duelRace(s, i.rival); need(duel || !i.rival.startsWith("pal:"), "gone"); need((champ || !i.rival.startsWith("champ:")) && !i.rival.startsWith("pot:"), "ended");
+    const c = raceCar(s, i.car, now, cat.isEvRace(i.rival)), street = cat.streetOf(i.rival), boss = cat.isBoss(i.rival), story = storyRace(s, i.rival), dare = dareRace(s, i.rival), champ = champRace(i.rival), duel = duelRace(s, i.rival); need(duel || !cat.plainId(i.rival).startsWith("pal:"), "gone"); need((champ || !i.rival.startsWith("champ:")) && !i.rival.startsWith("pot:"), "ended");
     if (champ) { const l = champ.league, run = runNow(s, l.id, now); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= l.level, "level"); need(!i.practice && !over(run) && champId(l.id, run) === i.rival, "ended"); need(carPower(c) <= l.max, "power"); }
     // Matched to this very car, and only for the challenger who is waiting now.
     else if (dare) { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(!i.practice && dareNow(s, now)?.n === dare.n, "ended"); need(dare.power === carPower(c), "gone"); }
     else if (duel) { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(!i.practice && duel.power === carPower(c), "gone"); }
     else if (story) { need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= modeOf(story.mode).level, "level"); need(story.index <= s.story.done[story.mode], "not_ready"); }
     else need(i.practice || s.level >= (boss ? cat.TRAIL.level : street ? street.spot.level : cat.rival(i.rival).level), "level");
-    need(!boss || trailNow(s, now).here?.[0].boss === i.rival, "ended");
+    need(!boss || trailNow(s, now).here?.[0].boss === cat.plainId(i.rival), "ended");
     need(!street || street.stage <= (s.street[street.spot.id] ?? 0), "not_ready");
     const crew = pitNow(s, now), free = !i.practice && pitSaves(s, crew, "fuel"); if (!i.practice) drive(s, c, cat.FUEL.perRace, now, free);
     if (dare) { const day = dayOf(now), done = (s.dare.day === day ? s.dare.done : 0) + 1; s.dare = { ...s.dare, n: dare.n + 1, day, done, at: done >= DARE.perDay ? (Math.floor(now / 86_400_000) + 1) * 86_400_000 : now + DARE.next }; }
@@ -952,8 +954,8 @@ export const actions = {
   openBet(s: State, i: { id: string; car: string; rival: string; seed: number }, now: number): Outcome {
     if (s.race?.id === i.id) return { race: s.race };
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= cat.BET.level, "level"); s.bet = betNow(s, now); need(!s.bet.open, "bet");
-    const who = bettorsIn(s.bet.week).find((b) => b.id === i.rival); need(who, "ended"); need(!s.bet.done[who.id], "claimed"); need(s.cars.length > 1, "last_car");
-    const c = freeCar(s, i.car, now); need(carWorth(c) >= carWorth({ id: "", place: null, ...carOf(who) }), "worth"); const crew = pitNow(s, now), free = pitSaves(s, crew, "fuel"); drive(s, c, cat.FUEL.perRace, now, free);
+    const who = bettorsIn(s.bet.week, cat.isEvRace(i.rival)).find((b) => b.id === i.rival); need(who, "ended"); need(!s.bet.done[who.id], "claimed"); need(s.cars.length > 1, "last_car");
+    const c = raceCar(s, i.car, now, cat.isEvRace(who.id)); need(carWorth(c) >= carWorth({ id: "", place: null, ...carOf(who) }), "worth"); const crew = pitNow(s, now), free = pitSaves(s, crew, "fuel"); drive(s, c, cat.FUEL.perRace, now, free);
     s.bet.open = { id: i.id, rival: who.id, car: c.id, seed: i.seed, again: false }; s.race = { id: i.id, seed: i.seed, car: c.id, rival: who.id, practice: false, stake: true, power: carPower(c), ...withPit(crew, free) }; return { race: s.race };
   },
   /** A race that was cut off may be run once more: the same car, rival and luck. */
@@ -974,7 +976,7 @@ export const actions = {
   /** Drives a car to the start of a drift course. The fuel is gone, and so is a run that was not finished. */
   startDrift(s: State, i: { id: string; track: string; car: string; seed: number }, now: number): Outcome {
     if (s.drift.open?.id === i.id) return {}; const x = track(i.track); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= x.level, "level"); need(Number.isInteger(i.seed) && i.seed >= 0 && i.seed < 2 ** 31, "gone");
-    const c = freeCar(s, i.car, now); drive(s, c, cat.FUEL.perRace, now); s.drift.open = { id: i.id, track: x.id, car: c.id, seed: i.seed, power: carPower(c) }; return {};
+    const c = raceCar(s, i.car, now, !!x.ev); drive(s, c, cat.FUEL.perRace, now); s.drift.open = { id: i.id, track: x.id, car: c.id, seed: i.seed, power: carPower(c) }; return {};
   },
   /** Drives the run again from the moments the pedal moved, and pays for the place among the four. */
   finishDrift(s: State, i: { id: string; moves: number[] }, now: number): Outcome {
@@ -989,7 +991,7 @@ export const actions = {
   /** Puts a car on the grid of an oval. The fuel is gone, and so is a race that was not finished. */
   startOval(s: State, i: { id: string; oval: string; car: string; seed: number }, now: number): Outcome {
     if (s.oval.open?.id === i.id) return {}; const x = ov.oval(i.oval); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= x.level, "level"); need(Number.isInteger(i.seed) && i.seed >= 0 && i.seed < 2 ** 31, "gone");
-    const c = freeCar(s, i.car, now); drive(s, c, cat.FUEL.perRace, now); s.oval.open = { id: i.id, oval: x.id, car: c.id, seed: i.seed, power: carPower(c), crew: pitNow(s, now).length, foes: ov.pickFoes(s, i.seed) }; return {};
+    const c = raceCar(s, i.car, now, !!x.ev); drive(s, c, cat.FUEL.perRace, now); s.oval.open = { id: i.id, oval: x.id, car: c.id, seed: i.seed, power: carPower(c), crew: pitNow(s, now).length, foes: ov.pickFoes(s, i.seed) }; return {};
   },
   /** Drives the race again from everything that was pressed, and pays for the place among the eight. */
   finishOval(s: State, i: { id: string; moves: number[] }, now: number): Outcome {
@@ -1090,7 +1092,7 @@ export const actions = {
   /** Puts a car on the line for a race over a distance. The fuel is gone, and so is a race that was not finished. */
   startStrip(s: State, i: { id: string; strip: string; car: string; seed: number }, now: number): Outcome {
     if (s.strip.open?.id === i.id) return {}; const x = sr.strip(i.strip); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= x.level, "level"); need(Number.isInteger(i.seed) && i.seed >= 0 && i.seed < 2 ** 31, "gone");
-    const c = freeCar(s, i.car, now), help = helpOf(pitNow(s, now), s.pit.races); drive(s, c, cat.FUEL.perRace, now); s.strip.open = { id: i.id, strip: x.id, rung: sr.rungNow(s, x.id), car: c.id, model: c.model, seed: i.seed, power: carPower(c), top: cat.topAt(c.model, cat.tuned(c)), help: { start: help.start, shift: help.shift } }; return {};
+    const c = raceCar(s, i.car, now, !!x.ev), help = helpOf(pitNow(s, now), s.pit.races); drive(s, c, cat.FUEL.perRace, now); s.strip.open = { id: i.id, strip: x.id, rung: sr.rungNow(s, x.id), car: c.id, model: c.model, seed: i.seed, power: carPower(c), top: cat.topAt(c.model, cat.tuned(c)), help: { start: help.start, shift: help.shift } }; return {};
   },
   /** The moments something was pressed. The race is driven again from them. */
   finishStrip(s: State, i: { id: string; moves: number[] }, now: number): Outcome {
@@ -1098,7 +1100,7 @@ export const actions = {
     const x = sr.strip(o.strip), foe = sr.foeOf(o), r = sr.driveStrip(o, i.moves), ms = sr.msOf(r), foeMs = sr.msOf(foe.run)!, won = !r.early && ms !== null && r.end! < foe.run.end!, had = v.won[x.id] ?? 0, first = won && o.rung === had, cleared = first && had + 1 === sr.rungs.length, record = ms !== null && ms < (v.best[x.id] ?? Infinity), day = dayOf(now), paid = won && (first || sr.stripsLeft(s, day) > 0), fast = Math.round(r.fast * 3.6);
     if (v.day !== day) { v.day = day; v.used = 0; } if (paid && !first) v.used++; v.open = null; v.n++; if (first) v.won[x.id] = had + 1; if (record) v.best[x.id] = ms; if (ms !== null) v.fast[x.id] = Math.max(v.fast[x.id] ?? 0, fast);
     happened(s, "race_run", now); happened(s, "strip_run", now); const perfect = r.calls.filter((k) => k === "Perfect").length; if (perfect) happened(s, "perfect_shift", now, perfect); if (won) { happened(s, "race_won", now); happened(s, "strip_won", now); }
-    const trophy = cleared && sr.strips.every((y) => v.won[y.id] === sr.rungs.length); if (trophy) give(s, i.id, sr.STRIP.trophy);
+    const trophy = cleared && !s.items.some((y) => y.item === sr.STRIP.trophy) && sr.stripsFor(!!x.ev).every((y) => v.won[y.id] === sr.rungs.length); if (trophy) give(s, i.id, sr.STRIP.trophy);
     const tight = ms !== null && Math.abs(ms - foeMs) <= sr.STRIP.tight * 1000; if (tight) wear(c, now); ins.outing(s, c, now, true); const coins = paid ? sr.coinsOf(x, o.rung, first) : 0;
     const out: Outcome = { strip: { strip: x.id, rung: o.rung, foe, ms, foeMs, early: r.early, won, first, cleared, trophy, paid, record, reaction: r.launch === null ? 0 : Math.round(((r.launch - r.green) * 1000) / sr.STRIP.hz), start: r.start, calls: r.calls, fast }, ...(tight && { strain: { hard: false, tight, ...volts(c) } }), reward: earn(s, { ...(coins && { coins }), xp: Math.round(x.xp * (won ? 1 : sr.STRIP.xpLost)), ...(cleared && { credits: x.gems }) }) };
     return advertise(s, out, [c.fit?.sponsor], { run: 1, win: Number(won), perfect, bite: Number(r.start === "bite"), street: 0 });
@@ -1174,7 +1176,7 @@ export const actions = {
     if (s.prix.open?.id === i.id) return {};
     const c = cup(i.cup); need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= c.level, "level"); need(!s.prix.open, "race"); s.prix = prixNow(s.prix, now);
     const stage = s.prix.won[c.id] ?? 0, { week } = s.prix, track = trackFor(c.id, week); need(stage < PRIX.races, "claimed"); need(i.cars.length === c.cars && new Set(i.cars).size === c.cars, "team");
-    const crew = pitNow(s, now), free = pitSaves(s, crew, "fuel"), team = i.cars.map((id) => freeCar(s, id, now)); team.forEach((x) => drive(s, x, cat.FUEL.perRace, now, free));
+    const crew = pitNow(s, now), free = pitSaves(s, crew, "fuel"), team = i.cars.map((id) => raceCar(s, id, now, !!c.ev)); team.forEach((x) => drive(s, x, cat.FUEL.perRace, now, free));
     s.prix.open = { id: i.id, week, cup: c.id, stage, seed: i.seed, cars: structuredClone(team.map((x) => ({ model: x.model, paint: x.paint, ...(x.rim && { rim: x.rim }), ...(x.fit && { fit: x.fit }) }))),
       power: team.reduce((n, x) => n + worthOf(x.model, carPower(x), track), 0), foe: rivalAt(c.id, week, stage).strength, top: Math.max(...team.map((x) => cat.topAt(x.model, cat.tuned(x)))), ...withPit(crew, free) }; return {};
   },

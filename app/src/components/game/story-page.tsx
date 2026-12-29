@@ -13,8 +13,9 @@ import * as cat from "@/game/catalog";
 import { carPower, type Outcome, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame } from "@/game/store";
-import { AGAIN, chapters, darma, insteadOf, journeyOf, journeys, LAST, modes, PART, storyAt, storyNow, type Chapter, type Line, type Prize, type PlaceId, type StoryRace, type StorySpot } from "@/game/story";
+import { inElectric, AGAIN, chapters, darma, insteadOf, journeyOf, journeys, LAST, modes, PART, storyAt, storyNow, type Chapter, type Line, type Prize, type PlaceId, type StoryRace, type StorySpot } from "@/game/story";
 import { ItemPicture } from "./art";
+import { useKind } from "./race-kind";
 import { useEnergy } from "./energy";
 
 const krom = chapters[PART - 1].champ, slotIcon = { body: BodyIcon, lights: LampIcon, glass: GlassIcon, suspension: SpringIcon, tires: null };
@@ -67,9 +68,9 @@ const Stars = ({ n }: { n: number }) => <span aria-hidden className="flex justif
 
 /** Always in reach under the story: who comes next and what you drive. */
 export function StoryNext({ own, spot, stuck, why, onRace }: { own?: OwnedCar; spot: StorySpot | null; stuck: boolean; /** What keeps the car at home. */ why: string | null; onRace: (r: StoryRace) => void }) {
-  const { state, pending } = useGame(), { t } = useLang(), { next } = storyNow(state, spot); if (!next) return null;
+  const { state, pending } = useGame(), { t } = useLang(), { next } = storyNow(state, spot), ev = !!useKind()?.ev; if (!next) return null;
   return <><p className="min-w-0 grow basis-0 leading-5"><b className="block">{t(`Berikutnya: ${next.rival.name}`, `Up next: ${next.rival.name}`)}</b><span className="text-sm text-muted">{own ? t(`Kamu pakai ${cat.carModel(own.model).name}, tenaga ${carPower(own)} HP`, `You drive the ${cat.carModel(own.model).name}, ${carPower(own)} HP`) : t("Semua mobil sedang keluar", "Every car is out")}</span></p>
-    <Button className="shrink-0" disabled={stuck} loading={pending === next.id} onClick={() => onRace(next)}>{why ?? t("Mulai balapan", "Start the race")}</Button></>;
+    <Button className="shrink-0" disabled={stuck} loading={pending === cat.raceId(next.id, ev)} onClick={() => onRace(next)}>{why ?? t("Mulai balapan", "Start the race")}</Button></>;
 }
 
 /** S37. The three difficulties, the two journeys of ten chapters and the races of the one that is open. */
@@ -83,7 +84,7 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
       <div className="text-center"><Button loading={pending === "story"} onClick={() => act("beginStory", { seed: newSeed() || 1 }, "story")}>{t("Mulai cerita", "Begin the story")}</Button></div>
     </div>
   );
-  const { id, road, done, now, chapter: open, low, next } = storyNow(state, spot), { mode } = road, c = chapters[open], races = road.chapters[open], won = races.filter((r) => r.index < done).length, part = journeyOf(open), first = part * PART;
+  const { id, road, done, now, chapter: open, low, next } = storyNow(state, spot), { mode } = road, ev = !!useKind()?.ev, chapterRaces = (i: number) => (ev ? road.chapters[i].map(inElectric) : road.chapters[i]), c = chapters[open], races = chapterRaces(open), won = races.filter((r) => r.index < done).length, part = journeyOf(open), first = part * PART;
   const strip = useRef<HTMLOListElement>(null);
   // On a phone the cards are a strip. The one that is open slides into view.
   useEffect(() => { const s = strip.current, card = s?.children[open % PART] as HTMLElement | undefined; if (s && card) s.scrollTo({ left: card.offsetLeft - (s.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); }, [open, id]);
@@ -107,7 +108,7 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
       <ol ref={strip} aria-label={t("Bab", "Chapters")} className="chapter-strip mb-2">{chapters.slice(first, first + PART).map((x, n) => { const i = first + n, locked = low || i > now, full = road.chapters[i].every((r) => r.index < done); return (
         <li key={x.place}><button type="button" aria-pressed={i === open} aria-label={`${t(`Bab ${i + 1}`, `Chapter ${i + 1}`)}, ${t(...x.town)}, ${full ? t("tamat", "complete") : locked ? t("terkunci", "locked") : t("sedang jalan", "in progress")}`} onClick={() => onSpot({ mode: id, chapter: i })} data-locked={locked || undefined} className="chapter-card">
           <span className="chapter-picture"><Town place={x.place} className="bg-center" /></span>
-          <CarSprite model={road.chapters[i].at(-1)!.rival.car} paint={x.champ.paint} rim={x.champ.rim} fit={x.champ.fit} className="chapter-car" />
+          <CarSprite model={chapterRaces(i).at(-1)!.rival.car} paint={x.champ.paint} rim={x.champ.rim} fit={x.champ.fit} className="chapter-car" />
           <span aria-hidden className="wide lettering absolute top-1 left-2 text-2xl leading-7 text-on-hud">{i + 1}</span>
           <span className="chapter-name">{t(...x.town)}</span>
           {(full || locked) && <span aria-hidden className={clsx("absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-pill border-2 border-surface text-on-hud", full ? "bg-success" : "bg-hud")}>{full ? <Check className="size-4" strokeWidth={4} /> : <Lock className="size-3" strokeWidth={3} />}</span>}
@@ -123,7 +124,7 @@ export function StoryPage({ own, spot, onSpot, stuck, onRace, children }: { own?
         </section>
         <section aria-label={t("Balapan di bab ini", "Races in this chapter")}>
           <p role="status" className="flex items-center justify-between gap-2 font-semibold"><span>{t(`${races.length} balapan di bab ini`, `${races.length} races in this chapter`)}</span><span className="text-sm text-muted">{t(`${won} menang`, `${won} won`)}</span></p>
-          <ol>{races.map((r) => { const beaten = r.index < done, ready = !low && r.index <= done, them = cat.powerAt(r.rival.car, r.rival.engine); return (
+          <ol>{races.map((r) => { const beaten = r.index < done, ready = !low && r.index <= done, them = cat.rivalPower(r.rival); return (
             <li key={r.id} className={clsx("flex items-center gap-2 border-b border-line py-2 last:border-0 sm:gap-3", r.champion && "mt-1 rounded-md border-0 bg-warning-soft px-2")}>
               <span className="relative w-19 shrink-0"><CarSprite model={r.rival.car} paint={r.rival.paint} rim={r.rival.rim} fit={r.rival.fit} view="side" className={clsx(!ready && "opacity-50")} />{r.champion && <Avatar look={c.champ.look} crop="face" className="absolute -top-1 -left-1 size-9 rounded-pill border-2 border-surface bg-sky" />}</span>
               <div className="min-w-0 grow leading-5"><p className="font-semibold">{r.at + 1}. {r.rival.name}{r.champion && <span className="ml-1 inline-block rounded-pill bg-cta px-2 text-xs text-on-cta">{t("Juara", "Champion")}</span>}</p>

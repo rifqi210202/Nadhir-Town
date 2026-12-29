@@ -2,7 +2,7 @@
 type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN;
 
-import { evCars } from "./ev.ts";
+import { evCars, hash } from "./ev.ts";
 export type CarClass = "street" | "classic" | "muscle" | "sport";
 /** How special a car is. Only for show: it changes no price and no race. */
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
@@ -748,10 +748,36 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find([...allCars, ...evCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rival = find(rivals, "rival"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour"), spot = find(spots, "place");
+export const carModel = find([...allCars, ...evCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour");
 /** Anyone you can race, from the list or from the map. */
-export const racer = find<Omit<Rival, "level">>([...rivals, ...spots.flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...bettors], "racer"), bettor = find(bettors, "bettor");
-export const isBettor = (id: string) => bettors.some((b) => b.id === id);
-export const isBoss = (id: string) => trails.some((m) => m.bosses.some((b) => b.id === id));
+/** Races for electric cars stand apart from the others: their ids begin with this, and everybody in them drives electric. */
+export const EV = "ev-";
+/** Whether a race with this id is for electric cars. In a championship and a coin race it is the class that says so. */
+export const isEvRace = (id: string) => /^(champ:|pot:)?ev-/.test(id);
+/** The same race for the other kind of car. */
+export const raceId = (id: string, ev: boolean) => (ev && !id.startsWith(EV) ? EV + id : id);
+export const plainId = (id: string) => (id.startsWith(EV) ? id.slice(EV.length) : id);
+const bySoft = new Map<string, { car: string; engine?: number }>();
+/** The electric car somebody brings in place of the other one: about as strong, and always the same for the same person. The weakest electric car is stronger than the oldest small ones, so those move up a little and stay in order. `but` are models that are taken. */
+export function evRide(who: string, power: number, but: string[] = []): { car: string; engine?: number } {
+  const key = `${who}:${power}:${but}`, old = bySoft.get(key); if (old) return old;
+  const want = power < 340 ? 270 + Math.max(0, power - 180) * 0.44 : power, off = (p: number) => Math.abs(p - want) / want;
+  // A stronger car as it is comes before a small one tuned to the end.
+  const near = evCars.filter((c) => !but.includes(c.id)).map((c) => { const engine = Math.min(5, Math.max(0, Math.round((want / c.power - 1) * 10))); return { car: c.id, engine, off: off(powerAt(c.id, engine)) + engine * 0.02 }; }).sort((a, b) => a.off - b.off).slice(0, 7);
+  const { car, engine } = near[hash(who) % near.length], ride = { car, ...(engine && { engine }) }; bySoft.set(key, ride); return ride;
+}
+/** The same person in an electric car. Their paint, rims and parts come along. */
+export function electric<T extends { id: string; car: string; engine?: number }>(r: T, but?: string[]): T { const { engine, ...rest } = r; return { ...(rest as T), id: EV + r.id, ...evRide(r.id, powerAt(r.car, engine), but) }; }
+/** A row of people, no two in the same car. */
+const allElectric = <T extends { id: string; car: string; engine?: number }>(list: readonly T[]) => list.reduce<T[]>((done, r) => [...done, electric(r, done.map((x) => x.car))], []);
+export const evRivals = allElectric(rivals), evBosses = trails.flatMap((m) => allElectric(m.bosses));
+export const evSpots: Spot[] = spots.map((s) => ({ ...s, id: EV + s.id, racers: allElectric(s.racers) as Spot["racers"] }));
+/** Electric cars start at a higher price, so these owners have cars from about 4,500 coins on. */
+export const evBettors: Bettor[] = bettors.map((b) => { const { engine: _, ...rest } = b, n = bettors.filter((x) => x.tier === b.tier).indexOf(b), want = [0, 4500, 9500, 18000][b.tier] + n * [0, 700, 2000, 3500][b.tier], near = [...evCars].sort((x, y) => Math.abs(x.price - want) - Math.abs(y.price - want)).slice(0, 3); return { ...rest, id: EV + b.id, car: near[hash(b.id) % near.length].id }; });
+export const spotsFor = (ev: boolean) => (ev ? evSpots : spots), rivalsFor = (ev: boolean) => (ev ? evRivals : rivals), bettorsFor = (ev: boolean) => (ev ? evBettors : bettors);
+export const rival = find([...rivals, ...evRivals], "rival"), spot = find([...spots, ...evSpots], "place");
+export const racer = find<Omit<Rival, "level">>([...rivals, ...evRivals, ...[...spots, ...evSpots].flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...evBosses, ...bettors, ...evBettors], "racer"), bettor = find([...bettors, ...evBettors], "bettor");
+export const isBettor = (id: string) => bettors.some((b) => b.id === plainId(id));
+export const isBoss = (id: string) => trails.some((m) => m.bosses.some((b) => b.id === plainId(id)));
 /** Where on the map a racer waits, or null for the rivals on the list. */
-export function streetOf(id: string) { for (const s of spots) { const stage = s.racers.findIndex((r) => r.id === id); if (stage >= 0) return { spot: s, stage, prize: s.racers[stage].prize }; } return null; }
+export function streetOf(id: string) { for (const s of spotsFor(isEvRace(id))) { const stage = s.racers.findIndex((r) => r.id === id); if (stage >= 0) return { spot: s, stage, prize: s.racers[stage].prize }; } return null; }

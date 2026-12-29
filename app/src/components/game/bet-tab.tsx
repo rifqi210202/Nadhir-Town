@@ -13,13 +13,14 @@ import { useLang } from "@/game/i18n";
 import { weekEnd } from "@/game/league";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, useStopText } from "./car-care";
+import { useKind, useRaceCars } from "./race-kind";
 import { useEnergy } from "./energy";
 
 type Props = { onPractice: (rival: string, car: string) => void; onBet: (rival: string, car: string) => void; onResume: () => void };
 
 /** S32. The three owners of the week, then the choice of what you put up against one of them. */
 export function BetTab({ onPractice, onBet, onResume }: Props) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), bet = betNow(state, now), left = formatTime(Math.ceil((weekEnd(bet.week) - now) / 60000) * 60, lang);
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), ev = !!useKind()?.ev, mineAll = useRaceCars(), now = useNow(1000), bet = betNow(state, now), left = formatTime(Math.ceil((weekEnd(bet.week) - now) / 60000) * 60, lang);
   const [against, setAgainst] = useState<string | null>(null), [pick, setPick] = useState(""), [sure, setSure] = useState(false), [giving, setGiving] = useState(false);
   const worth = (c: Pick<OwnedCar, "model" | "rims" | "parts" | "engine">) => carWorth(c as OwnedCar), name = (model: string) => cat.carModel(model).name;
   const facts = (c: Pick<OwnedCar, "model" | "rims" | "parts" | "engine">) => <span className="flex flex-wrap items-center gap-x-2 text-sm"><span>{t(`Tenaga ${carPower(c)} HP`, `${carPower(c)} HP`)}</span><span className="inline-flex items-center gap-1">{t("Nilai", "Worth")} <Price amount={worth(c)} currency="coins" className="text-sm" /></span></span>;
@@ -41,9 +42,9 @@ export function BetTab({ onPractice, onBet, onResume }: Props) {
     );
   }
 
-  const foe = against ? cat.bettor(against) : null;
+  const foe = against && cat.isEvRace(against) === ev ? cat.bettor(against) : null;
   if (foe) {
-    const theirs = carOf(foe), min = worth(theirs), cars = state.cars.map((c) => ({ c, off: tripOf(state, c.id) ? t("Sedang keluar", "Out right now") : worth(c) < min ? t("Kurang berharga", "Not worth enough") : null })).sort((a, b) => Number(!!a.off) - Number(!!b.off) || worth(a.c) - worth(b.c)), mine = cars.find((x) => x.c.id === pick && !x.off)?.c, stop = mine ? carStop(state, mine, now) : null;
+    const theirs = carOf(foe), min = worth(theirs), cars = mineAll.map((c) => ({ c, off: tripOf(state, c.id) ? t("Sedang keluar", "Out right now") : worth(c) < min ? t("Kurang berharga", "Not worth enough") : null })).sort((a, b) => Number(!!a.off) - Number(!!b.off) || worth(a.c) - worth(b.c)), mine = cars.find((x) => x.c.id === pick && !x.off)?.c, stop = mine ? carStop(state, mine, now) : null;
     return (
       <>
         <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
@@ -74,7 +75,7 @@ export function BetTab({ onPractice, onBet, onResume }: Props) {
         <p className="text-sm">{t(`Menang, mobilnya jadi milikmu beserta semua partnya. Kalah, mobilmu hilang selamanya. Mobil taruhanmu harus paling sedikit seharga mobil lawan. Setiap penantang hanya mau sekali, dan penantang baru datang dalam ${left}.`, `Win, and the car is yours with all its parts. Lose, and yours is gone for good. The car you put up has to be worth at least as much as theirs. Each owner races once, and new ones arrive in ${left}.`)}</p></div>
       {low ? <p className="mb-3 flex items-center gap-2 rounded-md bg-warning-soft p-3 text-warning"><Lock aria-hidden className="size-5" />{t(`Terbuka di level ${cat.BET.level}.`, `Opens at level ${cat.BET.level}.`)}</p>
         : few && <p className="mb-3 rounded-md bg-warning-soft p-3 text-warning">{t("Kamu butuh paling sedikit dua mobil. Mobil terakhir tidak bisa dipertaruhkan.", "You need at least two cars. Your last car cannot be put up.")}</p>}
-      <ul className="mt-3 grid gap-3 sm:grid-cols-3">{bettorsIn(bet.week).map((b) => { const how = bet.done[b.id]; return (
+      <ul className="mt-3 grid gap-3 sm:grid-cols-3">{bettorsIn(bet.week, ev).map((b) => { const how = bet.done[b.id]; return (
         <li key={b.id} className={clsx("flex flex-col overflow-hidden rounded-md border-2 border-line shadow-card", how && "opacity-75")}><CarStage model={b.car} paint={b.paint} rim={b.rim} fit={b.fit} label={name(b.car)} carClass="max-w-60" />
           <div className="flex grow flex-col gap-2 p-3"><div className="grow"><p className="leading-5 font-bold">{b.name}</p><p className="text-sm text-muted">{name(b.car)}</p>{facts(carOf(b))}</div>
             {how ? <p className={clsx("flex h-9 items-center gap-1 font-semibold", how === "won" ? "text-success" : "text-danger")}>{how === "won" ? <><Check aria-hidden className="size-5" strokeWidth={3} />{t("Kamu menang", "You won")}</> : t("Kamu kalah", "You lost")}</p>

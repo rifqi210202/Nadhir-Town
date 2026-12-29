@@ -1,8 +1,8 @@
 // Oval races: eight cars, a few laps, one stop at the pits. One pedal for the speed, and two buttons for the lane.
 // Everything runs in small fixed steps, so the engine drives a race again from the moments something was pressed. The seven others follow the same rules as you.
 import * as cat from "./catalog.ts";
-import { challengers, paints, rides } from "./dare.ts";
-import { buddies, friendsNow } from "./duel.ts";
+import { challengers, nearest, paints } from "./dare.ts";
+import { buddies, carsOf, friendsNow } from "./duel.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 type Text = readonly [string, string];
@@ -13,14 +13,18 @@ export const OVAL = { perDay: 4, cars: 8, slot: 6, prize: [1, 0.7, 0.5, 0.3, 0.2
 export const KMH = 7.2;
 
 export type OvalLook = "tea" | "docks" | "forest" | "stadium";
-export type Oval = { id: string; name: Text; look: OvalLook; level: number; coins: number; xp: number; /** For the first win here. */ gems: number; laps: number; /** The two bends, and how far apart their middles are. */ r1: number; r2: number; apart: number; /** How well the tires hold here. */ grip: number; /** The worst and the best of the others. */ skill: [number, number]; note: Text; color: [string, string] };
+export type Oval = { /** For electric cars only. */ ev?: true; id: string; name: Text; look: OvalLook; level: number; coins: number; xp: number; /** For the first win here. */ gems: number; laps: number; /** The two bends, and how far apart their middles are. */ r1: number; r2: number; apart: number; /** How well the tires hold here. */ grip: number; /** The worst and the best of the others. */ skill: [number, number]; note: Text; color: [string, string] };
 export const ovals: Oval[] = [
   { id: "square", name: ["Oval Alun-Alun", "Town Square Oval"], look: "tea", level: 6, coins: 500, xp: 60, gems: 1, laps: 4, r1: 25, r2: 25, apart: 84, grip: 27, skill: [0.02, 0.5], note: ["Pendek dan ramah untuk pemula", "Short and friendly for beginners"], color: ["#9be37a", "#23803a"] },
   { id: "harbor", name: ["Oval Dermaga", "Harbor Oval"], look: "docks", level: 14, coins: 900, xp: 80, gems: 1, laps: 4, r1: 22, r2: 22, apart: 112, grip: 25, skill: [0.18, 0.64], note: ["Lurusan panjang, tikungan sempit", "Long straights, tight bends"], color: ["#a6b4ff", "#3a3fae"] },
   { id: "egg", name: ["Oval Telur Pinus", "Pine Egg Oval"], look: "forest", level: 24, coins: 1500, xp: 100, gems: 2, laps: 5, r1: 21, r2: 33, apart: 92, grip: 26, skill: [0.32, 0.78], note: ["Satu tikungan sempit, satu lebar", "One bend is tight, the other one wide"], color: ["#8ad0a0", "#1c5a46"] },
   { id: "speedway", name: ["Gembul Speedway", "Gembul Speedway"], look: "stadium", level: 36, coins: 2400, xp: 130, gems: 2, laps: 4, r1: 35, r2: 35, apart: 130, grip: 31, skill: [0.45, 0.92], note: ["Paling cepat, slipstream menentukan", "The fastest one, drafting decides"], color: ["#ffb27a", "#c22f1c"] },
 ];
-export const oval = (id: string): Oval => { const x = ovals.find((y) => y.id === id); if (!x) throw new Error(`Unknown oval: ${id}`); return x; };
+/** The same ovals for electric cars, with records of their own. */
+export const evOvals: Oval[] = ovals.map((x) => ({ ...x, ev: true, id: cat.EV + x.id }));
+export const ovalsFor = (ev: boolean) => (ev ? evOvals : ovals);
+const everyOval = [...ovals, ...evOvals];
+export const oval = (id: string): Oval => { const x = everyOval.find((y) => y.id === id); if (!x) throw new Error(`Unknown oval: ${id}`); return x; };
 
 export const STEP = 0.5;
 export type Bend = { from: number; to: number; r: number };
@@ -149,8 +153,8 @@ export function pickFoes(s: Pick<State, "level" | "kopdar">, seed: number): stri
 }
 const isFoe = (id: unknown) => typeof id === "string" && (buddies().some((b) => b.id === id) || (/^c\d+$/.test(id) && Number(id.slice(1)) < challengers.length));
 export function fieldOf(o: Pick<OpenOval, "oval" | "seed" | "power" | "foes">): Foe[] {
-  const x = oval(o.oval), r = random(o.seed * 13 + 5), off = (y: { power: number }) => Math.abs(y.power - o.power), near = cat.cars.map((c) => rides.filter((y) => y.car === c.id).sort((a, b) => off(a) - off(b))[0]).sort((a, b) => off(a) - off(b)).slice(0, 12);
-  const list = o.foes.map((id): Foe => { const b = buddies().find((y) => y.id === id); if (b) { const c = b.cars[Math.floor(r() * b.cars.length)]; return { id, name: b.name, look: b.avatar, friend: true, car: c.car, engine: c.engine ?? 0, paint: c.paint, rim: c.rim, fit: c.fit, skill: b.skill + r() * 12 }; }
+  const x = oval(o.oval), r = random(o.seed * 13 + 5), near = nearest(!!x.ev, o.power).slice(0, 12);
+  const list = o.foes.map((id): Foe => { const b = buddies().find((y) => y.id === id); if (b) { const list = carsOf(b, !!x.ev), c = list[Math.floor(r() * list.length)]; return { id, name: b.name, look: b.avatar, friend: true, car: c.car, engine: c.engine ?? 0, paint: c.paint, rim: c.rim, fit: c.fit, skill: b.skill + r() * 12 }; }
     const who = challengers[Number(id.slice(1))], [ride] = near.splice(Math.floor(r() * near.length), 1); return { id, name: who.name, look: who.look, friend: false, car: ride.car, engine: ride.engine, paint: paints[Math.floor(r() * paints.length)], rim: cat.rims[Math.floor(r() * cat.rims.length)].id, skill: 40 + r() * 50 }; });
   // The course says how good they are, and who is the better driver of them stays that way.
   const order = [...list].sort((a, b) => a.skill - b.skill), [low, high] = x.skill; return list.map((f) => ({ ...f, skill: low + ((high - low) * order.indexOf(f)) / Math.max(1, list.length - 1) }));
@@ -167,6 +171,6 @@ export function resultOf(r: Race): OvalResult["order"] { const list = r.cars.map
 export const areMoves = (l: unknown): l is number[] => Array.isArray(l) && l.length <= 8000 && l.length % 2 === 0 && l.every((n, i) => Number.isInteger(n) && n >= 0 && (i % 2 ? n <= PIT : n >= (i ? l[i - 2] : 0) && n < 60_000));
 /** Whether a save holds something this game could have written. */
 export function isOvals(x: Ovals): boolean {
-  const whole = (n: unknown, max: number, min = 0) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max, by = (l: unknown, max: number) => !!l && typeof l === "object" && !Array.isArray(l) && Object.entries(l).every(([k, n]) => ovals.some((t) => t.id === k) && whole(n, max, 1)), o = x?.open;
-  return !!x && typeof x.day === "string" && whole(x.used, OVAL.perDay) && whole(x.n, 1e9) && by(x.best, OVAL.cars) && by(x.lap, 1e5) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && ovals.some((t) => t.id === o.oval) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5, 1) && whole(o.crew, 3) && Array.isArray(o.foes) && o.foes.length === OVAL.cars - 1 && o.foes.every(isFoe)));
+  const whole = (n: unknown, max: number, min = 0) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max, by = (l: unknown, max: number) => !!l && typeof l === "object" && !Array.isArray(l) && Object.entries(l).every(([k, n]) => everyOval.some((t) => t.id === k) && whole(n, max, 1)), o = x?.open;
+  return !!x && typeof x.day === "string" && whole(x.used, OVAL.perDay) && whole(x.n, 1e9) && by(x.best, OVAL.cars) && by(x.lap, 1e5) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && everyOval.some((t) => t.id === o.oval) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5, 1) && whole(o.crew, 3) && Array.isArray(o.foes) && o.foes.length === OVAL.cars - 1 && o.foes.every(isFoe)));
 }

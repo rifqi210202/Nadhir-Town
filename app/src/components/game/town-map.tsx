@@ -48,14 +48,14 @@ const Ground = memo(function Ground() {
 });
 
 /** The town. Each pin is a real button; the drawing under it is only a picture. */
-export function TownMap({ level, won, selected, onSelect }: { level: number; won: Record<string, number>; selected: string; onSelect: (id: string) => void }) {
+export function TownMap({ spots, level, won, selected, onSelect }: { spots: readonly cat.Spot[]; level: number; won: Record<string, number>; selected: string; onSelect: (id: string) => void }) {
   const { t } = useLang(), put = (x: number, y: number, z: number) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   return (
     <div className="relative aspect-[1000/580] w-full overflow-hidden rounded-md border-3 border-hud">
       <Ground />
       <p className="absolute -translate-x-1/2 -translate-y-full rounded-pill border-2 border-surface bg-hud px-2 text-xs font-bold whitespace-nowrap text-on-hud max-sm:hidden" style={put(10, 10, 2.2)}>{t("Garasimu", "Your garage")}</p>
-      {cat.spots.map((s) => { const n = won[s.id] ?? 0, locked = level < s.level, name = t(...s.name), on = selected === s.id; return (
-        <button key={s.id} type="button" aria-pressed={on} onClick={() => onSelect(s.id)} style={put(...at[s.id])}
+      {spots.map((s) => { const n = won[s.id] ?? 0, locked = level < s.level, name = t(...s.name), on = selected === s.id; return (
+        <button key={s.id} type="button" aria-pressed={on} onClick={() => onSelect(s.id)} style={put(...at[cat.plainId(s.id)])}
           aria-label={locked ? t(`${name}, terbuka di level ${s.level}`, `${name}, opens at level ${s.level}`) : t(`${name}, ${n} dari 3 menang`, `${name}, ${n} of 3 won`)}
           className={clsx("absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", on && "z-10")}>
           <span aria-hidden className={clsx("grid size-11 place-items-center rounded-pill border-3 border-surface shadow-pop transition", on && "scale-115", locked ? "bg-muted text-on-hud" : n === 3 ? "bg-success text-on-accent" : on ? "bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>

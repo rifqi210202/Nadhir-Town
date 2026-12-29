@@ -123,10 +123,10 @@ const Ground = memo(function Ground({ own }: { /** Your businesses as id:spot:st
 });
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
-export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onAid, onTruck, onInsure, onGifts }: { onInsure: () => void; onTruck: () => void; onAid: () => void; onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onAid, onTruck, onInsure, onGifts }: { onInsure: () => void; onTruck: () => void; onAid: () => void; onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId | "ev"; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
   const [site, setSite] = useState<LandId | undefined>(), /* The second half of a double click on Finish now would land on the map behind it. */ [hold, setHold] = useState(false);
   useEffect(() => { if (!hold) return; const id = setTimeout(() => setHold(false), 1500); return () => clearTimeout(id); }, [hold]);
-  const [ev, setEv] = useState<string | null>(null), [seen, setSeen] = useState(false), [plug, setPlug] = useState(false);
+  const [ev, setEv] = useState<string | null>(null), [seen, setSeen] = useState(show === "ev"), [plug, setPlug] = useState(false);
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const middle = ([x, y]: [number, number, number]) => { const p = iso(x, y, 0.5); return { x: (p.x - VIEW.x) / VIEW.w, y: (p.y - VIEW.y) / VIEW.h }; };
@@ -137,7 +137,7 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
   const works = (p: Plot, name: string) => { const Icon = icons[p.id], left = formatTime((p.ready - now) / 1000, lang); return (
     <button type="button" data-works={p.id} onClick={() => setSite(p.id)} style={put(pinAt(p))} className={clsx("group", pin)} aria-label={t(`${name}, sedang dibangun, selesai dalam ${left}`, `${name}, being built, done in ${left}`)}>
       <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-cta-top to-cta")}><Icon className="size-8 opacity-60 md:size-10 short:size-7!" /><span className="absolute -right-1.5 -bottom-1 grid size-6 place-items-center rounded-pill border-2 border-surface bg-hud text-on-hud"><Hammer className="size-3.5" strokeWidth={2.75} /></span></span>{tag(<span className="tabular-nums">{left}</span>)}</button>); };
-  const open = site && plotOf(state, site), from = plotOf(state, site ?? show ?? "taxi");
+  const open = site && plotOf(state, site), from = plotOf(state, site ?? (show === "ev" ? undefined : show) ?? "taxi");
   if (open && now < open.ready) return <SiteWindow plot={open} onClose={() => setSite(undefined)} onRush={() => setHold(true)} />;
   if (ev) return <EvDealer brand={ev} onBrand={setEv} onClose={() => setEv(null)} />;
   if (plug) return <SpkluWindow onClose={() => setPlug(false)} onDealers={() => setPlug(false)} />;

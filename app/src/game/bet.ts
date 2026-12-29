@@ -4,10 +4,10 @@ import type { State } from "./engine.ts";
 import { weekOf } from "./league.ts";
 import { random } from "./race.ts";
 
-/** One owner of a cheap car, one of a good car and one of an expensive car. */
-export function bettorsIn(week: number): cat.Bettor[] {
+/** For electric cars it is the same three people, with another car. One owner of a cheap car, one of a good car and one of an expensive car. */
+export function bettorsIn(week: number, ev = false): cat.Bettor[] {
   const r = random(week * 53 + 29);
-  return ([1, 2, 3] as const).map((tier) => { const list = cat.bettors.filter((b) => b.tier === tier); return list[Math.floor(r() * list.length)]; });
+  return ([1, 2, 3] as const).map((tier) => { const list = cat.bettorsFor(ev).filter((b) => b.tier === tier); return list[Math.floor(r() * list.length)]; });
 }
 /** The bets of this week. One that is still open stays until it is settled, also over the weekend. */
 export function betNow(s: Pick<State, "bet">, now: number): State["bet"] {

@@ -2,6 +2,7 @@
 // The drivers are the people from the coffee shop. A season follows from the week and the class, so nothing about them has to be stored.
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
+import { evCars } from "./ev.ts";
 import { members, type Member } from "./kopdar.ts";
 import { weekOf } from "./league.ts";
 import { random } from "./race.ts";
@@ -10,14 +11,18 @@ type Text = readonly [string, string];
 
 export const CHAMP = { rounds: 5, drivers: 8, points: [10, 8, 6, 5, 4, 3, 2, 1] } as const;
 /** `max` is the power a car may have at most. The skills are those of the weakest and the best driver. */
-export type League = { id: string; name: Text; max: number; level: number; skill: [number, number]; round: [number, number, number]; prize: [number, number, number]; credits: number; xp: number; color: [string, string] };
+export type League = { /** For electric cars only. */ ev?: true; id: string; name: Text; max: number; level: number; skill: [number, number]; round: [number, number, number]; prize: [number, number, number]; credits: number; xp: number; color: [string, string] };
 export const leagues: League[] = [
   { id: "small", name: ["Kejuaraan Mungil", "Small Car Series"], max: 250, level: 4, skill: [0.4, 0.72], round: [150, 100, 60], prize: [1500, 900, 500], credits: 2, xp: 40, color: ["#8fe08a", "#23803a"] },
   { id: "street", name: ["Kejuaraan Jalanan", "Street Series"], max: 400, level: 9, skill: [0.5, 0.81], round: [300, 200, 120], prize: [3500, 2000, 1200], credits: 3, xp: 60, color: ["#6fd3e6", "#1d7fa3"] },
   { id: "pro", name: ["Kejuaraan Pro", "Pro Series"], max: 600, level: 15, skill: [0.57, 0.88], round: [550, 370, 220], prize: [7000, 4000, 2500], credits: 4, xp: 85, color: ["#d9a7f2", "#7a35a8"] },
   { id: "master", name: ["Kejuaraan Master", "Master Series"], max: 900, level: 23, skill: [0.63, 0.94], round: [900, 600, 360], prize: [14000, 8000, 5000], credits: 6, xp: 120, color: ["#ff8a5c", "#b52a1c"] },
 ];
-export const league = (id: string): League => { const l = leagues.find((x) => x.id === id); if (!l) throw new Error(`Unknown championship: ${id}`); return l; };
+/** The same four for electric cars. The limits start higher, because no electric car is as weak as the oldest small ones. */
+export const evLeagues: League[] = leagues.map((l, i) => ({ ...l, ev: true, id: cat.EV + l.id, name: [`${l.name[0]} Listrik`, `Electric ${l.name[1]}`], max: [320, 450, 620, 900][i] }));
+export const leaguesFor = (ev: boolean) => (ev ? evLeagues : leagues);
+const every = [...leagues, ...evLeagues];
+export const league = (id: string): League => { const l = every.find((x) => x.id === id); if (!l) throw new Error(`Unknown championship: ${id}`); return l; };
 
 export type Driver = { m: Member; car: string; engine: number; power: number; skill: number };
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -25,12 +30,12 @@ const made = new Map<string, { drivers: Driver[]; stops: number[] }>();
 /** Who drives this season, the favorite first, and the five towns. */
 export function seasonOf(id: string, week: number) {
   const key = `${id}:${week}`, old = made.get(key); if (old) return old;
-  const l = league(id), at = leagues.indexOf(l), r = random(week * 419 + at * 53 + 11), shuffle = <T>(list: T[]) => list.map((x) => [r(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const l = league(id), at = every.indexOf(l), r = random(week * 419 + at * 53 + 11), shuffle = <T>(list: T[]) => list.map((x) => [r(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const people = shuffle([...members]).slice(0, CHAMP.drivers - 1), used = new Set<string>(), [low, high] = l.skill;
   const drivers = people.map((m, i): Driver => {
     // Nobody is over the limit, and no two drive the same car. Rather a strong car as it is than a small one tuned to the end.
     const want = l.max * (0.84 + 0.15 * r()); let best = { car: "", engine: 0, power: 0, off: Infinity };
-    for (const c of cat.allCars) for (let engine = 0; !used.has(c.id) && engine <= 5; engine++) { const power = cat.powerAt(c.id, engine), off = Math.abs(power - want) / want + engine * 0.01; if (power <= l.max && off < best.off) best = { car: c.id, engine, power, off }; }
+    for (const c of l.ev ? evCars : cat.allCars) for (let engine = 0; !used.has(c.id) && engine <= 5; engine++) { const power = cat.powerAt(c.id, engine), off = Math.abs(power - want) / want + engine * 0.01; if (power <= l.max && off < best.off) best = { car: c.id, engine, power, off }; }
     used.add(best.car); return { m, car: best.car, engine: best.engine, power: best.power, skill: clamp(high - ((high - low) * i) / (people.length - 1) + (r() - 0.5) * 0.04, 0.2, 0.96) };
   });
   const season = { drivers, stops: shuffle(chapters.map((_, i) => i)).slice(0, CHAMP.rounds) }; made.set(key, season); return season;
@@ -51,7 +56,7 @@ export const over = (run: Run) => run.rounds.length >= CHAMP.rounds;
 export type Line = { /** The id of a driver, or "me". */ who: string; score: number | null; points: number };
 /** The order of one race. Two at a time drive, but the clock decides over all eight. */
 export function orderOf(id: string, run: Run, k: number): Line[] {
-  const { drivers } = seasonOf(id, run.week), round = run.rounds[k], l = league(id), r = random(run.week * 677 + leagues.indexOf(l) * 89 + k * 13 + 7);
+  const { drivers } = seasonOf(id, run.week), round = run.rounds[k], l = league(id), r = random(run.week * 677 + every.indexOf(l) * 89 + k * 13 + 7);
   const all = drivers.map((d) => { const luck = r() * 2 - 1; return { who: d.m.id, score: d.m.id === round.side ? round.sideScore : Math.round(d.skill * 850 + (300 * d.power) / (d.power + l.max * 0.92) + luck * 110) }; });
   const lines: { who: string; score: number | null }[] = [{ who: "me", score: round.score }, ...all];
   // With the same time the player is ahead. A jumped start is last and gets nothing.
@@ -74,7 +79,7 @@ export function sideOf(id: string, run: Run): Driver {
 export const champId = (id: string, run: Run) => `champ:${id}:${run.week}:${run.rounds.length}:${sideOf(id, run).m.id}`;
 export type ChampRace = { league: League; week: number; round: number; driver: Driver; stop: (typeof chapters)[number]; rival: Omit<cat.Rival, "level"> };
 export function champRace(id: string): ChampRace | null {
-  const [mark, c, w, k, who] = id.split(":"), l = mark === "champ" && leagues.find((x) => x.id === c), week = Number(w), round = Number(k); if (!l || !Number.isSafeInteger(week) || week < 0 || !(round >= 0 && round < CHAMP.rounds)) return null;
+  const [mark, c, w, k, who] = id.split(":"), l = mark === "champ" && every.find((x) => x.id === c), week = Number(w), round = Number(k); if (!l || !Number.isSafeInteger(week) || week < 0 || !(round >= 0 && round < CHAMP.rounds)) return null;
   const { drivers, stops } = seasonOf(l.id, week), driver = drivers.find((d) => d.m.id === who); if (!driver) return null;
   const { car } = driver.m; return { league: l, week, round, driver, stop: chapters[stops[round]], rival: { id, name: driver.m.name, car: driver.car, paint: car.paint, skill: driver.skill, ...(driver.engine && { engine: driver.engine }), ...(car.rim && { rim: car.rim }) } };
 }

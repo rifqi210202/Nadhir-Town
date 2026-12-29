@@ -12,11 +12,12 @@ import { Speedometer } from "@/components/ui/speedometer";
 import { newSeed } from "@/game/api";
 import * as cat from "@/game/catalog";
 import { climateNow } from "@/game/climate";
-import { courseOf, DRIFT, driftLeft, driveOf, fieldOf, halfFor, newRun, paceOf, placeOf, starLines, step, track, tracks, zoneOf, type Grade, type OpenDrift, type Run } from "@/game/drift";
+import { courseOf, DRIFT, driftLeft, driveOf, fieldOf, halfFor, newRun, paceOf, placeOf, starLines, step, track, tracksFor, zoneOf, type Grade, type OpenDrift, type Run } from "@/game/drift";
 import { carPower, carStop, dayOf, tripOf, type Outcome, type OwnedCar } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { announce, cheer, enterRace, leaveRace, play, revs, squeal } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
+import { useFreeCars, useKind } from "./race-kind";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { turntable, type Turntable } from "./drift-cars";
 import { createScene, scaleFor, type Scene } from "./drift-scene";
@@ -38,7 +39,7 @@ export const Stars = ({ n, big }: { n: number; big?: boolean }) => { const { t }
 
 /** S104. The five courses, with your car on top. */
 export function DriftTab({ onGo, onSponsors }: { onGo: (track: string, car: string) => void; onSponsors: () => void }) {
-  const { state, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
+  const { state, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), free = useFreeCars(), ev = !!useKind()?.ev, [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
   const own = free.find((c) => c.id === mine) ?? free[0], stop = own ? carStop(state, own, now) : null, left = driftLeft(state, dayOf(now)), drive = own && driveOf(own.model), num = (n: number) => n.toLocaleString(lang === "id" ? "id-ID" : "en-US");
   return (
     <>
@@ -47,7 +48,7 @@ export function DriftTab({ onGo, onSponsors }: { onGo: (track: string, car: stri
         <p role="status" data-left={left} className={clsx("mt-1 text-sm font-bold", !left && "text-warning")}>{left ? t(`Hari ini ${left} balapan drift lagi berhadiah koin.`, `${left} more drift ${left === 1 ? "race pays" : "races pay"} coins today.`) : t("Hadiah koin hari ini habis. XP dan bintang tetap kamu dapat.", "No more coins today. XP and stars still count.")}</p></div>
       <div className="items-start gap-4 lg:grid lg:grid-cols-2"><div className="mb-3"><CarSelect value={own?.id} onChange={setMine} />{drive && <p className="mt-1 text-sm text-muted">{t(`Penggerak ${driveNames[drive][0]}: `, `This is ${driveNames[drive][1]}: `)}{drive === "rear" ? t("zona hijaunya lebih lebar, paling cocok untuk drift.", "a wider green zone, the best for drifting.") : drive === "front" ? t("zona hijaunya lebih sempit, jadi lebih sulit.", "a narrower green zone, so it is harder.") : t("zona hijaunya biasa.", "a normal green zone.")}</p>}</div>{own && <CarCare car={own} onUse={setMine} />}</div>
       <SponsorRow car={own?.id} onUse={setMine} onOpen={onSponsors} />
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 short:grid-cols-2">{tracks.map((x) => { const low = state.level < x.level, best = state.drift.best[x.id], stars = state.drift.stars[x.id] ?? 0, name = t(...x.name); return (
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 short:grid-cols-2">{tracksFor(ev).map((x) => { const low = state.level < x.level, best = state.drift.best[x.id], stars = state.drift.stars[x.id] ?? 0, name = t(...x.name); return (
         <li key={x.id} data-track={x.id} className="flex flex-col overflow-hidden rounded-md border-2 border-line shadow-card"><div className="relative h-32 short:h-24" style={{ background: `linear-gradient(${x.color[0]}, ${x.color[1]})` }}><TrackMap id={x.id} className={clsx("absolute inset-y-1 right-2 h-[calc(100%-.5rem)] w-[70%]", low && "opacity-50 grayscale")} /><span className="absolute top-2 left-2 rounded-pill bg-surface px-1.5 py-0.5"><Stars n={stars} /></span></div>
           <div className="flex grow items-center gap-2 p-3 short:p-2"><div className="min-w-0 grow text-sm leading-5"><h4 className="wide text-base leading-5">{name}</h4><p>{t(...x.note)}</p><p className="flex flex-wrap items-center gap-x-1.5">{t("Juara 1", "First place")} <Price amount={x.coins} currency="coins" className="text-sm" /></p>{stars < 3 && <p className="flex flex-wrap items-center gap-x-1.5">{t("3 bintang", "3 stars")} <Price amount={x.gems} currency="credits" className="text-sm" /></p>}{best && <p className="font-bold">{t(`Rekormu ${num(best)}`, `Your record ${num(best)}`)}</p>}</div>
             {low ? <p className="flex shrink-0 items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {x.level}</p> : <Button size="sm" disabled={!own || !!stop} loading={pending === `drift-${x.id}`} aria-label={`${t("Drift di", "Drift at")} ${name}`} onClick={() => onGo(x.id, own.id)}>Drift</Button>}</div></li>); })}</ul>

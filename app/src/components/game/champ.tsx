@@ -10,13 +10,14 @@ import { formatTime } from "@/components/ui/format";
 import { WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import * as cat from "@/game/catalog";
-import { CHAMP, champId, league, leagues, orderOf, over, placeOf, runNow, seasonOf, sideOf, tableOf, type League, type Run } from "@/game/champ";
+import { CHAMP, champId, league, leaguesFor, orderOf, over, placeOf, runNow, seasonOf, sideOf, tableOf, type League, type Run } from "@/game/champ";
 import { carPower, carStop, type Outcome, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { weekEnd, weekOf } from "@/game/league";
 import { seconds } from "@/game/race";
 import { useGame, useNow } from "@/game/store";
 import { chapters } from "@/game/story";
+import { useKind, useRaceCars } from "./race-kind";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { PitReport, PitRow } from "./pit-crew";
 import { AdReport } from "./sponsor-window";
@@ -64,13 +65,13 @@ const Medals = ({ l, state }: { l: League; state: State }) => { const { t } = us
 
 /** S72. The four classes, then the season of one of them. */
 export function ChampTab({ pick, onPick, onRace, onCrew }: { pick: string | null; onPick: (id: string | null) => void; onRace: (rival: string, car: string) => void; onCrew: () => void }) {
-  const { state } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), left = formatTime(Math.ceil((weekEnd(weekOf(now)) - now) / 60000) * 60, lang);
-  if (pick && state.level >= league(pick).level) return <Season key={pick} l={league(pick)} now={now} left={left} onBack={() => onPick(null)} onRace={onRace} onCrew={onCrew} />;
+  const { state } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(1000), left = formatTime(Math.ceil((weekEnd(weekOf(now)) - now) / 60000) * 60, lang), ev = !!useKind()?.ev, cars = useRaceCars();
+  if (pick && !!league(pick).ev === ev && state.level >= league(pick).level) return <Season key={pick} l={league(pick)} now={now} left={left} onBack={() => onPick(null)} onRace={onRace} onCrew={onCrew} />;
   return (
     <>
       <div className="mb-3 rounded-md border-2 border-accent bg-accent-soft p-3"><h3 className="wide text-lg text-accent">{t("Lima seri, satu juara umum", "Five races, one champion")}</h3>
         <p className="text-sm">{t(`Setiap musim kamu melawan tujuh pembalap yang sama di ${CHAMP.rounds} kota. Catatan waktumu memberi poin, dan poin terbanyak jadi juara umum. Mobil yang boleh ikut dibatasi tenaganya, jadi mobil kecilmu juga bisa juara. Musim baru dibuka ${left} lagi.`, `Every season you race the same seven drivers in ${CHAMP.rounds} towns. Your time gives points, and the most points win the season. Every class has a power limit, so your small cars can win too. A new season opens in ${left}.`)}</p></div>
-      <ul className="grid gap-3 sm:grid-cols-2">{leagues.map((l) => { const run = runNow(state, l.id, now), low = state.level < l.level, n = run.rounds.length, end = over(run), place = placeOf(tableOf(l.id, run)), fits = state.cars.some((c) => carPower(c) <= l.max), town = chapters[seasonOf(l.id, run.week).stops[Math.min(n, CHAMP.rounds - 1)]]; return (
+      <ul className="grid gap-3 sm:grid-cols-2">{leaguesFor(ev).map((l) => { const run = runNow(state, l.id, now), low = state.level < l.level, n = run.rounds.length, end = over(run), place = placeOf(tableOf(l.id, run)), fits = cars.some((c) => carPower(c) <= l.max), town = chapters[seasonOf(l.id, run.week).stops[Math.min(n, CHAMP.rounds - 1)]]; return (
         <li key={l.id} className={clsx("flex flex-col overflow-hidden rounded-md border-2 shadow-card", end ? "border-success" : "border-line")}>
           <div className="relative h-26 bg-cover bg-center short:h-20" style={{ backgroundImage: picture(`${town.place}-wide`) }}><div className={clsx("absolute inset-0 bg-linear-to-t from-hud/80 to-hud/5", low && "backdrop-grayscale")} />
             <span className="wide absolute top-2 left-3 rounded-pill border-2 border-surface px-2.5 text-sm leading-6 text-hud" style={{ background: `linear-gradient(${l.color[0]}, #fff)` }}>{t(`maks ${l.max} HP`, `max ${l.max} HP`)}</span><span className="absolute top-2 right-2"><Medals l={l} state={state} /></span>
@@ -86,7 +87,7 @@ export function ChampTab({ pick, onPick, onRace, onCrew }: { pick: string | null
 }
 
 function Season({ l, now, left, onBack, onRace, onCrew }: { l: League; now: number; left: string; onBack: () => void; onRace: (rival: string, car: string) => void; onCrew: () => void }) {
-  const { state, pending } = useGame(), { t } = useLang(), say = useStopText(), driver = useDriver(), run = runNow(state, l.id, now), n = run.rounds.length, end = over(run), place = placeOf(tableOf(l.id, run)), allowed = state.cars.filter((c) => carPower(c) <= l.max);
+  const { state, pending } = useGame(), { t } = useLang(), say = useStopText(), driver = useDriver(), run = runNow(state, l.id, now), n = run.rounds.length, end = over(run), place = placeOf(tableOf(l.id, run)), allowed = useRaceCars().filter((c) => carPower(c) <= l.max);
   const [mine, setMine] = useState(() => (nextCar(allowed, (c) => !carStop(state, c, now)) ?? nextCar(allowed, () => true))?.id), own = allowed.find((c) => c.id === mine) ?? allowed[0], stop = own ? carStop(state, own, now) : null, power = own ? carPower(own) : 0;
   const side = end ? null : sideOf(l.id, run), rival = side && champId(l.id, run), town = chapters[seasonOf(l.id, run.week).stops[Math.min(n, CHAMP.rounds - 1)]];
   const start = useRef<HTMLDivElement>(null); useEffect(() => { start.current?.parentElement?.scrollTo(0, 0); }, []);

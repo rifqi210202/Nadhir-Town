@@ -1,5 +1,6 @@
 "use client";
 import clsx from "clsx";
+import { useKind, useRaceCars } from "./race-kind";
 import { useEnergy } from "./energy";
 import { ArrowLeft, Check, Lock, Trophy, Wand2 } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -14,7 +15,7 @@ import { newSeed } from "@/game/api";
 import { carPower, carStop, tank, type Outcome, type OwnedCar } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { weekEnd, weekOf } from "@/game/league";
-import { cup, cups, PRIX, prixNow, prixPay, rivalAt, trackFor, worthOf, type Cup, type Open, type Rival } from "@/game/prix";
+import { cup, cupsFor, PRIX, prixNow, prixPay, rivalAt, trackFor, worthOf, type Cup, type Open, type Rival } from "@/game/prix";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, useStopText } from "./car-care";
@@ -61,18 +62,18 @@ const Dots = ({ won }: { won: number }) => { const { t } = useLang(); return <sp
 
 /** S71. The six cups of the week, then the team for one of them. */
 export function PrixTab({ onGo, onCrew, pick, onPick }: { onGo: (what?: { cup: string; cars: string[] }) => void; onCrew: () => void; pick: string | null; onPick: (cup: string | null) => void }) {
-  const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), mine = prixNow(state.prix, now), week = weekOf(now), left = formatTime(Math.ceil((weekEnd(week) - now) / 60000) * 60, lang), { open } = state.prix;
+  const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), mine = prixNow(state.prix, now), week = weekOf(now), left = formatTime(Math.ceil((weekEnd(week) - now) / 60000) * 60, lang), ev = !!useKind()?.ev, have = useRaceCars().length, { open } = state.prix;
   if (open) { const c = cup(open.cup), foe = rivalAt(open.cup, open.week, open.stage); return (
     <section aria-labelledby="open-prix" className="mx-auto max-w-130 rounded-md border-2 border-cta bg-warning-soft p-4 text-center"><CupIcon color={c.color} className="mx-auto h-24" /><h3 id="open-prix" className="wide mt-2 text-lg">{t("Balapan belum selesai", "This race is not finished")}</h3>
       <p className="mt-1">{t(`Timmu masih ditunggu ${foe.team.name[0]} di ${c.name[0]}. Bensin atau baterainya sudah terpakai, jadi melanjutkan tidak memakainya lagi.`, `${foe.team.name[1]} are still waiting for your team at the ${c.name[1]}. The fuel or charge is already used, so going on takes no more of it.`)}</p><Button className="mt-4" onClick={() => onGo()}>{t("Lanjutkan balapan", "Go on with the race")}</Button></section>); }
-  const chosen = pick && state.level >= cup(pick).level && (mine.won[pick] ?? 0) < PRIX.races ? cup(pick) : null; if (chosen) return <TeamPick key={`${chosen.id}${mine.won[chosen.id] ?? 0}`} c={chosen} stage={mine.won[chosen.id] ?? 0} week={week} onBack={() => onPick(null)} onCrew={onCrew} onStart={(cars) => onGo({ cup: chosen.id, cars })} />;
-  const total = Object.values(mine.cups).reduce((a, b) => a + b, 0);
+  const chosen = pick && !!cup(pick).ev === ev && state.level >= cup(pick).level && (mine.won[pick] ?? 0) < PRIX.races ? cup(pick) : null; if (chosen) return <TeamPick key={`${chosen.id}${mine.won[chosen.id] ?? 0}`} c={chosen} stage={mine.won[chosen.id] ?? 0} week={week} onBack={() => onPick(null)} onCrew={onCrew} onStart={(cars) => onGo({ cup: chosen.id, cars })} />;
+  const list = cupsFor(ev), total = list.reduce((sum, x) => sum + (mine.cups[x.id] ?? 0), 0);
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border-2 border-accent bg-accent-soft p-3"><div className="min-w-60 grow basis-0"><h3 className="wide text-lg text-accent">{t("Adu tim, rebut pialanya", "Team against team, for the cup")}</h3>
         <p className="text-sm">{t(`Bentuk tim dari mobilmu, lalu kalahkan ${PRIX.races} tim. Kalah tidak menghapus kemenanganmu. Semua piala bisa direbut lagi mulai Senin, ${left} lagi.`, `Make a team of your own cars and beat ${PRIX.races} teams. A loss takes no win away. Every cup is up again on Monday, in ${left}.`)}</p></div>
         <p className="flex items-center gap-2 font-bold"><Trophy aria-hidden className="size-5 text-coins-ink" />{t(`${total} piala`, total === 1 ? "1 cup" : `${total} cups`)}</p></div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 short:grid-cols-3">{cups.map((c) => { const won = mine.won[c.id] ?? 0, low = state.level < c.level, few = state.cars.length < c.cars, done = won >= PRIX.races, times = mine.cups[c.id] ?? 0, track = trackFor(c.id, week); return (
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 short:grid-cols-3">{list.map((c) => { const won = mine.won[c.id] ?? 0, low = state.level < c.level, few = have < c.cars, done = won >= PRIX.races, times = mine.cups[c.id] ?? 0, track = trackFor(c.id, week); return (
         <li key={c.id} className={clsx("flex flex-col overflow-hidden rounded-md border-2 shadow-card", done ? "border-success" : "border-line")}>
           <div className="relative h-26 bg-cover bg-[50%_45%] short:h-20" style={{ backgroundImage: picture(`${c.place}-wide`) }}><div className="absolute inset-0 bg-linear-to-t from-hud/75 to-transparent" /><CupIcon color={c.color} faded={low} className="absolute right-2 bottom-1 h-22 drop-shadow-[0_3px_0_rgb(0_0_0/.35)] short:h-17" />
             {times > 0 && <span aria-label={t(`Sudah direbut ${times} kali`, `Won ${times} times`)} role="img" className="absolute right-1.5 bottom-1 rounded-pill border-2 border-surface bg-hud px-1.5 text-xs leading-4 font-bold text-on-hud">x{times}</span>}
@@ -81,7 +82,7 @@ export function PrixTab({ onGo, onCrew, pick, onPick }: { onGo: (what?: { cup: s
             <p className="text-sm leading-4.5 text-muted">{t("Lintasan minggu ini cocok untuk", "This week's track suits")} <b className="text-ink">{t(...classNames[track])}</b></p>
             <p className="flex grow flex-wrap items-center gap-x-2 text-sm">{t("Bonus piala", "Cup bonus")} <Price amount={c.bonus} currency="coins" className="text-sm" />{!times && <Price amount={c.credits} currency="credits" className="text-sm" />}</p>
             {done ? <p className="flex h-9 items-center gap-1 font-semibold text-success"><Check aria-hidden className="size-5" strokeWidth={3} />{t("Juara minggu ini", "Won this week")}</p> : low ? <p className="flex h-9 items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {c.level}</p>
-              : few ? <p className="flex h-9 items-center text-sm font-semibold text-warning">{t(`Kamu baru punya ${state.cars.length} mobil`, `You only have ${state.cars.length} ${state.cars.length === 1 ? "car" : "cars"}`)}</p> : <Button size="sm" aria-label={`${won ? t("Lanjut", "Go on") : t("Bentuk tim", "Pick a team")}, ${t(...c.name)}`} onClick={() => onPick(c.id)}>{won ? t("Lanjut", "Go on") : t("Bentuk tim", "Pick a team")}</Button>}</div></li>); })}</ul>
+              : few ? <p className="flex h-9 items-center text-sm font-semibold text-warning">{t(`Kamu baru punya ${have} mobil ${ev ? "listrik" : "bensin"}`, `You only have ${have} ${ev ? "electric" : "gasoline"} ${have === 1 ? "car" : "cars"}`)}</p> : <Button size="sm" aria-label={`${won ? t("Lanjut", "Go on") : t("Bentuk tim", "Pick a team")}, ${t(...c.name)}`} onClick={() => onPick(c.id)}>{won ? t("Lanjut", "Go on") : t("Bentuk tim", "Pick a team")}</Button>}</div></li>); })}</ul>
       <p className="mt-3 text-sm text-muted">{t(`Setiap mobil di tim memakai ${cat.FUEL.perRace} bensin atau baterai per balapan. Gems hanya untuk kemenangan pertama tiap piala. Semua tim lawan tokoh buatan.`, `Every car in the team uses ${cat.FUEL.perRace} fuel or charge a race. Gems come with the first win of each cup. All rival teams are made up.`)}</p>
     </>
   );
@@ -93,7 +94,7 @@ const Slot = ({ children, name, hp, fit }: { children?: ReactNode; name?: string
 /** Your team against the one that waits. A car that needs fuel or service can be helped right here. */
 function TeamPick({ c, stage, week, onBack, onStart, onCrew }: { c: Cup; stage: number; week: number; onBack: () => void; onStart: (cars: string[]) => void; onCrew: () => void }) {
   const { state, pending } = useGame(), { t } = useLang(), energy = useEnergy(), now = useNow(1000), say = useStopText(), track = trackFor(c.id, week), [foe] = useState<Rival>(() => rivalAt(c.id, week, stage)), worth = (x: OwnedCar) => worthOf(x.model, carPower(x), track), suits = (model: string) => cat.carModel(model).class === track;
-  const cars = state.cars.map((x) => ({ x, stop: carStop(state, x, now) })).sort((a, b) => worth(b.x) - worth(a.x)), ready = cars.filter((y) => !y.stop).map((y) => y.x);
+  const cars = useRaceCars().map((x) => ({ x, stop: carStop(state, x, now) })).sort((a, b) => worth(b.x) - worth(a.x)), ready = cars.filter((y) => !y.stop).map((y) => y.x);
   const [ids, setIds] = useState<string[]>(() => ready.slice(0, c.cars).map((x) => x.id)), [help, setHelp] = useState<string | null>(null);
   const team = ids.flatMap((id) => ready.find((x) => x.id === id) ?? []), sum = strengthOf(team, track), full = team.length === c.cars, stuck = help ? cars.find((y) => y.x.id === help && y.stop) : undefined, ratio = sum / foe.strength, most = Math.max(sum, foe.strength);
   const best = ready.slice(0, c.cars).map((x) => x.id), isBest = best.length === team.length && best.every((id) => ids.includes(id)), name = (m: string) => cat.carModel(m).name;

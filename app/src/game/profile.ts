@@ -85,6 +85,8 @@ export const pictureIds = (s: Pick<State, "prints" | "profile">) => [...s.prints
 
 export type Title = { id: string; name: Text; rarity: cat.Rarity; /** What it takes. */ how: Text; target: number; of: (s: State) => number };
 const n = (event: cat.EventName) => (s: State) => s.counts[event] ?? 0, models = (list: readonly cat.CarModel[]) => (s: State) => list.filter((m) => s.known.includes(m.id)).length;
+/** What was won with one kind of car. Electric cars have races of their own, and the better of the two counts. */
+const inOne = <T,>(list: Record<string, T>, of: (x: T) => number) => Math.max(...[false, true].map((ev) => Object.entries(list).reduce((sum, [id, x]) => sum + (id.startsWith(cat.EV) === ev ? of(x) : 0), 0)));
 const legends = cat.allCars.filter((c) => c.rarity === "legendary"), ferraris = cat.allCars.filter((c) => c.id.startsWith("ferrari-"));
 /** Every title is earned by playing, and nothing it counts ever goes down, so a title never gets lost. */
 export const titles: Title[] = [
@@ -112,7 +114,7 @@ export const titles: Title[] = [
   { id: "leader", name: ["Kapten Tim", "Team Captain"], rarity: "uncommon", how: ["Menang 15 balapan Grand Prix", "Win 15 Grand Prix races"], target: 15, of: n("prix_won") },
   { id: "cups", name: ["Lemari Piala", "Trophy Cabinet"], rarity: "epic", how: ["Rebut 25 piala Grand Prix", "Win 25 Grand Prix cups"], target: 25, of: n("prix_cup") },
   { id: "season", name: ["Juara Musim", "Season Champion"], rarity: "rare", how: ["Juara umum kejuaraan 3 kali", "Win 3 championships"], target: 3, of: n("champ_won") },
-  { id: "classes", name: ["Juara Semua Kelas", "Champion of All Classes"], rarity: "epic", how: ["Medali emas di keempat kejuaraan", "Gold in all four championships"], target: leagues.length, of: (s) => Object.values(s.champ.medals).filter((m) => m[0] > 0).length },
+  { id: "classes", name: ["Juara Semua Kelas", "Champion of All Classes"], rarity: "epic", how: ["Medali emas di keempat kejuaraan", "Gold in all four championships"], target: leagues.length, of: (s) => inOne(s.champ.medals, (m) => (m[0] > 0 ? 1 : 0)) },
   { id: "roads", name: ["Pembuka Jalan", "Trailblazer"], rarity: "uncommon", how: ["Bereskan 12 rintangan di petualangan", "Deal with 12 obstacles on the adventure"], target: 12, of: n("block_cleared") },
   { id: "rival", name: ["Sahabat Aspal", "Friendly Rival"], rarity: "uncommon", how: ["Menang 10 kali lawan teman", "Beat your friends 10 times"], target: 10, of: n("duel_won") },
   { id: "pot", name: ["Raja Patungan", "King of the Pot"], rarity: "rare", how: ["Menangkan 5 balapan taruhan koin", "Win 5 coin races"], target: 5, of: n("pot_won") },
@@ -144,9 +146,9 @@ export const titles: Title[] = [
   { id: "goldlicense", name: ["Pemegang SIM Emas", "Gold License Holder"], rarity: "epic", how: ["Dapatkan ketiga SIM di sekolah mengemudi", "Earn all three licenses at the driving school"], target: licenses.length, of: licensesOf },
   { id: "teacher", name: ["Calon Instruktur", "Future Instructor"], rarity: "legendary", how: [`Raih 3 bintang di semua ${lessons.length} pelajaran mengemudi`, `Earn 3 stars in all ${lessons.length} driving lessons`], target: lessons.length, of: (s) => lessons.filter((l) => lessonStars(s, l.id) === 3).length },
   { id: "powerhouse", name: ["Penjinak Badai", "Storm Tamer"], rarity: "epic", how: [`Tunjukkan ${marks.at(-1)!.hp} HP di uji tenaga`, `Show ${marks.at(-1)!.hp} HP on the dyno`], target: marks.at(-1)!.hp, of: (s) => s.dyno.top },
-  { id: "dragking", name: ["Raja Drag", "Drag King"], rarity: "legendary", how: [`Kalahkan semua ${strips.length * rungs.length} lawan drag jarak`, `Beat all ${strips.length * rungs.length} rivals of the distance races`], target: strips.length * rungs.length, of: (s) => Object.values(s.strip.won).reduce((a, b) => a + b, 0) },
-  { id: "ovalking", name: ["Penguasa Oval", "Master of the Ovals"], rarity: "legendary", how: [`Juara 1 di semua ${ovals.length} oval`, `Finish first on all ${ovals.length} ovals`], target: ovals.length, of: (s) => Object.values(s.oval.best).filter((x) => x === 1).length },
-  { id: "driftking", name: ["Raja Drift", "Drift King"], rarity: "legendary", how: [`Raih 3 bintang di semua ${tracks.length} lintasan drift`, `Earn 3 stars on all ${tracks.length} drift courses`], target: tracks.length, of: (s) => Object.values(s.drift.stars).filter((x) => x === 3).length },
+  { id: "dragking", name: ["Raja Drag", "Drag King"], rarity: "legendary", how: [`Kalahkan semua ${strips.length * rungs.length} lawan drag jarak`, `Beat all ${strips.length * rungs.length} rivals of the distance races`], target: strips.length * rungs.length, of: (s) => inOne(s.strip.won, (n) => n) },
+  { id: "ovalking", name: ["Penguasa Oval", "Master of the Ovals"], rarity: "legendary", how: [`Juara 1 di semua ${ovals.length} oval`, `Finish first on all ${ovals.length} ovals`], target: ovals.length, of: (s) => inOne(s.oval.best, (x) => (x === 1 ? 1 : 0)) },
+  { id: "driftking", name: ["Raja Drift", "Drift King"], rarity: "legendary", how: [`Raih 3 bintang di semua ${tracks.length} lintasan drift`, `Earn 3 stars on all ${tracks.length} drift courses`], target: tracks.length, of: (s) => inOne(s.drift.stars, (x) => (x === 3 ? 1 : 0)) },
   { id: "bookworm", name: ["Kutu Buku Mobil", "Car Bookworm"], rarity: "uncommon", how: ["Jawab 60 soal kuis dengan benar", "Answer 60 quiz questions right"], target: 60, of: n("quiz_right") },
   { id: "professor", name: ["Profesor Mobil", "Professor of Cars"], rarity: "epic", how: [`Kenali semua ${cat.allCars.length} mobil di kuis`, `Know all ${cat.allCars.length} cars in the quiz`], target: cat.allCars.length, of: (s) => s.quiz.known.length },
   { id: "projectionist", name: ["Juru Putar Film", "Projectionist"], rarity: "uncommon", how: ["Putar 25 film di bioskop drive-in", "Show 25 films at the drive-in"], target: 25, of: n("show_done") },

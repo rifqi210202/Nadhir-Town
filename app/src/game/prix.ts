@@ -1,5 +1,6 @@
 // The team Grand Prix: two to six of your cars against another team, three laps, three races for a cup. Everybody meets the same teams in the same week.
 import * as cat from "./catalog.ts";
+import { evCars } from "./ev.ts";
 import { weekOf } from "./league.ts";
 import { random } from "./race.ts";
 import type { Seen } from "./people.ts";
@@ -9,7 +10,7 @@ type Text = readonly [string, string];
 /** `fits` is what a car gets when its kind suits the track of the week. A push lasts for the lap it is given in. */
 export const PRIX = { laps: 3, races: 3, fuel: 1, fits: 0.1, push: { perfect: 0.09, good: 0.045 }, form: 0.035, lapMs: 5200, startMs: 2600 } as const;
 /** `power` is what a car of the second team of this cup has, on average. `credits` come with the first cup only. */
-export type Cup = { id: string; name: Text; place: PlaceId; color: [string, string]; cars: number; level: number; power: number; coins: number; bonus: number; credits: number; xp: number };
+export type Cup = { /** For electric cars only. */ ev?: true; id: string; name: Text; place: PlaceId; color: [string, string]; cars: number; level: number; power: number; coins: number; bonus: number; credits: number; xp: number };
 export const cups: Cup[] = [
   { id: "village", name: ["Piala Kampung", "Village Cup"], place: "tea", color: ["#e59a5c", "#9c5423"], cars: 2, level: 3, power: 195, coins: 200, bonus: 600, credits: 1, xp: 40 },
   { id: "city", name: ["Piala Kota", "City Cup"], place: "city", color: ["#dfe8f0", "#8497a8"], cars: 3, level: 6, power: 270, coins: 350, bonus: 1200, credits: 2, xp: 55 },
@@ -18,7 +19,11 @@ export const cups: Cup[] = [
   { id: "islands", name: ["Piala Nusantara", "Archipelago Cup"], place: "isles", color: ["#8fe08a", "#23803a"], cars: 5, level: 19, power: 600, coins: 1200, bonus: 5000, credits: 4, xp: 110 },
   { id: "world", name: ["Piala Dunia", "World Cup"], place: "circuit", color: ["#ffe36b", "#dc9600"], cars: 6, level: 25, power: 740, coins: 1800, bonus: 8000, credits: 6, xp: 140 },
 ];
-export const cup = (id: string): Cup => { const c = cups.find((x) => x.id === id); if (!c) throw new Error(`Unknown cup: ${id}`); return c; };
+/** The same six for electric cars. The first teams are stronger, because no electric car is as weak as the oldest small ones. */
+export const evCups: Cup[] = cups.map((c, i) => ({ ...c, ev: true, id: cat.EV + c.id, name: [`${c.name[0]} Listrik`, `Electric ${c.name[1]}`], power: [295, 340, 410, 490, 600, 740][i] }));
+export const cupsFor = (ev: boolean) => (ev ? evCups : cups);
+const every = [...cups, ...evCups];
+export const cup = (id: string): Cup => { const c = every.find((x) => x.id === id); if (!c) throw new Error(`Unknown cup: ${id}`); return c; };
 /** How much stronger each of the three teams is, and how much more a win against it pays. */
 const steps = [{ power: 0.92, pay: 1 }, { power: 1, pay: 1.25 }, { power: 1.08, pay: 1.5 }];
 export const prixPay = (c: Cup, stage: number) => Math.round((c.coins * steps[stage].pay) / 10) * 10;
@@ -44,17 +49,17 @@ export type Racer = { model: string; engine: number; paint: string; rim: string 
 export type Rival = { team: Team; cars: Racer[]; strength: number };
 
 /** The kind of car that suits the track of this cup this week. */
-export const trackFor = (id: string, week: number): cat.CarClass => (["street", "classic", "muscle", "sport"] as const)[Math.floor(random(week * 61 + cups.findIndex((c) => c.id === id) * 7 + 5)() * 4)];
+export const trackFor = (id: string, week: number): cat.CarClass => { const roll = random(week * 61 + every.findIndex((c) => c.id === id) * 7 + 5)(); return cup(id).ev ? (roll < 0.5 ? "street" : "sport") : (["street", "classic", "muscle", "sport"] as const)[Math.floor(roll * 4)]; };
 /** What a car brings to the team, with what it gains on a track that suits it. */
 export const worthOf = (model: string, power: number, track: cat.CarClass) => Math.round(power * (cat.carModel(model).class === track ? 1 + PRIX.fits : 1));
 /** The team that waits in this race of a cup. The cars follow from the strength it should have. */
 export function rivalAt(id: string, week: number, stage: number): Rival {
-  const c = cup(id), at = cups.indexOf(c), track = trackFor(id, week), order = random(week * 211 + 17), pool = teams.map((t) => [order(), t] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const c = cup(id), at = every.indexOf(c), track = trackFor(id, week), order = random(week * 211 + 17), pool = teams.map((t) => [order(), t] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const team = pool[(at * PRIX.races + stage) % pool.length], r = random(week * 389 + at * 31 + stage * 7 + 3), mean = c.power * steps[stage].power * (0.97 + 0.06 * r()), used = new Set<string>(); let left = mean * c.cars;
   const cars = Array.from({ length: c.cars }, (_, i): Racer => {
     // One a little stronger, the next a little weaker, and every car makes up for the ones before it, so the whole team lands near its mark.
     const want = (left / (c.cars - i)) * (1 + (i === c.cars - 1 ? 0 : i % 2 ? -1 : 1) * 0.12 * r()); let best = { model: "", engine: 0, off: Infinity };
-    for (const m of cat.allCars) for (let engine = 0; !used.has(m.id) && engine <= 7; engine++) {
+    for (const m of c.ev ? evCars : cat.allCars) for (let engine = 0; !used.has(m.id) && engine <= 7; engine++) {
       const off = Math.abs(worthOf(m.id, cat.powerAt(m.id, engine), track) - want) / want + (m.class === team.likes ? 0 : 0.12) + engine * 0.012; if (off < best.off) best = { model: m.id, engine, off };
     }
     used.add(best.model); left -= worthOf(best.model, cat.powerAt(best.model, best.engine), track); return { model: best.model, engine: best.engine, paint: team.paint, rim: team.rim };

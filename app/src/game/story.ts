@@ -165,10 +165,12 @@ export function roadOf(seed: number, id: ModeId): Road {
 }
 
 type Has = Pick<State, "story">;
+/** The road is the same for both kinds of car. Whoever comes with an electric one meets the same people in electric cars. */
+export const inElectric = (r: StoryRace): StoryRace => { const rival = cat.electric(r.rival); return { ...r, id: rival.id, rival }; };
 /** The story race with this id, or null for any other rival. */
 export function storyRace(s: Has, id: string): StoryRace | null {
-  const [mark, mode, at] = id.split(":"); if (mark !== "story" || !s.story.seed || !modes.some((m) => m.id === mode)) return null;
-  return roadOf(s.story.seed, mode as ModeId).races[Number(at)] ?? null;
+  const [mark, mode, at] = cat.plainId(id).split(":"); if (mark !== "story" || !s.story.seed || !modes.some((m) => m.id === mode)) return null;
+  const race = roadOf(s.story.seed, mode as ModeId).races[Number(at)] ?? null; return race && cat.isEvRace(id) ? inElectric(race) : race;
 }
 /** Anyone you can race, the people of the story and the challengers included. */
 export const racerOf = (s: Pick<State, "story" | "dare" | "duel" | "level" | "kopdar">, id: string) => champRace(id)?.rival ?? potRace(id)?.rival ?? storyRace(s, id)?.rival ?? dareRace(s, id)?.rival ?? duelRace(s, id)?.rival ?? cat.racer(id);

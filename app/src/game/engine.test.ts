@@ -2130,6 +2130,45 @@ test("electric cars have a battery and coolant to look at, not oil and plugs", (
   assert.deepEqual(careFor(ev1).map(({ name: _, ...k }) => k), cat.care.map(({ name: _, ...k }) => k)); assert.deepEqual(careDue(of(s), late).map((x) => x.k.name[1]), ["Battery check", "Coolant check", "Brake pads", "Cabin filter"]);
   const done = run(s, "service", { car: "e1", parts: ["oil", "plugs"] }, late).state; assert.equal(done.coins, 5000 - 200); assert.deepEqual(careDue(of(done), late).map((x) => x.k.id), ["brakes", "filter"]);
   // A hard race says which parts wore.
-  const slow = { launch: 9000, shifts: [9001, 9002, 9003] }, boss = cat.rivals.toSorted((a, b) => cat.powerAt(b.car, b.engine) - cat.powerAt(a.car, a.engine)).find((r) => r.level <= 14)!, weak = ev.evCars.toSorted((a, b) => a.power - b.power)[0].id, st = { ...s, cars: s.cars.map((c) => (c.id === "e1" ? { ...c, model: weak } : c)) };
+  const slow = { launch: 9000, shifts: [9001, 9002, 9003] }, boss = cat.evRivals.toSorted((a, b) => cat.powerAt(b.car, b.engine) - cat.powerAt(a.car, a.engine)).find((r) => r.level <= 14)!, weak = ev.evCars.toSorted((a, b) => a.power - b.power)[0].id, st = { ...s, cars: s.cars.map((c) => (c.id === "e1" ? { ...c, model: weak } : c)) };
   const out = run(run(st, "openRace", { id: "r", car: "e1", rival: boss.id, practice: false, seed: 7 }, T).state, "finishRace", { id: "r", inputs: slow }, T); assert.deepEqual(out.strain, { hard: true, tight: false, electric: true });
+});
+test("electric cars race apart from the others, in every kind of race", () => {
+  const strong = "nissan-skyline-r34", mustang = ev.evCars.find((c) => c.power > 520)!.id, own = (id: string, model: string) => ({ id, model, paint: "#2456a8", place: null, care: structuredClone(game().cars[0].care) });
+  const g = game({ level: 40, xp: cat.xpFor(40), coins: 100_000, cars: [...["g1", "g2", "g3"].map((id) => own(id, strong)), ...["e1", "e2", "e3"].map((id) => own(id, mustang))], story: { seed: 77, done: { easy: 0, medium: 0, hard: 0 } }, dare: { seed: 9, n: 0, at: T - 1, day: "", done: 0 } });
+  const bad = (f: (s: State) => unknown) => refuses("kind", () => f(g)), P = (id: string) => carPower(g.cars.find((c) => c.id === id)!), W = weekOf(T), isE = (m: string) => ev.isEv(m), pal = du.friendsNow(g)[0].id;
+  const race = (rival: string, car: string, practice = false) => run(g, "openRace", { id: "r", car, rival, practice, seed: 7 }, T).state;
+  // Every pair is the same race for the two kinds: the first for a car with a tank, the second for one with a battery.
+  const pairs = [["sari", "ev-sari"], ["dodi", "ev-dodi"], ["story:easy:0", "ev-story:easy:0"], ...[false, true].map((x) => du.duelId(pal, 0, "real", P(x ? "e1" : "g1"), x)).reduce<string[][]>((l, x, i) => (i ? [[l[0][0], x]] : [[x]]), []), [dareId(0, "medium", P("g1")), dareId(0, "medium", P("e1"), true)]];
+  for (const [a, b] of pairs) {
+    assert.ok(!cat.isEvRace(a) && cat.isEvRace(b)); bad(() => race(a, "e1")); bad(() => race(b, "g1")); const x = racerOf(g, race(a, "g1").race!.rival), y = racerOf(g, race(b, "e1").race!.rival);
+    assert.ok(!isE(x.car) && isE(y.car), `${a}: ${x.car}, ${y.car}`); assert.deepEqual([x.name, x.skill], [y.name, y.skill]); assert.equal(y.id, b);
+  }
+  bad(() => race("sari", "e1", true)); assert.ok(race("ev-sari", "e1", true).race!.practice);
+  const l = ch("master"), e = ch("ev-pro"); function ch(id: string) { return champId(id, runNow(g, id, T)); } bad(() => race(l, "e1")); bad(() => race(e, "g1")); race(l, "g1"); race(e, "e1");
+  for (const [a, b, go] of [["d500", "ev-d500", "strip"], ["mall", "ev-mall", "drift"], ["square", "ev-square", "oval"]] as const) {
+    const start = (id: string, car: string) => (go === "strip" ? run(g, "startStrip", { id: "x", strip: id, car, seed: 5 }, T) : go === "drift" ? run(g, "startDrift", { id: "x", track: id, car, seed: 5 }, T) : run(g, "startOval", { id: "x", oval: id, car, seed: 5 }, T)).state;
+    bad(() => start(a, "e1")); bad(() => start(b, "g1")); const foes = (s: State) => (go === "strip" ? [sr.foeOf(s.strip.open!).car] : go === "drift" ? df.fieldOf(s.drift.open!).map((f) => f.car) : ov.fieldOf(s.oval.open!).map((f) => f.car));
+    assert.ok(foes(start(a, "g1")).every((m) => !isE(m)) && foes(start(b, "e1")).every(isE), a); assert.equal(readBackup(makeBackup(start(b, "e1"), T), T)?.state.cars.length, 6);
+  }
+  const pot = (table: string, car: string) => run(g, "openPot", { id: "p", table, car, seed: 7 }, T).state; bad(() => pot("tea", "e1")); bad(() => pot("ev-tea", "g1")); assert.ok(!isE(racerOf(g, pot("tea", "g1").race!.rival).car) && isE(racerOf(g, pot("ev-tea", "e1").race!.rival).car));
+  const team = (c: string, cars: string[]) => run(g, "startPrix", { id: "x", cup: c, cars, seed: 5 }, T).state; bad(() => team("village", ["g1", "e1"])); bad(() => team("ev-village", ["g1", "e1"])); team("village", ["g1", "g2"]); team("ev-village", ["e1", "e2"]);
+  for (const c of cups) for (let s = 0; s < 3; s++) { assert.ok(rivalAt(c.id, W, s).cars.every((x) => !isE(x.model))); assert.ok(rivalAt(`ev-${c.id}`, W, s).cars.every((x) => isE(x.model))); const k = cup(`ev-${c.id}`), r = rivalAt(k.id, W, s); assert.ok(Math.abs(r.strength / k.cars / k.power - 1) < 0.16, `${k.id} ${s} ${r.strength / k.cars}`); }
+  for (const x of leagues) { const s = champSeason(`ev-${x.id}`, W), { max } = champRace(champId(`ev-${x.id}`, { week: W, rounds: [] }))!.league; assert.ok(s.drivers.every((d) => isE(d.car) && d.power <= max)); assert.ok(ev.evCars.some((c) => c.power <= max)); assert.ok(champSeason(x.id, W).drivers.every((d) => !isE(d.car))); }
+  // Who bets an electric car wants one in return, and the winner gets it.
+  for (let w = W; w < W + 6; w++) { assert.ok(bettorsIn(w).every((b) => !isE(b.car)) && bettorsIn(w, true).every((b) => isE(b.car))); assert.deepEqual(bettorsIn(w, true).map((b) => b.name), bettorsIn(w).map((b) => b.name)); }
+  const [cheap] = bettorsIn(W, true); refuses("kind", () => run(g, "openBet", { id: "b", car: "g1", rival: cheap.id, seed: 7 }, T)); const won = run(run(g, "openBet", { id: "b", car: "e1", rival: cheap.id, seed: 7 }, T).state, "finishRace", { id: "b", inputs: perfectRun(7, P("e1")) }, T);
+  assert.equal(won.bet!.won, true); assert.equal(won.bet!.car.model, cheap.car); assert.equal(won.state.bet.done[cheap.id], "won"); assert.equal(won.state.bet.done[cheap.id.slice(3)], undefined);
+});
+test("electric races keep a ladder of their own, and the adventure and the story go on with either car", () => {
+  const mod = ev.evCars.find((c) => c.power > 520)!.id, care = structuredClone(game().cars[0].care), g = game({ level: 40, xp: cat.xpFor(40), coins: 0, credits: 0, story: { seed: 77, done: { easy: 0, medium: 0, hard: 0 } }, cars: [{ id: "g", model: "nissan-skyline-r34", paint: "#2456a8", place: null, care }, { id: "e", model: mod, paint: "#2456a8", place: null, care }] }), P = (id: string) => carPower(g.cars.find((c) => c.id === id)!);
+  const win = (s: State, car: string, rival: string) => run(run(s, "openRace", { id: `${rival}${car}`, car, rival, practice: false, seed: 7 }, T).state, "finishRace", { id: `${rival}${car}`, inputs: perfectRun(7, P(car)) }, T);
+  let s = win(g, "e", "ev-dodi").state; assert.deepEqual(s.street, { "ev-coffee": 1 }); assert.equal(s.coins, 150); refuses("not_ready", () => run(s, "openRace", { id: "x", car: "g", rival: "rina", practice: false, seed: 7 }, T)); s = win(s, "g", "dodi").state; assert.deepEqual(s.street, { "ev-coffee": 1, coffee: 1 }); assert.equal(s.coins, 300);
+  assert.equal(win(s, "e", "ev-story:easy:0").state.story.done.easy, 1); assert.equal(win(s, "g", "story:easy:0").state.story.done.easy, 1);
+  // The trophies count one kind of car at a time, so nobody gets them for half of each.
+  const rows = (list: readonly { id: string }[], n: number) => Object.fromEntries(list.map((x) => [x.id, n])), king = titles.find((x) => x.id === "dragking")!; assert.equal(king.of({ ...g, strip: { ...sr.NO_STRIPS, won: { ...rows(sr.strips, 2), ...rows(sr.evStrips, 2) } } }), sr.strips.length * 2); assert.equal(king.of({ ...g, strip: { ...sr.NO_STRIPS, won: rows(sr.evStrips, 3) } }), king.target);
+  const season = seasonOf(T), stop = trailOf(season).steps[9][0].boss!, at = { ...g, trail: { season, picks: Array(9).fill(0) } }; for (const [car, id] of [["g", stop], ["e", `ev-${stop}`]]) { const x = win(at, car, id); assert.equal(trailNow(x.state, T).at, 10, id); } refuses("kind", () => win(at, "e", stop));
+  // Nobody is out of reach: everybody on the town map can be beaten by a clean run with a car as strong as theirs.
+  for (const r of [...cat.evRivals, ...cat.evBosses, ...cat.evSpots.flatMap((x) => x.racers)]) { const power = cat.rivalPower(r); assert.ok(ev.isEv(r.car) && judge(7, power, { power, skill: r.skill }, perfectRun(7, power)).won, r.id); }
+  for (const x of cat.evSpots) assert.equal(new Set(x.racers.map((r) => r.car)).size, 3, x.id);
 });

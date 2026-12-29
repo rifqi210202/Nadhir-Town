@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import * as cat from "@/game/catalog";
+import { isElectric } from "@/game/charge";
 import { DARE, dareId, dareModes, dareNow, darePrize, dareRace, type Challenger, type DareId } from "@/game/dare";
 import { carPower, dayOf, type OwnedCar } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
@@ -41,13 +42,13 @@ export function DarePick({ dare, own, value, now, onChange }: { now: number; dar
     <>
       <Says who={dare.who} line={dare.who.hello} />
       <fieldset className="my-3 short:my-2"><legend className="mb-1.5 text-sm font-semibold">{t("Pilih tingkat kesulitan", "Pick a difficulty")}</legend>
-        <div className="grid gap-2 sm:grid-cols-3 short:grid-cols-3">{dareModes.map((m, i) => { const race = own && dareRace(state, dareId(dare.n, m.id, power)); return (
+        <div className="grid gap-2 sm:grid-cols-3 short:grid-cols-3">{dareModes.map((m, i) => { const race = own && dareRace(state, dareId(dare.n, m.id, power, isElectric(own))); return (
           <label key={m.id} className="relative flex cursor-pointer items-center gap-2 rounded-md border-3 border-line bg-surface p-2 select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent sm:flex-col sm:text-center short:flex-row! short:p-1.5 short:text-left!">
             <input type="radio" name="dare" className="sr-only top-6 left-6" checked={value === m.id} onChange={() => onChange(m.id)} />
             {race && <CarSprite model={race.rival.car} paint={race.rival.paint} rim={race.rival.rim} fit={race.rival.fit} view="side" className="w-24! shrink-0 sm:w-32! short:w-16!" />}
             <span className="min-w-0 grow leading-5">
               <span className="flex items-center gap-1.5 text-lg font-bold sm:justify-center short:justify-start! short:text-base">{t(...m.name)}<span aria-hidden className="flex">{dareModes.map((_, k) => <Star key={k} className={clsx("size-4", k <= i ? "fill-coins text-coins-ink" : "text-line-input")} />)}</span></span>
-              {race && <span className="block text-sm text-muted">{cat.carModel(race.rival.car).name}, {t(`tenaga ${cat.powerAt(race.rival.car, race.rival.engine)} HP`, `${cat.powerAt(race.rival.car, race.rival.engine)} HP`)}</span>}
+              {race && <span className="block text-sm text-muted">{cat.carModel(race.rival.car).name}, {t(`tenaga ${cat.rivalPower(race.rival)} HP`, `${cat.rivalPower(race.rival)} HP`)}</span>}
               <span className="block text-sm text-muted max-sm:hidden short:hidden">{t(...m.note)}</span>
               {race && <span className="flex flex-wrap items-center gap-x-2 sm:mt-1 sm:justify-center short:mt-0 short:justify-start!"><span className="sr-only">{t("Hadiah", "Prize")} </span><Price amount={darePrize(race, state.level).coins} currency="coins" />{race.gem && <Price amount={1} currency="credits" />}<span className="text-sm">+{m.xp} XP</span></span>}
             </span></label>); })}</div></fieldset>

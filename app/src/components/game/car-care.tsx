@@ -16,6 +16,7 @@ import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { DEALER_CHARGE, HOME, speeds } from "@/game/charge";
 import { ChargeButtons, ChargerOffer, ChargeTimes, PowerMeter } from "./charge";
+import { useRaceCars } from "./race-kind";
 import { useEnergy } from "./energy";
 import { HitPanel } from "./hit-panel";
 
@@ -33,11 +34,11 @@ export const nextCar = (cars: OwnedCar[], ready: (c: OwnedCar) => boolean) => ca
 
 /** One of your cars from a list that tells how each of them is doing. */
 export function CarSelect({ value, onChange, units, placed, max }: { value?: string; onChange: (id: string) => void; units?: number; placed?: boolean; /** The most power a car may have. */ max?: number }) {
-  const { state } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText(), energy = useEnergy();
+  const { state } = useGame(), { t } = useLang(), now = useNow(1000), say = useStopText(), energy = useEnergy(), cars = useRaceCars();
   return (
     <label className="min-w-0 grow"><span className="mb-1 block text-sm font-semibold">{t("Mobilmu", "Your car")}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-3">{!value && <option>{t("Semua mobil sedang keluar", "Every car is out")}</option>}
-        {state.cars.map((c, i) => { const stop = carStop(state, c, now, units), away = stop === "trip" || stop === "bet" || (placed && !c.place) || (!!max && carPower(c) > max), f = tank(c); return (
+        {cars.map((c, i) => { const stop = carStop(state, c, now, units), away = stop === "trip" || stop === "bet" || (placed && !c.place) || (!!max && carPower(c) > max), f = tank(c); return (
           <option key={c.id} value={c.id} disabled={away}>{i + 1}. {nameOf(c)}, {placed && !c.place ? (upstairs(state, c.id) ? t("di lantai 2", "on the second floor") : t("di gudang", "in storage")) : max && carPower(c) > max ? t(`tenaga ${carPower(c)} HP, terlalu kuat`, `${carPower(c)} HP, too strong`) : away ? say(stop!, c).toLowerCase() : `${t(`tenaga ${carPower(c)} HP`, `${carPower(c)} HP`)}${inShop(c, now) ? "" : t(`, ${energy(c).word} ${f.amount} dari ${f.cap}`, `, ${energy(c).word} ${f.amount} of ${f.cap}`)}${stop ? `, ${say(stop, c).toLowerCase()}` : ""}`}</option>); })}</select></label>
   );
 }
@@ -45,11 +46,12 @@ export function CarSelect({ value, onChange, units, placed, max }: { value?: str
 const Meter = ({ share, look, label, now, max }: { share: number; look: string; label: string; now: number; max: number }) => <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={now} className="mt-1 h-2.5 overflow-hidden rounded-pill border border-line-input bg-surface"><div className={clsx("h-full rounded-pill", look)} style={{ width: `${Math.min(100, Math.max(0, share * 100))}%` }} /></div>;
 
 /** Fuel and service of one car, wherever that car is about to be used. */
+/* The race windows only offer a car of the kind that is racing. */
 export function CarCare({ car, units = cat.FUEL.perRace, onUse, placed, full }: { car: OwnedCar; /** What the plan costs. */ units?: number; /** Offers another car that is ready. */ onUse?: (id: string) => void; placed?: boolean; /** Lists every part, not only what needs service. */ full?: boolean }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), e = useEnergy()(car), Power = e.Icon;
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(1000), say = useStopText(), e = useEnergy()(car), Power = e.Icon, cars = useRaceCars();
   const f = tank(car), shop = inShop(car, now), stop = carStop(state, car, now, units), out = stop === "trip" || stop === "bet", parts = careOf(car, now), due = careDue(car, now), low = f.amount < units, name = nameOf(car);
   const left = shop ? formatTime((shop.endsAt - now) / 1000, lang) : "", can = Math.min(f.missing, state.can), buy = Math.min(f.missing, Math.max(1, Math.floor(state.coins / cat.FUEL.price)));
-  const other = stop && onUse ? nextCar(state.cars, (c) => c.id !== car.id && (!placed || !!c.place) && !carStop(state, c, now, units)) : undefined;
+  const other = stop && onUse ? nextCar(cars, (c) => c.id !== car.id && (!placed || !!c.place) && !carStop(state, c, now, units)) : undefined;
   const cost = (list: { k: cat.Care }[]) => list.reduce((sum, x) => sum + x.k.price, 0), wait = (list: { k: cat.Care }[]) => formatTime(list.reduce((sum, x) => sum + x.k.ms, 0) / 1000, lang);
   const serve = (list: { k: cat.Care }[], tag: string) => act("service", { car: car.id, parts: list.map((x) => x.k.id) }, tag), worn = parts.filter((x) => x.worn > 0.02);
   if (shop) return (

@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import * as cat from "@/game/catalog";
-import { buddies, DUEL, duelId, duelPays, duelPrize, duelRace, friendsNow, styleOf, ways, type Buddy, type DuelRace, type Way } from "@/game/duel";
+import { buddies, carsOf, DUEL, duelId, duelPays, duelPrize, duelRace, friendsNow, styleOf, ways, type Buddy, type DuelRace, type Way } from "@/game/duel";
 import { carPower, dayOf, type OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
+import { useKind } from "./race-kind";
 import { CarCare, CarSelect } from "./car-care";
 import { useEnergy } from "./energy";
 
@@ -45,7 +46,7 @@ function Poster({ own, race, pal }: { own?: OwnedCar; race: DuelRace | null; pal
 /** S116. Races against the neighbors and the people from the coffee meets. */
 export function DuelTab({ pick, onPick, own, onOwn, stuck, why, onRace, children }: { pick: DuelPick; onPick: (p: DuelPick) => void; own?: OwnedCar; onOwn: (id: string) => void; stuck: boolean; why?: string | null; onRace: (id: string) => void; /** The race crew and the sponsors. */ children: ReactNode }) {
   const { state, pending } = useGame(), { t } = useLang(), energy = useEnergy(), now = useNow(1000), day = dayOf(now), pals = friendsNow(state), pal = pals.find((p) => p.id === pick.pal) ?? pals[0], later = buddies().find((b) => b.level && b.level > state.level);
-  const n = pal.cars[pick.car ?? 0] ? pick.car ?? 0 : 0, power = own ? carPower(own) : 0, raceFor = (way: Way) => (own ? duelRace(state, duelId(pal.id, n, way, power)) : null), race = raceFor(pick.way), id = duelId(pal.id, n, pick.way, power), pays = duelPays(state, pal.id, day);
+  const ev = !!useKind()?.ev, theirs = carsOf(pal, ev), n = theirs[pick.car ?? 0] ? pick.car ?? 0 : 0, power = own ? carPower(own) : 0, raceFor = (way: Way) => (own ? duelRace(state, duelId(pal.id, n, way, power, ev)) : null), race = raceFor(pick.way), id = duelId(pal.id, n, pick.way, power, ev), pays = duelPays(state, pal.id, day);
   const care = own && <CarCare car={own} onUse={onOwn} />;
   // On a phone the choices come right after the poster. The fuel only comes before them when it keeps the car from racing.
   return (
@@ -66,8 +67,8 @@ export function DuelTab({ pick, onPick, own, onOwn, stuck, why, onRace, children
           <div className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 short:grid-cols-2">{pals.map((p) => (
             <label key={p.id} className={clsx(choice, "flex items-center gap-2")}><input type="radio" name="duel-pal" className="sr-only top-4 left-4" checked={p.id === pal.id} onChange={() => onPick({ ...pick, pal: p.id, car: 0 })} />
               <Avatar look={p.avatar} crop="face" className="size-10 shrink-0 rounded-pill bg-sky" /><span className="min-w-0 leading-5"><span className="block truncate font-bold">{p.name}</span><span className="block truncate text-sm text-muted">{t(...p.about)}</span><Tally pal={p.id} className="text-sm font-semibold" /></span></label>))}</div></fieldset>
-        {pal.cars.length > 1 && <fieldset><legend className="mb-1.5 text-sm font-semibold">{t(`Mobil ${pal.name}`, `${pal.name}'s cars`)}</legend>
-          <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 short:grid-cols-2">{pal.cars.map((c, i) => (
+        {theirs.length > 1 && <fieldset><legend className="mb-1.5 text-sm font-semibold">{t(`Mobil ${pal.name}`, `${pal.name}'s cars`)}</legend>
+          <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 short:grid-cols-2">{theirs.map((c, i) => (
             <label key={i} className={clsx(choice, "text-center text-sm leading-4")}><input type="radio" name="duel-car" className="sr-only top-4 left-4" checked={i === n} onChange={() => onPick({ ...pick, pal: pal.id, car: i })} />
               <CarSprite model={c.car} paint={c.paint} rim={c.rim} fit={c.fit} view="side" className="mx-auto -my-1 w-24!" /><span className="block truncate font-bold">{cat.carModel(c.car).name}</span><span className="text-muted">{cat.rivalPower(c)} HP</span></label>))}</div></fieldset>}
         <fieldset><legend className="mb-1.5 text-sm font-semibold">{t("Cara tanding", "Kind of race")}</legend>

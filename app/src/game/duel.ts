@@ -27,7 +27,7 @@ export function formAfter(form: number, score: number, own: number, theirs: numb
 export const styles: { from: number; name: Text }[] = [{ from: 85, name: ["Juara", "Champion"] }, { from: 70, name: ["Jago", "Sharp"] }, { from: 50, name: ["Lumayan", "Decent"] }, { from: 0, name: ["Masih belajar", "Still learning"] }];
 export const styleOf = (skill: number) => styles.find((x) => skill >= x.from)!;
 
-export const duelId = (pal: string, car: number, way: Way, power: number) => `pal:${pal}:${car}:${way}:${power}`;
+export const duelId = (pal: string, car: number, way: Way, power: number, ev = false) => cat.raceId(`pal:${pal}:${car}:${way}:${power}`, ev);
 export type Buddy = { id: string; name: string; avatar: cat.Look; /** Who they are, for the list. */ about: Text; /** How well they drive before they lost to you, 30 to 95. */ skill: number; cars: Pick<cat.Rival, "car" | "paint" | "rim" | "fit" | "engine">[]; /** The level that opens a neighbor. Somebody from the meets has none. */ level?: number };
 let all: Buddy[] | undefined;
 /** Everybody who can become a friend. Made on first use, because the lists come from other files. */
@@ -36,6 +36,8 @@ export const buddies = () => (all ??= [
   // 50 to 88, always the same for the same person.
   ...members.map((m, i): Buddy => ({ id: m.id, name: m.name, avatar: m.look, about: m.work, skill: 50 + ((i * 17) % 39), cars: [{ car: m.car.model, paint: m.car.paint, rim: m.car.rim, fit: m.car.fit, engine: m.car.engine }] })),
 ]);
+/** What this friend can bring: their own cars, or in an electric race an electric one for each of them. */
+export const carsOf = (b: Buddy, ev: boolean): Buddy["cars"] => (ev ? b.cars.reduce<Buddy["cars"]>((done, c, i) => { const { engine, ...rest } = c; return [...done, { ...rest, ...cat.evRide(`${b.id}${i}`, cat.powerAt(c.car, engine), done.map((x) => x.car)) }]; }, []) : b.cars);
 export const isBuddy = (id: string) => buddies().some((b) => b.id === id);
 /** The friends you can race now. */
 export const friendsNow = (s: Pick<State, "level" | "kopdar">) => buddies().filter((b) => (b.level ? s.level >= b.level : s.kopdar.friends[b.id] > 0));
@@ -45,8 +47,8 @@ type Seen = Pick<State, "level" | "kopdar" | "duel">;
 export type DuelRace = { pal: Buddy; car: number; way: Way; /** Of your car. */ power: number; rival: Omit<cat.Rival, "level"> };
 /** Null when it is no race against a friend, or you do not know them yet. */
 export function duelRace(s: Seen, id: string): DuelRace | null {
-  if (!id.startsWith("pal:")) return null;
-  const [, who, n, way, p] = id.split(":"), pal = friendsNow(s).find((x) => x.id === who), car = Number(n), power = Number(p), ride = pal?.cars[car]; if (!pal || !ride || !ways.some((w) => w.id === way) || !(power > 0)) return null;
+  const ev = cat.isEvRace(id), plain = cat.plainId(id); if (!plain.startsWith("pal:")) return null;
+  const [, who, n, way, p] = plain.split(":"), pal = friendsNow(s).find((x) => x.id === who), car = Number(n), power = Number(p), ride = pal && carsOf(pal, ev)[car]; if (!pal || !ride || !ways.some((w) => w.id === way) || !(power > 0)) return null;
   const { car: model, paint, rim, fit, engine } = ride;
   return { pal, car, way: way as Way, power, rival: { id, name: pal.name, car: model, paint, skill: skillNow(s, pal) / 100, ...(rim && { rim }), ...(fit && { fit }), ...(engine && { engine }), ...(way === "even" && { power }) } };
 }

@@ -1115,6 +1115,17 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **After a hard race** the result says what wore. The result windows do not know the car, so `strain.electric` tells them.
 - **Still odd.** The engine window of an electric car still sells a turbo, injectors and other parts of a gasoline engine.
 
+## Races for electric cars (v2.06, 2026-12-29)
+
+- **Asked for.** Races for electric cars apart from those for gasoline cars, in every kind of race.
+- **Two kinds, one set of rules.** Every race has an electric twin whose id starts with `ev-` (`champ:ev-…`, `pot:ev-…`). The old lists stay as they were, so old saves, seeds and results do not change. `raceCar` in the engine turns down a car of the other kind with the error `kind`.
+- **Apart:** ladders on the town map, daily rivals, championships, cups, distance races, drift, ovals, pots and bets, with records, stars and first prizes for each. **Shared:** the daily limits on rewards, so there is not twice as much to earn in a day.
+- **Shared progress:** the story, challenges, friends and the bosses of the map adventure. The same person comes in an electric car (`electric`), picked by name so it is always the same one.
+- **Limits of power.** The weakest electric car has 269 HP, so the electric leagues are 320, 450, 620 and 900 HP, and the first cups start higher. A challenge on Easy may turn a rival down below what the car has.
+- **Titles** that count medals or stars count one kind at a time, the better of the two.
+- **Fixed on the way.** A save with an open distance race in an electric car was refused as damaged.
+- **Open races of before** run on: a cup or a bet that was started with an electric car can be finished. The final of an open pot for coins needs a car of the pot's own kind.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

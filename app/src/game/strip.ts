@@ -1,7 +1,8 @@
 // Drag races over a real distance: 500 meters, 750, 1 kilometer and on, against one car. Two buttons: the gas, which also shifts, and the nitro.
 // Everything runs in small fixed steps, so the engine drives a race again from the moments something was pressed. The rival follows the same rules as you.
 import * as cat from "./catalog.ts";
-import { challengers, paints, rides, type Challenger } from "./dare.ts";
+import { challengers, evRides, paints, rides, type Challenger } from "./dare.ts";
+import { evCars } from "./ev.ts";
 import { driveOf } from "./drift.ts";
 import type { State } from "./engine.ts";
 import { biteHalf, course, NO_HELP, random, rpmAt, startFor, type Call, type Help, type Start } from "./race.ts";
@@ -9,7 +10,7 @@ import type { PlaceId } from "./story.ts";
 
 export type Drive = "front" | "rear" | "all";
 /** `coins` is what the last of the three rivals pays the first time, `bottles` how often you can use nitro, `town` what stands behind the track. */
-export type Strip = { id: string; meters: number; level: number; coins: number; gems: number; xp: number; bottles: number; town: PlaceId | "home" };
+export type Strip = { /** For electric cars only. */ ev?: true; id: string; meters: number; level: number; coins: number; gems: number; xp: number; bottles: number; town: PlaceId | "home" };
 /** Add only at the end, and never change an id: they are in the saves. */
 export const strips: Strip[] = [
   { id: "d500", meters: 500, level: 3, coins: 600, gems: 1, xp: 40, bottles: 1, town: "home" },
@@ -20,7 +21,11 @@ export const strips: Strip[] = [
   { id: "d1750", meters: 1750, level: 13, coins: 1900, gems: 3, xp: 90, bottles: 3, town: "volcano" },
   { id: "d2000", meters: 2000, level: 16, coins: 2300, gems: 3, xp: 100, bottles: 4, town: "circuit" },
 ];
-export const strip = (id: string): Strip => { const x = strips.find((y) => y.id === id); if (!x) throw new Error(`Unknown strip: ${id}`); return x; };
+/** The same distances for electric cars: other rivals, and records of their own. */
+export const evStrips: Strip[] = strips.map((x) => ({ ...x, ev: true, id: cat.EV + x.id }));
+export const stripsFor = (ev: boolean) => (ev ? evStrips : strips);
+const everyStrip = [...strips, ...evStrips];
+export const strip = (id: string): Strip => { const x = everyStrip.find((y) => y.id === id); if (!x) throw new Error(`Unknown strip: ${id}`); return x; };
 /** `slow` is how good the rival's car is next to yours, as a share of the time it needs. `share` is the part of the prize. */
 export const rungs = [{ skill: 0.3, slow: 1.02, share: 0.5 }, { skill: 0.62, slow: 1.005, share: 0.75 }, { skill: 0.78, slow: 1, share: 1 }] as const;
 /** Every rival pays in full once. After that a win pays `again` of it, `perDay` times a day. `after` is how many seconds you may still drive when the rival is home. */
@@ -81,12 +86,12 @@ export function ideal(m: Machine, x: Strip): number { const key = `${m.power}:${
 export type OpenStrip = { id: string; strip: string; rung: number; car: string; model: string; seed: number; power: number; top: number; help: Help };
 export const machineOf = (o: OpenStrip): Machine => ({ power: o.power, top: o.top, drive: driveOf(o.model) });
 export type Foe = { who: Challenger; car: string; engine: number; paint: string; rim: string; fit: cat.Fit; machine: Machine; run: Run; moves: number[] };
-export const personOf = (id: string, rung: number) => challengers[(strips.findIndex((x) => x.id === id) * 3 + rung) % challengers.length];
+export const personOf = (id: string, rung: number) => challengers[(everyStrip.findIndex((x) => x.id === id) * 3 + rung) % challengers.length];
 const foes = new Map<string, Foe>();
 /** The rival: a car that needs about as long as yours over this distance, so every car can win. */
 export function foeOf(o: OpenStrip): Foe {
   const key = [o.strip, o.rung, o.seed, o.power, o.top, o.model].join(":"), old = foes.get(key); if (old) return old;
-  const x = strip(o.strip), g = rungs[o.rung], r = random(o.seed ^ 0x5f3759df), want = ideal(machineOf(o), x) * g.slow, near = [...rides.map((y) => { const machine: Machine = { power: y.power, top: cat.topAt(y.car, y.engine), drive: driveOf(y.car) }; return { ...y, machine, off: Math.abs(ideal(machine, x) - want) }; })].sort((a, b) => a.off - b.off);
+  const x = strip(o.strip), g = rungs[o.rung], r = random(o.seed ^ 0x5f3759df), want = ideal(machineOf(o), x) * g.slow, field = x.ev ? [...evRides].sort((a, b) => Math.abs(a.power - o.power) - Math.abs(b.power - o.power)).slice(0, 160) : rides, near = [...field.map((y) => { const machine: Machine = { power: y.power, top: cat.topAt(y.car, y.engine), drive: driveOf(y.car) }; return { ...y, machine, off: Math.abs(ideal(machine, x) - want) }; })].sort((a, b) => a.off - b.off);
   const close = near.filter((y) => y.off <= Math.max(3, near[0].off + 0.5)).slice(0, 8), others = close.filter((y) => y.car !== o.model), list = others.length ? others : close, ride = list[Math.floor(r() * list.length)], { moves, run } = botMoves(ride.machine, x, o.seed, g.skill, Math.floor(r() * 2 ** 31));
   const fit: cat.Fit = {}; for (const slot of ["body", "lights", "tires", "suspension", "glass"] as const) if (r() < 0.4) { const all = cat.parts.filter((p) => p.slot === slot); fit[slot] = all[Math.floor(r() * all.length)].id; }
   const foe: Foe = { who: personOf(o.strip, o.rung), car: ride.car, engine: ride.engine, paint: paints[Math.floor(r() * paints.length)], rim: cat.rims[Math.floor(r() * cat.rims.length)].id, fit, machine: ride.machine, moves, run };
@@ -112,6 +117,6 @@ export const rungNow = (s: Pick<State, "strip">, id: string) => Math.min(rungs.l
 export const coinsOf = (x: Strip, rung: number, first: boolean) => Math.round((x.coins * rungs[rung].share * (first ? 1 : STRIP.again)) / 10) * 10;
 export type StripResult = { strip: string; rung: number; foe: Foe; ms: number | null; foeMs: number; early: boolean; won: boolean; first: boolean; /** The last of the three. */ cleared: boolean; trophy: boolean; paid: boolean; record: boolean; reaction: number; start: Start | null; calls: Call[]; fast: number };
 export function isStrips(x: Strips): boolean {
-  const whole = (n: unknown, max: number, min = 0) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max, known = (id: unknown) => strips.some((t) => t.id === id), by = (l: unknown, max: number) => !!l && typeof l === "object" && !Array.isArray(l) && Object.entries(l).every(([k, n]) => known(k) && whole(n, max, 1)), o = x?.open, part = (n: unknown) => typeof n === "number" && n >= 0 && n <= 5;
-  return !!x && typeof x.day === "string" && whole(x.used, STRIP.perDay) && whole(x.n, 1e9) && by(x.won, rungs.length) && by(x.best, 2e5) && by(x.fast, 2000) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && known(o.strip) && whole(o.rung, rungs.length - 1) && cat.allCars.some((c) => c.id === o.model) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5, 1) && whole(o.top, 2000, 1) && !!o.help && part(o.help.start) && part(o.help.shift)));
+  const whole = (n: unknown, max: number, min = 0) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max, known = (id: unknown) => everyStrip.some((t) => t.id === id), by = (l: unknown, max: number) => !!l && typeof l === "object" && !Array.isArray(l) && Object.entries(l).every(([k, n]) => known(k) && whole(n, max, 1)), o = x?.open, part = (n: unknown) => typeof n === "number" && n >= 0 && n <= 5;
+  return !!x && typeof x.day === "string" && whole(x.used, STRIP.perDay) && whole(x.n, 1e9) && by(x.won, rungs.length) && by(x.best, 2e5) && by(x.fast, 2000) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && known(o.strip) && whole(o.rung, rungs.length - 1) && [...cat.allCars, ...evCars].some((c) => c.id === o.model) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5, 1) && whole(o.top, 2000, 1) && !!o.help && part(o.help.start) && part(o.help.shift)));
 }

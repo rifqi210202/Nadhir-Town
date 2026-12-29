@@ -4,6 +4,7 @@
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
+import { evCars } from "./ev.ts";
 type Text = readonly [string, string];
 const MIN = 60_000;
 
@@ -43,20 +44,27 @@ export const challenger = (seed: number, n: number) => challengers[(seed + n * 5
 /** The challenger who is waiting for an answer, or null. */
 export const dareNow = (s: Pick<State, "dare">, now: number) => (s.dare.at && now >= s.dare.at ? { n: s.dare.n, who: challenger(s.dare.seed, s.dare.n) } : null);
 
-export const rides = cat.cars.flatMap((c) => Array.from({ length: cat.tunes.length + 1 }, (_, engine) => ({ car: c.id, engine, power: cat.powerAt(c.id, engine) })));
+export type Mount = { car: string; engine: number; power: number };
+const stable = (list: readonly { id: string }[]): Mount[][] => list.map((c) => Array.from({ length: cat.tunes.length + 1 }, (_, engine) => ({ car: c.id, engine, power: cat.powerAt(c.id, engine) })));
+const gas = stable(cat.cars), volt = stable(evCars);
+/** Every car a made-up racer may bring, with every engine: electric ones in an electric race, and only the others in the rest. */
+export const stables = (ev: boolean) => (ev ? volt : gas);
+/** Of each car the engine that gets closest to this power, the closest car first. */
+export const nearest = (ev: boolean, want: number) => { const off = (y: Mount) => Math.abs(y.power - want); return stables(ev).map((l) => [...l].sort((a, b) => off(a) - off(b))[0]).sort((a, b) => off(a) - off(b)); };
+export const rides = gas.flat(), evRides = volt.flat();
 /** The id of a race says everything about it: which challenger, how hard, and the power it was matched to. */
-export const dareId = (n: number, mode: DareId, power: number) => `dare:${n}:${mode}:${power}`;
+export const dareId = (n: number, mode: DareId, power: number, ev = false) => cat.raceId(`dare:${n}:${mode}:${power}`, ev);
 export type DareRace = { n: number; mode: DareMode; power: number; person: Challenger; gem: boolean; rival: Omit<cat.Rival, "level"> };
 const made = new Map<string, DareRace>();
 export function dareRace(s: Pick<State, "dare">, id: string): DareRace | null {
-  if (!id.startsWith("dare:")) return null;
-  const [, a, m, p] = id.split(":"), n = Number(a), power = Number(p), mode = dareModes.find((x) => x.id === m); if (!mode || !Number.isSafeInteger(n) || n < 0 || !(power > 0)) return null;
+  const ev = cat.isEvRace(id), plain = cat.plainId(id); if (!plain.startsWith("dare:")) return null;
+  const [, a, m, p] = plain.split(":"), n = Number(a), power = Number(p), mode = dareModes.find((x) => x.id === m); if (!mode || !Number.isSafeInteger(n) || n < 0 || !(power > 0)) return null;
   const key = `${s.dare.seed}:${id}`, old = made.get(key); if (old) return old;
   const r = random(s.dare.seed + 7919 * n + 31 * dareModes.indexOf(mode)), below = (k: number) => Math.floor(r() * k), person = challenger(s.dare.seed, n), want = power * mode.power;
   // Of each car the engine that gets closest, and then one of the three closest cars.
-  const best = cat.cars.map((c) => rides.filter((x) => x.car === c.id).sort((x, y) => Math.abs(x.power - want) - Math.abs(y.power - want))[0]).sort((x, y) => Math.abs(x.power - want) - Math.abs(y.power - want)), near = best.slice(0, 3).filter((x) => Math.abs(x.power - want) <= Math.max(12, Math.abs(best[0].power - want))), ride = near[below(near.length)];
+  const best = nearest(ev, want), near = best.slice(0, 3).filter((x) => Math.abs(x.power - want) <= Math.max(12, Math.abs(best[0].power - want))), ride = near[below(near.length)];
   const fit: cat.Fit = {}; for (const slot of ["body", "lights", "tires", "suspension", "glass"] as const) if (r() < 0.35) { const list = cat.parts.filter((x) => x.slot === slot); fit[slot] = list[below(list.length)].id; }
-  const race: DareRace = { n, mode, power, person, gem: mode.id === "hard" && n % DARE.gemEvery === DARE.gemEvery - 1, rival: { id, name: person.name, car: ride.car, paint: paints[below(paints.length)], skill: mode.skill, ...(ride.engine && { engine: ride.engine }), fit, ...(r() < 0.6 && { rim: cat.rims[below(cat.rims.length)].id }) } };
+  const race: DareRace = { n, mode, power, person, gem: mode.id === "hard" && n % DARE.gemEvery === DARE.gemEvery - 1, rival: { id, name: person.name, car: ride.car, paint: paints[below(paints.length)], skill: mode.skill, ...(ride.engine && { engine: ride.engine }), /* No electric car is that weak, so this one is turned down for a fair race. */ ...(ev && ride.power > want * 1.05 && { power: Math.round(want) }), fit, ...(r() < 0.6 && { rim: cat.rims[below(cat.rims.length)].id }) } };
   made.set(key, race); return race;
 }
 export const darePrize = (x: Pick<DareRace, "mode" | "gem">, level: number) => ({ coins: Math.round((x.mode.coins * (1 + DARE.perLevel * (level - 1))) / 10) * 10, xp: x.mode.xp, ...(x.gem && { credits: 1 }) });

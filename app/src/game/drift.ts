@@ -2,7 +2,7 @@
 // Everything runs in small fixed steps, so the engine drives a run again from the moments the pedal moved, and the rivals drive the same course by the same rules.
 import { carFacts } from "./car-facts.ts";
 import * as cat from "./catalog.ts";
-import { challengers, paints, rides, type Challenger } from "./dare.ts";
+import { challengers, nearest, paints, type Challenger } from "./dare.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 type Text = readonly [string, string];
@@ -13,7 +13,7 @@ export const DRIFT = { perDay: 5, drivers: 4, prize: [1, 0.5, 0.25, 0], xpShare:
 /** A piece of road: straight for so many metres, or a bend of `turn` degrees (to the right on the screen when positive) with this radius. */
 type Piece = number | { r: number; turn: number };
 export type Look = "mall" | "tea" | "docks" | "forest" | "stadium";
-export type Track = { id: string; name: Text; look: Look; level: number; coins: number; xp: number; gems: number; /** Half of the green zone, in degrees. */ half: number; /** How good the three others are. */ skill: [number, number, number]; /** Which way it starts, in degrees. */ from: number; road: Piece[]; note: Text; color: [string, string] };
+export type Track = { /** For electric cars only. */ ev?: true; id: string; name: Text; look: Look; level: number; coins: number; xp: number; gems: number; /** Half of the green zone, in degrees. */ half: number; /** How good the three others are. */ skill: [number, number, number]; /** Which way it starts, in degrees. */ from: number; road: Piece[]; note: Text; color: [string, string] };
 const c = (r: number, turn: number) => ({ r, turn });
 export const tracks: Track[] = [
   { id: "mall", name: ["Parkiran Mal", "Mall Parking"], look: "mall", level: 4, coins: 220, xp: 40, gems: 1, half: 16.5, skill: [0.05, 0.2, 0.36], from: 0, note: ["Tikungan lebar, cocok untuk belajar", "Wide bends, good for learning"], color: ["#7fc8ff", "#1f6fd1"],
@@ -27,7 +27,11 @@ export const tracks: Track[] = [
   { id: "stadium", name: ["Stadion Drift", "Drift Stadium"], look: "stadium", level: 42, coins: 1800, xp: 120, gems: 2, half: 11, skill: [0.4, 0.55, 0.7], from: 0, note: ["Final untuk para jagoan", "The final for the very best"], color: ["#ffb27a", "#c22f1c"],
     road: [32, c(14, -90), 16, c(13, 120), 11, c(13, 60), 13, c(15, 60), 15, c(12, -60), 13, c(12, 90), 19, c(17, -60), 21, c(17, -120), 16, c(19, -60), 16, c(19, 90), 20, c(14, -90), 18, c(17, -120), 24] },
 ];
-export const track = (id: string): Track => { const x = tracks.find((y) => y.id === id); if (!x) throw new Error(`Unknown drift course: ${id}`); return x; };
+/** The same courses for electric cars, with records and stars of their own. */
+export const evTracks: Track[] = tracks.map((x) => ({ ...x, ev: true, id: cat.EV + x.id }));
+export const tracksFor = (ev: boolean) => (ev ? evTracks : tracks);
+const everyTrack = [...tracks, ...evTracks];
+export const track = (id: string): Track => { const x = everyTrack.find((y) => y.id === id); if (!x) throw new Error(`Unknown drift course: ${id}`); return x; };
 
 export type Corner = { from: number; to: number; /** 1 to the right on the screen, -1 to the left. */ dir: 1 | -1; r: number; /** The middle of the green zone. */ aim: number };
 /** The course as a line with a point for every half metre: where it is, and which way it goes there in radians. */
@@ -113,8 +117,8 @@ export type OpenDrift = { id: string; track: string; car: string; seed: number; 
 const fields = new Map<string, Drifter[]>();
 /** The three others, the best first. */
 export function fieldOf(o: Pick<OpenDrift, "track" | "seed" | "power">): Drifter[] {
-  const key = `${o.track}:${o.seed}:${o.power}`, old = fields.get(key); if (old) return old; const t = track(o.track), r = random(o.seed * 13 + 5), below = (k: number) => Math.floor(r() * k), off = (y: { power: number }) => Math.abs(y.power - o.power);
-  const people = challengers.map((x) => [r(), x] as const).sort((a, b) => a[0] - b[0]).map((y) => y[1]), near = cat.cars.map((x) => rides.filter((y) => y.car === x.id).sort((a, b) => off(a) - off(b))[0]).sort((a, b) => off(a) - off(b)).slice(0, 8), mine: string[] = [];
+  const key = `${o.track}:${o.seed}:${o.power}`, old = fields.get(key); if (old) return old; const t = track(o.track), r = random(o.seed * 13 + 5), below = (k: number) => Math.floor(r() * k);
+  const people = challengers.map((x) => [r(), x] as const).sort((a, b) => a[0] - b[0]).map((y) => y[1]), near = nearest(!!t.ev, o.power).slice(0, 8), mine: string[] = [];
   const out = t.skill.map((skill, i) => { const left = near.filter((y) => !mine.includes(y.car)), ride = left[below(left.length)], x: Ride = { power: ride.power, drive: driveOf(ride.car) }; mine.push(ride.car);
     return { who: people[i], car: ride.car, engine: ride.engine, paint: paints[below(paints.length)], rim: cat.rims[below(cat.rims.length)].id, power: ride.power, points: driveRun(t.id, x, botMoves(t.id, x, skill, o.seed * 3 + i * 101 + 1)).points }; }).sort((a, b) => b.points - a.points);
   if (fields.size > 40) fields.clear(); fields.set(key, out); return out;
@@ -129,6 +133,6 @@ export type DriftResult = { track: string; run: Run; /** 0 is the first of four.
 export const areMoves = (l: unknown): l is number[] => Array.isArray(l) && l.length <= 4000 && l.every((n, i) => Number.isInteger(n) && n >= (i ? l[i - 1] : 0) && n < 60_000);
 /** Whether a save holds something this game could have written. */
 export function isDrift(x: Drift): boolean {
-  const whole = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max, by = (l: unknown, max: number) => !!l && typeof l === "object" && !Array.isArray(l) && Object.entries(l).every(([k, n]) => tracks.some((t) => t.id === k) && whole(n, max)), o = x?.open;
-  return !!x && typeof x.day === "string" && whole(x.used, DRIFT.perDay) && whole(x.n, 1e9) && by(x.best, 1e6) && by(x.stars, 3) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && tracks.some((t) => t.id === o.track) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5) && o.power > 0));
+  const whole = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max, by = (l: unknown, max: number) => !!l && typeof l === "object" && !Array.isArray(l) && Object.entries(l).every(([k, n]) => everyTrack.some((t) => t.id === k) && whole(n, max)), o = x?.open;
+  return !!x && typeof x.day === "string" && whole(x.used, DRIFT.perDay) && whole(x.n, 1e9) && by(x.best, 1e6) && by(x.stars, 3) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && everyTrack.some((t) => t.id === o.track) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5) && o.power > 0));
 }

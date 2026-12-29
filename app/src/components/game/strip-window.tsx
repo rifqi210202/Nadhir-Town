@@ -18,12 +18,12 @@ import { Speedometer } from "@/components/ui/speedometer";
 import { newSeed } from "@/game/api";
 import * as cat from "@/game/catalog";
 import { climateNow } from "@/game/climate";
-import { carStop, dayOf, tripOf, type Outcome, type OwnedCar } from "@/game/engine";
+import { carStop, dayOf, type Outcome, type OwnedCar } from "@/game/engine";
 import { uid, useLang, type Text } from "@/game/i18n";
 import { biteHalf, countAt } from "@/game/race";
 import { announce, bang, cheer, enterRace, leaveRace, play, revs, squeal } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
-import { BOOST, foeOf, GAS, LAST, lastTick, LIFT, LINE, machineOf, NITRO, newRun, perfectHalf, personOf, press, rungNow, rungs, step, STRIP, strip, strips, stripsLeft, coinsOf, type OpenStrip, type Run } from "@/game/strip";
+import { BOOST, foeOf, GAS, LAST, lastTick, LIFT, LINE, machineOf, NITRO, newRun, perfectHalf, personOf, press, rungNow, rungs, step, STRIP, strip, stripsFor, stripsLeft, coinsOf, type OpenStrip, type Run } from "@/game/strip";
 import { ItemPicture } from "./art";
 import { CarCare, CarSelect, nextCar, useStopText } from "./car-care";
 import { picture, RaceStreet } from "./race-street";
@@ -31,6 +31,7 @@ import { AdReport, SponsorRow } from "./sponsor-window";
 import { TireSmoke } from "./tire-smoke";
 import { Weather } from "./weather";
 import { XpGain } from "./xp-gain";
+import { useFreeCars, useKind } from "./race-kind";
 import { useEnergy, useWorn } from "./energy";
 
 type Scene = Awaited<ReturnType<typeof import("../../../scripts/strip/live.js")["createStrip"]>>;
@@ -41,8 +42,8 @@ const Stars = ({ n }: { n: number }) => <span className="flex">{rungs.map((_, i)
 
 /** S129. Seven distances, each with three rivals. */
 export function StripTab({ onGo, onSponsors, children }: { onGo: (id: string, car: string) => void; onSponsors: () => void; /** The row of the race crew. */ children: ReactNode }) {
-  const { state, pending } = useGame(), { t } = useLang(), energy = useEnergy(), far = useMeters(), sec = useSeconds(), now = useNow(1000), say = useStopText(), free = state.cars.filter((c) => !tripOf(state, c.id) && state.bet.open?.car !== c.id), [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
-  const own = free.find((c) => c.id === mine) ?? free[0], stop = own ? carStop(state, own, now) : null, left = stripsLeft(state, dayOf(now)), all = strips.reduce((n, x) => n + (state.strip.won[x.id] ?? 0), 0), most = strips.length * rungs.length, trophy = cat.item(STRIP.trophy);
+  const { state, pending } = useGame(), { t } = useLang(), energy = useEnergy(), far = useMeters(), sec = useSeconds(), now = useNow(1000), say = useStopText(), free = useFreeCars(), ev = !!useKind()?.ev, list = stripsFor(ev), [mine, setMine] = useState(() => (nextCar(free, (c) => !carStop(state, c, now)) ?? free[0])?.id);
+  const own = free.find((c) => c.id === mine) ?? free[0], stop = own ? carStop(state, own, now) : null, left = stripsLeft(state, dayOf(now)), all = list.reduce((n, x) => n + (state.strip.won[x.id] ?? 0), 0), most = list.length * rungs.length, trophy = cat.item(STRIP.trophy);
   return (
     <>
       <div className="mb-3 flex items-center gap-3 rounded-md border-2 border-accent bg-accent-soft p-3"><div className="min-w-0 grow"><h3 className="wide text-lg text-accent">{t("Pilih jaraknya: 500 m sampai 2 km", "Pick your distance: 500 m to 2 km")}</h3>
@@ -51,7 +52,7 @@ export function StripTab({ onGo, onSponsors, children }: { onGo: (id: string, ca
         <div className="w-24 shrink-0 text-center max-sm:w-20"><div className="mx-auto w-20 max-sm:w-16"><ItemPicture item={trophy.id} /></div><p data-stars={all} className="text-sm leading-4 font-bold">{state.items.some((x) => x.item === trophy.id) ? t(...trophy.name) : t(`${all} dari ${most} bintang`, `${all} of ${most} stars`)}</p></div></div>
       <div className="items-start gap-4 lg:grid lg:grid-cols-2"><div className="mb-3"><CarSelect value={own?.id} onChange={setMine} /></div>{own && <CarCare car={own} onUse={setMine} />}</div>
       <SponsorRow car={own?.id} onUse={setMine} onOpen={onSponsors} />{children}
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 short:grid-cols-2">{strips.map((x) => { const low = state.level < x.level, won = state.strip.won[x.id] ?? 0, rung = rungNow(state, x.id), who = personOf(x.id, rung), first = won < rungs.length, best = state.strip.best[x.id], name = far(x.meters); return (
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 short:grid-cols-2">{list.map((x) => { const low = state.level < x.level, won = state.strip.won[x.id] ?? 0, rung = rungNow(state, x.id), who = personOf(x.id, rung), first = won < rungs.length, best = state.strip.best[x.id], name = far(x.meters); return (
         <li key={x.id} data-strip-card={x.id} data-won={won} className="flex flex-col overflow-hidden rounded-md border-2 border-line shadow-card"><div className={clsx("relative h-24 bg-cover bg-[50%_70%]", low && "opacity-60 grayscale")} style={{ backgroundImage: picture(`${x.town}-back`) }}><p className="wide outlined absolute inset-x-3 bottom-1 text-4xl">{name}</p><span role="img" aria-label={t(`${won} dari 3 lawan kalah`, `${won} of 3 rivals beaten`)} className="absolute top-2 right-2 rounded-pill bg-hud/70 px-1.5 py-0.5"><Stars n={won} /></span></div>
           <div className="flex grow items-center gap-2 p-3 short:p-2"><Avatar look={who.look} crop="face" className={clsx("size-12 shrink-0 rounded-pill bg-sky", low && "grayscale")} /><div className="min-w-0 grow text-sm leading-5"><p className="truncate font-bold">{first ? t(`Lawan ${rung + 1}: ${who.name}`, `Rival ${rung + 1}: ${who.name}`) : t(`Ulang: ${who.name}`, `Again: ${who.name}`)}</p><p className="flex flex-wrap items-center gap-x-1.5"><Price amount={coinsOf(x, rung, first)} currency="coins" className="text-sm" />{won === rungs.length - 1 && <Price amount={x.gems} currency="credits" className="text-sm" />}</p>{best && <p className="text-muted">{t(`Rekor ${sec(best)} detik`, `Best ${sec(best)} s`)}</p>}</div>
             {low ? <p className="flex shrink-0 items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {x.level}</p> : <Button size="sm" disabled={!own || !!stop} loading={pending === `strip-${x.id}`} aria-label={t(`Balapan ${name}`, `Race ${name}`)} onClick={() => onGo(x.id, own.id)}>{t("Balapan", "Race")}</Button>}</div></li>); })}</ul>

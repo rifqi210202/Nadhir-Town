@@ -14,6 +14,7 @@ import { carStop, TUTORIAL_DONE, type Outcome, type State } from "@/game/engine"
 import { useLang } from "@/game/i18n";
 import { weekEnd, weekOf } from "@/game/league";
 import { brand, brands, deals, goalText, offersNow, reached, slotsAt, SPONSOR, takenNow, termsOf, trustOf, wearer, weekEnds, weekIn, type Deal, type Offer } from "@/game/sponsor";
+import { useRaceCars } from "./race-kind";
 import { useGame, useNow } from "@/game/store";
 
 type Car = State["cars"][number];
@@ -32,8 +33,8 @@ function useClaim() {
 
 /** The brands you race for, in one line above the rivals. Nothing to see before they know you. */
 export function SponsorRow({ car, onUse, onOpen }: { /** The one that is about to race. */ car?: string; onUse: (id: string) => void; onOpen: () => void }) {
-  const { state } = useGame(), { t } = useLang(), now = useWeeks(), list = state.sponsor.deals; if (state.level < SPONSOR.level || state.tutorial < TUTORIAL_DONE) return null;
-  const busy = list.filter((d) => !d.got && !reached(d)), ride = busy.some((d) => wearer(state.cars, d.brand)?.id === car) ? undefined : busy.map((d) => wearer(state.cars, d.brand)).find((c) => c && !carStop(state, c, now));
+  const { state } = useGame(), { t } = useLang(), now = useWeeks(), list = state.sponsor.deals, cars = useRaceCars(); if (state.level < SPONSOR.level || state.tutorial < TUTORIAL_DONE) return null;
+  const busy = list.filter((d) => !d.got && !reached(d)), ride = busy.some((d) => wearer(state.cars, d.brand)?.id === car) ? undefined : busy.map((d) => wearer(cars, d.brand)).find((c) => c && !carStop(state, c, now));
   const pay = list.filter(reached), bare = list.filter((d) => !wearer(state.cars, d.brand)), going = busy.find((d) => wearer(state.cars, d.brand)?.id === car) ?? busy[0] ?? list[0], open = list.length < slotsAt(state.level) && offersNow(state.level, now).some((o) => !takenNow(state, o.brand, now) && !list.some((d) => d.brand === o.brand));
   return (
     <section aria-label="Sponsor" className={clsx("mb-3 flex items-center gap-2 rounded-md border-2 py-1.5 pr-2 pl-3", pay.length ? "border-credits bg-accent-soft" : "border-line bg-surface-sunken")}>

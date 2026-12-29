@@ -3,6 +3,11 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.06", date: "2026-12-29", name: ["Balapan mobil listrik", "Races for electric cars"], changes: [
+    ["Mobil listrik dan mobil bensin sekarang balapan terpisah, di semua balapan. Pilih kelasnya di bagian atas jendela Balapan.", "Electric cars and gasoline cars now race apart, in every kind of race. Pick the kind at the top of the Races window."],
+    ["Kelas listrik punya lawan, kejuaraan, piala, patungan, rekor, dan hadiah sendiri. Kemajuanmu di kelas bensin tetap ada.", "The electric kind has rivals, championships, cups, pots, records and prizes of its own. What you won with your other cars stays."],
+    ["Di mode cerita, tantangan, lawan teman, dan petualangan peta, lawanmu datang dengan jenis mobil yang sama dengan mobilmu.", "In the story, in challenges, against friends and on the map adventure, rivals come in the same kind of car as yours."],
+    ["Di taruhan mobil kelas listrik, yang dipertaruhkan dan yang dimenangkan sama-sama mobil listrik.", "In an electric race for cars, what you put up and what you win are both electric."]] },
   { id: "2.05", date: "2026-12-29", name: ["Servis mobil listrik", "Service for electric cars"], changes: [
     ["Mobil listrik tidak lagi ganti oli dan busi. Yang diservis sekarang: cek baterai, cek pendingin, kampas rem, dan saringan kabin. Harga dan lamanya tetap.", "Electric cars no longer need oil and spark plugs. Their service is now a battery check, a coolant check, brake pads and a cabin filter. Prices and times stay the same."],
   ] },
