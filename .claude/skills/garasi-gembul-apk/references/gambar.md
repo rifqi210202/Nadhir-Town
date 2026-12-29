@@ -58,3 +58,5 @@ Satu lembar `-turn` berukuran 1920 × 1680, sekitar 13 MB saat terbuka. Muat han
 ## Mobil 3D
 
 Modelnya dibuat kode di `app/scripts/cars` (`live.js`, `build.js`, `models.js`, `panels.js`) dengan `three`, dan ditampilkan `ui/car-3d.tsx`. Belum dicoba di Android. Teksturnya digambar di canvas browser, jadi buat dulu di komputer menjadi file gambar. Sediakan gambar biasa kalau 3D gagal di sebuah HP. Kerjakan terakhir.
+
+18 kendaraan usaha (travel, ambulans, truk, derek) dibangun `makeWork` di `app/scripts/works/models.js`, dari `parts.js` di `app/scripts/{travel,ambulance,trucks,tow}`, lalu ditampilkan lewat `viewer.work` di `live.js`. Di galeri, yang belum pernah dimiliki berwarna abu-abu penuh (`grey` di `ui/car-3d.tsx`); mobil pribadi yang terkunci tetap pucat (`pale`).
