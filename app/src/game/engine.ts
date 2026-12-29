@@ -979,12 +979,12 @@ export const actions = {
   upgradeVan(s: State, i: { van: number }): Outcome { const t = s.travel, v = t.vans.find((x) => x.id === i.van); need(v, "gone"); if (v.kind === "hiace") return {}; need(!v.trip, "busy"); need(t.profit >= tv.TRAVEL.upgrade.profit, "travel_profit"); pay(s, { coins: -tv.TRAVEL.upgrade.price }); v.kind = "hiace"; return {}; },
   /** Four other requests for a truck. Free, and as often as you like. */
   passTrucks(s: State, i: { n: number }): Outcome { if (i.n !== s.fleet.n) return {}; depot(s); tk.nextHauls(s.fleet); return {}; },
-  /** Another Colt L300 for the next free place in the yard of Nadh Truck. The first one is there from the start. */
-  buyTruck(s: State, i: { to: number }): Outcome { const a = s.fleet; if (a.cars.length >= i.to) return {}; const x = tk.truckBays[a.cars.length]; need(x && i.to === a.cars.length + 1, "gone"); depot(s); pay(s, { coins: -x }); a.cars.push({ id: i.to, kind: "l300", body: "bed" }); return {}; },
-  /** Trades a truck that stands still for the next one of the ladder. */
-  upgradeTruck(s: State, i: { car: number; to: tk.TruckKind }, now: number): Outcome {
+  /** Another Colt L300 for the next free place in the yard of Nadh Truck, for coins or for gems. The first one is there from the start. */
+  buyTruck(s: State, i: { to: number; gems?: boolean }): Outcome { const a = s.fleet; if (a.cars.length >= i.to) return {}; const x = tk.truckBays[a.cars.length]; need(x && i.to === a.cars.length + 1, "gone"); depot(s); pay(s, tk.truckCost(x, i.gems)); a.cars.push({ id: i.to, kind: "l300", body: "bed" }); return {}; },
+  /** Trades a truck that stands still for the next one of the ladder, for coins or for gems. */
+  upgradeTruck(s: State, i: { car: number; to: tk.TruckKind; gems?: boolean }, now: number): Outcome {
     const c = s.fleet.cars.find((x) => x.id === i.car), to = tk.truckStep(i.to); need(c && to >= 0, "gone"); const at = tk.truckStep(c.kind); if (at >= to) return {}; need(to === at + 1, "gone"); depot(s); need(!c.job, "busy"); const k = tk.truckKinds[to];
-    pay(s, { coins: -k.price }); c.kind = k.id; happened(s, "truck_upgraded", now); return {};
+    pay(s, tk.truckCost(k.price, i.gems)); c.kind = k.id; happened(s, "truck_upgraded", now); return {};
   },
   /** Rents a truck out for one of the four requests, with the body that the work needs. */
   rentTruck(s: State, i: { n: number; pick: number; car: number }, now: number): Outcome {

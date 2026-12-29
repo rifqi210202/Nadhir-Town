@@ -1,6 +1,7 @@
 // Nadh Truck: trucks for hire. The business starts with one truck, a Colt L300 pickup. Every rental brings money, and with money you trade up: nothing else is asked, as the owner wants it.
 // The same truck gets another body for every job: an open bed, a box, a cage for animals, or a kitchen. What people ask for follows from the seed and a counter, so only the trucks and the counters are saved.
 import type { State } from "./engine.ts";
+import { GEMS } from "./catalog.ts";
 import { random } from "./race.ts";
 
 type Text = readonly [string, string];
@@ -20,6 +21,10 @@ export const truckStep = (k: TruckKind) => truckKinds.findIndex((x) => x.id === 
 export const HAUL = { level: 7, xp: 8, perHour: 10 } as const;
 /** Every place in the yard, and what the Colt L300 for it costs. The first one comes with the business; the owner wants room for 20. */
 export const truckBays: number[] = [0, 7000, 11_000, 16_000, ...Array.from({ length: 16 }, (_, i) => 17_000 + i * 1000)];
+/** The same price in gems, for whoever would rather pay with those: what the coins would cost in the swap of the gems window, rounded up. */
+export const inGems = (coins: number) => Math.ceil(coins / GEMS.coins);
+/** What a truck costs, in the money the player picked. */
+export const truckCost = (coins: number, gems?: boolean) => (gems ? { credits: -inGems(coins) } : { coins: -coins });
 /** The picture of the yard shows this many places at a time. */
 export const ROW = 4;
 

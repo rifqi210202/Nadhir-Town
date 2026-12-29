@@ -98,7 +98,7 @@ Usaha sewa truk di **Peta kunjungan**, terbuka di level 7 setelah lahannya dibel
 2. Selalu ada empat pesanan. Satu di antaranya untuk **food truck**: kopi atau jajanan. Tekan **Sewakan**, dan truknya keluar 15 menit sampai 8 jam, juga waktu gamenya ditutup. Tidak ada yang cocok? Tekan **Cari yang lain**.
 3. Bak dan livery truknya otomatis mengikuti penyewanya. "Nadh Truck" hanya nama usahanya, jadi hanya tertulis di gudang.
 4. Setelah kembali, **ambil hasilnya**. Solar, kru, dan bahan sudah dipotong.
-5. Kalau uangnya cukup, ganti ke truk yang lebih besar. Tidak ada syarat lain selain uang.
+5. Tambah truk atau ganti ke truk yang lebih besar dengan **koin atau gems**, pilih salah satu. Tidak ada syarat lain.
 
 | Yang menyewa | Bentuk truk |
 |---|---|
@@ -109,14 +109,14 @@ Usaha sewa truk di **Peta kunjungan**, terbuka di level 7 setelah lahannya dibel
 | Truk | Harga ganti | Bayaran |
 |---|---|---|
 | Mitsubishi Colt L300 | gratis dari awal | x1 |
-| Toyota Hilux Rangga | 6.000 koin | x1,25 |
-| Toyota Dyna | 10.000 koin | x1,55 |
-| Isuzu Elf Giga | 17.000 koin | x1,95 |
-| Hino Dutro | 27.000 koin | x2,4 |
-| Mitsubishi Fuso | 40.000 koin | x2,95 |
-| UD Trucks | 60.000 koin | x3,7 |
+| Toyota Hilux Rangga | 6.000 koin atau 12 gems | x1,25 |
+| Toyota Dyna | 10.000 koin atau 20 gems | x1,55 |
+| Isuzu Elf Giga | 17.000 koin atau 34 gems | x1,95 |
+| Hino Dutro | 27.000 koin atau 54 gems | x2,4 |
+| Mitsubishi Fuso | 40.000 koin atau 80 gems | x2,95 |
+| UD Trucks | 60.000 koin atau 120 gems | x3,7 |
 
-Kamu bisa punya sampai **20 truk**. Truk ke-2 harganya 7.000 koin, ke-3 11.000, ke-4 16.000, lalu naik 1.000 koin setiap truk sampai 32.000 untuk truk ke-20. Tekan **Sewakan semua** supaya semua truk yang diam berangkat sekaligus, masing-masing ke pesanan yang paling untung. Lima pangkat menaikkan bayaran sampai 30%.
+Kamu bisa punya sampai **20 truk**. Truk ke-2 harganya 7.000 koin, ke-3 11.000, ke-4 16.000, lalu naik 1.000 koin setiap truk sampai 32.000 untuk truk ke-20. Dengan gems: 14 untuk truk ke-2 sampai 64 untuk truk ke-20. Tekan **Sewakan semua** supaya semua truk yang diam berangkat sekaligus, masing-masing ke pesanan yang paling untung. Lima pangkat menaikkan bayaran sampai 30%.
 
 ## Sewa ambulans
 
