@@ -21,6 +21,7 @@ import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { CarCare, useStopText } from "./car-care";
 import { Notice } from "./notice";
+import { Contacts, SaveContact, SecretSign } from "./secret";
 import { useEnergy } from "./energy";
 
 const SOON = 700, dayNames: Text[] = [["Minggu", "Sunday"], ["Senin", "Monday"], ["Selasa", "Tuesday"], ["Rabu", "Wednesday"], ["Kamis", "Thursday"], ["Jumat", "Friday"], ["Sabtu", "Saturday"]];
@@ -111,7 +112,7 @@ export function FameBar({ fame, className }: { fame: number; className?: string 
 }
 
 /** Under the coffee shop: what is on, who is there, and what people think of you. */
-export function CafePanel({ meet, now, className, onJoin, onTalk, onCircle }: { meet: Meet | null; now: number; className: string; onJoin: () => void; onTalk: (id: string) => void; onCircle: () => void }) {
+export function CafePanel({ meet, now, className, onJoin, onTalk, onCircle, onVisit }: { /** Goes to the garage of a rare friend. */ onVisit: (id: string) => void; meet: Meet | null; now: number; className: string; onJoin: () => void; onTalk: (id: string) => void; onCircle: () => void }) {
   const { state } = useGame(), { lang, t } = useLang(), entry = entryAt(state, meet), who = meet ? hostOf(meet) : barista, known = contacts(state).length, all = !!entry && entry.talked.length >= KOPDAR.people;
   return (
     <section aria-label={t("Kedai kopi", "Coffee shop")} className={className}>
@@ -120,6 +121,7 @@ export function CafePanel({ meet, now, className, onJoin, onTalk, onCircle }: { 
           <p role="status" className="text-sm leading-4.5">{!meet ? t("“Hari ini kedai tenang. Kopdar berikutnya:”", "“A quiet day in the shop. The next meets:”") : !entry ? t("Bawa mobilmu, lalu ajak orang-orangnya mengobrol.", "Bring your car, then talk to the people.") : all ? t("Semua sudah kamu ajak mengobrol. Sampai kopdar berikutnya!", "You talked to everybody. See you at the next one!") : !entry.talked.length ? t(`Mobilmu sudah parkir, +${arrival(meet, entry.car).total} ketenaran! Ketuk orangnya untuk mengobrol.`, `Your car is parked, +${arrival(meet, entry.car).total} fame! Tap somebody to talk.`) : t(`Ketuk orangnya untuk mengobrol. Baru ${entry.talked.length} dari ${KOPDAR.people}.`, `Tap somebody to talk. You met ${entry.talked.length} of ${KOPDAR.people} so far.`)}</p>
           {meet && <p className="text-sm text-muted short:hidden">{t(`Selesai dalam ${formatDays((meet.end - now) / 1000, lang)}.`, `Over in ${formatDays((meet.end - now) / 1000, lang)}.`)}</p>}</div>
         {meet && !entry && <Button className="shrink-0" onClick={onJoin}>{t("Ikut", "Join")}</Button>}</div>
+      <SecretSign spot="cafe" now={now} onVisit={onVisit} className="mt-2 short:mt-1" />
       {meet ? <ul className="mt-2 grid grid-cols-6 gap-1 short:mt-1">{guestsAt(meet).map(({ m }) => { const done = !!entry?.talked.includes(m.id), bond = bondOf(state.kopdar.friends[m.id]); return (
         <li key={m.id}><button type="button" onClick={() => (entry ? onTalk(m.id) : onJoin())} aria-label={done ? t(`${m.name}, sudah mengobrol`, `${m.name}, you already talked`) : t(`Ajak ${m.name} mengobrol`, `Talk to ${m.name}`)} className="flex w-full flex-col items-center rounded-md hover:brightness-105"><span className="relative"><Avatar look={m.look} crop="face" className={clsx("size-12 rounded-pill border-3 bg-sky short:size-9", done ? "border-success" : bond ? "border-coins" : "border-line-input")} />{entry && <span aria-hidden className={clsx("absolute -right-1 -bottom-0.5 grid size-5 place-items-center rounded-pill border-2 border-surface", done ? "bg-success text-surface" : "bg-cta text-on-cta")}>{done ? <Check className="size-3" strokeWidth={5} /> : <MessageCircle className="size-3" strokeWidth={4} />}</span>}</span><span className="max-w-full truncate px-0.5 text-xs leading-4 font-bold tracking-tight">{m.name.split(" ").at(-1)}</span></button></li>); })}</ul> : <Upcoming now={now} />}
       <div className="mt-2 flex items-center gap-3 border-t-2 border-line pt-2 short:mt-1 short:pt-1"><FameBar fame={state.kopdar.fame} className="min-w-0 grow" /><Button size="sm" variant="secondary" className="shrink-0" onClick={onCircle}>{t(`Koneksi ${known}`, `Contacts ${known}`)}</Button></div>
@@ -142,7 +144,7 @@ export function TalkWindow({ guest: g, next, onNext, onClose }: { guest: Guest; 
       <p role="status" key={said ? "b" : "a"} className="anim-fade relative mt-2 rounded-md border-2 border-accent bg-accent-soft p-3 leading-5.5 before:absolute before:-top-2 before:left-8 before:size-3.5 before:rotate-45 before:border-t-2 before:border-l-2 before:border-accent before:bg-accent-soft short:mt-0 short:p-2">“{t(...(answer ?? (done ? polite[2] : g.line)))}”</p>
       {said ? <div className="mt-3"><p className="flex flex-wrap items-center gap-x-4 gap-y-1"><Fame n={t(`+${said.talk.fame} ketenaran`, `+${said.talk.fame} fame`)} />{said.talk.fresh && <b className="text-success">{t("Koneksi baru!", "New connection!")}</b>}{said.talk.bond && !(said.talk.fresh && said.talk.bond === 1) && <span className="font-bold">{t(`Sekarang kalian ${bonds[said.talk.bond - 1].name[0].toLowerCase()}`, `You are now a ${bonds[said.talk.bond - 1].name[1].toLowerCase()}`)}</span>}</p>
           {said.talk.good && <p className="mt-1 text-sm">{t("Topiknya pas! Kalian jadi dua kali lebih cepat akrab.", "The right topic! You get closer twice as fast.")}</p>}{said.talk.all && <p className="mt-1 flex items-center gap-1.5 text-sm">{t("Semua orang sudah kamu sapa. Bonus:", "You have met everybody here. Bonus:")} <Price amount={KOPDAR.all} currency="coins" /></p>}
-          <div className="mt-3 flex justify-end gap-2">{next ? <Button disabled={soon} onClick={() => onNext(next)}>{t("Orang berikutnya", "Next person")}</Button> : <Button disabled={soon} onClick={onClose}>{t("Selesai", "Done")}</Button>}</div></div>
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2"><SaveContact who={m.id} className="mr-auto text-sm" />{next ? <Button disabled={soon} onClick={() => onNext(next)}>{t("Orang berikutnya", "Next person")}</Button> : <Button disabled={soon} onClick={onClose}>{t("Selesai", "Done")}</Button>}</div></div>
         : done ? <p className="mt-3 text-sm text-muted">{t("Kalian sudah mengobrol di kopdar ini. Ketemu lagi di kopdar berikutnya.", "You already talked at this meet. See you at the next one.")}</p>
         : <><p className="mt-3 mb-1.5 text-sm font-semibold">{t("Mau membahas apa? Kata-katanya memberi petunjuk.", "What do you talk about? Their words give you a hint.")}</p><div className="grid gap-2 short:gap-1.5">{g.choices.map((id) => <Button key={id} variant="secondary" className="w-full short:h-9" loading={pending === `talk-${m.id}`} onClick={() => ask(id)}>{t(...topic(id).name)}</Button>)}</div></>}</div></div>
     </GameWindow>
@@ -150,7 +152,7 @@ export function TalkWindow({ guest: g, next, onNext, onClose }: { guest: Guest; 
 }
 
 /** S69. Everybody you know, and the ladder of fame. */
-export function CircleWindow({ state, onClose }: { state: State; onClose: () => void }) {
+export function CircleWindow({ state, onVisit, onClose }: { onVisit: (id: string) => void; state: State; onClose: () => void }) {
   const { lang, t } = useLang(), known = contacts(state), k = rankOf(state.kopdar.fame), n = (x: number) => formatAmount(x, lang);
   const people = (
     <><p className="mb-2">{known.length ? t(`Kamu kenal ${known.length} dari ${members.length} orang. Makin banyak dan makin akrab, makin bagus hadiah di surat mereka. Peluang datang surat dari teman: ${Math.round(writeChance(known.length) * 100)}% setiap hari.`, `You know ${known.length} of ${members.length} people. The closer you are, the better the gifts in their letters. The chance of a letter from a friend: ${Math.round(writeChance(known.length) * 100)}% every day.`) : t("Belum ada koneksi. Datang ke kopdar dan ajak orang mengobrol.", "No connections yet. Go to a meet and talk to people.")}</p>
@@ -164,5 +166,5 @@ export function CircleWindow({ state, onClose }: { state: State; onClose: () => 
         <li key={r.at} aria-current={i + 1 === k ? "step" : undefined} className={clsx("flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-md border-2 px-3 py-1.5", i + 1 === k ? "border-accent bg-accent-soft" : "border-line bg-surface")}>{on ? <Check aria-label={t("Tercapai", "Reached")} className="size-5 shrink-0 text-success" strokeWidth={4} /> : <Lock aria-hidden className="size-5 shrink-0 text-muted" />}<b className="wide min-w-34 grow">{t(...r.name)}</b><Fame n={n(r.at)} className="text-sm" />
           <span className="flex basis-full flex-wrap items-center gap-x-3 pl-8 text-sm sm:basis-auto sm:pl-0"><span className="inline-flex items-center gap-1.5">{t("Hadiah", "Gift")} <Price amount={r.gift.coins} currency="coins" className="text-sm" />{r.gift.credits && <Price amount={r.gift.credits} currency="credits" className="text-sm" />}</span><span className="inline-flex items-center gap-1.5">{t("per minggu", "a week")} <Price amount={r.week} currency="coins" className="text-sm" /></span></span></li>); })}</ol></>
   );
-  return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Koneksi dan ketenaran", "Connections and fame")} tabs={[{ value: "people", label: t(`Koneksi (${known.length})`, `Connections (${known.length})`), content: people }, { value: "fame", label: t("Ketenaran", "Fame"), content: fame }]} />;
+  return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Koneksi dan ketenaran", "Connections and fame")} tabs={[{ value: "people", label: t(`Koneksi (${known.length})`, `Connections (${known.length})`), content: people }, { value: "contacts", label: t("Kontak", "Contacts"), content: <Contacts onVisit={onVisit} /> }, { value: "fame", label: t("Ketenaran", "Fame"), content: fame }]} />;
 }

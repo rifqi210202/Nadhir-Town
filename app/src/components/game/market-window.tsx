@@ -16,7 +16,8 @@ import { asks, collectors, demand, forGems, heat, history, levels, MARKET, newsO
 import { rentBack } from "@/game/rent";
 import { useGame, useNow } from "@/game/store";
 import { RentPick, RentTab } from "./rent-window";
-import { evCars } from "@/game/ev";
+import { listPrice } from "@/game/dealership";
+import { evCars, evModel } from "@/game/ev";
 import { EvBadge } from "./ev-dealer";
 import { classNames } from "./windows";
 
@@ -97,7 +98,7 @@ export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of 
               {row(t("Mobilnya", "The car"), <Money pay={offers(own, 0, d)} className="text-sm" />)}
               {x > 1 && row(t("Part dan mesin, setengah harga", "Parts and engine, at half price"), <Price amount={Math.floor(x / 2)} currency="coins" className="text-sm" />)}
               {x > 1 && row(t("Jumlahnya", "Together"), <Money pay={pays!} className="text-sm" />)}</>
-              : row(m.isElectric ? t("Harga di dealer", "Price at the dealer") : t("Harga di toko", "Price in the shop"), <Price amount={m.price} currency="coins" className="text-sm" />)}</dl>
+              : row(m.isElectric ? t("Harga di dealer", "Price at the dealer") : t("Harga di toko", "Price in the shop"), <Price amount={m.isElectric ? listPrice(evModel(m.id)!.brand, m.id, now) : m.price} currency="coins" className="text-sm" />)}</dl>
             {own && !gems && <p className={clsx("text-sm", pays!.coins < quick && "rounded-md bg-accent-soft p-2 font-semibold")}>{t(`Jual cepat dari garasi membayar ${formatAmount(quick, lang)} koin.`, `The quick sale in the garage pays ${formatAmount(quick, lang)} coins.`)}{pays!.coins < quick && t(" Pasar sedang sepi, jadi itu lebih untung, atau tunggu sampai ramai.", " The market is quiet, so that pays more, or wait until it gets busy.")}</p>}
             {own && !gems && forGems(model) && <p className="text-sm text-muted">{t("Mobil ini tidak dibeli dengan gems di pasar, jadi pasar membayar dengan koin.", "You did not buy this car with gems at the market, so the market pays in coins.")}</p>}
             <p className="text-sm text-muted">{own ? t("Setiap mobil yang kamu jual menurunkan peminat model itu untuk sementara. Penjualan tidak bisa dibatalkan.", "Every car you sell lowers the demand for that model for a while. A sale cannot be undone.") : t("Setiap mobil yang kamu beli menaikkan harga model itu untuk sementara.", "Every car you buy raises the price of that model for a while.")}</p>

@@ -1232,6 +1232,16 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - Wages are paid by the dealer and not by the player, who owns no dealer. The player earns a small fee instead, and cheaper service where the name of the dealer is good. In a simulation a player who works through all 36 dealers earns about 3,000 coins a week.
 - Good pay gives a better mood and a better name but costs budget. Low pay is mostly refused, and an empty place hurts the name of the dealer.
 
+## v2.17, dealer prices for six months and Secret friends (owner request)
+
+- A game month is a real week, as for the dealer staff. The Ferrari dealer and the 36 electric dealers change prices every six months, each in its own month, by -9 to -3 or +3 to +10 percent of the catalogue price. The first period is the catalogue price, so nothing changed for players on the day of the update. The floor of -9 keeps the motor show (10 percent and more) cheaper.
+- A showroom list holds its prices for six months from the day it was taken. The player pays the list or the dealer, whichever is lower. Petrol brands without a dealer price of their own stay at the shop price, and show lists still count for one day.
+- A car bought below the catalogue price keeps the difference as `promo`, so it cannot be sold again at a profit (tested).
+- Rare guests are worked out from `phone.seed` and the event, not rolled on opening, so a reload changes nothing. A guest whose number is saved does not come again.
+- `duel.ts` needs the guests, and `secret.ts` needs the motor show, which made a circle of imports that only broke outside the bundler (in the e2e script). Hence `secret-friends.ts`.
+- The browser test found two double-press faults: the second press on "Bawa pulang" opened the car below it, and the second press on "Ajak kenalan" saved the contact.
+- The four names belong to real people. What they say and own is made up. Permission is needed before a public release.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

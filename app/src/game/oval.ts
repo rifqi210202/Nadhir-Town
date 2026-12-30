@@ -147,7 +147,7 @@ export type Foe = { id: string; name: string; look: cat.Look; friend: boolean; c
 /** A race that was started. `foes` are friends of yours, and strangers as `c` with their number. `power` is that of your car then, and all cars get about as much. */
 export type OpenOval = { id: string; oval: string; car: string; seed: number; power: number; crew: number; foes: string[] };
 /** Your friends come first, in another mix every time. */
-export function pickFoes(s: Pick<State, "level" | "kopdar">, seed: number): string[] {
+export function pickFoes(s: Pick<State, "level" | "kopdar" | "phone">, seed: number): string[] {
   const r = random(seed * 5 + 11), mix = <T>(l: T[]) => l.map((y) => [r(), y] as const).sort((a, b) => a[0] - b[0]).map((y) => y[1]), pals = mix(friendsNow(s)).slice(0, OVAL.cars - 1);
   return [...pals.map((p) => p.id), ...mix(challengers.map((_, i) => i).filter((i) => !pals.some((p) => p.name === challengers[i].name))).map((i) => `c${i}`)].slice(0, OVAL.cars - 1);
 }

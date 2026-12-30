@@ -8,7 +8,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 
 | Layar | Komponen | File | Isi |
 |---|---|---|---|
-| S01 | `Landing` | `game/landing.tsx:80` |  |
+| S01 | `Landing` | `game/landing.tsx:82` |  |
 | S02 | `Start` | `game/play.tsx:31` | The game has no accounts by choice: a name is all it asks, and the save stays in this browser |
 | S04 | `Garage` | `game/garage.tsx:121` | the home of the game |
 | S06 | `JobsWindow` | `game/jobs-window.tsx:46` | Pick a job and who does it, or look at the one that is running |
@@ -28,15 +28,15 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S20 | `SurpriseBox` | `game/box-window.tsx:31` | a tab of the Mystery Box window. The prize is drawn by the rules; this only opens the lid. Every chance is on the page before you pay |
 | S21 | `TrailWindow` | `game/trail-window.tsx:32` | A new map every two weeks. The prizes are always shown before you choose a road |
 | S22 | `LoginBoard` | `game/login-window.tsx:20` | The gift of today on top, then the week and the month it belongs to |
-| S24 | `Guide` | `game/landing.tsx:104` | the guide half. Numbers come from the catalog, so they cannot go stale |
-| S24 | `Versions` | `game/landing.tsx:215` | the other half: what is new, newest first |
+| S24 | `Guide` | `game/landing.tsx:106` | the guide half. Numbers come from the catalog, so they cannot go stale |
+| S24 | `Versions` | `game/landing.tsx:219` | the other half: what is new, newest first |
 | S26 | `PhotoWindow` | `game/photo-window.tsx:175` | The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere |
 | S29 | `TourWindow` | `game/tour-window.tsx:22` | Where to go, and who comes along |
 | S30 | `CarShow` | `game/events-window.tsx:56` | Before you enter: the wishes of the day and your points. After: the whole field |
 | S31 | `League` | `game/league.tsx:16` |  |
 | S32 | `BetTab` | `game/bet-tab.tsx:21` | The three owners of the week, then the choice of what you put up against one of them |
-| S33 | `VisitGarage` | `game/visit.tsx:55` | A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop |
-| S34 | `FriendsWindow` | `game/friends-window.tsx:24` | Your garage as a file for a friend, and the garages friends sent you |
+| S33 | `VisitGarage` | `game/visit.tsx:57` | A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop |
+| S34 | `FriendsWindow` | `game/friends-window.tsx:25` | Your garage as a file for a friend, and the garages friends sent you |
 | S35 | `SeasonTab` | `game/season-tab.tsx:20` | The event of the season: collect, do three tasks, trade for things that are never sold |
 | S36 | `MyCars` | `game/my-cars.tsx:48` | Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below |
 | S37 | `StoryPage` | `game/story-page.tsx:76` | The three difficulties, the two journeys of ten chapters and the races of the one that is open |
@@ -44,7 +44,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S40 | `DareCard` | `game/dare.tsx:17` | A challenger rings |
 | S41 | `ExpoCard` | `game/expo.tsx:28` | The committee writes: the hall opens, or the winners are known |
 | S41 | `ExpoHall` | `game/expo.tsx:96` | The exhibition hall: closed, open for entries, or with the winners on the turntables |
-| S42 | `MarketWindow` | `game/market-window.tsx:64` | Buy and sell cars at prices that follow the demand. Buying and selling always happen on the page with the price of the week |
+| S42 | `MarketWindow` | `game/market-window.tsx:65` | Buy and sell cars at prices that follow the demand. Buying and selling always happen on the page with the price of the week |
 | S43 | `MysteryWindow` | `game/mystery-window.tsx:34` | The machine, and then the car on a stage in its own color. A car that was not taken yet waits here, also after closing the game |
 | S44 | `LiveryWindow` | `game/livery.tsx:40` | Ready-made liveries on one tab, pictures from the device on the other. Trying on is free |
 | S45 | `MusicWindow` | `game/music-window.tsx:20` | The player's own songs in place of the tunes of the game |
@@ -63,10 +63,10 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S63 | `BidWindow` | `game/auction-hall.tsx:133` | The sale you are at. It goes on by itself, also when this window is closed |
 | S64 | `OwnSaleWindow` | `game/auction-hall.tsx:159` | A car of your own: pick it, choose how low it opens and how long it stays, and see how the bidding goes |
 | S65 | `ProfilePage` | `game/profile-page.tsx:42` | The profile of the player: who you are on the left, your main car on the right, and everything about it can be changed right here |
-| S66 | `MeetCard` | `game/kopdar.tsx:32` | Somebody calls: there is a meet today. Joining is up to you |
-| S67 | `MeetWindow` | `game/kopdar.tsx:45` | Which car comes along, and for a Sunmori the ride there |
-| S68 | `TalkWindow` | `game/kopdar.tsx:131` | A talk: they say something, and you pick what to talk about |
-| S69 | `CircleWindow` | `game/kopdar.tsx:152` | Everybody you know, and the ladder of fame |
+| S66 | `MeetCard` | `game/kopdar.tsx:33` | Somebody calls: there is a meet today. Joining is up to you |
+| S67 | `MeetWindow` | `game/kopdar.tsx:46` | Which car comes along, and for a Sunmori the ride there |
+| S68 | `TalkWindow` | `game/kopdar.tsx:133` | A talk: they say something, and you pick what to talk about |
+| S69 | `CircleWindow` | `game/kopdar.tsx:154` | Everybody you know, and the ladder of fame |
 | S70 | `MailWindow` | `game/mail-window.tsx:27` | Letters, newest on top. One opens at a time |
 | S71 | `PrixTab` | `game/prix.tsx:63` | The six cups of the week, then the team for one of them |
 | S72 | `ChampTab` | `game/champ.tsx:66` | The four classes, then the season of one of them |
@@ -143,7 +143,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S147 | `TruckWindow` | `game/truck-window.tsx:64` | Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD |
 | S148 | `InsureWindow` | `game/insure-window.tsx:43` | Insurance Tower: six companies, your cars, and what happened to them. It belongs to other people, so there is nothing to build or to earn here |
 | S149 | `WorksWindow` | `game/works-window.tsx:20` | The business garage: every truck, van and ambulance of your businesses, by type, also while somebody rents it |
-| S150 | `EvDealer` | `game/ev-dealer.tsx:26` | The dealer of one electric brand. All 36 share this window: only the brand differs. One to three cars a day, others tomorrow |
+| S150 | `EvDealer` | `game/ev-dealer.tsx:27` | The dealer of one electric brand. All 36 share this window: only the brand differs. One to three cars a day, others tomorrow |
 | S151 | `SpkluWindow` | `game/spklu-window.tsx:13` | The public charging station: every electric car you own with its battery, and the charger for at home |
 | S152 | `KindSwitch` | `game/race-kind.tsx:36` | The switch on top of every race window |
 | S153 | `AngkotWindow` | `game/angkot-window.tsx:73` | The Angkot Garage: the yard, what people want, every angkot of yours, and the showroom with all models |
@@ -153,11 +153,15 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S157 | `CarWashWindow` | `game/carwash-window.tsx:44` | The car wash: ten bays in 3D, the customers who wait, and the bills |
 | S157 | `CarWashView` | `ui/carwash-art.tsx:22` | The car wash in 3D, with the number and the progress of every bay over it. Drag to look around |
 | S158 | `CarWashWindow` | `game/carwash-window.tsx:44` | The car wash: ten bays in 3D, the customers who wait, and the bills |
-| S163 | `FairWindow` | `game/fair-window.tsx:39` | to S168. The yearly motor show: a hall in 3D with a booth for every brand, where the brands fight with their prices |
-| S169 | `Brochure` | `game/brochure.tsx:19` | at a booth of the motor show, S170 in the showroom of a brand: the price list of all its cars. The big price is that of the place where you read it, and the other one stands beside it |
+| S163 | `FairWindow` | `game/fair-window.tsx:40` | to S168. The yearly motor show: a hall in 3D with a booth for every brand, where the brands fight with their prices |
+| S169 | `Brochure` | `game/brochure.tsx:33` | at a booth of the motor show, S170 in the showroom of a brand: the price list of all its cars. The big price is that of the place where you read it, and the other one stands beside it |
 | S171 | `BoothQuiz` | `game/booth-quiz.tsx:35` | The quiz of a booth: three easy questions, and there is always something to take home |
 | S172 | `HrdRoom` | `game/hrd-room.tsx:16` | The personnel office of a dealer in the EV District: who applies, who works here, and what they earn |
 | S173 | `BagWindow` | `game/bag-window.tsx:15` | The bag: the price lists you took home from the motor show and the showrooms, and the coupons that still count |
+| S174 | `SecretTalk` | `game/secret.tsx:41` | A short talk with a rare guest, and then their number |
+| S175 | `Contacts` | `game/secret.tsx:58` | Everybody whose number you kept, whom you can still add, and the rare ones who are still a riddle |
+| S176 | `SecretPanel` | `game/secret.tsx:82` | The panel in the garage of a rare friend: a word of welcome, the souvenir stamp, and a friendly race |
+| S177 | `SecretCars` | `game/secret.tsx:99` | The cars of a rare friend one by one, in 3D |
 
 ## Semua file tampilan
 
@@ -172,14 +176,14 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/auction-hall.tsx` | 33 | auctionJoin, auctionBid, auctionEnd, auctionCollect, auctionSell | What is open in the hall: a lot by its id, or your own car. |
 | `game/avatar-window.tsx` | 8 | dress | S19. Trying things on is free. One button pays for whatever is new and saves the whole look. |
 | `game/backup.tsx` | 6 |  | Hands the save to the player as a file. |
-| `game/bag-window.tsx` | 5 | dropBrochure | S173. The bag: the price lists you took home from the motor show and the showrooms, and the coupons that still count. |
+| `game/bag-window.tsx` | 6 | dropBrochure | S173. The bag: the price lists you took home from the motor show and the showrooms, and the coupons that still count. |
 | `game/bench-window.tsx` | 19 | skipBuild, finishBuild | S125. Who brings an engine now, how well you do, and every engine to practice on. |
 | `game/bet-tab.tsx` | 11 | forfeitBet | S32. The three owners of the week, then the choice of what you put up against one of them. |
 | `game/biz-art.tsx` | 16 |  | The buildings of the business town, made of boxes and round parts like the furniture. A plot is 4 by 4 tiles and its back corner is at 0, 0. All of it is ours. |
 | `game/biz-window.tsx` | 24 | collectBiz, moveBiz, claimRank, openPlots, buildBiz, growBiz | S81. The business town: twelve plots seen from the air. One press on a full business collects them all; the panel shows the plot you picked. |
 | `game/booth-quiz.tsx` | 9 | fairQuiz | What a prize looks like and what it is called. |
 | `game/box-window.tsx` | 8 | openBox | Sun rays behind a prize. |
-| `game/brochure.tsx` | 8 | takeBrochure | S169 at a booth of the motor show, S170 in the showroom of a brand: the price list of all its cars. The big price is that of the place where you read it, and the other one stands beside it. |
+| `game/brochure.tsx` | 14 | takeBrochure | Dearer or cheaper than before, with an arrow besides the color. |
 | `game/bus-window.tsx` | 32 | departBuses, fillBuses, upgradeBus, buyBus, paintBus, collectBuses | S155 and S156. The bus terminal: the platforms, who leaves for where, every coach of yours, the showroom, and the liveries. Gasoline and electric coaches are two fleets, each on a tab of … |
 | `game/car-care.tsx` | 18 | service, rushCar, refuel | The picture of a part that is looked after, for this car. |
 | `game/carwash-window.tsx` | 18 | collectWash, startWash, payWashBill | S157 and S158. The car wash: ten bays in 3D, the customers who wait, and the bills. |
@@ -226,9 +230,9 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/insure-window.tsx` | 11 | insureCar | Who insures this car and for how long, in a few words. |
 | `game/jobs-window.tsx` | 22 | finishNow, startJob, refitBay, hire | S06. Pick a job and who does it, or look at the one that is running. |
 | `game/junkyard.tsx` | 23 | junkDig, junkSell, junkBuy, junkDone, junkFit, junkSwap | One search, from a heap in the yard or from a button. |
-| `game/kopdar.tsx` | 26 | refuseMeet, joinMeet, talk | Fame points, always with the same picture. |
+| `game/kopdar.tsx` | 27 | refuseMeet, joinMeet, talk | Fame points, always with the same picture. |
 | `game/land-window.tsx` | 4 | expand | The plot next to the garage: what it is, what it costs, and the button that buys it. Shown from the sign on the land and from Edit. |
-| `game/landing.tsx` | 108 |  | S01. |
+| `game/landing.tsx` | 110 |  | S01. |
 | `game/league.tsx` | 6 | claimLeague, claimGoal | S31. |
 | `game/level-window.tsx` | 7 |  | S58. Every level with its prize and what opens there, ten at a time. |
 | `game/livery-file.ts` | 3 |  |  |
@@ -270,10 +274,11 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/rent-window.tsx` | 15 | collectDelivery, rentOut | Takes the pay for any car that is back. A customer also says how it was. |
 | `game/room-styles.tsx` | 26 |  | Height of the back walls, in tiles. |
 | `game/room-window.tsx` | 5 |  | S10, the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor. |
-| `game/scene.tsx` | 32 |  | Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). |
+| `game/scene.tsx` | 33 |  | Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). |
 | `game/school-window.tsx` | 33 | finishLesson | S135 to S137. The driving school, from the hall to the report. |
 | `game/screen-tools.tsx` | 3 |  | On the garage: round buttons beside the others. |
 | `game/season-tab.tsx` | 9 | seasonRest, seasonGift, seasonItem, seasonTask | S35. The event of the season: collect, do three tasks, trade for things that are never sold. |
+| `game/secret.tsx` | 17 | saveContact, meetSecret, seeSecret, stampSecret | The mark of a rare friend. |
 | `game/set-badge.tsx` | 4 |  | The colors and the sign of every car set. Our own drawings: no brand and no logo. |
 | `game/sets-tab.tsx` | 7 | claimSet | S74. The car sets: which cars belong together, which of them you have had, and the reward for all of them. |
 | `game/spklu-art.tsx` | 4 |  | The same station from close by, with your cars on the chargers. |
@@ -299,7 +304,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/trail-window.tsx` | 10 | travel | Shown after the last boss. |
 | `game/travel-window.tsx` | 18 | departVan, upgradeVan, buyVan, collectVans | S141 and S142. The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos. |
 | `game/truck-window.tsx` | 17 | upgradeTruck, buyTruck, rentTruck, collectTrucks, passTrucks | S146 and S147. Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD. |
-| `game/visit.tsx` | 29 | visit, help | S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or … |
+| `game/visit.tsx` | 30 | visit, help | S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or … |
 | `game/wash-window.tsx` | 17 | washCar | S61. Wash a dirty car by hand: soap, then water. The coins come when it is clean. |
 | `game/weather.tsx` | 5 |  | What falls from the sky in each season. One small tile is repeated over the whole layer, and only the layer moves, so a phone has little to do. |
 | `game/wheel-tags.tsx` | 4 |  | Says which cars a tire is for. |

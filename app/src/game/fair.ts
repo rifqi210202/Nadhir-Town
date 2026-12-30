@@ -1,7 +1,7 @@
 // The yearly motor show: one big hall in town where every brand has a booth, and where the brands fight with their prices.
 // It opens once a year by the calendar. The booths, the prices and the visitors all follow from the date, so only what the player did is saved.
 import * as cat from "./catalog.ts";
-import { dealers, isDealer, stockOf, swapOf, type Dealer, type Swap } from "./dealership.ts";
+import { dealers, isDealer, listPrice, markOf, PRICE, stockOf, swapOf, type Dealer, type Swap } from "./dealership.ts";
 import { brands, evModel, hash } from "./ev.ts";
 import type { OwnedCar, State } from "./engine.ts";
 import { random } from "./race.ts";
@@ -69,9 +69,9 @@ export function offerOf(id: string, now: number): Offer {
   const f = fairAt(now), rival = rivalOf(id, now), own = planned(id, now), other = planned(rival.id, now), finale = f.day >= FAIR.days - FAIR.finale, list = lineupOf(id, now), more = 3, top = FAIR.max - more;
   return { off: Math.min(top, Math.max(own, other > own ? other + 1 : 0) + (finale ? 5 : 0)), beats: other > own ? rival : null, finale, flash: list[hash(`${f.key}:${f.day}:flash:${id}`) % list.length], more };
 }
-/** The price of a car on its booth today, with the percents of a coupon if you have one: the old one, what comes off, and what you pay. */
-export function dealOf(id: string, model: string, now: number, coupon = 0): { full: number; off: number; price: number } {
-  const o = offerOf(id, now), full = priceOf(model), off = o.off + (o.flash === model ? o.more : 0) + coupon; return { full, off, price: Math.round((full * (100 - off)) / 1000) * 10 };
+/** The price of a car on its booth today, with the percents of a coupon if you have one: what it costs in the showroom now, what comes off, what you pay, and the mark on the car for when it is sold again. */
+export function dealOf(id: string, model: string, now: number, coupon = 0): { full: number; off: number; price: number; promo?: number } {
+  const o = offerOf(id, now), full = listPrice(id, model, now), off = o.off + (o.flash === model ? o.more : 0) + coupon; return { full, off, price: Math.round((full * (100 - off)) / 1000) * 10, ...(full === priceOf(model) ? { promo: off } : markOf(model, (full * (100 - off)) / 100)) };
 }
 /** Your car in part payment, by the rules of every dealer. A car of the same brand gets a little more here. */
 export function fairSwap(id: string, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number, coupon = 0): Swap {
@@ -89,8 +89,8 @@ export function priceList(id: string, now: number): { open: boolean; ends: numbe
 /** Won at the quiz of a booth, see boothquiz.ts. `car` counts in the same show, `service` at the dealer of the brand, and `drive` for one long test drive. */
 export type Coupon = { booth: string; kind: "car" | "service" | "drive"; off: number; /** The show it comes from. */ key: string };
 export const couponFor = (s: Pick<State, "fair">, booth: string, kind: Coupon["kind"], now: number) => s.fair.coupons.find((c) => c.booth === booth && c.kind === kind && (kind !== "car" || (fairAt(now).open && c.key === fairAt(now).key)));
-/** The most that a car can cost less, with the best coupon. */
-export const MOST_OFF = FAIR.max + 5;
+/** The most that a car can cost less: at the show with the best coupon, of a brand whose own prices are at their lowest. */
+export const MOST_OFF = Math.ceil(100 - ((100 - FAIR.max - 5) * (100 + PRICE.steps[0])) / 100);
 
 /* ---------- souvenirs ---------- */
 export type Gift = { sticker: string } | { fuel: number };

@@ -4,6 +4,7 @@ import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
 import { garageOf, neighbors } from "./hood.ts";
 import { members } from "./kopdar.ts";
+import { contactOf, isSecret, secrets } from "./secret-friends.ts";
 type Text = readonly [string, string];
 
 /** The car as it is, or a car of theirs with exactly your power, so only the driving counts. */
@@ -35,15 +36,17 @@ export const buddies = () => (all ??= [
   ...neighbors.map((n): Buddy => ({ id: n.id, name: n.name, avatar: n.look, about: ["Tetangga", "Neighbor"], level: n.level, skill: Math.round(cat.racer(n.id).skill * 100), cars: garageOf(n).cars.map((c) => ({ car: c.model, paint: c.paint, rim: c.rim, fit: c.fit, engine: c.engine })) })),
   // 50 to 88, always the same for the same person.
   ...members.map((m, i): Buddy => ({ id: m.id, name: m.name, avatar: m.look, about: m.work, skill: 50 + ((i * 17) % 39), cars: [{ car: m.car.model, paint: m.car.paint, rim: m.car.rim, fit: m.car.fit, engine: m.car.engine }] })),
+  // The rare friends, once you have their number.
+  ...secrets.map((x): Buddy => ({ id: x.id, name: x.name, avatar: x.look, about: ["Teman Secret", "Secret friend"], skill: x.skill, cars: x.cars.map((c) => ({ car: c.model, paint: c.paint, rim: c.rim, fit: c.fit, engine: c.engine })) })),
 ]);
 /** What this friend can bring: their own cars, or in an electric race an electric one for each of them. */
 export const carsOf = (b: Buddy, ev: boolean): Buddy["cars"] => (ev ? b.cars.reduce<Buddy["cars"]>((done, c, i) => { const { engine, ...rest } = c; return [...done, { ...rest, ...(c.fit && { fit: cat.evFit(c.fit) }), ...cat.evRide(`${b.id}${i}`, cat.powerAt(c.car, engine), done.map((x) => x.car)) }]; }, []) : b.cars);
 export const isBuddy = (id: string) => buddies().some((b) => b.id === id);
 /** The friends you can race now. */
-export const friendsNow = (s: Pick<State, "level" | "kopdar">) => buddies().filter((b) => (b.level ? s.level >= b.level : s.kopdar.friends[b.id] > 0));
+export const friendsNow = (s: Pick<State, "level" | "kopdar" | "phone">) => buddies().filter((b) => (isSecret(b.id) ? !!contactOf(s, b.id) : b.level ? s.level >= b.level : s.kopdar.friends[b.id] > 0));
 /** They practice after every race they lose to you. */
 export const skillNow = (s: Pick<State, "duel">, b: Buddy) => Math.min(DUEL.high, b.skill + Math.min(DUEL.learn, s.duel.book[b.id]?.won ?? 0));
-type Seen = Pick<State, "level" | "kopdar" | "duel">;
+type Seen = Pick<State, "level" | "kopdar" | "duel" | "phone">;
 export type DuelRace = { pal: Buddy; car: number; way: Way; /** Of your car. */ power: number; rival: Omit<cat.Rival, "level"> };
 /** Null when it is no race against a friend, or you do not know them yet. */
 export function duelRace(s: Seen, id: string): DuelRace | null {
