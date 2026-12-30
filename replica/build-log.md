@@ -1252,6 +1252,7 @@ The owner asked for it by name, which replaces the older rule about real racing 
 - Overtime has a chance of 1 in 4, written on the career tab.
 - Every 3D view has a second drawing without a graphics card, as in the other driving games.
 - The browser test found that a double click bought two levels of an upgrade: the tag held the level, so the second press was another action. The tag no longer holds it.
+- A double press on Pit called off the stop it had just asked for. A second press within 0.6 seconds is ignored now.
 
 ## Known limits
 

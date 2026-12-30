@@ -35,7 +35,9 @@ export function NascarRace({ open, league, car, onDone }: { open: OpenRace; leag
 
   /** Drives up to this moment, so a key counts at its own time and not at that of the next picture. */
   const advance = (now: number) => { const l = live.current; if (!l.go) return; l.owed += Math.min(0.25, Math.max(0, (now - l.from) / 1000)); l.from = now; while (l.owed >= 1 / RACE.hz && !l.race.over) { l.owed -= 1 / RACE.hz; step(loop, l.race); } };
-  const send = (code: number) => { const l = live.current; if (!l.go || l.race.over) return; advance(performance.now()); if (l.race.over) return; l.moves.push(l.race.tick, code); press(loop, l.race, ME, code); };
+  /** The step of the last press on Pit. A double press must not call off the stop it asked for. */
+  const asked = useRef(-99);
+  const send = (code: number) => { const l = live.current; if (!l.go || l.race.over) return; advance(performance.now()); if (l.race.over) return; if (code === PIT) { const at = asked.current; asked.current = l.race.tick; if (l.race.tick >= at && l.race.tick - at < RACE.hz * 0.6) return; } l.moves.push(l.race.tick, code); press(loop, l.race, ME, code); };
   const feet = () => { const l = live.current, all = [...l.held.values()], gas = all.includes("gas"), brake = all.includes("brake"); if (gas !== l.gas) { l.gas = gas; send(gas ? GAS_ON : GAS_OFF); } if (brake !== l.brake) { l.brake = brake; send(brake ? BRAKE_ON : BRAKE_OFF); } };
   const hold = (by: number | string, foot: "gas" | "brake") => { const l = live.current; if (foot === "gas" && l.gas && l.race.cars[ME].pit === 2) send(GAS_ON); l.held.set(by, foot); feet(); }, free = (by: number | string) => { if (live.current.held.delete(by)) feet(); }, flip = () => { live.current.view = (live.current.view + 1) % 3; setCam(live.current.view); };
   const tools = useRef({ send, hold, free, flip, advance }); useEffect(() => { tools.current = { send, hold, free, flip, advance }; });

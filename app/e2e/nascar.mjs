@@ -7,7 +7,7 @@ const autopilot = (page) => page.evaluate(async () => {
     const c = document.querySelector("canvas[data-race]"); if (!c) break; const d = c.dataset; seen.places.add(d.place);
     if (d.race === "over") { now += 400; await frame(); continue; } if (d.race !== "go") { now += 200; await frame(); continue; }
     if (+d.pit) seen.pit = Math.max(seen.pit, +d.pit); if (d.pit === "2") { feet(false, false); const near = Math.abs(+d.mark - 0.5) < 0.1; if (near && d.busy === "0" && +d.wheels < 4) { key("keydown", "ArrowUp"); await frame(); key("keyup", "ArrowUp"); } now += near ? 17 : 34; await frame(); continue; }
-    if (d.pit === "0" && d.called === "false" && !seen.pit && +d.lap === 2) key("keydown", "p"); feet(d.hint === "gas" && d.pit === "0", d.hint === "brake" && d.pit === "0"); now += 100; await frame();
+    if (d.pit === "0" && d.called === "false" && !seen.pit && +d.lap === 2) { key("keydown", "p"); key("keydown", "p"); } feet(d.hint === "gas" && d.pit === "0", d.hint === "brake" && d.pit === "0"); now += 100; await frame();
   }
   const gap = now - real.call(performance); performance.now = () => real.call(performance) + gap; return { pit: seen.pit, places: seen.places.size };
 });
