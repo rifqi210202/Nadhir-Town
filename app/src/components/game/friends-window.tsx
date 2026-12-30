@@ -11,6 +11,7 @@ import * as cat from "@/game/catalog";
 import { uid, useLang, type Text } from "@/game/i18n";
 import { BIGGEST, makeVisit, readVisit, type Pal } from "@/game/share";
 import { useGame } from "@/game/store";
+import { Contacts } from "./secret";
 
 /** "4 cars, 12 items" */
 export const holds = (p: Pal): Text => [`${p.cars.length} mobil, ${p.items.length} barang`, `${p.cars.length} ${p.cars.length === 1 ? "car" : "cars"}, ${p.items.length} ${p.items.length === 1 ? "item" : "items"}`];
@@ -22,7 +23,7 @@ const problems: Record<"bad" | "backup" | "full", Text> = {
 };
 
 /** S34. Your garage as a file for a friend, and the garages friends sent you. */
-export function FriendsWindow({ onClose, onVisit }: { onClose: () => void; onVisit: (id: string) => void }) {
+export function FriendsWindow({ tab = "garages", onClose, onVisit }: { tab?: "garages" | "contacts"; onClose: () => void; onVisit: (id: string) => void }) {
   const { state, act, pending } = useGame(), { t, lang } = useLang(), saver = useSaver(), toast = useToast(), input = useRef<HTMLInputElement>(null), [bad, setBad] = useState<keyof typeof problems | null>(null), [asking, setAsking] = useState<string | null>(null);
   const [card] = useState(() => state.card || uid()), file = () => new File([makeVisit({ ...state, card }, Date.now())], `garasi-${state.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "teman"}.txt`, { type: "text/plain" });
   // A text file is what phones agree to pass on to a chat app.
@@ -39,8 +40,7 @@ export function FriendsWindow({ onClose, onVisit }: { onClose: () => void; onVis
     setBad(null); if (!(await act("keepPal", { pal }, "keep"))) return;
     toast({ tone: "reward", title: had ? t(`Garasi ${pal.name} diperbarui`, `${pal.name}'s garage is up to date`) : t(`Garasi ${pal.name} dibuka`, `${pal.name}'s garage is open`) }); onVisit(pal.id);
   };
-  return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Teman", "Friends")}>
+  const garages = (<>
       <section aria-labelledby="send" className="rounded-md border-2 border-accent bg-accent-soft p-3">
         <h3 id="send" className="wide flex items-center gap-2 text-lg text-accent"><Send aria-hidden className="size-5" />{t("Kirim garasimu", "Send your garage")}</h3>
         <p className="mt-1">{t("Buat file kecil berisi garasimu, lalu kirim ke teman lewat chat. Temanmu bisa melihat-lihat, tetapi tidak bisa mengubah apa pun.", "Make a small file of your garage and send it to a friend by chat. Your friend can look around but cannot change anything.")}</p>
@@ -60,7 +60,6 @@ export function FriendsWindow({ onClose, onVisit }: { onClose: () => void; onVis
             {asking === p.id ? <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold">{t("Hapus garasi ini?", "Remove this garage?")}</span><Button size="sm" variant="secondary" onClick={() => setAsking(null)}>{t("Batal", "Cancel")}</Button><Button size="sm" variant="danger" loading={pending === "drop"} onClick={async () => { if (await act("dropPal", { id: p.id }, "drop")) { setAsking(null); setBad(null); } }}>{t("Hapus", "Remove")}</Button></div>
               : <div className="flex gap-2"><Button size="sm" aria-label={t(`Kunjungi ${p.name}`, `Visit ${p.name}`)} onClick={() => onVisit(p.id)}>{t("Kunjungi", "Visit")}</Button><Button size="sm" variant="ghost" aria-label={t(`Hapus ${p.name}`, `Remove ${p.name}`)} onClick={() => setAsking(p.id)}><Trash2 aria-hidden className="size-5" /></Button></div>}</li>))}</ul>
           : <EmptyState icon={Users} title={t("Belum ada garasi teman", "No friends' garages yet")}>{t("Minta temanmu mengirim file garasinya, lalu buka di sini.", "Ask a friend for their garage file, then open it here.")}</EmptyState>}
-      </section>
-    </GameWindow>
-  );
+      </section></>);
+  return <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Teman", "Friends")} defaultTab={tab} tabs={[{ value: "garages", label: t("Garasi teman", "Friends' garages"), content: garages }, { value: "contacts", label: t(`Kontak Teman (${state.phone.list.length})`, `Contacts (${state.phone.list.length})`), content: <Contacts onVisit={onVisit} /> }]} />;
 }

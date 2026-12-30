@@ -122,7 +122,18 @@ Setiap 26 Desember sampai 25 Januari gedung **Pameran** di Peta kunjungan dibuka
 
 ## Tas
 
-Tombol **Tas** di garasi, di sebelah peti (v2.16). Isinya brosur yang dibawa pulang dari pameran dan dari semua dealer di peta, dengan harga di hari brosur itu diambil, serta kupon dan voucher kuis yang masih berlaku. Satu brosur per merek dan tempat; brosur baru menggantikan yang lama. Tas dibuat supaya barang lain bisa ikut disimpan nanti.
+Tombol **Tas** di garasi, di sebelah peti (v2.16). Isinya brosur yang dibawa pulang dari pameran dan dari semua dealer di peta, serta kupon dan voucher kuis yang masih berlaku. Satu brosur per merek dan tempat; brosur baru menggantikan yang lama. Tas dibuat supaya barang lain bisa ikut disimpan nanti.
+
+**Harga brosur terkunci 6 bulan (v2.17).** Dealer Ferrari dan 36 dealer mobil listrik mengubah harganya setiap 6 bulan game (1 bulan game = 1 minggu sungguhan), masing-masing dengan jadwal sendiri, naik 3 sampai 10% atau turun 3 sampai 9% dari harga dasar. Brosur showroom yang dibawa pulang mengunci harganya selama 6 bulan game. Yang dibayar harga brosur, atau harga dealer kalau lebih murah. Sesudah itu brosur berstatus "Harga diperbarui" dengan panah dan persen naik atau turunnya. Mobil bensin merek lain harganya tetap, dan brosur pameran tetap hanya berlaku di harinya.
+
+### Teman Secret dan Kontak Teman (v2.17)
+
+- **Tamu langka:** Fitra Eri, Ridwan Hanif, Motomobi, dan Arief Muhammad, dengan peluang 4%, 4%, 5%, dan 3% setiap datang ke Kopdar, Sunmori, atau Pameran Mobil. Tandanya bintang emas dan cahaya. Undiannya sekali per acara (atau per hari pameran), jadi membuka ulang game tidak mengubahnya.
+- **Simpan Kontak:** sesudah kenalan, nomornya bisa disimpan. Nomornya karangan (contoh `GG-1234-5678`) dan tidak bisa ditelepon. Teman kopdar biasa juga bisa disimpan.
+- **Kontak Teman:** tab di jendela Teman (Peta kunjungan) dan di jendela Koneksi. Isinya nama, wajah, jenis, tempat pertama bertemu, dan nomor. Yang belum ditemukan tampil sebagai `???` dengan petunjuk.
+- **Kunjungi Garasi:** empat mobil koleksi yang bisa diputar dalam 3D, cap kenangan (750 koin dan 1 gems, sekali per garasi), dan balapan persahabatan.
+
+Keempat nama itu milik orang sungguhan. Ucapan, nomor, dan koleksinya karangan, tanpa foto dan logo. Minta izin mereka sebelum game dirilis ke publik.
 
 ## HRD dealer di Distrik EV
 

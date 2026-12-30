@@ -1,5 +1,5 @@
 // What every car dealer does besides selling: service, a test drive, a promotion that changes every week, and taking your car in part payment.
-// There are 37 dealers: Ferrari, and the 36 electric brands. Each has a price list and a trade-in policy of its own, and both follow from its name, so nothing here is saved.
+// There are 37 dealers: Ferrari, and the 36 electric brands. Each has prices and a trade-in policy of its own, and both follow from its name, so nothing here is saved.
 import * as cat from "./catalog.ts";
 import { careFor, isElectric } from "./charge.ts";
 import { lineup } from "./dealer.ts";
@@ -24,6 +24,30 @@ export const dealerOf = (id: string) => byId.get(id)!;
 export const ownBrand = (d: Dealer, model: string) => (isElectric({ model }) ? evModel(model)?.brand === d.id : cat.carModel(model).name.toLowerCase().startsWith(`${d.name.toLowerCase()} `));
 /** Ferrari looks after every petrol car and the electric dealers after every electric one. A brand always takes its own cars. */
 export const servesHere = (d: Dealer, model: string) => isElectric({ model }) === d.electric || ownBrand(d, model);
+
+/* ---------- the price of a car ---------- */
+const WEEK = 7 * 86_400_000;
+/** The first week of the game's calendar. A month of the game is one real week, from Monday to Monday. */
+export const START_WEEK = weekOf(Date.UTC(2026, 11, 28, 12));
+/** Every dealer sets its prices again after so many months of the game, each in a month of its own. A price list that you took home keeps its prices for just as long. The lowest step stays above the smallest discount of the motor show, so the show is always cheaper. */
+export const PRICE = { months: 6, lock: 6 * WEEK, month: WEEK, steps: [-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9, 10] } as const;
+const turnOf = (id: string) => hash(`turn:${id}`) % PRICE.months;
+/** How often this dealer has set new prices. */
+export const periodOf = (id: string, now: number) => Math.max(0, Math.floor((weekOf(now) - START_WEEK + turnOf(id)) / PRICE.months));
+/** When it does so again. */
+export const nextPrices = (id: string, now: number) => weekEnd(START_WEEK + (periodOf(id, now) + 1) * PRICE.months - turnOf(id) - 1);
+const steps = new Map<string, number>();
+/** Percents above or below the usual price in a period. The first one has the usual prices, and two in a row are never the same. */
+function stepOf(id: string, period: number): number {
+  if (period <= 0) return 0; const key = `${id}:${period}`, had = steps.get(key); if (had !== undefined) return had;
+  const l = PRICE.steps, at = hash(`price:${key}`) % l.length, step = l[at] === stepOf(id, period - 1) ? l[(at + 1) % l.length] : l[at]; steps.set(key, step); return step;
+}
+/** What a dealer sells itself: a Ferrari, or an electric car of its brand. The petrol cars of the other brands stand in the shop, at a price that never changes. */
+const sells = (id: string, model: string) => isDealer(id) && (id === FERRARI ? ownBrand(dealerOf(id), model) : evModel(model)?.brand === id);
+/** The price of a car at this dealer today. */
+export const listPrice = (id: string, model: string, now: number) => { const { price } = cat.carModel(model); return sells(id, model) ? Math.round((price * (100 + stepOf(id, periodOf(id, now)))) / 1000) * 10 : price; };
+/** The mark on a car that cost less than usual, so it also sells for that much less. */
+export const markOf = (model: string, paid: number): { promo?: number } => { const n = Math.ceil(100 - (paid * 100) / cat.carModel(model).price); return n > 0 ? { promo: n } : {}; };
 
 /** What the dealers call the work. It is the same part that the workshop looks after. */
 const petrol: Record<cat.CareId, Text> = { oil: ["Ganti oli mesin", "Engine oil change"], plugs: ["Tune-up mesin", "Engine tune-up"], brakes: ["Ganti kampas rem", "New brake pads"], filter: ["Ganti filter udara", "New air filter"], align: ["Spooring dan balancing", "Alignment and balancing"], aki: ["Ganti aki", "New battery"], gear: ["Ganti oli transmisi", "Gearbox oil change"] };
@@ -61,8 +85,8 @@ export type Stock = { model: string; paint: string; rim?: string };
 export const stockOf = (id: string, now: number): Stock[] => (id === FERRARI ? lineup(weekOf(now)).map(({ model, paint, rim }) => ({ model, paint, ...(rim && { rim }) })) : evToday(id, new Date(now).toISOString().slice(0, 10)).map((model) => ({ model, paint: evModel(model)!.paint })));
 export type Swap = { /** The new car, what the promotion takes off, and what is left. */ price: number; off: number; ask: number; /** Your car on the market today, but never above the price of a new one. */ market: number; /** The share the dealer pays, in percent, and how much of that is the promotion. */ share: number; plus: number; /** Half of what the parts on it cost. */ extras: number; value: number; /** What you still pay. */ pay: number };
 /** The whole sum. `extras` is what the parts on the old car cost once. */
-export function tradeIn(d: Dealer, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number): Swap {
-  const promo = promoOf(d.id, now), price = cat.carModel(model).price;
+export function tradeIn(d: Dealer, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number, /** From a price list in the bag, see `askOf` in bag.ts. */ price = listPrice(d.id, model, now)): Swap {
+  const promo = promoOf(d.id, now);
   return swapOf(d, old, extras, price, promo.kind === "cash" ? Math.round((price * promo.off) / 100) : 0, () => (promo.kind === "trade" ? promo.plus : 0), market, now);
 }
 /** The same sum for any price and any extra percents. The motor show uses it too. */

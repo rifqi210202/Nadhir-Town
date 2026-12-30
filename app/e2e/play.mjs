@@ -13,6 +13,7 @@ import { electric } from "./ev.mjs";
 import { dealers } from "./dealer.mjs";
 import { fair } from "./fair.mjs";
 import { hrd } from "./hrd.mjs";
+import { secret } from "./secret.mjs";
 import { wheels } from "./wheels.mjs";
 import { chromium, devices, GL, open, score } from "./open.mjs";
 /** Whatever a daily mission can ask for, so a new kind is never forgotten here. */
@@ -148,7 +149,7 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
 const lanes = Number(process.env.LANES) || Math.max(2, cpus().length);
 // PART=people plays only that part.
-for (const parts of [[more, people, tune, electric, dealers, fair, hrd, wheels, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
+for (const parts of [[more, people, tune, electric, dealers, fair, hrd, secret, wheels, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
   const queue = parts.flatMap((part) => sizes.map((size) => [part, size])), runs = [], run = async (part, [kind, options]) => {
     const helpers = await open(part === people || part === wheels ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
     if (part !== more && part !== music) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine

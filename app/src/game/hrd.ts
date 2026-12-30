@@ -2,6 +2,7 @@
 // A month of the game is one real week, from Monday to Monday, like the offers of the dealers. The dealers pay the wages themselves; you get a fee for every person you bring in.
 // People, moods and answers follow from the brand and the month, so a dealer that you never visited still has a history, and only the dealers you worked for are saved.
 import { brandOf, brands, hash } from "./ev.ts";
+import { START_WEEK } from "./dealership.ts";
 import { couponFor } from "./fair.ts";
 import { weekEnd, weekOf } from "./league.ts";
 import { riders } from "./taxi.ts";
@@ -24,7 +25,7 @@ export const NO_HRD: Hrd = { shops: {}, hired: 0, paid: 0, seen: 0 };
 /** Why somebody leaves. The first one is about the pay or the mood, the others happen to everybody. */
 export const reasons: Text[] = [["merasa gajinya kurang", "was not happy with the pay"], ["pindah kota", "is moving to another town"], ["lanjut kuliah", "is going back to school"], ["membuka usaha sendiri", "is starting a business"], ["ingin dekat dengan keluarga", "wants to be near the family"], ["pensiun", "is retiring"]];
 
-const START = weekOf(Date.UTC(2026, 11, 28, 12)), clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n)), ten = (n: number) => Math.round(n / 10) * 10;
+const START = START_WEEK, clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n)), ten = (n: number) => Math.round(n / 10) * 10;
 /** The number of the month, from 1. */
 export const monthOf = (now: number) => Math.max(1, weekOf(now) - START + 1);
 export const monthEnds = (now: number) => weekEnd(weekOf(now));

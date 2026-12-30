@@ -9,6 +9,7 @@ import { formatAmount, formatDays } from "@/components/ui/format";
 import { BookIcon, CarIcon, FlagIcon, NeighborIcon, RentIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
+import { askOf } from "@/game/bag";
 import * as cat from "@/game/catalog";
 import { isElectric } from "@/game/charge";
 import { dealerOf, FERRARI, ownBrand, promoOf, serviceBill, serviceName, servesHere, stockOf, tradeIn, type Dealer, type Promo } from "@/game/dealership";
@@ -63,7 +64,7 @@ export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick
     toast({ tone: "reward", title: t(`${nameOf(car)} selesai diservis`, `Service on the ${nameOf(car)} is done`), detail: t(`${out.served.lines.length} bagian kembali seperti baru. Langsung bisa jalan.`, `${out.served.lines.length} ${out.served.lines.length === 1 ? "part is" : "parts are"} like new. It can go right away.`) });
   };
   /* Trade-in */
-  const extras = (c: OwnedCar) => carWorth(c) - cat.carModel(c.model).price, [oldId, setOld] = useState<string | null>(null), old = state.cars.find((c) => c.id === oldId) ?? [...state.cars].sort((a, b) => Number(!!held(a, true)) - Number(!!held(b, true)) || Number(!!a.place) - Number(!!b.place))[0], deal = tradeIn(d, old, extras(old), next.model, state.market, now), fresh = cat.carModel(next.model), low = state.level < fresh.level, short = Math.max(0, deal.pay - state.coins), away = held(old, true), over = deal.pay <= 0;
+  const extras = (c: OwnedCar) => carWorth(c) - cat.carModel(c.model).price, [oldId, setOld] = useState<string | null>(null), old = state.cars.find((c) => c.id === oldId) ?? [...state.cars].sort((a, b) => Number(!!held(a, true)) - Number(!!held(b, true)) || Number(!!a.place) - Number(!!b.place))[0], ask = askOf(state, id, next.model, now), deal = tradeIn(d, old, extras(old), next.model, state.market, now, ask.price), fresh = cat.carModel(next.model), low = state.level < fresh.level, short = Math.max(0, deal.pay - state.coins), away = held(old, true), over = deal.pay <= 0;
   const swap = async () => {
     const out = await act("dealerTrade", { id: uid(), dealer: id, car: old.id, model: next.model, paint: next.paint, pay: deal.pay }, `dealer-trade-${next.model}`); if (!out?.swap) return; setOld(null);
     toast({ tone: "reward", title: t(`${fresh.name} jadi milikmu`, `${fresh.name} is yours`), detail: t(`${nameOf(old)} ditukar, dan kamu membayar ${cost(out.swap.pay)} koin.`, `You traded in the ${nameOf(old)} and paid ${cost(out.swap.pay)} coins.`) + (out.stored ? t(" Garasimu penuh, jadi mobilnya masuk gudang.", " Your garage is full, so it went to storage.") : "") });
@@ -94,7 +95,7 @@ export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick
       {list("trade-new", t("Mobil barumu", "Your new car"))}
       <label className="block"><span className="mb-1 block text-sm font-semibold">{t("Mobil yang ditukar", "Car you trade in")}</span><select value={old.id} onChange={(e) => setOld(e.target.value)} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-3">{state.cars.map((c, i) => { const h = held(c, true); return <option key={c.id} value={c.id}>{i + 1}. {nameOf(c)}, {h ? h.toLowerCase() : t(`nilai ${cost(tradeIn(d, c, extras(c), next.model, state.market, now).value)}`, `worth ${cost(tradeIn(d, c, extras(c), next.model, state.market, now).value)}`)}{!c.place && !h ? t(", di gudang", ", in storage") : ""}</option>; })}</select></label>
       <dl data-testid="trade-sum" className="mt-2 divide-y divide-line rounded-md border-2 border-line px-3 py-1">
-        {line(t(`Harga ${fresh.name}`, `Price of the ${fresh.name}`), cost(deal.price))}
+        {line(<>{t(`Harga ${fresh.name}`, `Price of the ${fresh.name}`)}{ask.paper && <span className="block text-xs font-bold text-success">{t("Harga brosurmu", "Your price list")}</span>}</>, cost(deal.price))}
         {deal.off > 0 && line(t("Cashback minggu ini", "Cashback this week"), `−${cost(deal.off)}`, "text-success")}
         {line(<>{t(`${nameOf(old)}: ${deal.share}% dari harga pasar ${cost(deal.market)}`, `${nameOf(old)}: ${deal.share}% of the market price, ${cost(deal.market)}`)}<span className="block text-xs text-muted">{ownBrand(d, old.model) ? t(`Merek sendiri dihargai lebih tinggi (${d.own}%, merek lain ${d.other}%)`, `Its own brand counts for more (${d.own}%, others ${d.other}%)`) : t(`Merek lain ${d.other}%, mobil ${d.name} ${d.own}%`, `Other brands ${d.other}%, a ${d.name} ${d.own}%`)}{deal.plus > 0 && t(`, promo +${deal.plus}%`, `, offer +${deal.plus}%`)}</span></>, `−${cost(deal.value - deal.extras)}`, "text-success")}
         {deal.extras > 0 && line(t("Part yang terpasang, setengah harga", "Parts on it, at half price"), `−${cost(deal.extras)}`, "text-success")}

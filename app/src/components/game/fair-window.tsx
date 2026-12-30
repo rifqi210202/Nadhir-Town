@@ -24,6 +24,7 @@ import { TEST, type Test } from "@/game/testdrive";
 import { useStopText } from "./car-care";
 import { BoothQuiz } from "./booth-quiz";
 import { Brochure } from "./brochure";
+import { SecretSign } from "./secret";
 import { DealerStage } from "./dealer-stage";
 import { FairStage } from "./fair-stage";
 import { StickerPicture } from "./sticker-art";
@@ -115,6 +116,7 @@ export function FairWindow({ onClose }: { onClose: () => void }) {
         <label className="min-w-0 flex-1"><span className="sr-only">{t("Pilih booth", "Choose a booth")}</span><select value={id} onChange={(e) => go(e.target.value)} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-2 text-center font-bold text-accent"><optgroup label={t("Merek bensin", "Petrol brands")}>{gas.map(option)}</optgroup><optgroup label={t("Merek mobil listrik", "Electric brands")}>{only.map(option)}</optgroup></select></label>
         <button type="button" aria-label={t("Booth berikutnya", "Next booth")} onClick={() => step(1)} className={arrow}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button>
         <p data-testid="fair-days" className="shrink-0 rounded-md bg-hud px-2.5 py-1 text-center text-xs leading-4 text-on-hud max-sm:hidden">{closed ? t("Buka dalam", "Opens in") : t(`Hari ${show.day + 1} dari ${FAIR.days}`, `Day ${show.day + 1} of ${FAIR.days}`)}<b className="block text-sm">{closed ? opens : t(`tutup ${formatDays((show.end - now) / 1000, "id")} lagi`, `${formatDays((show.end - now) / 1000, "en")} left`)}</b></p></div>
+        <SecretSign spot="fair" now={now} className="mb-2" />
         <div ref={row} role="tablist" aria-label={t(...FAIR.name)} onKeyDown={keys} className="mb-3 grid grid-cols-4 gap-1 rounded-md bg-accent-soft p-1">{rooms.map(([r, a, c, Icon]) => <button key={r} type="button" role="tab" aria-selected={r === room} tabIndex={r === room ? 0 : -1} onClick={() => enter(r)} className={clsx("relative flex min-h-11 items-center justify-center gap-1.5 rounded-md px-1 text-sm leading-4 font-bold", r === room ? "bg-accent text-on-accent" : "text-accent hover:bg-surface")}><Icon className="size-5 shrink-0 max-sm:hidden" />{t(a, c)}{r === "crew" && !closed && (!hired || left > 0) && <span aria-hidden className="absolute -top-0.5 right-1 size-3 rounded-pill border-2 border-surface bg-danger" />}</button>)}</div></>}
       <div className={clsx(drive ? "short:h-full" : "grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]")}>
         <div className={clsx("min-w-0", drive && "short:h-full", side && !gate && "max-md:hidden short:block!")}>{drive ? <DealerStage d={{ ...b, id: "fair" }} view="lane" bay={null} lane={{ model: drive, paint: cat.carModel(drive).paint }} drive={{ model: drive, paint: cat.carModel(drive).paint }} secs={vip ? TEST.vip : undefined} onDone={(r) => { setDrive(null); setTest({ model: drive, r }); }} />

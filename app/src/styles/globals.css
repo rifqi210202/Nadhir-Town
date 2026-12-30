@@ -63,6 +63,9 @@
 /* Behind an open window it stands still, so the phone can give all it has to the race. */
 body:has([role=dialog]) main .anim-falling { animation: none; will-change: auto; }
 @utility anim-bob { animation: bob 1s ease-in-out infinite; }
+@keyframes aura { to { transform: rotate(1turn); } }
+.secret-aura { animation: aura 14s linear infinite; opacity: .75; -webkit-mask: radial-gradient(closest-side, #000 45%, transparent); mask: radial-gradient(closest-side, #000 45%, transparent); }
+@media (prefers-reduced-motion: reduce) { .secret-aura { animation: none; } }
 @utility anim-hop { animation: hop 1.8s ease-in-out infinite; }
 @utility anim-work { animation: work .7s ease-in-out infinite; }
 @utility anim-rise { animation: rise var(--m-base) var(--m-ease); }

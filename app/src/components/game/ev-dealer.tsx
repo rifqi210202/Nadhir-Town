@@ -3,14 +3,15 @@ import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Hand, Lock, Zap } from "lucide-react";
 import { useState } from "react";
 import { BatteryRow } from "./charge";
+import { AskPrice } from "./brochure";
 import { DealerHub, type Room } from "./dealer-hub";
 import { Button } from "@/components/ui/button";
 import { Car3D } from "@/components/ui/car-3d";
 import { CarStage } from "@/components/ui/car-stage";
-import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { useToast } from "@/components/ui/toast";
+import { askOf } from "@/game/bag";
 import * as cat from "@/game/catalog";
 import { dayOf } from "@/game/engine";
 import { brandOf, brands, evModel, evToday, shapeNames } from "@/game/ev";
@@ -26,16 +27,16 @@ export function EvBadge({ className }: { className?: string }) {
 /** S150. The dealer of one electric brand. All 36 share this window: only the brand differs. One to three cars a day, others tomorrow. */
 export function EvDealer({ brand, onBrand, onClose }: { brand: string; onBrand: (id: string) => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), now = useNow(1000), day = dayOf(now), b = brandOf(brand), today = evToday(brand, day), [pick, setPick] = useState<string | null>(null), [room, setRoom] = useState<Room>("cars"), id = pick && today.includes(pick) ? pick : today[0], m = evModel(id)!;
-  const own = state.cars.filter((c) => c.model === id).length, low = state.level < m.level, short = Math.max(0, m.price - state.coins), left = Date.parse(`${day}T00:00:00Z`) + 86_400_000 - now, at = brands.indexOf(b), go = (d: number) => { setPick(null); onBrand(brands[(at + d + brands.length) % brands.length].id); };
+  const own = state.cars.filter((c) => c.model === id).length, low = state.level < m.level, ask = askOf(state, brand, id, now), short = Math.max(0, ask.price - state.coins), left = Date.parse(`${day}T00:00:00Z`) + 86_400_000 - now, at = brands.indexOf(b), go = (d: number) => { setPick(null); onBrand(brands[(at + d + brands.length) % brands.length].id); };
   const mine = state.cars.filter((c) => b.models.includes(c.model));
   const buy = async () => {
-    const out = await act("evBuy", { id: uid(), model: id }, `ev-${id}`); if (!out) return;
+    const out = await act("evBuy", { id: uid(), model: id, price: ask.price }, `ev-${id}`); if (!out) return;
     toast({ tone: "reward", title: t(`${m.name} jadi milikmu`, `${m.name} is yours`), detail: out.stored ? t("Garasimu penuh, jadi mobilnya masuk gudang.", "Your garage is full, so it went to storage.") : t("Mobilnya sudah menunggu di garasimu.", "It is waiting in your garage.") });
   };
   const cell = (name: string, value: string) => <div className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="text-sm leading-4.5 font-bold">{value}</dd></div>, arrow = "gloss-blue on-hud grid size-11 shrink-0 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110";
   return (
     <DealerHub id={brand} title={`Dealer ${b.name}`} room={room} onRoom={setRoom} pick={id} onPick={setPick} onClose={onClose} carsFooter={<>
-      <div className="mr-auto min-w-0 leading-5"><Price amount={m.price} currency="coins" className="text-xl" />{(low || short > 0) && <p className="text-sm font-semibold text-danger">{low ? t(`Terbuka di level ${m.level}`, `Opens at level ${m.level}`) : t(`Kurang ${formatAmount(short, lang)} koin`, `${formatAmount(short, lang)} coins short`)}</p>}</div>
+      <div className="mr-auto min-w-0 leading-5"><AskPrice ask={ask} base={m.price} />{(low || short > 0) && <p className="text-sm font-semibold text-danger">{low ? t(`Terbuka di level ${m.level}`, `Opens at level ${m.level}`) : t(`Kurang ${formatAmount(short, lang)} koin`, `${formatAmount(short, lang)} coins short`)}</p>}</div>
       <Button disabled={low || short > 0} loading={pending === `ev-${id}`} onClick={buy}>{low && <Lock aria-hidden className="size-4" strokeWidth={3} />}{t("Beli mobil", "Buy this car")}</Button></>}
       top={<div className="mb-2 flex items-center gap-2"><button type="button" aria-label={t("Dealer sebelumnya", "Previous dealer")} onClick={() => go(-1)} className={arrow}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>
         <label className="min-w-0 flex-1"><span className="sr-only">{t("Pilih dealer", "Choose a dealer")}</span><select value={brand} onChange={(e) => { setPick(null); onBrand(e.target.value); }} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-2 text-center font-bold text-accent">{brands.map((x) => <option key={x.id} value={x.id}>{x.name}{x.luxury ? t(" (mewah)", " (luxury)") : ""}</option>)}</select></label>
