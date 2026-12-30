@@ -66,6 +66,8 @@ Semua mobil dibuat gembul dan 3D, tapi tetap dikenali dari mobil aslinya. Gembul
 - **Mobil sport** seperti Ferrari dan Countach: rendah dan lebar
 - **Mobil kecil** seperti Mini, Fiat 500, dan Brio: bulat seperti bola
 
+Sejak versi 2.11 semua mobil digambar lebih tajam dan lebih realistis: cat yang memantulkan langit dan jalan, kaca gelap dengan karet dan wiper, lampu yang punya kedalaman, pelek dalam dengan cakram rem, dan bodi yang lebih panjang dan rendah. Semuanya tetap model 3D buatan sendiri, tanpa foto dan tanpa logo.
+
 ## Balapan lawan teman
 
 Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:

@@ -219,7 +219,7 @@ Gambar dan suara dimasukkan ke dalam `.exe` saat dibangun, langsung dari `app/pu
 
 ## Bagian yang paling mudah salah
 
-1. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan, lihat `carLayers()` di `car-layers.ts`. Cat memakai mode `multiply`, kaca film `hard-light`, dan neon `flat`. Ketiganya mencampur warna dengan gambar lapisan itu sendiri, jadi cukup satu shader pendek. Bandingkan ke-43 mobil dengan versi web, berdampingan.
+1. **Menggambar mobil.** Satu mobil adalah tumpukan lapisan, lihat `carLayers()` di `car-layers.ts`. Cat memakai mode `multiply`, kaca film `hard-light`, dan neon `flat`. Ketiganya mencampur warna dengan gambar lapisan itu sendiri, jadi cukup satu shader pendek. Bandingkan ke-43 mobil dengan versi web, berdampingan. Gambar mobil baru (v2.11): bentuk dan nama lembarnya sama, tetapi lembar `show`, `turn`, dan `rims` sekarang 1,5 kali lebih tajam (960 × 840 per foto). Ukuran di `carLayers()` tetap dihitung dalam 640 × 560, jadi kalikan `from`, `only`, dan `size` dengan lebar gambar dibagi `size[0]` sebelum memotong. Jangan mengecilkan lembarnya.
 2. **Memori.** File WebP kecil menjadi besar setelah dibuka: satu lembar body kit memakan sekitar 17 MB. Buka hanya yang terlihat, dan lepaskan yang lama tidak dipakai.
 3. **Membuka gambar jangan di jalur utama.** Satu gambar butuh sekitar 30 milidetik, cukup untuk membuat game tersendat. Kerjakan di thread lain.
 4. **Peta livery (`*-skin.webp`) berisi angka, bukan foto.** Matikan penghalusan tekstur (`FilterMode::Nearest`). Cara membacanya ada di `livery-paint.ts`.

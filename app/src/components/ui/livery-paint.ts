@@ -96,8 +96,8 @@ const views: CarView[] = ["show", "front", "rear", "side"], turns = ["front", "r
 export type Coat = { model: string; paint: string; livery: string; view: CarView; flip?: boolean; /** Half the size, for a small picture. */ small?: boolean };
 async function mix({ model, paint, livery, view, flip, small }: Coat): Promise<HTMLCanvasElement | null> {
   const [sheet, map, car] = await Promise.all([liverySheet(model, livery), file(`${model}-skin`), file(`${model}-${view === "show" ? "show" : "turn"}`)]); if (!sheet) return null;
-  const step = small ? 2 : 1, n = views.indexOf(view), at = canvas(W, H), grey = canvas(W / step, H / step), out = canvas(W / step, H / step), [cw, ch] = [sheet.width, sheet.height];
-  at.g.drawImage(map, (n % 2) * W, n >> 1 ? H : 0, W, H, 0, 0, W, H); grey.g.imageSmoothingQuality = "high"; grey.g.drawImage(car, view === "show" ? 0 : turns.indexOf(view) * W, 0, W, H, 0, 0, W / step, H / step);
+  const step = small ? 2 : 1, n = views.indexOf(view), at = canvas(W, H), grey = canvas(W / step, H / step), out = canvas(W / step, H / step), [cw, ch] = [sheet.width, sheet.height], fine = car.width / (view === "show" ? W : W * 3);
+  at.g.drawImage(map, (n % 2) * W, n >> 1 ? H : 0, W, H, 0, 0, W, H); grey.g.imageSmoothingQuality = "high"; grey.g.drawImage(car, view === "show" ? 0 : turns.indexOf(view) * W * fine, 0, W * fine, H * fine, 0, 0, W / step, H / step);
   const m = at.g.getImageData(0, 0, W, H).data, shade = grey.g.getImageData(0, 0, W / step, H / step), d = shade.data, src = sheet.getContext("2d")!.getImageData(0, 0, cw, ch).data, base = [1, 3, 5].map((i) => parseInt(paint.slice(i, i + 2), 16)), box = panels.map((p) => places[p]);
   for (let y = 0, i = 0; y < H; y += step) for (let x = 0; x < W; x += step, i += 4) {
     if (!d[i + 3]) continue; const q = (y * W + x) * 4; let r = base[0], g = base[1], b = base[2];

@@ -2,7 +2,7 @@
 
 ## Mobil (sudah ada di template)
 
-Satu mobil adalah tumpukan lapisan dari `carLayers(look, view)` di `app/src/components/ui/car-layers.ts`. Setiap lapisan dipotong dari satu lembar WebP di `app/public/cars`. Gambarnya selalu 640 × 560.
+Satu mobil adalah tumpukan lapisan dari `carLayers(look, view)` di `app/src/components/ui/car-layers.ts`. Setiap lapisan dipotong dari satu lembar WebP di `app/public/cars`. Letaknya selalu dihitung dalam 640 × 560. Sejak v2.11 lembar `show`, `turn`, dan `rims` 1,5 kali lebih tajam dari hitungan itu, jadi gambar setiap lembar selebar `size` (template sudah benar), atau kalikan letaknya dengan `lebar gambar / size[0]` kalau memotong piksel sendiri seperti di `livery-paint.ts` dan `wheel-art.ts`.
 
 - `template/src/ui/car-drawing.tsx` menggambar tumpukan itu dengan Skia. Terbukti benar untuk cat, pelek, ban, kit bodi, kaca film, neon, lampu, dan suspensi.
 - `template/src/ui/car.tsx` memuat lembarnya di HP dan menyimpan 24 lembar terakhir.

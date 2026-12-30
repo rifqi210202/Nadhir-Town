@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.11", date: "2026-12-30", name: ["Mobil Lebih Tajam", "Sharper Cars"], changes: [
+    ["Semua mobil digambar ulang. Catnya memantulkan langit dan jalan, kacanya gelap, dan garis pintu serta kapnya terlihat jelas.", "Every car is drawn again. The paint mirrors the sky and the road, the glass is dark, and the lines of the doors and the hood stand out."],
+    ["Peleknya sekarang punya kedalaman, dengan cakram rem di belakang jari-jarinya dan ban yang bertekstur.", "The rims have depth now, with a brake disc behind the spokes, and the tires have a tread."],
+    ["Bentuknya tetap gembul, tapi lebih panjang dan rendah, seperti proporsi mobil aslinya.", "Still chubby, but longer and lower, closer to the shape of the real car."],
+    ["Mini Cooper, VW Beetle, AE86, Mustang, Skyline R34, dan Hilux punya muka dan ekor baru yang lebih mirip aslinya.", "The Mini Cooper, VW Beetle, AE86, Mustang, Skyline R34 and Hilux have a new nose and tail, closer to the real ones."],
+    ["Mobil listrik, travel, ambulans, truk, dan angkot ikut memakai cat, kaca, dan pelek yang baru.", "Electric cars, vans, ambulances, trucks and angkots wear the new paint, glass and rims too."]] },
   { id: "2.10", date: "2026-12-30", name: ["Bus Listrik", "Electric Coaches"], changes: [
     ["40 dari 90 bus sekarang bus listrik, dengan baterai di atap dan lampu hijau. Sisanya 50 bus bensin.", "40 of the 90 coaches are electric now, with batteries on the roof and a green light. The other 50 run on gasoline."],
     ["Terminal Bus punya dua tab: Bus Bensin dan Bus Listrik. Setiap armada bisa sampai 20 bus dan berangkat sendiri-sendiri, di trayek yang sama.", "The Bus Terminal has two tabs, gasoline and electric. Each fleet can have 20 coaches and leaves on its own, on the same lines."],

@@ -1,17 +1,18 @@
 // Photographs the cars for render.mjs. What a car looks like is in build.js.
 import * as THREE from "three";
 import { cars } from "./models.js";
-import { bodyKits, build, eye, ghost, kit, layer, lightKits, live, neonGround, podLamps, shadow, spanOf, tint } from "./build.js";
+import { bodyKits, build, eye, ghost, kit, layer, lightKits, live, neonGround, podLamps, shadow, spanOf, swell, tint } from "./build.js";
 import { CELL, places } from "./cells.js";
 
 import "./nets.js";
 
-const W = 640, H = 560, SS = 3;
+/** Places are always counted in a picture of 640 by 560. The car itself and its rims are photographed FINE times as sharp; what lies over them (lights, tires, kits, maps) is not, to keep the files small. */
+const W = 640, H = 560, SS = 3, FINE = 1.5;
 const views = { show: { turn: -0.72, tilt: 13, lens: 20 }, front: { turn: -Math.PI / 4, tilt: 30 }, rear: { turn: Math.PI / 4, tilt: 30 }, side: { turn: 0, tilt: 7 } };
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
 renderer.setSize(W * SS, H * SS, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
 
-const shoot = (scene, cam, x, left, top) => { renderer.render(scene, cam); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, left, top, W, H); };
+const shoot = (scene, cam, x, left, top, k = 1) => { renderer.render(scene, cam); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, left, top, W * k, H * k); };
 const turns = ["front", "rear", "side"];
 const canvas = (w, h) => { const o = document.createElement("canvas"); o.width = w; o.height = h; return o; };
 /** split(car, true) turns the wheels and the floor into holes, split(car, false) hides everything but them, split(car) puts the car back. */
@@ -30,16 +31,17 @@ const shelfOf = (kind, id) => Object.keys(shelves).find((s) => s.startsWith(kind
 /** All places are in steps of 8 pixels, the size of the blocks in a webp. */
 const STEP = 8;
 /** Cuts a picture down to what is on it, with a little air. Null when there is nothing. */
-function trim(o) {
+function trim(o, STEP) {
   const d = o.getContext("2d").getImageData(0, 0, o.width, o.height).data; let l = o.width, t = o.height, r = -1, b = -1;
   for (let y = 0, i = 3; y < o.height; y++) for (let x = 0; x < o.width; x++, i += 4) if (d[i] > 1) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; b = y; }
   if (r < 0) return null; const down = (v) => Math.max(0, Math.floor((v - STEP) / STEP) * STEP), up = (v, end) => Math.min(end, Math.ceil((v + 1 + STEP) / STEP) * STEP); l = down(l); t = down(t);
   return { o, l, t, w: up(r, o.width) - l, h: up(b, o.height) - t };
 }
 /** Lays the pieces of a sheet in rows, the high ones first, on the width that wastes least. `at` says per name, for each view, [x, y, width, height, left, top] in steps: where it lies, how big it is, and where it belongs in the picture. */
-function pack(names) {
-  const list = Object.entries(names).flatMap(([name, all]) => all.flatMap((o, i) => { const p = trim(o); return p ? [{ name, i, ...p }] : []; })).sort((a, b) => b.h - a.h || b.w - a.w); let best;
-  for (let wide = 768; wide <= 2560; wide += STEP) { let x = 0, y = 0, row = 0, far = 0; const at = list.map((p) => { if (x + p.w > wide) { x = 0; y += row + STEP; row = 0; } const spot = [x, y]; x += p.w + STEP; far = Math.max(far, x); row = Math.max(row, p.h); return spot; }), w = Math.max(768, far - STEP), h = Math.max(768, y + row); if (!best || w * h < best.w * best.h) best = { w, h, at }; }
+function pack(names, k = 1) {
+  const STEP = 8 * k;
+  const list = Object.entries(names).flatMap(([name, all]) => all.flatMap((o, i) => { const p = trim(o, STEP); return p ? [{ name, i, ...p }] : []; })).sort((a, b) => b.h - a.h || b.w - a.w); let best;
+  for (let wide = 768 * k; wide <= 2560 * k; wide += STEP) { let x = 0, y = 0, row = 0, far = 0; const at = list.map((p) => { if (x + p.w > wide) { x = 0; y += row + STEP; row = 0; } const spot = [x, y]; x += p.w + STEP; far = Math.max(far, x); row = Math.max(row, p.h); return spot; }), w = Math.max(768 * k, far - STEP), h = Math.max(768 * k, y + row); if (!best || w * h < best.w * best.h) best = { w, h, at }; }
   const sheet = canvas(best.w, best.h), x = sheet.getContext("2d"), at = Object.fromEntries(Object.entries(names).map(([name, all]) => [name, all.map(() => [])]));
   list.forEach((p, i) => { const [left, top] = best.at[i]; x.drawImage(p.o, p.l, p.t, p.w, p.h, left, top, p.w, p.h); at[p.name][p.i] = [left, top, p.w, p.h, p.l, p.t].map((v) => v / STEP); });
   return { url: sheet.toDataURL("image/webp", 0.88), size: [best.w / STEP, best.h / STEP], at };
@@ -55,8 +57,8 @@ function camera(v) {
   eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); cam.updateMatrixWorld(); return cam;
 }
 /** The front wheel seen straight on, cut out as a circle. Leaves the renderer at the small size. */
-function closeUp(scene, c) {
-  const S = 192, near = new THREE.OrthographicCamera(-0.41, 0.41, 0.41, -0.41, 0.1, 50), o = canvas(S, S), x = o.getContext("2d"); near.position.set(c.wheels[1], c.wheelR, 20); eye.set(0, 0, 1); near.updateMatrixWorld();
+function closeUp(scene, c, S = 192) {
+  const near = new THREE.OrthographicCamera(-0.41, 0.41, 0.41, -0.41, 0.1, 50), o = canvas(S, S), x = o.getContext("2d"); near.position.set(c.wheels[1], c.wheelR, 20); eye.set(0, 0, 1); near.updateMatrixWorld();
   renderer.setSize(S * SS, S * SS, false); renderer.render(scene, near); x.beginPath(); x.arc(S / 2, S / 2, (S * c.wheelR) / 0.82, 0, 7); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, 0, 0, S, S); return o;
 }
 /** Returns { "slug-view-layer": dataURL }. Every image shares one scale and one ground point.
@@ -67,29 +69,29 @@ window.renderCar = (slug, only) => {
     const cam = camera(v); car.rotation.y = v.turn; sh.rotation.set(-Math.PI / 2, 0, v.turn);
     if (only) {
       const n = Object.keys(views).indexOf(name); layer.value = 2; sh.visible = false;
-      rims.forEach((id, i) => { kit.value = i + 1; (sheets[id] ??= [])[n] = snap(scene, cam); });
+      rims.forEach((id, i) => { kit.value = i + 1; (sheets[id] ??= [])[n] = snap(scene, cam, 0, FINE); });
       continue;
     }
     // Three rows: the paint, the rest of the body, and what stays on the ground (wheels, floor, shadow). The body has holes where the
     // wheels show, so the browser can move it up and down over them. Two sheets: "show" for the shop, "turn" with front, rear and side.
     for (const i of [0, 1, 2]) {
       layer.value = Math.min(i, 1); sh.visible = i === 2; split(car, i < 2); renderer.render(scene, cam); split(car);
-      const col = turns.indexOf(name), sheet = col < 0 ? "show" : "turn", x = (sheets[sheet] ??= canvas(W * (col < 0 ? 1 : 3), H * 3)).getContext("2d");
-      x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, Math.max(col, 0) * W, i * H, W, H);
+      const col = turns.indexOf(name), sheet = col < 0 ? "show" : "turn", x = (sheets[sheet] ??= canvas(W * FINE * (col < 0 ? 1 : 3), H * FINE * 3)).getContext("2d");
+      x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, Math.max(col, 0) * W * FINE, i * H * FINE, W * FINE, H * FINE);
     }
   }
   if (!only) for (const [id, o] of Object.entries(sheets)) out[`${slug}-${id}`] = o.toDataURL("image/webp", 0.9);
   if (only) {                                              // close-ups for the shop: the standard rim, then each design once
     car.rotation.y = 0; const S = 192, close = () => closeUp(scene, c);
-    layer.value = 1; const base = close(); out[`${slug}-rims`] = pack({ ...sheets, standard: [base] });
+    layer.value = 1; const base = close(); out[`${slug}-rims`] = pack({ ...sheets, standard: [closeUp(scene, c, S * FINE)] }, FINE);
     if (slug === window.slugs[0]) { layer.value = 2; out.rims = row(rims.map((_, i) => { kit.value = i + 1; const o = canvas(S, S), x = o.getContext("2d"); x.drawImage(base, 0, 0); x.drawImage(close(), 0, 0); return o; })); }
     renderer.setSize(W * SS, H * SS, false);
   }
   return out;
 };
 /** One picture of the scene at final size. `halo` lets its colors shine over their edges. */
-function snap(scene, cam, halo = 0) {
-  const o = canvas(W, H), x = o.getContext("2d"); shoot(scene, cam, x, 0, 0); if (!halo) return o;
+function snap(scene, cam, halo = 0, k = 1) {
+  const o = canvas(W * k, H * k), x = o.getContext("2d"); shoot(scene, cam, x, 0, 0, k); if (!halo) return o;
   const g = canvas(W, H), y = g.getContext("2d"); y.filter = `blur(${halo}px)`; y.drawImage(o, 0, 0); y.drawImage(o, 0, 0); y.filter = `blur(${halo / 3}px)`; y.globalAlpha = 0.7; y.drawImage(o, 0, 0); y.globalAlpha = 1; y.filter = "none"; y.drawImage(o, 0, 0); return g;
 }
 /** Everything in the shop besides rims. Lights, the glow of the neon sets and window glass are of one kind. Body kits have two layers, the paint and the rest. */
@@ -163,7 +165,7 @@ window.findPlates = (slug) => {
     return null;
   };
   const L = ink ? ink.width / S : 0, own = c.panels ? bare[slug] ?? {} : { nose: c.sill + 0.15, tail: c.sill + 0.32 }, spot = { nose: ink && run(0.03), tail: ink && run(L - 0.03) }; for (const [end, y] of Object.entries(own)) spot[end] = [y - 0.0475, y + 0.0475];
-  for (const [end, at] of Object.entries(spot)) if (at) { const y = (at[0] + at[1]) / 2, high = 0.14, wide = 0.45, dir = end === "nose" ? 1 : -1; out[end] = [dir * (Math.abs(c.ends[dir > 0 ? 1 : 0]) + 0.014), y, wide, high].map((v) => Math.round(v * 1000) / 1000); }
+  for (const [end, at] of Object.entries(spot)) if (at) { const y = (at[0] + at[1]) / 2, high = 0.14, wide = 0.45, dir = end === "nose" ? 1 : -1; out[end] = [dir * (Math.abs(c.ends[dir > 0 ? 1 : 0]) + swell(c, dir, y, 0) + 0.008), y, wide, high].map((v) => Math.round(v * 1000) / 1000); }
   for (const [view, end] of [["show", "nose"], ["front", "nose"], ["rear", "tail"]]) if (out[end]) {
     const cam = camera(views[view]), [px, y, wide, high] = out[end], side = end === "nose" ? 1 : -1, turn = new THREE.Matrix4().makeRotationY(views[view].turn);
     // Seen from in front of the plate, its left end is at +z on the nose and at -z on the tail.

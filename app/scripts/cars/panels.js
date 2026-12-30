@@ -53,6 +53,55 @@ const cabSide = ({ line, side, crease, front, R, T, band }) => {
   line(side(Array.from({ length: 25 }, (_, i) => { const a = -0.2 + (i / 24) * 3.54; return [front + (R + 0.05) * Math.cos(a), R + (R + 0.05) * Math.sin(a)]; })), "#24282b", 0.05);
 };
 const art = {
+  /** Round eyes, an oval chrome mouth with thin bars, and seams that stand up along the wings. */
+  mini(k) {
+    const { box, line, disc, headDisc, brakeBox, tail, crease, flanks, plate, T, D, front, back, side, chrome, shape } = k;
+    crease([[front + 0.36, 0.6], [back - 0.3, 0.62]]); flanks({ doors: [front - 0.42, back + 0.46], top: 0.82, handles: [back + 0.56], handleY: 0.7 }); line(side([[front - 0.44, 0.235], [back + 0.44, 0.235]]), "#dfe4e6", 0.014);
+    const mouth = [[0, T - 0.32], [0.2, T - 0.32], [0.29, T - 0.28], [0.31, T - 0.21], [0.27, T - 0.14], [0.16, T - 0.11], [0, T - 0.1]]; shape(mouth.map(([x, y]) => [x * 1.09, T - 0.21 + (y - T + 0.21) * 1.22]), chrome(T - 0.35, T - 0.08)); shape(mouth, "#0c0e10"); for (let i = 1; i < 7; i++) { const y = T - 0.32 + i * 0.031; line([[0, y], [0.3 - Math.abs(i - 3.4) * 0.018, y]], "#c9d0d5", 0.007); }
+    headDisc(0.49, T - 0.18, 0.1); disc(0.5, T - 0.345, 0.034, chrome(T - 0.38, T - 0.31)); disc(0.5, T - 0.345, 0.025, AMBER); box(-0.2, 0.215, 0.72, 0.29, 0.03, chrome(0.215, 0.29)); box(0.36, 0.2, 0.4, 0.33, 0.016, chrome(0.2, 0.33)); plate(0.3);
+    tail(() => { line([[0, D - 0.02], [0.36, D - 0.04], [0.4, D - 0.12], [0.4, 0.34], [0, 0.34]], GAP, 0.007); brakeBox(0.5, D - 0.3, 0.585, D - 0.1, 0.035); box(0.5, D - 0.16, 0.585, D - 0.1, 0.03, AMBER); box(-0.2, 0.215, 0.72, 0.29, 0.03, chrome(0.215, 0.29)); line([[0, 0.5], [0.09, 0.5]], "#e4e8ea", 0.02); plate(0.37); disc(0.3, 0.17, 0.03, "#c3c9cd"); disc(0.3, 0.17, 0.02, BLACK); });
+  },
+  /** The people's car: eyes on the wings, a domed lid between them, a step along the side, slots over the engine. */
+  beetle(k) {
+    const { box, line, disc, headDisc, brakeBox, tail, crease, flanks, plate, T, D, front, back, side, chrome } = k;
+    crease([[front - 0.4, 0.74], [back + 0.42, 0.76]], 2); flanks({ doors: [front - 0.42, back + 0.48], top: 0.9, handles: [back + 0.58], handleY: 0.74 }); line(side([[front - 0.4, 0.19], [back + 0.4, 0.19]]), "#24282b", 0.05); line(side([[front - 0.4, 0.222], [back + 0.4, 0.222]]), "#dfe4e6", 0.012); line(side([[front - 0.42, 0.82], [back + 0.44, 0.84]]), "#e6eaec", 0.009);
+    line([[0, 0.36], [0.2, 0.37], [0.3, 0.44], [0.36, T - 0.06], [0.4, T + 0.05]], GAP, 0.008); headDisc(0.53, T - 0.17, 0.105); line([[0, T - 0.02], [0, T - 0.17]], "#e6eaec", 0.014); disc(0, 0.43, 0.024, chrome(0.4, 0.46)); box(0.42, 0.34, 0.49, 0.375, 0.016, "#22272a"); disc(0.53, 0.38, 0.026, chrome(0.35, 0.41)); disc(0.53, 0.38, 0.019, AMBER);
+    box(-0.2, 0.22, 0.76, 0.295, 0.035, chrome(0.22, 0.295)); box(0.27, 0.205, 0.315, 0.37, 0.02, chrome(0.205, 0.37)); plate(0.3);
+    tail(() => { line([[0, D + 0.02], [0.3, D - 0.01], [0.37, D - 0.12], [0.33, 0.33], [0, 0.32]], GAP, 0.008); for (let i = 0; i < 5; i++) box(0.05 + i * 0.045, D - 0.1, 0.073 + i * 0.045, D - 0.01, 0.01, "#1b1f22"); brakeBox(0.49, D - 0.29, 0.575, D - 0.1, 0.04); box(0.49, D - 0.155, 0.575, D - 0.1, 0.03, AMBER); box(-0.2, 0.22, 0.76, 0.295, 0.035, chrome(0.22, 0.295)); box(0.27, 0.205, 0.315, 0.37, 0.02, chrome(0.205, 0.37)); plate(0.4); disc(0.2, 0.19, 0.028, "#c3c9cd"); disc(0.2, 0.19, 0.018, BLACK); });
+  },
+  /** The panda: dark below the waist, square eyes beside a slim grille, a black bumper with orange corners. */
+  ae86(k) {
+    const { box, line, headBox, brakeBox, tail, crease, flanks, plate, bars, T, D, front, back, side, band, disc } = k;
+    crease([[front + 0.36, 0.64], [back - 0.3, 0.67]]); band(0.1, 0.44, "#1f2326"); line(side([[front + 0.4, 0.447], [back - 0.4, 0.447]]), "#c43a2e", 0.012); flanks({ doors: [front - 0.44, back + 0.46], top: 0.84, handles: [back + 0.56], handleY: 0.72, handle: "#24282b" });
+    box(-0.2, T - 0.22, 0.7, T - 0.075, 0.015, "#14171a"); bars(0.33, T - 0.215, T - 0.08, 4, "#5b646a", 0.007); headBox(0.37, T - 0.207, 0.64, T - 0.088, 0.012, "#30363a"); box(0.69, T - 0.207, 0.76, T - 0.088, 0.012, AMBER);
+    box(-0.2, 0.22, 0.9, T - 0.24, 0.02, "#1a1d20"); line([[0, T - 0.25], [0.86, T - 0.25]], "#454d52", 0.007); box(0.42, 0.36, 0.62, 0.41, 0.012, AMBER); box(-0.2, 0.15, 0.38, 0.25, 0.02, "#07090a"); bars(0.36, 0.15, 0.25, 2, "#30363a"); disc(0.52, 0.2, 0.042, "#c3c9cd"); disc(0.52, 0.2, 0.034, "#ffe9a8"); plate(0.31);
+    tail(() => { box(-0.2, 0.2, 0.9, 0.42, 0.02, "#1a1d20"); box(-0.2, D - 0.29, 0.72, D - 0.11, 0.015, "#17191c"); brakeBox(0.3, D - 0.275, 0.7, D - 0.125, 0.012); box(0.56, D - 0.2, 0.7, D - 0.125, 0.008, AMBER); box(0.3, D - 0.275, 0.4, D - 0.21, 0.006, "#f3f3ee"); box(-0.2, D - 0.255, 0.165, D - 0.16, 0.012, PLATE); disc(0.42, 0.17, 0.036, "#c3c9cd"); disc(0.42, 0.17, 0.025, BLACK); });
+  },
+  /** A deep mouth with a chrome frame and one bar across, an eye at each end, a scoop before the back wheel. */
+  mustang(k) {
+    const { box, line, disc, headDisc, brakeBox, tail, crease, flanks, plate, bars, shape, T, D, front, back, side, chrome } = k;
+    crease([[front + 0.38, 0.7], [back + 0.62, 0.68], [back - 0.32, 0.76]], 2); flanks({ doors: [front - 0.46, back + 0.6], top: 0.86, handles: [back + 0.7], handleY: 0.74 }); shape(side([[back + 0.56, 0.62], [back + 0.45, 0.68], [back + 0.45, 0.5], [back + 0.54, 0.46]]), "#16191b"); line(side([[front - 0.44, 0.2], [back + 0.44, 0.2]]), "#dfe4e6", 0.016);
+    const mouth = [[0, T - 0.335], [0.37, T - 0.335], [0.41, T - 0.21], [0.37, T - 0.085], [0, T - 0.085]]; shape(mouth.map(([x, y]) => [x * 1.05, T - 0.21 + (y - T + 0.21) * 1.14]), chrome(T - 0.36, T - 0.07)); shape(mouth, "#0b0d0f"); bars(0.36, T - 0.33, T - 0.09, 7, "#33393e", 0.005); line([[0, T - 0.21], [0.38, T - 0.21]], "#d5dadd", 0.012); box(-0.09, T - 0.25, 0.085, T - 0.17, 0.015, chrome(T - 0.25, T - 0.17)); box(-0.09, T - 0.24, 0.074, T - 0.18, 0.01, "#0b0d0f");
+    headDisc(0.56, T - 0.2, 0.093); box(-0.2, 0.3, 0.84, 0.385, 0.03, chrome(0.3, 0.385)); box(0.36, 0.215, 0.5, 0.265, 0.016, "#ffb347"); box(-0.2, 0.16, 0.3, 0.2, 0.012, BLACK); plate(0.255);
+    tail(() => { shape([[0, D - 0.31], [0.66, D - 0.31], [0.68, D - 0.1], [0, D - 0.1]], "#1c2023"); for (const x of [0.3, 0.42, 0.54]) { box(x - 0.012, D - 0.3, x + 0.097, D - 0.11, 0.016, chrome(D - 0.3, D - 0.11)); brakeBox(x, D - 0.288, x + 0.085, D - 0.122, 0.01); } disc(0, D - 0.205, 0.06, chrome(D - 0.265, D - 0.145)); disc(0, D - 0.205, 0.045, "#15181a"); box(-0.2, 0.3, 0.84, 0.385, 0.03, chrome(0.3, 0.385)); plate(0.2); for (const x of [0.42]) { disc(x, 0.19, 0.036, "#c3c9cd"); disc(x, 0.19, 0.025, BLACK); } });
+  },
+  /** Wide square eyes with two lenses, a slot between them, a big mouth, slits in the hood and four round lamps behind. */
+  skyline(k) {
+    const { box, line, disc, headShape, brakeDisc, tail, crease, flanks, plate, bars, shape, hood, T, D, front, back, side, lit } = k;
+    crease([[front + 0.38, 0.66], [back - 0.32, 0.72]], 2); crease([[front - 0.44, 0.34], [back + 0.44, 0.34]]); flanks({ doors: [front - 0.46, back + 0.5], top: 0.88, handles: [back + 0.6], handleY: 0.77, handle: "#5a6368" }); line(side([[front - 0.42, 0.2], [back + 0.42, 0.2]]), "#1a1d20", 0.03);
+    const eye = [[0.33, T - 0.2], [0.35, T - 0.075], [0.62, T - 0.05], [0.8, T - 0.03], [0.83, T - 0.1], [0.78, T - 0.205], [0.6, T - 0.225]]; shape(eye.map(([x, y]) => [x + (x - 0.58) * 0.05, y + (y - T + 0.13) * 0.14]), "#101315"); headShape(eye); shape([[0.34, T - 0.19], [0.355, T - 0.088], [0.63, T - 0.064], [0.62, T - 0.212]], "#3b444b"); for (const [x, r] of [[0.42, 0.045], [0.55, 0.058]]) { disc(x, T - 0.137, r, "#aab4bb"); disc(x, T - 0.137, r * 0.72, "#ffffff"); lit((c) => disc(x, T - 0.137, r * 0.8, "#0000ff", c)); } box(0.7, T - 0.18, 0.79, T - 0.07, 0.02, AMBER);
+    box(-0.2, T - 0.135, 0.26, T - 0.085, 0.018, BLACK); shape([[0, 0.17], [0.42, 0.17], [0.48, 0.24], [0.44, 0.4], [0, 0.4]], BLACK); bars(0.42, 0.175, 0.395, 3, "#4b545a", 0.007); shape([[0.54, 0.2], [0.72, 0.2], [0.72, 0.34], [0.56, 0.36]], BLACK); box(0.57, 0.29, 0.69, 0.335, 0.012, AMBER); plate(0.4);
+    hood(() => { for (const x of [0.2, 0.245, 0.29]) line([[x, 0.12], [x + 0.03, 0.27]], "#121517", 0.014); });
+    tail(() => { box(-0.2, D - 0.32, 0.78, D - 0.1, 0.03, "#26080a"); for (const [x, r] of [[0.38, 0.074], [0.59, 0.09]]) { disc(x, D - 0.21, r + 0.012, "#0e0f11"); brakeDisc(x, D - 0.21, r); } box(-0.2, 0.14, 0.44, 0.26, 0.03, DARK); disc(0.46, 0.2, 0.062, "#c3c9cd"); disc(0.46, 0.2, 0.046, BLACK); plate(D - 0.26); });
+  },
+  /** The old workhorse: square eyes in a chrome-edged grille, a steel bumper, a tailgate with a handle. */
+  hilux(k) {
+    const { box, line, headBox, brakeBox, tail, crease, flanks, plate, bars, T, D, front, back, side, chrome } = k;
+    crease([[front + 0.38, 0.74], [back - 0.34, 0.76]], 2); flanks({ doors: [front - 0.5, front - 1.02], top: 0.94, handles: [front - 0.92], handleY: 0.83, low: 0.27, cladding: 0.03 }); line(side([[front - 1.14, 0.96], [front - 1.14, 0.32]]), "#15181a", 0.016); line(side([[front - 0.52, 0.52], [front - 1.12, 0.52]]), "#24282b", 0.03);
+    box(-0.2, T - 0.32, 0.74, T - 0.09, 0.02, chrome(T - 0.32, T - 0.09)); box(-0.2, T - 0.3, 0.725, T - 0.11, 0.012, "#121517"); bars(0.4, T - 0.3, T - 0.11, 4, "#7b858b", 0.009); headBox(0.43, T - 0.285, 0.64, T - 0.125, 0.014, "#30363a"); box(0.67, T - 0.285, 0.72, T - 0.125, 0.01, AMBER);
+    box(-0.2, 0.31, 0.88, 0.47, 0.03, chrome(0.31, 0.47)); box(-0.2, 0.345, 0.86, 0.375, 0, "#23272a"); box(0.44, 0.395, 0.6, 0.445, 0.012, AMBER); plate(0.34);
+    tail(() => { line([[0, 0.5], [0.56, 0.5], [0.56, D]], GAP, 0.009); box(-0.2, D - 0.2, 0.46, D - 0.08, 0.02, "rgba(0,0,0,.12)"); line([[0, D - 0.1], [0.1, D - 0.1]], "#24282b", 0.03); brakeBox(0.6, D - 0.4, 0.71, D - 0.14, 0.012); box(0.6, D - 0.2, 0.71, D - 0.14, 0.008, AMBER); box(0.6, D - 0.4, 0.71, D - 0.35, 0.008, "#f3f3ee"); box(-0.2, 0.3, 0.86, 0.42, 0.02, chrome(0.3, 0.42)); plate(0.31); });
+  },
   /** Square eyes in a black grille, steel bumper, plain flat sides. */
   kijang(k) {
     const { box, line, headBox, brakeBox, tail, crease, flanks, plate, bars, T, D, front, back, chrome, side, shape } = k;

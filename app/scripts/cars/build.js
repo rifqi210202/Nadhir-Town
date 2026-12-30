@@ -39,7 +39,7 @@ function loft(xs, section, info, around = () => 0) {
   const rows = xs.map((x) => ({ x, pts: section(x) }));
   add(rows);
   for (const r of [rows[0], rows.at(-1)]) {               // caps have their own vertices, so the edge stays crisp
-    const steps = [1, 0.5, 0].map((k) => ({ x: r.x, k, pts: r.pts.map(([y, z]) => [y, z * k]) }));
+    const steps = [1, 0.96, 0.88, 0.74, 0.56, 0.38, 0.18, 0].map((k) => ({ x: r.x, k, pts: r.pts.map(([y, z]) => [y, z * k]) }));
     add(r === rows[0] ? steps.reverse() : steps);
   }
   const g = new THREE.BufferGeometry();
@@ -68,13 +68,23 @@ function outline(c) {
   return { at, edge, length: table[n] + edge };
 }
 
+/** How far the skin stands out from a flat nose or tail: rounded from side to side, and leaning back above and below the bumper. In metres, at most 3 cm. */
+export function swell(c, side, y, z) {
+  const deck = curve(c.top)(c.ends[side > 0 ? 1 : 0]), t = clamp((y - c.sill) / Math.max(0.2, deck - c.sill), 0, 1), low = clamp((0.32 - t) / 0.32, 0, 1), high = clamp((t - 0.32) / 0.68, 0, 1), across = clamp(Math.abs(z) / c.half, 0, 1);
+  return (side > 0 ? 1 : 0.7) * (c.swell ?? 1) * (0.03 - 0.075 * across * across - 0.02 * low * low - 0.05 * high ** 1.8);
+}
+function swollen(c, g) {
+  const q = g.attributes.position, [a, b] = c.ends, reach = 0.17;
+  for (let i = 0; i < q.count; i++) { const x = q.getX(i), side = x > (a + b) / 2 ? 1 : -1, d = side > 0 ? b - x : x - a; if (d < reach) { const k = 1 - d / reach; q.setX(i, x + side * swell(c, side, q.getY(i), q.getZ(i)) * k * k * (3 - 2 * k)); } }
+  g.computeVertexNormals(); return g;
+}
 function bodyGeometry(c) {
   const o = outline(c), top = curve(c.top), half = plan(c), under = [c.cabin.roof[0][0] + 0.03, c.cabin.roof.at(-1)[0] - 0.03], [a, b] = c.ends, arch = c.wheelR + 0.042;
   const section = (x) => {
-    const e = endRound(x, a, b, 0.12), T = top(x) - 0.08 * (1 - e), W = half(x) - 0.05 * (1 - e), r = c.corner;
+    const e = endRound(x, a, b, 0.12), T = top(x) - 0.08 * (1 - e), W = half(x) - 0.05 * (1 - e);
     let low = c.sill + 0.04 * (1 - e);
     for (const w of c.wheels) { const d = Math.abs(x - w); if (d < arch) low = Math.max(low, c.wheelR + Math.sqrt(arch * arch - d * d)); }
-    low = Math.min(low, T - r - 0.02);
+    const r = clamp(T - low - 0.03, 0.05, c.corner); low = Math.min(low, T - r - 0.02);
     const wing = c.flare * Math.max(...c.wheels.map((w) => Math.exp(-(((x - w) / 0.4) ** 4))));
     const side = (y) => { const t = (y - c.sill) / (T - r - c.sill); return W * (1.03 - 0.1 * (1 - t) ** 2 - 0.1 * smooth(0.5, 1, t)) + wing * (1 - smooth(0.55, 1, t)) * e; };
     const pts = [];
@@ -90,17 +100,17 @@ function bodyGeometry(c) {
     }
     return [...pts, ...pts.slice(0, -1).reverse().map(([y, z]) => [y, -z])];
   };
-  return loft(c.bed ? [...stations(a, b, 0.14), ...c.bed.flatMap((v) => [v - 0.001, v + 0.001])].sort((p, q) => p - q) : stations(a, b, 0.14), section, (x) => [top(x), half(x)], (x, k, z) => {
+  return swollen(c, loft(c.bed ? [...stations(a, b, 0.14), ...c.bed.flatMap((v) => [v - 0.001, v + 0.001])].sort((p, q) => p - q) : stations(a, b, 0.14), section, (x) => [top(x), half(x)], (x, k, z) => {
     if (k === undefined) return o.at(x);
     const u = o.edge * k * Math.min(1, Math.abs(z) / Math.max(1e-6, k * o.edge * 0.93)); return x > 0 ? u : o.length - u;
-  });
+  }));
 }
 
 function cabinGeometry(c) {
   const k = c.cabin, half = plan(c), deck = curve(c.top), ends = k.roof.map(([x, y], i) => [x, i === 0 || i === k.roof.length - 1 ? deck(x) + 0.012 : y]), top = curve(ends), a = k.roof[0][0], b = k.roof.at(-1)[0], peak = Math.max(...k.roof.map((p) => p[1]));
-  const widthAt = (y, x) => cabinHalf(c, half)(x) * (1 - (1 - k.tumble) * clamp((y - k.belt) / (peak - k.belt), 0, 1));
+  const widthAt = (y, x) => cabinHalf(c, half)(x) * (1 - (1 - k.tumble) * clamp((y - k.belt) / (peak - k.belt), 0, 1)) * (1 - 0.32 * clamp((Math.min(k.belt, deck(x) + 0.03) - y) / 0.2, 0, 1));                 // below the deck it draws in, so no corner stands outside the body
   const section = (x) => {
-    const T = Math.max(top(x), k.belt + 0.002), low = k.belt - 0.2, r = Math.min(0.15, (T - k.belt) * 0.5 + 0.004), pts = [];
+    const T = Math.max(top(x), k.belt + 0.002), low = Math.min(k.belt - 0.2, deck(x) - 0.22), r = Math.min(0.15, (T - k.belt) * 0.5 + 0.004), pts = [];
     for (const y of range(low, T - r, 20)) pts.push([y, widthAt(y, x)]);
     const zs = widthAt(T - r, x);
     for (const t of range(0, Math.PI / 2, 10).slice(1)) pts.push([T - r + r * Math.sin(t), zs - r + r * Math.cos(t)]);
@@ -132,9 +142,21 @@ vec3 panelAt(){
 }
 float box(vec2 q, vec2 c, vec2 h, float r){ vec2 d = abs(q - c) - h + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 float aa(float d){ float f = fwidth(d) + 1e-5; return 1. - smoothstep(-f * .5, f * .5, d); }
-float light(vec3 N){ return .5 + .44 * max(dot(N, normalize(vec3(-.15, 1., .1))), 0.) + .3 * max(dot(N, normalize(vec3(.35, .25, .9))), 0.); }
+float light(vec3 N){ return .46 + .475 * max(dot(N, normalize(vec3(-.15, 1., .1))), 0.) + .27 * max(dot(N, normalize(vec3(.35, .25, .9))), 0.); }
+/** What the clear coat mirrors: an open sky, a far row of trees and houses, and the road. x is how bright, y is 1 below the horizon. */
+vec2 around(vec3 r){
+  float a = atan(r.z, r.x), h = .05 + .028 * sin(a * 3.) + .016 * sin(a * 7. + 1.3) + .01 * sin(a * 17.), w = max(fwidth(r.y), 0.) * .7 + .034;
+  float sky = mix(1., .42, smoothstep(.02, .85, r.y)), road = mix(.12, .3, smoothstep(-.75, -.05, r.y)), under = 1. - smoothstep(h - w, h + w, r.y);
+  return vec2(mix(sky, mix(road, .1, smoothstep(-.09, h, r.y)), under), under);
+}
+float fresnel(vec3 N){ return .05 + .95 * pow(1. - clamp(dot(N, eye), 0., 1.), 4.2); }
+/** Paint under its clear coat: darker where it mirrors the road, with a crisp line where the sky begins. */
+float coat(vec3 N){ vec2 e = around(reflect(-eye, N)); return light(N) * mix(1.03, .82, e.y); }
 vec3 N(){ vec3 m = normalize(n); return gl_FrontFacing ? m : -m; }
-float gloss(vec3 N){ vec3 r = reflect(-eye, N); float sun = pow(max(dot(r, normalize(vec3(-.25, .85, .45))), 0.), 38.); float sky = smoothstep(.5, .62, r.y) * (1. - smoothstep(.72, .95, r.y)); return clamp(sun * .75 + sky * .2, 0., .85); }
+float gloss(vec3 N){
+  vec3 r = reflect(-eye, N); vec2 e = around(r); float s = max(dot(r, normalize(vec3(-.25, .85, .45))), 0.), lamp = smoothstep(.985, .992, s) * .55 + pow(s, 260.) * .5 + pow(s, 26.) * .2;
+  float soft = smoothstep(.52, .56, r.y) * (1. - smoothstep(.74, .86, r.y)) * smoothstep(-.75, -.2, r.x + r.z * .3); return clamp(lamp + soft * .15 + e.x * (1. - e.y * .75) * fresnel(N) * .9, 0., .92);
+}
 void emit(vec3 col, float solid, float shade, float shine){
   if (layer == 7) {                                       // the map of the body for liveries: ten bits for each place, three for the panel
     if (dressed < .5 || ghost > .5 || !gl_FrontFacing) { gl_FragColor = vec4(0.); return; }
@@ -154,10 +176,10 @@ void emit(vec3 col, float solid, float shade, float shine){
 const bodyFragment = common + `
 uniform sampler2D lamps, over, overLamps; uniform vec4 frameTop; uniform float topped, neat; uniform vec3 tint;   // neat keeps lamps that reach the corners off the lid and the hood between them
    // over: what is drawn from above, on the hood and the tail
-uniform vec2 ends, wheels, doors, bed; uniform float sill, wheelR, halfW, lamp, stripe, belt, grille, tail, twoTone;
+uniform vec4 seams; uniform vec2 ends, wheels, doors, bed; uniform float sill, wheelR, halfW, lamp, stripe, belt, grille, tail, twoTone;
 void paintOver(inout vec3 c, inout float s, vec3 k, float a){ c = mix(c, k, a); s = max(s, a); }
 void main(){
-  vec3 m = N(), b = normalize(o); float L = light(m); vec3 c = vec3(0.); float s = 0.;
+  vec3 m = N(), b = normalize(o); float L = light(m), shut = 0., lift = 0.; vec3 c = vec3(0.); float s = 0.;
   if (!gl_FrontFacing) { emit(vec3(.05, .055, .06), 1., .1, 0.); return; }
   float side = smoothstep(.55, .75, abs(b.z)), az = abs(p.z), y = p.y, T = vInfo.x;
   float front = step(ends.y - .2, p.x), rear = step(p.x, ends.x + .2);
@@ -166,12 +188,28 @@ void main(){
     vec2 at = (vec2(u, y) - frame.xy) / frame.zw; float on = (1. - smoothstep(.72, .9, b.y)) * (1. - neat * smoothstep(.115, .15, min(u, frame.z - u) - az) * smoothstep(.04, .12, b.y) * (1. - smoothstep(.25, .5, abs(b.z))));
     vec4 k = texture2D(ink, at) * on; c = k.rgb * (L * .45 + .6) / max(k.a, 1e-3); s = k.a;
     L *= mix(1., texture2D(shade, at).r * 2., on);
+    vec2 mm = .001 / frame.zw; float over1 = texture2D(ink, at + vec2(0., 7.) * mm).a, under1 = texture2D(ink, at - vec2(0., 7.) * mm).a, before = texture2D(ink, at - vec2(6., 0.) * mm).a, after = texture2D(ink, at + vec2(6., 0.) * mm).a;
+    lift = on * (1. - s) * (max(over1 - k.a, 0.) * .2 - max(under1 - k.a, 0.) * .16 + (after - before) * .1);                       // every gap has an edge that catches the light and one that does not
     vec4 e = texture2D(lamps, at); lit = e.r * on; brake = e.g * on; hot = e.b;
+    float deep = dot(k.rgb, vec3(.3, .59, .11)), any = max(lit, brake), end = smoothstep(.5, .75, abs(b.x));
+    if (any > .01) {                                                                                                               // a lamp is a bowl under a rounded glass
+      vec4 l1 = texture2D(lamps, at + vec2(0., 13.) * mm), l2 = texture2D(lamps, at - vec2(0., 13.) * mm), l3 = texture2D(lamps, at + vec2(13., 0.) * mm), l4 = texture2D(lamps, at - vec2(13., 0.) * mm);
+      vec4 v = vec4(max(l1.r, l1.g), max(l2.r, l2.g), max(l3.r, l3.g), max(l4.r, l4.g)); float rim = clamp(1. - dot(v, vec4(.25)), 0., 1.), core = clamp(4. * hot * (1. - texture2D(lamps, at + vec2(0., 7.) * mm).b * texture2D(lamps, at - vec2(0., 7.) * mm).b * texture2D(lamps, at + vec2(7., 0.) * mm).b * texture2D(lamps, at - vec2(7., 0.) * mm).b), 0., 1.);
+      float high = texture2D(lamps, at + vec2(0., 34.) * mm).r + texture2D(lamps, at + vec2(0., 34.) * mm).g, glint = clamp((1. - v.x) * v.y * 1.4, 0., 1.);
+      if (lit > brake) { float facet = .5 + .5 * sin(u * 260.); vec3 bowl = c * (.93 + .12 * facet * (1. - hot)) * (1. - .5 * rim) * (1. - .22 * (1. - min(high, 1.))); bowl = mix(bowl, bowl * .6, core); bowl = mix(bowl, vec3(1.), hot * (1. - core) * .7); c = mix(c, bowl + glint * .3, lit); }
+      else { vec2 q = abs(fract(vec2(u, y) * 46.) - .5); float cell = smoothstep(.5, .36, max(q.x, q.y)); c = mix(c, c * (.66 + .5 * cell) * (1. - .45 * rim) + glint * .34, brake); }
+    } else if (deep < .17 && k.a > .97 && end > .5) {                                                                              // dark openings: the edge throws a shadow, and wire mesh lies behind it
+      float in4 = texture2D(ink, at + vec2(0., 20.) * mm).a * texture2D(ink, at - vec2(0., 14.) * mm).a; vec3 n1 = texture2D(ink, at + vec2(15., 0.) * mm).rgb, n2 = texture2D(ink, at - vec2(15., 0.) * mm).rgb, n3 = texture2D(ink, at + vec2(0., 15.) * mm).rgb, n4 = texture2D(ink, at - vec2(0., 15.) * mm).rgb;
+      float calm = 1. - smoothstep(.12, .2, max(max(n1.g, n2.g), max(n3.g, n4.g))); vec2 h = vec2(u * 38., y * 38. * 1.1547), h1 = abs(fract(h) - .5), h2 = abs(fract(h + .5) - .5); float hex = max(max(1. - 2. * h1.x - h1.y, 1. - 2. * h2.x - h2.y), 0.);
+      c *= mix(.45, 1., in4); c = mix(c, vec3(.27, .28, .3) * (L * .7 + .2), smoothstep(.2, .02, hex) * .55 * calm * in4 * on);
+    } else if (deep > .5 && end > .3) c *= 1. + .12 * (1. - over1) - .16 * (1. - under1);
     if (topped > .5) {
       float up = smoothstep(.35, .5, b.y); vec2 q = (vec2(p.x, az) - frameTop.xy) / frameTop.zw; vec4 h = texture2D(over, q) * up; c = mix(c, h.rgb * (light(m) * .45 + .6) / max(h.a, 1e-3), h.a); s = max(s, h.a);
       vec4 f = texture2D(overLamps, q) * up; lit = max(lit, f.r); hot = max(hot, f.b);
     }
     if (stripe > .5) paintOver(c, s, vec3(.09, .095, .105) * (L + .5), max(aa(abs(az - .235) - .125), aa(abs(az - .39) - .008)) * smoothstep(.6, .8, b.y));
+    if (stripe > .1 && stripe < .5) paintOver(c, s, vec3(.96, .95, .92) * min(L + .1, 1.), aa(abs(az - .17) - .085) * smoothstep(.6, .8, b.y));
+    if (bed.x < bed.y && p.x > bed.x - .02 && p.x < bed.y + .02 && y > sill + .3 && y < T - .02 && az < vInfo.y - .125) { lift = 0.; float rib = smoothstep(.3, .5, abs(fract(p.z * 9.) - .5)); paintOver(c, s, vec3(.13, .135, .145) * (L * (.75 + .35 * rib)), 1.); }
   } else {
   // panel gaps, handles, sill
   float seam = min(abs(p.x - doors.x), abs(p.x - doors.y));
@@ -230,10 +268,16 @@ void main(){
     paintOver(c, s, vec3(.96, .96, .92), aa(box(f, vec2(0., sill + .32), vec2(.17, .055), .014)));
   }
   }
+  if (seams.x < seams.y) {                                                                                                         // the shut lines of the hood and the lid
+    float flat1 = smoothstep(.55, .75, b.y), w = vInfo.y - .115, hood = max(max(az - w, seams.x - p.x), p.x - seams.y), lid = max(max(az - w, seams.z - p.x), p.x - seams.w), d = seams.z < seams.w ? min(abs(hood), abs(lid)) : abs(hood);
+    shut = aa(d - .0028) * flat1 * (1. - s); lift += flat1 * (1. - s) * .12 * (aa(abs(d - .008) - .0035));
+  }
   if (layer == 4) { gl_FragColor = vec4(mix(mix(tint, vec3(1.), hot * .75), vec3(1., .2, .16), step(lit, brake)), max(lit, brake)); return; }
   float shadeLow = mix(.66, 1., smoothstep(sill, sill + .5, y) * (1. - drawn * .35) + drawn * .35) * (1. + .1 * side * smoothstep(.12, .0, abs(y - T + .2)));
   for (int i = 0; i < 2; i++) shadeLow *= 1. - .3 * side * smoothstep(.14, 0., length(vec2(p.x - (i == 0 ? wheels.x : wheels.y), y - wheelR)) - wheelR - .04);
-  emit(c, s, L * shadeLow, gloss(m) * (1. - s * .6));
+  float at1 = around(reflect(-eye, m)).y, foot = smoothstep(sill + .16, sill, y) * (1. - smoothstep(.2, .6, b.y));
+  c = mix(c, vec3(.1, .105, .115), shut * .8 * (1. - s)); s = max(s, shut * .8);
+  emit(min(c + gloss(m) * s * .32, 1.), s, L * mix(1.04, .8, at1) * shadeLow * (1. - .16 * foot) + lift, clamp(gloss(m) * (1. - s * .85) + max(lift, 0.) * .5, 0., .95));
   if (layer == 9) gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(mix(tint, vec3(1.), hot * .75), vec3(1., .2, .16), step(lit, brake)), max(lit, brake) * lampOn);
 }`;
 
@@ -250,18 +294,27 @@ void main(){
     float across = az - (W - .085), lift = mix(.1, .055, drawn);
     g = max(aa(max(max(glass.y + .05 - p.x, across), low.y + lift - p.y)), aa(max(max(p.x - glass.x + .05, across), low.x + lift - p.y)));
   }
-  vec3 r = reflect(-eye, m);
-  vec3 col = mix(vec3(.075, .095, .115), vec3(.3, .37, .42), smoothstep(-.1, .95, r.y));
+  vec3 r = reflect(-eye, m); float paneOwn = 0.;
+  vec2 sky = around(r); float F = fresnel(m);
+  vec3 col = mix(vec3(.05, .062, .088), vec3(.1, .122, .165), smoothstep(-.3, .9, r.y));                                           // dark tinted glass, lighter to the top, with the sky on it
+  col += vec3(.62, .74, .86) * sky.x * (1. - sky.y) * (F * .5 + .035);
   float streak = smoothstep(.06, .05, abs(fract((p.x + p.y * .9 - p.z * .35) * .9) - .5) - .07);
-  col = mix(col, vec3(.78, .87, .92), streak * .13);
+  col = mix(col, vec3(.7, .8, .9), streak * .07);
+  if (side < .5) {                                                                                                                 // the black edge of the glass, and two wipers at rest on the windscreen
+    float across = az - (W - .085), l = mix(.1, .055, drawn), edge = max(glass.y + .05 - p.x, across) , foot1 = low.y + l; float in1 = p.x > glass.y ? max(edge, foot1 - p.y) : max(max(p.x - glass.x + .05, across), low.x + l - p.y);
+    col *= mix(.35, 1., smoothstep(-.004, -.016, in1));
+    if (p.x > glass.y) { float z = p.z + .02; for (int i = 0; i < 2; i++) { float q = (z - (i == 0 ? -.42 : .06)) / .4; float up = foot1 + .018 + q * .05; if (q > 0. && q < 1.) col = mix(col, vec3(.02), aa(abs(p.y - up) - .0045)); } }
+    else { float wire = aa(abs(fract(p.y * 30.) - .5) / 30. - .0012); col = mix(col, col * 1.5 + .02, wire * .35); }
+  }
   float trim = side > .5 ? aa(max(d - .018, .014 - gap)) : 0.;
   col = mix(vec3(.1, .11, .12), col, g);
   float roof = whiteRoof * aa(max(T - .07 - p.y, max(glass.x - .1 - p.x, p.x - glass.y - .08))) * (1. - g);
   col = mix(col, vec3(.97, .96, .92) * min(L + .02, 1.), roof);
   float solid = max(max(g, trim), roof);
-  if (drawn > .5 && side > .5) { vec4 k = texture2D(ink, (p.xy - frame.xy) / frame.zw); col = k.rgb / max(k.a, 1e-3); solid = k.a; }
+  if (drawn > .5 && side > .5) {                                                                                                    // drawn windows: the panes take the same dark glass, the frames stay as they are drawn
+    vec4 k = texture2D(ink, (p.xy - frame.xy) / frame.zw); vec3 own = k.rgb / max(k.a, 1e-3); solid = k.a; float l = dot(own, vec3(.3, .59, .11)), hue = max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)), glassy = smoothstep(.085, .1, l) * (1. - smoothstep(.42, .5, l)) * (1. - smoothstep(.2, .3, hue)); col = mix(own, vec3(.045, .056, .08) + own * .22 + vec3(.6, .72, .85) * sky.x * (1. - sky.y) * F * .4, glassy); paneOwn = glassy * k.a; }
   // window film: middle grey keeps the color of the film, brighter is a reflection
-  float pane = g; if (drawn > .5 && side > .5) { float l = dot(col, vec3(.3, .59, .11)); pane = solid * smoothstep(.08, .095, l) * (1. - smoothstep(.4, .45, l)); }
+  float pane = g; if (drawn > .5 && side > .5) { pane = paneOwn; }
   float grey = .4 + .12 * smoothstep(-.1, .95, r.y) + (side > .5 ? .13 : .07) * streak;
   if (layer == 6) { gl_FragColor = vec4(vec3(grey), pane); return; }
   float red = 0.;
@@ -270,16 +323,21 @@ void main(){
     if (side < .5 || p.x < tower.w) { float edge = aa(d - .012); red = aa(d); col = mix(col, vec3(.09, .05, .055), edge); col = mix(col, mix(vec3(.62, .05, .05), vec3(1., .3, .24), smoothstep(-.5, .9, az * 3. - 1.7 + up * .3)), red); solid = max(solid, edge); }
   }
   if (layer == 4) { gl_FragColor = vec4(1., .2, .16, red); return; }
-  emit(col, solid, L, gloss(m) * (1. - solid));
+  float up2 = around(r).y, tuck2 = smoothstep(belt + .1, belt - .02, p.y); emit(min(col + gloss(m) * solid * (g > .5 ? .35 : .18), 1.), solid, L * mix(1.04, .8, up2) * (1. - .22 * tuck2), gloss(m) * (1. - solid));
   if (layer == 9) gl_FragColor.rgb = mix(gl_FragColor.rgb, grey < .5 ? 2. * grey * film.rgb : 1. - 2. * (1. - grey) * (1. - film.rgb), pane * film.a);
 }`;
 
 const wheelFragment = common + `
 uniform float R, style, outer, whirl; uniform int kit; uniform sampler2D letters;
 float spokes(float a, float n){ return abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n; }     // angle to the nearest spoke
+/** What you see between the spokes: a drilled steel brake disc in the dark. */
+vec3 behind(float d, float a, float L){
+  float r = d / (R * .84); vec3 c = vec3(.035, .038, .044), steel = vec3(.34, .355, .375) * (.55 + .5 * abs(sin(a * 1. + .6))) * (L * .6 + .4); float q = (fract(a / 6.28318 * 14. + r * 1.2) - .5) * 6.28318 / 14.;
+  c = mix(c, steel, aa(abs(d - R * .84 * .5) - R * .84 * .2)); c = mix(c, vec3(.05), aa(length(vec2(r - .54, q * r)) - .032)); c = mix(c, vec3(.09, .095, .105), aa(r - .3)); return c;
+}
 /** The shop designs. r is 0 in the middle and 1 at the edge, L is the light. */
 vec3 design(int kit, float r, float a, float L){
-  float d = r * R * .84; vec3 back = vec3(.1, .105, .115), silver = vec3(.8, .82, .85) * (L + .28), c = back;
+  float d = r * R * .84; vec3 back = behind(d, a, L), silver = vec3(.8, .82, .85) * (L + .28), c = back;
   if (kit == 1) {                                                        // five broad white spokes
     vec3 w = vec3(.95) * (L + .3); float s = spokes(a + .31, 5.) * d;
     c = mix(c, w * .72, aa(s - .062 + .016 * r)); c = mix(c, w, aa(s - .044 + .016 * r)); c = mix(c, w, aa(.88 - r)); c = mix(c, w * .8, aa(abs(r - .88) - .012)); c = mix(c, w, aa(r - .27)); c = mix(c, vec3(.85, .16, .12), aa(r - .13));
@@ -318,7 +376,7 @@ vec4 tireDesign(int kit, float w, float a, float L, float face, float across){
 vec3 ownRim(float d, float a, float L){
   float rim = R * .84; vec3 metal = vec3(.8, .82, .84) * (L + .28);
   float n = style < .5 ? 0. : style < 1.5 ? 8. : style < 2.5 ? 5. : 10.;
-  vec3 k = vec3(.13);
+  vec3 k = behind(d, a, L);
   if (n < 1.) {                                                           // a hub cap on a steel wheel, with slots for the air
     float q = (fract(a / 6.28318 * 10.) - .5) * .628318; vec2 h = d * vec2(cos(q), sin(q)) - vec2(rim * .76, 0.); k = mix(metal, metal * .62, aa(abs(d - rim * .62) - .012)); k = mix(k, vec3(.15, .155, .165), aa(length(h * vec2(1.75, 1.)) - rim * .105));
   }
@@ -326,22 +384,32 @@ vec3 ownRim(float d, float a, float L){
   k = mix(k, style > 3.5 ? vec3(.12) : metal * 1.08, aa(rim * (style > 3.5 ? .93 : .9) - d)); k = mix(k, metal, aa(d - rim * .22)); k = mix(k, vec3(.3), aa(abs(d - rim * .22) - .005));
   if (style > 5.5) {                                                      // twin spokes: 6 five pairs cut bright on black, 7 the same all black, 8 six pairs
     float r = d / rim, m5 = style > 7.5 ? 1.0471976 : 1.2566371, t = abs(mod(a + 1.5708, m5) - m5 * .5), pair = abs(t - .1 - .13 * r) * d; bool night = style > 6.5 && style < 7.5; vec3 cutFace = night ? vec3(.27, .28, .3) * (L + .5) : metal;
-    k = vec3(.075, .08, .085); k = mix(k, vec3(.2, .205, .215) * (L + .3), aa(t * d - (.1 + .13 * r) * d)); k = mix(k, cutFace, aa(pair - .017 - .012 * r)); k = mix(k, night ? cutFace * .8 : metal * .75, aa(.945 - r)); k = mix(k, night ? cutFace : vec3(.17), aa(r - .24)); k = mix(k, metal * (night ? .5 : .9), aa(abs(r - .15) - .012));
+    k = behind(d, a, L); k = mix(k, vec3(.2, .205, .215) * (L + .3), aa(t * d - (.1 + .13 * r) * d)); k = mix(k, cutFace, aa(pair - .017 - .012 * r)); k = mix(k, night ? cutFace * .8 : metal * .75, aa(.945 - r)); k = mix(k, night ? cutFace : vec3(.17), aa(r - .24)); k = mix(k, metal * (night ? .5 : .9), aa(abs(r - .15) - .012));
   } else if (style > 4.5) k = design(6, d / rim, a, L);                          // crossed wires, as on the racing cars of the sixties
   return k;
 }
 /** What a turning wheel shows: the average over an arc. It stands still when whirl is 0. */
+int shopKit = 0;
 vec3 rimAt(float d, float a, float L){
-  float rim = R * .84; vec3 k = rimKit > 0 && layer == 9 ? design(rimKit, d / rim, a, L) : ownRim(d, a, L); if (whirl <= 0.) return k;
-  for (int i = 1; i < 10; i++) { float b = a + whirl * float(i) / 9.; k += rimKit > 0 && layer == 9 ? design(rimKit, d / rim, b, L) : ownRim(d, b, L); } return k / 10.;
+  float rim = R * .84; if (rimKit > 0 && layer == 9) shopKit = rimKit; vec3 k = shopKit > 0 ? design(shopKit, d / rim, a, L) : ownRim(d, a, L); if (whirl <= 0.) return k;
+  for (int i = 1; i < 10; i++) { float b = a + whirl * float(i) / 9.; k += shopKit > 0 ? design(shopKit, d / rim, b, L) : ownRim(d, b, L); } return k / 10.;
+}
+/** The rim with depth: spokes with a lit edge and a shadow under them, a bowl that goes in, and a polished barrel. */
+vec3 bowl(vec2 q, float L){
+  float d = length(q), a = atan(q.y, q.x), r = d / (R * .84); vec3 w = vec3(.3, .59, .11);
+  if (r > .945) { float up = -q.y / max(d, 1e-4), lip = smoothstep(.966, .972, r); vec3 k = rimAt(R * .84 * .985, a, L); return k * mix(.34 + .5 * smoothstep(-.5, 1., up) + .3 * pow(max(up, 0.), 8.), 1.08 + .18 * smoothstep(.2, 1., -up), lip) + mix(0., .1, lip) * smoothstep(.5, 1., -up); }
+  vec3 k = rimAt(d, a, L); if (whirl <= 0.) { vec2 to = q + vec2(-.0022, .0052) * (R / .36); vec3 far = rimAt(length(to), atan(to.y, to.x), L); k = clamp(k + (dot(k, w) - dot(far, w)) * vec3(.3), 0., 1.); }
+  return k * mix(.8, 1.06, smoothstep(.15, .95, r)) * (.94 + .12 * sin(a * 2. + .8));
 }
 void main(){
-  vec3 m = N(); float L = light(m); vec2 q = p.xy; float d = length(q), a = atan(q.y, q.x), face = step(.5, abs(normalize(o).z)), seen = step(0., p.z * outer);   // shop designs stay off the inner side
+  vec3 m = N(); float L = light(m); vec2 q = p.xy; float d = length(q), a = atan(q.y, q.x), face = step(d, R * .966), seen = step(0., p.z * outer);   // shop designs stay off the inner side
   vec3 c = vec3(.105, .11, .115) * (L + .5);
-  c = mix(c, vec3(.17), aa(abs(d - R * .92) - .006) * face);
-  float rim = R * .84;
-  float in1 = aa(d - rim) * face; if (in1 > 0.) { bool shop = rimKit > 0 && layer == 9; if (!shop || seen > .5) c = mix(c, rimAt(d, a, L), in1); else c = mix(c, ownRim(d, a, L), in1); }
-  if (layer == 2) { gl_FragColor = vec4(design(kit, d / rim, a, L), aa(d - rim) * face * seen); return; }
+  c = vec3(.07, .073, .08) * (L + .5);                                       // rubber: a round shoulder, thin rings, our own name in it, and grooves on the tread
+  float rim = R * .84, w1 = d / R;
+  if (face > .5) { c *= 1. + .55 * smoothstep(.05, .0, abs(w1 - .915)) * smoothstep(-.4, 1., q.y / max(d, 1e-4)); c = mix(c, vec3(.15), .7 * aa(abs(w1 - .955) * R - .0012)); c = mix(c, vec3(.13), .7 * aa(abs(w1 - .868) * R - .0014)); float word1 = w1 > .876 && w1 < .948 ? texture2D(letters, vec2(fract((p.z > 0. ? -a : a) / 6.28318), (w1 - .872) / .08)).r : 0.; if (whirl <= 0.) c = mix(c, vec3(.19, .195, .205) * (L + .4), word1 * .55); }
+  else { float z = p.z / .19, cut1 = min(abs(abs(z) - .26), abs(abs(z) - .62)); c *= mix(.3, 1., smoothstep(.03, .06, cut1)); if (whirl <= 0.) c *= mix(.55, 1., smoothstep(.05, .12, abs(fract(a / 6.28318 * 44. + z * .35 * sign(z)) - .5) + step(abs(z), .3))); }
+  float in1 = aa(d - rim) * face; if (in1 > 0.) { if (seen > .5) c = mix(c, bowl(q, L), in1); else c = mix(c, ownRim(d, a, L) * .3, in1); }
+  if (layer == 2) { shopKit = kit; gl_FragColor = vec4(bowl(q, L), aa(d - rim) * face * seen); return; }
   if (layer == 3) { gl_FragColor = tireDesign(kit, d / R, a, L, face, p.z / .17); gl_FragColor.a *= max(seen, 1. - face); return; }
   if (layer == 9) {
     if (tireKit > 0) { vec4 t = tireDesign(tireKit, d / R, a, L, face, p.z / .17); c = mix(c, t.rgb, t.a * max(seen, 1. - face)); }
@@ -386,7 +454,7 @@ const letters = (() => { const cv = document.createElement("canvas"); cv.width =
 const kitGhost = { ghost: { value: 0 } };
 /** Tells shell.js the color of a part without its shader. No color means the paint of the car. */
 const plainly = (m, flat, dim = 1) => { m.userData = { flat, dim }; return m; };
-export const painted = (dim = 1) => plainly(mat(common + `void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m) * ${dim.toFixed(2)}, gloss(m)); }`, {}, kitGhost), null, dim);
+export const painted = (dim = 1) => plainly(mat(common + `void main(){ vec3 m = N(); emit(vec3(0.), 0., coat(m) * ${dim.toFixed(2)}, gloss(m)); }`, {}, kitGhost), null, dim);
 export const colored = (r, g, b, shine = 0.5) => plainly(mat(common + `void main(){ vec3 m = N(); emit(min(vec3(${[r, g, b].map((v) => v.toFixed(3))}) * (light(m) + .3) + gloss(m) * ${shine.toFixed(2)}, 1.), 1., .2, 0.); }`, {}, kitGhost), [r, g, b]);
 /** A shape cut from a plate: points in x and z for a flat one, x and y for an upright one. */
 const cut = (pts, depth, bevel, flat) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 24 }); g.translate(0, 0, bevel); if (flat) g.rotateX(-Math.PI / 2); return g; };
@@ -435,7 +503,7 @@ export const lightKits = {
   retro: { tint: [1, 0.8, 0.12] }, led: { tint: [0.93, 0.98, 1] }, xenon: { tint: [0.35, 0.62, 1] }, rally: { tint: [1, 0.95, 0.8], pods: true },
 };
 export function podLamps(c) {
-  const g = new THREE.Group(), b = c.ends[1], y = curve(c.top)(b) + 0.03, body = mat(common + "void main(){ gl_FragColor = ghost > .5 ? vec4(0.) : vec4(vec3(.13, .135, .145) * (light(N()) + .4), 1.); }", {});
+  const g = new THREE.Group(), b = c.ends[1] + 0.03, y = curve(c.top)(b) + 0.03, body = mat(common + "void main(){ gl_FragColor = ghost > .5 ? vec4(0.) : vec4(vec3(.13, .135, .145) * (light(N()) + .4), 1.); }", {});
   const lens = mat(common + "void main(){ float d = length(p.xy); gl_FragColor = vec4(mix(vec3(1., .86, .42), vec3(1., 1., .93), smoothstep(.09, .02, d)), 1.); }", {});
   g.add(tube([[b - 0.01, y - 0.08, -c.half * 0.66], [b - 0.01, y - 0.08, c.half * 0.66]], 0.024, body));
   for (const z of [-0.6, -0.2, 0.2, 0.6]) { const shell = new THREE.CylinderGeometry(0.105, 0.075, 0.1, 40).rotateZ(-Math.PI / 2); g.add(place(shell, body, b, y, z * c.half)); const glass = new THREE.Mesh(new THREE.CircleGeometry(0.088, 40), lens); glass.rotation.y = Math.PI / 2; glass.position.set(b + 0.052, y, z * c.half); g.add(glass); }
@@ -451,25 +519,34 @@ export function neonGround(c) {
 /** How big the panels of a livery are on this car, in metres: tail, nose, sill, roof, half the width, belt line, where the cabin begins and ends, and how far down the paint goes. */
 export const spanOf = (c) => [c.ends[0], c.ends[1], c.sill, Math.max(...c.cabin.roof.map((q) => q[1])) + c.crown, c.half + c.flare + 0.02, c.cabin.belt, c.cabin.roof[0][0], c.cabin.roof.at(-1)[0], c.twoTone ? c.sill + (curve(c.top)(0) - c.sill) * 0.5 : c.sill];
 
+/** Where the hood begins and ends, and the lid behind: metres on the car. A nose or a tail that is too short has none. */
+const seamsOf = (c) => { const [a, b] = c.ends, from = c.cabin.roof[0][0], to = c.cabin.roof.at(-1)[0], hood = b - to > 0.3, lid = from - a > 0.22 && !c.bed; return [hood ? to + 0.012 : 9, hood ? b - 0.1 : 8, lid ? a + 0.07 : 9, lid ? from - 0.012 : 8]; };
+
+/** The back window of an electric car ends where its roof begins to lie flat: a long one on a sloping tail, an upright one on a square car. */
+function hindGlass(k) {
+  const top = curve(k.roof), peak = Math.max(...k.roof.map((q) => q[1])), a = k.roof[0][0], at = (part) => { for (let x = a; x < a + 1.2; x += 0.01) if (top(x) > k.belt + (peak - k.belt) * part) return x; return k.glass[0]; }, x = at(0.86);
+  return x - a > 0.46 ? x + 0.05 : at(0.74) + 0.045;                      // an upright one stops under the little wing
+}
+
 export function build(c) {
   const art = drawnPanels(c), size = spanOf(c), dress = { dressed: 1, span: new THREE.Vector4(...size.slice(0, 4)), wide: size[4] };
   const g = new THREE.Group(), k = c.cabin, xs = k.roof.map((q) => q[0]);
   const P = [...k.pillars, 9, 9, 9, 9].slice(0, 4);
-  const body = { ends: c.ends, wheels: c.wheels, doors: [k.pillars.at(-1) ?? k.glass[0] + 0.02, Math.min(k.glass[1] + 0.34, c.wheels[1] - c.wheelR - 0.12)], bed: c.bed ?? [1, -1], sill: c.sill, wheelR: c.wheelR, halfW: c.half, lamp: { round: 0, square: 1, wide: 2 }[c.lamp], grille: { none: 0, bars: 1, oval: 2, deep: 3, intake: 4 }[c.grille], tail: { round: 0, square: 1, bar: 2, quad: 3, triple: 4 }[c.tail], twoTone: c.twoTone, stripe: c.stripe, neat: c.neat ? 1 : 0, belt: k.belt, ...art.body };
+  const body = { ends: c.ends, wheels: c.wheels, doors: [k.pillars.at(-1) ?? k.glass[0] + 0.02, Math.min(k.glass[1] + 0.34, c.wheels[1] - c.wheelR - 0.12)], bed: c.bed ?? [1, -1], sill: c.sill, wheelR: c.wheelR, halfW: c.half, lamp: { round: 0, square: 1, wide: 2 }[c.lamp], grille: { none: 0, bars: 1, oval: 2, deep: 3, intake: 4 }[c.grille], tail: { round: 0, square: 1, bar: 2, quad: 3, triple: 4 }[c.tail], twoTone: c.twoTone, stripe: c.stripe, neat: c.neat ? 1 : 0, belt: k.belt, seams: seamsOf(c), ...art.body };
   g.add(new THREE.Mesh(bodyGeometry(c), mat(bodyFragment, { ...body, ...dress })));
-  const cab = mat(cabinFragment, { glass: k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, tower: c.tower ? new THREE.Vector4(c.tower[0] * c.tall, k.belt + (c.tower[1] * c.tall - k.belt) * c.loft, c.tower[2], k.roof[0][0] + 0.13) : new THREE.Vector4(), belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
+  const cab = mat(cabinFragment, { glass: c.neat ? [hindGlass(k), k.glass[1]] : k.glass, low: [curve(c.top)(xs[0]), curve(c.top)(xs.at(-1))], pillars: P, tower: c.tower ? new THREE.Vector4(c.tower[0] * c.tall, k.belt + (c.tower[1] * c.tall - k.belt) * c.loft, c.tower[2], k.roof[0][0] + 0.13) : new THREE.Vector4(), belt: k.belt, whiteRoof: c.whiteRoof, ...art.cabin, ...dress });
   g.add(new THREE.Mesh(cabinGeometry(c), cab));
-  const plain = plainly(mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., light(m), gloss(m)); }", dress), null);
+  const plain = plainly(mat(common + "void main(){ vec3 m = N(); emit(vec3(0.), 0., coat(m), gloss(m)); }", dress), null);
   const inside = new THREE.Mesh(new THREE.BoxGeometry(c.ends[1] - c.ends[0] - 0.3, c.bed ? 0.28 : 0.5, (c.half - c.tire - 0.02) * 2), mat(common + "void main(){ emit(vec3(.05, .055, .06), 1., .1, 0.); }", {}));
-  inside.position.y = c.sill + (c.bed ? 0.17 : 0.28); g.add(inside); const chassis = [inside];          // blocks the view through the wheel arches
+  inside.position.y = c.sill + (c.bed ? 0.17 : 0.28); g.add(inside); const chassis = [inside];
+  if (c.bed) for (const s of [-1, 1]) { const box = new THREE.Mesh(softBox(c.wheelR * 1.9, c.wheelR * 1.3, c.tire - 0.08, 0.05), mat(common + "void main(){ emit(vec3(.1, .105, .115) * (light(N()) + .2), 1., 1., 0.); }", {})); box.position.set(c.wheels[0], c.sill + c.wheelR * 0.98, s * (c.half - 0.13 - c.tire / 2)); g.add(box); }          // blocks the view through the wheel arches
   if (c.spoiler === 2) {                                   // one hoop across the whole tail, growing out of the flanks
     const x = c.ends[0] + 0.15, foot = curve(c.top)(x) - 0.1, w = c.half * 0.93, up = 0.3;
     g.add(place(cut([[-0.16, 0.03], [-0.13, 0.05], [0.09, 0.016], [0.14, -0.012], [0.12, -0.024], [-0.04, -0.018]], w * 2, 0.012), plain, x, foot + up, -w));
     for (const s of [-1, 1]) g.add(place(cut([[-0.15, up + 0.03], [0.11, up - 0.005], [0.36, 0.03], [0.36, -0.02], [-0.13, -0.02]], 0.05, 0.016), plain, x, foot, s * (w - 0.03) - 0.025));
   } else if (c.spoiler) { const deck = curve(c.top)(c.ends[0] + 0.2);
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.045, c.half * 1.5), plain); wing.position.set(c.ends[0] + 0.17, deck + 0.22, 0); wing.rotation.z = -0.12; g.add(wing);
-    for (const z of [-0.45, 0.45]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.04), plain); post.position.set(c.ends[0] + 0.2, deck + 0.1, z); g.add(post); }
-    for (const z of [-1, 1]) { const plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.02), plain); plate.position.set(c.ends[0] + 0.17, deck + 0.22, z * c.half * 0.75); g.add(plate); }
+    const w = c.half * 0.82, x = c.ends[0] + 0.17, y = deck + 0.21; g.add(place(cut([[-0.13, 0.034], [-0.105, 0.05], [0.04, 0.026], [0.105, -0.006], [0.1, -0.02], [-0.02, -0.014]], w * 2, 0.008), plain, x, y, -w));
+    for (const z of [-1, 1]) { g.add(place(cut([[-0.045, y - deck], [0.04, y - deck - 0.01], [0.1, -0.06], [-0.02, -0.06]], 0.034, 0.008), plain, x, deck, z * w * 0.6 - 0.017)); g.add(place(cut([[-0.14, 0.066], [-0.02, 0.06], [0.115, 0.005], [0.11, -0.036], [-0.12, -0.044]], 0.022, 0.007), plain, x, y, z * w - 0.011)); }
   }
   // A small edge at the back of the roof, on the lid, or grown out of the tail as one hoop.
   if (c.lip === "roof") { const from = k.roof.findIndex((q) => q[1] > Math.max(...k.roof.map((r) => r[1])) - 0.12), [x, y] = k.roof[from]; g.add(place(cut([[-0.15, -0.045], [-0.14, -0.03], [0.12, 0.022], [0.14, 0], [-0.02, -0.055]], k.half * 1.4, 0.01), plain, x - 0.02, y + 0.005, -k.half * 0.7)); }
@@ -494,9 +571,9 @@ export function build(c) {
   if (c.fin) { const roof = curve(k.roof), x = k.glass[0] + 0.24, y = roof(x) + c.crown; g.add(place(cut([[-0.07, -0.03], [0.1, -0.03], [0.06, 0.012], [-0.045, 0.062], [-0.07, 0.05]], 0.034, 0.01), plain, x, y, -0.017)); }
   for (const s of [-1, 1]) { const mirror = new THREE.Mesh(mirrorShape, c.mirrors ? colored(0.1, 0.105, 0.115, 0.5) : plain); mirror.position.set(k.glass[1] + 0.2, k.belt + 0.1, s * (cabinHalf(c, plan(c))(k.glass[1] + 0.2) + 0.08)); g.add(mirror);
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.1), mat(common + "void main(){ emit(vec3(.1, .105, .11) * (light(N()) + .4), 1., .2, 0.); }", {})); foot.position.copy(mirror.position).add(new THREE.Vector3(0, -0.065, -s * 0.05)); g.add(foot); }
-  const R = c.wheelR, h = c.tire / 2, tire = new THREE.LatheGeometry([[0, -h + 0.03], [R * 0.8, -h + 0.03], [R * 0.85, -h], [R * 0.95, -h], [R, -h + 0.04], [R, h - 0.04], [R * 0.95, h], [R * 0.85, h], [R * 0.8, h - 0.03], [0, h - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 64);
-  tire.rotateX(Math.PI / 2);
-  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(tire, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - c.tuck)); g.add(m); chassis.push(m); }
+  const R = c.wheelR, h = c.tire / 2, deep = Math.min(0.075, h * 0.5), tire = new THREE.LatheGeometry([[0, -h + 0.05], [0.8, -h + 0.05], [0.845, -h + 0.012], [0.9, -h], [0.95, -h + 0.006], [0.985, -h + 0.026], [1, -h + 0.055], [1, h - 0.055], [0.985, h - 0.026], [0.95, h - 0.006], [0.9, h], [0.845, h - 0.01], [0.838, h - 0.006], [0.815, h - 0.01], [0.796, h - deep], [0.5, h - deep * 1.05], [0.24, h - deep * 0.72], [0.2, h - deep * 0.5], [0, h - deep * 0.45]].map(([x, y]) => new THREE.Vector2(x * R, y)), 80);
+  tire.rotateX(Math.PI / 2); const other = tire.clone().scale(1, 1, -1); { const q = other.index; for (let i = 0; i < q.count; i += 3) { const a = q.getX(i); q.setX(i, q.getX(i + 1)); q.setX(i + 1, a); } }
+  for (const x of c.wheels) for (const s of [-1, 1]) { const m = new THREE.Mesh(s > 0 ? tire : other, mat(wheelFragment, { R, style: c.rim, outer: s, letters })); m.position.set(x, R, s * (c.half + c.flare - h - c.tuck)); g.add(m); chassis.push(m); }
   // Mirrors and wings tell the livery where they are on the car, not where they are on themselves.
   for (const m of g.children) if (m.material === plain) { m.updateMatrix(); m.geometry = m.geometry.clone().applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); }
   g.userData.chassis = chassis; return g;

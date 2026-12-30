@@ -30,6 +30,7 @@ Yang diatur `chubby()` untuk semua mobil sekaligus:
 - `plump` memendekkan mobil panjang lebih banyak, supaya sedan besar segembul mobil kecil.
 - `crown` lengkung atap dan kap, `corner` serta `round` sudut yang membulat (dibatasi, supaya mobil kotak tetap kotak), `half` lebar bodi.
 - `tire` tebal ban, `WHEEL` besar roda, `tuck` seberapa dalam roda masuk ke fender. Kalau roda menonjol keluar bodi, naikkan `tuck` atau jauhkan roda dari ujung bodi, jangan mengubah mobilnya.
+- `LONG` dan `ROOM` membuat mobil pribadi dan mobil listrik lebih panjang dan proporsional (v2.11), sampai batas foto: panjang ditambah lebar paling banyak `ROOM` meter. Travel, ambulans, truk, dan angkot tidak ikut dipanjangkan karena tempatnya di gambar sudah pas.
 - Setelah mengubahnya: `look` untuk semua mobil (kurang dari semenit), lihat semuanya, terutama kaca belakang mobil kotak (Jimny, Kombi, Kijang), rel atap, dan mobil rendah (Ferrari). Baru gambar ulang semuanya.
 - Kaca belakang mobil kotak yang tinggal segaris diperbaiki dengan menggeser angka pertama `glass` sedikit ke depan.
 
@@ -49,6 +50,17 @@ Yang diatur `chubby()` untuk semua mobil sekaligus:
 - `rim` memilih pelek bawaan (0 sampai 8: 5 jari-jari kawat, 6 lima jari kembar perak di atas hitam, 7 sama tapi hitam semua, 8 enam pasang jari), `panels` nama gambar mukanya di langkah 4.
 
 Paling cepat: salin mobil yang bentuknya mirip. SUV dari Fortuner, hatchback dari Brio, sedan sport dari E30, mobil rendah dari Supra atau F40.
+
+### Cat, kaca, lampu, dan pelek (v2.11)
+
+Semuanya di shader `scripts/cars/build.js` dan berlaku untuk semua mobil sekaligus, juga untuk 3D langsung:
+
+- `around` adalah lingkungan yang dipantulkan (langit, garis pohon, jalan), `coat` gelap terangnya cat, `gloss` kilap putihnya. Cat tetap abu-abu paling terang 1 dan kilap tetap lapisan putih, karena warna cat dikalikan belakangan.
+- Garis di `panels.js` otomatis punya tepi terang dan gelap, lubang hitam di muka dan ekor otomatis berisi kawat, dan lampu otomatis cekung. Jadi gambar cukup bentuk datarnya.
+- `swell` membuat moncong dan buritan tidak rata. Pelat nomor (`findPlates`) memakainya juga, jadi jangan menghitung letaknya sendiri.
+- `bowl` memberi kedalaman pelek, `behind` cakram remnya. Jangan menambah kaliper, karena rodanya diputar sebagai gambar di balapan.
+- `FINE` di `scene.js` adalah ketajaman lembar `show`, `turn`, dan `rims` (1,5 kali 640 × 560). Letak di `car-sheets.json` tetap dihitung dalam 640 × 560. Kode yang memotong piksel sendiri harus mengalikan dengan lebar gambar.
+- Setelah mengubah `build.js`, jalankan juga: `node scripts/cars/ev-sheet.mjs`, `npm run travel`, `ambulance`, `trucks`, `angkot`, dan `works`, karena semuanya memakai cat, kaca, atau roda yang sama.
 
 ## 4. Muka dan ekor di `scripts/cars/panels.js`, objek `art`
 

@@ -167,7 +167,7 @@ const corners = { show: { turn: -0.72, tilt: 13, lens: 20 }, front: { turn: -Mat
 /** A picture of 640 by 560. Throws without WebGL. The paint is shared with a car that is on the stage now, so everything goes back afterwards.
  * @param {Parameters<typeof wearLook>[1] & { model: string }} look @param {keyof typeof corners} view @param {HTMLCanvasElement | null} [plate] @returns {Promise<HTMLCanvasElement>} */
 export async function shootCar(look, view, plate = null) {
-  if (!studio || studio.getContext().isContextLost()) { studio?.dispose(); stands.clear(); studio = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); studio.outputColorSpace = THREE.LinearSRGBColorSpace; studio.setClearColor(0, 0); studio.setPixelRatio(1); studio.setSize(1280, 1120, false); }
+  if (!studio || studio.getContext().isContextLost()) { studio?.dispose(); stands.clear(); studio = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); studio.outputColorSpace = THREE.LinearSRGBColorSpace; studio.setClearColor(0, 0); studio.setPixelRatio(1); studio.setSize(1440, 1260, false); }
   const shared = [...Object.values(live), tint, eye, detail, layer, ghost], values = (u) => (u === eye ? eye : u.value), was = shared.map((u) => { const v = values(u); return v?.isTexture ? v : (v?.clone?.() ?? v); });
   try {
     detail.value = 700; layer.value = 9; ghost.value = 0; live.whirl.value = 0; live.skinned.value = 0; live.skin.value = null;
@@ -175,7 +175,7 @@ export async function shootCar(look, view, plate = null) {
     wearLook(stand, look); const boards = plate ? boardsOf(plate, stand.spots ?? {}) : []; for (const m of boards) stand.up.add(m);
     const v = corners[view], scene = new THREE.Scene().add(stand.all), wide = 3.3, high = (wide * 560) / 640, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? high / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20, cam = v.lens ? new THREE.PerspectiveCamera(v.lens, 640 / 560, 0.1, 50) : new THREE.OrthographicCamera(-wide / 2, wide / 2, high / 2, -high / 2, 0.1, 50);
     eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); stand.all.rotation.y = v.turn; studio.render(scene, cam); scene.remove(stand.all);
-    const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 640; c.height = 560; g.imageSmoothingQuality = "high"; g.drawImage(studio.domElement, 0, 0, 640, 560);
+    const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 960; c.height = 840; g.imageSmoothingQuality = "high"; g.drawImage(studio.domElement, 0, 0, 960, 840);
     for (const m of boards) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } return c;
   } finally { shared.forEach((u, i) => { const v = values(u); if (v?.copy && was[i] && !v.isTexture) v.copy(was[i]); else u.value = was[i]; }); }
 }

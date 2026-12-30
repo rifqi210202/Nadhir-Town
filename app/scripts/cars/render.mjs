@@ -24,7 +24,7 @@ page.on("pageerror", (e) => console.log(String(e)));
 await page.route("http://cars.local/**", async (route) => {
   const path = new URL(route.request().url()).pathname;
   if (path === "/") return route.fulfill({ contentType: "text/html", body: `<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module" src="/scene.js"></script>` });
-  const file = files[path] ?? (path.startsWith("/three/") ? at("../../node_modules/three/build/" + path.slice(7)) : null);
+  const file = files[path] ?? (/^\/[a-z-]+\.js$/.test(path) ? at("." + path) : null) ?? (path.startsWith("/three/") ? at("../../node_modules/three/build/" + path.slice(7)) : null);
   return file ? route.fulfill({ contentType: "text/javascript", body: await readFile(file) }) : route.fulfill({ status: 404 });
 });
 await page.goto("http://cars.local/");

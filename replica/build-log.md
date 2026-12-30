@@ -1166,6 +1166,15 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Two fleets, two crowds.** Coaches of one fleet do not take riders from the other, so each can be run on its own.
 - **Power, range and prices** of the electric chassis are numbers of the game.
 
+## v2.11, sharper cars (owner request with two pictures as illustration)
+
+- **One engine, all cars.** Paint, glass, lamps and wheels are shaders in `scripts/cars/build.js`, so the change reaches the 43 cars, the 107 electric ones, the vans, ambulances, trucks and angkots, in pictures and in live 3D.
+- **The owner's pictures are not in the repo.** They set the direction only: a mirrored horizon in the paint, dark glass, deep rims, a longer and lower body.
+- **Layers stay as they were.** Paint is still a grey of at most 1 and shine is still white with alpha, so any paint, film and livery works on the new pictures.
+- **Longer by up to 26%, no wider.** Length plus width must stay under 4.46 m, or the car runs out of its picture at 45 degrees. Business vehicles kept their size.
+- **Base pictures at 1.5 times.** `show`, `turn` and `rims` are 960 by 840 a view; places are still counted in 640 by 560, and the code that cuts pixels scales by the width of the sheet. Parts, tires, lights and maps stayed at 640 to keep the repo small.
+- **Six cars got drawn faces** (Mini, Beetle, AE86, Mustang, R34, Hilux), which until now had the generic lamps of the shader.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

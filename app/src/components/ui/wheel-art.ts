@@ -25,7 +25,7 @@ export function wheelArt(model: string, rim?: string, tires?: string): Promise<W
   const r = added(rim) && rimSheets.includes(rim) ? rim : "", t = added(tires) && tireSheets.includes(tires) ? tires : "", key = `${r ? "" : model}/${r}/${t}`; let p = ready.get(key); if (p) return p;
   p = (async () => {
     const sharp = square(), g = sharp.getContext("2d")!, own = carPart(model, "standard", 0);
-    if (r) g.drawImage(await sheet("rims"), rimSheets.indexOf(r) * S, 0, S, S, 0, 0, S, S); else if (own) { const [left, top, w, h] = own.only!; g.drawImage(await sheet(own.sheet), own.from[0] + left, own.from[1] + top, w, h, left, top, w, h); } else return null;
+    if (r) g.drawImage(await sheet("rims"), rimSheets.indexOf(r) * S, 0, S, S, 0, 0, S, S); else if (own) { const [left, top, w, h] = own.only!, img = await sheet(own.sheet), k = img.naturalWidth / own.size[0]; g.drawImage(img, (own.from[0] + left) * k, (own.from[1] + top) * k, w * k, h * k, left, top, w, h); } else return null;
     if (t) g.drawImage(await sheet("tires"), tireSheets.indexOf(t) * S, 0, S, S, 0, 0, S, S);
     return { sharp, smear: smeared(sharp) };
   })().catch((e) => { console.warn(e); ready.delete(key); return null; });
