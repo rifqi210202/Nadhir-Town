@@ -37,7 +37,9 @@ export const stickers: Sticker[] = shops.flatMap((s) => s.stickers);
 /** The souvenirs of the motor show. They are not for sale: one comes with every car you buy there, see fair.ts. */
 export const FAIR_SHOP = "fair";
 export const merch: Sticker[] = ([["fairballoon", ["Balon Pameran", "Show Balloons"]], ["fairbag", ["Tas Suvenir", "Goodie Bag"]], ["fairpass", ["Kartu Pengunjung", "Visitor Pass"]], ["fairmegaphone", ["Pengeras Suara", "Megaphone"]], ["faircap", ["Topi Kru", "Crew Cap"]], ["fairspot", ["Lampu Sorot", "Spotlight"]], ["fairsale", ["Banting Harga", "Price Smash"]], ["fairbottle", ["Botol Minum", "Water Bottle"]], ["fairhall", ["Balai Pameran", "Show Hall"]], ["faircamera", ["Kamera Berita", "Press Camera"]], ["fairstage", ["Panggung Putar", "Turntable"]], ["fairtrophy", ["Piala Pameran", "Show Trophy"]]] as [string, Text][]).map(([id, name]) => ({ id, shop: FAIR_SHOP, name }));
-const byId = new Map([...stickers, ...merch].map((s) => [s.id, s]));
+/** What the quiz at the booths gives away, see boothquiz.ts. Not with a car, and not for sale either. */
+export const quizMerch: Sticker[] = ([["quizmedal", ["Medali Kuis", "Quiz Medal"]], ["quizbulb", ["Lampu Ide", "Bright Idea"]], ["quizcard", ["Kartu Tanya", "Question Card"]], ["quizkey", ["Gantungan Mobil", "Car Keyring"]], ["quizflag", ["Panji Pameran", "Show Pennant"]], ["quizglasses", ["Kacamata Bintang", "Star Glasses"]]] as [string, Text][]).map(([id, name]) => ({ ...merch[0], id, name }));
+const byId = new Map([...stickers, ...merch, ...quizMerch].map((s) => [s.id, s]));
 export const sticker = (id: string) => { const s = byId.get(id); if (!s) throw new Error(`Unknown sticker: ${id}`); return s; };
 export const shopOf = (id: string) => { const s = shops.find((x) => x.id === id); if (!s) throw new Error(`Unknown souvenir shop: ${id}`); return s; };
 export const hasShop = (place: string) => shops.some((s) => s.id === place);

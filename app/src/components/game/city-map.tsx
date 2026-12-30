@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { CarSprite } from "@/components/ui/car-sprite";
 import { formatDays, formatTime } from "@/components/ui/format";
 import { Button } from "@/components/ui/button";
-import { BizIcon, CinemaIcon, CoffeeIcon, DealerIcon, GavelIcon, GiftIcon, JunkIcon, PaletteIcon, PassportIcon, StickerIcon } from "@/components/ui/game-icons";
+import { NeighborIcon, BizIcon, CinemaIcon, CoffeeIcon, DealerIcon, GavelIcon, GiftIcon, JunkIcon, PaletteIcon, PassportIcon, StickerIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { BIZ } from "@/game/biz";
 import { CINEMA, cinemaCalls } from "@/game/cinema";
@@ -37,6 +37,7 @@ import { places, stamped } from "@/game/passport";
 import { CAFE, CAFE_NAME, cafeCalls, KOPDAR } from "@/game/kopdar";
 import { JUNK, YARD, yardCalls } from "@/game/junkyard";
 import { iso, SPRITE } from "@/game/iso";
+import { monthReport } from "@/game/hrd";
 import { useGame, useNow } from "@/game/store";
 import { DragMap } from "@/components/ui/drag-map";
 import { brands, evToday } from "@/game/ev";
@@ -70,7 +71,7 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
   const [site, setSite] = useState<LandId | undefined>(), /* The second half of a double click on Finish now would land on the map behind it. */ [hold, setHold] = useState(false);
   useEffect(() => { if (!hold) return; const id = setTimeout(() => setHold(false), 1500); return () => clearTimeout(id); }, [hold]);
   const [ev, setEv] = useState<string | null>(null), [seen, setSeen] = useState(show === "ev"), [plug, setPlug] = useState(false), [fair, setFair] = useState(false);
-  const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
+  const { state, act } = useGame(), { lang, t } = useLang(), now = useNow(1000), report = monthReport(state, now), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const middle = ([x, y]: [number, number, number]) => { const p = iso(x, y, 0.5); return { x: (p.x - VIEW.x) / VIEW.w, y: (p.y - VIEW.y) / VIEW.h }; };
   const /* The whole map at once is small, so the pins shrink with it and leave out their names. */ pin = "origin-bottom in-data-[step=0]:scale-60 max-md:in-data-[step=0]:scale-45 absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
@@ -89,6 +90,7 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} title={t("Peta kunjungan", "Places to visit")} size="xl">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 short:mb-1.5 short:justify-end"><p className="min-w-0 grow basis-60 short:hidden">{t("Mau ke mana hari ini? Geser petanya, lalu ketuk tempatnya.", "Where to today? Drag the map, then tap a place.")}</p><div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => setSeen((x) => !x)}><Zap aria-hidden className="size-5 fill-current" />{seen ? t("Ke kota", "To the town") : t("Distrik EV", "EV District")}</Button><Button size="sm" variant="secondary" className="relative" disabled={state.level < GIFT.level} aria-label={state.level < GIFT.level ? t(`Kado, terbuka di level ${GIFT.level}`, `Gifts, open at level ${GIFT.level}`) : giftCalls(state, dayAt(now)) ? t("Kado, ada tetangga yang sedang bahagia", "Gifts, a neighbor is having a happy day") : t("Kado", "Gifts")} onClick={onGifts}><GiftIcon className="size-6" />{t("Kado", "Gifts")}{giftCalls(state, dayAt(now)) && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</Button><Button size="sm" variant="secondary" onClick={onStickers}><StickerIcon className="size-6" />{t("Stiker", "Stickers")}</Button><Button size="sm" variant="secondary" className="relative" disabled={state.level < DREAM.level} aria-label={state.level < DREAM.level ? t(`Garasi impian, terbuka di level ${DREAM.level}`, `Dream garage, opens at level ${DREAM.level}`) : dreamCalls(state, dayOf(now)) ? t("Garasi impian, ada yang menunggu", "Dream garage, something is waiting") : t("Garasi impian", "Dream garage")} onClick={onDream}><PaletteIcon className="size-6" />{t("Garasi impian", "Dream garage")}{dreamCalls(state, dayOf(now)) && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</Button>{onPassport && <Button size="sm" variant="secondary" onClick={onPassport}><PassportIcon className="size-6" />{t("Paspor", "Passport")} {stamped(state)}/{places.length}</Button>}</div></div>
+      {seen && state.hrd.seen < report.month && <p data-testid="hrd-news" role="status" className="mb-2 flex items-center gap-2 rounded-md border-2 border-coins bg-coins/20 px-2 py-1 text-sm leading-4.5"><NeighborIcon className="size-7 shrink-0" /><span className="min-w-0 grow"><b>{t(`Kabar HRD bulan ke-${report.month}:`, `Staff news, month ${report.month}:`)}</b> {t(`${report.out} karyawan dealer resign, ${report.open} pelamar menunggu nego gaji. Buka tab HRD di dealer mana pun.`, `${report.out} people left the dealers and ${report.open} applicants wait to talk about pay. Open the Staff tab at any dealer.`)}</span><Button size="sm" variant="secondary" onClick={() => act("hrdSeen", {}, "hrd-seen")}>{t("Oke", "OK")}</Button></p>}
       <div inert={hold}><DragMap ratio={VIEW.w / VIEW.h} home={middle(at[here && at[here] ? here : "home"])} key={seen ? "ev" : "town"} start={seen ? middle(EV_LOOK) : (site || show) && from && middle(pinAt(from))} className="h-[min(50dvh,40rem)] md:h-[min(62dvh,40rem)] short:h-[calc(100dvh-7.5rem)]">
         <Ground own={state.land.map((p) => `${p.id}:${p.spot}:${stepOf(p, now)}`).join()} />
         <div aria-hidden className="pointer-events-none absolute" style={{ width: `${wide}%`, left: `${((car.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((car.y - VIEW.y) / VIEW.h) * 100}%`, transform: `translate(-50%, -${SPRITE.ground * 100 / 0.875}%)` }}><CarSprite model={star.model} paint={star.paint} rim={star.rim} view="front" /></div>

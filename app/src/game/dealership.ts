@@ -45,12 +45,12 @@ export function promoOf(id: string, now: number): Promo {
 /* ---------- service ---------- */
 export type Line = { id: cat.CareId; /** At this dealer without the promotion. */ full: number; price: number; /** Comes for nothing with the work of the week. */ gift?: true };
 /** The work on a car and what it costs here this week. A part that was just done is left out, so a second press pays nothing. */
-export function serviceBill(d: Dealer, car: Pick<OwnedCar, "model" | "care">, chosen: readonly cat.CareId[], now: number): { lines: Line[]; total: number } {
+export function serviceBill(d: Dealer, car: Pick<OwnedCar, "model" | "care">, chosen: readonly cat.CareId[], now: number, /** Percents of a voucher and of a friend of the house, see hrd.ts. */ cut = 0): { lines: Line[]; total: number } {
   const promo = promoOf(d.id, now), used = (id: cat.CareId) => { const c = car.care?.[id]; return !!c && (c.races > 0 || now - c.at >= cat.WEAR.days * 86_400_000 * 0.02); };
   const list = careFor(car).filter((k) => used(k.id)), bonus = promo.kind === "bonus" && chosen.includes(promo.part) && list.some((k) => k.id === promo.part) ? promo.gift : null;
   const lines = list.filter((k) => chosen.includes(k.id) || k.id === bonus).map((k): Line => {
     const full = Math.round(k.price * d.rate), off = promo.kind === "all" || (promo.kind === "part" && promo.part === k.id) ? promo.off : 0;
-    return k.id === bonus ? { id: k.id, full, price: 0, gift: true } : { id: k.id, full, price: Math.round((full * (100 - off)) / 100) };
+    return k.id === bonus ? { id: k.id, full, price: 0, gift: true } : { id: k.id, full, price: Math.round((full * (100 - off) * (100 - cut)) / 10_000) };
   });
   return { lines, total: lines.reduce((n, l) => n + l.price, 0) };
 }
