@@ -45,7 +45,7 @@ import { gacha, gachaGroups, pullCar } from "./gacha.ts";
 import { spinBox, spinBoxes, spinCar } from "./spin.ts";
 import { challenger, challengers, DARE, dareId, dareModes, dareNow, darePrize, dareRace } from "./dare.ts";
 import { readdirSync, readFileSync } from "node:fs";
-import { films, lifts, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
+import { drawnRims, EV_STOCK, films, gasTires, lifts, molds, neons, rimSheets, tireSheets } from "../components/ui/car-look.ts";
 import { frames, hasFrame, hasTitle, mainCar, myTitles, newTitles, pictureIds, playerNumber, readPhoto, RENAME, renameCost, titles, arts } from "./profile.ts";
 import { arrival, bondOf, bonds, cafeCalls, cafeRoom, contacts, dayNumber, entryAt, extraDay, guestsAt, KOPDAR, meetCall, meetNow, meetOn, members, nextMeets, rankOf as fameRank, ranks as fameRanks, topics, weekday } from "./kopdar.ts";
 import { due, holds, isLetter, MAIL, mailbox, NO_MAIL, waiting, written, writeChance, type Letter } from "./mail.ts";
@@ -252,9 +252,9 @@ test("floors and walls are paid once and swap for free", () => {
   const { chains: _, room: __, styles: ___, ...old } = game(), up = upgradeSave(structuredClone(old) as State, T); assert.deepEqual([up.chains, up.room, up.styles], [{}, cat.DEFAULT_ROOM, []]);
 });
 test("every car has all its pictures, and the wheel sheets follow the catalog", () => {
-  assert.deepEqual([...rimSheets].sort(), cat.rims.map((r) => r.id).filter((x) => x !== "standard").sort()); assert.deepEqual([...tireSheets].sort(), cat.parts.filter((p) => p.slot === "tires").map((p) => p.id).sort());
+  assert.deepEqual([...rimSheets].sort(), cat.allRims.map((r) => r.id).sort()); assert.deepEqual([...tireSheets].sort(), [EV_STOCK, ...cat.shelf("tires").map((p) => p.id)].sort());
   const files = new Set(readdirSync(new URL("../../public/cars/", import.meta.url))), places = JSON.parse(readFileSync(new URL("../components/ui/car-sheets.json", import.meta.url), "utf8")) as Record<string, Record<string, { size: number[]; at: Record<string, number[][]> }>>, of = (slot: string) => cat.parts.filter((p) => p.slot === slot).map((p) => p.id);
-  const parts = ["standard", ...rimSheets, ...tireSheets, ...of("body").flatMap((x) => [x, `${x}-paint`]), ...of("lights").filter((x) => !(x in neons)), "glow", "glass"].sort(); for (const x of ["rims", "tires", "net"]) assert.ok(files.delete(`${x}.webp`), x);
+  const parts = ["standard", ...drawnRims, ...gasTires, ...of("body").flatMap((x) => [x, `${x}-paint`]), ...of("lights").filter((x) => !(x in neons)), "glow", "glass"].sort(); for (const x of ["rims", "tires", "net", "flat-wheels", ...Object.keys(molds).map((id) => `rim-${id}`)]) assert.ok(files.delete(`${x}.webp`), x);
   for (const c of cat.allCars) {
     const sheets = places[c.id]; for (const x of ["show", "turn", "skin", "net", ...Object.keys(sheets)]) assert.ok(files.delete(`${c.id}-${x}.webp`), `${c.id}-${x}`); assert.deepEqual(Object.values(sheets).flatMap((s) => Object.keys(s.at)).sort(), parts, c.id);
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
@@ -826,7 +826,7 @@ test("the exhibition: invited, refused, entered, improved, and paid in gems afte
   s = enter(s).state; assert.equal(s.expo.entry!.level, 5); assert.equal(expoCall(s, now), null); refuses("not_ready", () => run(s, "claimExpo", { n: e.n }, e.end - 1)); run(s, "openRace", { id: "r", car, rival: "sari", practice: false, seed: 7 }, now);
   // Changes to the car only count once the car in the hall is replaced, and the rivals stay the ones from the first day.
   const before = expoPlace(s.expo.entry!, e.days - 1); s = run(s, "paint", { car, hex: e.theme.colors[0].hex, with: "coins" }, now).state; assert.equal(s.expo.entry!.car.paint, cat.carModel(cat.STARTER_CAR).paint);
-  s.cars[0].rim = e.theme.likes.rim[0]; s.cars[0].fit = Object.fromEntries(places.filter((p) => p !== "rim").map((p) => [p, e.theme.likes[p].at(-1)!])); s = enter({ ...s, level: 9 }, e.end - 1).state; assert.equal(s.expo.entry!.level, 5); const place = expoPlace(s.expo.entry!, e.days - 1); assert.ok(place < before); assert.equal(place, 1);
+  s.cars[0].rim = e.theme.likes.rim[0]; s.cars[0].fit = Object.fromEntries(places.filter((p) => p !== "rim").map((p) => [p, e.theme.likes[p].filter((x) => p !== "tires" || cat.suits(cat.STARTER_CAR, cat.part(x))).at(-1)!])); s = enter({ ...s, level: 9 }, e.end - 1).state; assert.equal(s.expo.entry!.level, 5); const place = expoPlace(s.expo.entry!, e.days - 1); assert.ok(place < before); assert.equal(place, 1);
   assert.ok(readBackup(makeBackup(s, now), now)); assert.equal(expoCall(s, e.end + 1e10)?.kind, "result", "the prize waits"); refuses("not_ready", () => enter(s, expoOf(e.n + 1).start, e.n + 1));
   const out = run(s, "claimExpo", { n: e.n }, e.end); assert.equal(out.reward!.credits, EXPO.prizes[0]); assert.equal(out.reward!.coins, undefined); assert.equal(out.state.expo.entry, null); refuses("claimed", () => run(out.state, "claimExpo", { n: e.n }, e.end)); assert.ok(EXPO.prizes.every((x, i) => x > 0 && (!i || x <= EXPO.prizes[i - 1]))); assert.equal(EXPO.prizes.length, 8);
   const { expo: _, ...rest } = game(); assert.deepEqual(upgradeSave(structuredClone(rest) as State, T).expo, { said: -1, entry: null });
@@ -2255,4 +2255,29 @@ test("the town is one tidy plan: a block for every place, every lot and every de
   assert.equal(new Set(all.map((b) => `${b.x},${b.y}`)).size, all.length, "no two on one block"); assert.equal(new Set(city.blocks.map((b) => b.id)).size, city.blocks.length);
   for (const a of all) for (const b of all) if (a !== b) assert.ok(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) >= city.PITCH - 1e-9, "a street in between");
   const { VIEW: V, PICTURE: P } = city; for (const b of all) { const x = (b.x - b.y) * 32, y = (b.x + b.y) * 16; assert.ok(x > V.x + 180 && x < V.x + V.w - 180 && y > V.y + 90 && y < V.y + V.h - 90, "whole on the map"); } assert.ok(P.x < V.x && P.y < V.y && P.x + P.w > V.x + V.w && P.y + P.h > V.y + V.h);
+});
+/** One petrol and one electric car, with everything open. */
+const pair = (more: Partial<State> = {}) => { const g = game({ level: 30, coins: 100000, credits: 500, ...more }), ev1 = ev.evCars.find((c) => c.price > 8000)!; g.cars[0].id = "g1"; g.cars.push({ id: "e1", model: ev1.id, paint: "#ffffff", place: null, care: structuredClone(g.cars[0].care) }); return g; };
+test("tires: electric cars take EV tires, petrol cars petrol tires, and nobody races on the wrong ones", () => {
+  const s = pair(), gas = cat.shelf("tires").filter((p) => !p.ev), el = cat.evTires, fit = (st: State, car: string, part: string) => run(st, "fitPart", { car, slot: "tires", part }, T).state; assert.equal(gas.length, 6); assert.ok(el.length >= 5);
+  for (const p of gas) { assert.equal(fit(s, "g1", p.id).cars[0].fit!.tires, p.id); refuses("gas_tires", () => fit(s, "e1", p.id)); }
+  for (const p of el) { const st = fit(s, "e1", p.id); assert.equal(st.cars[1].fit!.tires, p.id); assert.equal(st.coins, s.coins - p.price); assert.ok(readBackup(makeBackup(st, T), T)); refuses("ev_tires", () => fit(s, "g1", p.id)); assert.ok(p.ev!.saves > 0 && p.ev!.saves < 100 && p.ev!.note.every(Boolean)); }
+  assert.ok(cat.parts.filter((p) => p.slot !== "tires").every((p) => cat.suits(s.cars[0].model, p) && cat.suits(s.cars[1].model, p)), "other parts fit both");
+  for (const r of [...cat.evRivals, ...cat.evBosses, ...cat.evBettors, ...cat.evSpots.flatMap((x) => x.racers)]) if (r.fit?.tires) assert.ok(cat.suits(r.car, cat.part(r.fit.tires)), r.id);
+  const bad = structuredClone(s); bad.cars[0].fit = { tires: "evlong" }; assert.equal(readBackup(makeBackup(bad, T), T)?.state.cars[0].fit?.tires, undefined, "an old mistake is put right");
+});
+test("tires: low rolling resistance saves the battery, and grip saves the brakes", () => {
+  const use = (tires?: string) => { let s = pair(); s.cars[1].place = null; if (tires) s = run(s, "fitPart", { car: "e1", slot: "tires", part: tires }, T).state; let used = 0; for (let i = 0; i < 25; i++) { s.cars[1].fuel = 60; s = run(s, "openRace", { id: `r${i}`, car: "e1", rival: "ev-sari", practice: false, seed: i }, T).state; used += 60 - s.cars[1].fuel!; s.race = null; } return used; };
+  const plain = use(); assert.equal(plain, 25 * cat.FUEL.perRace); for (const p of cat.evTires) assert.equal(use(p.id), Math.ceil(plain * (1 - p.ev!.saves / 100)), p.id);
+  const brakes = (tires?: string) => careOf({ model: ev.evCars[0].id, care: { brakes: { at: T, races: 12 } }, ...(tires && { fit: { tires } }) }, T).find((x) => x.k.id === "brakes")!; assert.ok(brakes().due); assert.ok(!brakes("evgrip").due); assert.equal(brakes("evgrip").races, 6);
+});
+test("an electric car from before version 2.12 gives its petrol tires back for the full price", () => {
+  const s = pair({ coins: 0, card: "abcd-1234-efgh" }); s.cars[1].parts = ["lip", "mud", "slick"]; s.cars[1].fit = { body: "lip", tires: "slick" }; s.cars[0].parts = ["mud"]; s.cars[0].fit = { tires: "mud" };
+  const up = upgradeSave(structuredClone(s), T); assert.equal(up.coins, 4000); assert.deepEqual(up.cars[1].parts, ["lip"]); assert.deepEqual(up.cars[1].fit, { body: "lip" }); assert.deepEqual(up.cars[0].fit, { tires: "mud" }); assert.equal(upgradeSave(structuredClone(up), T).coins, 4000, "once");
+  const pal = JSON.parse(makeVisit({ ...s, cars: [s.cars[0]] } as State, T)).garage; pal.cars[0].model = s.cars[1].model; pal.cars[0].fit = { tires: "slick" }; assert.equal((readVisit(JSON.stringify({ ...JSON.parse(makeVisit(s, T)), garage: pal })) as Exclude<ReturnType<typeof readVisit>, "backup" | null>).cars[0].fit, undefined);
+});
+test("rims fit every car, and exclusive ones cost gems and nothing else", () => {
+  const s = pair(); assert.equal(cat.allRims.length, 21); assert.equal(new Set(cat.allRims.map((r) => r.id)).size, 21); assert.ok(cat.rims.concat(cat.moreRims).every((r) => !r.gems)); assert.deepEqual(cat.gemRims.map((r) => r.gems), [30, 35, 45, 60, 80]);
+  for (const r of cat.allRims) for (const car of ["g1", "e1"]) { const out = run(s, "fitRim", { car, rim: r.id }, T).state; assert.equal(out.coins, s.coins - (r.gems ? 0 : r.price), r.id); assert.equal(out.credits, s.credits - (r.gems ?? 0), r.id); assert.equal(out.cars.find((c) => c.id === car)!.rim, r.id); const again = run(run(out, "fitRim", { car, rim: "standard" }, T).state, "fitRim", { car, rim: r.id }, T).state; assert.equal(again.credits, out.credits, "paid once"); assert.equal(readBackup(makeBackup(out, T), T)!.state.cars.find((c) => c.id === car)!.rim, r.id); }
+  const g = cat.gemRims[0]; refuses("credits", () => run({ ...s, coins: 1e9, credits: g.gems! - 1 }, "fitRim", { car: "g1", rim: g.id }, T)); refuses("level", () => run({ ...s, level: g.level - 1 }, "fitRim", { car: "g1", rim: g.id }, T));
 });

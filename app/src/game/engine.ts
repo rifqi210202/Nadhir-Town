@@ -77,6 +77,7 @@ export type Place = { x: number; y: number; turn: 0 | 90 | 180 | 270 };
 /** `rims` are the sets bought for this car, `rim` is the one it wears. Missing means standard. `parts` and `fit` work the same way for the slots in the catalog. */
 export type OwnedCar = { id: string; /** Bought with gems at the market, which pays for it in gems again. */ gems?: true; model: string; paint: string; place: Place | null; rim?: string; rims?: string[]; parts?: string[]; fit?: cat.Fit; engine?: number;
   /** What is in the tank. Missing means full. */ fuel?: number;
+  /** Hundredths of a unit that tires with low rolling resistance have saved so far. A whole unit stays in the battery. */ eased?: number;
   /** How dirty it is, from 0 to 100, see wash.ts. Missing means clean. */ dirt?: number;
   /** Since when each part is good, and how many hard races it has seen. Missing means just serviced. */ care?: Partial<Record<cat.CareId, { at: number; races: number }>>;
   /** Levels of the engine parts, and the one part that is being worked on. `run` fits it once its time is up. */ tune?: Partial<Record<cat.TuneId, number>>; work?: { part: cat.TuneId; to: number; startedAt: number; endsAt: number };
@@ -243,7 +244,7 @@ export type Outcome = { /** Something happened to this car on the way, see insur
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "kind" | "ev_livery" | "ev_fuel" | "no_charger" | "plugs" | "token" | "damaged" | "insured" | "not_covered" | "truck_need" | "angkot_need" | "bus_line" | "bus_place" | "bus_empty" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "ev_tires" | "gas_tires" | "kind" | "ev_livery" | "ev_fuel" | "no_charger" | "plugs" | "token" | "damaged" | "insured" | "not_covered" | "truck_need" | "angkot_need" | "bus_line" | "bus_place" | "bus_empty" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -269,12 +270,14 @@ export const carWorth = (c: OwnedCar) => cat.carModel(c.model).price + (c.rims ?
 export function tank(c: Pick<OwnedCar, "model" | "fuel">) { const cap = cat.carModel(c.model).tank, amount = c.fuel ?? cap; return { amount, cap, missing: Math.max(0, cap - amount) }; }
 /** Where the car is being worked on, or null once that is done. */
 export const inShop = (c: Pick<OwnedCar, "shop">, now: number) => (c.shop && now < c.shop.endsAt ? c.shop : null);
+/** What the tires of an electric car do for it. */
+export const evTireOf = (c: Pick<OwnedCar, "fit">) => (c.fit?.tires && c.fit.tires !== cat.STANDARD_RIM ? cat.part(c.fit.tires).ev : undefined);
 /** How each part of the car is doing. `worn` goes from 0 to 1, and at 1 it needs service. */
-export const careOf = (c: Pick<OwnedCar, "care" | "model">, now: number) => careFor(c).map((k) => {
-  const { at, races } = c.care?.[k.id] ?? { at: now, races: 0 }, ms = cat.WEAR.days * 86_400_000, worn = Math.min(1, Math.max(races / k.races, (now - at) / ms, 0));
-  return { k, worn, due: worn >= 1, races: Math.max(0, k.races - races), days: Math.max(0, Math.ceil((at + ms - now) / 86_400_000)) };
+export const careOf = (c: Pick<OwnedCar, "care" | "model" | "fit">, now: number) => careFor(c).map((k) => {
+  const { at, races } = c.care?.[k.id] ?? { at: now, races: 0 }, last = Math.round(k.races * (k.id === "brakes" ? evTireOf(c)?.pads ?? 1 : 1)), ms = cat.WEAR.days * 86_400_000, worn = Math.min(1, Math.max(races / last, (now - at) / ms, 0));
+  return { k, worn, due: worn >= 1, races: Math.max(0, last - races), days: Math.max(0, Math.ceil((at + ms - now) / 86_400_000)) };
 });
-export const careDue = (c: Pick<OwnedCar, "care" | "model">, now: number) => careOf(c, now).filter((x) => x.due);
+export const careDue = (c: Pick<OwnedCar, "care" | "model" | "fit">, now: number) => careOf(c, now).filter((x) => x.due);
 /** Why this car cannot go out for that much fuel, or null when it is ready. */
 export type Stop = "trip" | "bet" | "pump" | "workshop" | "hit" | "care" | "fuel";
 export function carStop(s: Pick<State, "trips" | "bet">, c: OwnedCar, now: number, units = cat.FUEL.perRace): Stop | null {
@@ -299,6 +302,11 @@ export function upgradeSave(s: State, now: number): State {
   const old = s as unknown as { fuel?: { amount?: number } }; s.can ??= old.fuel?.amount ?? 0; delete old.fuel;
   for (const c of [...s.cars, ...(s.auction?.mine ? [s.auction.mine.car] : [])]) { c.care ??= {}; for (const k of cat.care) c.care[k.id] ??= { at: now, races: 0 }; }
   settleEngines(s, -Infinity);
+  // Until version 2.12 electric cars wore petrol tires. They come off, and what they cost goes back in full.
+  for (const c of [...s.cars, ...(s.auction?.mine ? [s.auction.mine.car] : [])]) {
+    const wrong = (c.parts ?? []).filter((id) => !cat.suits(c.model, cat.part(id))); if (wrong.length) { c.parts = c.parts!.filter((id) => !wrong.includes(id)); s.coins += wrong.reduce((sum, id) => sum + cat.part(id).price, 0); }
+    if (c.fit?.tires && c.fit.tires !== cat.STANDARD_RIM && !cat.suits(c.model, cat.part(c.fit.tires))) delete c.fit.tires;
+  }
   // Until version 1.50 no car ever got dirty. The first one is now, so there is something to wash.
   if (s.cars.every((c) => c.dirt === undefined)) s.cars[0].dirt = WASH.first;
   s.rent ??= structuredClone(NO_RENTALS); s.trips ??= []; s.street ??= {}; s.today ??= { day: "", counts: {}, claimed: [] };
@@ -421,7 +429,9 @@ export const pitNow = (s: State, now: number) => s.pit.team.slice(0, placesAt(s.
 /** Whether the next race with this crew burns no fuel. The same for `care` and the wear of a hard race. */
 export const pitSaves = (s: State, ids: readonly string[], what: "fuel" | "care") => { const every = helpOf(ids, s.pit.races)[what]; return every > 0 && s.pit.turns[what] + 1 >= every; };
 /** Takes the fuel for a race or a drive out of this car. One that needs service stays home. */
-const drive = (s: State, c: OwnedCar, units: number, now: number, free = false) => { need(!c.hit, "damaged"); need(!careDue(c, now).length, "care"); const { amount } = tank(c); need(amount >= units, "fuel"); if (!free) c.fuel = amount - units; c.dirt = mud(c, units, now); };
+/** How much of these units a drive really takes. What good tires save adds up until it is a whole unit. */
+function rolled(c: OwnedCar, units: number) { const saves = evTireOf(c)?.saves; if (!saves) return units; const sum = (c.eased ?? 0) + units * saves, whole = Math.floor(sum / 100); c.eased = sum % 100; return units - whole; }
+const drive = (s: State, c: OwnedCar, units: number, now: number, free = false) => { need(!c.hit, "damaged"); need(!careDue(c, now).length, "care"); const { amount } = tank(c); need(amount >= units, "fuel"); if (!free) c.fuel = amount - rolled(c, units); c.dirt = mud(c, units, now); };
 /** One hard race more for every part. */
 const volts = (c: OwnedCar) => (isElectric(c) ? { electric: true as const } : {});
 const wear = (c: OwnedCar, now: number) => { c.care ??= {}; for (const k of cat.care) { const x = (c.care[k.id] ??= { at: now, races: 0 }); x.races++; } };
@@ -742,19 +752,19 @@ export const actions = {
     if (s.tutorial !== 2) pay(s, i.with === "coins" ? { coins: -cat.PAINT.coins } : { credits: -cat.PAINT.credits });
     c.paint = i.hex; const reward = earn(s, { xp: cat.PAINT.xp }); happened(s, "car_painted", now); return { reward };
   },
-  /** Buys a set of rims for this car if it does not have it yet, and puts it on. */
+  /** Buys a set of rims for this car if it does not have it yet, and puts it on. Exclusive ones cost gems and nothing else. */
   fitRim(s: State, i: { car: string; rim: string }, now: number): Outcome {
     const c = s.cars.find((x) => x.id === i.car); need(c, "gone");
     if (i.rim === cat.STANDARD_RIM) { delete c.rim; return {}; }
     const r = cat.rim(i.rim);
-    if (!c.rims?.includes(r.id)) { need(s.level >= r.level, "level"); pay(s, { coins: -r.price }); c.rims = [...(c.rims ?? []), r.id]; happened(s, "rim_bought", now); }
+    if (!c.rims?.includes(r.id)) { need(s.level >= r.level, "level"); pay(s, r.gems ? { credits: -r.gems } : { coins: -r.price }); c.rims = [...(c.rims ?? []), r.id]; happened(s, "rim_bought", now); }
     c.rim = r.id; return {};
   },
   /** The same for every other slot. */
   fitPart(s: State, i: { car: string; slot: cat.Slot; part: string }, now: number): Outcome {
     const c = s.cars.find((x) => x.id === i.car); need(c, "gone");
     if (i.part === cat.STANDARD_RIM) { if (c.fit) delete c.fit[i.slot]; return {}; }
-    const p = cat.part(i.part); need(p.slot === i.slot, "gone");
+    const p = cat.part(i.part); need(p.slot === i.slot, "gone"); need(cat.suits(c.model, p), p.ev ? "ev_tires" : "gas_tires");
     if (!c.parts?.includes(p.id)) { need(s.level >= p.level, "level"); pay(s, { coins: -p.price }); c.parts = [...(c.parts ?? []), p.id]; happened(s, "part_bought", now); }
     c.fit = { ...c.fit, [p.slot]: p.id }; return {};
   },

@@ -63,6 +63,13 @@ Semuanya di shader `scripts/cars/build.js` dan berlaku untuk semua mobil sekalig
 - Shader ini juga dipakai 3D langsung, jadi harus ringan. Pembacaan gambar (`texture2D`) dan `anisotropy` paling mahal: foto memakai `crisp.value = 2`, 3D langsung tidak. Ukur sebelum dan sesudah di browser tanpa kartu grafis. Kalau lebih lambat dari sebelumnya, tes browser gagal di layar 3D karena klik melewati batas waktu.
 - Setelah mengubah `build.js`, jalankan juga: `node scripts/cars/ev-sheet.mjs`, `npm run travel`, `ambulance`, `trucks`, `angkot`, dan `works`, karena semuanya memakai cat, kaca, atau roda yang sama.
 
+### Pelek dan ban (v2.12)
+
+- Enam pelek lama tertulis di shader (`design`). Pelek baru cukup satu baris angka di `molds` (`scripts/cars/rims.js`: jumlah dan lebar jari-jari, putaran, belah, silang, cakram aero, baut, cahaya, warna), satu baris di `moreRims` atau `gemRims` (`catalog.ts`), lalu `node scripts/cars/render.mjs molds` (10 detik).
+- Pelek dari tabel itu dipotret sekali untuk semua mobil (`rim-<id>.webp`) dan ditarik ke roda setiap mobil lewat `car-rims.json`. Setelah menambah mobil atau mengubah letak roda, jalankan `molds` lagi.
+- Tambah pelek dan ban di akhir daftar `rims.js`, karena urutannya adalah nomor di shader dan di lembar gambar.
+- Ban EV digambar di `tireDesign` (nomor 7 ke atas). `evstock` adalah ban bawaan semua mobil listrik dan tidak dijual. Mobil listrik difoto utuh, jadi ban EV tidak butuh lembar per mobil.
+
 ## 4. Muka dan ekor di `scripts/cars/panels.js`, objek `art`
 
 Setiap mobil punya satu fungsi yang menggambar di pita keliling bodi: `u = 0` di tengah moncong, berputar lewat sisi, sampai tengah buritan. Kiri dan kanan dicerminkan otomatis, jadi cukup gambar satu sisi.

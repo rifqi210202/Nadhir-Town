@@ -38,6 +38,8 @@ const messages: Record<ErrorCode, Text> = {
   wish: ["Mobil ini belum sesuai permintaan tamunya", "This car is not what the guest asked for"],
   meet: ["Ikut kopdarnya dulu, baru mengobrol", "Join the meet first, then talk to people"],
   ev_fuel: ["Mobil listrik dicas, mobil lain diisi bensin.", "Electric cars charge, other cars take fuel."], no_charger: ["Belum ada alat cas di garasimu", "There is no charger in your garage"], token: ["Token listrik garasimu habis", "The electricity of your garage has run out"], plugs: ["Semua alat cas sedang dipakai", "Every charger is in use"],
+  ev_tires: ["Ban ini khusus mobil listrik. Mobil bensin memakai ban bensin.", "These tires are for electric cars only. Petrol cars wear petrol tires."],
+  gas_tires: ["Ban ini khusus mobil bensin. Mobil listrik memakai ban EV.", "These tires are for petrol cars only. Electric cars wear EV tires."],
   ev_livery: ["Mobil listrik belum bisa memakai livery atau stiker sponsor.", "Electric cars cannot wear a livery or a sponsor's sticker yet."],
   dealer: ["Mobil di dealer baru saja berganti. Lihat susunan barunya.", "The dealer just changed the cars. Have a look at the new ones."],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],

@@ -1,11 +1,12 @@
 // A car for a browser without a graphics card: the same shape as in build.js with far fewer faces, and the photographs of
 // public/cars/flat-*.webp laid over it. pen.js paints it. three.js only works out the shape here, it draws nothing.
 import { bodyKits, build, detail, spanOf } from "./build.js";
-import { CELL, COLS, PER, places } from "./cells.js";
+import { CELL, COLS, discAt, PER, places } from "./cells.js";
 import { cars } from "./models.js";
+import { rimIds as rims, tireIds as tires } from "./rims.js";
 import slugs from "../../src/components/ui/car-flat.json";   // in the order of the sheets
 
-const rims = ["star", "mesh", "turbine", "dish", "split", "wire"], tires = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"], sheets = new Map();
+const sheets = new Map();
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), pack = (r, g, b) => ((255 << 24) | (Math.min(255, b) << 16) | (Math.min(255, g) << 8) | Math.min(255, r)) >>> 0;
 const light = ([x, y, z]) => 0.5 + 0.44 * Math.max(0, (-0.15 * x + y + 0.1 * z) / 1.016) + 0.3 * Math.max(0, (0.35 * x + 0.25 * y + 0.9 * z) / 0.997);
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
@@ -30,8 +31,8 @@ async function skinOf({ look, skin, plate, spots }, folder) {
     const spot = plate && spots?.[id]; if (spot) { const [, m, pw, ph] = spot, s = w / (wide * 2), t = h / (roof - sill); g.drawImage(plate, x + w / 2 - (pw * s) / 2, y + (roof - m - ph / 2) * t, pw * s, ph * t); }
   }
   const [x, y, N] = at.wheel, rim = rims.indexOf(look.rim ?? ""), tire = tires.indexOf(look.tires ?? "");
-  if (tire >= 0) g.drawImage(from, tire * N, N, N, N, x, y, N, N); else g.drawImage(from, X + places.wheel[0], Y + places.wheel[1], N, N, x, y, N, N);
-  if (tire >= 0 || rim >= 0) { g.save(); g.beginPath(); g.arc(x + N / 2, y + N / 2, (N / 2) * 0.83, 0, 7); g.clip(); if (rim >= 0) g.drawImage(from, rim * N, 0, N, N, x, y, N, N); else g.drawImage(from, X + places.wheel[0], Y + places.wheel[1], N, N, x, y, N, N); g.restore(); }
+  const discs = tire >= 0 || rim >= 0 ? await sheet(`${folder}flat-wheels.webp`) : null; if (tire >= 0) g.drawImage(discs, ...discAt(rims.length + tire), N, N, x, y, N, N); else g.drawImage(from, X + places.wheel[0], Y + places.wheel[1], N, N, x, y, N, N);
+  if (tire >= 0 || rim >= 0) { g.save(); g.beginPath(); g.arc(x + N / 2, y + N / 2, (N / 2) * 0.83, 0, 7); g.clip(); if (rim >= 0) g.drawImage(discs, ...discAt(rim), N, N, x, y, N, N); else g.drawImage(from, X + places.wheel[0], Y + places.wheel[1], N, N, x, y, N, N); g.restore(); }
   return g.getImageData(0, 0, SKIN, SKIN);
 }
 /** The same picture in half the size, again and again: a small car would sparkle otherwise. */

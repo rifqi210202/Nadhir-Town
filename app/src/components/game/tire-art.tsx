@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useId, type CSSProperties } from "react";
 import { RimPicture } from "@/components/ui/car-sprite";
+import { isEv } from "@/game/ev";
 import type { Tread } from "@/game/tires";
 
 /** The color that goes with a kind of tire: its stripe, the sign and the label. */
@@ -8,7 +9,7 @@ export const treadColor: Record<Tread, [light: string, deep: string]> = { dry: [
 const ring = (n: number, r: number, f: (a: number, i: number) => string) => Array.from({ length: n }, (_, i) => <g key={i} transform={`rotate(${(360 / n) * i} 100 100) translate(100 ${100 - r})`}><path d={f((360 / n) * i, i)} /></g>);
 
 /** A wheel seen straight on: the rims of the car in a thick tire. "old" is worn down and patched. */
-export function Wheel({ tread, rim, model, className, style }: { tread: Tread | "old"; rim: string; model: string; className?: string; style?: CSSProperties }) {
+export function Wheel({ tread, rim, model, className, style, ev = isEv(model) }: { tread: Tread | "old"; rim: string; model: string; className?: string; style?: CSSProperties; /** An electric car: a smooth tire with a line of light, and EV on its side. */ ev?: boolean }) {
   const id = useId(), old = tread === "old", stripe = old ? null : treadColor[tread];
   return (
     <div aria-hidden data-tread={tread} className={clsx("relative aspect-square", className)} style={style}>
@@ -18,6 +19,7 @@ export function Wheel({ tread, rim, model, className, style }: { tread: Tread | 
         <circle cx="100" cy="100" r={tread === "mud" ? 91 : 97} fill={`url(#${id})`} stroke="#0b0e11" strokeWidth="2.5" />
         {tread === "rain" && <g stroke="#0b0e11" strokeWidth="4.5" strokeLinecap="round" fill="none">{ring(26, 96, () => "M-3 0 4 12")}</g>}
         {tread === "mud" && <g fill="#6b4a2a">{ring(20, 90, () => "M-5 1h10l-2 7h-6Z")}</g>}
+        {ev && !old && <><circle cx="100" cy="100" r="88.500" fill="none" stroke="#35f0d0" strokeWidth="2.500" /><g fill="#d8fff6" fontSize="13" fontWeight="900" textAnchor="middle">{[0, 180].map((a) => <text key={a} x="100" y="24.500" transform={`rotate(${a} 100 100)`} stroke="#12161a" strokeWidth="5" paintOrder="stroke">EV</text>)}</g></>}
         {old && <><g stroke="#2a2925" strokeWidth="1.800" fill="none" strokeLinecap="round">{ring(9, 95, (_, i) => (i % 2 ? "M0 0l3 6-3 5 2 6" : "M0 2l-3 5 4 6"))}</g><path d="m150 36 14 14" stroke="#f3dcb1" strokeWidth="11" strokeLinecap="round" /><path d="m163 36-14 14" stroke="#e7c78f" strokeWidth="11" strokeLinecap="round" /><path d="m154 42 6 6m0-6-6 6" stroke="#b88a4b" strokeWidth="2" /></>}
         {stripe && <circle cx="100" cy="100" r="80" fill="none" stroke={stripe[0]} strokeWidth="6.500" strokeDasharray={tread === "rain" ? "14 7" : tread === "mud" ? undefined : "106 19.600"} />}
         <path d="M22 78A82 82 0 0 1 74 22" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity={old ? 0.2 : 0.5} />

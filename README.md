@@ -68,6 +68,16 @@ Semua mobil dibuat gembul dan 3D, tapi tetap dikenali dari mobil aslinya. Gembul
 
 Sejak versi 2.11 semua mobil digambar lebih tajam dan lebih realistis: cat yang memantulkan langit dan jalan, kaca gelap dengan karet dan wiper, lampu yang punya kedalaman, pelek dalam dengan cakram rem, dan bodi yang lebih panjang dan rendah. Semuanya tetap model 3D buatan sendiri, tanpa foto dan tanpa logo.
 
+## Pelek dan ban
+
+Buka **Koleksi**, pilih mobilnya, lalu tab Pelek atau Ban.
+
+- **21 pelek**, semuanya cocok untuk mobil bensin dan mobil listrik. 16 dibeli dengan koin (600 sampai 8.500).
+- **5 pelek eksklusif** hanya bisa dibeli dengan gems: Emas Sultan 30, Kelopak Mawar 35, Titan Bara 45, Kristal Ungu 60, dan Galaksi 80. Tandanya gems dan tulisan Eksklusif.
+- **Ban bensin** (6 macam) hanya untuk mobil bensin dan hanya mengubah tampilan.
+- **Ban EV** (6 macam) hanya untuk mobil listrik. Hambatan gulirnya rendah, jadi baterainya lebih awet: Kabin Senyap 10%, Hemat Daya 20%, Jarak Jauh 30%, Cincin Aero 40%. Segala Medan EV melewati lumpur dan pasir di petualangan peta, dan Cengkeram Torsi membuat kampas rem 50% lebih awet.
+- Mobil listrik lama yang memakai ban bensin mendapat koinnya kembali penuh saat game dibuka.
+
 ## Balapan lawan teman
 
 Temannya ada di dalam game, jadi tidak perlu akun atau kirim file:

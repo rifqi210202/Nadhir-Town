@@ -186,8 +186,8 @@ export function storyNow(s: Pick<State, "story" | "level">, spot: StorySpot | nu
   const id = spot?.mode ?? ([...modes].reverse().find((m) => s.story.done[m.id] > 0 && open(m)) ?? modes.find(open) ?? modes[0]).id, at = storyAt(s, id), chapter = spot?.chapter ?? at.chapter, low = s.level < at.road.mode.level;
   return { ...at, id, now: at.chapter, chapter, low, /** The race to run next, when it is in this chapter. */ next: !low && at.here?.chapter === chapter ? at.here : null };
 }
-/** Coins in place of something this player, or this car, has already. */
-export function insteadOf(p: Prize, s: Pick<State, "wardrobe">, car?: { rims?: string[]; parts?: string[] }): number {
-  const x = p.cloth && s.wardrobe.includes(p.cloth) ? cat.cloth(p.cloth) : p.rim && car?.rims?.includes(p.rim) ? cat.rim(p.rim) : p.part && car?.parts?.includes(p.part) ? cat.part(p.part) : null;
+/** Coins in place of something this player, or this car, has already, or that does not fit this car. */
+export function insteadOf(p: Prize, s: Pick<State, "wardrobe">, car?: { model: string; rims?: string[]; parts?: string[] }): number {
+  const x = p.cloth && s.wardrobe.includes(p.cloth) ? cat.cloth(p.cloth) : p.rim && car?.rims?.includes(p.rim) ? cat.rim(p.rim) : p.part && car && (car.parts?.includes(p.part) || !cat.suits(car.model, cat.part(p.part))) ? cat.part(p.part) : null;
   return x ? Math.floor(x.price / 2) : 0;
 }

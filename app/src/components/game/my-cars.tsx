@@ -1,4 +1,5 @@
 "use client";
+import { ExclusiveBadge, firstGroup, TireBadge, WheelFilter, wheelShelf, type WheelGroup } from "./wheel-tags";
 import clsx from "clsx";
 import { Check, ChevronLeft, Clock, ImageUp, Lock } from "lucide-react";
 import { Dialog, Tabs } from "radix-ui";
@@ -48,7 +49,8 @@ const inner = "grid h-11 w-full max-w-13 place-items-center rounded-t-md -outlin
 export function MyCars({ car, onWork, onClose, onOpen, onLivery, onPlate }: { /** Into the business garage, to this vehicle. */ onWork: (key: string) => void; car?: string; onClose: () => void; /** To upload a picture of your own. */ onLivery: (id: string) => void; onPlate: (id: string) => void; onOpen: (id: string) => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), energy = useEnergy(), now = useNow(5000), say = useStopText(), [pick, setPick] = useState(car ?? state.cars[0].id), own = state.cars.find((c) => c.id === pick) ?? state.cars[0], m = cat.carModel(own.model), facts = carFacts[m.id], stage = cat.tuned(own);
   const [trial, setTrial] = useState<Trial>(null), [mixing, setMixing] = useState<"palette" | "wheel" | "livery" | null>(null), [draft, setDraft] = useState<string | null>(null);
-  const reset = () => { setTrial(null); setMixing(null); setDraft(null); };
+  const [group, setGroup] = useState<{ kind: string; at: WheelGroup } | null>(null);
+  const reset = () => { setGroup(null); setTrial(null); setMixing(null); setDraft(null); };
   useWindowKeys(true, (o) => !o && onClose());
   const none = cat.STANDARD_RIM, stock = t("Bawaan", "Standard"), wearing = (kind: Kind | "livery") => (kind === "rims" ? own.rim : own.fit?.[kind]) ?? none;
   const wear = (kind: Kind | "livery", id: string) => (kind === "rims" ? { rim: id, fit: own.fit } : { rim: own.rim, fit: { ...own.fit, [kind]: id } });
@@ -58,24 +60,25 @@ export function MyCars({ car, onWork, onClose, onOpen, onLivery, onPlate }: { /*
   const xp0 = cat.xpFor(state.level), span = state.level < cat.MAX_LEVEL ? cat.xpFor(state.level + 1) - xp0 : 0, free = state.tutorial === 2;
 
   /** The line under a tile: what it costs, or the button once it is picked. */
-  const below = (o: { on: boolean; mine: boolean; level: number; price: number; gems?: boolean; picked: boolean; tag: string; name: string; press: () => void }) => {
+  const below = (o: { on: boolean; mine: boolean; level: number; price: number; gems?: boolean; /** Made for the other kind of car. */ wrong?: boolean; picked: boolean; tag: string; name: string; press: () => void }) => {
     const lock = !o.mine && state.level < o.level, poor = !o.mine && state[o.gems ? "credits" : "coins"] < o.price, Money = o.gems ? GemIcon : CoinIcon;
     return <div className="flex min-h-9 w-full items-center justify-center text-sm font-bold">{o.on ? <span className="flex items-center gap-1 text-success"><Check aria-hidden className="size-4" strokeWidth={3.5} />{t("Dipakai", "On")}</span>
+      : o.wrong ? <span className="text-center text-xs leading-3.5 text-muted">{t("Tidak cocok", "Does not fit")}</span>
       : lock ? <span className="flex items-center gap-1 text-muted"><Lock aria-hidden className="size-4" />Level {o.level}</span>
       : o.picked ? (poor ? <span className="leading-4 text-danger">{o.gems ? t("Gems kurang", "Too few gems") : t("Koin kurang", "Too few coins")}</span> : <Button size="sm" className="w-full px-0!" loading={pending === o.tag} onClick={o.press} aria-label={o.mine ? t(`Pasang ${o.name}`, `Fit ${o.name}`) : t(`Beli ${o.name}, ${formatAmount(o.price, lang)} ${o.gems ? "gems" : "koin"}`, `Buy ${o.name}, ${formatAmount(o.price, lang)} ${o.gems ? "gems" : "coins"}`)}>{o.mine ? t("Pasang", "Fit") : <><Money className="-mr-1 size-5" />{formatAmount(o.price, lang)}</>}</Button>)
       : o.mine ? <span className="text-muted">{t("Punya", "Owned")}</span> : <Price amount={o.price} currency={o.gems ? "credits" : "coins"} className="text-sm" />}</div>;
   };
-  const Tile = ({ group, checked, onPick, dim, label, full, children }: { full?: string; group: string; checked: boolean; onPick: () => void; dim?: boolean; label: string; children: ReactNode }) => (
+  const Tile = ({ group, checked, onPick, dim, label, full, off, badge, children }: { off?: boolean; badge?: ReactNode; full?: string; group: string; checked: boolean; onPick: () => void; dim?: boolean; label: string; children: ReactNode }) => (
     <label className={clsx(tile, "gloss-plain relative cursor-pointer select-none hover:border-accent has-checked:border-accent has-checked:bg-none has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-accent")}>
-      <input type="radio" name={group} aria-label={full} className="sr-only top-4 left-4" checked={checked} onChange={onPick} /><span className={clsx("grid w-full min-h-0 grow place-items-center overflow-hidden", dim && "opacity-60")}>{children}</span><span className="w-full pb-0.5 text-xs leading-3.5 font-bold text-accent">{label}</span></label>);
+      <input type="radio" name={group} aria-label={full} className="sr-only top-4 left-4" disabled={off} checked={checked} onChange={onPick} />{badge && <span className="absolute top-1 left-1 z-10">{badge}</span>}<span className={clsx("grid w-full min-h-0 grow place-items-center overflow-hidden", dim && "opacity-60", badge && "md:pt-2")}>{children}</span><span className="w-full pb-0.5 text-xs leading-3.5 font-bold text-accent">{label}</span></label>);
 
   const partShelf = (kind: Kind) => {
-    const wheel = kind === "rims" || kind === "tires", on = wearing(kind), chosen = trial?.kind === kind ? trial.id : on, has = (id: string) => id === none || !!(kind === "rims" ? own.rims : own.parts)?.includes(id);
-    const options = [{ id: none, name: ["Bawaan", "Standard"] as const, price: 0, level: 1 }, ...(kind === "rims" ? cat.rims : cat.parts.filter((p) => p.slot === kind))];
-    return <fieldset className={grid}><legend className="sr-only">{t(...words[kind])}</legend>{options.map((o) => { const tag = `${kind}-${o.id}`; return (
-      <div key={o.id} className="min-w-0">{Tile({ group: "part", checked: chosen === o.id, onPick: () => setTrial({ kind, id: o.id }), dim: !has(o.id) && state.level < o.level, label: t(...o.name), children: wheel ? <RimPicture rim={(kind === "rims" ? o.id : own.rim) ?? none} tires={kind === "tires" ? o.id : own.fit?.tires} model={own.model} className="size-11 md:size-14" />
+    const wheel = kind === "rims" || kind === "tires", on = wearing(kind), chosen = trial?.kind === kind ? trial.id : on, has = (id: string) => id === none || !!(kind === "rims" ? own.rims : own.parts)?.includes(id), at = group?.kind === kind ? group.at : firstGroup(kind, own.model);
+    const options = [{ id: none, name: ["Bawaan", "Standard"] as const, price: 0, level: 1 }, ...wheelShelf(kind, at)];
+    return <div className="min-w-0">{(kind === "rims" || kind === "tires") && <WheelFilter kind={kind} model={own.model} group={at} onPick={(g) => setGroup({ kind, at: g })} tire={kind === "tires" ? chosen : undefined} />}<fieldset className={grid}><legend className="sr-only">{t(...words[kind])}</legend>{options.map((o) => { const tag = `${kind}-${o.id}`, ev = "ev" in o && !!o.ev, wrong = kind === "tires" && o.id !== none && ev !== !!m.isElectric, only = "gems" in o ? o.gems : undefined; return (
+      <div key={o.id} className="min-w-0">{Tile({ group: "part", off: wrong, badge: kind === "tires" && o.id !== none ? <TireBadge ev={ev} /> : only ? <ExclusiveBadge small /> : undefined, checked: chosen === o.id, onPick: () => setTrial({ kind, id: o.id }), dim: wrong || (!has(o.id) && state.level < o.level), label: t(...o.name), children: wheel ? <RimPicture rim={(kind === "rims" ? o.id : own.rim) ?? none} tires={kind === "tires" ? o.id : own.fit?.tires} model={own.model} className="size-11 md:size-14" />
         : <CarSprite model={own.model} paint={own.paint} {...wear(kind, o.id)} view={kind === "suspension" ? "side" : "show"} className={clsx("w-full", kind === "lights" ? "origin-[88%_72%] scale-160" : kind === "glass" && "origin-[55%_30%] scale-140")} /> })}
-        {below({ on: o.id === on, mine: has(o.id), level: o.level, price: o.price, picked: chosen === o.id, tag, name: t(...o.name), press: async () => { if (await (kind === "rims" ? act("fitRim", { car: own.id, rim: o.id }, tag) : act("fitPart", { car: own.id, slot: kind, part: o.id }, tag))) setTrial(null); } })}</div>); })}</fieldset>;
+        {below({ on: o.id === on, mine: has(o.id), level: o.level, price: only ?? o.price, gems: !!only, wrong, picked: chosen === o.id, tag, name: t(...o.name), press: async () => { if (await (kind === "rims" ? act("fitRim", { car: own.id, rim: o.id }, tag) : act("fitPart", { car: own.id, slot: kind, part: o.id }, tag))) setTrial(null); } })}</div>); })}</fieldset></div>;
   };
   const engineShelf = <><EngineWork car={own} />{!own.work && <p role="status" className="mb-2 flex min-h-11 items-center gap-2 rounded-md bg-accent-soft px-2.5 py-1 text-sm leading-4.5">{!tuning ? <span>{t("Pilih bagian mesin. Setiap tingkat menambah tenaga, dan mobilnya tetap bisa dipakai selama dikerjakan.", "Pick a part of the engine. Every level adds power, and you can keep driving the car meanwhile.")}</span>
       : <><Clock aria-hidden className="size-5 shrink-0 text-accent" /><span><b>{t(`${tuning.p.name[0]} ke level ${tuning.to}`, `${tuning.p.name[1]} to level ${tuning.to}`)}</b>: <b className="text-success">+{power - carPower(own)} HP</b>, {t("selesai dalam", "done in")} <b>{formatTime(cat.TUNE.ms[tuning.to - 1] / 1000, lang)}</b>. <span className="text-muted">{t(...tuning.p.note)}.</span></span></>}</p>}

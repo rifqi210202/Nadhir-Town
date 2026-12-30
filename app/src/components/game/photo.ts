@@ -26,7 +26,7 @@ export async function drawCar(g: CanvasRenderingContext2D, l: Extract<PhotoLayer
   const images = list.map(([x]) => sheets[names.indexOf(x.sheet)]), livery = coatOf(l.car.fit), dressed = livery ? await coat({ model: l.car.model, paint: l.car.paint, livery, view: l.view, flip: l.flip }).catch(() => null) : null;
   g.save(); g.translate(l.at.x + l.at.w / 2, l.at.y); if (l.flip) g.scale(-1, 1); g.translate(-l.at.w / 2, 0);
   list.forEach(([x, dy], i) => {
-    const img = images[i], s = spare.g, [left, top, wide, high] = x.only ?? [0, 0, W, H], q = img.width / x.size[0], put = () => s.drawImage(img, (x.from[0] + left) * q, (x.from[1] + top) * q, wide * q, high * q, (left / W) * w, (top / H) * h, (wide / W) * w, (high / H) * h);
+    const img = images[i], s = spare.g, [left, top, wide, high] = x.only ?? [0, 0, W, H], q = img.width / x.size[0], qy = img.height / x.size[1], put = () => s.drawImage(img, (x.from[0] + left) * q, (x.from[1] + top) * qy, wide * q, high * qy, (left / W) * w, (top / H) * h, (wide / W) * w, (high / H) * h);
     s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, w, h);
     if (dressed && x.key === "paint") s.drawImage(dressed, 0, 0, w, h);
     else if (x.tint) { s.fillStyle = x.tint.color; s.fillRect(0, 0, w, h); if (x.tint.blend !== "flat") { s.globalCompositeOperation = x.tint.blend; put(); } s.globalCompositeOperation = "destination-in"; put(); } else put();

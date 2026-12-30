@@ -3,10 +3,10 @@
 import * as THREE from "three";
 import { bodyKits, build, common, detail, eye, ghost, layer, lightKits, live, mat, podLamps, shadow, tint } from "./build.js";
 import { bodyOf } from "./models.js";
+import { EV_STOCK, moldOf, rimIds, tireIds } from "./rims.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { makeWork } from "../works/models.js";
 
-const rimIds = ["star", "mesh", "turbine", "dish", "split", "wire"], tireIds = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];   // the order of the shader
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);   // no color management, just like the pictures
 
 /** The thin line drawn on the floor around the car. */
@@ -37,12 +37,12 @@ function boardsOf(picture, spots) {
 /** One car with everything that can be put on it, hidden until `wearLook`. @param {string} id */
 export function makeStand(id) {
   const c = bodyOf(id), car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
-  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const spots = id.startsWith("ev-") ? plateSpotsOf(c, up) : undefined; all.add(shadow(c), glow, car, up); return { all, up, kits, pods, glow, wheels, spots, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
+  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const spots = id.startsWith("ev-") ? plateSpotsOf(c, up) : undefined; all.add(shadow(c), glow, car, up); return { all, up, ev: id.startsWith("ev-"), kits, pods, glow, wheels, spots, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
 }
 /** Paint and parts. The colors are shared by all cars, so with two cars this runs before each of them is drawn.
  * @param {ReturnType<typeof makeStand>} stand @param {{ paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
 export function wearLook(stand, look) {
-  live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; live.tireKit.value = tireIds.indexOf(look.tires ?? "") + 1; live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
+  live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; { const m = moldOf(look.rim); live.shape.value = m.shape; live.tone.value = m.tone; } live.tireKit.value = tireIds.indexOf(look.tires || (stand.ev ? EV_STOCK : "")) + 1; live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
   const lamps = look.neon ? lightKits.led : lightKits[look.lights ?? ""]; live.lampOn.value = lamps ? 1 : 0; if (lamps) tint.value.setRGB(...lamps.tint, THREE.LinearSRGBColorSpace);
   for (const [id, g] of Object.entries(stand.kits)) g.visible = id === look.body; stand.pods.visible = !!lamps?.pods; stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
 }

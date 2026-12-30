@@ -1,5 +1,7 @@
-import { filmOf, liftOf, neons } from "./car-look";
+import { filmOf, liftOf, molds, neons } from "./car-look";
 import plates from "./car-plates.json";
+import rimPlaces from "./car-rims.json";
+import { SPOT, spots } from "../../../scripts/cars/cells.js";
 import places from "./car-sheets.json";
 
 import { isEv } from "@/game/ev";
@@ -38,6 +40,14 @@ export function carPart(model: string, part: string, n: number): Pick<CarLayer, 
   }
   return null;
 }
+/** The rear and the front rim of the table in scripts/cars/rims.js. They are photographed once, and stretched to the size of the wheels of this car. */
+export function moldLayers(model: string, rim: string, view: CarView): CarLayer[] {
+  const { ref, cars } = rimPlaces as unknown as { ref: Record<string, number[]>; cars: Record<string, Record<CarView, number[][]>> };
+  return (cars[model]?.[view] ?? []).map(([x, y, w, h], i) => {
+    const n = spots.findIndex((id) => id === view || id === `${view}-${i ? "front" : "rear"}`), [rw, rh] = ref[spots[n]], sx = w / rw, sy = h / rh, cx = x + w / 2, cy = y + h / 2;
+    return { key: i ? "rims-front" : "rims", sheet: `rim-${rim}`, size: [spots.length * SPOT * sx, SPOT * sy], from: [(n + 0.5) * SPOT * sx - cx, SPOT * 0.5 * sy - cy], only: [x - 1, y - 1, w + 2, h + 2] };
+  });
+}
 /** The car itself has two sheets of three rows: paint, the rest of the body, and what stays on the ground. "show" stands alone, so the shop loads little; these three share the other one. */
 const turns: CarView[] = ["front", "rear", "side"];
 /** Where the plates of a car are, written by scripts/cars/render.mjs. On the car in metres: how far in front, how high, width and height. In a picture: the upper left corner, then the way to the right and the way down. */
@@ -67,7 +77,7 @@ export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarVie
   const arches: CarLayer | null = lift > 0 ? { key: "arches", ...base(2), dark: true } : null;
   const ground: CarLayer[] = [
     ...part("glow", neon && "glow", { tint: { color: neon, blend: "flat" } }),
-    { key: "ground", ...base(2) }, ...part("tires", fit.tires), ...part("rims", rim),
+    { key: "ground", ...base(2) }, ...part("tires", fit.tires), ...(added(rim) && rim in molds ? moldLayers(model, rim, view) : part("rims", rim)),
   ];
   const body: CarLayer[] = [
     { key: "paint", ...base(0), tint: { color: paint, blend: "multiply" } }, { key: "trim", ...base(1) },

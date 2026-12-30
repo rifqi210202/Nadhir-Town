@@ -224,6 +224,8 @@ Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa ya
 
 ---
 
+**Pelek dan ban (v2.12).** Pelek ada di tiga daftar: `rims`, `moreRims`, dan `gemRims` (`allRims` untuk semuanya). Yang punya `gems` hanya boleh dibayar dengan gems lewat `fitRim`. Ban dipisah: `parts` berisi ban bensin, `evTires` ban mobil listrik, dan `suits(model, part)` menentukan cocok atau tidak. Hemat baterainya dihitung di `rolled` (`engine.ts`) dan sisanya disimpan di `car.eased`. Gambar pelek baru satu lembar untuk semua mobil (`rim-<id>.webp`), ditarik ke ukuran roda lewat `car-rims.json` (`moldLayers` di `car-layers.ts`): lebar dan tingginya punya skala sendiri.
+
 ## Membangun APK
 
 Perlu Node.js 22.13 atau lebih baru, JDK 17, dan Android SDK. Versi tepatnya dan jebakannya ada di `.claude/skills/garasi-gembul-apk/references/membangun.md`.

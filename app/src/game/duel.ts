@@ -37,7 +37,7 @@ export const buddies = () => (all ??= [
   ...members.map((m, i): Buddy => ({ id: m.id, name: m.name, avatar: m.look, about: m.work, skill: 50 + ((i * 17) % 39), cars: [{ car: m.car.model, paint: m.car.paint, rim: m.car.rim, fit: m.car.fit, engine: m.car.engine }] })),
 ]);
 /** What this friend can bring: their own cars, or in an electric race an electric one for each of them. */
-export const carsOf = (b: Buddy, ev: boolean): Buddy["cars"] => (ev ? b.cars.reduce<Buddy["cars"]>((done, c, i) => { const { engine, ...rest } = c; return [...done, { ...rest, ...cat.evRide(`${b.id}${i}`, cat.powerAt(c.car, engine), done.map((x) => x.car)) }]; }, []) : b.cars);
+export const carsOf = (b: Buddy, ev: boolean): Buddy["cars"] => (ev ? b.cars.reduce<Buddy["cars"]>((done, c, i) => { const { engine, ...rest } = c; return [...done, { ...rest, ...(c.fit && { fit: cat.evFit(c.fit) }), ...cat.evRide(`${b.id}${i}`, cat.powerAt(c.car, engine), done.map((x) => x.car)) }]; }, []) : b.cars);
 export const isBuddy = (id: string) => buddies().some((b) => b.id === id);
 /** The friends you can race now. */
 export const friendsNow = (s: Pick<State, "level" | "kopdar">) => buddies().filter((b) => (b.level ? s.level >= b.level : s.kopdar.friends[b.id] > 0));

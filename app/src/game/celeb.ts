@@ -45,7 +45,7 @@ export type Wish = { id: string; group: "color" | "car" | cat.Slot | "livery" | 
 const tint = (id: Tint, name: Text): Wish => ({ id, group: "color", fix: "paint", name, fits: (c) => tintOf(c.paint) === id, level: BIZ.level });
 /** From the level after the first car of that sort is for sale. */
 const model = (id: string, name: Text, has: (m: cat.CarModel) => boolean): Wish => ({ id, group: "car", fix: "car", name, fits: (c) => has(cat.carModel(c.model)), level: Math.max(BIZ.level, 1 + Math.min(...cat.cars.filter(has).map((m) => m.level))) });
-const fitted = (id: string, slot: cat.Slot, name: Text, ids = cat.parts.filter((p) => p.slot === slot).map((p) => p.id)): Wish => ({ id, group: slot, fix: "part", slot, name, fits: (c) => ids.includes(c.fit?.[slot] ?? ""), level: Math.max(BIZ.level, 1 + Math.min(...cat.parts.filter((p) => p.slot === slot && ids.includes(p.id)).map((p) => p.level))) });
+const fitted = (id: string, slot: cat.Slot, name: Text, ids = cat.shelf(slot).map((p) => p.id)): Wish => ({ id, group: slot, fix: "part", slot, name, fits: (c) => ids.includes(c.fit?.[slot] ?? ""), level: Math.max(BIZ.level, 1 + Math.min(...cat.parts.filter((p) => p.slot === slot && ids.includes(p.id)).map((p) => p.level))) });
 const from = (land: string) => (m: cat.CarModel) => carFacts[m.id].from[1] === land;
 export const wishes: Wish[] = [
   tint("red", ["Mobil merah", "A red car"]), tint("yellow", ["Mobil kuning atau oranye", "A yellow or orange car"]), tint("green", ["Mobil hijau", "A green car"]), tint("blue", ["Mobil biru", "A blue car"]), tint("pink", ["Mobil pink atau ungu", "A pink or purple car"]), tint("white", ["Mobil putih", "A white car"]), tint("black", ["Mobil hitam", "A black car"]),

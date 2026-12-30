@@ -75,12 +75,12 @@ function check(s: State) {
   const consigned = s.auction.mine ? [s.auction.mine.car] : [];
   need(s.cars.length > 0); const ids = [...s.cars, ...consigned, ...s.items].map((x) => x.id); words(ids); need(new Set(ids).size === ids.length);
   for (const c of [...s.cars, ...consigned]) {
-    look(c); place(c.place);
+    look(c); place(c.place); need([...(c.parts ?? []), ...(c.fit?.tires && c.fit.tires !== cat.STANDARD_RIM ? [c.fit.tires] : [])].every((p) => cat.suits(c.model, cat.part(p))));
     (c.rims ?? []).forEach((r) => cat.rim(r)); (c.parts ?? []).forEach((p) => cat.part(p));
     need(c.engine === undefined || (Number.isInteger(c.engine) && c.engine >= 0 && c.engine <= cat.engine.length));
     if (c.tune !== undefined) { need(record(c.tune)); for (const [p, n] of Object.entries(c.tune)) need(cat.isTune(p) && Number.isInteger(n) && n! >= 0 && n! <= cat.TUNE.max); }
     if (c.work !== undefined) { need(record(c.work) && cat.isTune(c.work.part) && c.work.to === (c.tune?.[c.work.part] ?? 0) + 1 && c.work.to <= cat.TUNE.max); [c.work.startedAt, c.work.endsAt].forEach(time); }
-    if (c.dirt !== undefined) { count(c.dirt); need(c.dirt <= WASH.max); } if (c.fuel !== undefined) count(c.fuel); need(record(c.care)); for (const k of cat.care) { const x = c.care[k.id]; need(x); time(x.at); count(x.races); } need(Object.keys(c.care).length === cat.care.length);
+    if (c.dirt !== undefined) { count(c.dirt); need(c.dirt <= WASH.max); } if (c.fuel !== undefined) count(c.fuel); if (c.eased !== undefined) { count(c.eased); need(c.eased < 100); } need(record(c.care)); for (const k of cat.care) { const x = c.care[k.id]; need(x); time(x.at); count(x.races); } need(Object.keys(c.care).length === cat.care.length);
     need(c.gems === undefined || c.gems === true);
     if (c.policy !== undefined) need(isPolicy(c.policy)); if (c.hit !== undefined) need(isHit(c.hit));
     if (c.shop !== undefined) { need(c.shop.what === "fuel" || c.shop.what === "care" || c.shop.what === "fix"); need(c.shop.at === undefined || isPlug(c.shop.at)); [c.shop.startedAt, c.shop.endsAt].forEach(time); }

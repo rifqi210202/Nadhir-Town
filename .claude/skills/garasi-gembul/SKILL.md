@@ -30,6 +30,8 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 - **Tanpa login, simpan lokal.** Pemain hanya mengisi nama, dan progres disimpan di browsernya. Jangan menambah akun atau server tanpa bertanya. Fitur yang butuh pemain lain (tetangga, papan peringkat, pesan) ikut ditunda.
 - **Teman ada di dalam game.** Balapan lawan teman memakai tetangga dan kenalan kopdar. Versi 1.76 memakai mobil dari file garasi teman, dan pemilik meminta "temannya yang ada di gamenya saja, lokal". Untuk fitur sosial berikutnya, pakai tokoh di dalam game.
 - **Dua mata uang: koin dan gems.** Gems langka dan lebih susah dikumpulkan. Di kode dan simpanan namanya `credits`. Lahan dibeli dengan koin dan tetap butuh level.
+- **Ban mobil listrik beda dari ban bensin** (v2.12, permintaan pemilik): beda data, efek, dan gambar, dan tidak bisa saling dipasang (`suits`). Pelek cocok untuk semua mobil. Pelek eksklusif (`gemRims`) hanya dibeli dengan gems, jangan pernah dengan koin dan jangan diberikan sebagai hadiah.
+- **Daftar `rims` dan ban di `parts` jangan ditambah.** Lawan, lelang, dan hadiah mengundi dari sana, jadi daftar yang lebih panjang mengubah yang sedang menunggu pemain. Pelek baru masuk ke `moreRims` atau `gemRims`, ban EV ke `evTires`.
 - **Nama tempat dan acara balap dikarang sendiri.** Sirkuit seperti Daytona atau Indianapolis dan ajang seperti NASCAR milik orang lain, jadi jangan dipakai.
 - **Tanpa uang sungguhan.** Hadiah acak harus menampilkan peluangnya.
 

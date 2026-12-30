@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import { plateSrc, readySrc } from "./plate-art";
 import { dirtKey, dirtOn } from "./dirt-art";
 import { carLayers, coatOf, carPart, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
-import { rimSheets, tireSheets } from "./car-look";
+import { EV_STOCK, rimSheets, tireSheets } from "./car-look";
 import { coat, coatKey, type Coat } from "./livery-paint";
 import type { Roll } from "./wheel-art";
 import { Wheels } from "./wheels";
@@ -83,6 +83,7 @@ function DrawnSprite({ model, paint, rim, fit, view = "show", flip, label, class
 const RIM = 192;
 /** One wheel, seen straight on, in a square. The standard set differs per car. */
 export function RimPicture({ rim, tires, model, className }: { rim: string; tires?: string; model: string; className?: string }) {
+  if (isEv(model) && !added(tires)) tires = EV_STOCK;
   const close = (sheet: string, all: string[], id: string) => ({ sheet, ...cut([RIM * all.length, RIM], [RIM * all.indexOf(id), 0], [RIM, RIM]) }), own = carPart(model, "standard", 0);
   const list = [...(added(tires) ? [close("tires", tireSheets, tires!)] : []), added(rim) ? close("rims", rimSheets, rim) : own ? { sheet: own.sheet, ...cut(own.size, [own.from[0], own.from[1]], [RIM, RIM]) } : close("rims", rimSheets, "dish")];
   return <div aria-hidden className={className} style={{ backgroundImage: list.map((x) => url(x.sheet)).join(", "), backgroundSize: list.map((x) => x.size).join(", "), backgroundPosition: list.map((x) => x.at).join(", ") }} />;

@@ -2,7 +2,7 @@
 type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN;
 
-import { evCars, hash } from "./ev.ts";
+import { evCars, hash, isEv } from "./ev.ts";
 export type CarClass = "street" | "classic" | "muscle" | "sport";
 /** How special a car is. Only for show: it changes no price and no race. */
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
@@ -236,8 +236,8 @@ export const lots = [
 ];
 
 export const PAINT = { coins: 500, credits: 3, xp: 10 };
-/** Rims fit every car. "standard" is what the car came with and is always free to put back. The same word empties a part slot. */
-export type Rim = { id: string; name: Text; price: number; level: number };
+/** Rims fit every car, petrol or electric. "standard" is what the car came with and is always free to put back. The same word empties a part slot. */
+export type Rim = { id: string; name: Text; /** What it is worth in coins. */ price: number; level: number; /** Exclusive: it costs this many gems, and no coins can buy it. */ gems?: number };
 export const STANDARD_RIM = "standard";
 export const rims: Rim[] = [
   { id: "star", name: ["Bintang Lima", "Five Star"], price: 600, level: 1 },
@@ -247,11 +247,33 @@ export const rims: Rim[] = [
   { id: "mesh", name: ["Jaring Emas", "Gold Mesh"], price: 3500, level: 6 },
   { id: "split", name: ["Garis Merah", "Red Line"], price: 5000, level: 8 },
 ];
+/** From version 2.12. They stay out of `rims`, because rivals, auctions and prizes draw from that list, and a longer one would change what is waiting for a player. How they look stands in scripts/cars/rims.js. */
+export const moreRims: Rim[] = [
+  { id: "six", name: ["Palang Enam", "Six Bar"], price: 800, level: 1 },
+  { id: "twin", name: ["Palang Kembar", "Twin Spoke"], price: 1200, level: 2 },
+  { id: "snow", name: ["Bunga Salju", "Snowflake"], price: 1800, level: 3 },
+  { id: "blade", name: ["Pisau Angin", "Wind Blade"], price: 2600, level: 5 },
+  { id: "bronze", name: ["Perunggu Sepuluh", "Bronze Ten"], price: 3000, level: 5 },
+  { id: "aero", name: ["Cakram Aero", "Aero Disc"], price: 3800, level: 6 },
+  { id: "turbofan", name: ["Turbofan", "Turbofan"], price: 4600, level: 7 },
+  { id: "concave", name: ["Cekung Hitam", "Black Concave"], price: 5800, level: 9 },
+  { id: "lace", name: ["Renda Perak", "Silver Lace"], price: 7000, level: 11 },
+  { id: "candy", name: ["Permen Biru", "Blue Candy"], price: 8500, level: 13 },
+];
+const exclusive = (id: string, name: Text, gems: number, level: number): Rim => ({ id, name, gems, level, price: gems * GEMS.coins });
+/** Only for gems. Nothing in the game gives them away. */
+export const gemRims: Rim[] = [
+  exclusive("sultan", ["Emas Sultan", "Sultan Gold"], 30, 5), exclusive("petal", ["Kelopak Mawar", "Rose Petal"], 35, 8), exclusive("titan", ["Titan Bara", "Ember Titan"], 45, 12),
+  exclusive("crystal", ["Kristal Ungu", "Violet Crystal"], 60, 16), exclusive("galaxy", ["Galaksi", "Galaxy"], 80, 20),
+];
+export const allRims: Rim[] = [...rims, ...moreRims, ...gemRims];
 
 /** Parts that change the look. They fit every car, each car wears one per slot, and like rims they are bought once per car. */
 export type Slot = "body" | "lights" | "tires" | "suspension" | "glass";
 export type Fit = Partial<Record<Slot | "livery" | "plate" | "sponsor", string>>;
-export type Part = { id: string; slot: Slot; name: Text; price: number; level: number };
+export type Part = { id: string; slot: Slot; name: Text; price: number; level: number; /** A tire for electric cars. */ ev?: EvTire };
+/** What a tire for electric cars does: how many percent of the battery it saves, and how much longer the brake pads last. */
+export type EvTire = { saves: number; pads?: number; note: Text };
 export const parts: Part[] = [
   { id: "lip", slot: "body", name: ["Bibir Rendah", "Low Lip"], price: 800, level: 1 },
   { id: "scoop", slot: "body", name: ["Cerobong Udara", "Hood Scoop"], price: 1200, level: 2 },
@@ -283,6 +305,24 @@ export const parts: Part[] = [
   { id: "gold", slot: "glass", name: ["Cermin Emas", "Gold Mirror"], price: 3200, level: 6 },
   { id: "violet", slot: "glass", name: ["Ungu Malam", "Night Violet"], price: 4200, level: 8 },
 ];
+const evTire = (id: string, name: Text, price: number, level: number, ev: EvTire): Part => ({ id, slot: "tires", name, price, level, ev });
+/** Tires for electric cars: a smooth side, a flat tread and low rolling resistance, so the battery lasts longer. Petrol cars cannot wear them, and electric cars cannot wear the tires in `parts`. */
+export const evTires: Part[] = [
+  evTire("evsaver", ["Hemat Daya", "Power Saver"], 700, 1, { saves: 20, note: ["Hambatan gulir rendah. Baterai 20% lebih awet.", "Low rolling resistance. The battery lasts 20% longer."] }),
+  evTire("evhush", ["Kabin Senyap", "Quiet Cabin"], 900, 2, { saves: 10, note: ["Berlapis busa, jadi sunyi. Baterai 10% lebih awet.", "Lined with foam, so it is quiet. The battery lasts 10% longer."] }),
+  evTire("evlong", ["Jarak Jauh", "Long Range"], 1600, 4, { saves: 30, note: ["Untuk jalan jauh. Baterai 30% lebih awet.", "For long trips. The battery lasts 30% longer."] }),
+  evTire("evterrain", ["Segala Medan EV", "EV All-Terrain"], 1800, 4, { saves: 5, note: ["Melewati lumpur dan pasir. Baterai 5% lebih awet.", "Drives through mud and sand. The battery lasts 5% longer."] }),
+  evTire("evgrip", ["Cengkeram Torsi", "Torque Grip"], 2600, 6, { saves: 10, pads: 1.5, note: ["Menahan torsi motor listrik. Kampas rem 50% lebih awet dan baterai 10% lebih awet.", "Holds the torque of the motor. Brake pads last 50% longer and the battery 10%."] }),
+  evTire("evaero", ["Cincin Aero", "Aero Ring"], 4200, 8, { saves: 40, note: ["Paling licin dan menyala. Baterai 40% lebih awet.", "The smoothest, and it glows. The battery lasts 40% longer."] }),
+];
+/** Whether this part belongs on this car. Only tires are different for petrol and electric cars. */
+export const suits = (model: string, p: Pick<Part, "slot" | "ev">) => p.slot !== "tires" || !!p.ev === isEv(model);
+/** Everything in the shop for a slot, for both kinds of cars. */
+export const shelf = (slot: Slot): Part[] => [...parts.filter((p) => p.slot === slot), ...(slot === "tires" ? evTires : [])];
+/** The tire of an electric car in the style of a petrol tire. */
+const evStyle: Record<string, string> = { whitewall: "evhush", redstripe: "evsaver", letters: "evlong", mud: "evterrain", slick: "evgrip", lightring: "evaero" };
+/** The parts somebody brings along into an electric car. */
+export const evFit = (fit: Fit): Fit => (fit.tires && evStyle[fit.tires] ? { ...fit, tires: evStyle[fit.tires] } : fit);
 
 /** The parts of an engine. Each climbs on its own, and one at a time per car is in the workshop. The price follows the price of the car: `share` is what all levels cost together. */
 export type TuneId = "intake" | "exhaust" | "cooling" | "ecu" | "injector" | "turbo" | "cam" | "block";
@@ -752,7 +792,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find([...allCars, ...evCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rim = find(rims, "rim"), part = find(parts, "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour");
+export const carModel = find([...allCars, ...evCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rim = find(allRims, "rim"), part = find([...parts, ...evTires], "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour");
 /** Anyone you can race, from the list or from the map. */
 /** Races for electric cars stand apart from the others: their ids begin with this, and everybody in them drives electric. */
 export const EV = "ev-";
@@ -771,13 +811,13 @@ export function evRide(who: string, power: number, but: string[] = []): { car: s
   const { car, engine } = near[hash(who) % near.length], ride = { car, ...(engine && { engine }) }; bySoft.set(key, ride); return ride;
 }
 /** The same person in an electric car. Their paint, rims and parts come along. */
-export function electric<T extends { id: string; car: string; engine?: number }>(r: T, but?: string[]): T { const { engine, ...rest } = r; return { ...(rest as T), id: EV + r.id, ...evRide(r.id, powerAt(r.car, engine), but) }; }
+export function electric<T extends { id: string; car: string; engine?: number; fit?: Fit }>(r: T, but?: string[]): T { const { engine, ...rest } = r; return { ...(rest as T), ...(r.fit && { fit: evFit(r.fit) }), id: EV + r.id, ...evRide(r.id, powerAt(r.car, engine), but) }; }
 /** A row of people, no two in the same car. */
-const allElectric = <T extends { id: string; car: string; engine?: number }>(list: readonly T[]) => list.reduce<T[]>((done, r) => [...done, electric(r, done.map((x) => x.car))], []);
+const allElectric = <T extends { id: string; car: string; engine?: number; fit?: Fit }>(list: readonly T[]) => list.reduce<T[]>((done, r) => [...done, electric(r, done.map((x) => x.car))], []);
 export const evRivals = allElectric(rivals), evBosses = trails.flatMap((m) => allElectric(m.bosses));
 export const evSpots: Spot[] = spots.map((s) => ({ ...s, id: EV + s.id, racers: allElectric(s.racers) as Spot["racers"] }));
 /** Electric cars start at a higher price, so these owners have cars from about 4,500 coins on. */
-export const evBettors: Bettor[] = bettors.map((b) => { const { engine: _, ...rest } = b, n = bettors.filter((x) => x.tier === b.tier).indexOf(b), want = [0, 4500, 9500, 18000][b.tier] + n * [0, 700, 2000, 3500][b.tier], near = [...evCars].sort((x, y) => Math.abs(x.price - want) - Math.abs(y.price - want)).slice(0, 3); return { ...rest, id: EV + b.id, car: near[hash(b.id) % near.length].id }; });
+export const evBettors: Bettor[] = bettors.map((b) => { const { engine: _, ...rest } = b, n = bettors.filter((x) => x.tier === b.tier).indexOf(b), want = [0, 4500, 9500, 18000][b.tier] + n * [0, 700, 2000, 3500][b.tier], near = [...evCars].sort((x, y) => Math.abs(x.price - want) - Math.abs(y.price - want)).slice(0, 3); return { ...rest, ...(b.fit && { fit: evFit(b.fit) }), id: EV + b.id, car: near[hash(b.id) % near.length].id }; });
 export const spotsFor = (ev: boolean) => (ev ? evSpots : spots), rivalsFor = (ev: boolean) => (ev ? evRivals : rivals), bettorsFor = (ev: boolean) => (ev ? evBettors : bettors);
 export const rival = find([...rivals, ...evRivals], "rival"), spot = find([...spots, ...evSpots], "place");
 export const racer = find<Omit<Rival, "level">>([...rivals, ...evRivals, ...[...spots, ...evSpots].flatMap((s) => s.racers), ...trails.flatMap((m) => m.bosses), ...evBosses, ...bettors, ...evBettors], "racer"), bettor = find([...bettors, ...evBettors], "bettor");

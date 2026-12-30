@@ -15,7 +15,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S07 | `CarWindow` | `game/windows.tsx:47` |  |
 | S08 | `CarShop` | `game/windows.tsx:120` | with the land for your businesses, and your own cars on the last tab so stored cars stay reachable |
 | S09 | `EngineWindow` | `game/engine-parts.tsx:53` | performance. Eight parts with five levels each. Every level costs coins and takes hours |
-| S09 | `PartWindow` | `game/parts.tsx:19` | everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on |
+| S09 | `PartWindow` | `game/parts.tsx:21` | everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on |
 | S09 | `PaintWindow` | `game/windows.tsx:99` | paint only. The preview is free; paying happens on the check button |
 | S10 | `EditGarage` | `game/garage.tsx:319` | Moves are a draft until Save. Buying and selling happen at once |
 | S10 | `RoomWindow` | `game/room-window.tsx:17` | the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor |
@@ -38,7 +38,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S33 | `VisitGarage` | `game/visit.tsx:53` | A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop |
 | S34 | `FriendsWindow` | `game/friends-window.tsx:24` | Your garage as a file for a friend, and the garages friends sent you |
 | S35 | `SeasonTab` | `game/season-tab.tsx:20` | The event of the season: collect, do three tasks, trade for things that are never sold |
-| S36 | `MyCars` | `game/my-cars.tsx:47` | Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below |
+| S36 | `MyCars` | `game/my-cars.tsx:48` | Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below |
 | S37 | `StoryPage` | `game/story-page.tsx:76` | The three difficulties, the two journeys of ten chapters and the races of the one that is open |
 | S39 | `CareWindow` | `game/car-care.tsx:96` | Every car with its tank and its service, and the jerrycan |
 | S40 | `DareCard` | `game/dare.tsx:17` | A challenger rings |
@@ -72,8 +72,8 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S72 | `ChampTab` | `game/champ.tsx:66` | The four classes, then the season of one of them |
 | S73 | `PotTab` | `game/pot.tsx:57` | The five tables, or the knockout that is on |
 | S74 | `SetsTab` | `game/sets-tab.tsx:18` | The car sets: which cars belong together, which of them you have had, and the reward for all of them |
-| S75 | `TiresTab` | `game/tires.tsx:24` | The three classes, your best times, and the car you want to work on |
-| S76 | `TireWindow` | `game/tires.tsx:73` | The stop itself. Fingers, a mouse, or the keys: 1 to 5 for the bolts and the rack, space for the wheel |
+| S75 | `TiresTab` | `game/tires.tsx:26` | The three classes, your best times, and the car you want to work on |
+| S76 | `TireWindow` | `game/tires.tsx:75` | The stop itself. Fingers, a mouse, or the keys: 1 to 5 for the bolts and the rack, space for the wheel |
 | S77 | `AlbumTab` | `game/album.tsx:44` | The album: every photo as a print stuck on the page, with a filter |
 | S78 | `OnePhoto` | `game/album.tsx:70` | One photo: words, a star, the profile photo, sharing, saving and deleting |
 | S79 | `PagesTab` | `game/album.tsx:107` | The pages: which photos they ask for, which ones are in, and the reward for a full page |
@@ -224,12 +224,12 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/market-window.tsx` | 19 | marketBuy, marketSell | S42. Buy and sell cars at prices that follow the demand. Buying and selling always happen on the page with the price of the week. |
 | `game/missions.tsx` | 14 | claimToday, claimAllToday, claimWeekLeft, claimWeek, claimAllWeek, claimChain, claimMission | S15. Opens on the tab that has something to collect. |
 | `game/music-window.tsx` | 7 |  | S45. The player's own songs in place of the tunes of the game. |
-| `game/my-cars.tsx` | 30 | fitRim, fitPart, tuneUp, paint, fitLivery | S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. |
+| `game/my-cars.tsx` | 31 | fitRim, fitPart, tuneUp, paint, fitLivery | S36. Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below. |
 | `game/mystery-window.tsx` | 16 | spinAgain, spin, claimSpin | S43. The machine, and then the car on a stage in its own color. A car that was not taken yet waits here, also after closing the game. |
 | `game/notice.tsx` | 2 |  | Somebody rings: a message that drops in at the top of the garage and waits for an answer. |
 | `game/oval-scene.ts` | 14 |  | The oval on a canvas, seen from above like the drift courses, with the same things beside the road. New here are the pits, the wall and the seven other cars. |
 | `game/oval-window.tsx` | 32 | startOval, finishOval | The oval as a small map, with a dot for every car during a race. |
-| `game/parts.tsx` | 6 | fitRim, fitPart | S09, everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on. |
+| `game/parts.tsx` | 7 | fitRim, fitPart | S09, everything that changes the look except paint. Trying a part on is free; the button pays for it or puts it on. |
 | `game/party.tsx` | 20 | partyPrize, partyMidnight, partyShow | S127. The New Year party at the top of the event: the last seconds of the year, the show, and the road of big prizes. |
 | `game/passport-window.tsx` | 14 | stamp, claimStamps | S80. The adventure passport: who you are on the left, a page of stamps on the right. You press the stamps yourself. |
 | `game/photo-file.ts` | 3 |  | Makes a square photo out of a PNG or JPG from the device. It stays in this browser. Throws "kind" when it is no such picture and "big" when it is far too large to open safely. |
@@ -270,7 +270,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/strip-window.tsx` | 32 | startStrip, finishStrip | 750 m, 1 km, 1,25 km. |
 | `game/taxi-window.tsx` | 35 | passTaxi, finishTaxi | S138 to S140. The online taxi, from the office to the receipt. |
 | `game/till-window.tsx` | 9 | buyItem, saveLayout, emptyTill | "60 coins every 2 h" for a thing that earns. |
-| `game/tire-art.tsx` | 8 |  | The color that goes with a kind of tire: its stripe, the sign and the label. |
+| `game/tire-art.tsx` | 9 |  | The color that goes with a kind of tire: its stripe, the sign and the label. |
 | `game/tire-smoke.tsx` | 1 |  | Smoke from the back tires, in the box of a car seen from the side, so it grows with the car. 0 is none, 1 is a start and 2 is a wheelspin. |
 | `game/tires.tsx` | 22 | changeTires | S75. The three classes, your best times, and the car you want to work on. |
 | `game/tour-window.tsx` | 7 | startTour | S29. Where to go, and who comes along. |
@@ -285,6 +285,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/visit.tsx` | 28 | visit, help | S33. A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or … |
 | `game/wash-window.tsx` | 17 | washCar | S61. Wash a dirty car by hand: soap, then water. The coins come when it is clean. |
 | `game/weather.tsx` | 5 |  | What falls from the sky in each season. One small tile is repeated over the whole layer, and only the layer moves, so a phone has little to do. |
+| `game/wheel-tags.tsx` | 4 |  | Says which cars a tire is for. |
 | `game/windows.tsx` | 22 | sellCar, paint, buyCar, skipTutorial | S07. |
 | `game/work-exhibit.tsx` | 9 |  | What a vehicle of a business is doing, in a few words. |
 | `game/works-window.tsx` | 8 |  | S149. The business garage: every truck, van and ambulance of your businesses, by type, also while somebody rents it. |
@@ -297,7 +298,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `ui/bus-art.tsx` | 3 |  | `kind` is a body on a chassis; only the body and the livery can be seen. |
 | `ui/button.tsx` | 2 |  |  |
 | `ui/car-3d.tsx` | 11 |  | Washed out but not see-through, for a car that was never yours. The order matters: brighter comes last. |
-| `ui/car-layers.ts` | 7 |  | show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. |
+| `ui/car-layers.ts` | 8 |  | show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. |
 | `ui/car-look.ts` | 1 |  | How far the body moves up or down over its wheels, in metres. |
 | `ui/car-sprite.tsx` | 8 |  | A car on the page. What it is made of is in car-layers.ts. |
 | `ui/car-stage.tsx` | 1 |  | A car in the silver studio, on a pool of white light. Colored light under a car is a part from the shop. |

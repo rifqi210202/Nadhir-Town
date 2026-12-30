@@ -1177,6 +1177,15 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 
 **Speed after the new paint (v2.11).** The first version of the new shaders made a live 3D car twice as slow without a graphics card, and the browser tests timed out on it. Three things brought it back to the speed of v2.10: `gloss` remembers its answer, drawn panels use `crisp` (sharp filtering) only for photographs, and the rim designs stand in the wheel shader once, in a loop, because every copy has to be compiled. The bigger sheets also slowed the dream wall (24 cars at once), so silhouettes there skip the wheel sheets and rows outside the window wait.
 
+## v2.12, EV tires, 15 new rims, five of them for gems (owner request)
+
+- **Tires have a side now.** `parts` keeps the six petrol tires, `evTires` holds six for electric cars, and `suits` decides. `fitPart` refuses the wrong one, `upgradeSave` takes petrol tires off electric cars and pays their full price back, and rivals in electric cars wear the EV tire of the same style (`evFit`).
+- **An effect in whole numbers.** The battery counts units of two per race, so what a tire saves adds up in hundredths (`car.eased`) until it is a whole unit. Power stays untouched: the same tires on both sides of a race would only have moved all numbers.
+- **New rims stay out of `rims`.** Rivals, auctions, the dealer and prizes draw from that list with a seed, so a longer list would have changed what waits for players. It also makes sure that nothing gives an exclusive rim away.
+- **One drawing routine for all new rims.** `molds` in `scripts/cars/rims.js` is a table of numbers for one shader function, so a new rim adds nothing to the time a phone needs to prepare the shader.
+- **One sheet a rim, not one a car.** 15 rims for 43 cars the old way would have been 30 MB. All wheels look the same from one angle apart from their size, so a rim is photographed once in five views (40 KB) and stretched to the box of each wheel in `car-rims.json`.
+- **Gems prices** run from 30 to 80. A level that is a multiple of five pays 2 to 10 gems and the dearest thing for gems was 40 until now. A first guess, like all prices.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

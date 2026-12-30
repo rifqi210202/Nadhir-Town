@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.12", date: "2026-12-30", name: ["Ban EV dan Pelek Baru", "EV Tires and New Rims"], changes: [
+    ["Mobil listrik sekarang punya ban sendiri: enam ban EV dengan hambatan gulir rendah, sisi yang licin, dan lis bercahaya. Baterainya 5 sampai 40% lebih awet, dan Cengkeram Torsi membuat kampas rem lebih awet juga.", "Electric cars have tires of their own: six EV tires with low rolling resistance, a smooth side and a bright line. The battery lasts 5 to 40% longer, and Torque Grip spares the brake pads too."],
+    ["Ban bensin hanya untuk mobil bensin, dan ban EV hanya untuk mobil listrik. Ban bensin yang sudah terpasang di mobil listrik dilepas, dan koinnya kembali penuh.", "Petrol tires are for petrol cars and EV tires for electric cars. Petrol tires that were on an electric car came off, and you got all your coins back."],
+    ["Sepuluh pelek baru dengan koin, dari Palang Enam sampai Permen Biru, untuk semua mobil bensin dan listrik.", "Ten new rims for coins, from Six Bar to Blue Candy, for every petrol and electric car."],
+    ["Lima pelek eksklusif yang hanya bisa dibeli dengan gems: Emas Sultan, Kelopak Mawar, Titan Bara, Kristal Ungu, dan Galaksi.", "Five exclusive rims that only gems can buy: Sultan Gold, Rose Petal, Ember Titan, Violet Crystal and Galaxy."],
+    ["Rak pelek dan ban punya penyaring dan tanda, jadi langsung terlihat mana yang cocok. Ban EV juga dipakai di permainan Ganti ban.", "The shelves of rims and tires have filters and badges, so you see at once what fits. The tire change game uses EV tires as well."]] },
   { id: "2.11", date: "2026-12-30", name: ["Mobil Lebih Tajam", "Sharper Cars"], changes: [
     ["Semua mobil digambar ulang. Catnya memantulkan langit dan jalan, kacanya gelap, dan garis pintu serta kapnya terlihat jelas.", "Every car is drawn again. The paint mirrors the sky and the road, the glass is dark, and the lines of the doors and the hood stand out."],
     ["Peleknya sekarang punya kedalaman, dengan cakram rem di belakang jari-jarinya dan ban yang bertekstur.", "The rims have depth now, with a brake disc behind the spokes, and the tires have a tread."],

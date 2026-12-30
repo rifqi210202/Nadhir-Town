@@ -9,7 +9,7 @@ const canvas = (w: number, h: number) => { const c = document.createElement("can
 export async function shapeOf(look: CarLook, view: CarView, k = 1): Promise<HTMLCanvasElement> {
   const { lift, ground, body, over } = carLayers(look, view), up = (-lift / 100) * H, { c, g } = canvas(W * k, H * k);
   const list = [...ground.filter((x) => x.key !== "glow").map((x) => ({ x, dy: 0 })), ...[...body, ...over].filter((x) => x.key !== "film").map((x) => ({ x, dy: up }))], sizes = new Map(list.map(({ x }) => [x.sheet, x.size])), names = [...sizes.keys()], sheets = await Promise.all(names.map((n) => sheetBitmap(n, sizes.get(n)!, k)));
-  g.scale(k, k); list.forEach(({ x, dy }) => { const [left, top, wide, high] = x.only ?? [0, 0, W, H], b = sheets[names.indexOf(x.sheet)], q = b.width / x.size[0]; g.drawImage(b, (x.from[0] + left) * q, (x.from[1] + top) * q, wide * q, high * q, left, top + dy, wide, high); }); sheets.forEach((b) => b.close());
+  g.scale(k, k); list.forEach(({ x, dy }) => { const [left, top, wide, high] = x.only ?? [0, 0, W, H], b = sheets[names.indexOf(x.sheet)], q = b.width / x.size[0], qy = b.height / x.size[1]; g.drawImage(b, (x.from[0] + left) * q, (x.from[1] + top) * qy, wide * q, high * qy, left, top + dy, wide, high); }); sheets.forEach((b) => b.close());
   // The shadow is see-through and the car is not.
   const all = g.getImageData(0, 0, c.width, c.height), d = all.data; for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.max(0, d[i + 3] - 170) * 3; } g.putImageData(all, 0, 0); return c;
 }

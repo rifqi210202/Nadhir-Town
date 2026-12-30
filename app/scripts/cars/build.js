@@ -1,5 +1,6 @@
 // Builds a car out of its numbers in models.js and its drawings in panels.js. Used by scene.js for the pictures and by live.js for the car you can turn in the game.
 import * as THREE from "three";
+import { none as noMold } from "./rims.js";
 import { cars } from "./models.js";
 import * as veloz from "./veloz.js";
 import { kit as pens, panels as drawn } from "./panels.js";
@@ -330,15 +331,33 @@ void main(){
 }`;
 
 const wheelFragment = common + `
-uniform float R, style, outer, whirl; uniform int kit; uniform sampler2D letters;
+uniform vec4 shape[4]; uniform vec3 tone[4]; uniform float R, style, outer, whirl; uniform int kit; uniform sampler2D letters;
 float spokes(float a, float n){ return abs(fract(a / 6.28318 * n) - .5) * 6.28318 / n; }     // angle to the nearest spoke
 /** What you see between the spokes: a drilled steel brake disc in the dark. */
 vec3 behind(float d, float a, float L){
   float r = d / (R * .84); vec3 c = vec3(.035, .038, .044), steel = vec3(.34, .355, .375) * (.55 + .5 * abs(sin(a * 1. + .6))) * (L * .6 + .4); float q = (fract(a / 6.28318 * 14. + r * 1.2) - .5) * 6.28318 / 14.;
   c = mix(c, steel, aa(abs(d - R * .84 * .5) - R * .84 * .2)); c = mix(c, vec3(.05), aa(length(vec2(r - .54, q * r)) - .032)); c = mix(c, vec3(.09, .095, .105), aa(r - .3)); return c;
 }
+/** A rim from the table in rims.js. */
+vec3 molded(float r, float a, float L){
+  float d = r * R * .84, n = shape[0].x, arc = 6.28318 / n, w = mix(shape[0].z, shape[0].w, r), lit = L + .3, turn = shape[0].y * r; vec3 c = behind(d, a, L), face = tone[0] * lit * (.9 + .16 * sin(a + 1.1)), flank = tone[1] * (L + .35);
+  float t = abs(mod(a + turn, arc) - arc * .5) * d, other = abs(mod(a - shape[1].y * r + arc * .5, arc) - arc * .5) * d;
+  if (shape[1].y > 0.) t = min(abs(mod(a + shape[1].y * r + arc * .5, arc) - arc * .5) * d, other);
+  if (shape[1].x > 0.) t = abs(t - shape[1].x * (.25 + .75 * r) * d * .9);
+  if (shape[2].x > .5) {                                                 // a closed disc: every slot has a dark edge above and a bright one below
+    float cut = max(t - w, max(shape[2].y - r, r - shape[2].z) * R * .84), dome = .84 + .2 * smoothstep(0., .9, r); c = mix(c * .7, flank, aa(-cut - .007)); c = mix(c, face * dome, aa(-cut)); c = mix(c, tone[0] * lit * 1.12, aa(abs(cut - .004) - .0022));
+    c = mix(c, flank, .6 * aa(abs(r - shape[2].z - .05) - .008));
+  } else { c = mix(c, flank, aa(t - w - .007)); c = mix(c, face, aa(t - w)); c = mix(c, min(tone[0] * lit * 1.28, 1.), .75 * aa(abs(t - w * .62) - .0016)); }
+  float lip = shape[1].z; vec3 ring = tone[2] * lit; c = mix(c, tone[1] * .6, aa((lip - .02 - r) * R * .84)); c = mix(c, ring * (.86 + .3 * pow(abs(sin(a + .6)), 3.)), aa((lip - r) * R * .84));
+  if (shape[2].w > 0.) { float m = (lip + .945) * .5, q = (fract(a / 6.28318 * shape[2].w) - .5) * 6.28318 / shape[2].w; vec2 b = vec2(r - m, q * r) * R * .84; c = mix(c, tone[1] * .5, aa(length(b + vec2(0., .001)) - .0062)); c = mix(c, min(tone[3] * lit, 1.), aa(length(b) - .0045)); }
+  float hub = shape[1].w, five = (fract(a / 6.28318 * 5.) - .5) * 1.256637; c = mix(c, flank, aa((r - hub - .02) * R * .84)); c = mix(c, face, aa((r - hub) * R * .84)); c = mix(c, vec3(.05), aa(length(vec2(r - hub * .74, five * r)) * R * .84 - .0062));
+  c = mix(c, tone[1] * .7, aa((r - hub * .46) * R * .84)); c = mix(c, min(tone[3] * lit, 1.), aa((r - hub * .38) * R * .84));
+  if (shape[3].x > 0.) { float line = min(abs(r - lip + .012), abs(r - hub - .035)) * R * .84; c = mix(c, tone[3], shape[3].x * (aa(line - .0028) + .5 * smoothstep(.022, 0., line) * (1. - aa(line - .0028)))); c += tone[3] * shape[3].x * .16 * smoothstep(.5, 0., abs(r - .6)); }
+  return min(c, 1.);
+}
 /** The shop designs. r is 0 in the middle and 1 at the edge, L is the light. */
 vec3 design(int kit, float r, float a, float L){
+  if (kit > 6) return molded(r, a, L);
   float d = r * R * .84; vec3 back = behind(d, a, L), silver = vec3(.8, .82, .85) * (L + .28), c = back;
   if (kit == 1) {                                                        // five broad white spokes
     vec3 w = vec3(.95) * (L + .3); float s = spokes(a + .31, 5.) * d;
@@ -362,7 +381,15 @@ vec3 design(int kit, float r, float a, float L){
 /** The tire designs. w is 0 in the middle of the wheel and 1 at the ground, across is the way over the tread. */
 vec4 tireDesign(int kit, float w, float a, float L, float face, float across){
   vec3 rubber = vec3(.105, .11, .115) * (L + .5), white = vec3(.96, .95, .91) * (L + .32), c = rubber; float on = face * aa(.84 - w);
-  if (kit == 1) c = mix(c, white, aa(abs(w - .9) - .046));                                   // whitewall
+  if (kit > 6) {                                                                               // electric: a smooth flank that lets the air by, a flat tread with thin grooves, and a mark in its own color
+    vec3 mark = kit == 7 ? vec3(.16, .62, .58) : kit == 8 ? vec3(.36, .85, .36) : kit == 9 ? vec3(.62, .72, .95) : kit == 10 ? vec3(.1, .8, .95) : kit == 11 ? vec3(.93, .62, .2) : kit == 12 ? vec3(.98, .3, .55) : vec3(.55, 1., .85); float turn = a / 6.28318;
+    vec3 smooth1 = vec3(.085, .1, .112) * (L + .55); c = mix(smooth1, smooth1 * 1.5, smoothstep(.03, 0., abs(w - .93)));
+    if (face < .5) { c = smooth1 * mix(.35, 1., smoothstep(.02, .045, abs(abs(across) - .4))); if (kit == 11) c *= mix(.35, 1., smoothstep(.06, .12, abs(fract(turn * 24. + step(0., across) * .5) - .5))); }
+    float line = abs(w - .9) - (kit == 7 ? .008 : kit == 9 ? .012 : .02), part1 = 1.;
+    if (kit == 8) part1 = step(.28, fract(turn * 12.)); else if (kit == 9) line = min(line, abs(w - .945) - .006); else if (kit == 10) part1 = step(fract(turn * 3.), .72); else if (kit == 11) part1 = step(abs(fract(turn * 24.) - .5), .3); else if (kit == 12) { part1 = step(fract(turn * 16. + w * 5.), .5); line = abs(w - .9) - .04; } else if (kit == 13) line = abs(w - .9) - .034;
+    if (kit == 13) c = mix(c, vec3(.75, 1., .92), aa(line)); else c = mix(c, mark * (L + .4), aa(line) * part1); on = max(1. - face, on);
+  }
+  else if (kit == 1) c = mix(c, white, aa(abs(w - .9) - .046));                                   // whitewall
   else if (kit == 2) c = mix(c, vec3(.93, .14, .1) * (L + .4), aa(abs(w - .9) - .034));      // red stripe
   else if (kit == 3) { float k = texture2D(letters, vec2(fract((p.z > 0. ? -a : a) / 6.28318), (w - .85) / .115)).r; c = mix(c, white, k * step(.85, w) * step(w, .965)); }
   else if (kit == 4) {                                                                         // mud tires: big blocks over the shoulder
@@ -420,7 +447,7 @@ void main(){
 
 export const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 }, ghost = { value: 0 }, tint = { value: new THREE.Color(1, 1, 1) };
 /** What the player fitted, for layer 9. */
-export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, tireKit: { value: 0 }, skin: { value: null }, skinned: { value: 0 }, /** Over which arc the spokes are smeared, see roll.js. */ whirl: { value: 0 } };
+export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, /** The numbers of a rim from rims.js. */ shape: { value: noMold.shape }, tone: { value: noMold.tone }, tireKit: { value: 0 }, skin: { value: null }, skinned: { value: 0 }, /** Over which arc the spokes are smeared, see roll.js. */ whirl: { value: 0 } };
 /** Dots per metre in the drawn panels. The game uses less, to be kind to the memory of a phone. */
 export const detail = { value: 1000 };
 /** More than 1 for photographs: drawn panels stay sharp at a flat angle. It costs a browser without a graphics card half its speed, so the live cars go without. */

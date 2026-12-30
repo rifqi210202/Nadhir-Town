@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { cars } from "./models.js";
 import { bodyKits, build, crisp, eye, ghost, kit, layer, lightKits, live, neonGround, podLamps, shadow, spanOf, swell, tint } from "./build.js";
-import { CELL, places } from "./cells.js";
+import { CELL, discAt, places, SPOT, spots } from "./cells.js";
+import { classic as rims, gasTires as tires, moldOf, molds, rimIds, tireIds } from "./rims.js";
 
 import "./nets.js";
 
@@ -48,8 +49,6 @@ function pack(names, k = 1) {
 }
 /** Pictures of wheels seen straight on, in one row. */
 const row = (list) => { const o = canvas(192 * list.length, 192), x = o.getContext("2d"); list.forEach((p, i) => x.drawImage(p, i * 192, 0)); return o.toDataURL("image/webp", 0.9); };
-/** The rim designs in the shop, in the order of `kit` in the shader. */
-const rims = ["star", "mesh", "turbine", "dish", "split", "wire"], tires = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"];
 /** Every view shares one scale and one ground point. */
 function camera(v) {
   const width = 3.3, height = (width * H) / W, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? height / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20,
@@ -82,9 +81,8 @@ window.renderCar = (slug, only) => {
   }
   if (!only) for (const [id, o] of Object.entries(sheets)) out[`${slug}-${id}`] = o.toDataURL("image/webp", 0.9);
   if (only) {                                              // close-ups for the shop: the standard rim, then each design once
-    car.rotation.y = 0; const S = 192, close = () => closeUp(scene, c);
-    layer.value = 1; const base = close(); out[`${slug}-rims`] = pack({ ...sheets, standard: [closeUp(scene, c, S * FINE)] }, FINE);
-    if (slug === window.slugs[0]) { layer.value = 2; out.rims = row(rims.map((_, i) => { kit.value = i + 1; const o = canvas(S, S), x = o.getContext("2d"); x.drawImage(base, 0, 0); x.drawImage(close(), 0, 0); return o; })); }
+    car.rotation.y = 0; const S = 192;
+    layer.value = 1; out[`${slug}-rims`] = pack({ ...sheets, standard: [closeUp(scene, c, S * FINE)] }, FINE);
     renderer.setSize(W * SS, H * SS, false);
   }
   return out;
@@ -107,7 +105,6 @@ window.renderParts = (slug, kinds = ["body", "lights", "tires"]) => {
       pods.visible = false; car.visible = false; ground.visible = true; put("lights", "glow", n, snap(scene, cam)); ground.visible = false; car.visible = true; layer.value = 6; put("lights", "glass", n, snap(scene, cam)); }
   });
   for (const [id, names] of Object.entries(sheets)) out[`${slug}-${id}`] = pack(names);
-  if (slug === window.slugs[0] && kinds.includes("tires")) { car.rotation.y = 0; layer.value = 3; out.tires = row(tires.map((_, i) => { kit.value = i + 1; return closeUp(scene, c); })); renderer.setSize(W * SS, H * SS, false); }
   return out;
 };
 /**
@@ -142,7 +139,7 @@ window.renderFlat = (slug, kits) => {
   const grow = (d) => { const { width: W, height: H } = d, q = new Uint32Array(d.data.buffer); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 250 ? 255 : 0; for (let k = 0; k < 24; k++) { const was = q.slice(); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const n = j * W + i; if (was[n] >>> 24) continue; q[n] = (i && was[n - 1]) || (i < W - 1 && was[n + 1]) || (j && was[n - W]) || (j < H - 1 && was[n + W]) || 0; } } for (let i = 3; i < d.data.length; i += 4) d.data[i] = 255; return d; };
   live.paint.value.set(1, 1, 1); live.film.value.set(0, 0, 0, 0); live.lampOn.value = live.rimKit.value = live.tireKit.value = live.skinned.value = live.whirl.value = 0; ghost.value = 0; x.fillStyle = "#000"; x.fillRect(0, 0, ...CELL);
   const wheel = car.userData.chassis[1], Z = new THREE.Vector3(0, 0, 1), disc = (X, Y, N) => { for (const m of car.children) m.visible = m === wheel; mid[0] = wheel.position.x; mid[1] = wheel.position.y; const at = wheel.position.z; wheel.position.z = 0; wheel.rotation.y = wheel.material.uniforms.outer.value < 0 ? Math.PI : 0; x.putImageData(grow(take(Z, [0, 1, 0], c.wheelR * 2, c.wheelR * 2, N, N, 9, [0.1, 0.5, 1])), X, Y); wheel.position.z = at; };
-  if (kits) { for (let i = 0; i < 6; i++) { live.rimKit.value = i + 1; live.tireKit.value = 0; disc(i * 128, 0, 128); live.rimKit.value = 0; live.tireKit.value = i + 1; disc(i * 128, 128, 128); } live.tireKit.value = 0; }
+  if (kits) { o.width = 1024; o.height = 128 * Math.ceil((rimIds.length + tireIds.length) / 8); rimIds.forEach((id, i) => { wear(id); live.rimKit.value = i + 1; disc(...discAt(i), 128); }); live.rimKit.value = 0; tireIds.forEach((_, i) => { live.tireKit.value = i + 1; disc(...discAt(rimIds.length + i), 128); }); live.tireKit.value = 0; }
   else {
     for (const m of car.children) m.visible = full.includes(m); const ways = { side: [Z, [0, 1, 0], b - a, roof - sill, [0.1, 0.45, 1]], top: [new THREE.Vector3(0, 1, 0), [0, 0, -1], b - a, wide * 2, [-0.35, 1, 0.25]], tail: [new THREE.Vector3(-1, 0, 0), [0, 1, 0], wide * 2, roof - sill, [-1, 0.55, 0.2]], nose: [new THREE.Vector3(1, 0, 0), [0, 1, 0], wide * 2, roof - sill, [1, 0.5, 0.2]] };
     for (const [id, [dir, up, w, h, tilt]] of Object.entries(ways)) { const [X, Y, W, H] = places[id]; x.putImageData(grow(take(dir, up, w, h, W, H, 9, tilt)), X, Y); const d = take(dir, up, w, h, W / 2, H / 2, 1, tilt); for (let i = 0; i < d.data.length; i += 4) { const v = 255 - d.data[i + 3]; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, places.mask[0] + X / 2, places.mask[1] + Y / 2); }
@@ -183,4 +180,28 @@ window.findWheels = (slug) => {
     const R = c.wheelR, a = at(c.wheels[0], R), b = at(c.wheels[1], R), n = at(c.wheels[0] + R, R), d = at(c.wheels[0], 0); out[view] = [...a, ...b, n[0] - a[0], n[1] - a[1], d[0] - a[0], d[1] - a[1]].map((v) => Math.round(v * 10) / 10);
   }
   return out;
+};
+
+const wear = (id) => { const m = moldOf(id); live.shape.value = m.shape; live.tone.value = m.tone; };
+/** The box around the rim of a wheel on the near side, in the dots of a picture: left, top, width, height. */
+function rimBox(c, view, n) {
+  const cam = camera(views[view]), turn = new THREE.Matrix4().makeRotationY(views[view].turn), h = c.tire / 2, r = c.wheelR * 0.84, z = c.half + c.flare - h - c.tuck + h - 0.01, xs = [], ys = [];
+  for (let i = 0; i < 96; i++) { const t = (i / 96) * Math.PI * 2, p = new THREE.Vector3(c.wheels[n] + r * Math.cos(t), c.wheelR + r * Math.sin(t), z).applyMatrix4(turn).project(cam); xs.push(((p.x + 1) / 2) * W); ys.push(((1 - p.y) / 2) * H); }
+  const l = Math.min(...xs), t = Math.min(...ys); return [l, t, Math.max(...xs) - l, Math.max(...ys) - t];
+}
+const spotOf = (id) => { const [view, end] = id.split("-"); return [view, end === "front" ? 1 : 0]; };
+/** Where the rims from the table go on every car: per view the box of the rear wheel and of the front one. `ref` is the box in the squares of the sheets. */
+window.findRims = () => ({ ref: Object.fromEntries(spots.map((id) => [id, rimBox(cars[window.slugs[0]], ...spotOf(id)).slice(2).map((v) => Math.round(v * 100) / 100)])),
+  cars: Object.fromEntries(window.slugs.map((s) => [s, Object.fromEntries(Object.keys(views).map((v) => [v, [0, 1].map((n) => rimBox(cars[s], v, n).map((x) => Math.round(x * 10) / 10))]))])) });
+/** One sheet for every rim of the table, and the close-ups of all rims and all tires. */
+window.renderMolds = () => {
+  const c = cars[window.slugs[0]], car = build(c), scene = new THREE.Scene().add(car), out = {}, chassis = car.userData.chassis.filter((m) => m.material.uniforms?.outer?.value === 1), S = SPOT * FINE;
+  for (const id of Object.keys(molds)) {
+    wear(id); kit.value = rimIds.indexOf(id) + 1; layer.value = 2; const o = canvas(S * spots.length, S), x = o.getContext("2d");
+    spots.forEach((spot, i) => { const [view, n] = spotOf(spot), [l, t, w, h] = rimBox(c, view, n), cam = camera(views[view]); car.rotation.y = views[view].turn; for (const m of car.children) m.visible = m === chassis[n]; const p = snap(scene, cam, 0, FINE); x.drawImage(p, (l + w / 2 - SPOT / 2) * FINE, (t + h / 2 - SPOT / 2) * FINE, S, S, i * S, 0, S, S); });
+    out[`rim-${id}`] = o.toDataURL("image/webp", 0.92);
+  }
+  for (const m of car.children) m.visible = true; car.rotation.y = 0; const over = (base, top) => { const o = canvas(192, 192), x = o.getContext("2d"); x.drawImage(base, 0, 0); x.drawImage(top, 0, 0); return o; };
+  layer.value = 1; const base = closeUp(scene, c); layer.value = 2; out.rims = row(rimIds.map((id, i) => { wear(id); kit.value = i + 1; return over(base, closeUp(scene, c)); }));
+  layer.value = 3; out.tires = row(tireIds.map((_, i) => { kit.value = i + 1; return closeUp(scene, c); })); renderer.setSize(W * SS, H * SS, false); layer.value = 0; return out;
 };

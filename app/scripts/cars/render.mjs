@@ -6,6 +6,7 @@
 // `plates` writes where the number plates are, to src/components/ui/car-plates.json, and makes no pictures.
 // `wheels` writes where the wheels are, to src/components/ui/car-wheels.json, and makes no pictures.
 // `flat` makes the sheets for a browser without a graphics card, see shell.js: always all cars, because they share them. A full run and `base` make them as well.
+// `molds` makes the rims from the table in rims.js, once for all cars, the close-ups of all rims and tires, and src/components/ui/car-rims.json: quick, for a new rim or tire.
 // Add `rims` for only the shop rims, or `parts` for only body kits, lights with glass, and tires. More words pick cars or kinds:
 // `node scripts/cars/render.mjs parts lights toyota-veloz-2022`. Several cars are drawn at once.
 import { readFile, writeFile } from "node:fs/promises";
@@ -33,7 +34,7 @@ return page;
 }
 const first = await open(), all = await first.evaluate(() => window.slugs), named = all.filter((s) => words.includes(s)), queue = [...(named.length ? named : all)]; let count = 0;
 const book = at("../../src/components/ui/car-sheets.json"), sheets = JSON.parse(await readFile(book, "utf8").catch(() => "{}"));
-const skinBook = at("../../src/components/ui/car-skins.json"), skins = JSON.parse(await readFile(skinBook, "utf8").catch(() => "{}")), mapped = !mode || mode === "base" || mode === "skins"; if (["nets", "plates", "wheels", "flat"].includes(mode)) queue.length = 0;
+const skinBook = at("../../src/components/ui/car-skins.json"), skins = JSON.parse(await readFile(skinBook, "utf8").catch(() => "{}")), mapped = !mode || mode === "base" || mode === "skins"; if (["nets", "plates", "wheels", "flat", "molds"].includes(mode)) queue.length = 0;
 // The maps and parts of all cars together do not fit in 16 GB, so a page starts afresh after a few cars.
 const afresh = async (page) => { await page.reload(); await page.waitForFunction(() => window.slugs, null, { timeout: 20000 }); };
 const work = async (page) => { let done = 0; for (let slug; (slug = queue.shift()); ) {
@@ -49,13 +50,19 @@ if (mapped || mode === "nets") {
 }
 if (!mode || mode === "base" || mode === "plates") { const found = await first.evaluate(() => Object.fromEntries(window.slugs.map((s) => [s, window.findPlates(s)]))); await writeFile(at("../../src/components/ui/car-plates.json"), `{\n${all.map((s) => `"${s}": ${JSON.stringify(found[s])}`).join(",\n")}\n}\n`); }
 if (!mode || mode === "base" || mode === "wheels") { const found = await first.evaluate(() => Object.fromEntries(window.slugs.map((s) => [s, window.findWheels(s)]))); await writeFile(at("../../src/components/ui/car-wheels.json"), `{\n${all.map((s) => `"${s}": ${JSON.stringify(found[s])}`).join(",\n")}\n}\n`); }
+const save = async (name, url) => { await writeFile(at(`../../public/cars/${name}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; };
+if (!mode || mode === "base" || mode === "molds") {
+  for (const [name, url] of Object.entries(await first.evaluate(() => window.renderMolds()))) await save(name, url);
+  const { ref, cars } = await first.evaluate(() => window.findRims()); await writeFile(at("../../src/components/ui/car-rims.json"), `{ "ref": ${JSON.stringify(ref)}, "cars": {\n${all.map((s) => `"${s}": ${JSON.stringify(cars[s])}`).join(",\n")}\n} }\n`);
+}
+if (!mode || mode === "base" || mode === "flat" || mode === "molds") await save("flat-wheels", await first.evaluate(async (s) => { const p = new Image(); p.src = window.renderFlat(s, true); await p.decode(); const o = document.createElement("canvas"); o.width = p.width; o.height = p.height; o.getContext("2d").drawImage(p, 0, 0); return o.toDataURL("image/webp", 0.86); }, all[0]));
 if (!mode || mode === "base" || mode === "flat") {
-  await Promise.all(pages.map(afresh)); const cells = {}, left = [...all, "kits"]; await Promise.all(pages.map(async (page) => { for (let slug; (slug = left.shift()); ) cells[slug] = await page.evaluate(([s, k]) => window.renderFlat(s, k), slug === "kits" ? [all[0], true] : [slug, false]); }));
-  for (let n = 0; n * PER < all.length; n++) { const url = await first.evaluate(async ([list, [w, h], cols]) => { const o = document.createElement("canvas"); o.width = w * cols; o.height = h * Math.ceil(list.length / cols); const x = o.getContext("2d"); for (let i = 0; i < list.length; i++) { const p = new Image(); p.src = list[i]; await p.decode(); x.drawImage(p, (i % cols) * w, Math.floor(i / cols) * h); } return o.toDataURL("image/webp", 0.86); }, [[cells.kits, ...all.slice(n * PER, (n + 1) * PER).map((s) => cells[s])], CELL, COLS]); await writeFile(at(`../../public/cars/flat-${n + 1}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; }
+  await Promise.all(pages.map(afresh)); const cells = {}, left = [...all]; await Promise.all(pages.map(async (page) => { for (let slug; (slug = left.shift()); ) cells[slug] = await page.evaluate((s) => window.renderFlat(s), slug); }));
+  for (let n = 0; n * PER < all.length; n++) { const url = await first.evaluate(async ([list, [w, h], cols]) => { const o = document.createElement("canvas"); o.width = w * cols; o.height = h * Math.ceil(list.length / cols); const x = o.getContext("2d"); for (let i = 0; i < list.length; i++) { if (!list[i]) continue; const p = new Image(); p.src = list[i]; await p.decode(); x.drawImage(p, (i % cols) * w, Math.floor(i / cols) * h); } return o.toDataURL("image/webp", 0.86); }, [["", ...all.slice(n * PER, (n + 1) * PER).map((s) => cells[s])], CELL, COLS]); await writeFile(at(`../../public/cars/flat-${n + 1}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; }
   await writeFile(at("../../src/components/ui/car-flat.json"), JSON.stringify(all) + "\n");
 }
 await Promise.all(browsers.map((b) => b.close()));
 // In the order of models.js, one sheet on a line, so a change of one car is a change of its own lines.
 if (mapped) await writeFile(skinBook, `{\n${all.filter((s) => skins[s]).map((s) => `"${s}": ${JSON.stringify(skins[s])}`).join(",\n")}\n}\n`);
-if (mode && !["skins", "nets", "plates", "wheels", "flat"].includes(mode)) await writeFile(book, `{\n${all.filter((s) => sheets[s]).map((s) => `"${s}": {\n${Object.keys(sheets[s]).sort().map((k) => `  "${k}": ${JSON.stringify(sheets[s][k])}`).join(",\n")}\n}`).join(",\n")}\n}\n`);
+if (mode && !["skins", "nets", "plates", "wheels", "flat", "molds"].includes(mode)) await writeFile(book, `{\n${all.filter((s) => sheets[s]).map((s) => `"${s}": {\n${Object.keys(sheets[s]).sort().map((k) => `  "${k}": ${JSON.stringify(sheets[s][k])}`).join(",\n")}\n}`).join(",\n")}\n}\n`);
 console.log(`${count} images written`);
