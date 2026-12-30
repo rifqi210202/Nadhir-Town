@@ -115,8 +115,23 @@ Setiap 26 Desember sampai 25 Januari gedung **Pameran** di Peta kunjungan dibuka
 - **Perang harga:** setiap merek memotong harga, dan merek yang kalah murah dari saingannya membalas. Harga lama dicoret, harga promo dan persennya terlihat. Berganti tiap hari, paling murah di 3 hari terakhir.
 - **Test drive gratis dan tukar tambah** di setiap booth, dengan bonus kecil kalau mobil lamamu bermerek sama.
 - **Merchandise:** setiap mobil datang dengan satu stiker pameran yang tidak dijual. Ada 12, sesudah itu hadiahnya jeriken 20 liter.
+- **Kuis dan hadiah gratis (v2.16):** tombol "Ikut Quiz & Klaim Hadiah" di setiap booth. Tiga soal ringan tentang merek dan mobilnya, selalu dapat hadiah, tanpa harus beli mobil. Setiap merek punya daftar hadiahnya sendiri: koin, 1 gems, bensin, token listrik, 6 stiker baru, voucher servis, kupon mobil, atau test drive VIP 3 menit. Sekali per booth di setiap pameran, 5 kuis sehari.
+- **Brosur Harga Mobil (v2.16):** semua mobil sebuah merek dengan Harga Pameran dan Harga Showroom berdampingan. Bisa dibuka dari booth dan dari setiap showroom di peta. Tekan "Bawa pulang" untuk menyimpannya di tas.
 - **Kru pameran:** tunjukkan booth yang tepat kepada 6 pengunjung, 3 shift sehari, digaji koin.
 - Mobil dari pameran dijual lagi menurut harga promonya. Di luar tanggal itu kamu tetap boleh melihat-lihat dan test drive.
+
+## Tas
+
+Tombol **Tas** di garasi, di sebelah peti (v2.16). Isinya brosur yang dibawa pulang dari pameran dan dari semua dealer di peta, dengan harga di hari brosur itu diambil, serta kupon dan voucher kuis yang masih berlaku. Satu brosur per merek dan tempat; brosur baru menggantikan yang lama. Tas dibuat supaya barang lain bisa ikut disimpan nanti.
+
+## HRD dealer di Distrik EV
+
+Setiap dealer di Distrik EV punya tab **HRD** (v2.16). Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.
+
+- Setiap bulan ada karyawan yang resign (dua orang kalau moral timnya rendah) dan ada pelamar baru. Kabarnya muncul di atas peta Distrik EV.
+- **Nego gaji:** 3 tawaran untuk setiap pelamar, dengan peluang yang terlihat. Peluangnya mengikuti harapan gaji pelamar dan reputasi dealer. Karyawan lama bisa dimintakan kenaikan gaji sekali sebulan.
+- Gaji memengaruhi moral, siapa yang resign, dan biaya gaji dealer. Dealer yang membayar gajinya, bukan pemain, dan ada batas anggaran.
+- Pemain dapat honor koin untuk setiap orang yang diterima, dan diskon servis 5% atau 10% di dealer yang reputasinya bagus.
 
 Tanggalnya diatur di `FAIR` pada `app/src/game/fair.ts`.
 

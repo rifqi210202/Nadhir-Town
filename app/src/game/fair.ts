@@ -1,7 +1,7 @@
 // The yearly motor show: one big hall in town where every brand has a booth, and where the brands fight with their prices.
 // It opens once a year by the calendar. The booths, the prices and the visitors all follow from the date, so only what the player did is saved.
 import * as cat from "./catalog.ts";
-import { dealers, swapOf, type Dealer, type Swap } from "./dealership.ts";
+import { dealers, isDealer, stockOf, swapOf, type Dealer, type Swap } from "./dealership.ts";
 import { brands, evModel, hash } from "./ev.ts";
 import type { OwnedCar, State } from "./engine.ts";
 import { random } from "./race.ts";
@@ -69,14 +69,28 @@ export function offerOf(id: string, now: number): Offer {
   const f = fairAt(now), rival = rivalOf(id, now), own = planned(id, now), other = planned(rival.id, now), finale = f.day >= FAIR.days - FAIR.finale, list = lineupOf(id, now), more = 3, top = FAIR.max - more;
   return { off: Math.min(top, Math.max(own, other > own ? other + 1 : 0) + (finale ? 5 : 0)), beats: other > own ? rival : null, finale, flash: list[hash(`${f.key}:${f.day}:flash:${id}`) % list.length], more };
 }
-/** The price of a car on its booth today: the old one, what comes off, and what you pay. */
-export function dealOf(id: string, model: string, now: number): { full: number; off: number; price: number } {
-  const o = offerOf(id, now), full = priceOf(model), off = o.off + (o.flash === model ? o.more : 0); return { full, off, price: Math.round((full * (100 - off)) / 1000) * 10 };
+/** The price of a car on its booth today, with the percents of a coupon if you have one: the old one, what comes off, and what you pay. */
+export function dealOf(id: string, model: string, now: number, coupon = 0): { full: number; off: number; price: number } {
+  const o = offerOf(id, now), full = priceOf(model), off = o.off + (o.flash === model ? o.more : 0) + coupon; return { full, off, price: Math.round((full * (100 - off)) / 1000) * 10 };
 }
 /** Your car in part payment, by the rules of every dealer. A car of the same brand gets a little more here. */
-export function fairSwap(id: string, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number): Swap {
-  const d = dealOf(id, model, now); return swapOf(boothOf(id), old, extras, d.full, d.full - d.price, (own) => (own ? FAIR.loyal : 0), market, now);
+export function fairSwap(id: string, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number, coupon = 0): Swap {
+  const d = dealOf(id, model, now, coupon); return swapOf(boothOf(id), old, extras, d.full, d.full - d.price, (own) => (own ? FAIR.loyal : 0), market, now);
 }
+
+/* ---------- the price list ---------- */
+export type PriceLine = { model: string; /** In the showroom, or in the shop for a brand without one. */ full: number; off: number; price: number; /** On the booth today. */ booth: boolean; /** In the showroom today. */ room: boolean };
+/** Every car of a brand with both prices. The prices of the show are those of today, or null while it is closed. */
+export function priceList(id: string, now: number): { open: boolean; ends: number; starts: number; lines: PriceLine[] } {
+  const f = fairAt(now), on = f.open ? lineupOf(id, now) : [], room = isDealer(id) ? stockOf(id, now).map((o) => o.model) : []; return { open: f.open, ends: f.end, starts: f.start, lines: boothOf(id).models.map((model) => ({ model, ...dealOf(id, model, now), booth: on.includes(model), room: room.includes(model) })) };
+}
+
+/* ---------- coupons ---------- */
+/** Won at the quiz of a booth, see boothquiz.ts. `car` counts in the same show, `service` at the dealer of the brand, and `drive` for one long test drive. */
+export type Coupon = { booth: string; kind: "car" | "service" | "drive"; off: number; /** The show it comes from. */ key: string };
+export const couponFor = (s: Pick<State, "fair">, booth: string, kind: Coupon["kind"], now: number) => s.fair.coupons.find((c) => c.booth === booth && c.kind === kind && (kind !== "car" || (fairAt(now).open && c.key === fairAt(now).key)));
+/** The most that a car can cost less, with the best coupon. */
+export const MOST_OFF = FAIR.max + 5;
 
 /* ---------- souvenirs ---------- */
 export type Gift = { sticker: string } | { fuel: number };
@@ -85,8 +99,8 @@ export const nextGift = (s: Pick<State, "stickers">): Gift => { const m = merch.
 
 /* ---------- working at the show ---------- */
 /** What the player did: the show they were hired for, the shifts of today, and the one that is on. */
-export type FairWork = { /** The day of the last ticket. */ ticket: string; hired: string; day: string; n: number; open: { id: string; seed: number; at: number } | null; bought: number; shifts: number; paid: number };
-export const NO_FAIR: FairWork = { ticket: "", hired: "", day: "", n: 0, open: null, bought: 0, shifts: 0, paid: 0 };
+export type FairWork = { /** The day of the last ticket. */ ticket: string; hired: string; day: string; n: number; open: { id: string; seed: number; at: number } | null; bought: number; shifts: number; paid: number; /** The booths whose quiz you did in this show, and how many today. */ quiz: { key: string; day: string; n: number; done: string[] }; coupons: Coupon[] };
+export const NO_FAIR: FairWork = { ticket: "", hired: "", day: "", n: 0, open: null, bought: 0, shifts: 0, paid: 0, quiz: { key: "", day: "", n: 0, done: [] }, coupons: [] };
 export type Guest = { /** What the visitor asks for. */ ask: "ev" | "petrol" | "from" | "model" | "budget" | "deal"; from?: Text; model?: string; coins?: number; booths: string[]; /** The one booth that fits. */ right: number; /** Which face. */ face: number };
 /** The visitors of a shift, each with three booths of which exactly one is right. */
 export function guestsOf(seed: number, now: number): Guest[] {
@@ -113,6 +127,8 @@ export const fairCalls = (s: Pick<State, "fair">, now: number) => fairAt(now).op
 const whole = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 export function isFair(x: unknown): x is FairWork {
   const f = x as FairWork; if (!f || typeof f !== "object" || typeof f.ticket !== "string" || typeof f.hired !== "string" || typeof f.day !== "string" || ![f.n, f.bought, f.shifts, f.paid].every(whole) || f.n > FAIR.crew.perDay) return false;
+  const q = f.quiz; if (!q || typeof q.key !== "string" || typeof q.day !== "string" || !whole(q.n) || !Array.isArray(q.done) || !q.done.every(isBooth) || new Set(q.done).size !== q.done.length) return false;
+  if (!Array.isArray(f.coupons) || !f.coupons.every((c) => c && isBooth(c.booth) && ["car", "service", "drive"].includes(c.kind) && whole(c.off) && c.off <= 50 && typeof c.key === "string")) return false;
   return f.open === null || (!!f.open && typeof f.open === "object" && typeof f.open.id === "string" && whole(f.open.seed) && whole(f.open.at));
 }
 /** Where a booth stands in the list, which is also its place in the hall. */

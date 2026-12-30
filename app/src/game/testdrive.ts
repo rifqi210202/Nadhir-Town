@@ -5,9 +5,9 @@ import { BRAKE, GAS, LEFT, RIGHT } from "./school.ts";
 
 /** Half of the ring road, its corners and its width. The dealer stands in the middle, and `start` is at its gate. */
 export const TRACK = { x: 44, z: 29, r: 15, road: 9, start: [-15, 15, 90] as const, /** Nobody drives into the building. */ house: { x0: -13, x1: 21, z0: -16, z1: 8 }, wall: { x: 55, z: 40 } } as const;
-export const TEST = { hz: 60, secs: 90, base: 1.3 } as const;
-export type Test = { tick: number; keys: number; x: number; z: number; h: number; v: number; steer: number; rev: boolean; /** The highest speed so far, in km/h. */ best: number; /** How far round the middle, in radians. */ round: number; laps: number; bump: number; off: boolean; over: boolean };
-export const newTest = (): Test => ({ tick: 0, keys: 0, x: TRACK.start[0], z: TRACK.start[1], h: (TRACK.start[2] * Math.PI) / 180, v: 0, steer: 0, rev: false, best: 0, round: 0, laps: 0, bump: -99, off: false, over: false });
+export const TEST = { hz: 60, secs: 90, /** With the coupon of a booth. */ vip: 180, base: 1.3 } as const;
+export type Test = { /** How long it lasts, in seconds. */ secs: number; tick: number; keys: number; x: number; z: number; h: number; v: number; steer: number; rev: boolean; /** The highest speed so far, in km/h. */ best: number; /** How far round the middle, in radians. */ round: number; laps: number; bump: number; off: boolean; over: boolean };
+export const newTest = (secs: number = TEST.secs): Test => ({ secs, tick: 0, keys: 0, x: TRACK.start[0], z: TRACK.start[1], h: (TRACK.start[2] * Math.PI) / 180, v: 0, steer: 0, rev: false, best: 0, round: 0, laps: 0, bump: -99, off: false, over: false });
 /** How this car drives: its top speed on the ring, how hard it pulls, and what the dial shows for one metre a second. */
 export function feel(model: string) { const m = cat.carModel(model), top = 10 + (6 * (Math.min(360, Math.max(90, m.top)) - 90)) / 270; return { top, pull: 3.4 + (4.6 * Math.min(700, m.power)) / 700, kmh: (m.top * 0.6) / top }; }
 /** How far a spot is from the middle of the road. */
@@ -29,6 +29,6 @@ export function stepTest(t: Test, f: ReturnType<typeof feel>) {
   if (t.x > x0 - g && t.x < x1 + g && t.z > z0 - g && t.z < z1 + g) { const out = [t.x - (x0 - g), x1 + g - t.x, t.z - (z0 - g), z1 + g - t.z], k = out.indexOf(Math.min(...out)); if (k === 0) t.x = x0 - g; else if (k === 1) t.x = x1 + g; else if (k === 2) t.z = z0 - g; else t.z = z1 + g; hit(); }
   if (Math.abs(t.x) > TRACK.wall.x) { t.x = Math.sign(t.x) * TRACK.wall.x; hit(); } if (Math.abs(t.z) > TRACK.wall.z) { t.z = Math.sign(t.z) * TRACK.wall.z; hit(); }
   t.off = !paved(t.x, t.z); t.best = Math.max(t.best, Math.round(Math.abs(t.v) * f.kmh));
-  const turn = Math.atan2(t.z, t.x) - was; t.round += Math.atan2(Math.sin(turn), Math.cos(turn)); t.laps = Math.floor(Math.abs(t.round) / (Math.PI * 2)); if (t.tick >= TEST.secs * TEST.hz) t.over = true;
+  const turn = Math.atan2(t.z, t.x) - was; t.round += Math.atan2(Math.sin(turn), Math.cos(turn)); t.laps = Math.floor(Math.abs(t.round) / (Math.PI * 2)); if (t.tick >= t.secs * TEST.hz) t.over = true;
 }
-export const secsLeft = (t: Test) => Math.max(0, Math.ceil(TEST.secs - t.tick / TEST.hz));
+export const secsLeft = (t: Test) => Math.max(0, Math.ceil(t.secs - t.tick / TEST.hz));

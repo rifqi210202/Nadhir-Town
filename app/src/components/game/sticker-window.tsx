@@ -17,7 +17,7 @@ import { neighbors } from "@/game/hood";
 import { keeper, YARD } from "@/game/junkyard";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
-import { gotFrom, isShiny, lockOn, owns, priceOf, saleOn, merch, shopOf, shops, STICK, sticker, stickers, type Board, type Souvenirs, type Stuck } from "@/game/stickers";
+import { gotFrom, isShiny, lockOn, owns, priceOf, saleOn, merch, quizMerch, shopOf, shops, STICK, sticker, stickers, type Board, type Souvenirs, type Stuck } from "@/game/stickers";
 import { BOARD, BoardArt, StickerPicture, StickerShape } from "./sticker-art";
 
 /** Who stands behind the counter. */
@@ -32,7 +32,7 @@ export function StickerWindow({ shop, tab = "all", here, onGo, onClose }: Props)
   const { state } = useGame(), { t } = useLang(), [at, setAt] = useState(shop), [on, setOn] = useState<string>(tab);
   if (at) return <SouvenirShop shop={shopOf(at)} onAll={() => { setOn("all"); setAt(undefined); }} onStick={() => { setOn("stick"); setAt(undefined); }} onClose={onClose} />;
   return <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={t("Stikerku", "My stickers")} tab={on} onTab={setOn} tabs={[
-    { value: "all", label: t(`Koleksi ${state.stickers.own.length}/${stickers.length + merch.length}`, `Collection ${state.stickers.own.length}/${stickers.length + merch.length}`), content: <Collection here={here} onGo={(id) => (id === here ? setAt(id) : onGo(id))} /> },
+    { value: "all", label: t(`Koleksi ${state.stickers.own.length}/${stickers.length + merch.length + quizMerch.length}`, `Collection ${state.stickers.own.length}/${stickers.length + merch.length + quizMerch.length}`), content: <Collection here={here} onGo={(id) => (id === here ? setAt(id) : onGo(id))} /> },
     { value: "stick", label: t("Tempel", "Stick"), content: <StickTab onAll={() => setOn("all")} /> }]} />;
 }
 
@@ -78,9 +78,9 @@ function Collection({ here, onGo }: { here?: string; onGo: (place: string) => vo
             {full ? <p className="flex items-center gap-1 text-sm font-bold text-success"><Check aria-hidden className="size-4" strokeWidth={4} />{t("Lengkap", "Complete")}</p> : low ? <p className="flex items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {x.level}</p> : <Button size="sm" variant="secondary" aria-label={here === x.id ? t(`Buka toko ${x.name[0]}`, `Open the shop of ${x.name[1]}`) : t(`Pergi ke toko ${x.name[0]}`, `Go to the shop of ${x.name[1]}`)} onClick={() => onGo(x.id)}>{here === x.id ? t("Buka toko", "Open shop") : t("Ke sana", "Go there")}</Button>}</div>
           <ul className="grid grid-cols-4 gap-1.5">{x.stickers.map((y) => { const mine = owns(state, y.id); return <li key={y.id} title={t(...y.name)} className={clsx("rounded-sm p-0.5 text-center", mine ? "bg-linear-to-b from-sky to-accent-soft" : "bg-surface-sunken")}><StickerPicture id={y.id} ghost={!mine} label={mine ? t(...y.name) : t(`${y.name[0]}, belum punya`, `${y.name[1]}, not yours yet`)} className="mx-auto w-full max-w-20" /></li>; })}</ul>
         </li>); })}</ul>
-      <section aria-labelledby="merch" data-merch={merch.filter((x) => owns(state, x.id)).length} className="rounded-md border-2 border-line bg-surface p-2.5 shadow-card">
-        <h3 id="merch" className="flex items-center gap-2 font-bold"><FairIcon className="size-8 shrink-0" />{t(...FAIR.name)}</h3><p className="mb-1.5 text-sm">{t("Tidak dijual. Kamu dapat satu untuk setiap mobil yang kamu beli di pameran.", "Not for sale. You get one with every car you buy at the show.")}</p>
-        <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">{merch.map((y) => { const mine = owns(state, y.id); return <li key={y.id} title={t(...y.name)} className={clsx("rounded-sm p-0.5 text-center", mine ? "bg-linear-to-b from-sky to-accent-soft" : "bg-surface-sunken")}><StickerPicture id={y.id} ghost={!mine} label={mine ? t(...y.name) : t(`${y.name[0]}, belum punya`, `${y.name[1]}, not yours yet`)} className="mx-auto w-full max-w-20" /></li>; })}</ul>
+      <section aria-labelledby="merch" data-merch={[...merch, ...quizMerch].filter((x) => owns(state, x.id)).length} className="rounded-md border-2 border-line bg-surface p-2.5 shadow-card">
+        <h3 id="merch" className="flex items-center gap-2 font-bold"><FairIcon className="size-8 shrink-0" />{t(...FAIR.name)}</h3><p className="mb-1.5 text-sm">{t("Tidak dijual. Dua belas yang pertama datang bersama mobil yang kamu beli di pameran, enam terakhir dari kuis di booth.", "Not for sale. The first twelve come with the cars you buy at the show, the last six from the quiz at the booths.")}</p>
+        <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">{[...merch, ...quizMerch].map((y) => { const mine = owns(state, y.id); return <li key={y.id} title={t(...y.name)} className={clsx("rounded-sm p-0.5 text-center", mine ? "bg-linear-to-b from-sky to-accent-soft" : "bg-surface-sunken")}><StickerPicture id={y.id} ghost={!mine} label={mine ? t(...y.name) : t(`${y.name[0]}, belum punya`, `${y.name[1]}, not yours yet`)} className="mx-auto w-full max-w-20" /></li>; })}</ul>
       </section>
     </div>
   );
@@ -123,7 +123,7 @@ function Sticking({ board }: { board: Board }) {
       </div>
       <section aria-label={t("Stiker milikmu", "Your stickers")} className="min-w-0">
         <p className="mb-1.5 text-sm">{full ? t(`Sudah ${STICK.perBoard} stiker. Lepas satu dulu.`, `There are ${STICK.perBoard} stickers. Take one off first.`) : t(`Ketuk untuk menempel. ${list.length} dari ${STICK.perBoard} terpasang.`, `Tap one to stick it on. ${list.length} of ${STICK.perBoard} in place.`)}</p>
-        <ul className="grid grid-cols-5 gap-1.5 md:grid-cols-4">{[...stickers, ...merch].filter((x) => owns(state, x.id)).map((x) => <li key={x.id}><button type="button" disabled={full} aria-label={t(`Tempel ${x.name[0]}`, `Stick on ${x.name[1]}`)} title={t(...x.name)} onClick={() => add(x.id)} className="w-full rounded-md border-2 border-line bg-linear-to-b from-sky to-accent-soft p-0.5 hover:border-accent disabled:opacity-45"><StickerPicture id={x.id} className="w-full" /></button></li>)}</ul>
+        <ul className="grid grid-cols-5 gap-1.5 md:grid-cols-4">{[...stickers, ...merch, ...quizMerch].filter((x) => owns(state, x.id)).map((x) => <li key={x.id}><button type="button" disabled={full} aria-label={t(`Tempel ${x.name[0]}`, `Stick on ${x.name[1]}`)} title={t(...x.name)} onClick={() => add(x.id)} className="w-full rounded-md border-2 border-line bg-linear-to-b from-sky to-accent-soft p-0.5 hover:border-accent disabled:opacity-45"><StickerPicture id={x.id} className="w-full" /></button></li>)}</ul>
         {board === "door" ? <p className="mt-2 text-sm text-muted">{t("Terlihat di garasimu, di foto garasi, dan oleh teman yang membuka file garasimu.", "You see them in your garage, in garage photos, and friends see them when they open your garage file.")}</p> : <p className="mt-2 text-sm text-muted">{t("Kotak perkakas ini hanya ada di sini, khusus untukmu.", "This toolbox lives here, just for you.")}</p>}
       </section>
     </div>

@@ -6,20 +6,23 @@ import { Button } from "@/components/ui/button";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatDays } from "@/components/ui/format";
-import { CarIcon, FlagIcon, RentIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { BookIcon, CarIcon, FlagIcon, NeighborIcon, RentIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
 import { isElectric } from "@/game/charge";
 import { dealerOf, FERRARI, ownBrand, promoOf, serviceBill, serviceName, servesHere, stockOf, tradeIn, type Dealer, type Promo } from "@/game/dealership";
 import { careOf, carStop, carWorth, type OwnedCar } from "@/game/engine";
+import { serviceCut, shopAt } from "@/game/hrd";
 import { uid, useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import type { Test } from "@/game/testdrive";
 import { careIcon, useStopText } from "./car-care";
+import { Brochure } from "./brochure";
 import { DealerStage, type StageHandle } from "./dealer-stage";
+import { HrdRoom } from "./hrd-room";
 
-export type Room = "cars" | "service" | "trade" | "drive";
+export type Room = "cars" | "service" | "trade" | "drive" | "hrd";
 
 /** What is cheaper this week, in one line. A dealer of electric cars has other names for the work than a dealer of petrol cars. */
 export function usePromoText() {
@@ -47,14 +50,14 @@ export function PromoBanner({ d, now, onRoom, className }: { d: Dealer; now: num
 /** Service, trade-in and test drive for every dealer. The cars that are for sale come from the dealer's own window. */
 export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick, onPick, onClose }: { id: string; title: string; room: Room; onRoom: (r: Room) => void; top?: ReactNode; cars: ReactNode; carsFooter: ReactNode; /** The car of the dealer that is looked at. */ pick: string; onPick: (model: string) => void; onClose: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), now = useNow(1000), say = useStopText(), d = dealerOf(id), promo = promoOf(id, now), stock = stockOf(id, now), next = stock.find((o) => o.model === pick) ?? stock[0], stage = useRef<StageHandle>(null);
-  const [mine, setMine] = useState<string | null>(null), [skip, setSkip] = useState<cat.CareId[]>([]), [drive, setDrive] = useState<string | null>(null), [test, setTest] = useState<{ model: string; r: Test } | null>(null), row = useRef<HTMLDivElement>(null);
+  const [mine, setMine] = useState<string | null>(null), [skip, setSkip] = useState<cat.CareId[]>([]), [drive, setDrive] = useState<string | null>(null), [test, setTest] = useState<{ model: string; r: Test } | null>(null), row = useRef<HTMLDivElement>(null), [paper, setPaper] = useState(false), call = d.electric && shopAt(state, id, now).jobs.some((j) => j.left > 0);
   const cost = (n: number) => formatAmount(n, lang), nameOf = (c: OwnedCar) => cat.carModel(c.model).name;
   /** Why a car cannot be worked on or handed over now. A car that needs service or has no fuel can. */
   const held = (c: OwnedCar, whole = false) => { const s = carStop(state, c, now, 0); return s && s !== "care" && s !== "fuel" && (whole || s !== "hit") ? say(s, c) : null; };
 
   /* Service */
-  const garage = state.cars.filter((c) => servesHere(d, c.model)), needs = (c: OwnedCar) => careOf(c, now).filter((x) => x.due).length, car = garage.find((c) => c.id === mine) ?? [...garage].sort((a, b) => Number(!!held(a)) - Number(!!held(b)) || needs(b) - needs(a) || Number(!!b.place) - Number(!!a.place))[0] as OwnedCar | undefined;
-  const all = car ? serviceBill(d, car, cat.care.map((k) => k.id), now) : null, chosen = all ? all.lines.map((l) => l.id).filter((k) => !skip.includes(k)) : [], bill = car ? serviceBill(d, car, chosen, now) : null, stuck = car ? held(car) : null;
+  const cut = serviceCut(state, id, now), garage = state.cars.filter((c) => servesHere(d, c.model)), needs = (c: OwnedCar) => careOf(c, now).filter((x) => x.due).length, car = garage.find((c) => c.id === mine) ?? [...garage].sort((a, b) => Number(!!held(a)) - Number(!!held(b)) || needs(b) - needs(a) || Number(!!b.place) - Number(!!a.place))[0] as OwnedCar | undefined;
+  const all = car ? serviceBill(d, car, cat.care.map((k) => k.id), now, cut.off) : null, chosen = all ? all.lines.map((l) => l.id).filter((k) => !skip.includes(k)) : [], bill = car ? serviceBill(d, car, chosen, now, cut.off) : null, stuck = car ? held(car) : null;
   const serve = async () => {
     if (!car || !bill) return; const out = await act("dealerService", { dealer: id, car: car.id, parts: chosen, total: bill.total }, `dealer-serve-${car.id}`); if (!out?.served) return; stage.current?.work();
     toast({ tone: "reward", title: t(`${nameOf(car)} selesai diservis`, `Service on the ${nameOf(car)} is done`), detail: t(`${out.served.lines.length} bagian kembali seperti baru. Langsung bisa jalan.`, `${out.served.lines.length} ${out.served.lines.length === 1 ? "part is" : "parts are"} like new. It can go right away.`) });
@@ -66,20 +69,21 @@ export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick
     toast({ tone: "reward", title: t(`${fresh.name} jadi milikmu`, `${fresh.name} is yours`), detail: t(`${nameOf(old)} ditukar, dan kamu membayar ${cost(out.swap.pay)} koin.`, `You traded in the ${nameOf(old)} and paid ${cost(out.swap.pay)} coins.`) + (out.stored ? t(" Garasimu penuh, jadi mobilnya masuk gudang.", " Your garage is full, so it went to storage.") : "") });
   };
 
-  const rooms: [Room, string, string, typeof CarIcon][] = [["cars", "Mobil", "Cars", CarIcon], ["service", "Servis", "Service", WrenchIcon], ["trade", "Tukar tambah", "Trade-in", RentIcon], ["drive", "Test drive", "Test drive", FlagIcon]], hot = usePromoText()(d, promo).room;
+  const rooms: [Room, string, string, typeof CarIcon][] = [["cars", "Mobil", "Cars", CarIcon], ["service", "Servis", "Service", WrenchIcon], ["trade", "Tukar tambah", "Trade-in", RentIcon], ["drive", "Test drive", "Test drive", FlagIcon], ...(d.electric ? [["hrd", "HRD", "Staff", NeighborIcon] as [Room, string, string, typeof CarIcon]] : [])], hot = usePromoText()(d, promo).room;
   const keys = (e: KeyboardEvent) => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!by) return; e.preventDefault(); const at = (rooms.findIndex(([r]) => r === room) + by + rooms.length) % rooms.length; onRoom(rooms[at][0]); (row.current?.children[at] as HTMLElement | undefined)?.focus(); };
   const go = (r: Room) => { setTest(null); onRoom(r); }, line = (a: ReactNode, b: ReactNode, look?: string) => <div className={clsx("flex items-baseline justify-between gap-3 py-1", look)}><dt className="min-w-0 text-sm">{a}</dt><dd className="shrink-0 font-bold tabular-nums">{b}</dd></div>;
   const list = (name: string, legend: string) => (
     <fieldset className="mb-2"><legend className="mb-1 text-sm font-bold">{legend}</legend><div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 md:grid-cols-3">{stock.map((o) => { const c = cat.carModel(o.model); return (
       <label key={o.model} data-stock={o.model} className="relative cursor-pointer overflow-hidden rounded-md border-3 border-line bg-surface pb-1 text-center has-checked:border-accent has-focus-visible:outline-3 has-focus-visible:outline-accent"><input type="radio" name={name} className="sr-only" checked={o.model === next.model} onChange={() => { onPick(o.model); setTest(null); }} /><CarStage model={o.model} paint={o.paint} rim={o.rim} /><span className="mt-1 block px-1 text-xs leading-3.5 font-bold">{id === FERRARI ? c.name.replace("Ferrari ", "") : c.name}</span></label>); })}</div></fieldset>);
 
-  const body = {
+  const body = room === "hrd" ? null : {
     cars: null,
     service: <>
       {!car ? <p className="rounded-md bg-surface-sunken p-3 text-sm">{d.electric ? t(`Dealer ${d.name} menyervis mobil listrik dan semua mobil ${d.name}. Kamu belum punya. Mobil bensin lain diservis di Dealer Ferrari.`, `The ${d.name} dealer services electric cars and every ${d.name}. You do not own one yet. Other petrol cars go to the Ferrari dealer.`) : t("Dealer Ferrari menyervis mobil bensin. Mobil listrik diservis di dealer Distrik EV.", "The Ferrari dealer services petrol cars. Electric cars go to a dealer in the EV District.")}</p> : <>
         <label className="block"><span className="mb-1 block text-sm font-semibold">{t("Mobil yang diservis", "Car to service")}</span><select value={car.id} onChange={(e) => { setMine(e.target.value); setSkip([]); }} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-3">{garage.map((c, i) => { const n = needs(c), h = held(c); return <option key={c.id} value={c.id}>{i + 1}. {nameOf(c)}{h ? `, ${h.toLowerCase()}` : n ? t(`, ${n} bagian perlu servis`, `, ${n} ${n === 1 ? "part needs" : "parts need"} service`) : ""}</option>; })}</select></label>
         {stuck && <p className="mt-2 rounded-md bg-danger/10 px-2.5 py-1.5 text-sm font-semibold text-danger">{t(`Belum bisa: ${stuck.toLowerCase()}.`, `Not now: ${stuck.toLowerCase()}.`)}</p>}
-        <ul className="mt-2 grid gap-1.5">{careOf(car, now).map(({ k, worn, due }) => { const l = bill!.lines.find((x) => x.id === k.id), base = all!.lines.find((x) => x.id === k.id), Icon = careIcon(isElectric(car), k.id), on = !!l, well = Math.round((1 - worn) * 100), alone = serviceBill(d, car, [k.id], now).lines.find((x) => x.id === k.id); return (
+        {cut.off > 0 && <p data-testid="service-cut" data-off={cut.off} className="mt-2 flex items-center gap-2 rounded-md bg-success/10 px-2.5 py-1.5 text-sm font-semibold text-success"><Tag aria-hidden className="size-4 shrink-0" strokeWidth={3} />{[cut.voucher ? t(`Voucher kuis −${cut.voucher}%, dipakai sekali`, `Quiz voucher −${cut.voucher}%, for one service`) : "", cut.perk ? t(`Teman HRD −${cut.perk}%`, `Friend of the house −${cut.perk}%`) : ""].filter(Boolean).join(" · ")}</p>}
+        <ul className="mt-2 grid gap-1.5">{careOf(car, now).map(({ k, worn, due }) => { const l = bill!.lines.find((x) => x.id === k.id), base = all!.lines.find((x) => x.id === k.id), Icon = careIcon(isElectric(car), k.id), on = !!l, well = Math.round((1 - worn) * 100), alone = serviceBill(d, car, [k.id], now, cut.off).lines.find((x) => x.id === k.id); return (
           <li key={k.id} data-part={k.id}><label className={clsx("flex items-center gap-2 rounded-md border-2 px-2 py-1 has-focus-visible:outline-3 has-focus-visible:outline-accent", !base ? "border-line opacity-75" : on ? "cursor-pointer border-accent bg-accent-soft" : "cursor-pointer border-line")}>
             <input type="checkbox" className="size-5 shrink-0 accent-accent" disabled={!base || !!l?.gift} checked={on} onChange={() => setSkip((s) => (s.includes(k.id) ? s.filter((q) => q !== k.id) : [...s, k.id]))} /><Icon className="size-7 shrink-0" />
             <span className="min-w-0 grow leading-4.5"><span className="block text-sm font-bold">{t(...serviceName(car.model, k.id))}</span><span className={clsx("block text-xs", due ? "font-bold text-danger" : "text-muted")}>{due ? t("Waktunya servis", "Time for service") : t(`Kondisi ${well}%`, `Condition ${well}%`)}</span></span>
@@ -104,7 +108,7 @@ export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick
       <p className="mt-2 text-sm text-muted">{t("Gratis dan boleh diulang sesukamu, juga untuk mobil yang belum terbuka di levelmu. Mobil dealer tidak bisa rusak.", "Free, as often as you like, also for cars above your level. The dealer's car cannot be damaged.")}</p>
     </>,
   }[room];
-  const footer = drive ? undefined : {
+  const footer = drive || paper || room === "hrd" ? undefined : {
     cars: carsFooter,
     service: car && <><div className="mr-auto leading-5"><Price amount={bill!.total} currency="coins" className="text-xl" /><p className={clsx("text-sm font-semibold", bill!.total > state.coins ? "text-danger" : "text-muted")}>{bill!.total > state.coins ? t(`Kurang ${cost(bill!.total - state.coins)} koin`, `${cost(bill!.total - state.coins)} coins short`) : !all!.lines.length ? t("Semua bagian masih baru", "Every part is still new") : t(`${bill!.lines.length} bagian dipilih`, `${bill!.lines.length} ${bill!.lines.length === 1 ? "part" : "parts"} chosen`)}</p></div><Button disabled={!bill!.lines.length || !!stuck || bill!.total > state.coins} loading={pending === `dealer-serve-${car.id}`} onClick={serve}>{t("Servis sekarang", "Service now")}</Button></>,
     trade: <><div className="mr-auto min-w-0 leading-5"><Price amount={Math.max(0, deal.pay)} currency="coins" className="text-xl" />{(low || over || short > 0) && <p className="text-sm font-semibold text-danger">{low ? t(`Terbuka di level ${fresh.level}`, `Opens at level ${fresh.level}`) : over ? t("Nilai mobilmu sudah setara atau lebih. Pilih mobil yang lebih mahal.", "Your car is worth as much or more. Choose a dearer one.") : t(`Kurang ${cost(short)} koin`, `${cost(short)} coins short`)}</p>}</div><Button disabled={low || over || short > 0 || !!away} loading={pending === `dealer-trade-${next.model}`} onClick={swap}>{low && <Lock aria-hidden className="size-4" strokeWidth={3} />}{t("Tukar mobil", "Trade cars")}</Button></>,
@@ -113,10 +117,10 @@ export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick
   const driven = stock.find((o) => o.model === drive) ?? null;
   return (
     <GameWindow open onOpenChange={(x) => !x && onClose()} size="xl" title={title} footer={footer}>
-      {!driven && <>{top}<PromoBanner d={d} now={now} onRoom={go} className="mb-2" />
-        <div ref={row} role="tablist" aria-label={title} onKeyDown={keys} className="mb-3 grid grid-cols-4 gap-1 rounded-md bg-accent-soft p-1">{rooms.map(([r, a, b, Icon]) => <button key={r} type="button" role="tab" aria-selected={r === room} tabIndex={r === room ? 0 : -1} onClick={() => go(r)} className={clsx("relative flex min-h-11 items-center justify-center gap-1.5 rounded-md px-1 text-sm leading-4 font-bold", r === room ? "bg-accent text-on-accent" : "text-accent hover:bg-surface")}><Icon className="size-5 shrink-0 max-sm:hidden" />{t(a, b)}{r === hot && <span aria-hidden className="absolute -top-0.5 right-1 size-3 rounded-pill border-2 border-surface bg-danger" />}</button>)}</div></>}
+      {!driven && <>{top}{!paper && <div className="mb-2 flex gap-2 max-sm:flex-col"><PromoBanner d={d} now={now} onRoom={go} className="min-w-0 sm:flex-1" /><Button size="sm" variant="secondary" className="shrink-0 px-2.5! sm:h-auto!" onClick={() => { setTest(null); setPaper(true); }}><BookIcon className="size-6" />{t("Brosur harga", "Price list")}</Button></div>}
+        {!paper && <div ref={row} role="tablist" aria-label={title} onKeyDown={keys} className={clsx("mb-3 grid gap-1 rounded-md bg-accent-soft p-1", d.electric ? "grid-cols-5" : "grid-cols-4")}>{rooms.map(([r, a, b, Icon]) => <button key={r} type="button" role="tab" aria-selected={r === room} tabIndex={r === room ? 0 : -1} onClick={() => go(r)} className={clsx("relative flex min-h-11 items-center justify-center gap-1.5 rounded-md px-1 text-sm leading-4 font-bold", r === room ? "bg-accent text-on-accent" : "text-accent hover:bg-surface")}><Icon className="size-5 shrink-0 max-sm:hidden" />{t(a, b)}{(r === hot || (r === "hrd" && call)) && <span aria-hidden className="absolute -top-0.5 right-1 size-3 rounded-pill border-2 border-surface bg-danger" />}</button>)}</div>}</>}
       {test && room === "drive" && !driven && <section role="status" data-testid="test-result" className="anim-pop mb-3 rounded-md border-2 border-success bg-success/10 p-3"><h3 className="wide text-lg text-success">{t("Test drive selesai", "Test drive finished")}</h3><p className="text-sm">{t(`${cat.carModel(test.model).name} mencapai ${test.r.best} km/jam dan ${test.r.laps} putaran.`, `The ${cat.carModel(test.model).name} reached ${test.r.best} km/h and did ${test.r.laps} ${test.r.laps === 1 ? "lap" : "laps"}.`)}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => go("cars")}>{t("Lihat harganya", "See the price")}</Button><Button size="sm" variant="secondary" onClick={() => go("trade")}>{t("Tukar tambah", "Trade in")}</Button></div></section>}
-      {room === "cars" ? cars : <div className={clsx(driven ? "short:h-full" : "grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]")}>
+      {paper && !driven ? <Brochure id={id} place="room" now={now} onBack={() => setPaper(false)} onPick={(m) => { onPick(m); setPaper(false); go("cars"); }} /> : room === "hrd" && d.electric ? <HrdRoom key={id} brand={id} now={now} /> : room === "cars" ? cars : <div className={clsx(driven ? "short:h-full" : "grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]")}>
         <div className={clsx("min-w-0", driven && "short:h-full")}><DealerStage key={id} ref={stage} d={d} view={room === "service" ? "bay" : "lane"} bay={room === "service" ? car ?? null : null} lane={next} drive={driven} onDone={(r) => { setDrive(null); if (drive) setTest({ model: drive, r }); }} /></div>
         {!driven && <div className="min-w-0">{body}</div>}</div>}
     </GameWindow>

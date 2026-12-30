@@ -1220,6 +1220,18 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - 49 booths with real cars would be too heavy. The booth you look at has the full cars, all others have the light shape with photographs on it from `shell.js`. Booths in front of the camera are left out, and the full cars are made only once the camera has nearly stopped.
 - The painter without a graphics card moved from the dealer to `scripts/cars/dots.js`, because the hall uses it too.
 
+## v2.16, quizzes at the booths, price lists and dealer staff (owner request)
+
+- The brief used the name of a real show. The label in the game is Harga Pameran, because the names of real shows belong to others.
+- The questions are made from the data of the brand and the year, so a new car or brand takes part by itself. All three answers are sent at once and checked in the engine.
+- A list of prizes for each of 49 brands: three steps, and a test keeps them all different. One gem at eight booths is the most a player can win of those, once a year for each booth.
+- A car coupon goes into `promo`, like every other discount of the show, so it cannot be sold at a profit.
+- The quiz stickers have a list of their own. In `merch` they would have come with a car.
+- While this was being made the owner asked for a bag: price lists go home with the player and can be read in the garage. A list saves only its brand, place and day, because the prices follow from those. The bag is made for other things as well. It also shows the coupons, which had no place of their own.
+- A game month is a real week. A real month would leave the staff tab empty for too long, and the dealers already change on Mondays.
+- Wages are paid by the dealer and not by the player, who owns no dealer. The player earns a small fee instead, and cheaper service where the name of the dealer is good. In a simulation a player who works through all 36 dealers earns about 3,000 coins a week.
+- Good pay gives a better mood and a better name but costs budget. Low pay is mostly refused, and an empty place hurts the name of the dealer.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
