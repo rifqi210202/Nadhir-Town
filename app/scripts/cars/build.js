@@ -390,17 +390,18 @@ vec3 ownRim(float d, float a, float L){
   } else if (style > 4.5) k = design(6, d / rim, a, L);                          // crossed wires, as on the racing cars of the sixties
   return k;
 }
-/** What a turning wheel shows: the average over an arc. It stands still when whirl is 0. */
 int shopKit = 0;
-vec3 rimAt(float d, float a, float L){
-  float rim = R * .84; if (rimKit > 0 && layer == 9) shopKit = rimKit; vec3 k = shopKit > 0 ? design(shopKit, d / rim, a, L) : ownRim(d, a, L); if (whirl <= 0.) return k;
-  for (int i = 1; i < 10; i++) { float b = a + whirl * float(i) / 9.; k += shopKit > 0 ? design(shopKit, d / rim, b, L) : ownRim(d, b, L); } return k / 10.;
-}
-/** The rim with depth: spokes with a lit edge and a shadow under them, a bowl that goes in, and a polished barrel. */
+/** The rim with depth: spokes with a lit edge and a shadow under them, a bowl that goes in, and a polished barrel. A turning wheel (whirl) shows the average over an arc.
+ *  The designs stand here only once, in a loop: a shader with many copies of them takes a slow device seconds to prepare. */
 vec3 bowl(vec2 q, float L){
-  float d = length(q), a = atan(q.y, q.x), r = d / (R * .84); vec3 w = vec3(.3, .59, .11);
-  if (r > .945) { float up = -q.y / max(d, 1e-4), lip = smoothstep(.966, .972, r); vec3 k = rimAt(R * .84 * .985, a, L); return k * mix(.34 + .5 * smoothstep(-.5, 1., up) + .3 * pow(max(up, 0.), 8.), 1.08 + .18 * smoothstep(.2, 1., -up), lip) + mix(0., .1, lip) * smoothstep(.5, 1., -up); }
-  vec3 k = rimAt(d, a, L); if (whirl <= 0.) { vec2 to = q + vec2(-.0022, .0052) * (R / .36); vec3 far = rimAt(length(to), atan(to.y, to.x), L); k = clamp(k + (dot(k, w) - dot(far, w)) * vec3(.3), 0., 1.); }
+  float d = length(q), a = atan(q.y, q.x), r = d / (R * .84), wall = step(.945, r), rim = R * .84, still = step(whirl, 0.); vec3 w = vec3(.3, .59, .11), k = vec3(0.), far = vec3(0.); vec2 to = q + vec2(-.0022, .0052) * (R / .36);
+  for (int i = 0; i < 10; i++) {
+    if (i > 1 && still > .5) break; float e = mix(d, rim * .985, wall), b = a + whirl * float(i) / 9.; bool edge = i == 1 && still > .5; if (edge) { if (wall > .5) break; e = length(to); b = atan(to.y, to.x); }
+    vec3 v = shopKit > 0 ? design(shopKit, e / rim, b, L) : ownRim(e, b, L); if (edge) far = v; else k += v;
+  }
+  if (still < .5) k /= 10.;
+  if (wall > .5) { float up = -q.y / max(d, 1e-4), lip = smoothstep(.966, .972, r); return k * mix(.34 + .5 * smoothstep(-.5, 1., up) + .3 * pow(max(up, 0.), 8.), 1.08 + .18 * smoothstep(.2, 1., -up), lip) + mix(0., .1, lip) * smoothstep(.5, 1., -up); }
+  if (still > .5) k = clamp(k + (dot(k, w) - dot(far, w)) * vec3(.3), 0., 1.);
   return k * mix(.8, 1.06, smoothstep(.15, .95, r)) * (.94 + .12 * sin(a * 2. + .8));
 }
 void main(){
@@ -410,12 +411,10 @@ void main(){
   float rim = R * .84, w1 = d / R;
   if (face > .5) { c *= 1. + .55 * smoothstep(.05, .0, abs(w1 - .915)) * smoothstep(-.4, 1., q.y / max(d, 1e-4)); c = mix(c, vec3(.15), .7 * aa(abs(w1 - .955) * R - .0012)); c = mix(c, vec3(.13), .7 * aa(abs(w1 - .868) * R - .0014)); float word1 = w1 > .876 && w1 < .948 ? texture2D(letters, vec2(fract((p.z > 0. ? -a : a) / 6.28318), (w1 - .872) / .08)).r : 0.; if (whirl <= 0.) c = mix(c, vec3(.19, .195, .205) * (L + .4), word1 * .55); }
   else { float z = p.z / .19, cut1 = min(abs(abs(z) - .26), abs(abs(z) - .62)); c *= mix(.3, 1., smoothstep(.03, .06, cut1)); if (whirl <= 0.) c *= mix(.55, 1., smoothstep(.05, .12, abs(fract(a / 6.28318 * 44. + z * .35 * sign(z)) - .5) + step(abs(z), .3))); }
-  float in1 = aa(d - rim) * face; if (in1 > 0.) { if (seen > .5) c = mix(c, bowl(q, L), in1); else c = mix(c, ownRim(d, a, L) * .3, in1); }
-  if (layer == 2) { shopKit = kit; gl_FragColor = vec4(bowl(q, L), aa(d - rim) * face * seen); return; }
-  if (layer == 3) { gl_FragColor = tireDesign(kit, d / R, a, L, face, p.z / .17); gl_FragColor.a *= max(seen, 1. - face); return; }
-  if (layer == 9) {
-    if (tireKit > 0) { vec4 t = tireDesign(tireKit, d / R, a, L, face, p.z / .17); c = mix(c, t.rgb, t.a * max(seen, 1. - face)); }
-  }
+  float in1 = aa(d - rim) * face; vec3 disc = vec3(.045, .048, .054); shopKit = layer == 2 ? kit : layer == 9 ? rimKit : 0; if (in1 > 0.) { if (seen > .5) disc = bowl(q, L); c = mix(c, disc, in1); }
+  if (layer == 2) { gl_FragColor = vec4(disc, in1 * seen); return; }
+  int tread = layer == 3 ? kit : layer == 9 ? tireKit : 0;
+  if (tread > 0) { vec4 t = tireDesign(tread, d / R, a, L, face, p.z / .17); t.a *= max(seen, 1. - face); if (layer == 3) { gl_FragColor = t; return; } c = mix(c, t.rgb, t.a); }
   emit(min(c, 1.), 1., .2, 0.);
 }`;
 
