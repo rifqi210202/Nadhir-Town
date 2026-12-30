@@ -1175,6 +1175,8 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Base pictures at 1.5 times.** `show`, `turn` and `rims` are 960 by 840 a view; places are still counted in 640 by 560, and the code that cuts pixels scales by the width of the sheet. Parts, tires, lights and maps stayed at 640 to keep the repo small.
 - **Six cars got drawn faces** (Mini, Beetle, AE86, Mustang, R34, Hilux), which until now had the generic lamps of the shader.
 
+**Speed after the new paint (v2.11).** The first version of the new shaders made a live 3D car twice as slow without a graphics card, and the browser tests timed out on it. Three things brought it back to the speed of v2.10: `gloss` remembers its answer, drawn panels use `crisp` (sharp filtering) only for photographs, and the rim designs stand in the wheel shader once, in a loop, because every copy has to be compiled. The bigger sheets also slowed the dream wall (24 cars at once), so silhouettes there skip the wheel sheets and rows outside the window wait.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

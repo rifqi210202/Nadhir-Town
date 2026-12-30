@@ -84,7 +84,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S84 | `CelebWindow` | `game/celeb-window.tsx:37` | What the guest wants, and which of your cars will do |
 | S85 | `CelebRide` | `game/celeb-ride.tsx:26` | The ride itself, in four seconds: the car stops at the business, the guest gets in, fans cheer, and the guest gets out on the red carpet |
 | S86 | `Book` | `game/celeb-window.tsx:98` | Everybody who can come, with a photo of the best ride |
-| S87 | `DreamWindow` | `game/dream-window.tsx:23` | The wall with the dream cars of all neighbors |
+| S87 | `DreamWindow` | `game/dream-window.tsx:23` | The wall with the dream cars of all neighbors. 24 cars are a lot to unpack, so a silhouette goes without the sheets of the wheels, and rows outside the window wait |
 | S88 | `Desk` | `game/dream-window.tsx:58` | The car in your garage beside the picture. Every press changes one part, and nothing costs anything |
 | S89 | `Reveal` | `game/dream-window.tsx:102` | The cloth comes off, and the neighbor sees the car for the first time |
 | S90 | `SouvenirShop` | `game/sticker-window.tsx:38` | The souvenir shop of a place on the map: four stickers that you find nowhere else |
@@ -184,7 +184,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/dare.tsx` | 6 | refuseDare | S40. A challenger rings. |
 | `game/dealer.tsx` | 9 | dealerBuy | Without the brand, for under a small picture. Every car here has the same one. |
 | `game/delivery.tsx` | 4 | startDelivery | Pick an errand for one of your cars. |
-| `game/dream-window.tsx` | 23 | openDream, showDream, hintDream, leaveDream, peekDream, dressDream | S87. The wall with the dream cars of all neighbors. |
+| `game/dream-window.tsx` | 23 | openDream, showDream, hintDream, leaveDream, peekDream, dressDream | S87. The wall with the dream cars of all neighbors. 24 cars are a lot to unpack, so a silhouette goes without the sheets of the wheels, and rows outside the window wait. |
 | `game/drift-cars.ts` | 6 |  | A car from above in every direction. `shots[0]` points to the right on the screen, and the next ones turn clockwise. `wide` is how many meters of the car model a picture shows, `ground` … |
 | `game/drift-scene.ts` | 26 |  | The drift course on a canvas, seen from above like the garage. Everything here is drawn by code: the road, the towns beside it, the marks of the tires and the smoke. |
 | `game/drift-window.tsx` | 27 | startDrift, finishDrift | The course as a small map. |
