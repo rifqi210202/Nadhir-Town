@@ -1,7 +1,7 @@
 // Photographs the cars for render.mjs. What a car looks like is in build.js.
 import * as THREE from "three";
 import { cars } from "./models.js";
-import { bodyKits, build, eye, ghost, kit, layer, lightKits, live, neonGround, podLamps, shadow, spanOf, swell, tint } from "./build.js";
+import { bodyKits, build, crisp, eye, ghost, kit, layer, lightKits, live, neonGround, podLamps, shadow, spanOf, swell, tint } from "./build.js";
 import { CELL, places } from "./cells.js";
 
 import "./nets.js";
@@ -10,7 +10,7 @@ import "./nets.js";
 const W = 640, H = 560, SS = 3, FINE = 1.5;
 const views = { show: { turn: -0.72, tilt: 13, lens: 20 }, front: { turn: -Math.PI / 4, tilt: 30 }, rear: { turn: Math.PI / 4, tilt: 30 }, side: { turn: 0, tilt: 7 } };
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
-renderer.setSize(W * SS, H * SS, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
+crisp.value = 2; renderer.setSize(W * SS, H * SS, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0, 0);
 
 const shoot = (scene, cam, x, left, top, k = 1) => { renderer.render(scene, cam); x.imageSmoothingQuality = "high"; x.drawImage(renderer.domElement, left, top, W * k, H * k); };
 const turns = ["front", "rear", "side"];

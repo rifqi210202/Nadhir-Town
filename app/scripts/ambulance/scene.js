@@ -1,7 +1,8 @@
 // The six ambulances of the hospital in 3D, from the first Colt L300 to the Alphard, and the yard they wait in. Photographed by render.mjs.
 // They are built like every car of the game (scripts/cars) from `ambulances` in models.js; here they get their livery and the lights on the roof.
 import * as THREE from "three";
-import { eye, layer, live } from "../cars/build.js";
+import { crisp, eye, layer, live } from "../cars/build.js";
+crisp.value = 2;
 import { ambulances } from "../cars/models.js";
 import { makeAmbulance } from "./parts.js";
 import { yard } from "./yard.js";

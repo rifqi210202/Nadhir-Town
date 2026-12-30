@@ -60,6 +60,7 @@ Semuanya di shader `scripts/cars/build.js` dan berlaku untuk semua mobil sekalig
 - `swell` membuat moncong dan buritan tidak rata. Pelat nomor (`findPlates`) memakainya juga, jadi jangan menghitung letaknya sendiri.
 - `bowl` memberi kedalaman pelek, `behind` cakram remnya. Jangan menambah kaliper, karena rodanya diputar sebagai gambar di balapan.
 - `FINE` di `scene.js` adalah ketajaman lembar `show`, `turn`, dan `rims` (1,5 kali 640 × 560). Letak di `car-sheets.json` tetap dihitung dalam 640 × 560. Kode yang memotong piksel sendiri harus mengalikan dengan lebar gambar.
+- Shader ini juga dipakai 3D langsung, jadi harus ringan. Pembacaan gambar (`texture2D`) dan `anisotropy` paling mahal: foto memakai `crisp.value = 2`, 3D langsung tidak. Ukur sebelum dan sesudah di browser tanpa kartu grafis. Kalau lebih lambat dari sebelumnya, tes browser gagal di layar 3D karena klik melewati batas waktu.
 - Setelah mengubah `build.js`, jalankan juga: `node scripts/cars/ev-sheet.mjs`, `npm run travel`, `ambulance`, `trucks`, `angkot`, dan `works`, karena semuanya memakai cat, kaca, atau roda yang sama.
 
 ## 4. Muka dan ekor di `scripts/cars/panels.js`, objek `art`

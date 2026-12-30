@@ -1,6 +1,7 @@
 // The nineteen angkots on one sheet, seen from their left, where the open door is. Photographed by render.mjs.
 import * as THREE from "three";
-import { eye, layer, live } from "../cars/build.js";
+import { crisp, eye, layer, live } from "../cars/build.js";
+crisp.value = 2;
 import { yard } from "../trucks/yard.js";
 import { angkots } from "./models.js";
 import { angkotPaint, makeAngkot } from "./parts.js";

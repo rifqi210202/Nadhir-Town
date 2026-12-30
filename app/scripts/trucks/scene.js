@@ -1,6 +1,7 @@
 // The trucks of Nadh Truck in 3D: seven cabs from `trucks` in scripts/cars/models.js, built like every car of the game, and behind each what the renter needs, in the livery of the renter. Nadh Truck is only the name of the business, so it is on the warehouse and never on a truck. Photographed by render.mjs.
 import * as THREE from "three";
-import { eye, layer, live } from "../cars/build.js";
+import { crisp, eye, layer, live } from "../cars/build.js";
+crisp.value = 2;
 import { trucks } from "../cars/models.js";
 import { bodyNames, truckBack, truckCab, truckFoot, truckPaint } from "./parts.js";
 import { yard } from "./yard.js";

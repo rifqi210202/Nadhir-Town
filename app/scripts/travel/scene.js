@@ -1,7 +1,8 @@
 // The vans of the travel office in 3D, and the long road from Jakarta to Bandung under them. Photographed by render.mjs.
 // The vans are built like every car of the game (scripts/cars), only with another shape from `vans` in models.js.
 import * as THREE from "three";
-import { eye, layer, live } from "../cars/build.js";
+import { crisp, eye, layer, live } from "../cars/build.js";
+crisp.value = 2;
 import { vans } from "../cars/models.js";
 import { makeVan } from "./parts.js";
 import { route } from "./route.js";

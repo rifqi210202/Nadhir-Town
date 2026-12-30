@@ -150,13 +150,15 @@ vec2 around(vec3 r){
   return vec2(mix(sky, mix(road, .1, smoothstep(-.09, h, r.y)), under), under);
 }
 float fresnel(vec3 N){ return .05 + .95 * pow(1. - clamp(dot(N, eye), 0., 1.), 4.2); }
-/** Paint under its clear coat: darker where it mirrors the road, with a crisp line where the sky begins. */
-float coat(vec3 N){ vec2 e = around(reflect(-eye, N)); return light(N) * mix(1.03, .82, e.y); }
 vec3 N(){ vec3 m = normalize(n); return gl_FrontFacing ? m : -m; }
+vec2 env; float shone = -1.;                  // what gloss found, because every part asks for it several times
 float gloss(vec3 N){
-  vec3 r = reflect(-eye, N); vec2 e = around(r); float s = max(dot(r, normalize(vec3(-.25, .85, .45))), 0.), lamp = smoothstep(.985, .992, s) * .55 + pow(s, 260.) * .5 + pow(s, 26.) * .2;
-  float soft = smoothstep(.52, .56, r.y) * (1. - smoothstep(.74, .86, r.y)) * smoothstep(-.75, -.2, r.x + r.z * .3); return clamp(lamp + soft * .15 + e.x * (1. - e.y * .75) * fresnel(N) * .9, 0., .92);
+  if (shone >= 0.) return shone;
+  vec3 r = reflect(-eye, N); vec2 e = around(r); env = e; float s = max(dot(r, normalize(vec3(-.25, .85, .45))), 0.), lamp = smoothstep(.985, .992, s) * .55 + pow(s, 260.) * .5 + pow(s, 26.) * .2;
+  float soft = smoothstep(.52, .56, r.y) * (1. - smoothstep(.74, .86, r.y)) * smoothstep(-.75, -.2, r.x + r.z * .3); return shone = clamp(lamp + soft * .15 + e.x * (1. - e.y * .75) * fresnel(N) * .9, 0., .92);
 }
+/** Paint under its clear coat: darker where it mirrors the road, with a crisp line where the sky begins. */
+float coat(vec3 N){ gloss(N); return light(N) * mix(1.03, .82, env.y); }
 void emit(vec3 col, float solid, float shade, float shine){
   if (layer == 7) {                                       // the map of the body for liveries: ten bits for each place, three for the panel
     if (dressed < .5 || ghost > .5 || !gl_FrontFacing) { gl_FragColor = vec4(0.); return; }
@@ -188,8 +190,8 @@ void main(){
     vec2 at = (vec2(u, y) - frame.xy) / frame.zw; float on = (1. - smoothstep(.72, .9, b.y)) * (1. - neat * smoothstep(.115, .15, min(u, frame.z - u) - az) * smoothstep(.04, .12, b.y) * (1. - smoothstep(.25, .5, abs(b.z))));
     vec4 k = texture2D(ink, at) * on; c = k.rgb * (L * .45 + .6) / max(k.a, 1e-3); s = k.a;
     L *= mix(1., texture2D(shade, at).r * 2., on);
-    vec2 mm = .001 / frame.zw; float over1 = texture2D(ink, at + vec2(0., 7.) * mm).a, under1 = texture2D(ink, at - vec2(0., 7.) * mm).a, before = texture2D(ink, at - vec2(6., 0.) * mm).a, after = texture2D(ink, at + vec2(6., 0.) * mm).a;
-    lift = on * (1. - s) * (max(over1 - k.a, 0.) * .2 - max(under1 - k.a, 0.) * .16 + (after - before) * .1);                       // every gap has an edge that catches the light and one that does not
+    vec2 mm = .001 / frame.zw; float over1 = k.a, under1 = k.a; if (on > .02) { over1 = texture2D(ink, at + vec2(4., 7.) * mm).a; under1 = texture2D(ink, at - vec2(4., 7.) * mm).a; }
+    lift = on * (1. - s) * (max(over1 - k.a, 0.) * .2 - max(under1 - k.a, 0.) * .16);                       // every gap has an edge that catches the light and one that does not
     vec4 e = texture2D(lamps, at); lit = e.r * on; brake = e.g * on; hot = e.b;
     float deep = dot(k.rgb, vec3(.3, .59, .11)), any = max(lit, brake), end = smoothstep(.5, .75, abs(b.x));
     if (any > .01) {                                                                                                               // a lamp is a bowl under a rounded glass
@@ -275,9 +277,9 @@ void main(){
   if (layer == 4) { gl_FragColor = vec4(mix(mix(tint, vec3(1.), hot * .75), vec3(1., .2, .16), step(lit, brake)), max(lit, brake)); return; }
   float shadeLow = mix(.66, 1., smoothstep(sill, sill + .5, y) * (1. - drawn * .35) + drawn * .35) * (1. + .1 * side * smoothstep(.12, .0, abs(y - T + .2)));
   for (int i = 0; i < 2; i++) shadeLow *= 1. - .3 * side * smoothstep(.14, 0., length(vec2(p.x - (i == 0 ? wheels.x : wheels.y), y - wheelR)) - wheelR - .04);
-  float at1 = around(reflect(-eye, m)).y, foot = smoothstep(sill + .16, sill, y) * (1. - smoothstep(.2, .6, b.y));
+  float sun1 = gloss(m), at1 = env.y, foot = smoothstep(sill + .16, sill, y) * (1. - smoothstep(.2, .6, b.y));
   c = mix(c, vec3(.1, .105, .115), shut * .8 * (1. - s)); s = max(s, shut * .8);
-  emit(min(c + gloss(m) * s * .32, 1.), s, L * mix(1.04, .8, at1) * shadeLow * (1. - .16 * foot) + lift, clamp(gloss(m) * (1. - s * .85) + max(lift, 0.) * .5, 0., .95));
+  emit(min(c + sun1 * s * .32, 1.), s, L * mix(1.04, .8, at1) * shadeLow * (1. - .16 * foot) + lift, clamp(sun1 * (1. - s * .85) + max(lift, 0.) * .5, 0., .95));
   if (layer == 9) gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(mix(tint, vec3(1.), hot * .75), vec3(1., .2, .16), step(lit, brake)), max(lit, brake) * lampOn);
 }`;
 
@@ -295,7 +297,7 @@ void main(){
     g = max(aa(max(max(glass.y + .05 - p.x, across), low.y + lift - p.y)), aa(max(max(p.x - glass.x + .05, across), low.x + lift - p.y)));
   }
   vec3 r = reflect(-eye, m); float paneOwn = 0.;
-  vec2 sky = around(r); float F = fresnel(m);
+  gloss(m); vec2 sky = env; float F = fresnel(m);
   vec3 col = mix(vec3(.05, .062, .088), vec3(.1, .122, .165), smoothstep(-.3, .9, r.y));                                           // dark tinted glass, lighter to the top, with the sky on it
   col += vec3(.62, .74, .86) * sky.x * (1. - sky.y) * (F * .5 + .035);
   float streak = smoothstep(.06, .05, abs(fract((p.x + p.y * .9 - p.z * .35) * .9) - .5) - .07);
@@ -323,7 +325,7 @@ void main(){
     if (side < .5 || p.x < tower.w) { float edge = aa(d - .012); red = aa(d); col = mix(col, vec3(.09, .05, .055), edge); col = mix(col, mix(vec3(.62, .05, .05), vec3(1., .3, .24), smoothstep(-.5, .9, az * 3. - 1.7 + up * .3)), red); solid = max(solid, edge); }
   }
   if (layer == 4) { gl_FragColor = vec4(1., .2, .16, red); return; }
-  float up2 = around(r).y, tuck2 = smoothstep(belt + .1, belt - .02, p.y); emit(min(col + gloss(m) * solid * (g > .5 ? .35 : .18), 1.), solid, L * mix(1.04, .8, up2) * (1. - .22 * tuck2), gloss(m) * (1. - solid));
+  float up2 = env.y, tuck2 = smoothstep(belt + .1, belt - .02, p.y); emit(min(col + gloss(m) * solid * (g > .5 ? .35 : .18), 1.), solid, L * mix(1.04, .8, up2) * (1. - .22 * tuck2), gloss(m) * (1. - solid));
   if (layer == 9) gl_FragColor.rgb = mix(gl_FragColor.rgb, grey < .5 ? 2. * grey * film.rgb : 1. - 2. * (1. - grey) * (1. - film.rgb), pane * film.a);
 }`;
 
@@ -422,6 +424,8 @@ export const eye = new THREE.Vector3(), layer = { value: 0 }, kit = { value: 1 }
 export const live = { paint: { value: new THREE.Vector3(1, 1, 1) }, film: { value: new THREE.Vector4(0, 0, 0, 0) }, lampOn: { value: 0 }, rimKit: { value: 0 }, tireKit: { value: 0 }, skin: { value: null }, skinned: { value: 0 }, /** Over which arc the spokes are smeared, see roll.js. */ whirl: { value: 0 } };
 /** Dots per metre in the drawn panels. The game uses less, to be kind to the memory of a phone. */
 export const detail = { value: 1000 };
+/** More than 1 for photographs: drawn panels stay sharp at a flat angle. It costs a browser without a graphics card half its speed, so the live cars go without. */
+export const crisp = { value: 1 };
 export const mat = (fragmentShader, u, shared = {}) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader, side: THREE.DoubleSide, uniforms: { layer, kit, ghost, tint, ...live, dressed: { value: 0 }, span: { value: new THREE.Vector4(0, 1, 0, 1) }, wide: { value: 1 }, lamps: { value: null }, over: { value: null }, overLamps: { value: null }, frameTop: { value: new THREE.Vector4(0, 0, 1, 1) }, topped: { value: 0 }, eye: { value: eye }, drawn: { value: 0 }, ink: { value: null }, shade: { value: null }, frame: { value: new THREE.Vector4(0, 0, 1, 1) }, ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v?.isTexture || v?.isVector4 ? v : Array.isArray(v) ? (v.length === 4 ? new THREE.Vector4(...v) : new THREE.Vector2(...v)) : v }])), ...shared } });
 
 /** A canvas measured in car units with y up. */
@@ -429,7 +433,7 @@ function sheet(x, y, w, h, fill) {
   const S = detail.value, cv = document.createElement("canvas"); cv.width = w * S; cv.height = h * S;
   const g = cv.getContext("2d"); if (fill) { g.fillStyle = fill; g.fillRect(0, 0, cv.width, cv.height); }
   g.setTransform(S, 0, 0, -S, -x * S, (y + h) * S);
-  return { g, frame: new THREE.Vector4(x, y, w, h), texture: () => { const t = new THREE.CanvasTexture(cv); t.premultiplyAlpha = !fill; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; return t; } };
+  return { g, frame: new THREE.Vector4(x, y, w, h), texture: () => { const t = new THREE.CanvasTexture(cv); t.premultiplyAlpha = !fill; t.anisotropy = crisp.value > 1 ? 8 : fill ? 1 : 2; t.minFilter = THREE.LinearMipmapLinearFilter; return t; } };
 }
 function drawnPanels(c) {
   if (!c.panels && !c.face && !c.art) return { body: {}, cabin: {} };
