@@ -7,6 +7,7 @@ export const createBench = async (...a: Parameters<Live["createBench"]>) => (awa
 export const createStrip = async (...a: Parameters<Live["createStrip"]>) => (await load()).createStrip(...a);
 export const createDyno = async (...a: Parameters<Live["createDyno"]>) => (await load()).createDyno(...a);
 export const createTaxi = async (...a: Parameters<Live["createTaxi"]>) => (await load()).createTaxi(...a);
+export const createCarWash = async (...a: Parameters<Live["createCarWash"]>) => (await load()).createCarWash(...a);
 export const createSchool = async (...a: Parameters<Live["createSchool"]>) => (await load()).createSchool(...a);
 export const makeShell = async (...a: Parameters<Live["makeShell"]>) => (await load()).makeShell(...a);
 export const shootCar = async (...a: Parameters<Live["shootCar"]>) => (await load()).shootCar(...a);

@@ -16,10 +16,11 @@ import { aidCalls } from "@/game/ambulance";
 import { truckCalls } from "@/game/trucks";
 import { angkotCalls } from "@/game/angkot";
 import { busCalls } from "@/game/bus";
+import { washCalls } from "@/game/carwash";
 import { companies, INSURE, insureCalls } from "@/game/insure";
 import { TRAVEL, travelCalls } from "@/game/travel";
 import { TOW, towCalls } from "@/game/tow";
-import { SpkluIcon, InsureIcon, TruckIcon, AngkotIcon, BusIcon, AmbulanceIcon, TravelIcon, TaxiIcon, SchoolIcon, TowIcon } from "@/components/ui/game-icons";
+import { SpkluIcon, InsureIcon, TruckIcon, AngkotIcon, BusIcon, SpongeIcon, AmbulanceIcon, TravelIcon, TaxiIcon, SchoolIcon, TowIcon } from "@/components/ui/game-icons";
 import { townWaits } from "@/game/celeb";
 import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
@@ -63,7 +64,7 @@ const Ground = memo(function Ground({ own }: { /** Your businesses as id:spot:st
 });
 
 /** S54. The town from above: your own place, everybody you can visit, and the dealer. Every pin is a button; the drawing under it is only a picture. */
-export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onAid, onTruck, onAngkot, onBus, onInsure, onGifts }: { onInsure: () => void; onTruck: () => void; onAngkot: () => void; onBus: () => void; onAid: () => void; onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId | "ev"; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
+export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onAid, onTruck, onAngkot, onBus, onWash, onInsure, onGifts }: { onInsure: () => void; onTruck: () => void; onAngkot: () => void; onBus: () => void; onWash: () => void; onAid: () => void; onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId | "ev"; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
   const [site, setSite] = useState<LandId | undefined>(), /* The second half of a double click on Finish now would land on the map behind it. */ [hold, setHold] = useState(false);
   useEffect(() => { if (!hold) return; const id = setTimeout(() => setHold(false), 1500); return () => clearTimeout(id); }, [hold]);
   const [ev, setEv] = useState<string | null>(null), [seen, setSeen] = useState(show === "ev"), [plug, setPlug] = useState(false);
@@ -72,7 +73,7 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
   const middle = ([x, y]: [number, number, number]) => { const p = iso(x, y, 0.5); return { x: (p.x - VIEW.x) / VIEW.w, y: (p.y - VIEW.y) / VIEW.h }; };
   const /* The whole map at once is small, so the pins shrink with it and leave out their names. */ pin = "origin-bottom in-data-[step=0]:scale-60 max-md:in-data-[step=0]:scale-45 absolute flex -translate-x-1/2 -translate-y-full flex-col items-center", ball = "relative grid size-11 place-items-center rounded-pill border-3 shadow-pop transition group-hover:-translate-y-1 md:size-14 short:size-10!";
   const tag = (text: ReactNode) => <span aria-hidden className="-mt-1 flex in-data-[step=0]:hidden items-center gap-0.5 rounded-pill border-2 border-surface bg-hud px-1.5 text-xs leading-4 font-bold whitespace-nowrap text-on-hud md:px-2 md:text-sm md:leading-5 short:text-xs! short:leading-4!">{text}</span>;
-  const icons: Record<LandId, typeof BizIcon> = { taxi: TaxiIcon, travel: TravelIcon, tow: TowIcon, hospital: AmbulanceIcon, truck: TruckIcon, angkot: AngkotIcon, bus: BusIcon };
+  const icons: Record<LandId, typeof BizIcon> = { taxi: TaxiIcon, travel: TravelIcon, tow: TowIcon, hospital: AmbulanceIcon, truck: TruckIcon, angkot: AngkotIcon, bus: BusIcon, wash: SpongeIcon };
   /** A building site has a pin too, with the time it still needs. */
   const works = (p: Plot, name: string) => { const Icon = icons[p.id], left = formatTime((p.ready - now) / 1000, lang); return (
     <button type="button" data-works={p.id} onClick={() => setSite(p.id)} style={put(pinAt(p))} className={clsx("group", pin)} aria-label={t(`${name}, sedang dibangun, selesai dalam ${left}`, `${name}, being built, done in ${left}`)}>
@@ -114,6 +115,9 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
         {(() => { const plot = plotOf(state, "bus"); if (!plot) return null; if (!standing(state, "bus", now)) return works(plot, t("Terminal Bus", "Bus Terminal")); const calls = busCalls(state, now); return (
           <button type="button" onClick={onBus} style={put(pinAt(plot))} className={clsx("group", pin)} aria-label={calls ? t("Terminal Bus, ada yang menunggu", "Bus Terminal, something is waiting") : t("Terminal Bus", "Bus Terminal")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><BusIcon className={"size-8 md:size-10 short:size-7!"} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag("Terminal")}</button>); })()}
+        {(() => { const plot = plotOf(state, "wash"); if (!plot) return null; if (!standing(state, "wash", now)) return works(plot, t("Cuci mobil", "Car wash")); const calls = washCalls(state, now); return (
+          <button type="button" onClick={onWash} style={put(pinAt(plot))} className={clsx("group", pin)} aria-label={calls ? t("Cuci mobil, ada yang menunggu", "Car wash, something is waiting") : t("Cuci mobil", "Car wash")}>
+            <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><SpongeIcon className={"size-8 md:size-10 short:size-7!"} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(t("Cuci mobil", "Car wash"))}</button>); })()}
         {(() => { const plot = plotOf(state, "truck"); if (!plot) return null; if (!standing(state, "truck", now)) return works(plot, "Nadh Truck"); const calls = truckCalls(state, now); return (
           <button type="button" onClick={onTruck} style={put(pinAt(plot))} className={clsx("group", pin)} aria-label={calls ? t("Nadh Truck, ada yang menunggu", "Nadh Truck, something is waiting") : "Nadh Truck"}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><TruckIcon className={"size-8 md:size-10 short:size-7!"} />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag("Nadh Truck")}</button>); })()}
