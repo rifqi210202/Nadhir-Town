@@ -21,7 +21,7 @@ export function HallStage({ name, color, cars, cups, view: from = "all", pick: f
   const { lang, t } = useLang(), three = useRef<HTMLCanvasElement>(null), plain = useRef<HTMLCanvasElement>(null), hall = useRef<Hall | null>(null), fingers = useRef(new Map<number, { x: number; y: number }>()), [show, setShow] = useState<"" | "3d" | "soft">(""), [view, setView] = useState<View>(from), [page, setPage] = useState(0), [lot, setLot] = useState(0), [pick, setPick] = useState(first);
   const box = useRef<HTMLDivElement>(null);
   const pages = pagesOf(cups), at = Math.min(page, pages - 1), lots = Math.max(1, Math.ceil(cars.length / CARS)), parked = cars.slice((lot % lots) * CARS, (lot % lots) * CARS + CARS), key = JSON.stringify([view, parked, cups, at, pick, lang]);
-  const put = (h: Hall) => h.set({ view: view === "all" && box.current && box.current.clientWidth < box.current.clientHeight * 1.8 ? "near" : view, cars: parked, cups, page: at, words: (c) => plate(c, lang), pick }), latest = useRef(put); useEffect(() => { latest.current = put; });
+  const put = (h: Hall) => h.set({ view: view === "all" && box.current && box.current.clientWidth < box.current.clientHeight * 2.1 ? "near" : view, cars: parked, cups, page: at, words: (c) => plate(c, lang), pick }), latest = useRef(put); useEffect(() => { latest.current = put; });
   useEffect(() => {
     let off = false, id = 0, given = false; const o = { color, name, calm: matchMedia("(prefers-reduced-motion: reduce)").matches };
     const start = (h: Hall, kind: "3d" | "soft") => { if (off) return h.dispose(); hall.current?.dispose(); hall.current = h; latest.current(h); setShow(kind); };

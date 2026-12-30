@@ -12,9 +12,9 @@ export const bigAt = (i) => [BIG_X[i % 4], WALL + 1.2, [0.95, 0.7, 0.5, 0.4][i %
 export const spotOf = (i, n) => ({ x: n === 1 ? 10.6 : CAR_X[i], z: 1.1, h: Math.PI / 2 + 0.42 });
 /** Where the camera goes. */
 export const VIEWS = {
-  all: { name: "all", x: 3, y: 2.3, z: -1.5, yaw: 0, tilt: 10, wide: 27 },
+  all: { name: "all", x: 3, y: 2.3, z: -1.5, yaw: 0, tilt: 10, wide: 19.5 },
   /** On a narrow picture, like that of a phone, the whole room would be tiny: this looks at the cars, the big trophies and the end of the rack. */
-  near: { name: "near", x: 5.4, y: 1.75, z: 0.2, yaw: -10, tilt: 11, wide: 17 },
+  near: { name: "near", x: 6.4, y: 1.75, z: 0.2, yaw: -10, tilt: 11, wide: 17 },
   cars: { name: "cars", x: 11.4, y: 1.35, z: 0.8, yaw: 4, tilt: 12, wide: 13.5 }, car: { name: "car", x: 10.6, y: 1.1, z: 1, yaw: 4, tilt: 11, wide: 8 },
   cups: { name: "cups", x: -3.6, y: 2.35, z: -4.4, yaw: 0, tilt: 6, wide: 17.4 },
 };

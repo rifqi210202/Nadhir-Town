@@ -120,7 +120,7 @@ export function advice(x: Loop, r: Race): "gas" | "lift" | "brake" {
 /** The yellow flag: everybody lines up again in the same order, and two laps are left. */
 function lineUp(x: Loop, r: Race) {
   const line = (r.laps - 1) * x.lap, order = r.cars.map((_, i) => i).sort((a, b) => r.cars[b].s - r.cars[a].s || a - b); r.overtime = true; r.extra = false; r.yellow = RACE.yellow; r.laps++;
-  order.forEach((i, at) => { const c = r.cars[i], lane = at % 2 ? 2 : 1; Object.assign(c, { s: line - (4 + Math.floor(at / 2) * 5.6 + (at % 2) * 1.4), v: 0, lane, off: laneAt(lane), laps: r.laps - 3, lapFrom: r.tick, heat: Math.min(c.heat, 0.3), limp: 0, push: 0, fuel: Math.max(c.fuel, 0.75), wear: c.wear * 0.6, call: false, pit: 0, busy: 0 }); });
+  order.forEach((i, at) => { const c = r.cars[i], lane = at % 2 ? 2 : 1; Object.assign(c, { s: line - (4 + Math.floor(at / 2) * 5.6 + (at % 2) * 1.4), v: 0, lane, off: laneAt(lane), laps: r.laps - 2, lapFrom: r.tick, heat: Math.min(c.heat, 0.3), limp: 0, push: 0, fuel: Math.max(c.fuel, 0.75), wear: c.wear * 0.6, call: false, pit: 0, busy: 0 }); });
 }
 /** One step of a sixtieth of a second for everybody. Changes `r`. */
 export function step(x: Loop, r: Race) {
