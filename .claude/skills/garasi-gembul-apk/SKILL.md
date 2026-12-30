@@ -42,6 +42,7 @@ Jangan membaca `engine.ts` atau `catalog.ts` utuh. Cari dulu di peta, lalu buka 
 - **Uang dan hadiah hanya berubah di `engine.ts`**, lewat `act(aksi, input, tag)`. Layar tidak menghitung sendiri. Aksi dengan `tag` sama dalam 0,6 detik dianggap ketuk ganda.
 - **Bentuk simpanan sama dengan web**: kunci `garage-save-v1`, `id` katalog tidak berubah. Pemain pindah dari web ke APK lewat Cadangkan dan Pulihkan (`makeBackup`, `readBackup` di `save.ts`).
 - **Tiru layar web, jangan mengarang.** Teks dua bahasa, warna, dan susunannya sama. Hadiah acak tetap menampilkan peluangnya. Kalau ada fitur yang belum dibuat, katakan.
+- **Mobil selalu model 3D aslinya dan tajam.** Kata pemilik untuk test drive dan servis di dealer (v2.14): bentuk mobil harus sesuai mobilnya dan *"kualitas grafiknya jangan diturunkan"*. Jangan menurunkan ketajaman sendiri di HP lambat pada dua layar itu.
 - **Versi web tidak boleh rusak.** Kalau file di `app` harus diubah, jalankan `npm test`, `npm run typecheck`, dan `npm run e2e` di `app` sebelum commit.
 - **Repo ini terbuka untuk umum.** Jangan pernah commit `.jks`, `.keystore`, kata sandi, atau APK.
 

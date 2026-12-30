@@ -6,4 +6,6 @@ export { createStrip } from "../strip/live.js";
 export { createDyno } from "../dyno/live.js";
 export { createTaxi } from "../taxi/live.js";
 export { createCarWash } from "../carwash/live.js";
+export { createDealer } from "../dealer/live.js";
+export { createDealerSoft } from "../dealer/soft.js";
 export { createSchool } from "../school/live.js";

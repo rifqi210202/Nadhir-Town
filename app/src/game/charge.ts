@@ -36,7 +36,7 @@ export const WALLBOX = "wallbox", chargers: readonly string[] = [WALLBOX, "charg
 export const isCharger = (item: string) => chargers.includes(item);
 export const isElectric = (c: Pick<OwnedCar, "model">) => isEv(c.model);
 /** What an electric car has instead of oil, plugs and an air filter. The ids, prices and times stay the same, so a car keeps what is known about it. */
-const evCare: Partial<Record<CareId, Text>> = { oil: ["Cek baterai", "Battery check"], plugs: ["Cek pendingin", "Coolant check"], filter: ["Saringan kabin", "Cabin filter"] }, careEv: Care[] = care.map((k) => ({ ...k, name: evCare[k.id] ?? k.name }));
+const evCare: Partial<Record<CareId, Text>> = { oil: ["Cek baterai", "Battery check"], plugs: ["Cek pendingin", "Coolant check"], filter: ["Saringan kabin", "Cabin filter"], align: ["Rotasi ban", "Tire rotation"], aki: ["Software BMS", "BMS software"], gear: ["Motor dan port cas", "Motor and charging port"] }, careEv: Care[] = care.map((k) => ({ ...k, name: evCare[k.id] ?? k.name }));
 /** What wears on this car, each part under its own name. */
 export const careFor = (c: Pick<OwnedCar, "model">) => (isElectric(c) ? careEv : care);
 /** The dealer where this car charges for free. */

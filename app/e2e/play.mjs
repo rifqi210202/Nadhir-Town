@@ -10,6 +10,7 @@ import { music } from "./music.mjs";
 import { more } from "./more.mjs";
 import { people } from "./people.mjs";
 import { electric } from "./ev.mjs";
+import { dealers } from "./dealer.mjs";
 import { wheels } from "./wheels.mjs";
 import { chromium, devices, GL, open, score } from "./open.mjs";
 /** Whatever a daily mission can ask for, so a new kind is never forgotten here. */
@@ -130,7 +131,7 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
   await patch((s) => { delete s.can; s.fuel = { amount: 5, at: 0 }; for (const c of s.cars) { delete c.fuel; delete c.care; delete c.shop; } }); await page.getByRole("navigation").waitFor(); await menu("Balapan"); check(await page.getByText("Bensin 14 dari 14", { exact: true }).isVisible(), "a save from before cars had tanks still opens"); await close();
   await patch((s) => { s.coins = 0; s.level = 1; s.xp = 0; }); await button("Lapak 1: mulai kerja").click(); check(await button("Cuci kilat, koin kurang").isDisabled(), "a job you cannot afford is off"); await shot("S06-poor"); await close();
   // Backup: out as a file, back in after a change, and on a device that never saw the game
-  { await patch((s) => { s.coins = 4321; s.level = 5; s.xp = 1000; delete s.fuel; s.can = 5; const care = { at: Date.now(), races: 1 }; for (const c of s.cars) c.care = { oil: care, plugs: care, brakes: care, filter: care }; }); await menu("Atur"); await shot("S23-cadangan"); await fits("settings"); const file = page.waitForEvent("download"); await button("Cadangkan", true).click(); const got = await file; check(/^cadangan-garasi-tester1-\d{4}-\d\d-\d\d\.json$/.test(got.suggestedFilename()), "the backup is saved as a file"); await page.getByText("Cadangan dibuat").first().waitFor();
+  { await patch((s) => { s.coins = 4321; s.level = 5; s.xp = 1000; delete s.fuel; s.can = 5; const care = { at: Date.now(), races: 1 }; for (const c of s.cars) c.care = { oil: care, plugs: care, brakes: care, filter: care, align: care, aki: care, gear: care }; }); await menu("Atur"); await shot("S23-cadangan"); await fits("settings"); const file = page.waitForEvent("download"); await button("Cadangkan", true).click(); const got = await file; check(/^cadangan-garasi-tester1-\d{4}-\d\d-\d\d\.json$/.test(got.suggestedFilename()), "the backup is saved as a file"); await page.getByText("Cadangan dibuat").first().waitFor();
     const text = await readFile(await got.path(), "utf8"), json = (name, body) => ({ name, mimeType: "application/json", buffer: Buffer.from(body) }), backup = json("cadangan.json", text), before = JSON.stringify(await save()), input = page.getByLabel("File cadangan"), pick = page.getByRole("group", { name: "Isi cadangan" }), seen = async () => { await page.waitForTimeout(150); const b = await button("Pakai cadangan ini").boundingBox(); return b.y >= 0 && b.y + b.height <= page.viewportSize().height; };
     check(JSON.stringify(JSON.parse(text).save) === before, "the file holds the whole garage"); await close(); await patch((s) => { s.coins = 7; s.name = "Lain"; }); const other = JSON.stringify(await save()); await menu("Atur");
     await input.setInputFiles(json("foto.json", "bukan cadangan")); await page.getByRole("alert").filter({ hasText: "bukan cadangan Garasi Gembul" }).waitFor(); await shot("S23-salah"); check(JSON.stringify(await save()) === other, "a wrong file is explained and changes nothing");
@@ -145,7 +146,7 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
 const lanes = Number(process.env.LANES) || Math.max(2, cpus().length);
 // PART=people plays only that part.
-for (const parts of [[more, people, tune, electric, wheels, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
+for (const parts of [[more, people, tune, electric, dealers, wheels, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
   const queue = parts.flatMap((part) => sizes.map((size) => [part, size])), runs = [], run = async (part, [kind, options]) => {
     const helpers = await open(part === people || part === wheels ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
     if (part !== more && part !== music) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine

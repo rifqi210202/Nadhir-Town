@@ -107,6 +107,17 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 
 Taxi online memakai mobil pribadimu, jadi tidak punya kendaraan sendiri.
 
+## Layanan di dealer
+
+Dealer Ferrari dan 36 dealer di Distrik EV punya tab **Servis**, **Tukar tambah**, dan **Test drive**, dengan bay servis dan jalur test drive 3D yang menyatu dengan gedung tiap merek.
+
+- **Test drive:** gratis, 90 detik, dengan mobil yang sedang dipajang. Mobilnya model 3D aslinya, dan boleh diulang. Tombol **Selesai, kembali ke dealer** mengakhirinya kapan saja.
+- **Servis:** pilih bagian yang mau dikerjakan, dan kondisinya langsung kembali baru. Ferrari menerima semua mobil bensin, dealer listrik semua mobil listrik, dan setiap merek juga menerima mobil mereknya sendiri. Tarifnya 1,1 sampai 2,4 kali harga bengkel, tergantung merek.
+- **Tukar tambah:** mobil lamamu dihargai 64 sampai 80% dari harga pasar, lebih tinggi kalau mereknya sama, ditambah setengah harga part-nya. Kamu membayar selisihnya, jadi mobil barunya harus lebih mahal.
+- **Promo mingguan:** setiap dealer punya satu, berganti setiap Senin pukul 07.00 WIB, dan sisa waktunya tertulis di layar.
+
+Bagian yang diservis sekarang tujuh. Bensin: oli mesin, tune-up, kampas rem, filter udara, spooring, aki, dan oli transmisi. Listrik: baterai, pendingin baterai, kampas rem regeneratif, filter kabin, rotasi ban, software BMS, serta motor dan port cas.
+
 ## Distrik EV
 
 1. Buka **Peta kunjungan**, lalu ketuk **Distrik EV**. Ada 36 dealer mobil listrik, satu per merek, masing-masing dengan bentuk gedung sendiri.
@@ -127,7 +138,7 @@ Mobil listrik memakai **baterai**, bukan bensin. Satu balapan memakai 2 baterai.
 - **Alat cas mobil listrik** dibeli di Tata, di SPKLU, atau di jendela mobilnya: 3.000 koin atau 6 gems. Satu alat untuk satu mobil sekali cas, dan alatnya harus berdiri di garasi.
 - Listrik garasi memakai **token prabayar**: 20 kWh 200 koin, 50 kWh 475 koin, atau 100 kWh 900 koin. Setiap token punya nomor 20 angka dan langsung masuk ke meteran. Setiap garasi mulai dengan 20 kWh gratis.
 - **Balapan** mobil listrik terpisah dari mobil bensin, di semua jenis balapan. Kelasnya dipilih di bagian atas jendela Balapan, dan setiap kelas punya lawan, kejuaraan, piala, rekor, dan hadiah sendiri. Di mode cerita, tantangan, lawan teman, dan petualangan peta, kemajuannya satu, tetapi lawannya selalu memakai jenis mobil yang sama dengan mobilmu.
-- **Servis** mobil listrik berbeda: cek baterai, cek pendingin, kampas rem, dan saringan kabin. Tidak ada oli dan busi. Harga dan lamanya sama dengan mobil bensin.
+- **Servis** mobil listrik berbeda: cek baterai, cek pendingin, kampas rem, saringan kabin, rotasi ban, software BMS, serta motor dan port cas. Tidak ada oli dan busi. Harga dan lamanya sama dengan mobil bensin.
 
 ## Asuransi mobil
 

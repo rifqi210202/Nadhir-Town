@@ -1195,6 +1195,20 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **The live view** melts the station into one mesh per material and draws every car in a pass of its own, because the paint is shared by all cars. Foam lies where rays hit the body. It adds one car per frame when the window opens, draws less sharp on a slow machine, and shows a photo while it loads or without WebGL. Without a graphics card ten cars run at one or two frames a second.
 - **Prices, times and crowds** are a first guess.
 
+## v2.14, what the dealers do besides selling (owner request)
+
+- **Nothing new is saved.** Rates, trade-in shares and offers follow from the name of the brand and the week (`dealership.ts`), so old saves and backups open as before. Only `car.care` got three more parts (`align`, `aki`, `gear`), which `upgradeSave` fills in as new.
+- **Who services what.** Ferrari is the only petrol dealer in the game, so it takes every petrol car. The electric dealers take every electric car. A brand always takes its own, so BMW also services a petrol BMW.
+- **Dealer or workshop.** The dealer is always dearer (1.1 to 2.4 times) and done at once; the workshop is cheaper and takes minutes.
+- **A trade never pays coins out.** The value starts from the market price, capped at the price of a new car, and a share below 100%. When the old car is worth as much as the new one, a dearer one has to be chosen. So nobody earns by buying on the market and bringing it here (tested).
+- **Trade-in and the last car.** One goes and one comes, so the last car may be traded, and the new one stands where the old one stood.
+- **The kind of offer moves on by one each week,** so a dealer never has the same kind twice in a row.
+- **The test drive is not in the engine,** because it costs and pays nothing. `testdrive.ts` has the physics.
+- **The picture never gets less sharp by itself.** The owner asked for this during the work: the car has to stay the real 3D model of the car that is tried, and the quality may not go down. The other driving games do lower it on a slow device. The price: on a phone without a good graphics card the test drive can stutter.
+- **The same for the car on the lift** (owner, later the same day). It wears its livery, body kit, lamps and plate, through `dress()` of the driving school, and the camera stands closer.
+- **One building, two drawers.** `parts.js` uses the building of the map (`district.js`) five times as large. `live.js` draws it with the graphics card. `soft.js` paints the same faces with a depth for every dot; the older painter's method would show things through walls.
+- **Rates, shares and offers** are a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

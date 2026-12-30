@@ -14,8 +14,8 @@ export const card = (text, back, front, W = 512) => { const c = document.createE
 
 
 /** @param {HTMLCanvasElement} canvas
- * @param {{ picture: string; fov: number; tall: number; pale: number; land: string }} o The hills far away and how high and clear they are, and the color of the land up to there. */
-export function createPen(canvas, { picture, fov, tall, pale, land }) {
+ * @param {{ picture: string; fov: number; tall: number; pale: number; land: string; steady?: boolean }} o `steady` keeps the picture as sharp and as deep as it is, however slow the device. The hills far away and how high and clear they are, and the color of the land up to there. */
+export function createPen(canvas, { picture, fov, tall, pale, land, steady = false }) {
   const g = canvas.getContext("2d", { alpha: false }); if (!g) throw new Error("no canvas");
   /** How far you can see. A slow device sees less far, so the ride stays smooth. */
   let FAR = 105, ready = false, ratio = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, frames = 0; const back = new Image(); back.onload = back.onerror = () => { ready = true; }; back.src = picture.replace(/^["']|["']$/g, "");
@@ -52,13 +52,13 @@ export function createPen(canvas, { picture, fov, tall, pale, land }) {
   // The cars. Their many small faces are painted dot by dot, with a note of how near each dot is, and the finished car is laid on the canvas.
   const MOST = 200000, dots = new Uint32Array(MOST), depth = new Float32Array(MOST), bytes = new Uint8ClampedArray(dots.buffer), stage = document.createElement("canvas"), film = stage.getContext("2d"), eyes = new Float32Array(60000);
   /** `shell` is made by shell.js. `sign` is what it carries on its roof: a picture, and the colors of the box behind it. */
-  const drive = ({ x, z, h, steer = 0, lean = 0, spin = 0, sign, shell }, far) => {
+  const drive = ({ x, z, h, /** How far a lift holds all of it above the ground. */ up = 0, steer = 0, lean = 0, spin = 0, sign, shell, /** How near what stands around it is, for every dot of a picture of `w` by `h`. The car hides behind that. */ behind }, far) => {
     const c = Math.cos(h), s = Math.sin(h), v = (a, y, b) => see(x + a * c - b * s, y, z + a * s + b * c), eyeX = (cx - x) * c + (cz - z) * s, eyeZ = -(cx - x) * s + (cz - z) * c, { ends: [tail, nose], half, lift, roof } = shell;
     // A soft shadow, and the light of the neon set around it.
     const pool = (more, color, alpha) => { g.globalAlpha = alpha; fill(round((tail + nose) / 2, 0, (nose - tail) / 2 + more, half + more, 4, 24).map(([a, b]) => v(a, 0.01, b)), color); g.globalAlpha = 1; }; if (shell.neon) for (const m of [0.5, 0.38, 0.26, 0.14]) pool(m, shell.neon, 0.22); for (const m of far < 25 ? [0.1, 0.03, -0.05] : [0.03]) pool(m, "#10202e", far < 25 ? 0.13 : 0.3);
     // Every point as the camera sees it.
     const fine = (focal * 2.8) / Math.max(1, far || 6) > 150, hull = fine ? shell.near : shell.far, wheel = fine ? shell.wheel : shell.disc, parts = []; let n = 0, l = 1e9, t = 1e9, r = -1e9, b = -1e9;
-    const add = (part, move) => { const from = n, p = part.pos; for (let i = 0; i < p.length; i += 3) { const q = move(p[i], p[i + 1], p[i + 2]), X = x + q[0] * c - q[2] * s - cx, Y = q[1] - cy, Z = z + q[0] * s + q[2] * c - cz, d = X * fx + Y * fy + Z * fz, k = d > NEAR ? 1 / d : 0, u = W / 2 + (X * rx + Z * rz) * focal * k, w = H / 2 - (X * ux + Y * uy + Z * uz) * focal * k; eyes[n] = u; eyes[n + 1] = w; eyes[n + 2] = k; n += 3; if (k) { if (u < l) l = u; if (u > r) r = u; if (w < t) t = w; if (w > b) b = w; } } parts.push([part, from]); };
+    const add = (part, move) => { const from = n, p = part.pos; for (let i = 0; i < p.length; i += 3) { const q = move(p[i], p[i + 1], p[i + 2]), X = x + q[0] * c - q[2] * s - cx, Y = q[1] + up - cy, Z = z + q[0] * s + q[2] * c - cz, d = X * fx + Y * fy + Z * fz, k = d > NEAR ? 1 / d : 0, u = W / 2 + (X * rx + Z * rz) * focal * k, w = H / 2 - (X * ux + Y * uy + Z * uz) * focal * k; eyes[n] = u; eyes[n + 1] = w; eyes[n + 2] = k; n += 3; if (k) { if (u < l) l = u; if (u > r) r = u; if (w < t) t = w; if (w > b) b = w; } } parts.push([part, from]); };
     const q = [0, 0, 0], tip = Math.sin(lean); add(hull, (a, y, d) => { q[0] = a; q[1] = y + lift - d * tip; q[2] = d; return q; });
     const S = Math.sin(spin), C = Math.cos(spin); shell.wheels.forEach((at, i) => { const w = i ? steer : 0, wc = Math.cos(w), ws = Math.sin(w); for (const k of [-1, 1]) add(wheel, (a, y, d) => { const m = a * C - y * S * k, o = d * k; q[0] = at + m * k * wc - o * ws; q[1] = shell.R + a * S * k + y * C; q[2] = k * shell.out + m * k * ws + o * wc; return q; }); });
     l = Math.max(0, Math.floor(l) - 1); t = Math.max(0, Math.floor(t) - 1); r = Math.min(W, Math.ceil(r) + 1); b = Math.min(H, Math.ceil(b) + 1); if (r - l < 2 || b - t < 2) return;
@@ -76,6 +76,7 @@ export function createPen(canvas, { picture, fov, tall, pale, land }) {
         let U = ua + ub * P + ud * Q, V = va + vb * P + vd * Q, z0 = ka + (kb - ka) * P + (kd - ka) * Q, at = Y * w + from; for (let X = from; X <= to; X++, at++, U += uX, V += vX, z0 += zX) { if (z0 <= depth[at]) continue; depth[at] = z0; if (plain) { dots[at] = plain; continue; }
           if (!smooth) { dots[at] = skin[((V + 0.5) | 0) * N + ((U + 0.5) | 0)]; continue; }
           const ui = U | 0, vi = V | 0, fu = ((U - ui) * 256) | 0, fv = ((V - vi) * 256) | 0, j = vi * N + ui, p = skin[j], q1 = skin[j + 1], q2 = skin[j + N], q3 = skin[j + N + 1], w3 = (fu * fv) >> 8, w1 = fu - w3, w2 = fv - w3, w0 = 256 - fu - fv + w3; dots[at] = 0xff000000 | ((((p & 0xff00ff) * w0 + (q1 & 0xff00ff) * w1 + (q2 & 0xff00ff) * w2 + (q3 & 0xff00ff) * w3) >>> 8) & 0xff00ff) | ((((p >>> 8) & 255) * w0 + ((q1 >>> 8) & 255) * w1 + ((q2 >>> 8) & 255) * w2 + ((q3 >>> 8) & 255) * w3) & 0xff00); } } } }
+    if (behind) for (let Y = 0, at = 0; Y < e; Y++) { const row = Math.min(behind.h - 1, (((t + (Y + 0.5) / K) / H) * behind.h) | 0) * behind.w; for (let X = 0; X < w; X++, at++) if (dots[at] && behind.near[row + Math.min(behind.w - 1, (((l + (X + 0.5) / K) / W) * behind.w) | 0)] > depth[at] * 1.004) dots[at] = 0; }
     const fog = Math.max(0, Math.min(12, ((far - 42) / 75) * 12)) / 14; if (fog) for (let i = 0; i < w * e; i++) if (dots[i]) for (let k = 0; k < 3; k++) bytes[i * 4 + k] += (SKY[k] - bytes[i * 4 + k]) * fog;
     if (stage.width < w) stage.width = w; if (stage.height < e) stage.height = e; film.putImageData(new ImageData(bytes.subarray(0, w * e * 4), w, e), 0, 0); g.drawImage(stage, 0, 0, w, e, l, t, w / K, e / K);
     if (sign) { const T = roof + lift, U = T + 0.32, L = sign.half, a = -0.3, d = -0.06, q = (f, k) => [v(f, T + 0.02, k * (L - 0.02)), v(f, T + 0.02, -k * (L - 0.02)), v(f, U - 0.02, -k * (L - 0.02)), v(f, U - 0.02, k * (L - 0.02))], end = (f, k) => { fill([v(f, T, -L), v(f, T, L), v(f, U, L), v(f, U, -L)], sign.dark); paste(sign.img, q(f + k * 0.01, k), far); }; if (eyeX < a) end(a, -1); if (eyeX > d) end(d, 1); for (const k of [-1, 1]) if (eyeZ * k > L) fill([v(a, T, k * L), v(d, T, k * L), v(d, U, k * L), v(a, U, k * L)], sign.dark); if (cy > U) fill([v(a, U, -L), v(d, U, -L), v(d, U, L), v(a, U, L)], sign.light); } };
@@ -88,13 +89,13 @@ export function createPen(canvas, { picture, fov, tall, pale, land }) {
     /** A new picture. False while the canvas has no size. Otherwise how many seconds went by, but at least a sliver. */
     start(now) {
       const a = canvas.clientWidth, b = canvas.clientHeight; if (!a || !b) return 0; const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; frames++;
-      if (frames > 12 && dt > 0) { slow = slow * 0.92 + dt * 0.08; if (slow > 0.034 && ratio > 0.75) { ratio = Math.max(0.75, ratio * 0.8); slow = 0.02; } else if (slow > 0.034 && FAR > 50) { FAR = Math.max(50, FAR * 0.8); slow = 0.02; } }
+      if (!steady && frames > 12 && dt > 0) { slow = slow * 0.92 + dt * 0.08; if (slow > 0.034 && ratio > 0.75) { ratio = Math.max(0.75, ratio * 0.8); slow = 0.02; } else if (slow > 0.034 && FAR > 50) { FAR = Math.max(50, FAR * 0.8); slow = 0.02; } }
       W = Math.round(a * ratio); H = Math.round(b * ratio); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } g.lineJoin = "round"; return Math.max(1e-6, dt);
     },
     get narrow() { return Math.max(0, Math.min(1, 1.5 - W / H)); },
     /** Puts the camera somewhere and lets it look at a spot. Then paints the sky, the hills and the land. */
-    aim([x, y, z], [a, b, c]) {
-      cx = x; cy = y; cz = z; const flat = Math.hypot(a - x, c - z) || 1e-6, len = Math.hypot(flat, b - y), lvl = flat / len, cs = (a - x) / flat, sn = (c - z) / flat; dipness = (y - b) / len; yaw = Math.atan2(sn, cs); fx = cs * lvl; fy = -dipness; fz = sn * lvl; rx = -sn; rz = cs; ux = cs * dipness; uy = lvl; uz = sn * dipness; focal = H / 2 / Math.tan((fov * Math.PI) / 360); edge = H / 2 - focal * (dipness / lvl);
+    aim([x, y, z], [a, b, c], /** How wide the lens is, when it is not the usual one. */ wide = fov) {
+      cx = x; cy = y; cz = z; const flat = Math.hypot(a - x, c - z) || 1e-6, len = Math.hypot(flat, b - y), lvl = flat / len, cs = (a - x) / flat, sn = (c - z) / flat; dipness = (y - b) / len; yaw = Math.atan2(sn, cs); fx = cs * lvl; fy = -dipness; fz = sn * lvl; rx = -sn; rz = cs; ux = cs * dipness; uy = lvl; uz = sn * dipness; focal = H / 2 / Math.tan((wide * Math.PI) / 360); edge = H / 2 - focal * (dipness / lvl);
       const sky = g.createLinearGradient(0, edge - H * 0.6, 0, edge); sky.addColorStop(0, "#6cc4fb"); sky.addColorStop(1, "#c4ecff"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
       if (edge > 0 && back.naturalWidth) { const w = (focal * Math.PI) / 4, k = yaw / (Math.PI / 4), high = focal * tall; g.globalAlpha = pale; for (let i = Math.floor(k - W / 2 / w); i * w < k * w + W / 2; i++) { const at = W / 2 + (i - k) * w; g.save(); g.translate(i & 1 ? at + w : at, edge - high * 0.86); g.scale(i & 1 ? -1 : 1, 1); g.drawImage(back, 0, 0, back.naturalWidth, back.naturalHeight * 0.8, 0, 0, w + 1, high); g.restore(); } g.globalAlpha = 1; }
       g.fillStyle = land; g.fillRect(0, Math.max(0, edge), W, H);
