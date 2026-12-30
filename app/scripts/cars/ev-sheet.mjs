@@ -1,12 +1,14 @@
 // Writes public/cars/ev.webp: every electric car in its first paint, small, in the order of evCars. The page shows it until the sharp picture is taken.
 // node scripts/cars/ev-sheet.mjs, after a change to ev.js, ev-face.js or the list in src/game/ev.ts.
 // node scripts/cars/ev-sheet.mjs nascar writes public/cars/nascar.webp: every stock car, in the order of stockModels in src/game/nascar.ts. Run it after a change in scripts/nascar.
+// node scripts/cars/ev-sheet.mjs f1 does the same for the formula cars: public/cars/f1.webp, after a change in scripts/f1.
 import { writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { EV_SHEET, evCars as electric } from "../../src/game/ev.ts";
+import { f1Models } from "../../src/game/f1.ts";
 import { stockModel, stockModels } from "../../src/game/nascar.ts";
-const name = process.argv[2] === "nascar" ? "nascar" : "ev", evCars = name === "ev" ? electric : stockModels.map((id) => ({ id, paint: stockModel(id).livery.base }));
+const name = ["nascar", "f1"].includes(process.argv[2]) ? process.argv[2] : "ev", evCars = name === "ev" ? electric : name === "f1" ? f1Models.map((id) => ({ id, paint: "#ffffff" })) : stockModels.map((id) => ({ id, paint: stockModel(id).livery.base }));
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = new URL("../../", import.meta.url).pathname, { cols, w, h } = EV_SHEET, js = await build({ stdin: { contents: `export { shootCar } from "./scripts/cars/live.js";`, resolveDir: root }, bundle: true, write: false, format: "iife", globalName: "G", logLevel: "error" });
 const part = async (from, to) => { const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage(); await p.addScriptTag({ content: js.outputFiles[0].text });

@@ -1,6 +1,7 @@
-// The garage of a stock car team: cars on one side, and on the other the rack with the cups and the big trophies of a world champion. live and soft draw the same.
+// The garage of a stock car or a formula team: cars on one side, and on the other the rack with the cups and the big trophies of a world champion. live and soft draw the same.
+import { isF1 } from "../../src/game/f1.ts";
 import { stockCars, stockModel } from "../../src/game/nascar.ts";
-import { tracks } from "../../src/game/nascar-sim.ts";
+import { circuits, tracks } from "../../src/game/nascar-sim.ts";
 import { Bag, mix } from "../city/kit.js";
 
 export const ROWS = 3, COLS = 8, PAGE = ROWS * COLS, CARS = 3;
@@ -21,9 +22,12 @@ export const VIEWS = {
 /** Looks at one cup from near by. */
 export const closeTo = ([x, y, z], big, name) => ({ name, x, y: z + (big ? 1.05 : 0.5), z: y, yaw: 10, tilt: 8, wide: big ? 5.4 : 2.9 });
 
-/** Where everything on the rack goes. @param {{ key: string; metal: 1 | 2 | 3 | "world"; track: string }[]} cups */
-export function laid(cups, page) { const big = cups.filter((c) => c.metal === "world").slice(0, 4), small = cups.filter((c) => c.metal !== "world").slice(page * PAGE, page * PAGE + PAGE); return [...big.map((c, i) => ({ ...c, big: true, at: bigAt(i) })), ...small.map((c, i) => ({ ...c, big: false, at: slotOf(i) }))]; }
-export const pagesOf = (cups) => Math.max(1, Math.ceil(cups.filter((c) => c.metal !== "world").length / PAGE));
+const every = [...tracks, ...circuits];
+/** The trophies of a champion stand on their own steps: the globe, and the cup of a difficulty. */
+const big = (c) => c.metal === "world" || c.metal === "champ";
+/** Where everything on the rack goes. @param {{ key: string; metal: 1 | 2 | 3 | "world" | "champ"; track: string }[]} cups */
+export function laid(cups, page) { const tall = cups.filter(big).slice(0, 4), small = cups.filter((c) => !big(c)).slice(page * PAGE, page * PAGE + PAGE); return [...tall.map((c, i) => ({ ...c, big: true, at: bigAt(i) })), ...small.map((c, i) => ({ ...c, big: false, at: slotOf(i) }))]; }
+export const pagesOf = (cups) => Math.max(1, Math.ceil(cups.filter((c) => !big(c)).length / PAGE));
 
 /** The room. `color` is that of the team. */
 export function room(color, dark = mix(color, "#0d1420", 0.55)) {
@@ -46,9 +50,15 @@ const metals = { 1: ["#ffc62e", "#ffe48a", "#c98a10"], 2: ["#cdd6de", "#f4f8fb",
 /** A lathe: rings of [radius, height] from the foot up. */
 const lathe = (b, x, y, z, rings, c, n = 24) => { for (let i = 1; i < rings.length; i++) { const [r, h] = rings[i - 1], [R, H] = rings[i], col = typeof c === "function" ? c(i) : c; if (H - h < 0.002) continue; b.can(x, y, z + h, Math.max(0.004, r), H - h, col, Math.max(0.004, R) / Math.max(0.004, r), n); } };
 const star = (b, x, y, z, r, c, deep = 0.05) => { const p = Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.45 : r; return [x + Math.cos(a) * q, z + Math.sin(a) * q]; }); for (let i = 0; i < 10; i++) { const [a, e] = p[i], [m, n] = p[(i + 1) % 10]; for (const s of [-1, 1]) b.tri([x, y + s * deep * 1.8, z], [a, y, e], [m, y, n], [Math.cos((i + 0.5) * 0.628 + 1.57) * 0.4, s, Math.sin((i + 0.5) * 0.628 + 1.57) * 0.4], null, null, c); } };
-/** One cup, standing at 0. The metal says the place, and the shape and the ring in its color say the track. @param {{ metal: 1 | 2 | 3 | "world"; track: string; d: string }} t */
+/** One cup, standing at 0. The metal says the place, and the shape and the ring in its color say the track. @param {{ metal: 1 | 2 | 3 | "world" | "champ"; track: string; d: string }} t */
 export function cup(t) {
-  const b = new Bag(), at = tracks.findIndex((x) => x.id === t.track), tint = tracks[at]?.color[1] ?? "#8a2be2";
+  const b = new Bag(), at = every.findIndex((x) => x.id === t.track), tint = every[at]?.color[1] ?? "#8a2be2";
+  if (t.metal === "champ") {
+    // The cup of a whole season on one difficulty: tall, with two big ears and a band in its color.
+    const [m, hi, lo] = metals[t.d === "hard" ? 1 : t.d === "medium" ? 2 : 3], ring = { easy: "#22b573", medium: "#1f7ae0", hard: "#e8343a" }[t.d] ?? "#8a5cf0"; b.box(-0.46, -0.38, 0, 0.92, 0.76, 0.28, "#1c2029", 0.05); b.box(-0.38, -0.31, 0.28, 0.76, 0.62, 0.1, ring, 0.03);
+    lathe(b, 0, 0, 0.38, [[0.27, 0], [0.22, 0.06], [0.08, 0.16], [0.07, 0.4], [0.15, 0.47], [0.1, 0.54], [0.24, 0.72], [0.37, 1.02], [0.41, 1.34], [0.45, 1.38], [0.45, 1.43]], (i) => (i > 8 ? hi : i % 2 ? m : lo), 32); lathe(b, 0, 0, 1.36, [[0.392, 0], [0.42, 0.04], [0.42, 0.14], [0.405, 0.18]], ring, 32); b.can(0, 0, 1.79, 0.4, 0.012, lo, 1, 28);
+    for (const s of [-1, 1]) { const q = [[0.4, 1.62], [0.66, 1.66], [0.72, 1.4], [0.55, 1.14], [0.26, 1.1]].map(([x, z]) => [s * x, 0, z]); for (let i = 1; i < q.length; i++) b.stick(q[i - 1], q[i], 0.05, hi, 8); b.ball(s * 0.69, 0, 1.66, 0.07, m); } star(b, 0, 0.42, 1.2, 0.13, hi, 0.03); star(b, 0, 0, 2.08, 0.26, hi, 0.07); return b;
+  }
   if (t.metal === "world") {
     const [m, hi, lo] = metals[1], ring = { easy: "#22b573", medium: "#1f7ae0", hard: "#e8343a" }[t.d] ?? "#8a5cf0"; b.box(-0.52, -0.42, 0, 1.04, 0.84, 0.3, "#1c2029", 0.05); b.box(-0.44, -0.35, 0.3, 0.88, 0.7, 0.1, ring, 0.03);
     lathe(b, 0, 0, 0.4, [[0.3, 0], [0.26, 0.06], [0.12, 0.16], [0.09, 0.42], [0.16, 0.5], [0.11, 0.58], [0.3, 0.82]], (i) => (i % 2 ? m : lo), 28);
@@ -68,4 +78,4 @@ export function cup(t) {
 export const board = [-7.3, 5.1, WALL + 0.24, 5.6, 0.5];
 export const plateOf = (c) => (c.big ? { x: c.at[0], y: c.at[2] + 0.15, z: c.at[1] + 0.435, w: 0.96, h: 0.24 } : { x: c.at[0], y: c.at[2] - 0.035, z: WALL + 1.09, w: 1.02, h: 0.16 });
 /** The model that wears a color, for a car that has none of its own. */
-export const paintOf = (model) => stockModel(model).livery.base; export const kinds = stockCars.length;
+export const paintOf = (model) => isF1(model) ? "#ffffff" : stockModel(model).livery.base; export const kinds = stockCars.length;

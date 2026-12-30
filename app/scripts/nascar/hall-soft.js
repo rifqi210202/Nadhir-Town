@@ -4,6 +4,7 @@ import { card, createPen } from "../cars/pen.js";
 import { viewFrom } from "../dealer/views.js";
 import { board, closeTo, cup, laid, paintOf, plateOf, room, spotOf, VIEWS } from "./hall.js";
 import { stockSheet } from "./livery.js";
+import { isF1 } from "../f1/car.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), SUN = (() => { const l = Math.hypot(4, 13, 14); return [4 / l, 13 / l, 14 / l]; })(), bake = (bag, high = 2.1) => baked(bag, { sun: SUN, warm: [1, 0.9, 0.72], sky: [1, 1, 1], land: [0.62, 0.5, 0.36], high, all: 1.85 });
 /** Takes and gives the same as createHall in hall-live.js.
@@ -16,7 +17,7 @@ export function createHallSoft(canvas, { color, name, calm = false, makeShell, f
   return {
     set({ view, cars: models, cups, page = 0, words, pick = "" }) {
       const key = JSON.stringify([cups, page, cups.map(words)]); if (key !== given) { given = key; shown = laid(cups, page).map((c) => { const p = plateOf(c); return { ...c, faces: bake(cup(c), 3), plate: { ...p, img: card(words(c), "#1c2029", "#ffd23f", Math.round((86 * p.w) / p.h)) } }; }); }
-      if (models.join() !== parked) { const mine = (parked = models.join()); cars = []; Promise.all(models.map((model) => makeShell({ look: { model, paint: paintOf(model), lift: 0 }, skin: stockSheet(model) }, folder))).then((all) => { if (gone || parked !== mine) return; cars = all.map((shell, i) => ({ shell, ...spotOf(i, all.length) })); dirty = true; }).catch(() => {}); }
+      if (models.join() !== parked) { const mine = (parked = models.join()); cars = []; Promise.all(models.map((model) => makeShell({ look: { model, paint: paintOf(model), lift: 0 }, skin: isF1(model) ? null : stockSheet(model) }, folder))).then((all) => { if (gone || parked !== mine) return; cars = all.map((shell, i) => ({ shell, ...spotOf(i, all.length) })); dirty = true; }).catch(() => {}); }
       const c = shown.find((x) => x.key === pick), goal = c ? closeTo(c.at, c.big, pick) : view === "cars" && models.length === 1 ? VIEWS.car : VIEWS[view]; if (to.name !== goal.name) { to = { ...goal }; zoom = 1; turned = dip = 0; if (!frames || calm) pose = { ...to }; moved = last; } dirty = true;
     },
     look(t) {

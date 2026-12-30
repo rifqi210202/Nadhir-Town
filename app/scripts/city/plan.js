@@ -20,10 +20,15 @@ export const EV_ROWS = [6, 13];
 export const evBlocks = Array.from({ length: 8 }, (_, i) => sides(6 + i).map((side) => cell(6 + i, side))).flat();
 /** In front of that lies the racing quarter: the arena on four blocks in the middle, without a street between them, and a garage for each of the fourteen drivers around it. */
 const quarter = [14, 15, 16, 17].flatMap((row) => sides(row).map((side) => cell(row, side))), oval = new Set(["14,0", "15,-1", "15,1", "16,0"]);
-export const arena = { row: 15, side: 0, x: 7.5 * PITCH, y: 7.5 * PITCH, half: PITCH + BLOCK / 2 }, arenaBlocks = quarter.filter((c) => oval.has(`${c.row},${c.side}`)), driverBlocks = quarter.filter((c) => !oval.has(`${c.row},${c.side}`));
+export const arena = { row: 15, side: 0, x: 7.5 * PITCH, y: 7.5 * PITCH, half: PITCH / 2 + BLOCK / 2 }, arenaBlocks = quarter.filter((c) => oval.has(`${c.row},${c.side}`)), driverBlocks = quarter.filter((c) => !oval.has(`${c.row},${c.side}`));
+/** And in front of that the formula quarter: the F1 arena on four blocks, your own garage for formula cars next to it, and one for each of the eleven others. The two blocks in the far corners are homes. */
+const paddock = [18, 19, 20, 21].flatMap((row) => sides(row).map((side) => cell(row, side))), circuit = new Set(["18,0", "19,-1", "19,1", "20,0"]), HOUSES = new Set(["18,-4", "18,4"]), MINE = "20,-2";
+export const f1Arena = { row: 19, side: 0, x: 9.5 * PITCH, y: 9.5 * PITCH, half: PITCH / 2 + BLOCK / 2 }, f1ArenaBlocks = paddock.filter((c) => circuit.has(`${c.row},${c.side}`)), myF1Block = paddock.find((c) => `${c.row},${c.side}` === MINE), teamBlocks = paddock.filter((c) => { const k = `${c.row},${c.side}`; return !circuit.has(k) && !HOUSES.has(k) && k !== MINE; });
+/** Where your cars stand in front of your garage, from the middle of its block, the furthest first: twelve, one for every car. */
+export const F1_BAYS = Array.from({ length: 12 }, (_, i) => ({ x: -1.6 + (i % 3) * 1.575, y: -0.55 + Math.floor(i / 3) * 0.83 }));
 export const LOTS = 8, lots = Array.from({ length: LOTS }, (_, i) => blockOf[`lot${i}`]);
 /** What always fits in the window, in pixels of the map, and the picture, which goes on past it on every side. */
-export const VIEW = { x: -1152, y: -330, w: 2304, h: 2420 };
-export const PICTURE = { x: -1632, y: -510, w: 3264, h: 2780 };
+export const VIEW = { x: -1152, y: -330, w: 2304, h: 2881 };
+export const PICTURE = { x: -1632, y: -510, w: 3264, h: 3241 };
 /** One business or building site by itself: this much around the middle of its block. */
 export const CUT = { x: -190, y: -240, w: 380, h: 340 };
