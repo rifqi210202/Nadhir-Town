@@ -7,7 +7,7 @@ import { CarSprite } from "@/components/ui/car-sprite";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatTime } from "@/components/ui/format";
-import { BatteryCheckIcon, BrakeIcon, CanIcon, FilterIcon, OilIcon, PlugIcon, RadiatorIcon, WrenchIcon } from "@/components/ui/game-icons";
+import { AkiIcon, BatteryCheckIcon, BrakeIcon, CanIcon, ChipIcon, FilterIcon, GearIcon, OilIcon, PlugIcon, RadiatorIcon, TireIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { upstairs } from "@/game/loft";
 import * as cat from "@/game/catalog";
@@ -20,7 +20,9 @@ import { useRaceCars } from "./race-kind";
 import { useEnergy } from "./energy";
 import { HitPanel } from "./hit-panel";
 
-const icons: Record<cat.CareId, ComponentType<{ className?: string }>> = { oil: OilIcon, plugs: PlugIcon, brakes: BrakeIcon, filter: FilterIcon }, evIcons: typeof icons = { ...icons, oil: BatteryCheckIcon, plugs: RadiatorIcon };
+const icons: Record<cat.CareId, ComponentType<{ className?: string }>> = { oil: OilIcon, plugs: PlugIcon, brakes: BrakeIcon, filter: FilterIcon, align: TireIcon, aki: AkiIcon, gear: GearIcon }, evIcons: typeof icons = { ...icons, oil: BatteryCheckIcon, plugs: RadiatorIcon, aki: ChipIcon, gear: PlugIcon };
+/** The picture of a part that is looked after, for this car. */
+export const careIcon = (electric: boolean, id: cat.CareId) => (electric ? evIcons : icons)[id];
 const nameOf = (c: OwnedCar) => cat.carModel(c.model).name;
 
 /** Why a car has to stay, in two or three words. */

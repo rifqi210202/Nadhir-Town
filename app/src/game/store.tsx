@@ -41,6 +41,7 @@ const messages: Record<ErrorCode, Text> = {
   ev_tires: ["Ban ini khusus mobil listrik. Mobil bensin memakai ban bensin.", "These tires are for electric cars only. Petrol cars wear petrol tires."],
   gas_tires: ["Ban ini khusus mobil bensin. Mobil listrik memakai ban EV.", "These tires are for petrol cars only. Electric cars wear EV tires."],
   ev_livery: ["Mobil listrik belum bisa memakai livery atau stiker sponsor.", "Electric cars cannot wear a livery or a sponsor's sticker yet."],
+  not_here: ["Dealer ini tidak menyervis mobil itu", "This dealer does not service that car"], trade_up: ["Nilai mobilmu sudah setara atau lebih. Pilih mobil yang lebih mahal.", "Your car is worth as much or more. Choose a dearer one."],
   dealer: ["Mobil di dealer baru saja berganti. Lihat susunan barunya.", "The dealer just changed the cars. Have a look at the new ones."],
   layout: ["Ada barang yang bertumpuk", "Some things overlap"], no_room: ["Garasi penuh", "The garage is full"], max: ["Garasi sudah paling besar", "The garage is at its largest"], color: ["Kode warna tidak dikenal", "That color code is not valid"],
   land: ["Beli dulu lahannya di Toko", "Buy the land in the shop first"], building: ["Gedungnya masih dibangun", "The building is not finished yet"],

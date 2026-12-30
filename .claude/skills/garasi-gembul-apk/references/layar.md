@@ -29,18 +29,18 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S21 | `TrailWindow` | `game/trail-window.tsx:32` | A new map every two weeks. The prizes are always shown before you choose a road |
 | S22 | `LoginBoard` | `game/login-window.tsx:20` | The gift of today on top, then the week and the month it belongs to |
 | S24 | `Guide` | `game/landing.tsx:101` | the guide half. Numbers come from the catalog, so they cannot go stale |
-| S24 | `Versions` | `game/landing.tsx:208` | the other half: what is new, newest first |
+| S24 | `Versions` | `game/landing.tsx:209` | the other half: what is new, newest first |
 | S26 | `PhotoWindow` | `game/photo-window.tsx:175` | The camera, the album with every photo, and the pages that pay when they are full. Photos are made here and sent nowhere |
 | S29 | `TourWindow` | `game/tour-window.tsx:22` | Where to go, and who comes along |
 | S30 | `CarShow` | `game/events-window.tsx:56` | Before you enter: the wishes of the day and your points. After: the whole field |
 | S31 | `League` | `game/league.tsx:16` |  |
 | S32 | `BetTab` | `game/bet-tab.tsx:21` | The three owners of the week, then the choice of what you put up against one of them |
-| S33 | `VisitGarage` | `game/visit.tsx:54` | A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop |
+| S33 | `VisitGarage` | `game/visit.tsx:55` | A look around somebody else's garage: a computer neighbor with three small jobs a day, a friend who sent a file, the showroom of the Ferrari dealer, the junkyard, the auction hall, or the coffee shop |
 | S34 | `FriendsWindow` | `game/friends-window.tsx:24` | Your garage as a file for a friend, and the garages friends sent you |
 | S35 | `SeasonTab` | `game/season-tab.tsx:20` | The event of the season: collect, do three tasks, trade for things that are never sold |
 | S36 | `MyCars` | `game/my-cars.tsx:48` | Every car you own on a showroom floor, in 3D, with the workshop and the collection on the panel below |
 | S37 | `StoryPage` | `game/story-page.tsx:76` | The three difficulties, the two journeys of ten chapters and the races of the one that is open |
-| S39 | `CareWindow` | `game/car-care.tsx:96` | Every car with its tank and its service, and the jerrycan |
+| S39 | `CareWindow` | `game/car-care.tsx:98` | Every car with its tank and its service, and the jerrycan |
 | S40 | `DareCard` | `game/dare.tsx:17` | A challenger rings |
 | S41 | `ExpoCard` | `game/expo.tsx:28` | The committee writes: the hall opens, or the winners are known |
 | S41 | `ExpoHall` | `game/expo.tsx:96` | The exhibition hall: closed, open for entries, or with the winners on the turntables |
@@ -173,7 +173,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/biz-window.tsx` | 24 | collectBiz, moveBiz, claimRank, openPlots, buildBiz, growBiz | S81. The business town: twelve plots seen from the air. One press on a full business collects them all; the panel shows the plot you picked. |
 | `game/box-window.tsx` | 8 | openBox | Sun rays behind a prize. |
 | `game/bus-window.tsx` | 32 | departBuses, fillBuses, upgradeBus, buyBus, paintBus, collectBuses | S155 and S156. The bus terminal: the platforms, who leaves for where, every coach of yours, the showroom, and the liveries. Gasoline and electric coaches are two fleets, each on a tab of … |
-| `game/car-care.tsx` | 17 | service, rushCar, refuel | Why a car has to stay, in two or three words. |
+| `game/car-care.tsx` | 18 | service, rushCar, refuel | The picture of a part that is looked after, for this car. |
 | `game/carwash-window.tsx` | 18 | collectWash, startWash, payWashBill | S157 and S158. The car wash: ten bays in 3D, the customers who wait, and the bills. |
 | `game/celeb-ride.tsx` | 5 |  | S85. The ride itself, in four seconds: the car stops at the business, the guest gets in, fans cheer, and the guest gets out on the red carpet. |
 | `game/celeb-window.tsx` | 18 | waveCeleb, driveCeleb | What can be done about a car that is not right yet. |
@@ -186,6 +186,8 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/climate-looks.ts` | 3 |  | The colors a season gives the town. `leaves` go from the dark side of a tree to its light spot, and the trees take turns with the sets. |
 | `game/climate-window.tsx` | 11 |  | Which light the garage is in. By itself it follows the clock of this device. |
 | `game/dare.tsx` | 6 | refuseDare | S40. A challenger rings. |
+| `game/dealer-hub.tsx` | 20 | dealerService, dealerTrade | What is cheaper this week, in one line. A dealer of electric cars has other names for the work than a dealer of petrol cars. |
+| `game/dealer-stage.tsx` | 16 |  | The dealer itself in 3D: its building, the service bay and the gate. During a test drive the same picture is the street you drive on. |
 | `game/dealer.tsx` | 9 | dealerBuy | Without the brand, for under a small picture. Every car here has the same one. |
 | `game/delivery.tsx` | 4 | startDelivery | Pick an errand for one of your cars. |
 | `game/dream-window.tsx` | 23 | openDream, showDream, hintDream, leaveDream, peekDream, dressDream | S87. The wall with the dream cars of all neighbors. 24 cars are a lot to unpack, so a silhouette goes without the sheets of the wheels, and rows outside the window wait. |
@@ -215,7 +217,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/junkyard.tsx` | 23 | junkDig, junkSell, junkBuy, junkDone, junkFit, junkSwap | One search, from a heap in the yard or from a button. |
 | `game/kopdar.tsx` | 26 | refuseMeet, joinMeet, talk | Fame points, always with the same picture. |
 | `game/land-window.tsx` | 4 | expand | The plot next to the garage: what it is, what it costs, and the button that buys it. Shown from the sign on the land and from Edit. |
-| `game/landing.tsx` | 102 |  | S01. |
+| `game/landing.tsx` | 103 |  | S01. |
 | `game/league.tsx` | 6 | claimLeague, claimGoal | S31. |
 | `game/level-window.tsx` | 7 |  | S58. Every level with its prize and what opens there, ten at a time. |
 | `game/livery-file.ts` | 3 |  |  |

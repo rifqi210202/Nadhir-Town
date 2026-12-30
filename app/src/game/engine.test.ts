@@ -12,6 +12,9 @@ import * as ov from "./oval.ts";
 import * as sr from "./strip.ts";
 import * as dy from "./dyno.ts";
 import * as sc from "./school.ts";
+import * as ds from "./dealership.ts";
+import * as td from "./testdrive.ts";
+import { GAS, LEFT, RIGHT } from "./school.ts";
 import * as tx from "./taxi.ts";
 import * as tv from "./travel.ts";
 import * as am from "./ambulance.ts";
@@ -349,7 +352,7 @@ test("every car model has a tank of its own size, and even the smallest makes th
 });
 test("service: due after three months or a few hard races, and until then the car stays home", () => {
   let s = upgradeSave(game({ coins: 2000 }), T); const car = s.cars[0].id, day = 86_400_000, late = T + cat.WEAR.days * day, open = (st: State, now: number, rival = "sari", id = "a") => run(st, "openRace", { id, car, rival, practice: false, seed: 7 }, now).state;
-  assert.equal(cat.WEAR.days, 90); assert.equal(careDue(s.cars[0], late - 1).length, 0); assert.equal(careDue(s.cars[0], late).length, 4); assert.equal(carStop(s, s.cars[0], late), "care");
+  assert.equal(cat.WEAR.days, 90); assert.equal(careDue(s.cars[0], late - 1).length, 0); assert.equal(careDue(s.cars[0], late).length, cat.care.length); assert.equal(carStop(s, s.cars[0], late), "care");
   refuses("care", () => open(s, late)); refuses("care", () => run({ ...s, level: 2 }, "startDelivery", { id: "t", delivery: "pizza", car }, late)); run(s, "openRace", { id: "p", car, rival: "sari", practice: true, seed: 7 }, late);
   // Paying for it takes a while, and starts the three months again.
   const all = cat.care.map((k) => k.id), sum = (f: (k: cat.Care) => number) => cat.care.reduce((n, k) => n + f(k), 0), done = run(s, "service", { car, parts: all }, late).state, ends = late + sum((k) => k.ms); assert.equal(done.coins, 2000 - sum((k) => k.price)); assert.deepEqual(run(done, "service", { car, parts: all }, late).state, done, "a repeated click pays once");
@@ -2228,10 +2231,10 @@ test("electric cars charge at the station for coins or gems, at home on tokens, 
 
 test("electric cars have a battery and coolant to look at, not oil and plugs", () => {
   const day = 86_400_000, late = T + cat.WEAR.days * day, g = game({ coins: 5000 }), ev1 = { ...g.cars[0], id: "e1", model: ev.evCars[0].id, place: null }, s = upgradeSave({ ...g, level: 14, cars: [...g.cars, ev1] }, T), of = (st: State) => st.cars.find((c) => c.id === "e1")!;
-  const names = (c: { model: string }) => careFor(c).map((k) => k.name[0]); assert.deepEqual(names(ev1), ["Cek baterai", "Cek pendingin", "Kampas rem", "Saringan kabin"]); assert.deepEqual(names(s.cars[0]), cat.care.map((k) => k.name[0])); assert.equal(cat.care[0].name[0], "Oli mesin");
+  const names = (c: { model: string }) => careFor(c).map((k) => k.name[0]); assert.deepEqual(names(ev1), ["Cek baterai", "Cek pendingin", "Kampas rem", "Saringan kabin", "Rotasi ban", "Software BMS", "Motor dan port cas"]); assert.deepEqual(names(s.cars[0]), cat.care.map((k) => k.name[0])); assert.equal(cat.care[0].name[0], "Oli mesin");
   // Only the words differ: ids, prices, times and races stay, so old saves keep what they know.
-  assert.deepEqual(careFor(ev1).map(({ name: _, ...k }) => k), cat.care.map(({ name: _, ...k }) => k)); assert.deepEqual(careDue(of(s), late).map((x) => x.k.name[1]), ["Battery check", "Coolant check", "Brake pads", "Cabin filter"]);
-  const done = run(s, "service", { car: "e1", parts: ["oil", "plugs"] }, late).state; assert.equal(done.coins, 5000 - 200); assert.deepEqual(careDue(of(done), late).map((x) => x.k.id), ["brakes", "filter"]);
+  assert.deepEqual(careFor(ev1).map(({ name: _, ...k }) => k), cat.care.map(({ name: _, ...k }) => k)); assert.deepEqual(careDue(of(s), late).map((x) => x.k.name[1]), ["Battery check", "Coolant check", "Brake pads", "Cabin filter", "Tire rotation", "BMS software", "Motor and charging port"]);
+  const done = run(s, "service", { car: "e1", parts: ["oil", "plugs"] }, late).state; assert.equal(done.coins, 5000 - 200); assert.deepEqual(careDue(of(done), late).map((x) => x.k.id), ["brakes", "filter", "align", "aki", "gear"]);
   // A hard race says which parts wore.
   const slow = { launch: 9000, shifts: [9001, 9002, 9003] }, boss = cat.evRivals.toSorted((a, b) => cat.powerAt(b.car, b.engine) - cat.powerAt(a.car, a.engine)).find((r) => r.level <= 14)!, weak = ev.evCars.toSorted((a, b) => a.power - b.power)[0].id, st = { ...s, cars: s.cars.map((c) => (c.id === "e1" ? { ...c, model: weak } : c)) };
   const out = run(run(st, "openRace", { id: "r", car: "e1", rival: boss.id, practice: false, seed: 7 }, T).state, "finishRace", { id: "r", inputs: slow }, T); assert.deepEqual(out.strain, { hard: true, tight: false, electric: true });
@@ -2306,4 +2309,48 @@ test("rims fit every car, and exclusive ones cost gems and nothing else", () => 
   const s = pair(); assert.equal(cat.allRims.length, 21); assert.equal(new Set(cat.allRims.map((r) => r.id)).size, 21); assert.ok(cat.rims.concat(cat.moreRims).every((r) => !r.gems)); assert.deepEqual(cat.gemRims.map((r) => r.gems), [30, 35, 45, 60, 80]);
   for (const r of cat.allRims) for (const car of ["g1", "e1"]) { const out = run(s, "fitRim", { car, rim: r.id }, T).state; assert.equal(out.coins, s.coins - (r.gems ? 0 : r.price), r.id); assert.equal(out.credits, s.credits - (r.gems ?? 0), r.id); assert.equal(out.cars.find((c) => c.id === car)!.rim, r.id); const again = run(run(out, "fitRim", { car, rim: "standard" }, T).state, "fitRim", { car, rim: r.id }, T).state; assert.equal(again.credits, out.credits, "paid once"); assert.equal(readBackup(makeBackup(out, T), T)!.state.cars.find((c) => c.id === car)!.rim, r.id); }
   const g = cat.gemRims[0]; refuses("credits", () => run({ ...s, coins: 1e9, credits: g.gems! - 1 }, "fitRim", { car: "g1", rim: g.id }, T)); refuses("level", () => run({ ...s, level: g.level - 1 }, "fitRim", { car: "g1", rim: g.id }, T));
+});
+
+/* ---------- v2.14, what the dealers do besides selling ---------- */
+const WEEKLY = 7 * 86_400_000, worn = (s: State, id: string, races = 3) => ({ ...s, cars: s.cars.map((c) => (c.id === id ? { ...c, care: Object.fromEntries(cat.care.map((k) => [k.id, { at: T, races }])) } : c)) }) as State;
+/** A week in which this dealer has this kind of promotion. */
+const weekWith = (id: string, kind: ds.Promo["kind"]) => { for (let w = 0; w < 5; w++) if (ds.promoOf(id, T + w * WEEKLY).kind === kind) return T + w * WEEKLY; throw new Error(kind); };
+
+test("dealers: 37 of them, each with a rate and a trade-in policy of its own", () => {
+  assert.equal(ds.dealers.length, 37); assert.equal(new Set(ds.dealers.map((d) => d.rate)).size, 37); assert.equal(new Set(ds.dealers.map((d) => `${d.own} ${d.other}`)).size, 37);
+  const daily = ds.dealers.filter((d) => !d.luxury), posh = ds.dealers.filter((d) => d.luxury); assert.ok(Math.max(...daily.map((d) => d.rate)) < Math.min(...posh.map((d) => d.rate)), "luxury is dearer"); assert.ok(ds.dealers.every((d) => d.own > d.other && d.own + 5 < 100)); assert.ok(Math.min(...daily.map((d) => d.rate)) > 1, "the workshop, where you wait, stays cheaper"); assert.equal(ds.dealerOf("ferrari").rate, Math.max(...ds.dealers.map((d) => d.rate)));
+  const f = ds.dealerOf("ferrari"), bmw = ds.dealerOf("bmw"), byd = ds.dealerOf("byd"); assert.ok(ds.servesHere(f, "toyota-supra-1994") && !ds.servesHere(f, ev.evCars[0].id) && ds.servesHere(byd, ev.evCars.at(-1)!.id) && !ds.servesHere(byd, "bmw-m3-e30") && ds.servesHere(bmw, "bmw-m3-e30"));
+});
+test("dealer service: petrol and electric work, priced by the brand, done at once and paid once", () => {
+  const g = upgradeSave({ ...game({ coins: 9000, level: 14 }), cars: [{ id: "p", model: "toyota-supra-1994", paint: "#ffffff", place: null }, { id: "e", model: ev.evCars[0].id, paint: "#ffffff", place: null }] }, T), s = worn(worn(g, "p"), "e"), all = cat.care.map((k) => k.id), now = weekWith("ferrari", "trade"), f = ds.dealerOf("ferrari");
+  assert.equal(ds.serviceName("toyota-supra-1994", "oil")[0], "Ganti oli mesin"); assert.equal(ds.serviceName(ev.evCars[0].id, "aki")[0], "Update software dan BMS"); for (const k of all) assert.notDeepEqual(k === "brakes" ? 0 : ds.serviceName("toyota-supra-1994", k), ds.serviceName(ev.evCars[0].id, k));
+  const bill = ds.serviceBill(f, s.cars[0], all, now); assert.deepEqual(bill.lines.map((l) => l.price), cat.care.map((k) => Math.round(k.price * f.rate))); assert.equal(new Set(bill.lines.map((l) => l.price)).size, all.length, "every kind of work has a price of its own");
+  const when = T + 86_400_000 * 3, totals = ds.dealers.filter((d) => d.electric).map((d) => ds.serviceBill(d, s.cars[1], all, when).lines.reduce((n, l) => n + l.full, 0)); assert.ok(new Set(totals).size >= 35, "36 electric brands, other prices");
+  const two = ds.serviceBill(f, s.cars[0], ["oil", "brakes"], now), done = run(s, "dealerService", { dealer: "ferrari", car: "p", parts: ["oil", "brakes"], total: two.total }, now); assert.equal(done.state.coins, 9000 - two.total); assert.deepEqual([done.state.cars[0].care!.oil!.races, done.state.cars[0].care!.brakes!.races, done.state.cars[0].care!.plugs!.races], [0, 0, 3]); assert.equal(done.state.cars[0].shop, undefined, "the car can go right away"); assert.equal(done.state.counts.dealer_served, 1);
+  assert.equal(run(done.state, "dealerService", { dealer: "ferrari", car: "p", parts: ["oil", "brakes"], total: two.total }, now).state.coins, done.state.coins, "a second press pays nothing");
+  refuses("price", () => run(s, "dealerService", { dealer: "ferrari", car: "p", parts: ["oil"], total: 1 }, now)); refuses("not_here", () => run(s, "dealerService", { dealer: "byd", car: "p", parts: ["oil"], total: 80 }, now)); refuses("coins", () => run({ ...s, coins: 5 }, "dealerService", { dealer: "ferrari", car: "p", parts: ["oil", "brakes"], total: two.total }, now)); refuses("dealer", () => run(s, "dealerService", { dealer: "moon", car: "p", parts: ["oil"], total: 80 }, now));
+  // The promotions on service: one kind of work, everything, or something for nothing.
+  for (const kind of ["part", "all", "bonus"] as const) { const at = weekWith("byd", kind), p = ds.promoOf("byd", at), b = ds.serviceBill(ds.dealerOf("byd"), s.cars[1], p.kind === "bonus" ? [p.part] : all, at); for (const l of b.lines) assert.equal(l.price, p.kind === "all" || (p.kind === "part" && p.part === l.id) ? Math.round((l.full * (100 - p.off)) / 100) : l.gift ? 0 : l.full); if (p.kind === "bonus") assert.deepEqual(b.lines.filter((l) => l.gift).map((l) => l.id), [p.gift]); }
+});
+test("dealer promotions: the same all week for everybody, another one next week", () => {
+  const monday = ds.promoOf("byd", T).ends; for (const d of ds.dealers) { const a = ds.promoOf(d.id, monday); assert.deepEqual(ds.promoOf(d.id, monday + WEEKLY - 1), a); for (let w = 0; w < 60; w++) { const x = ds.promoOf(d.id, monday + w * WEEKLY), y = ds.promoOf(d.id, monday + (w + 1) * WEEKLY); assert.notEqual(x.kind, y.kind); assert.equal(x.ends, monday + (w + 1) * WEEKLY); if (x.kind === "bonus") assert.notEqual(x.part, x.gift); if (x.kind === "part") assert.ok(x.off >= 30 && x.off <= 50); if (x.kind === "cash") assert.ok(x.off >= 3 && x.off <= 8); if (x.kind === "trade") assert.ok(x.plus >= 3 && x.plus <= 5); } }
+  assert.ok(new Set(ds.dealers.map((d) => { const { week: _, ends: __, ...p } = ds.promoOf(d.id, T); return JSON.stringify(p); })).size > 20, "brands differ in the same week");
+});
+test("trade-in: the sum adds up, the own brand pays more, and the new car takes the place of the old one", () => {
+  const brand = ev.brands.find((b) => b.id === "porsche")!, d = ds.dealerOf("porsche"), now = weekWith("porsche", "all"), x = ds.stockOf("porsche", now)[0], place = { x: 2, y: 2, turn: 0 as const };
+  const g = upgradeSave({ ...game({ coins: 100_000, level: 30 }), cars: [{ id: "old", model: "toyota-ae86", paint: "#ffffff", place, engine: 1 }] }, T), extras = carWorth(g.cars[0]) - cat.carModel("toyota-ae86").price, q = ds.tradeIn(d, g.cars[0], extras, x.model, g.market, now);
+  assert.ok(extras > 0); assert.equal(q.value, Math.floor((q.market * d.other) / 100) + Math.floor(extras / 2)); assert.equal(q.pay, q.price - q.value); assert.equal(q.off, 0); assert.equal(ds.tradeIn(d, { model: brand.models[0] }, 0, x.model, g.market, now).share, d.own);
+  const go = { id: "new", dealer: "porsche", car: "old", model: x.model, paint: x.paint, pay: q.pay }, out = run(g, "dealerTrade", go, now); assert.equal(out.state.coins, 100_000 - q.pay); assert.deepEqual(out.state.cars.map((c) => [c.id, c.model, c.place]), [["new", x.model, place]], "even the last car"); assert.equal(out.state.counts.car_traded, 1); assert.equal(run(out.state, "dealerTrade", go, now).state.coins, out.state.coins, "a double click trades once"); assert.ok(readBackup(makeBackup(out.state, now), now));
+  refuses("price", () => run(g, "dealerTrade", { ...go, pay: q.pay - 1 }, now)); refuses("coins", () => run({ ...g, coins: q.pay - 1 }, "dealerTrade", go, now)); refuses("level", () => run({ ...g, level: 1 }, "dealerTrade", go, now)); refuses("dealer", () => run(g, "dealerTrade", { ...go, model: "ferrari-f40-1987" }, now));
+  const rich = { ...g, cars: [{ ...g.cars[0], model: "ferrari-laferrari-2013" }] }, low = ds.stockOf("wuling", now)[0]; refuses("trade_up", () => run(rich, "dealerTrade", { ...go, dealer: "wuling", ...low, pay: 0 }, now));
+  // The promotions: more for your car, or money off the new one. And no way to earn by buying on the market and bringing it here.
+  const t = weekWith("porsche", "trade"), c = weekWith("porsche", "cash"), p = ds.promoOf("porsche", c); assert.ok(ds.tradeIn(d, g.cars[0], 0, x.model, g.market, t).share > d.other); assert.equal(ds.tradeIn(d, g.cars[0], 0, x.model, g.market, c).off, Math.round((cat.carModel(x.model).price * (p as { off: number }).off) / 100));
+  for (let k = 0; k < 60; k++) for (const y of ds.dealers) { const at = t + k * WEEKLY / 7, m = "toyota-supra-1994"; assert.ok(ds.tradeIn(y, { model: m }, 0, x.model, g.market, at).value < asks(m, demand(g.market, m, tickOf(at)))); }
+  // A car placed nowhere goes to a free spot or to storage, and Ferrari gives its rims along.
+  const fe = ds.stockOf("ferrari", now).find((o) => o.rim)!, fq = ds.tradeIn(ds.dealerOf("ferrari"), g.cars[0], extras, fe.model, g.market, now), got = run(g, "dealerTrade", { ...go, dealer: "ferrari", model: fe.model, paint: fe.paint, pay: fq.pay }, now).state.cars[0]; assert.deepEqual([got.rim, got.rims], [fe.rim, [fe.rim]]);
+});
+test("test drive: every car of every dealer can make a lap in time, and the building and the fence hold", () => {
+  const lap = (model: string) => { const t = td.newTest(), f = td.feel(model); while (!t.over && !t.laps) { const { x, z } = t, a = Math.atan2(z / td.TRACK.z, x / td.TRACK.x) - 0.32, ex = td.TRACK.x - 1, ez = td.TRACK.z - 1, k = 1 / Math.max(Math.abs(Math.cos(a)) / ex, Math.abs(Math.sin(a)) / ez), s = Math.min(1, 0.86 + 0.14 * Math.abs(Math.cos(2 * a))), want = Math.atan2(Math.sin(a) * k * s - z, Math.cos(a) * k * s - x), d = Math.atan2(Math.sin(want - t.h), Math.cos(want - t.h)); td.pressTest(t, (Math.abs(t.v) < (Math.abs(d) > 0.35 ? 5 : 9) ? GAS : 0) | (d > 0.06 ? RIGHT : d < -0.06 ? LEFT : 0)); td.stepTest(t, f); } return t; };
+  for (const model of ["vw-beetle-1967", "ferrari-laferrari-2013", ...ev.brands.map((b) => b.models[0])]) { const t = lap(model); assert.equal(t.laps, 1, model); assert.ok(t.best > 20); }
+  for (const keys of [GAS, GAS | LEFT, GAS | RIGHT]) { const t = td.newTest(), f = td.feel("ferrari-laferrari-2013"); t.h = -Math.PI / 2; td.pressTest(t, keys); while (!t.over) { td.stepTest(t, f); assert.ok(Math.abs(t.x) <= td.TRACK.wall.x && Math.abs(t.z) <= td.TRACK.wall.z); const h = td.TRACK.house; assert.ok(!(t.x > h.x0 && t.x < h.x1 && t.z > h.z0 && t.z < h.z1)); } assert.equal(t.tick, td.TEST.secs * td.TEST.hz); }
 });

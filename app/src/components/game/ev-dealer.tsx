@@ -3,12 +3,12 @@ import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Hand, Lock, Zap } from "lucide-react";
 import { useState } from "react";
 import { BatteryRow } from "./charge";
+import { DealerHub, type Room } from "./dealer-hub";
 import { Button } from "@/components/ui/button";
 import { Car3D } from "@/components/ui/car-3d";
 import { CarStage } from "@/components/ui/car-stage";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
-import { GameWindow } from "@/components/ui/game-window";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
@@ -25,7 +25,7 @@ export function EvBadge({ className }: { className?: string }) {
 
 /** S150. The dealer of one electric brand. All 36 share this window: only the brand differs. One to three cars a day, others tomorrow. */
 export function EvDealer({ brand, onBrand, onClose }: { brand: string; onBrand: (id: string) => void; onClose: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), now = useNow(1000), day = dayOf(now), b = brandOf(brand), today = evToday(brand, day), [pick, setPick] = useState<string | null>(null), id = pick && today.includes(pick) ? pick : today[0], m = evModel(id)!;
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), now = useNow(1000), day = dayOf(now), b = brandOf(brand), today = evToday(brand, day), [pick, setPick] = useState<string | null>(null), [room, setRoom] = useState<Room>("cars"), id = pick && today.includes(pick) ? pick : today[0], m = evModel(id)!;
   const own = state.cars.filter((c) => c.model === id).length, low = state.level < m.level, short = Math.max(0, m.price - state.coins), left = Date.parse(`${day}T00:00:00Z`) + 86_400_000 - now, at = brands.indexOf(b), go = (d: number) => { setPick(null); onBrand(brands[(at + d + brands.length) % brands.length].id); };
   const mine = state.cars.filter((c) => b.models.includes(c.model));
   const buy = async () => {
@@ -34,13 +34,13 @@ export function EvDealer({ brand, onBrand, onClose }: { brand: string; onBrand: 
   };
   const cell = (name: string, value: string) => <div className="min-w-0 rounded-md bg-surface-sunken px-2 py-1"><dt className="text-xs text-muted">{name}</dt><dd className="text-sm leading-4.5 font-bold">{value}</dd></div>, arrow = "gloss-blue on-hud grid size-11 shrink-0 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110";
   return (
-    <GameWindow open onOpenChange={(x) => !x && onClose()} size="xl" title={`Dealer ${b.name}`} footer={<>
+    <DealerHub id={brand} title={`Dealer ${b.name}`} room={room} onRoom={setRoom} pick={id} onPick={setPick} onClose={onClose} carsFooter={<>
       <div className="mr-auto min-w-0 leading-5"><Price amount={m.price} currency="coins" className="text-xl" />{(low || short > 0) && <p className="text-sm font-semibold text-danger">{low ? t(`Terbuka di level ${m.level}`, `Opens at level ${m.level}`) : t(`Kurang ${formatAmount(short, lang)} koin`, `${formatAmount(short, lang)} coins short`)}</p>}</div>
-      <Button disabled={low || short > 0} loading={pending === `ev-${id}`} onClick={buy}>{low && <Lock aria-hidden className="size-4" strokeWidth={3} />}{t("Beli mobil", "Buy this car")}</Button></>}>
-      <div className="mb-2 flex items-center gap-2"><button type="button" aria-label={t("Dealer sebelumnya", "Previous dealer")} onClick={() => go(-1)} className={arrow}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>
+      <Button disabled={low || short > 0} loading={pending === `ev-${id}`} onClick={buy}>{low && <Lock aria-hidden className="size-4" strokeWidth={3} />}{t("Beli mobil", "Buy this car")}</Button></>}
+      top={<div className="mb-2 flex items-center gap-2"><button type="button" aria-label={t("Dealer sebelumnya", "Previous dealer")} onClick={() => go(-1)} className={arrow}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>
         <label className="min-w-0 flex-1"><span className="sr-only">{t("Pilih dealer", "Choose a dealer")}</span><select value={brand} onChange={(e) => { setPick(null); onBrand(e.target.value); }} className="h-11 w-full rounded-md border-2 border-line-input bg-surface px-2 text-center font-bold text-accent">{brands.map((x) => <option key={x.id} value={x.id}>{x.name}{x.luxury ? t(" (mewah)", " (luxury)") : ""}</option>)}</select></label>
-        <button type="button" aria-label={t("Dealer berikutnya", "Next dealer")} onClick={() => go(1)} className={arrow}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button></div>
-      <div className="grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]">
+        <button type="button" aria-label={t("Dealer berikutnya", "Next dealer")} onClick={() => go(1)} className={arrow}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button></div>}
+      cars={<><div className="grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]">
         <div className="min-w-0"><div data-testid="ev-stage" className="showroom-floor [container-type:size] relative h-[min(34dvh,20rem)] overflow-hidden rounded-lg border-4 md:h-[min(44dvh,25rem)] short:h-[calc(100dvh-13rem)]" style={{ borderColor: b.color }}>
           <Car3D inspect look={{ model: id, paint: m.paint }} name={m.name} /><EvBadge className="absolute top-2 right-2" />
           {own > 0 && <p className="pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 rounded-pill bg-success px-2.5 text-sm leading-7 font-bold text-on-success"><Check aria-hidden className="size-4" strokeWidth={3.5} />{t(`Punya ${own}`, `${own} owned`)}</p>}</div>
@@ -53,7 +53,6 @@ export function EvDealer({ brand, onBrand, onClose }: { brand: string; onBrand: 
           <p className="mt-1 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1"><RarityBadge rarity={m.rarity} /><span className="text-sm">{t(...shapeNames[m.shape])} · {t(`Kelas ${cat.gradeOf(m.power)}`, `Class ${cat.gradeOf(m.power)}`)}{b.luxury && ` · ${t("Mewah", "Luxury")}`}</span></p>
           <dl className="grid grid-cols-3 gap-1.5">{cell(t("Tenaga", "Power"), `${m.power} HP`)}{cell(t("Puncak", "Top speed"), `${m.top} km/h`)}{cell(t("Asal merek", "Brand from"), t(...b.from))}</dl></div>
       </div>
-      {mine.length > 0 && <section aria-labelledby="ev-charge" className="mt-3 border-t-2 border-line pt-3"><h3 id="ev-charge" className="wide text-lg text-accent">{t(`Cas gratis untuk ${b.name}-mu`, `Free charging for your ${b.name}`)}</h3><p className="mb-2 text-sm text-muted">{t(`Setiap mobil ${b.name} mengecas cepat di sini tanpa bayar.`, `Every ${b.name} charges quickly here and pays nothing.`)}</p><ul className="grid gap-2 md:grid-cols-2">{mine.map((c) => <BatteryRow key={c.id} car={c} now={now} />)}</ul></section>}
-    </GameWindow>
+      {mine.length > 0 && <section aria-labelledby="ev-charge" className="mt-3 border-t-2 border-line pt-3"><h3 id="ev-charge" className="wide text-lg text-accent">{t(`Cas gratis untuk ${b.name}-mu`, `Free charging for your ${b.name}`)}</h3><p className="mb-2 text-sm text-muted">{t(`Setiap mobil ${b.name} mengecas cepat di sini tanpa bayar.`, `Every ${b.name} charges quickly here and pays nothing.`)}</p><ul className="grid gap-2 md:grid-cols-2">{mine.map((c) => <BatteryRow key={c.id} car={c} now={now} />)}</ul></section>}</>} />
   );
 }

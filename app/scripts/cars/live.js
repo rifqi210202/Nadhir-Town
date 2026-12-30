@@ -26,7 +26,7 @@ function plateSpotsOf(c, up) {
   return { nose: look(1, c.sill + 0.21), tail: look(-1, c.sill + 0.36) };
 }
 /** Two boards with the picture of a number plate, for `stand.up`. */
-function boardsOf(picture, spots) {
+export function boardsOf(picture, spots) {
   const boards = []; for (const [end, side] of [["nose", 1], ["tail", -1]]) if (spots[end]) {
     const [x, y, wide, high] = spots[end], map = new THREE.CanvasTexture(picture); map.anisotropy = 8;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshBasicMaterial({ map, transparent: true })), back = new THREE.Mesh(new THREE.BoxGeometry(0.03, high * 0.94, wide * 0.98), new THREE.MeshBasicMaterial({ color: 0x2b3036 }));
