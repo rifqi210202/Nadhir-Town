@@ -253,7 +253,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/mystery-window.tsx` | 16 | spinAgain, spin, claimSpin | S43. The machine, and then the car on a stage in its own color. A car that was not taken yet waits here, also after closing the game. |
 | `game/nascar-cars.tsx` | 12 | nascarBuy, nascarUp | The mark of a stock car. |
 | `game/nascar-hall.tsx` | 12 |  | What a trophy is called. |
-| `game/nascar-race.tsx` | 24 |  | The number of a car on its own colors, so everybody is known at a glance. |
+| `game/nascar-race.tsx` | 25 |  | The number of a car on its own colors, so everybody is known at a glance. |
 | `game/nascar-window.tsx` | 36 | nascarStart, nascarHire, nascarCoach, nascarFinish | S178. The NASCAR arena: three championships, the cars, the crew, the standings and your trophies. |
 | `game/notice.tsx` | 2 |  | Somebody rings: a message that drops in at the top of the garage and waits for an answer. |
 | `game/oval-scene.ts` | 14 |  | The oval on a canvas, seen from above like the drift courses, with the same things beside the road. New here are the pits, the wall and the seven other cars. |
