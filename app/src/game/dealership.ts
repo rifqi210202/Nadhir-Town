@@ -61,9 +61,14 @@ export type Stock = { model: string; paint: string; rim?: string };
 export const stockOf = (id: string, now: number): Stock[] => (id === FERRARI ? lineup(weekOf(now)).map(({ model, paint, rim }) => ({ model, paint, ...(rim && { rim }) })) : evToday(id, new Date(now).toISOString().slice(0, 10)).map((model) => ({ model, paint: evModel(model)!.paint })));
 export type Swap = { /** The new car, what the promotion takes off, and what is left. */ price: number; off: number; ask: number; /** Your car on the market today, but never above the price of a new one. */ market: number; /** The share the dealer pays, in percent, and how much of that is the promotion. */ share: number; plus: number; /** Half of what the parts on it cost. */ extras: number; value: number; /** What you still pay. */ pay: number };
 /** The whole sum. `extras` is what the parts on the old car cost once. */
-export function tradeIn(d: Dealer, old: Pick<OwnedCar, "model">, extras: number, model: string, market: State["market"], now: number): Swap {
-  const promo = promoOf(d.id, now), price = cat.carModel(model).price, off = promo.kind === "cash" ? Math.round((price * promo.off) / 100) : 0, plus = promo.kind === "trade" ? promo.plus : 0, share = (ownBrand(d, old.model) ? d.own : d.other) + plus;
-  // The market sets the start. So nobody buys a car there on a quiet day and brings it here for more.
-  const worth = Math.floor(cat.carModel(old.model).price * Math.min(1, demand(market, old.model, tickOf(now)))), half = Math.floor(extras / 2), value = Math.floor((worth * share) / 100) + half;
+export function tradeIn(d: Dealer, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number): Swap {
+  const promo = promoOf(d.id, now), price = cat.carModel(model).price;
+  return swapOf(d, old, extras, price, promo.kind === "cash" ? Math.round((price * promo.off) / 100) : 0, () => (promo.kind === "trade" ? promo.plus : 0), market, now);
+}
+/** The same sum for any price and any extra percents. The motor show uses it too. */
+export function swapOf(d: Dealer, old: Pick<OwnedCar, "model" | "promo">, extras: number, price: number, off: number, bonus: (own: boolean) => number, market: State["market"], now: number): Swap {
+  const own = ownBrand(d, old.model), plus = bonus(own), share = (own ? d.own : d.other) + plus;
+  // The market sets the start. So nobody buys a car there on a quiet day and brings it here for more. A car from the motor show counts for what it cost there.
+  const worth = Math.floor((cat.carModel(old.model).price * (100 - (old.promo ?? 0)) * Math.min(1, demand(market, old.model, tickOf(now)))) / 100), half = Math.floor(extras / 2), value = Math.floor((worth * share) / 100) + half;
   return { price, off, ask: price - off, market: worth, share, plus, extras: half, value, pay: price - off - value };
 }

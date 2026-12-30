@@ -13,6 +13,7 @@ import * as sr from "./strip.ts";
 import * as dy from "./dyno.ts";
 import * as sc from "./school.ts";
 import * as ds from "./dealership.ts";
+import * as fr from "./fair.ts";
 import * as td from "./testdrive.ts";
 import { GAS, LEFT, RIGHT } from "./school.ts";
 import * as tx from "./taxi.ts";
@@ -72,7 +73,7 @@ import * as cat from "./catalog.ts";
 import { dayNumber as potDay, field, NO_POT, POT, potId, potOf, potRace, tables, takerOf, usedOn } from "./pot.ts";
 import { CHAMP, champId, champRace, leagues, NO_CHAMP, orderOf, over, placeOf, roundPay, runNow, seasonOf as champSeason, sideOf, tableOf, type Run } from "./champ.ts";
 import { cup, cups, judgePrix, needleAt, NO_PRIX, plan, PRIX, prixNow, prixPay, pushFor, rivalAt, teams, trackFor, worthOf, ZONE } from "./prix.ts";
-import { pitNow, marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type OwnedCar, type Outcome, type State, quickBonus } from "./engine.ts";
+import { sellsFor, auctionValue, pitNow, marketPays, careDue, careOf, carStop, carWorth, carPower, chainState, chestWait, conflicts, dailyMissions, dayOf, draw, drawBonus, GameError, newGame, notOwned, run, salePrice, tank, TUTORIAL_DONE, upgradeSave, waitingGuests, type OwnedCar, type Outcome, type State, quickBonus } from "./engine.ts";
 import { opensAt, rankOf, ranks } from "./levels.ts";
 import { forLoft, lofts, spotsOf, upstairs } from "./loft.ts";
 import { depthSort } from "./iso.ts";
@@ -2361,4 +2362,54 @@ test("a backup from before 2.14, with four parts to service, still opens and kee
   const back = readBackup(JSON.stringify(old), T); assert.ok(back);
   for (const c of back.state.cars) { assert.deepEqual(c.care?.oil, worn); assert.deepEqual(c.care?.gear, { at: T, races: 0 }); assert.equal(Object.keys(c.care ?? {}).length, cat.care.length); }
   assert.equal(back.state.coins, s.coins); assert.equal(back.state.cars.length, s.cars.length);
+});
+
+/* ---------- the motor show ---------- */
+const OPEN = Date.UTC(2026, 11, 28, 5), CLOSED = Date.UTC(2027, 5, 1);
+test("the motor show: once a year, a booth for every brand, and every car on one booth", () => {
+  assert.equal(fr.fairAt(OPEN).open, true); assert.equal(fr.fairAt(CLOSED).open, false); assert.equal(fr.fairAt(CLOSED).start, Date.UTC(2027, 11, 26)); assert.equal(fr.fairAt(Date.UTC(2027, 0, 25, 23)).key, "2026"); assert.equal(fr.fairAt(Date.UTC(2027, 0, 26)).open, false);
+  assert.equal(fr.booths.length, 49); assert.equal(new Set(fr.booths.map((b) => b.id)).size, 49); assert.ok(fr.booths.every((b) => b.models.length && /^#[0-9a-f]{6}$/i.test(b.color)));
+  for (const m of [...cat.allCars, ...ev.evCars]) assert.equal(fr.booths.filter((b) => b.models.includes(m.id)).length, 1, m.id);
+  const seen = new Set<string>(); for (let d = 0; d < fr.FAIR.days; d++) for (const b of fr.booths) { const l = fr.lineupOf(b.id, fr.fairAt(OPEN).start + d * 86_400_000); assert.equal(l[0], b.models[0], "the flagship is always there"); assert.ok(l.length <= fr.FAIR.cars && new Set(l).size === l.length); l.forEach((m) => seen.add(m)); } assert.equal(seen.size, cat.allCars.length + ev.evCars.length, "in one show every car has its turn");
+});
+test("the motor show: the price war beats the rival, stays clear, and never gets silly", () => {
+  let fights = 0; for (let d = 0; d < fr.FAIR.days; d++) { const now = fr.fairAt(OPEN).start + d * 86_400_000; for (const b of fr.booths) {
+    const o = fr.offerOf(b.id, now); assert.ok(o.off >= 10 && o.off + o.more <= fr.FAIR.max, `${o.off}`); assert.notEqual(fr.rivalOf(b.id, now).id, b.id); if (o.beats) fights++;
+    for (const m of fr.lineupOf(b.id, now)) { const x = fr.dealOf(b.id, m, now); assert.ok(x.price < x.full && Math.abs(x.price - (x.full * (100 - x.off)) / 100) <= 5); assert.equal(x.off, o.off + (o.flash === m ? o.more : 0)); } } }
+  assert.ok(fights > 31 * 49 * 0.25, "brands really answer each other");
+});
+/** A player with a ticket for the day of the tests. */
+const inside = (more: Partial<State>): State => { const s = game(more); return { ...s, fair: { ...s.fair, ticket: new Date(OPEN).toISOString().slice(0, 10) } }; };
+test("the motor show: a ticket for one day, cheap in the week and dearer at the weekend", () => {
+  const DAY = 86_400_000, prices = Array.from({ length: 7 }, (_, d) => fr.ticketPrice(OPEN + d * DAY)); assert.deepEqual(prices, [150, 150, 150, 150, 150, 500, 500], "Monday to Sunday");
+  const s = game({ coins: 1000 }), sat = OPEN + 5 * DAY; for (const [a, i] of [["fairJoin", {}], ["fairBuy", { id: "x", booth: "toyota", model: fr.lineupOf("toyota", OPEN)[0], price: 1 }], ["fairTrade", { id: "x", booth: "toyota", car: s.cars[0].id, model: fr.lineupOf("toyota", OPEN)[0], pay: 1 }]] as const) refuses("fair_ticket", () => run(s, a, i as never, OPEN));
+  refuses("fair_closed", () => run(s, "fairTicket", { price: 150 }, CLOSED)); refuses("price", () => run(s, "fairTicket", { price: 150 }, sat)); refuses("coins", () => run({ ...s, coins: 149 }, "fairTicket", { price: 150 }, OPEN));
+  const paid = run(s, "fairTicket", { price: 150 }, OPEN).state; assert.equal(paid.coins, 850); assert.equal(run(paid, "fairTicket", { price: 150 }, OPEN + 3_600_000).state.coins, 850, "one ticket a day"); assert.ok(fr.hasTicket(paid, OPEN) && !fr.hasTicket(paid, OPEN + DAY)); assert.equal(run(paid, "fairTicket", { price: 500 }, sat).state.coins, 350); assert.ok(readBackup(makeBackup(paid, OPEN), OPEN));
+  const hired = run(paid, "fairJoin", {}, OPEN).state; refuses("fair_ticket", () => run(hired, "fairShift", { id: "a", seed: 7 }, OPEN + DAY)); const on = run(hired, "fairShift", { id: "a", seed: 7 }, OPEN).state; assert.ok(run(on, "fairPay", { id: "a", picks: fr.guestsOf(7, OPEN).map((g) => g.right) }, OPEN + DAY).shift, "a shift that began can always be finished");
+});
+test("the motor show: buying pays the shown price once and brings a souvenir", () => {
+  const b = "toyota", m = fr.lineupOf(b, OPEN).find((x) => cat.carModel(x).level <= 30)!, x = fr.dealOf(b, m, OPEN), g = inside({ level: 30, xp: 43_600, coins: 500_000 }), buy = { id: "new", booth: b, model: m, price: x.price };
+  refuses("fair_closed", () => run(g, "fairBuy", buy, CLOSED)); refuses("price", () => run(g, "fairBuy", { ...buy, price: x.price - 10 }, OPEN)); refuses("fair_booth", () => run(g, "fairBuy", { ...buy, booth: "byd" }, OPEN)); refuses("coins", () => run({ ...g, coins: 10 }, "fairBuy", buy, OPEN));
+  const out = run(g, "fairBuy", buy, OPEN), c = out.state.cars.at(-1)!; assert.equal(out.state.coins, g.coins - x.price); assert.equal(c.promo, x.off); assert.deepEqual(out.gift, { sticker: st.merch[0].id }); assert.deepEqual(out.state.stickers.own, [st.merch[0].id]);
+  assert.equal(run(out.state, "fairBuy", buy, OPEN).state.coins, out.state.coins, "a second click changes nothing"); assert.deepEqual(readBackup(makeBackup(out.state, OPEN), OPEN)!.state.cars.at(-1)!.promo, x.off);
+  // Twelve cars, twelve different souvenirs. After that a jerrycan, never gems.
+  let s = out.state; for (let i = 1; i < 12; i++) s = run({ ...s, coins: 500_000 }, "fairBuy", { ...buy, id: `n${i}` }, OPEN).state; assert.equal(new Set(s.stickers.own).size, 12); const more = run(s, "fairBuy", { ...buy, id: "last" }, OPEN); assert.deepEqual(more.gift, { fuel: 20 }); assert.equal(more.state.can, s.can + 20); assert.equal(more.state.credits, s.credits);
+  refuses("gone", () => run(g, "buySticker", { id: st.merch[0].id }, OPEN));
+});
+test("the motor show: a cheap car cannot be sold on for a profit", () => {
+  for (const b of fr.booths) for (const m of fr.lineupOf(b.id, OPEN)) { const x = fr.dealOf(b.id, m, OPEN), c: OwnedCar = { id: "c", model: m, paint: "#ffffff", place: null, promo: x.off }; for (let k = 0; k < 40; k++) { const now = OPEN + k * 3 * 3_600_000, market = { [m]: { by: 40, tick: Math.floor(now / (3 * 3_600_000)) } }; const least = x.price + 5; assert.ok(marketPays({ market }, c, now).coins <= least && auctionValue({ market }, c, now) <= least && sellsFor(c) <= least, `${m} ${auctionValue({ market }, c, now)} ${x.price}`); } for (const d of ds.dealers) assert.ok(ds.tradeIn(d, c, 0, m, {}, OPEN).value < x.price); }
+});
+test("the motor show: trade-in like at a dealer, with a little more for the same brand", () => {
+  const b = "toyota", m = fr.lineupOf(b, OPEN)[0], g = inside({ level: 40, xp: 90_000, coins: 900_000 }), car = (model: string) => ({ ...g.cars[0], id: "old", model }), d = fr.boothOf(b), same = fr.fairSwap(b, car("toyota-ae86"), 0, m, {}, OPEN), other = fr.fairSwap(b, car(cat.allCars.find((c) => c.name.startsWith("Honda"))!.id), 0, m, {}, OPEN);
+  assert.equal(same.share, d.own + fr.FAIR.loyal); assert.equal(other.share, d.other); assert.equal(same.ask, fr.dealOf(b, m, OPEN).price);
+  const s = { ...g, cars: [car("toyota-ae86")] }, now = OPEN, q = fr.fairSwap(b, s.cars[0], 0, m, s.market, now), out = run(s, "fairTrade", { id: "n", booth: b, car: "old", model: m, pay: q.pay }, now); assert.equal(out.state.coins, 900_000 - q.pay); assert.deepEqual(out.state.cars.map((c) => c.model), [m]); assert.ok(out.gift); refuses("price", () => run(s, "fairTrade", { id: "n", booth: b, car: "old", model: m, pay: q.pay - 1 }, now));
+});
+test("the motor show: the crew is paid for every happy visitor, three shifts a day", () => {
+  for (let seed = 0; seed < 400; seed++) for (const g of fr.guestsOf(seed, OPEN + (seed % 28) * 86_400_000)) { assert.equal(new Set(g.booths).size, 3); assert.ok(g.booths.every(fr.isBooth)); const now = OPEN + (seed % 28) * 86_400_000, fits = g.booths.map((id) => { const b = fr.boothOf(id); return g.ask === "ev" ? b.models.some((m) => m.startsWith("ev-")) : g.ask === "petrol" ? b.models.some((m) => !m.startsWith("ev-")) : g.ask === "from" ? b.from[0] === g.from![0] : g.ask === "model" ? b.models.includes(g.model!) : g.ask === "budget" ? fr.cheapestAt(id, now) <= g.coins! : fr.offerOf(id, now).off === Math.max(...g.booths.map((x) => fr.offerOf(x, now).off)); }); assert.deepEqual(fits, [0, 1, 2].map((i) => i === g.right), `${g.ask} ${seed}`); }
+  let s = inside({ coins: 0 }); refuses("fair_closed", () => run(s, "fairShift", { id: "a", seed: 7 }, OPEN)); refuses("fair_closed", () => run(s, "fairJoin", {}, CLOSED)); s = run(s, "fairJoin", {}, OPEN).state;
+  const right = (seed: number) => fr.guestsOf(seed, OPEN).map((g) => g.right), full = fr.wage(6); s = run(s, "fairShift", { id: "a", seed: 7 }, OPEN).state; assert.equal(run(s, "fairShift", { id: "b", seed: 9 }, OPEN).state.fair.open!.seed, 7, "a shift cannot be drawn again");
+  const out = run(s, "fairPay", { id: "a", picks: right(7) }, OPEN + 86_400_000); assert.equal(out.state.coins, full); assert.deepEqual(out.shift, { happy: 6, coins: full }); assert.equal(run(out.state, "fairPay", { id: "a", picks: right(7) }, OPEN).state.coins, full, "paid once");
+  s = run(run(out.state, "fairShift", { id: "c", seed: 8 }, OPEN).state, "fairPay", { id: "c", picks: right(8).map((x) => (x + 1) % 3) }, OPEN).state; assert.equal(s.coins, full + fr.FAIR.crew.base, "the wage without a happy visitor");
+  s = run(run(s, "fairShift", { id: "d", seed: 1 }, OPEN).state, "fairPay", { id: "d", picks: right(1) }, OPEN).state; refuses("claimed", () => run(s, "fairShift", { id: "e", seed: 2 }, OPEN)); assert.equal(fr.shiftsLeft(s, OPEN + 86_400_000), 3); assert.ok(readBackup(makeBackup(s, OPEN), OPEN));
+  const old = structuredClone(s) as Partial<State>; delete old.fair; assert.deepEqual(upgradeSave(old as State, OPEN).fair, fr.NO_FAIR);
 });

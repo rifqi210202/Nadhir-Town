@@ -3,9 +3,10 @@
 import { Bag, mix, random } from "../city/kit.js";
 import * as T from "../city/things.js";
 import { dealers, ferrari } from "../city/district.js";
+import { fairHall } from "../city/fair.js";
 
 const { DARK, STEEL, tree, pine, hedge, flowers, cooler, panels, curtain } = T, W = "#f7fafc", FLOOR = "#d3dbe2", TAR = "#59646f";
-/** Where things are. The building is five times as large as on the map. */
+/** Where things are. For the motor show the hall stands here instead, without a bay. The building is five times as large as on the map. */
 export const SITE = { building: [-3, -5.4], k: 5, bay: { x0: 5.2, x1: 20.5, y0: -14.5, y1: 4 }, lift: [9.6, -0.6], gate: [-15, 6.5], waits: [-15, 8.8], signs: { bay: [12.9, -4.85, 5.3, 7.2, 1.15], gate: [-15, 9.42, 4.45, 5.6, 1] } };
 const hash = (t) => [...t].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** The kind of roof over the bay, so that it goes with the building: flat, round, a gable, or teeth like a factory. */
@@ -62,9 +63,9 @@ export function site({ id, color, electric, track }) {
     const o = ring(track, -half - 0.1), e = ring(track, -half - 0.8); for (let i = 0; i < o.length; i++) if (i % 11 < 10) b.quad([...o[i], 0.05], [...o[i + 1], 0.05], [...e[i + 1], 0.09], [...e[i], 0.09], [0, 0, 1], i % 2 ? "#ffffff" : "#e8352b"); }
   // The yard, the building, the bay and the gate.
   b.box(-20.5, -17, 0, 43, 33, 0.035, "#e6ebef", 0.01); for (let i = 1; i < 17; i++) b.flat(-20.5 + i * 2.5, -17, 0.05, 33, "#cdd6de", 0.04); for (let i = 1; i < 13; i++) b.flat(-20.5, -17 + i * 2.5, 43, 0.05, "#cdd6de", 0.04); b.flat(sx - 3.2, 3, 6.4, 13.2, TAR, 0.045);
-  b.at(...SITE.building, (b) => (id === "ferrari" ? b.at(0.15, 0.9, (b) => ferrari(b), 0, 0.86) : dealers[id](b, color)), 0, SITE.k, 0.04); bay(b, id, color, electric); gate(b, color);
-  for (let i = 0; i < 4; i++) b.flat(-6 + i * 3, 9.6, 0.12, 5, "#ffffff", 0.05); for (const [x, y] of [[-9.5, 7], [4, 7.4]]) b.at(x, y, (b) => { b.box(-0.8, -0.4, 0, 1.6, 0.8, 0.35, W, 0.05); flowers(b, -0.7, -0.3, 1.4, 0.6, [color, "#ffffff", "#ffd23f"], r); }, 0, 1); b.at(19.5, 9, (b) => tree(b, 0, 0, 1, r), 0, 3); b.at(-19, -12, (b) => tree(b, 0, 0, 1, r), 0, 3.2);
-  for (const [i, x] of [-5, 0, 21.4].entries()) { b.can(x, 15.4, 0, 0.09, 6, STEEL, 0.7, 8); b.quad([x + 0.08, 15.4, 3.3], [x + 1.25, 15.4, 3.3], [x + 1.25, 15.4, 5.8], [x + 0.08, 15.4, 5.8], [0, 1, 0], i === 1 ? mix(color, "#ffffff", 0.6) : color); }
+  const show = id === "fair"; if (show) b.at(3, -1.5, (b) => fairHall(b, false, r), 0, 6, 0.04); else b.at(...SITE.building, (b) => (id === "ferrari" ? b.at(0.15, 0.9, (b) => ferrari(b), 0, 0.86) : dealers[id](b, color)), 0, SITE.k, 0.04); if (!show) bay(b, id, color, electric); gate(b, color);
+  if (!show) for (let i = 0; i < 4; i++) b.flat(-6 + i * 3, 9.6, 0.12, 5, "#ffffff", 0.05); for (const [x, y] of show ? [] : [[-9.5, 7], [4, 7.4]]) b.at(x, y, (b) => { b.box(-0.8, -0.4, 0, 1.6, 0.8, 0.35, W, 0.05); flowers(b, -0.7, -0.3, 1.4, 0.6, [color, "#ffffff", "#ffd23f"], r); }, 0, 1); b.at(19.5, 9, (b) => tree(b, 0, 0, 1, r), 0, 3); b.at(-19, -12, (b) => tree(b, 0, 0, 1, r), 0, 3.2);
+  for (const [i, x] of (show ? [20, 21.4] : [-5, 0, 21.4]).entries()) { b.can(x, 15.4, 0, 0.09, 6, STEEL, 0.7, 8); b.quad([x + 0.08, 15.4, 3.3], [x + 1.25, 15.4, 3.3], [x + 1.25, 15.4, 5.8], [x + 0.08, 15.4, 5.8], [0, 1, 0], i === 1 ? mix(color, "#ffffff", 0.6) : color); }
   b.at(0, 17.3, (b) => hedge(b, 0, 0, 5.6, 0.2, 0.26), 0, 3.6); b.at(-32, 0, (b) => { tree(b, 0, 0, 1, r); tree(b, 1.6, -2.4, 0.9, r); }, 0, 3); b.at(31, -4, (b) => { tree(b, 0, 0, 1, r); tree(b, -0.8, 2, 0.8, r); }, 0, 3);
   // A low wall of red and white blocks, and the trees behind it.
   const X = wall.x + 1.6, Y = wall.z + 1.6; for (const s of [-1, 1]) { for (let i = 0; i < 38; i++) b.box(-X + (i * 2 * X) / 38, s * Y - 0.3, 0, (2 * X) / 38 - 0.05, 0.6, 0.85, i % 2 ? "#ffffff" : "#e8352b", 0.06); for (let i = 0; i < 28; i++) b.box(s * X - 0.3, -Y + (i * 2 * Y) / 28, 0, 0.6, (2 * Y) / 28 - 0.05, 0.85, i % 2 ? "#ffffff" : "#e8352b", 0.06); }

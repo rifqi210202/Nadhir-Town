@@ -23,7 +23,7 @@ import { usePolicyText } from "./insure-window";
 import { InsureIcon } from "@/components/ui/game-icons";
 import * as cat from "@/game/catalog";
 import { isElectric } from "@/game/charge";
-import { carStop, carPower, carWorth, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
+import { carStop, carPower, sellsFor, dayOf, marketPays, TUTORIAL_DONE, salePrice, tripOf } from "@/game/engine";
 import { uid, useLang, type Lang } from "@/game/i18n";
 import { member } from "@/game/kopdar";
 import type { LandId } from "@/game/land";
@@ -48,7 +48,7 @@ export const classNames: Record<cat.CarClass, readonly [string, string]> = { str
 export function CarWindow({ onInsure, car, onClose, onPaint, onLivery, onPlate, onPart, onEngine, onRace, onDeliver, onTour, onLook, onCare, onWash, onMarket, onRent }: Win & { onInsure: () => void; onRent: () => void; onWash: () => void; car: string; onMarket: () => void; onLook: () => void; onCare: () => void; onPaint: () => void; onLivery: () => void; onPlate: () => void; onPart: (kind: Kind) => void; onEngine: () => void; onRace: () => void; onDeliver: () => void; onTour: () => void }) {
   const { state, act, pending } = useGame(), { lang, t } = useLang(), now = useNow(), [selling, setSelling] = useState(false), toast = useToast(), collect = useCollect(), say = usePolicyText();
   const own = state.cars.find((c) => c.id === car); if (!own) return null;
-  const m = cat.carModel(own.model), last = state.cars.length === 1, back = salePrice(carWorth(own)), offer = marketPays(state, own, now), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
+  const m = cat.carModel(own.model), last = state.cars.length === 1, back = sellsFor(own), offer = marketPays(state, own, now), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
   const policy = say(own, now), dirty = canWash(own), washable = dirty && !learning && !["trip", "bet", "pump", "workshop"].includes(carStop(state, own, now) ?? "");
   return (
     <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>

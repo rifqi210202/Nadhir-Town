@@ -10,6 +10,8 @@ export const createTaxi = async (...a: Parameters<Live["createTaxi"]>) => (await
 export const createCarWash = async (...a: Parameters<Live["createCarWash"]>) => (await load()).createCarWash(...a);
 export const createDealer = async (...a: Parameters<Live["createDealer"]>) => (await load()).createDealer(...a);
 export const createDealerSoft = async (...a: Parameters<Live["createDealerSoft"]>) => (await load()).createDealerSoft(...a);
+export const createFair = async (...a: Parameters<Live["createFair"]>) => (await load()).createFair(...a);
+export const createFairSoft = async (...a: Parameters<Live["createFairSoft"]>) => (await load()).createFairSoft(...a);
 export const createSchool = async (...a: Parameters<Live["createSchool"]>) => (await load()).createSchool(...a);
 export const makeShell = async (...a: Parameters<Live["makeShell"]>) => (await load()).makeShell(...a);
 export const shootCar = async (...a: Parameters<Live["shootCar"]>) => (await load()).shootCar(...a);

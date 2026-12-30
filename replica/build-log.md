@@ -1209,6 +1209,17 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **One building, two drawers.** `parts.js` uses the building of the map (`district.js`) five times as large. `live.js` draws it with the graphics card. `soft.js` paints the same faces with a depth for every dot; the older painter's method would show things through walls.
 - **Rates, shares and offers** are a first guess.
 
+## v2.15, the yearly motor show (owner request)
+
+- The owner asked for a hall like the big car shows, with SPG crew, a price war and work for the player. The show has a name of our own, because the names of real shows belong to others.
+- It opens on 26 December for 31 days, so it was open on the day it was made. `FAIR` holds the dates.
+- Everything on show follows from the date. A brand watches one other brand, in a ring that is new every year, and goes one percent below it when it is dearer.
+- A cheap car could be sold at a profit. So a car keeps its discount (`promo`), and every way to sell a car takes it off. A test tries them all.
+- The owner asked for an entry ticket: cheap in the week, a good deal dearer at the weekend. It is 150 and 500 coins for one day. A shift that began before midnight can still be finished and paid.
+- After the twelfth souvenir a car comes with 20 litres of fuel, not with a gem: coins must not turn into gems.
+- 49 booths with real cars would be too heavy. The booth you look at has the full cars, all others have the light shape with photographs on it from `shell.js`. Booths in front of the camera are left out, and the full cars are made only once the camera has nearly stopped.
+- The painter without a graphics card moved from the dealer to `scripts/cars/dots.js`, because the hall uses it too.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

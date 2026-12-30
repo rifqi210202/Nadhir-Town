@@ -8,4 +8,6 @@ export { createTaxi } from "../taxi/live.js";
 export { createCarWash } from "../carwash/live.js";
 export { createDealer } from "../dealer/live.js";
 export { createDealerSoft } from "../dealer/soft.js";
+export { createFair } from "../fair/live.js";
+export { createFairSoft } from "../fair/soft.js";
 export { createSchool } from "../school/live.js";
