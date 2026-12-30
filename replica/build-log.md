@@ -1156,6 +1156,16 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **Found by the tests.** Sending 6 and then 14 coaches within 0.6 seconds was taken for a double click, because both used one tag. The tag now holds the coaches.
 - **Prices, fares and times** are a first guess.
 
+## Electric coaches (v2.10, 2026-12-30)
+
+- **Asked for.** Forty of the ninety coaches electric, fully apart from the fifty on gasoline, on the same lines. Tanks and batteries that run empty, charging cheaper than fuel, lower rental costs, other prices, up to twenty of each, and trading up.
+- **Same bodies, other chassis.** Every body has two electric chassis. They took the place of two gasoline ones, so the total and the size of each class stay. The owner asked for exactly 90.
+- **Nobody loses a coach.** A saved coach on a chassis that is gone gets one worth at least as much (`refit`). The first electric coach arrives when an old save is opened.
+- **Energy is kilometres since the last fill.** Nothing saved means full, so old saves needed no new field. The fuel left the cost of a trip and is paid at the fill; the unit test checks that a trip still earns more than its fill.
+- **"Biaya sewa"** was read as what a trip costs the company: platform, toll and crew. 30% less for electric ones.
+- **Two fleets, two crowds.** Coaches of one fleet do not take riders from the other, so each can be run on its own.
+- **Power, range and prices** of the electric chassis are numbers of the game.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

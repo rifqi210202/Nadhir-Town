@@ -1,4 +1,4 @@
-// Photographs the twenty coach bodies in six liveries and the terminal to public/bus, and writes how they lie on their sheet to src/components/ui/bus-sheet.json.
+// Photographs the twenty coach bodies in six liveries, for gasoline and for electricity (-ev), and the terminal to public/bus, and writes how they lie on their sheet to src/components/ui/bus-sheet.json.
 // Needs Playwright with Chromium. Name liveries or `yard` to make only those. OUT=/some/folder keeps the real ones as they are.
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -14,7 +14,7 @@ await page.route("http://bus.local/**", async (r) => {
 await page.goto("http://bus.local/"); await page.waitForFunction(() => window.ready, null, { timeout: 20000 });
 const keep = (name, url) => writeFile(new URL(`${name}.webp`, out), Buffer.from(url.split(",")[1], "base64")); let n = 0;
 const sheet = at("../../src/components/ui/bus-sheet.json"), book = JSON.parse(await readFile(sheet, "utf8").catch(() => "{}"));
-for (const id of Object.keys(liveries)) if (wants(id)) { const { url, ...cars } = await page.evaluate((x) => window.cars(x), id); await keep(id, url); book.cars = cars; n++; }
+for (const id of Object.keys(liveries)) for (const ev of [false, true]) { const name = ev ? `${id}-ev` : id; if (!wants(name)) continue; const { url, ...cars } = await page.evaluate(([x, e]) => window.cars(x, e), [id, ev]); await keep(name, url); book.cars = cars; n++; }
 if (wants("yard")) { const { url, ...yard } = await page.evaluate(() => window.yard()); await keep("yard", url); book.yard = yard; n++; }
 if (!process.env.OUT) await writeFile(sheet, `${JSON.stringify(book, (_, v) => (typeof v === "number" ? Math.round(v * 1e4) / 1e4 : v))}\n`);
 await browser.close(); console.log(`${n} ${n === 1 ? "picture" : "pictures"} written`);

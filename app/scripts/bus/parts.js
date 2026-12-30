@@ -7,6 +7,7 @@ import { backOf, frontOf, sideOf } from "./paint.js";
 
 const HALF = 0.9, R = 0.34, LIFT = 0.14, SEG = 7;
 const chrome = new THREE.MeshStandardMaterial({ color: "#e6edf3", metalness: 0.9, roughness: 0.2 }), rubber = new THREE.MeshStandardMaterial({ color: "#20262d", roughness: 0.8 }), dark = new THREE.MeshStandardMaterial({ color: "#12171d", roughness: 0.7 });
+const glow = new THREE.MeshStandardMaterial({ color: "#1fd6b4", emissive: "#0f9c84", roughness: 0.4 });
 const coat = (more) => new THREE.MeshPhysicalMaterial({ roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.7, ...more });
 const skin = (canvas) => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return coat({ map: t }); };
 
@@ -32,12 +33,13 @@ const wheel = (x) => [-1, 1].map((s) => { const g = group(), turn = (m) => { m.r
 
 /** Where the wheels stand: one axle in front, and one or two behind. */
 export const axlesOf = (c) => [c.long / 2 - 0.86, ...(c.axles > 2 ? [-c.long / 2 + 1.34, -c.long / 2 + 0.62] : [-c.long / 2 + 0.92])];
-/** @param {string} body @param {string} livery @param {string} no The number on its side. */
-export function makeBus(body, livery = "parahyangan", no = "01") {
+/** @param {string} body @param {string} livery @param {string} no The number on its side. @param {boolean} ev Whether it runs on electricity. */
+export function makeBus(body, livery = "parahyangan", no = "01", ev = false) {
   const c = bodies[body], look = liveries[livery], g = new THREE.Group(), axles = axlesOf(c), roof = coat({ color: look.roof });
-  g.add(shell(c, [skin(frontOf(c, livery, HALF, no)), skin(backOf(c, livery, HALF, no)), roof, dark, skin(sideOf(c, livery, axles, R, 1, no)), skin(sideOf(c, livery, axles, R, -1, no))]), ...axles.flatMap(wheel));
+  g.add(shell(c, [skin(frontOf(c, livery, HALF, no, ev)), skin(backOf(c, livery, HALF, no, ev)), roof, dark, skin(sideOf(c, livery, axles, R, 1, no, ev)), skin(sideOf(c, livery, axles, R, -1, no, ev))]), ...axles.flatMap(wheel));
   // The cooler on the roof, and the mirrors that hang down like ears.
   const deck = c.glass === "deck", top = c.high, pale = coat({ color: livery === "elang" ? "#3a4048" : "#eef2f5" }); g.add(box(1.25, deck ? 0.1 : 0.17, 1.05, pale, [-0.25, top - 0.03, 0], { r: 0.05 })); for (const x of [-0.55, 0.05]) g.add(tube(0.19, 0.19, 0.03, dark, [x, top + (deck ? 0.06 : 0.13), 0]));
+  if (ev) { const low = deck ? 0.09 : 0.14; for (const [x, w] of [[-c.long * 0.34, 0.78], [c.long * 0.2, 0.8]]) g.add(box(w, low, 1.12, dark, [x, top - 0.03, 0], { r: 0.04 }), box(w * 0.8, 0.02, 0.07, glow, [x, top - 0.025 + low, 0.36], { r: 0.01 }), box(w * 0.8, 0.02, 0.07, glow, [x, top - 0.025 + low, -0.36], { r: 0.01 })); }
   const nx = c.long / 2 - 0.16 - c.rake * 0.5, my = deck ? top * 0.56 : top * 0.86; for (const s of [-1, 1]) g.add(beam([nx - 0.05, my, s * (HALF - 0.06)], [nx + 0.24, my + 0.05, s * (HALF + 0.09)], 0.035, roof), box(0.12, 0.4, 0.17, roof, [nx + 0.25, my - 0.36, s * (HALF + 0.09)], { r: 0.05 }), box(0.02, 0.3, 0.12, chrome, [nx + 0.185, my - 0.31, s * (HALF + 0.09)], { r: 0.008 }));
   g.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = false; });
   return { car: g, sh: shadow({ ends: [-c.long / 2, c.long / 2], half: HALF }) };

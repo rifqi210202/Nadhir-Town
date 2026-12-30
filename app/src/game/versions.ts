@@ -3,6 +3,12 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.10", date: "2026-12-30", name: ["Bus Listrik", "Electric Coaches"], changes: [
+    ["40 dari 90 bus sekarang bus listrik, dengan baterai di atap dan lampu hijau. Sisanya 50 bus bensin.", "40 of the 90 coaches are electric now, with batteries on the roof and a green light. The other 50 run on gasoline."],
+    ["Terminal Bus punya dua tab: Bus Bensin dan Bus Listrik. Setiap armada bisa sampai 20 bus dan berangkat sendiri-sendiri, di trayek yang sama.", "The Bus Terminal has two tabs, gasoline and electric. Each fleet can have 20 coaches and leaves on its own, on the same lines."],
+    ["Satu bus listrik biasa gratis untuk semua yang punya Terminal Bus.", "One ordinary electric coach is free for everyone with a Bus Terminal."],
+    ["Bensin dan baterai bus bisa habis, jadi isi dulu sebelum berangkat lagi. Mengecas lebih murah, dan biaya sewa jalan bus listrik juga lebih murah.", "Tanks and batteries run empty now, so fill them before the next trip. Charging costs less, and so do the road costs of electric coaches."],
+    ["Bus dengan mesin yang tidak dijual lagi diganti gratis dengan mesin yang harganya sama atau lebih mahal. Bodi dan liverynya tetap.", "A coach with an engine that is no longer sold got one worth as much or more, for free. Its body and livery stay."]] },
   { id: "2.09", date: "2026-12-29", name: ["Terminal Bus", "The Bus Terminal"], changes: [
     ["Usaha baru di Toko, tab Lahan usaha: Terminal Bus, terbuka di level 7. Satu bus biasa gratis, dan PO-mu bisa punya sampai 20 bus.", "A new business in the Shop, tab Land: the Bus Terminal, from level 7. One ordinary coach is free, and your company can own up to 20."],
     ["Trayek AKAP Jakarta – Bandung bolak-balik, lalu Cirebon, Semarang, Yogyakarta, Solo, Surabaya, dan Malang. Berangkatkan 1–1, 2–2, 3–3, atau semuanya sekaligus.", "Coach lines Jakarta – Bandung both ways, then Cirebon, Semarang, Yogyakarta, Solo, Surabaya and Malang. Send them out 1–1, 2–2, 3–3, or all at once."],

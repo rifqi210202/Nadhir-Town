@@ -8,14 +8,14 @@ import { honk } from "@/game/sound";
 import { Button } from "./button";
 import sheet from "./bus-sheet.json";
 
-/** Made by scripts/bus/render.mjs: twenty bodies on one sheet for every livery, and the platforms of the terminal with four places. */
+/** Made by scripts/bus/render.mjs: twenty bodies on one sheet for every livery, once for gasoline and once for electricity, and the platforms of the terminal with four places. */
 const { cars: { frame: [W, H], cols, ids, wide, foot }, yard: { size, places, metre } } = sheet, lines = Math.ceil(ids.length / cols);
 const picture = (name: string) => `${process.env.NEXT_PUBLIC_ASSETS ?? "/"}bus/${name}.webp`, part = (v: number) => `${v * 100}%`;
 
 /** `kind` is a body on a chassis; only the body and the livery can be seen. */
 export function BusPicture({ kind, skin, className }: { kind: string; skin?: SkinId; className?: string }) {
   const m = busModel(kind), i = ids.indexOf(m.body), look = skin ?? m.skin;
-  return <div aria-hidden data-bus={kind} data-skin={look} className={clsx("bg-no-repeat", className)} style={{ aspectRatio: `${W} / ${H}`, backgroundImage: `url(${picture(look)})`, backgroundSize: `${cols * 100}% ${lines * 100}%`, backgroundPosition: `${((i % cols) / (cols - 1)) * 100}% ${(Math.floor(i / cols) / (lines - 1)) * 100}%` }} />;
+  return <div aria-hidden data-bus={kind} data-skin={look} className={clsx("bg-no-repeat", className)} style={{ aspectRatio: `${W} / ${H}`, backgroundImage: `url(${picture(m.fuel === "ev" ? `${look}-ev` : look)})`, backgroundSize: `${cols * 100}% ${lines * 100}%`, backgroundPosition: `${((i % cols) / (cols - 1)) * 100}% ${(Math.floor(i / cols) / (lines - 1)) * 100}%` }} />;
 }
 /** The platforms. A coach on the road leaves its place empty. */
 export function BusYard({ buses, first = 1 }: { buses: ({ kind: string; skin: SkinId } | null)[]; /** The number of the one on the first place. */ first?: number }) {

@@ -8,6 +8,7 @@ const pill = (g, x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h
 const poly = (g, pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fill; g.fill(); };
 const glassy = (g, y, h) => { const s = g.createLinearGradient(0, y, 0, y + h); s.addColorStop(0, "#1c2834"); s.addColorStop(0.55, "#2f4254"); s.addColorStop(1, "#131b23"); return s; };
 
+const GLOW = "#1fd6b4", bolt = (g, r) => poly(g, [[r * 0.25, -r], [-r * 0.65, r * 0.2], [-r * 0.05, r * 0.2], [-r * 0.25, r], [r * 0.65, -r * 0.2], [r * 0.05, -r * 0.2]], "#0a9c80");
 /** The patterns. x runs from the tail (0) to the nose (L), y from the roof (0) to the road (H). */
 const patterns = {
   parahyangan(g, L, H) {
@@ -46,7 +47,7 @@ const patterns = {
 };
 
 /** One side. `s` is 1 for the right side of the coach and -1 for the left, where the doors are. */
-export function sideOf(c, id, axles, R, s, no) {
+export function sideOf(c, id, axles, R, s, no, ev) {
   const L = c.long, H = c.high, look = liveries[id], [o, g] = sheet(L, H); if (s < 0) { g.translate(L, 0); g.scale(-1, 1); }
   // Until here everything was drawn with the nose on the right; words are turned back one by one.
   const word = (t, x, y, size, color, more) => { g.save(); g.translate(x, y); if (s < 0) g.scale(-1, 1); text(g, t, 0, 0, size, color, more); g.restore(); };
@@ -72,6 +73,8 @@ export function sideOf(c, id, axles, R, s, no) {
   if (s < 0) { const dx = L - 0.52; g.lineWidth = 0.022; g.strokeStyle = "rgba(8,14,22,.6)"; g.strokeRect(dx, H * 0.36, 0.37, H * 0.56); band(H * 0.42, H * 0.34, dx + 0.05, dx + 0.32, 1, 0.03); if (!deck) { g.strokeRect(0.98 + (c.axles > 2 ? 0.42 : 0), H * 0.4, 0.32, H * 0.5); } }
   for (const x of axles) { const u = x + L / 2; g.fillStyle = "#0d1116"; g.beginPath(); g.arc(u, H - R + 0.02, R + 0.075, 0, 7); g.fill(); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 0.02; g.beginPath(); g.arc(u, H - R + 0.02, R + 0.085, Math.PI, 0); g.stroke(); }
   g.fillStyle = "rgba(8,12,18,.75)"; for (let i = 0; i < 5; i++) g.fillRect(0.16, H * 0.74 + i * 0.045, 0.34, 0.02);
+  // An electric one has a glowing line along the bottom and a flap for the plug.
+  if (ev) { const fx = c.axles > 2 ? L * 0.36 + 0.06 : L * 0.36 + 0.05; g.fillStyle = GLOW; g.fillRect(0.1, H - 0.235, L - 0.24, 0.035); pill(g, fx, H * 0.725, 0.27, 0.27, 0.05, "#f3fffb"); g.strokeStyle = GLOW; g.lineWidth = 0.022; g.strokeRect(fx + 0.02, H * 0.725 + 0.02, 0.23, 0.23); g.save(); g.translate(fx + 0.135, H * 0.725 + 0.135); g.scale(s, 1); bolt(g, 0.09); g.restore(); }
   // The name, the number of the coach, the route, and a red light at the tail.
   const mid = L * 0.52, ny = deck ? H * 0.68 : c.rows === "high" ? low * 0.98 : (low + hy) / 2 + 0.015, big = Math.min(0.26, deck ? 0.17 : c.rows === "high" ? 0.24 : (hy - low) * 1.05); word(NAME, deck ? L * 0.2 : mid, deck ? H * 0.54 : ny, deck ? 0.23 : big, look.text, { slant: -0.2, wide: deck ? 1.35 : 2.4, edge: look.edge });
   pill(g, L - 1.72, H * 0.735, 0.34, 0.15, 0.04, "#0d1116"); word(no, L - 1.55, H * 0.735 + 0.08, 0.12, "#ffd23f", { wide: 0.3 });
@@ -89,7 +92,7 @@ const faces = {
   hexa: (g, y, w) => { for (const x of [0.58, 0.84]) { poly(g, Array.from({ length: 6 }, (_, i) => [w * x + Math.cos((i * Math.PI) / 3) * 0.1, y + 0.03 + Math.sin((i * Math.PI) / 3) * 0.1]), "#eaf7ff"); g.fillStyle = "#86cdf7"; g.beginPath(); g.arc(w * x, y + 0.03, 0.045, 0, 7); g.fill(); } },
   round: (g, y, w) => { for (const x of [0.6, 0.84]) { g.fillStyle = "#c7d2da"; g.beginPath(); g.arc(w * x, y + 0.03, 0.105, 0, 7); g.fill(); g.fillStyle = "#f4fbff"; g.beginPath(); g.arc(w * x, y + 0.03, 0.084, 0, 7); g.fill(); } },
 };
-export function frontOf(c, id, half, no) {
+export function frontOf(c, id, half, no, ev) {
   const W = half * 2, H = c.high, look = liveries[id], [o, g] = sheet(W, H), top = 0.17, deck = c.glass === "deck", low = deck ? H * 0.62 : Math.max(H * 0.6, 1.28); g.fillStyle = look.front; g.fillRect(0, 0, W, H);
   const pane = (y, h) => { g.save(); g.beginPath(); g.roundRect(0.0, y, W, h, 0.05); g.clip(); g.fillStyle = glassy(g, y, h); g.fillRect(0, y, W, h); g.globalAlpha = 0.16; poly(g, [[W * 0.2, y], [W * 0.42, y], [W * 0.22, y + h], [0, y + h]], "#d9f0ff"); poly(g, [[W * 0.5, y], [W * 0.56, y], [W * 0.36, y + h], [W * 0.3, y + h]], "#d9f0ff"); g.restore(); };
   if (deck) { pane(top, H * 0.24); pane(H * 0.44, low - H * 0.44); } else if (c.glass === "double") { const cut = top + (low - top) * 0.38; pane(top, cut - top); pane(cut + 0.09, low - cut - 0.09); } else pane(top, low - top);
@@ -97,15 +100,15 @@ export function frontOf(c, id, half, no) {
   if (deck) text(g, NAME, half, H * 0.385, 0.19, look.ink, { wide: W * 0.78 }); const ly = deck ? H * 0.465 : c.glass === "double" ? top + (low - top) * 0.38 + 0.115 : top + 0.05; pill(g, half - 0.58, ly, 1.16, 0.155, 0.03, "#07090b"); text(g, "JAKARTA – BANDUNG", half, ly + 0.085, 0.115, "#ffa726", { wide: 1.08 });
   g.strokeStyle = "#0b0f13"; g.lineWidth = 0.022; for (const [a, b] of [[0.3, 0.75], [1.05, 1.5]]) { g.beginPath(); g.moveTo(a * half + 0.05, low - 0.02); g.lineTo(b * half, low - 0.2); g.stroke(); }
   // The mask with the lamps, the grille and the bumper.
-  const y = low + (H - low) * 0.32, dark = id === "elang" || id === "mega" ? "#2b323a" : "#12171c"; g.beginPath(); g.moveTo(half * 0.3, low + 0.04); g.lineTo(W - half * 0.3, low + 0.04); g.lineTo(W - half * 0.5, y + 0.26); g.lineTo(half * 0.5, y + 0.26); g.closePath(); g.fillStyle = dark; g.fill(); g.strokeStyle = "#cfd8df"; g.lineWidth = 0.02; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(half * (0.42 + i * 0.05), y + 0.02 + i * 0.075); g.lineTo(W - half * (0.42 + i * 0.05), y + 0.02 + i * 0.075); g.stroke(); }
+  const y = low + (H - low) * 0.32, dark = id === "elang" || id === "mega" ? "#2b323a" : "#12171c"; g.beginPath(); g.moveTo(half * 0.3, low + 0.04); g.lineTo(W - half * 0.3, low + 0.04); g.lineTo(W - half * 0.5, y + 0.26); g.lineTo(half * 0.5, y + 0.26); g.closePath(); g.fillStyle = dark; g.fill(); g.strokeStyle = "#cfd8df"; g.lineWidth = 0.02; if (ev) { pill(g, half * 0.44, y + 0.03, W - half * 0.88, 0.055, 0.027, GLOW); g.save(); g.translate(half, y + 0.165); pill(g, -0.09, -0.09, 0.18, 0.18, 0.09, "#f3fffb"); bolt(g, 0.075); g.restore(); } else for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(half * (0.42 + i * 0.05), y + 0.02 + i * 0.075); g.lineTo(W - half * (0.42 + i * 0.05), y + 0.02 + i * 0.075); g.stroke(); }
   if (!deck) text(g, NAME, half, low + 0.115, 0.125, "#ffffff", { wide: half * 1.15 });
   for (const s of [-1, 1]) { g.save(); g.translate(half, 0); g.scale(s, 1); if (c.face !== "triple" && c.face !== "bars") { g.beginPath(); g.moveTo(half * 0.36, y + 0.06); g.quadraticCurveTo(half * 0.6, y - 0.2, half * 1.1, y - 0.18); g.lineTo(half * 1.1, y + 0.24); g.quadraticCurveTo(half * 0.6, y + 0.3, half * 0.36, y + 0.06); g.fillStyle = "#141a20"; g.fill(); } faces[c.face](g, y, half); g.fillStyle = "#ffa424"; g.fillRect(half * 0.86, H - 0.36, half * 0.12, 0.04); g.fillStyle = "#fff3c4"; g.beginPath(); g.arc(half * 0.7, H - 0.3, 0.05, 0, 7); g.fill(); g.restore(); }
   g.fillStyle = "rgba(8,12,18,.82)"; g.fillRect(0, H - 0.21, W, 0.21); pill(g, half - 0.24, H - 0.4, 0.48, 0.15, 0.02, "#f8f9f5"); text(g, `B 7${no}2 NT`, half, H - 0.32, 0.115, "#11161a", { wide: 0.42 });
   return o;
 }
-export function backOf(c, id, half, no) {
+export function backOf(c, id, half, no, ev) {
   const W = half * 2, H = c.high, look = liveries[id], [o, g] = sheet(W, H), deck = c.glass === "deck"; g.fillStyle = look.back; g.fillRect(0, 0, W, H); g.fillStyle = look.ink === look.back ? look.front : look.ink; g.globalAlpha = 0.9; g.fillRect(0, H * 0.6, W, 0.03); g.globalAlpha = 1;
   const pane = (y, h) => { pill(g, 0.16, y, W - 0.32, h, 0.1, glassy(g, y, h)); }; pane(0.22, H * (deck ? 0.2 : 0.24)); text(g, NAME, half, H * 0.54, 0.2, look.text, { wide: W * 0.76, edge: look.edge }); text(g, no, half, H * 0.44, 0.13, look.text, { wide: 0.6 });
-  g.fillStyle = "rgba(6,10,14,.8)"; for (let i = 0; i < 5; i++) g.fillRect(half - 0.4, H * 0.66 + i * 0.05, 0.8, 0.025); for (const s of [0, 1]) for (const [k, col] of ["#ff2d2d", "#ff2d2d", "#ffa424", "#f5fbff"].entries()) pill(g, s ? W - 0.24 : 0.1, H * 0.6 + k * 0.135, 0.14, 0.115, 0.04, col);
+  if (ev) { pill(g, half - 0.45, H * 0.68, 0.9, 0.05, 0.025, GLOW); g.save(); g.translate(half, H * 0.76); pill(g, -0.1, -0.1, 0.2, 0.2, 0.1, "#f3fffb"); bolt(g, 0.08); g.restore(); } else { g.fillStyle = "rgba(6,10,14,.8)"; for (let i = 0; i < 5; i++) g.fillRect(half - 0.4, H * 0.66 + i * 0.05, 0.8, 0.025); } for (const s of [0, 1]) for (const [k, col] of ["#ff2d2d", "#ff2d2d", "#ffa424", "#f5fbff"].entries()) pill(g, s ? W - 0.24 : 0.1, H * 0.6 + k * 0.135, 0.14, 0.115, 0.04, col);
   pill(g, half - 0.24, H - 0.36, 0.48, 0.14, 0.02, "#f8f9f5"); text(g, `B 7${no}2 NT`, half, H - 0.285, 0.11, "#11161a", { wide: 0.42 }); g.fillStyle = "rgba(8,12,18,.82)"; g.fillRect(0, H - 0.17, W, 0.17); return o;
 }

@@ -1,13 +1,15 @@
 // The bus company (PO bus) with its own terminal: coaches between Jakarta and other towns. The land comes with one ordinary coach that stands in Jakarta; every other body on every chassis can be bought for the next free place, or traded for one you have, with coins or gems.
+// There are two fleets that are run apart: gasoline and electric, up to twenty of each, on the same lines. A full tank or battery lasts for `range` kilometres, and an empty coach stays where it is until you fill it.
 // Coaches really move: one that left for Bandung stands in Bandung afterwards, and brings people back from there. How full they are follows from the seed, the counters and how many drive the same way, so only the fleet and the counters are saved.
+import type { Fuel } from "./angkot.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 import { dayInfo, wib, type DayKind } from "./travel.ts";
 
 type Text = readonly [string, string];
 const MIN = 60_000;
-/** `most` coaches at once, all of them on the road if you like. `work` is how much more a seat costs on other days. */
-export const BUS = { level: 7, xp: 8, perHour: 10, most: 20, fuel: 0.55, toll: 0.25, crew: 20, crewMin: 0.35, day: { work: 1, weekend: 1.5, holiday: 1.9 } as Record<DayKind, number>, load: { from: 0.72, more: 0.26, less: 0.012, least: 0.4 } } as const;
+/** `most` coaches of each fleet, all of them on the road if you like. `energy` is what a kilometre costs at the pump or the charger, `range` how far a coach comes on a full tank or battery, `rent` what the platform, the toll and the crew of an electric one cost compared to a gasoline one. `work` is how much more a seat costs on other days. */
+export const BUS = { level: 7, xp: 8, perHour: 10, most: 20, energy: { bensin: 0.55, ev: 0.2 } as Record<Fuel, number>, range: { bensin: 1200, ev: 900 } as Record<Fuel, number>, rent: { bensin: 1, ev: 0.7 } as Record<Fuel, number>, platform: 10, toll: 0.25, crew: 20, crewMin: 0.35, day: { work: 1, weekend: 1.5, holiday: 1.9 } as Record<DayKind, number>, load: { from: 0.72, more: 0.26, less: 0.012, least: 0.4 } } as const;
 
 export type BusClass = "sdd" | "uhd" | "shd" | "mhd" | "sleeper";
 /** The classes in the order of the gallery. `fare` multiplies what a seat costs, `deck` is what the class means. */
@@ -20,10 +22,12 @@ export const busClasses: { id: BusClass; name: string; says: Text; seats: number
 ];
 export const busClass = (id: BusClass) => busClasses.find((c) => c.id === id)!;
 
-type Chassis = { name: string; hp: number; price: number; /** Multiplies the fare: a smoother ride may cost more. */ ride: number };
+type Chassis = { name: string; hp: number; price: number; /** Multiplies the fare: a smoother ride may cost more. */ ride: number; fuel: Fuel };
 export const chassis = {
-  rsd2445: { name: "Mercedes-Benz O 500 RSD 2445", hp: 449, price: 6000, ride: 1.06 }, rf2542: { name: "Mercedes-Benz OC 500 RF 2542", hp: 420, price: 5000, ride: 1.04 }, k410: { name: "Scania K410IB", hp: 410, price: 7000, ride: 1.08 }, k450: { name: "Scania K450CB", hp: 450, price: 10_000, ride: 1.12 }, b11r: { name: "Volvo B11R", hp: 430, price: 11_000, ride: 1.14 }, rr4: { name: "MAN RR4 CO 26.480", hp: 480, price: 9000, ride: 1.1 },
-  rsd: { name: "Mercedes-Benz O 500 RSD", hp: 408, price: 4000, ride: 1.04 }, rs1836: { name: "Mercedes-Benz O 500 RS 1836", hp: 354, price: 6000, ride: 1.08 }, k360: { name: "Scania K360IB", hp: 360, price: 7500, ride: 1.12 }, oh1626: { name: "Mercedes-Benz OH 1626", hp: 260, price: 2500, ride: 1.02 }, oh1526: { name: "Mercedes-Benz OH 1526", hp: 256, price: 1500, ride: 0.98 }, rm280: { name: "Hino RM 280", hp: 280, price: 2000, ride: 1 }, rk280: { name: "Hino RK 280", hp: 280, price: 1000, ride: 0.96 }, ak240: { name: "Hino AK 240", hp: 240, price: 0, ride: 0.9 },
+  rsd2445: { name: "Mercedes-Benz O 500 RSD 2445", hp: 449, price: 6000, ride: 1.06, fuel: "bensin" }, k450: { name: "Scania K450CB", hp: 450, price: 10_000, ride: 1.12, fuel: "bensin" }, b11r: { name: "Volvo B11R", hp: 430, price: 11_000, ride: 1.14, fuel: "bensin" }, rr4: { name: "MAN RR4 CO 26.480", hp: 480, price: 9000, ride: 1.1, fuel: "bensin" },
+  rs1836: { name: "Mercedes-Benz O 500 RS 1836", hp: 354, price: 6000, ride: 1.08, fuel: "bensin" }, k360: { name: "Scania K360IB", hp: 360, price: 7500, ride: 1.12, fuel: "bensin" }, oh1626: { name: "Mercedes-Benz OH 1626", hp: 260, price: 2500, ride: 1.02, fuel: "bensin" }, rm280: { name: "Hino RM 280", hp: 280, price: 2000, ride: 1, fuel: "bensin" }, ak240: { name: "Hino AK 240", hp: 240, price: 0, ride: 0.9, fuel: "bensin" },
+  // Electric. Their power and price are numbers of the game.
+  d9: { name: "BYD D9", hp: 340, price: 3250, ride: 0.98, fuel: "ev" }, eo500: { name: "Mercedes-Benz eO 500 U", hp: 360, price: 5250, ride: 1.05, fuel: "ev" }, bzr: { name: "Volvo BZR Electric", hp: 400, price: 12_250, ride: 1.14, fuel: "ev" }, bzr6: { name: "Volvo BZR Electric 6×2", hp: 480, price: 14_250, ride: 1.16, fuel: "ev" }, lce: { name: "MAN Lion's Coach E", hp: 440, price: 12_750, ride: 1.13, fuel: "ev" },
 } as const satisfies Record<string, Chassis>;
 export type ChassisId = keyof typeof chassis;
 
@@ -52,7 +56,9 @@ const shapes = [
 ] as const satisfies readonly { id: string; type: BusClass; name: string; plus: number; says: Text }[];
 export type BodyId = (typeof shapes)[number]["id"];
 /** On which chassis each class is built. */
-export const under = { sdd: ["rsd2445", "rf2542", "k410", "k450", "b11r", "rr4"], uhd: ["rsd", "k410", "b11r"], shd: ["rs1836", "k360", "oh1626", "rm280", "rk280"], mhd: ["oh1626", "oh1526", "rm280", "rk280", "ak240"], sleeper: ["rs1836", "k360", "b11r"] } as const satisfies Record<BusClass, readonly ChassisId[]>;
+export const under = { sdd: ["rsd2445", "k450", "b11r", "rr4", "lce", "bzr6"], uhd: ["b11r", "lce", "bzr6"], shd: ["rs1836", "k360", "rm280", "eo500", "bzr"], mhd: ["oh1626", "rm280", "ak240", "d9", "eo500"], sleeper: ["b11r", "d9", "bzr"] } as const satisfies Record<BusClass, readonly ChassisId[]>;
+/** Forty coaches of version 2.09 made room for the electric ones. Whoever had one keeps the same body on a chassis that is worth at least as much. */
+const retired: Partial<Record<BusClass, Record<string, ChassisId>>> = { sdd: { rf2542: "rsd2445", k410: "rr4" }, uhd: { rsd: "b11r", k410: "b11r" }, shd: { oh1626: "rs1836", rk280: "rm280" }, mhd: { oh1526: "rm280", rk280: "rm280" }, sleeper: { rs1836: "b11r", k360: "b11r" } };
 
 export type SkinId = "parahyangan" | "senja" | "mega" | "elang" | "kawung" | "pantura";
 export const skins: { id: SkinId; name: Text; says: Text }[] = [
@@ -61,21 +67,25 @@ export const skins: { id: SkinId; name: Text; says: Text }[] = [
   { id: "kawung", name: ["Kawung Mataram", "Royal Kawung"], says: ["Merah tua dengan batik kawung", "Deep red with kawung batik"] }, { id: "pantura", name: ["Ombak Pantura", "Coast Waves"], says: ["Ombak hijau pantai utara", "Green waves of the north coast"] },
 ];
 
-export type BusModel = { id: string; body: BodyId; frame: ChassisId; type: BusClass; name: string; says: Text; seats: number; axles: 2 | 3; hp: number; price: number; /** Multiplies the fare of the day. */ pay: number; /** The livery it wears when it is new. */ skin: SkinId };
+export type BusModel = { id: string; body: BodyId; frame: ChassisId; type: BusClass; fuel: Fuel; name: string; says: Text; seats: number; axles: 2 | 3; hp: number; price: number; /** Multiplies the fare of the day. */ pay: number; /** The livery it wears when it is new. */ skin: SkinId };
 /** Every body on every chassis of its class: ninety coaches, class by class. */
-export const busKinds: BusModel[] = busClasses.flatMap((c) => shapes.filter((b) => b.type === c.id).flatMap((b, i) => under[c.id].map((f, k): BusModel => { const x: Chassis = chassis[f]; return { id: `${b.id}-${f}`, body: b.id, frame: f, type: c.id, name: `${b.name} · ${x.name}`, says: b.says, seats: c.seats, axles: c.axles, hp: x.hp, price: c.price + b.plus + x.price, pay: Math.round(c.fare * x.ride * 100) / 100, skin: skins[(i + k) % skins.length].id }; })));
+export const busKinds: BusModel[] = busClasses.flatMap((c) => shapes.filter((b) => b.type === c.id).flatMap((b, i) => under[c.id].map((f, k): BusModel => { const x: Chassis = chassis[f]; return { id: `${b.id}-${f}`, body: b.id, frame: f, type: c.id, fuel: x.fuel, name: `${b.name} · ${x.name}`, says: b.says, seats: c.seats, axles: c.axles, hp: x.hp, price: c.price + b.plus + x.price, pay: Math.round(c.fare * x.ride * 100) / 100, skin: skins[(i + k) % skins.length].id }; })));
 const byId = new Map(busKinds.map((k) => [k.id, k]));
 export const busModel = (id: string) => byId.get(id)!;
 /** The one that comes with the terminal: a single floor, on two axles. */
 export const FIRST = "sr3hd-ak240";
+/** The first of the electric fleet, just as ordinary. */
+export const FIRST_EV = "sr3hd-d9";
+/** Both fleets, in the order of the tabs. */
+export const fleets: { id: Fuel; name: Text; first: string }[] = [{ id: "bensin", name: ["Bus Bensin", "Gasoline coaches"], first: FIRST }, { id: "ev", name: ["Bus Listrik", "Electric coaches"], first: FIRST_EV }];
 /** The number on its side, and on its plate. */
 export const hullNo = (n: number) => String(n).padStart(2, "0");
 
-/** A place at the terminal, on top of the coach that will stand there. */
+/** A place at the terminal, for each fleet, on top of the coach that will stand there. */
 export const busBays: number[] = Array.from({ length: BUS.most }, (_, i) => i * 500);
 export const newBusPrice = (n: number, kind: string) => busBays[n] + busModel(kind).price;
-/** What you pay on top when you trade one in. Only for something dearer. */
-export const busTrade = (from: string, to: string) => busModel(to).price - busModel(from).price;
+/** What you pay on top when you trade one in. Only for something dearer of the same fleet; 0 when it cannot be done. */
+export const busTrade = (from: string, to: string) => (busModel(from).fuel === busModel(to).fuel ? Math.max(0, busModel(to).price - busModel(from).price) : 0);
 
 /** Every line runs between Jakarta and one other town. `need` is how many trips the company must have made. `fare` is what a plain seat costs on a normal day. */
 export const lines = [
@@ -92,9 +102,22 @@ export const otherEnd = (line: LineId, at: Town): Town => (at === "jakarta" ? li
 export const opened = (b: Pick<BusCompany, "trips">, line: LineId) => b.trips >= lineOf(line).need;
 
 export type BusTrip = { from: Town; to: Town; start: number; end: number; riders: number; /** One seat. */ fare: number; cost: number; tip: number; story: number; kind: DayKind };
-export type Bus = { id: number; kind: string; skin: SkinId; /** Where it stands, or where it left. */ at: Town; trip?: BusTrip };
+export type Bus = { id: number; kind: string; skin: SkinId; /** Where it stands, or where it left. */ at: Town; /** Kilometres since it was last filled. */ used?: number; trip?: BusTrip };
 export type BusCompany = { seed: number; /** Counts the coaches that left. */ n: number; buses: Bus[]; /** Every model that was ever yours, for the gallery. */ had: string[]; /** How many came in and were paid. */ trips: number; riders: number; /** All fares and tips minus all costs. */ profit: number };
-export const newBuses = (seed: number): BusCompany => ({ seed, n: 0, buses: [{ id: 1, kind: FIRST, skin: "parahyangan", at: "jakarta" }], had: [FIRST], trips: 0, riders: 0, profit: 0 });
+export const newBuses = (seed: number): BusCompany => ({ seed, n: 0, buses: [{ id: 1, kind: FIRST, skin: "parahyangan", at: "jakarta" }, { id: 2, kind: FIRST_EV, skin: "pantura", at: "jakarta" }], had: [FIRST, FIRST_EV], trips: 0, riders: 0, profit: 0 });
+
+export const fleet = (b: Pick<BusCompany, "buses">, fuel: Fuel) => b.buses.filter((x) => busModel(x.kind).fuel === fuel);
+/** A save from before the electric coaches: models that are no longer built become their nearest sister, and the first electric one arrives. */
+export function refit(b: BusCompany) {
+  if (!b || !Array.isArray(b.buses) || !Array.isArray(b.had)) return b; const now = (id: string) => { if (typeof id !== "string" || byId.has(id)) return id; const [body, frame] = id.split("-"), type = shapes.find((x) => x.id === body)?.type, to = type && retired[type]?.[frame]; return to ? `${body}-${to}` : id; };
+  for (const x of b.buses) if (x) x.kind = now(x.kind); b.had = [...new Set(b.had.map(now))]; if (b.buses.every((x) => byId.has(x?.kind)) && !fleet(b, "ev").length) { b.buses.push({ id: b.buses.length + 1, kind: FIRST_EV, skin: "pantura", at: "jakarta" }); if (!b.had.includes(FIRST_EV)) b.had.push(FIRST_EV); } return b;
+}
+/** Kilometres it can still drive. */
+export const busLeft = (x: Pick<Bus, "kind" | "used">) => BUS.range[busModel(x.kind).fuel] - (x.used ?? 0);
+export const busShare = (x: Pick<Bus, "kind" | "used">) => busLeft(x) / BUS.range[busModel(x.kind).fuel];
+/** What these kilometres cost at the pump or the charger. A third axle takes more. */
+export const energyCost = (kind: string, km: number) => { const m = busModel(kind); return Math.ceil(km * BUS.energy[m.fuel] * (m.axles > 2 ? 1.3 : 1)); };
+export const fillPrice = (list: readonly Pick<Bus, "kind" | "used">[]) => list.reduce((n, x) => n + energyCost(x.kind, x.used ?? 0), 0);
 
 /** The more trips, the better the name of the company, and the more a seat may cost. */
 export const busRanks: { at: number; name: Text; pay: number; coins: number; credits: number }[] = [
@@ -103,17 +126,18 @@ export const busRanks: { at: number; name: Text; pay: number; coins: number; cre
 ];
 export const busRank = (trips: number) => busRanks.findLastIndex((r) => trips >= r.at);
 
-export const busCost = (l: Line, axles: number) => { const k = axles > 2 ? 1.3 : 1, fuel = Math.round(l.km * BUS.fuel * k), toll = Math.round(l.km * BUS.toll * k), crew = Math.round(BUS.crew + l.min * BUS.crewMin); return { fuel, toll, crew, sum: fuel + toll + crew }; };
+/** What a trip costs right away: the platform, the toll and the crew. The fuel is paid when you fill up. */
+export const busCost = (l: Line, axles: number, fuel: Fuel) => Math.round((BUS.platform + l.km * BUS.toll * (axles > 2 ? 1.3 : 1) + BUS.crew + l.min * BUS.crewMin) * BUS.rent[fuel]);
 /** A strong engine is a little quicker. */
 export const busMin = (l: Line, hp: number) => Math.round(l.min * (hp >= 400 ? 0.88 : hp >= 350 ? 0.93 : 1));
-export type BusOffer = { bus: number; from: Town; to: Town; seats: number; riders: number; fare: number; cost: number; profit: number; min: number; kind: DayKind };
-/** What these coaches would do if they left together now, in this order. Everyone goes to the other end of the line. The more of yours drive the same way, the fewer people are left for the next one. */
+export type BusOffer = { bus: number; from: Town; to: Town; seats: number; riders: number; fare: number; cost: number; profit: number; /** What the road takes out of the tank or the battery, in kilometres and in coins at the next fill. */ km: number; energy: number; min: number; kind: DayKind };
+/** What these coaches would do if they left together now, in this order. Everyone goes to the other end of the line. The more of the same fleet drive the same way, the fewer people are left for the next one. */
 export function busPlan(b: BusCompany, line: LineId, ids: readonly number[], now: number): BusOffer[] {
-  const l = lineOf(line), kind = dayInfo(b.seed, wib(now)).kind, name = busRanks[busRank(b.trips)].pay, on = new Map<string, number>(); for (const x of b.buses) if (x.trip && now < x.trip.end) on.set(`${x.trip.from}${x.trip.to}`, (on.get(`${x.trip.from}${x.trip.to}`) ?? 0) + 1);
+  const l = lineOf(line), kind = dayInfo(b.seed, wib(now)).kind, name = busRanks[busRank(b.trips)].pay, on = new Map<string, number>(); for (const x of b.buses) if (x.trip && now < x.trip.end) { const way = `${busModel(x.kind).fuel}${x.trip.from}${x.trip.to}`; on.set(way, (on.get(way) ?? 0) + 1); }
   return ids.map((id) => {
-    const x = b.buses.find((v) => v.id === id)!, m = busModel(x.kind), to = otherEnd(line, x.at), way = `${x.at}${to}`, before = on.get(way) ?? 0; on.set(way, before + 1); const r = random((b.seed % 1_000_000_007) + b.n * 7919 + id * 104_729 + l.km); r();
-    const riders = Math.max(1, Math.floor(m.seats * Math.max(BUS.load.least, BUS.load.from + r() * BUS.load.more - before * BUS.load.less))), fare = Math.max(1, Math.round(l.fare * BUS.day[kind] * m.pay * name)), cost = busCost(l, m.axles).sum;
-    return { bus: id, from: x.at, to, seats: m.seats, riders, fare, cost, profit: riders * fare - cost, min: busMin(l, m.hp), kind };
+    const x = b.buses.find((v) => v.id === id)!, m = busModel(x.kind), to = otherEnd(line, x.at), way = `${m.fuel}${x.at}${to}`, before = on.get(way) ?? 0; on.set(way, before + 1); const r = random((b.seed % 1_000_000_007) + b.n * 7919 + id * 104_729 + l.km); r();
+    const riders = Math.max(1, Math.floor(m.seats * Math.max(BUS.load.least, BUS.load.from + r() * BUS.load.more - before * BUS.load.less))), fare = Math.max(1, Math.round(l.fare * BUS.day[kind] * m.pay * name)), cost = busCost(l, m.axles, m.fuel);
+    return { bus: id, from: x.at, to, seats: m.seats, riders, fare, cost, profit: riders * fare - cost, km: l.km, energy: energyCost(x.kind, l.km), min: busMin(l, m.hp), kind };
   });
 }
 /** How it went. `tip` is a part of the fares. */
@@ -128,7 +152,7 @@ export const busStories: { says: Text; tip: number }[] = [
 ];
 /** Sends them out together. The caller has checked that all of them stand still at one end of the line. */
 export function busesOut(b: BusCompany, line: LineId, ids: readonly number[], now: number) {
-  for (const o of busPlan(b, line, ids, now)) { const x = b.buses.find((v) => v.id === o.bus)!, r = random((b.seed % 1_000_000_007) + b.n * 90_001 + o.bus * 31); r(); const story = Math.floor(r() * busStories.length); x.trip = { from: o.from, to: o.to, start: now, end: now + o.min * MIN, riders: o.riders, fare: o.fare, cost: o.cost, tip: Math.round(o.riders * o.fare * busStories[story].tip), story, kind: o.kind }; }
+  for (const o of busPlan(b, line, ids, now)) { const x = b.buses.find((v) => v.id === o.bus)!, r = random((b.seed % 1_000_000_007) + b.n * 90_001 + o.bus * 31); r(); const story = Math.floor(r() * busStories.length); x.trip = { from: o.from, to: o.to, start: now, end: now + o.min * MIN, riders: o.riders, fare: o.fare, cost: o.cost, tip: Math.round(o.riders * o.fare * busStories[story].tip), story, kind: o.kind }; x.used = (x.used ?? 0) + o.km; }
   b.n += ids.length;
 }
 export const busProfit = (x: BusTrip) => x.riders * x.fare + x.tip - x.cost;
@@ -138,7 +162,8 @@ export const busCalls = (s: Pick<State, "bus">, now: number) => !s.bus.n || buse
 export type BusResult = { trips: (BusTrip & { bus: number; model: string; skin: SkinId })[]; riders: number; income: number; tips: number; cost: number; profit: number; /** The new rank. */ rank?: number };
 
 export const isBuses = (x: unknown): x is BusCompany => {
-  const b = x as BusCompany, whole = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0, town = (c: unknown) => c === "jakarta" || lines.some((l) => l.id === c); if (!b || typeof b !== "object" || ![b.seed, b.n, b.trips, b.riders, b.profit].every(whole) || !Array.isArray(b.buses) || !b.buses.length || b.buses.length > BUS.most || !Array.isArray(b.had) || !b.had.every((k) => byId.has(k)) || new Set(b.had).size !== b.had.length) return false;
-  return b.buses.every((c, i) => { if (!c || typeof c !== "object" || c.id !== i + 1 || !byId.has(c.kind) || !b.had.includes(c.kind) || !skins.some((k) => k.id === c.skin) || !town(c.at)) return false; const v = c.trip; if (v === undefined) return true; if (!v || typeof v !== "object" || v.from !== c.at || !town(v.to) || (v.from === "jakarta") === (v.to === "jakarta")) return false;
-    const l = lineOf((v.from === "jakarta" ? v.to : v.from) as LineId); return Object.hasOwn(BUS.day, v.kind) && [v.start, v.end, v.riders, v.fare, v.cost, v.tip, v.story].every(whole) && v.end > v.start && v.end - v.start <= l.min * MIN && v.riders >= 1 && v.riders <= 58 && v.fare <= l.fare * 7 && v.cost <= busCost(l, 3).sum && v.tip <= v.riders * v.fare && v.story < busStories.length; });
+  const b = x as BusCompany, whole = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0, town = (c: unknown) => c === "jakarta" || lines.some((l) => l.id === c); if (!b || typeof b !== "object" || ![b.seed, b.n, b.trips, b.riders, b.profit].every(whole) || !Array.isArray(b.buses) || !b.buses.length || b.buses.length > BUS.most * 2 || !Array.isArray(b.had) || !b.had.every((k) => byId.has(k)) || new Set(b.had).size !== b.had.length) return false;
+  if (!b.buses.every((c) => c && byId.has(c.kind)) || fleets.some((f) => fleet(b, f.id).length > BUS.most)) return false;
+  return b.buses.every((c, i) => { if (!c || typeof c !== "object" || c.id !== i + 1 || !byId.has(c.kind) || !b.had.includes(c.kind) || !skins.some((k) => k.id === c.skin) || !town(c.at) || (c.used !== undefined && (!whole(c.used) || busLeft(c) < 0))) return false; const v = c.trip; if (v === undefined) return true; if (!v || typeof v !== "object" || v.from !== c.at || !town(v.to) || (v.from === "jakarta") === (v.to === "jakarta")) return false;
+    const l = lineOf((v.from === "jakarta" ? v.to : v.from) as LineId); return Object.hasOwn(BUS.day, v.kind) && [v.start, v.end, v.riders, v.fare, v.cost, v.tip, v.story].every(whole) && v.end > v.start && v.end - v.start <= l.min * MIN && v.riders >= 1 && v.riders <= 58 && v.fare <= l.fare * 7 && v.cost <= l.km * 2 && v.tip <= v.riders * v.fare && v.story < busStories.length; });
 };

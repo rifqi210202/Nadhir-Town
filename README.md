@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, menjalankan Garasi Angkot dengan rute Jakarta dan Tangerang, memimpin PO bus AKAP dari Terminal Bus dengan 90 bus dan telolet, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 277 kendaraan gembul: 107 mobil listrik, 127 kendaraan usaha, dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, menjalankan Garasi Angkot dengan rute Jakarta dan Tangerang, memimpin PO bus AKAP dari Terminal Bus dengan 50 bus bensin, 40 bus listrik, dan telolet, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 277 kendaraan gembul: 107 mobil listrik, 127 kendaraan usaha, dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
@@ -90,7 +90,7 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 | Ambulans | 6 | Mitsubishi Colt L300, Suzuki APV, Daihatsu Gran Max, Hyundai Starex Mover, Toyota Hiace, Toyota Alphard 2026 |
 | Truk sewa | 7 | Mitsubishi Colt L300, Toyota Hilux Rangga, Toyota Dyna, Isuzu Elf Giga, Hino Dutro, Mitsubishi Fuso, UD Trucks |
 | Angkot | 19 | 15 bensin dan 4 listrik, lihat Garasi Angkot di bawah |
-| Bus | 90 | 24 SDD, 6 UHD, 30 SHD / XHD, 15 MHD / HD, 15 Sleeper, lihat Terminal Bus di bawah |
+| Bus | 90 | 50 bensin dan 40 listrik dalam lima kelas, lihat Terminal Bus di bawah |
 | Mobil derek | 3 | Derek Si Tua, Derek Si Kekar, Derek Raja Jalan |
 
 Taxi online memakai mobil pribadimu, jadi tidak punya kendaraan sendiri.
@@ -188,11 +188,23 @@ Semua angkot ada di **Galeri mobil**, abu-abu dan terkunci sampai kamu punya. An
 
 PO bus antar kota milikmu di **Peta kunjungan**, terbuka di level 7 setelah **Lahan Terminal Bus** dibeli di Toko dan terminalnya jadi.
 
-1. Tekan **Terminal** di peta. Satu **Laksana Legacy SR3 HD** sudah menunggu di Jakarta, gratis.
+Ada dua armada di dua tab, **Bus Bensin** dan **Bus Listrik**. Keduanya punya bus, keberangkatan, dan hasil sendiri, tapi trayeknya sama.
+
+1. Tekan **Terminal** di peta, lalu pilih tabnya. Di setiap armada satu **Laksana Legacy SR3 HD** sudah menunggu di Jakarta, gratis.
 2. Pilih trayek. **Jakarta – Bandung** bolak-balik terbuka dari awal, yang lain setelah cukup banyak perjalanan.
-3. Pilih bus satu per satu, atau tekan **1–1, 2–2, 3–3, 5–5, 10–10**, atau **Semua**. Tombol itu mengambil bus dari kedua kota sekaligus. Paling banyak **20 bus** di jalan.
-4. Tekan **Berangkatkan**. Teloletnya berbunyi. Untung yang tertulis di tombol adalah untung yang kamu terima, belum termasuk tip.
+3. Pilih bus satu per satu, atau tekan **1–1, 2–2, 3–3, 5–5, 10–10**, atau **Semua**. Tombol itu mengambil bus dari kedua kota sekaligus. Paling banyak **20 bus bensin dan 20 bus listrik** di jalan.
+4. Tekan **Berangkatkan**. Teloletnya berbunyi. Untung yang tertulis di tombol adalah untung yang kamu terima, belum termasuk tip dan pengisian energi.
 5. Setelah sampai, **ambil hasilnya**. Bus berdiri di kota tujuan, jadi berangkatkan lagi pulang.
+6. Kalau bensin atau baterainya tidak cukup untuk trayeknya, bus tidak bisa berangkat. Tekan **Isi bensin** atau **Cas baterai** di kartunya, atau **Isi semua** dan **Cas semua**.
+
+| | Bus Bensin | Bus Listrik |
+|---|---|---|
+| Model | 50 | 40 |
+| Paling banyak | 20 bus | 20 bus |
+| Sekali isi penuh | 1.200 km | 900 km |
+| Biaya isi per 100 km | 55 koin (tiga as 72) | 20 koin (tiga as 26) |
+| Biaya sewa jalan (peron, tol, kru) | penuh | 30% lebih murah |
+| Harga bus kedua | mulai 9.500 koin | mulai 12.750 koin |
 
 | Trayek dari Jakarta | Terbuka setelah |
 |---|---|
@@ -204,19 +216,21 @@ PO bus antar kota milikmu di **Peta kunjungan**, terbuka di level 7 setelah **La
 | Surabaya | 200 perjalanan |
 | Malang | 300 perjalanan |
 
-| Kelas | Jumlah | Bentuknya |
-|---|---|---|
-| SDD (Double Decker) | 24 | dua lantai, tiga as |
-| UHD (Ultra High Decker) | 6 | lantai sangat tinggi, tiga as |
-| SHD / XHD | 30 | lantai tinggi, kaca tunggal atau ganda |
-| MHD / HD | 15 | lantai sedang, dua as |
-| Sleeper / Suites | 15 | kabin tidur dua tingkat |
+| Kelas | Bensin | Listrik | Bentuknya |
+|---|---|---|---|
+| SDD (Double Decker) | 16 | 8 | dua lantai, tiga as |
+| UHD (Ultra High Decker) | 2 | 4 | lantai sangat tinggi, tiga as |
+| SHD / XHD | 18 | 12 | lantai tinggi, kaca tunggal atau ganda |
+| MHD / HD | 9 | 6 | lantai sedang, dua as |
+| Sleeper / Suites | 5 | 10 | kabin tidur dua tingkat |
 
-- **Beli dan tukar tambah** dengan koin atau gems, sampai 20 bus. Kalau menukar, kamu hanya membayar selisihnya.
+- **Beli dan tukar tambah** dengan koin atau gems, sampai 20 bus per armada. Kalau menukar, kamu hanya membayar selisihnya. Bus bensin hanya bisa ditukar dengan bus bensin, dan bus listrik dengan bus listrik.
 - **Enam livery** gratis: Kilat Parahyangan, Senja Cipularang, Mega Mendung, Elang Emas, Kawung Mataram, dan Ombak Pantura.
 - **Bunyikan telolet** ada di terminal dan di tampilan 3D bus di Garasi usaha. Ada enam nada, bergantian setiap ditekan.
 - **Bus yang sedang di jalan** mengosongkan tempatnya di ruang Garasi usaha sampai kembali. Di daftarnya tetap terlihat, dengan tanda Di jalan dan sisa waktunya.
-- **Galeri mobil** punya pilihan kelas bus. Bus yang belum pernah kamu punya berwarna abu-abu dan terkunci.
+- **Bus listrik** mudah dikenali: ada baterai di atap, garis lampu hijau di depan, dan colokan di samping.
+- **Progres dari versi 2.09** tetap terbuka. Bus dengan mesin yang tidak dijual lagi mendapat mesin yang harganya sama atau lebih mahal, gratis, dan bus listrik pertamamu langsung datang.
+- **Galeri mobil** punya pilihan armada dan kelas bus. Bus yang belum pernah kamu punya berwarna abu-abu dan terkunci.
 
 ## Nadh Truck
 

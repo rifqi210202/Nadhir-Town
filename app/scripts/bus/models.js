@@ -22,6 +22,8 @@ export const bodies = {
   avanted2: { long: 4.54, high: 2.82, axles: 3, glass: "deck", rows: "deck", rake: 0.24, bow: 0.22, round: 0.28, sash: "arch", face: "triple", belt: 0.6 },
   jb5sdd: { long: 4.56, high: 2.84, axles: 3, glass: "deck", rows: "deck", rake: 0.28, bow: 0.18, round: 0.24, sash: "curve", face: "slim", belt: 0.6 },
 };
+/** The chassis that run on electricity: a closed nose with a line of light, a charging flap, and batteries on the roof. */
+export const electric = ["d9", "eo500", "bzr", "bzr6", "lce"];
 /** The liveries, in the order of the sheets. `front`, `back` and `roof` are what the pattern on the side runs into. */
 export const liveries = {
   parahyangan: { front: "#f8fafc", back: "#12468f", roof: "#f8fafc", ink: "#12468f", text: "#ffffff", edge: "#12468f" },
