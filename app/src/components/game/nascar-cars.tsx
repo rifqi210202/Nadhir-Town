@@ -20,9 +20,11 @@ export const StockBadge = ({ gold, className }: { gold?: boolean; className?: st
 export const stockName = (model: string) => stockModel(model).name;
 
 /** Turns one stock car around. One you never had is grey, with a lock. */
-export function StockStage({ model, onStep, className }: { model: string; onStep?: (d: number) => void; className?: string }) {
-  const { state } = useGame(), { t } = useLang(), has = ownsStock(state.nascar, model), name = stockName(model);
-  return <div className="min-w-0"><div data-testid="stock-stage" data-model={model} data-locked={!has || undefined} className={clsx("showroom-floor [container-type:size] relative overflow-hidden rounded-lg border-4", isGold(model) ? "border-coins" : "border-hud", className ?? "h-[min(38dvh,21rem)] md:h-[min(46dvh,25rem)] short:h-[calc(100dvh-10rem)]")}>
+export function StockStage({ model, onStep, className }: { model: string; onStep?: (d: number) => void; className?: string }) { const { state } = useGame(); return <RaceStage id="stock-stage" model={model} name={stockName(model)} has={ownsStock(state.nascar, model)} gold={isGold(model)} onStep={onStep} className={className} />; }
+/** The stage under a racing car, for both careers. */
+export function RaceStage({ id, model, name, has, gold, onStep, className }: { id: string; model: string; name: string; has: boolean; gold: boolean; onStep?: (d: number) => void; className?: string }) {
+  const { t } = useLang();
+  return <div className="min-w-0"><div data-testid={id} data-model={model} data-locked={!has || undefined} className={clsx("showroom-floor [container-type:size] relative overflow-hidden rounded-lg border-4", gold ? "border-coins" : "border-hud", className ?? "h-[min(38dvh,21rem)] md:h-[min(46dvh,25rem)] short:h-[calc(100dvh-10rem)]")}>
     <Car3D inspect faded={!has} look={{ model, paint: paintFor(model) }} name={name} />
     <p className={clsx("pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 rounded-pill px-2.5 text-sm leading-7 font-bold", has ? "bg-success text-on-success" : "bg-hud text-on-hud")}>{has ? <Check aria-hidden className="size-4" strokeWidth={3.5} /> : <Lock aria-hidden className="size-4" strokeWidth={3} />}{has ? t("Milikmu", "Yours") : t("Terkunci", "Locked")}</p>
     {onStep && <><button type="button" aria-label={t("Mobil sebelumnya", "Previous car")} onClick={() => onStep(-1)} className={clsx(arrow, "left-2")}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button><button type="button" aria-label={t("Mobil berikutnya", "Next car")} onClick={() => onStep(1)} className={clsx(arrow, "right-2")}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button></>}</div>

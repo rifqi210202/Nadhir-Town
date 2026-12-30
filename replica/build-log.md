@@ -1254,6 +1254,17 @@ The owner asked for it by name, which replaces the older rule about real racing 
 - The browser test found that a double click bought two levels of an upgrade: the tag held the level, so the second press was another action. The tag no longer holds it.
 - A double press on Pit called off the stop it had just asked for. A second press within 0.6 seconds is ignored now.
 
+## v2.19: the Formula 1 career
+
+The owner asked for the eleven cars of 2026 by name. Team and car names are real because of that; circuits, drivers and sponsors are invented, and there are no logos.
+
+- The race is the one of the NASCAR career with other rules: circuits that also turn right, a battery for Boost that fills while braking, no overtime, and a stop everybody has to make. The screen, the hall and the replay are shared, so a change there needs both browser tests.
+- Upgrades belong to a car, not to the team, as the owner asked. So a better car starts from zero, and the crew of a car is one of its five upgrades.
+- Everybody who finishes is paid. The last place gets most of its running costs back, so a player can never get stuck.
+- The special car comes with the first world title on any difficulty. Later titles pay 30,000 coins in its place.
+- Your garage on the map has twelve empty bays in the picture. The cars you own are laid over them, so a new car is there at once without a new picture.
+- The browser test drives on a clock that is sped up and mostly without a graphics card. The first seconds are looked at with one.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

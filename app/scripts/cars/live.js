@@ -6,6 +6,7 @@ import { bodyOf } from "./models.js";
 import { classic, EV_STOCK, moldOf, rimIds, stockRims, tireIds } from "./rims.js";
 import { kindIn } from "../nascar/body.js";
 import { stockSheet } from "../nascar/livery.js";
+import { f1Coat, isF1, makeF1 } from "../f1/car.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { makeWork } from "../works/models.js";
 
@@ -37,7 +38,8 @@ export function boardsOf(picture, spots) {
   return boards;
 }
 /** One car with everything that can be put on it, hidden until `wearLook`. @param {string} id */
-export function makeStand(id) {
+export function makeStand(id, fine = 1) {
+  if (isF1(id)) return makeF1(id, fine);
   const c = bodyOf(id), car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
   for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const spots = id.startsWith("ev-") ? plateSpotsOf(c, up) : undefined; all.add(shadow(c), glow, car, up); return { all, up, ev: id.startsWith("ev-"), kits, pods, glow, wheels, spots, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
 }
@@ -50,9 +52,9 @@ export function wearLook(stand, look) {
 }
 /** The sheet of a livery as the car shader wants it. @param {HTMLCanvasElement} sheet */
 export function skinOf(sheet) { const t = new THREE.CanvasTexture(sheet); t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4; return t; }
-const stock = (model) => model.startsWith("nc-");
-/** The livery that a stock car always wears. @param {string} model */
-export const stockSkin = (model) => skinOf(stockSheet(model));
+const stock = (model) => model.startsWith("nc-") || isF1(model);
+/** The livery that a stock car or a formula car always wears. @param {string} model @param {number} [size] of the sheet of a formula car */
+export const stockSkin = (model, size) => skinOf(isF1(model) ? f1Coat(model, size) : stockSheet(model));
 /** Gives the memory of a car back. The lettering on the tires is shared by all cars and stays. */
 export function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps", "over", "overLamps"]) u?.[k]?.value?.dispose(); for (const m of [o.material ?? []].flat()) { m.map?.dispose(); m.dispose(); } }); }
 
@@ -118,7 +120,7 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     },
     /** Puts on the sheet of a livery, see livery-paint.ts, or takes it off. @param {HTMLCanvasElement | null} sheet */
     dress(sheet) {
-      live.skin.value?.dispose(); live.skin.value = null; if (!sheet && stock(model)) sheet = stockSheet(model); live.skinned.value = sheet ? 1 : 0;
+      live.skin.value?.dispose(); live.skin.value = null; if (!sheet && stock(model)) sheet = isF1(model) ? f1Coat(model) : stockSheet(model); live.skinned.value = sheet ? 1 : 0;
       if (sheet) live.skin.value = skinOf(sheet); stir();
     },
     /** Follows a finger or mouse: degrees to the side and up. */
@@ -176,9 +178,9 @@ export async function shootCar(look, view, plate = null) {
   const shared = [...Object.values(live), tint, eye, detail, layer, ghost], values = (u) => (u === eye ? eye : u.value), was = shared.map((u) => { const v = values(u); return v?.isTexture ? v : (v?.clone?.() ?? v); });
   try {
     detail.value = 700; layer.value = 9; ghost.value = 0; live.whirl.value = 0; const skin = stock(look.model) ? stockSkin(look.model) : null; live.skinned.value = skin ? 1 : 0; live.skin.value = skin;
-    const shape = stock(look.model) ? `nc-${kindIn(look.model)}` : look.model; let stand = stands.get(shape); if (!stand) { stand = makeStand(look.model); stands.set(shape, stand); if (stands.size > 6) { const [old, s] = stands.entries().next().value; stands.delete(old); drop(s.all); } }
+    const shape = look.model.startsWith("nc-") ? `nc-${kindIn(look.model)}` : look.model; let stand = stands.get(shape); if (!stand) { stand = makeStand(look.model); stands.set(shape, stand); if (stands.size > 6) { const [old, s] = stands.entries().next().value; stands.delete(old); drop(s.all); } }
     wearLook(stand, look); const boards = plate ? boardsOf(plate, stand.spots ?? {}) : []; for (const m of boards) stand.up.add(m);
-    const v = corners[view], scene = new THREE.Scene().add(stand.all), wide = 3.3, high = (wide * 560) / 640, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? high / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20, cam = v.lens ? new THREE.PerspectiveCamera(v.lens, 640 / 560, 0.1, 50) : new THREE.OrthographicCamera(-wide / 2, wide / 2, high / 2, -high / 2, 0.1, 50);
+    const v = corners[view], scene = new THREE.Scene().add(stand.all), wide = isF1(look.model) ? 3.62 : 3.3, high = (wide * 560) / 640, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? high / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20, cam = v.lens ? new THREE.PerspectiveCamera(v.lens, 640 / 560, 0.1, 50) : new THREE.OrthographicCamera(-wide / 2, wide / 2, high / 2, -high / 2, 0.1, 50);
     eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); stand.all.rotation.y = v.turn; studio.render(scene, cam); scene.remove(stand.all); skin?.dispose();
     const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 960; c.height = 840; g.imageSmoothingQuality = "high"; g.drawImage(studio.domElement, 0, 0, 960, 840);
     for (const m of boards) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } return c;

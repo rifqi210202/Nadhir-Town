@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, menjalankan Garasi Angkot dengan rute Jakarta dan Tangerang, memimpin PO bus AKAP dari Terminal Bus dengan 50 bus bensin, 40 bus listrik, dan telolet, membuka tempat cuci mobil 3D untuk 10 mobil sekaligus, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 277 kendaraan gembul: 107 mobil listrik, 127 kendaraan usaha, dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, menjalankan Garasi Angkot dengan rute Jakarta dan Tangerang, memimpin PO bus AKAP dari Terminal Bus dengan 50 bus bensin, 40 bus listrik, dan telolet, membuka tempat cuci mobil 3D untuk 10 mobil sekaligus, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 277 kendaraan gembul: 107 mobil listrik, 127 kendaraan usaha, dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, Career Mode NASCAR dan Formula 1 dalam 3D, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
@@ -31,9 +31,31 @@ Sesudah itu situs ikut diperbarui setiap ada perubahan di `main`. Situsnya terbu
 
 APK-nya belum dibuat. Panduan lengkap untuk menyuruh AI membuatnya sebagai aplikasi native, bukan pembungkus browser, ada di [README-APK.md](README-APK.md). Untuk Claude Code ada skill `garasi-gembul-apk`, cukup minta "Buatkan APK tahap 1".
 
+Setelah proyek di folder `apk` ada, cara membangunnya (perlu Node.js 22.13 atau lebih baru, JDK 17, dan Android SDK):
+
+```bash
+cd apk
+npm install
+npx expo prebuild --platform android --clean
+cd android
+./gradlew :app:assembleRelease
+```
+
+Kunci tanda tangan dijelaskan di [README-APK.md](README-APK.md#membangun-apk). **Memasangnya:** ambil file `.apk` dari `apk/android/app/build/outputs/apk/release/`, kirim ke HP, ketuk filenya, lalu izinkan "Pasang aplikasi tidak dikenal" kalau diminta. Fitur F1 masuk di tahap yang tertulis di README-APK.
+
 ## Menjadikannya game Windows
 
 Versi Windows juga belum dibuat. Panduan untuk menyuruh AI membuatnya dengan bahasa Rust, tanpa browser di dalamnya supaya ukurannya kecil, ada di [README-WINDOWS.md](README-WINDOWS.md).
+
+Setelah proyek di folder `windows` ada, cara membangunnya di Windows (perlu [Rust](https://rustup.rs) dan Visual Studio Build Tools dengan "Desktop development with C++"):
+
+```powershell
+cd windows
+$env:RUSTFLAGS = "-C target-feature=+crt-static"
+cargo build --release
+```
+
+**Memasangnya:** klik dua kali `GarasiGembul-Setup.exe` dan ikuti langkahnya, atau jalankan langsung `windows\target\release\garasi-gembul.exe` tanpa dipasang. Kalau muncul "Windows protected your PC", pilih **More info**, lalu **Run anyway**, asal filenya memang dari repo kamu sendiri.
 
 ## Perintah lain (di folder `app`)
 
@@ -148,6 +170,36 @@ Buka **Peta kunjungan**, tekan **Arena NASCAR**, lalu ketuk stadionnya (v2.18). 
 - **Pembalap lain:** 14 pembalap karangan punya garasi sendiri di sekitar arena. Kunjungi untuk melihat mobil, statistik, dan Galeri Piala mereka.
 
 Nama pembalap, sponsor, dan sirkuitnya karangan, dan tidak ada logo. "NASCAR" dan nama mobilnya merek milik orang lain, jadi minta izin sebelum game dirilis ke publik.
+
+## Karier Formula 1
+
+Buka **Peta kunjungan**, tekan **Arena F1**, lalu ketuk sirkuitnya (v2.19). Arena ini selalu buka, dan kariernya tidak punya batas waktu: selesai satu musim, musim berikutnya langsung dibuka.
+
+| Urutan | Mobil | Harga (koin) | Performa awal |
+|---|---|---|---|
+| 1 | Haas VF-26 | 15.000 | 40 |
+| 2 | Audi R26 | 20.000 | 42 |
+| 3 | Cadillac MAC-26 | 26.000 | 44 |
+| 4 | Williams FW48 | 33.000 | 45 |
+| 5 | Racing Bulls VCARB 03 | 42.000 | 47 |
+| 6 | Alpine A526 | 54.000 | 49 |
+| 7 | Aston Martin AMR26 | 68.000 | 51 |
+| 8 | McLaren MCL40 | 85.000 | 53 |
+| 9 | Red Bull RB22 | 105.000 | 55 |
+| 10 | Mercedes F1 W17 | 125.000 | 56 |
+| 11 | Ferrari SF-26 | 150.000 | 58 |
+| 12 | **[Eksklusif] Champion Special F1** | tidak dijual | 60 |
+
+- **Mobil:** semuanya 3D dan gembul, dengan bentuk hidung, sayap, sirip mesin, dan livery yang berbeda. Mobil yang dibeli langsung berdiri di garasi pribadi, di garasi F1 pada peta, dan terbuka di **Galeri mobil**.
+- **Syarat ikut:** punya minimal satu mobil F1 dan membayar biaya operasional setiap balapan: kru tim, pit crew, logistik, dan perawatan mobil. Rinciannya tertulis sebelum membayar. Balapan yang ditinggal di tengah jalan bisa diulang dari garis start tanpa bayar lagi.
+- **Upgrade per mobil:** Mesin (Power Unit), Ban, Aero & sayap, Sasis & rem, dan Kru & pit stop, masing-masing 5 tingkat. Berlaku selamanya dan langsung terasa di balapan berikutnya.
+- **Balapan:** 12 mobil dalam 3D di 8 sirkuit karangan yang berbeda. Tahan gas, rem sebelum tikungan, pindah lajur, tekan **Boost** di lintasan lurus (baterainya terisi lagi saat mengerem), dan masuk pit sekali. Tidak ganti ban berarti dihukum mundur jauh di finis. Ada kamera dari belakang, tinggi, dan dari helm.
+- **Easy, Medium, dan Hard** adalah tiga kejuaraan yang terpisah penuh, masing-masing 8 balapan per musim. Semua yang finis dibayar. Juara 1, 2, dan 3 mendapat bonus yang makin besar menurut posisi dan tingkatnya.
+- **Juara dunia** (satu musim) mendapat 40.000, 100.000, atau 250.000 koin, gems, Piala Dunia, piala juara tingkat itu, gelar profil, dan Champion Special F1. Kalau mobilnya sudah dimiliki, gantinya 30.000 koin.
+- **Lemari piala:** semua piala podium, piala juara Easy, Medium, dan Hard, serta Piala Dunia terpajang di garasi F1 3D.
+- **Garasi di peta:** garasi F1-mu memajang sendiri semua mobil F1 milikmu. Sebelas garasi lawan di sekitar arena bisa diintip: mobil, livery, tingkat upgrade, statistik, dan pialanya.
+
+Pembalap, sponsor, dan sirkuitnya karangan, dan tidak ada logo. "F1", nama tim, dan nama mobilnya merek milik orang lain, jadi minta izin sebelum game dirilis ke publik. Bentuk dan livery mobilnya buatan sendiri yang mengikuti ciri tiap tim, bukan salinan persis.
 
 ## HRD dealer di Distrik EV
 

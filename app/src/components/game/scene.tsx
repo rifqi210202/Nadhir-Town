@@ -30,6 +30,7 @@ import { earnerIn, full, tillSum } from "@/game/till";
 import { TillButton } from "./till-window";
 import { BayPad, ItemArt, Mess, Room, WALL_PX } from "./art";
 import { useEnergy } from "./energy";
+import { f1Model } from "@/game/f1";
 import { stockModel } from "@/game/nascar";
 
 /** Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). */
@@ -94,6 +95,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
   const things: Thing[] = [
     ...state.cars.flatMap((c) => (c.place ? [{ id: c.id, name: cat.carModel(c.model).name, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: c.paint, rim: c.rim, fit: c.fit, dirt: dirtLevel(c) }, away: !edit && state.trips.some((x) => x.car === c.id && now < x.endsAt) }] : [])),
     ...state.nascar.cars.flatMap((c) => (c.place ? [{ id: c.id, name: `NASCAR ${stockModel(c.model).name}`, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: stockModel(c.model).livery.base } }] : [])),
+    ...state.f1.cars.flatMap((c) => (c.place ? [{ id: c.id, name: `F1 ${f1Model(c.model).name}`, place: c.place, x: c.place.x, y: c.place.y, ...footprint(cat.CAR_SIZE, c.place), car: { model: c.model, paint: f1Model(c.model).livery.colors[0] } }] : [])),
     ...state.items.flatMap((i) => {
       const m = cat.item(i.item), k = (count.get(i.item) ?? 0) + 1; count.set(i.item, k);
       return i.place ? [{ id: i.id, name: `${t(...m.name)} ${k}`, place: i.place, x: i.place.x, y: i.place.y, ...footprint(m, i.place), item: i.item }] : [];

@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { EV_SHEET, evCars } from "@/game/ev";
+import { f1Models } from "@/game/f1";
 import { stockModels } from "@/game/nascar";
 import { carSheet, evSheet, type CarLook, type CarView } from "./car-layers";
 import { readyShot, shotLink } from "./ev-shots";
 
-const at = new Map<string, readonly ["ev" | "nascar", number, number]>([...evCars.map((c, i) => [c.id, ["ev", i, evCars.length]] as const), ...stockModels.map((id, i) => [id, ["nascar", i, stockModels.length]] as const)]);
+const at = new Map<string, readonly ["ev" | "nascar" | "f1", number, number]>([...evCars.map((c, i) => [c.id, ["ev", i, evCars.length]] as const), ...stockModels.map((id, i) => [id, ["nascar", i, stockModels.length]] as const), ...f1Models.map((id, i) => [id, ["f1", i, f1Models.length]] as const)]);
 /** The small picture of this car in its first paint: the same 3D body, taken beforehand. */
 const small = (model: string) => { const [sheet, i, n] = at.get(model) ?? (["ev", 0, evCars.length] as const), rows = Math.ceil(n / EV_SHEET.cols); return { backgroundImage: `url("${carSheet(sheet)}")`, backgroundSize: `${EV_SHEET.cols * 100}% ${rows * 100}%`, backgroundPosition: `${((i % EV_SHEET.cols) / (EV_SHEET.cols - 1)) * 100}% ${(Math.floor(i / EV_SHEET.cols) / (rows - 1)) * 100}%` }; };
 /** An electric car or a stock car on the page. The small picture is there at once, and a sharp one with its own paint and parts is taken when it comes into sight. */

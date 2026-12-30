@@ -1,5 +1,6 @@
 // A car for a browser without a graphics card: the same shape as in build.js with far fewer faces, and the photographs of
 // public/cars/flat-*.webp laid over it. pen.js paints it. three.js only works out the shape here, it draws nothing.
+import { f1Shell, isF1 } from "../f1/car.js";
 import { bodyKits, build, detail, spanOf } from "./build.js";
 import { CELL, COLS, discAt, PER, places } from "./cells.js";
 import { bodyOf, cars } from "./models.js";
@@ -74,9 +75,10 @@ function small(to, mesh, fine) {
 const steps = (a, b, by) => { const n = Math.max(1, Math.round((b - a) / by)); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
 
 const made = new Map();
-/** @param {{ look: { model: string; paint: string; rim?: string; body?: string; tires?: string; lift: number; neon?: string }; skin?: HTMLCanvasElement | null; plate?: HTMLCanvasElement | null; spots?: Record<string, number[]> }} car
+/** @param {{ look: { model: string; paint: string; rim?: string; body?: string; tires?: string; lift: number; neon?: string }; driven?: boolean; small?: boolean; skin?: HTMLCanvasElement | null; plate?: HTMLCanvasElement | null; spots?: Record<string, number[]> }} car
  * @param {string} folder Where the pictures of the cars are. */
 export async function makeShell(car, folder) {
+  if (isF1(car.look.model)) return f1Shell(car.look.model, car.driven, car.small ? 512 : 1024);
   const { look } = car, stock = look.model.startsWith("nc-"), id = stock || cars[look.model] ? look.model : slugs[0], c = bodyOf(id), paint = rgb(look.paint), key = `${stock ? kindIn(id) : id} ${look.body}`, skin = halves(await skinOf({ ...car, ...(stock && { skin: stockSheet(id, 1) }), look: { ...look, model: id } }, folder));
   let shape = made.get(key); if (!shape) {
     const was = detail.value; detail.value = 16; const g = build(c); detail.value = was; const span = spanOf(c), [a, b] = c.ends, arch = c.wheelR + 0.042, low = g.userData.chassis, [body, cabin] = g.children, kit = bodyKits(c)[look.body ?? ""], bed = c.bed ? c.bed.flatMap((v) => [v - 0.001, v + 0.001]) : [];

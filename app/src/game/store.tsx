@@ -12,6 +12,7 @@ import type { Effect } from "./synth";
 import { formatAmount } from "@/components/ui/format";
 
 const messages: Record<ErrorCode, Text> = {
+  f1_first: ["Beli mobil F1 dulu. Yang termurah Haas VF-26", "Buy an F1 car first. The cheapest is the Haas VF-26"], f1_open: ["Selesaikan dulu balapan F1 yang sudah dibayar", "Finish the F1 race you already paid for first"],
   nascar_first: ["Beli Chevrolet Camaro ZL1 NASCAR dulu", "Buy the NASCAR Chevrolet Camaro ZL1 first"], nascar_open: ["Selesaikan dulu balapan NASCAR yang sudah dibayar", "Finish the NASCAR race you already paid for first"],
   block: ["Cara ini tidak bisa dipakai di sini", "That does not work here"],
   coins: ["Koinmu belum cukup", "Not enough coins"], credits: ["Gems-mu belum cukup", "Not enough gems"], level: ["Levelmu belum cukup", "Your level is too low"],

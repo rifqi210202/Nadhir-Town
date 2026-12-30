@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.19", date: "2026-12-30", name: ["Karier Formula 1", "Formula 1 Career"], changes: [
+    ["Arena F1 di Peta kunjungan: Career Mode tanpa batas waktu dengan tiga kejuaraan terpisah, Easy, Medium, dan Hard. Setiap musim 8 balapan di 8 sirkuit yang berbeda.", "The F1 arena on the map: a Career Mode without a time limit, with three separate championships, Easy, Medium and Hard. Every season has 8 races on 8 different circuits."],
+    ["Sebelas mobil F1 gembul dalam 3D, dari Haas VF-26 yang termurah sampai Ferrari SF-26. Semuanya ada di Galeri mobil.", "Eleven chubby F1 cars in 3D, from the Haas VF-26, the cheapest, to the Ferrari SF-26. All of them are in the car gallery."],
+    ["Balapan 3D dengan 12 mobil: slipstream, tombol Boost dengan baterai, pit stop wajib, dan kamera helm.", "Races in 3D with 12 cars: slipstream, a Boost button with a battery, a pit stop you have to make, and a helmet camera."],
+    ["Lima upgrade di setiap mobil: mesin, ban, aero, sasis dan rem, serta kru dan pit stop. Biaya operasional tertulis sebelum kamu membayar, dan semua yang finis dibayar.", "Five upgrades on every car: engine, tires, aero, chassis and brakes, and crew and pit stop. You see the running costs before you pay, and everybody who finishes is paid."],
+    ["Juara dunia mendapat Piala Dunia, piala juara, gelar profil, bonus besar, dan Champion Special F1 berlivery emas yang tidak pernah dijual.", "A world champion gets the World Trophy, a champion cup, a profile title, a big bonus, and the Champion Special F1 in gold livery, which is never sold."],
+    ["Garasi F1-mu di peta memajang semua mobil F1 milikmu, lengkap dengan lemari piala 3D. Garasi 11 lawan di sekitarnya bisa diintip.", "Your F1 garage on the map shows every F1 car you own, with a trophy cabinet in 3D. You can look into the garages of 11 rivals around it."]] },
   { id: "2.18", date: "2026-12-30", name: ["Karier NASCAR", "NASCAR Career"], changes: [
     ["Arena NASCAR di Peta kunjungan: Career Mode dengan tiga kejuaraan terpisah, Easy, Medium, dan Hard. Setiap musim 8 balapan di 8 sirkuit yang berbeda.", "The NASCAR arena on the map: a Career Mode with three separate championships, Easy, Medium and Hard. Every season has 8 races on 8 different tracks."],
     ["Balapan 3D dengan 15 mobil: drafting, pit stop empat ban, posisi langsung di layar, dan peluang overtime 25%.", "Races in 3D with 15 cars: drafting, a pit stop with four tires, live positions on the screen, and a 25% chance of overtime."],
