@@ -3,7 +3,9 @@
 import * as THREE from "three";
 import { bodyKits, build, common, detail, eye, ghost, layer, lightKits, live, mat, podLamps, shadow, tint } from "./build.js";
 import { bodyOf } from "./models.js";
-import { EV_STOCK, moldOf, rimIds, tireIds } from "./rims.js";
+import { classic, EV_STOCK, moldOf, rimIds, stockRims, tireIds } from "./rims.js";
+import { kindIn } from "../nascar/body.js";
+import { stockSheet } from "../nascar/livery.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { makeWork } from "../works/models.js";
 
@@ -42,12 +44,15 @@ export function makeStand(id) {
 /** Paint and parts. The colors are shared by all cars, so with two cars this runs before each of them is drawn.
  * @param {ReturnType<typeof makeStand>} stand @param {{ paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
 export function wearLook(stand, look) {
-  live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; { const m = moldOf(look.rim); live.shape.value = m.shape; live.tone.value = m.tone; } live.tireKit.value = tireIds.indexOf(look.tires || (stand.ev ? EV_STOCK : "")) + 1; live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
+  live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; { const m = moldOf(look.rim); live.shape.value = m.shape; live.tone.value = m.tone; } live.tireKit.value = tireIds.indexOf(look.tires || (stand.ev ? EV_STOCK : "")) + 1; if (look.model?.startsWith("nc-")) { const m = stockRims[+look.model.endsWith("-gold")]; live.rimKit.value = classic.length + 1; live.shape.value = m.shape; live.tone.value = m.tone; live.tireKit.value = tireIds.indexOf("slick") + 1; } live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
   const lamps = look.neon ? lightKits.led : lightKits[look.lights ?? ""]; live.lampOn.value = lamps ? 1 : 0; if (lamps) tint.value.setRGB(...lamps.tint, THREE.LinearSRGBColorSpace);
   for (const [id, g] of Object.entries(stand.kits)) g.visible = id === look.body; stand.pods.visible = !!lamps?.pods; stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
 }
 /** The sheet of a livery as the car shader wants it. @param {HTMLCanvasElement} sheet */
 export function skinOf(sheet) { const t = new THREE.CanvasTexture(sheet); t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4; return t; }
+const stock = (model) => model.startsWith("nc-");
+/** The livery that a stock car always wears. @param {string} model */
+export const stockSkin = (model) => skinOf(stockSheet(model));
 /** Gives the memory of a car back. The lettering on the tires is shared by all cars and stays. */
 export function drop(group) { group.traverse((o) => { o.geometry?.dispose(); const u = o.material?.uniforms; for (const k of ["ink", "shade", "lamps", "over", "overLamps"]) u?.[k]?.value?.dispose(); for (const m of [o.material ?? []].flat()) { m.map?.dispose(); m.dispose(); } }); }
 
@@ -113,7 +118,7 @@ export function createViewer(canvas, onTurn, { far, near } = { far: 1, near: 1.9
     },
     /** Puts on the sheet of a livery, see livery-paint.ts, or takes it off. @param {HTMLCanvasElement | null} sheet */
     dress(sheet) {
-      live.skin.value?.dispose(); live.skin.value = null; live.skinned.value = sheet ? 1 : 0;
+      live.skin.value?.dispose(); live.skin.value = null; if (!sheet && stock(model)) sheet = stockSheet(model); live.skinned.value = sheet ? 1 : 0;
       if (sheet) live.skin.value = skinOf(sheet); stir();
     },
     /** Follows a finger or mouse: degrees to the side and up. */
@@ -170,11 +175,11 @@ export async function shootCar(look, view, plate = null) {
   if (!studio || studio.getContext().isContextLost()) { studio?.dispose(); stands.clear(); studio = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); studio.outputColorSpace = THREE.LinearSRGBColorSpace; studio.setClearColor(0, 0); studio.setPixelRatio(1); studio.setSize(1440, 1260, false); }
   const shared = [...Object.values(live), tint, eye, detail, layer, ghost], values = (u) => (u === eye ? eye : u.value), was = shared.map((u) => { const v = values(u); return v?.isTexture ? v : (v?.clone?.() ?? v); });
   try {
-    detail.value = 700; layer.value = 9; ghost.value = 0; live.whirl.value = 0; live.skinned.value = 0; live.skin.value = null;
-    let stand = stands.get(look.model); if (!stand) { stand = makeStand(look.model); stands.set(look.model, stand); if (stands.size > 6) { const [old, s] = stands.entries().next().value; stands.delete(old); drop(s.all); } }
+    detail.value = 700; layer.value = 9; ghost.value = 0; live.whirl.value = 0; const skin = stock(look.model) ? stockSkin(look.model) : null; live.skinned.value = skin ? 1 : 0; live.skin.value = skin;
+    const shape = stock(look.model) ? `nc-${kindIn(look.model)}` : look.model; let stand = stands.get(shape); if (!stand) { stand = makeStand(look.model); stands.set(shape, stand); if (stands.size > 6) { const [old, s] = stands.entries().next().value; stands.delete(old); drop(s.all); } }
     wearLook(stand, look); const boards = plate ? boardsOf(plate, stand.spots ?? {}) : []; for (const m of boards) stand.up.add(m);
     const v = corners[view], scene = new THREE.Scene().add(stand.all), wide = 3.3, high = (wide * 560) / 640, t = THREE.MathUtils.degToRad(v.tilt), away = v.lens ? high / 2 / Math.tan(THREE.MathUtils.degToRad(v.lens / 2)) : 20, cam = v.lens ? new THREE.PerspectiveCamera(v.lens, 640 / 560, 0.1, 50) : new THREE.OrthographicCamera(-wide / 2, wide / 2, high / 2, -high / 2, 0.1, 50);
-    eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); stand.all.rotation.y = v.turn; studio.render(scene, cam); scene.remove(stand.all);
+    eye.set(0, Math.sin(t), Math.cos(t)); cam.position.copy(eye).multiplyScalar(away).add(new THREE.Vector3(0, 0.68, 0)); cam.lookAt(0, 0.68, 0); stand.all.rotation.y = v.turn; studio.render(scene, cam); scene.remove(stand.all); skin?.dispose();
     const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 960; c.height = 840; g.imageSmoothingQuality = "high"; g.drawImage(studio.domElement, 0, 0, 960, 840);
     for (const m of boards) { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); } return c;
   } finally { shared.forEach((u, i) => { const v = values(u); if (v?.copy && was[i] && !v.isTexture) v.copy(was[i]); else u.value = was[i]; }); }

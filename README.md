@@ -135,6 +135,20 @@ Tombol **Tas** di garasi, di sebelah peti (v2.16). Isinya brosur yang dibawa pul
 
 Keempat nama itu milik orang sungguhan. Ucapan, nomor, dan koleksinya karangan, tanpa foto dan logo. Minta izin mereka sebelum game dirilis ke publik.
 
+## Karier NASCAR
+
+Buka **Peta kunjungan**, tekan **Arena NASCAR**, lalu ketuk stadionnya (v2.18). Arena ini selalu buka.
+
+- **Mobil:** Chevrolet Camaro ZL1 (5.000 koin, wajib dibeli dulu), Ford Mustang Dark Horse, Toyota Camry XSE, dan Ram Truck. Semuanya 3D dan gembul, berdiri di garasi pribadi, dan tampil di Galeri mobil (abu-abu dan terkunci sebelum dimiliki). Mobil NASCAR tidak bisa dijual.
+- **Upgrade:** 8 bagian, masing-masing 5 tingkat. Ada juga 4 posisi kru pit dan 4 pelatih balap.
+- **Career Mode:** Easy, Medium, dan Hard adalah tiga kejuaraan yang terpisah penuh. Satu musim 8 balapan di 8 sirkuit yang berbeda bentuk, permukaan, dan jumlah putarannya.
+- **Balapan:** 15 mobil dalam 3D. Tahan gas, rem sebelum tikungan, pindah lajur, menempel di belakang mobil lain (drafting), dan masuk pit sekali. Posisi terlihat langsung di layar. Peluang overtime 25%.
+- **Biaya:** bensin, ban, transportasi, gaji kru, dan gaji pelatih, tertulis sebelum membayar. Balapan yang ditinggal di tengah jalan bisa diulang dari garis start tanpa bayar lagi.
+- **Piala:** juara 1 sampai 3 mendapat piala emas, perak, atau perunggu di **Galeri Piala** 3D. Juara dunia mendapat piala besar bertuliskan tingkatnya, gelar profil, bonus koin dan gems, dan mobil berlivery emas yang tidak pernah dijual.
+- **Pembalap lain:** 14 pembalap karangan punya garasi sendiri di sekitar arena. Kunjungi untuk melihat mobil, statistik, dan Galeri Piala mereka.
+
+Nama pembalap, sponsor, dan sirkuitnya karangan, dan tidak ada logo. "NASCAR" dan nama mobilnya merek milik orang lain, jadi minta izin sebelum game dirilis ke publik.
+
 ## HRD dealer di Distrik EV
 
 Setiap dealer di Distrik EV punya tab **HRD** (v2.16). Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.

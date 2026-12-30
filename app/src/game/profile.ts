@@ -14,6 +14,7 @@ import { dreams, framed } from "./dream.ts";
 import { films } from "./cinema.ts";
 import { tracks } from "./drift.ts";
 import { ovals } from "./oval.ts";
+import { diffs, titlesOf } from "./nascar.ts";
 import { BOWS, bowsFor } from "./gifts.ts";
 import { brands, SPONSOR, trustOf } from "./sponsor.ts";
 import { shops, stickers } from "./stickers.ts";
@@ -179,6 +180,7 @@ export const titles: Title[] = [
   { id: "everything", name: ["Raja Koleksi", "King of Collectors"], rarity: "legendary", how: [`Pernah punya semua ${cat.allCars.length} model mobil`, `Have owned all ${cat.allCars.length} car models`], target: cat.allCars.length, of: models(cat.allCars) },
   { id: "story", name: ["Legenda Jalanan", "Street Legend"], rarity: "legendary", how: ["Tamatkan 60 bab cerita", "Finish 60 story chapters"], target: 60, of: n("story_chapter") },
   { id: "sultan", name: ["Sultan Garasi", "Sultan of Garages"], rarity: "legendary", how: ["Capai VIP 10", "Reach VIP 10"], target: 10, of: (s) => vipLevel(s.vip.spent) },
+  ...diffs.map((x, i): Title => ({ id: `nascar-${x.id}`, name: [["Juara Dunia NASCAR (Easy)", "NASCAR World Champion (Easy)"], ["Juara Dunia NASCAR (Medium)", "NASCAR World Champion (Medium)"], ["Raja Dunia NASCAR (Hard)", "NASCAR World King (Hard)"]][i] as [string, string], rarity: (["rare", "epic", "legendary"] as const)[i], how: [`Jadi juara dunia NASCAR di ${x.name[0]}`, `Become NASCAR world champion on ${x.name[1]}`], target: 1, of: (s) => titlesOf(s.nascar, x.id) })),
   { id: "eternal", name: ["Legenda Garasi", "Garage Legend"], rarity: "legendary", how: ["Capai level 100", "Reach level 100"], target: cat.MAX_LEVEL, of: (s) => s.level },
 ];
 export const title = (id: string) => { const x = titles.find((y) => y.id === id); if (!x) throw new Error(`Unknown title: ${id}`); return x; };

@@ -1242,6 +1242,18 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - The browser test found two double-press faults: the second press on "Bawa pulang" opened the car below it, and the second press on "Ajak kenalan" saved the contact.
 - The four names belong to real people. What they say and own is made up. Permission is needed before a public release.
 
+## v2.18: the NASCAR career
+
+The owner asked for it by name, which replaces the older rule about real racing series. The word is only the name of the mode and of the car category. Tracks, drivers and sponsors are invented and there are no logos.
+
+- The race is a seeded simulation of 60 steps a second. The screen sends the pressed keys only, and the engine drives the race again. A race that was left is started again from the grid for free, because the seed and the car are fixed when it is paid.
+- Stock cars live in `state.nascar`, not in `state.cars`. So fuel, service, rent and selling do not touch them, and old code that counts cars stays right. They do take a place in the garage.
+- The three difficulties share the cars, the crew and the coach, and nothing else.
+- Overtime has a chance of 1 in 4, written on the career tab.
+- Every 3D view has a second drawing without a graphics card, as in the other driving games.
+- The browser test found that a double click bought two levels of an upgrade: the tag held the level, so the second press was another action. The tag no longer holds it.
+- A double press on Pit called off the stop it had just asked for. A second press within 0.6 seconds is ignored now.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

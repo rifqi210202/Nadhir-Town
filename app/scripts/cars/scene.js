@@ -1,9 +1,9 @@
 // Photographs the cars for render.mjs. What a car looks like is in build.js.
 import * as THREE from "three";
-import { cars } from "./models.js";
+import { bodyOf, cars } from "./models.js";
 import { bodyKits, build, crisp, eye, ghost, kit, layer, lightKits, live, neonGround, podLamps, shadow, spanOf, swell, tint } from "./build.js";
 import { CELL, discAt, places, SPOT, spots } from "./cells.js";
-import { classic as rims, gasTires as tires, moldOf, molds, rimIds, tireIds } from "./rims.js";
+import { classic as rims, gasTires as tires, moldOf, molds, rimIds, stockRims, tireIds } from "./rims.js";
 
 import "./nets.js";
 
@@ -131,13 +131,13 @@ window.slugs = Object.keys(cars);
  * With `kits`, the wheels of the shop instead of a car.
  */
 window.renderFlat = (slug, kits) => {
-  const c = cars[slug], car = build(c), scene = new THREE.Scene().add(car), [a, b, sill, roof, wide] = spanOf(c), o = canvas(...CELL), x = o.getContext("2d", { willReadFrequently: true }), S = 4, mid = [(a + b) / 2, (sill + roof) / 2, 0], full = car.children.slice(0, 2);
+  const c = bodyOf(slug), car = build(c), scene = new THREE.Scene().add(car), [a, b, sill, roof, wide] = spanOf(c), o = canvas(...CELL), x = o.getContext("2d", { willReadFrequently: true }), S = 4, mid = [(a + b) / 2, (sill + roof) / 2, 0], full = car.children.slice(0, 2);
   const take = (dir, up, w, h, W, H, first, tilt) => {   // w and h in metres, W and H in dots
     const cam = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.1, 20); cam.position.set(...mid).addScaledVector(dir, 8); cam.up.set(...up); cam.lookAt(...mid); eye.set(...tilt).normalize(); layer.value = first; renderer.setSize(W * S, H * S, false); renderer.render(scene, cam);
     const p = canvas(W, H), y = p.getContext("2d", { willReadFrequently: true }); y.imageSmoothingQuality = "high"; y.drawImage(renderer.domElement, 0, 0, W, H); return y.getImageData(0, 0, W, H);
   };
   const grow = (d) => { const { width: W, height: H } = d, q = new Uint32Array(d.data.buffer); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 250 ? 255 : 0; for (let k = 0; k < 24; k++) { const was = q.slice(); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const n = j * W + i; if (was[n] >>> 24) continue; q[n] = (i && was[n - 1]) || (i < W - 1 && was[n + 1]) || (j && was[n - W]) || (j < H - 1 && was[n + W]) || 0; } } for (let i = 3; i < d.data.length; i += 4) d.data[i] = 255; return d; };
-  live.paint.value.set(1, 1, 1); live.film.value.set(0, 0, 0, 0); live.lampOn.value = live.rimKit.value = live.tireKit.value = live.skinned.value = live.whirl.value = 0; ghost.value = 0; x.fillStyle = "#000"; x.fillRect(0, 0, ...CELL);
+  live.paint.value.set(1, 1, 1); live.film.value.set(0, 0, 0, 0); live.lampOn.value = live.rimKit.value = live.tireKit.value = live.skinned.value = live.whirl.value = 0; ghost.value = 0; x.fillStyle = "#000"; x.fillRect(0, 0, ...CELL); if (slug.startsWith("nc-")) { const m = stockRims[+slug.endsWith("-gold")]; live.shape.value = m.shape; live.tone.value = m.tone; live.rimKit.value = rims.length + 1; live.tireKit.value = tireIds.indexOf("slick") + 1; }
   const wheel = car.userData.chassis[1], Z = new THREE.Vector3(0, 0, 1), disc = (X, Y, N) => { for (const m of car.children) m.visible = m === wheel; mid[0] = wheel.position.x; mid[1] = wheel.position.y; const at = wheel.position.z; wheel.position.z = 0; wheel.rotation.y = wheel.material.uniforms.outer.value < 0 ? Math.PI : 0; x.putImageData(grow(take(Z, [0, 1, 0], c.wheelR * 2, c.wheelR * 2, N, N, 9, [0.1, 0.5, 1])), X, Y); wheel.position.z = at; };
   if (kits) { o.width = 1024; o.height = 128 * Math.ceil((rimIds.length + tireIds.length) / 8); rimIds.forEach((id, i) => { wear(id); live.rimKit.value = i + 1; disc(...discAt(i), 128); }); live.rimKit.value = 0; tireIds.forEach((_, i) => { live.tireKit.value = i + 1; disc(...discAt(rimIds.length + i), 128); }); live.tireKit.value = 0; }
   else {

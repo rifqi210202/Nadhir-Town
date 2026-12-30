@@ -28,6 +28,8 @@ export const molds = {
   galaxy: mold({ n: 7, twist: 0.9, w: [0.01, 0.045], face: "#27306b", flank: "#090c24", rim: "#11163a", lip: 0.86, hub: 0.22, glow: 1, bolts: 21, accent: "#35f0ff" }),
 };
 export const classic = ["star", "mesh", "turbine", "dish", "split", "wire"], rimIds = [...classic, ...Object.keys(molds)];
+/** The forged wheel of a stock car, held by one big nut in the middle. Not for sale: it belongs to the car. The second one is for a world champion. */
+export const stockRims = [mold({ n: 10, w: [0.03, 0.017], face: "#3b4046", flank: "#0d0f11", rim: "#5d646b", lip: 0.88, hub: 0.27, accent: "#d8342b" }), mold({ n: 10, w: [0.03, 0.017], face: "#f2bd3d", flank: "#6b4506", rim: "#ffdf80", lip: 0.88, hub: 0.27, accent: "#17191f" })];
 /** What an electric car stands on from the factory. It is not for sale. */
 export const EV_STOCK = "evstock";
 export const gasTires = ["whitewall", "redstripe", "letters", "mud", "slick", "lightring"], evTireIds = [EV_STOCK, "evsaver", "evhush", "evlong", "evterrain", "evgrip", "evaero"], tireIds = [...gasTires, ...evTireIds];

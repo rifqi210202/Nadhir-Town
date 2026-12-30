@@ -1,4 +1,5 @@
 import { evNumbers } from "./ev.js";
+import { kindIn, stockNumbers } from "../nascar/body.js";
 // Real cars, modelled by us from their well-known shapes, with no badges or logos.
 // Makers own the names and designs: get licences before any public or paid release.
 // Profiles are in metres ([x, y], front is +x). chubby() turns them into the squashed game shape.
@@ -152,6 +153,7 @@ const ways = {
   low: { loft: 0.96, long: 1, wide: 0.03, wheel: 0, crown: 0 },
   bus: { loft: 1.04, long: 0.97, wide: 0.1, wheel: 0.01, crown: 0.02 },
   small: { loft: 1.04, long: 0.96, wide: 0.02, wheel: 0, crown: 0.02 },
+  stock: { loft: 0.94, long: 1.12, wide: 0.03, wheel: -0.025, crown: -0.005 },
 };
 const kinds = {
   van: ["toyota-alphard-2026", "vw-kombi-1965"],
@@ -165,7 +167,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const LONG = 1.26, ROOM = 4.46;
 function chubby(c, way, stretch = 1) {
   const slim = stretch > 1 ? 0.035 : 0;
-  const short = way.long * plump(c.squash ? c.squash * c.length : 0.9 + 0.325 * c.length), broad = 2 * (c.half + c.flare + 0.045 - slim + way.wide), sx = Math.max(short, Math.min(short * stretch, ROOM - broad)) / c.length, tall = c.tall ?? TALL, scale = (pts) => pts.map(([x, y]) => [x * sx, y * tall]), end = (c.length * sx) / 2, k = c.cabin, belt = k.belt * tall, R = WHEEL + way.wheel;
+  const short = way.long * plump(c.squash ? c.squash * c.length : 0.9 + 0.325 * c.length), broad = 2 * (c.half + c.flare + 0.045 - slim + way.wide), sx = Math.max(short, Math.min(short * stretch, (c.room ?? ROOM) - broad)) / c.length, tall = c.tall ?? TALL, scale = (pts) => pts.map(([x, y]) => [x * sx, y * tall]), end = (c.length * sx) / 2, k = c.cabin, belt = k.belt * tall, R = WHEEL + way.wheel;
   return {
     sill: 0.13, spoiler: 0, lip: null, hood: null, stripe: 0, twoTone: 0, whiteRoof: 0, rails: 0, ...c, round: clamp((c.round ?? 0.6) + 0.14, 0.5, 0.64), corner: clamp(c.corner + 0.03, 0.12, 0.22), tuck: 0.09, flare: c.flare + 0.015, half: c.half + 0.03 - slim + way.wide, crown: 0.062 + way.crown, loft: way.loft, tire: 0.38, wheelR: R, scaleX: sx,
     ends: [-end, end], top: scale(c.top), bed: c.bed?.map((x) => x * sx) ?? null,
@@ -177,7 +179,10 @@ export const cars = Object.fromEntries(Object.entries(real).map(([slug, c]) => [
 const electric = new Map();
 /** Any car by its id. The electric ones are made from their id the first time somebody looks at them. @param {string} id */
 export function bodyOf(id) {
-  if (cars[id] || !id.startsWith("ev-")) return cars[id]; let c = electric.get(id); if (!c) { const { way, real: r } = evNumbers(id); c = chubby(r, ways[way], LONG); electric.set(id, c); } return c;
+  if (cars[id]) return cars[id];
+  // Stock cars of one kind share their shape; only the livery is another one.
+  if (id.startsWith("nc-")) { const k = `nc-${kindIn(id)}`; let s = electric.get(k); if (!s) { s = chubby(stockNumbers(k), ways.stock, LONG); electric.set(k, s); } return s; }
+  if (!id.startsWith("ev-")) return cars[id]; let c = electric.get(id); if (!c) { const { way, real: r } = evNumbers(id); c = chubby(r, ways[way], LONG); electric.set(id, c); } return c;
 }
 
 /** The vans of the travel office. Nobody can buy them in the shop, so they are not in `cars`. Photographed by scripts/travel/render.mjs. */

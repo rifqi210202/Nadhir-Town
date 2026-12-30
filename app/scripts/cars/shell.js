@@ -2,7 +2,9 @@
 // public/cars/flat-*.webp laid over it. pen.js paints it. three.js only works out the shape here, it draws nothing.
 import { bodyKits, build, detail, spanOf } from "./build.js";
 import { CELL, COLS, discAt, PER, places } from "./cells.js";
-import { cars } from "./models.js";
+import { bodyOf, cars } from "./models.js";
+import { kindIn } from "../nascar/body.js";
+import { stockSheet } from "../nascar/livery.js";
 import { rimIds as rims, tireIds as tires } from "./rims.js";
 import slugs from "../../src/components/ui/car-flat.json";   // in the order of the sheets
 
@@ -18,9 +20,11 @@ const SKIN = 512, at = { right: [0, 0, 256, 160], left: [0, 160, 256, 160], top:
 /** Where a panel lies on the sheet of a livery, as parts of it, see livery-paint.ts. */
 const coats = { right: [0, 0, 0.61538462, 0.3], left: [0, 0.3, 0.61538462, 0.3], top: [0, 0.6, 0.61538462, 0.4], nose: [0.61538462, 0, 0.38461538, 0.3], tail: [0.61538462, 0.3, 0.38461538, 0.3] };
 
+/** Stock cars have a sheet of their own, flat-nascar.webp: the four shapes, and then the golden wheel. */
+export const flatStock = ["nc-camaro", "nc-mustang", "nc-camry", "nc-ram", "nc-camaro-gold"];
 /** Paints the photographs in the color of the car, with its livery, its plate, its rims and its tires. */
 async function skinOf({ look, skin, plate, spots }, folder) {
-  const n = slugs.indexOf(look.model), k = (n % PER) + 1, X = (k % COLS) * CELL[0], Y = Math.floor(k / COLS) * CELL[1], from = await sheet(`${folder}flat-${Math.floor(n / PER) + 1}.webp`), c = canvas(SKIN, SKIN), g = c.getContext("2d", { willReadFrequently: true }), paint = rgb(look.paint), [, , sill, roof, wide] = spanOf(cars[look.model]);
+  const own = look.model.startsWith("nc-"), n = own ? flatStock.indexOf(`nc-${kindIn(look.model)}`) : slugs.indexOf(look.model), k = (n % PER) + 1, X = (k % COLS) * CELL[0], Y = Math.floor(k / COLS) * CELL[1], from = await sheet(`${folder}flat-${own ? "nascar" : Math.floor(n / PER) + 1}.webp`), c = canvas(SKIN, SKIN), g = c.getContext("2d", { willReadFrequently: true }), paint = rgb(look.paint), [, , sill, roof, wide] = spanOf(bodyOf(look.model)), gold = look.model.endsWith("-gold") ? 5 : k, WX = (gold % COLS) * CELL[0], WY = Math.floor(gold / COLS) * CELL[1];
   const cut = (w, h, draw) => { const p = canvas(w, h), y = p.getContext("2d", { willReadFrequently: true }); draw(y); return y.getImageData(0, 0, w, h); };
   for (const id of ["right", "left", "top", "tail", "nose"]) {
     const [x, y, w, h] = at[id], [px, py] = places[id === "right" || id === "left" ? "side" : id], base = cut(w, h, (q) => q.drawImage(from, X + px, Y + py, w, h, 0, 0, w, h)), much = cut(w, h, (q) => q.drawImage(from, X + places.mask[0] + px / 2, Y + places.mask[1] + py / 2, w / 2, h / 2, 0, 0, w, h)).data;
@@ -31,8 +35,8 @@ async function skinOf({ look, skin, plate, spots }, folder) {
     const spot = plate && spots?.[id]; if (spot) { const [, m, pw, ph] = spot, s = w / (wide * 2), t = h / (roof - sill); g.drawImage(plate, x + w / 2 - (pw * s) / 2, y + (roof - m - ph / 2) * t, pw * s, ph * t); }
   }
   const [x, y, N] = at.wheel, rim = rims.indexOf(look.rim ?? ""), tire = tires.indexOf(look.tires ?? "");
-  const discs = tire >= 0 || rim >= 0 ? await sheet(`${folder}flat-wheels.webp`) : null; if (tire >= 0) g.drawImage(discs, ...discAt(rims.length + tire), N, N, x, y, N, N); else g.drawImage(from, X + places.wheel[0], Y + places.wheel[1], N, N, x, y, N, N);
-  if (tire >= 0 || rim >= 0) { g.save(); g.beginPath(); g.arc(x + N / 2, y + N / 2, (N / 2) * 0.83, 0, 7); g.clip(); if (rim >= 0) g.drawImage(discs, ...discAt(rim), N, N, x, y, N, N); else g.drawImage(from, X + places.wheel[0], Y + places.wheel[1], N, N, x, y, N, N); g.restore(); }
+  const discs = tire >= 0 || rim >= 0 ? await sheet(`${folder}flat-wheels.webp`) : null; if (tire >= 0) g.drawImage(discs, ...discAt(rims.length + tire), N, N, x, y, N, N); else g.drawImage(from, WX + places.wheel[0], WY + places.wheel[1], N, N, x, y, N, N);
+  if (tire >= 0 || rim >= 0) { g.save(); g.beginPath(); g.arc(x + N / 2, y + N / 2, (N / 2) * 0.83, 0, 7); g.clip(); if (rim >= 0) g.drawImage(discs, ...discAt(rim), N, N, x, y, N, N); else g.drawImage(from, WX + places.wheel[0], WY + places.wheel[1], N, N, x, y, N, N); g.restore(); }
   return g.getImageData(0, 0, SKIN, SKIN);
 }
 /** The same picture in half the size, again and again: a small car would sparkle otherwise. */
@@ -73,7 +77,7 @@ const made = new Map();
 /** @param {{ look: { model: string; paint: string; rim?: string; body?: string; tires?: string; lift: number; neon?: string }; skin?: HTMLCanvasElement | null; plate?: HTMLCanvasElement | null; spots?: Record<string, number[]> }} car
  * @param {string} folder Where the pictures of the cars are. */
 export async function makeShell(car, folder) {
-  const { look } = car, id = cars[look.model] ? look.model : slugs[0], c = cars[id], paint = rgb(look.paint), key = `${id} ${look.body}`, skin = halves(await skinOf({ ...car, look: { ...look, model: id } }, folder));
+  const { look } = car, stock = look.model.startsWith("nc-"), id = stock || cars[look.model] ? look.model : slugs[0], c = bodyOf(id), paint = rgb(look.paint), key = `${stock ? kindIn(id) : id} ${look.body}`, skin = halves(await skinOf({ ...car, ...(stock && { skin: stockSheet(id, 1) }), look: { ...look, model: id } }, folder));
   let shape = made.get(key); if (!shape) {
     const was = detail.value; detail.value = 16; const g = build(c); detail.value = was; const span = spanOf(c), [a, b] = c.ends, arch = c.wheelR + 0.042, low = g.userData.chassis, [body, cabin] = g.children, kit = bodyKits(c)[look.body ?? ""], bed = c.bed ? c.bed.flatMap((v) => [v - 0.001, v + 0.001]) : [];
     const make = (fine) => {

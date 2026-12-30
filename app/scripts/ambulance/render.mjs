@@ -7,7 +7,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 await page.route("http://ambulance.local/**", async (r) => {
   const path = new URL(r.request().url()).pathname;
   if (path === "/") return r.fulfill({ contentType: "text/html", body: `<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module" src="/ambulance/scene.js"></script>` });
-  const file = /^\/(ambulance|cars|towns)\/[a-z-]+\.js$/.test(path) ? at(`..${path}`) : path.startsWith("/three/") ? at(`../../node_modules${path}`) : null;
+  const file = /^\/(ambulance|cars|nascar|towns)\/[a-z-]+\.js$/.test(path) ? at(`..${path}`) : path.startsWith("/three/") ? at(`../../node_modules${path}`) : null;
   return file ? r.fulfill({ contentType: "text/javascript", body: await readFile(file) }) : r.fulfill({ status: 404 });
 });
 await page.goto("http://ambulance.local/"); await page.waitForFunction(() => window.ready, null, { timeout: 20000 });

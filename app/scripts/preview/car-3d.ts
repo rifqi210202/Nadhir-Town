@@ -15,3 +15,7 @@ export const createFairSoft = async (...a: Parameters<Live["createFairSoft"]>) =
 export const createSchool = async (...a: Parameters<Live["createSchool"]>) => (await load()).createSchool(...a);
 export const makeShell = async (...a: Parameters<Live["makeShell"]>) => (await load()).makeShell(...a);
 export const shootCar = async (...a: Parameters<Live["shootCar"]>) => (await load()).shootCar(...a);
+export const createNascar = async (...a: Parameters<Live["createNascar"]>) => (await load()).createNascar(...a);
+export const createNascarSoft = async (...a: Parameters<Live["createNascarSoft"]>) => (await load()).createNascarSoft(...a);
+export const createHall = async (...a: Parameters<Live["createHall"]>) => (await load()).createHall(...a);
+export const createHallSoft = async (...a: Parameters<Live["createHallSoft"]>) => (await load()).createHallSoft(...a);

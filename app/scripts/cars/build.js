@@ -5,6 +5,7 @@ import { cars } from "./models.js";
 import * as veloz from "./veloz.js";
 import { kit as pens, panels as drawn } from "./panels.js";
 import { blind, electric } from "./ev-face.js";
+import { stockCabin, stockFace } from "../nascar/body.js";
 
 /** Cars with hand-drawn panels instead of the generic nose, side and tail. */
 const panels = { veloz, ...drawn };
@@ -462,8 +463,8 @@ function sheet(x, y, w, h, fill) {
   return { g, frame: new THREE.Vector4(x, y, w, h), texture: () => { const t = new THREE.CanvasTexture(cv); t.premultiplyAlpha = !fill; t.anisotropy = crisp.value > 1 ? 8 : fill ? 1 : 2; t.minFilter = THREE.LinearMipmapLinearFilter; return t; } };
 }
 function drawnPanels(c) {
-  if (!c.panels && !c.face && !c.art) return { body: {}, cabin: {} };
-  const o = outline(c), art = c.art ?? (c.face ? { draw: (x) => electric(pens(x), c.face), drawCabin: c.face.blind ? blind(c.face) : undefined } : panels[c.panels]), ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, c.high ?? 0.9);
+  if (!c.panels && !c.face && !c.art && !c.stock) return { body: {}, cabin: {} };
+  const o = outline(c), art = c.art ?? (c.stock ? { draw: (x) => stockFace(pens(x), c.stock), drawCabin: stockCabin(c.stock) } : c.face ? { draw: (x) => electric(pens(x), c.face), drawCabin: c.face.blind ? blind(c.face) : undefined } : panels[c.panels]), ink = sheet(0, 0, o.length, 1.4), shade = sheet(0, 0, o.length, 1.4, "#808080"), lamps = sheet(0, 0, o.length, 1.4, "#000"), [a, b] = [c.cabin.roof[0][0], c.cabin.roof.at(-1)[0]], cab = sheet(a, 0.9, b - a, c.high ?? 0.9);
   const place = { ...o, wheels: c.wheels, wheelR: c.wheelR }, deck = curve(c.top), above = {}, high = (id) => (above[id] ??= sheet(c.ends[0], 0, c.ends[1] - c.ends[0], 1.1));
   if (art.draw) art.draw({ ...place, ink: ink.g, shade: shade.g, lamps: lamps.g, ends: c.ends, high: (id) => high(id).g, noseTop: deck(c.ends[1]), tailTop: deck(c.ends[0]) }); else { art.drawBody(ink.g, shade.g, place); art.drawLamps(lamps.g, o); }
   cab.g.translate(0, c.cabin.belt * (1 - c.loft)); cab.g.scale(1, c.loft);   // the windows grow with a taller cabin
@@ -558,6 +559,21 @@ function hindGlass(k) {
   return x - a > 0.46 ? x + 0.05 : at(0.74) + 0.045;                      // an upright one stops under the little wing
 }
 
+/** What only a stock car has: the blade on the tail, the splitter, the skirts, the pipes at the side, and the little things on the roof. */
+function stockParts(g, c, plain) {
+  const [a, b] = c.ends, w = c.half * 0.9, x = a + 0.13, deck = curve(c.top)(x) + c.crown * 0.35, up = c.stock === "ram" ? 0.24 : 0.21, dark = colored(0.075, 0.08, 0.088, 0.5), steel = colored(0.66, 0.69, 0.72, 0.9), hole = colored(0.02, 0.02, 0.024, 0);
+  g.add(place(cut([[-0.09, up], [-0.066, up + 0.012], [0.05, 0.012], [0.05, -0.05], [-0.0, -0.05]], w * 2, 0.008), plain, x, deck, -w));                                                              // the blade
+  for (const s of [-1, 1]) g.add(place(cut([[-0.105, up + 0.022], [0.0, up * 0.72], [0.12, -0.02], [-0.03, -0.05]], 0.022, 0.006), dark, x, deck, s * w - 0.011)); for (const z of [-0.6, -0.2, 0.2, 0.6]) g.add(place(cut([[-0.03, up * 0.78], [0.02, 0.05], [0.13, -0.02], [0.02, -0.03]], 0.016, 0.005), steel, x + 0.045, deck, z * w - 0.008));
+  g.add(place(cut([[-0.3, 0.028], [0.05, 0.028], [0.085, 0.012], [0.07, -0.006], [-0.3, -0.006]], c.half * 1.72, 0.008), dark, b - 0.05, 0.085, -c.half * 0.86));                                      // the splitter
+  const s0 = c.wheels[0] + c.wheelR + 0.07, s1 = c.wheels[1] - c.wheelR - 0.07; for (const s of [-1, 1]) {
+    g.add(place(softBox(s1 - s0, 0.055, 0.07, 0.012), dark, (s0 + s1) / 2, c.sill + 0.005, s * (c.half + 0.012)));
+    // Two pipes come out right in front of the back wheel.
+    for (const d of [0, 0.115]) { const pipe = (r, long, m, out) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, long, 28), m); t.rotation.set(Math.PI / 2, 0, 0); t.position.set(s0 + 0.12 + d, c.sill + 0.075, s * (c.half + out)); g.add(t); }; pipe(0.043, 0.12, steel, 0.018); pipe(0.032, 0.125, hole, 0.0205); }
+  }
+  const k = c.cabin, roof = curve(k.roof), rx = k.glass[0] + 0.1; for (const s of [-1, 1]) g.add(place(cut([[-0.1, 0.0], [-0.02, 0.01], [0.04, 0.004], [0.04, -0.02], [-0.1, -0.02]], 0.2, 0.004), dark, rx, roof(rx) + c.crown * 0.82, s * 0.24 - 0.1));             // the flaps that keep it on the ground
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.009, 0.22, 10), dark), mx = k.glass[1] - 0.06; mast.position.set(mx, roof(mx) + c.crown + 0.1, 0.22); mast.rotation.z = 0.22; g.add(mast);
+  if (c.stock === "ram") { const y = curve(c.top)((a + k.roof[0][0]) / 2) + c.crown; g.add(place(softBox(0.012, 0.012, c.half * 1.5, 0.004), dark, k.roof[0][0] - 0.05, y)); }
+}
 export function build(c) {
   const art = drawnPanels(c), size = spanOf(c), dress = { dressed: 1, span: new THREE.Vector4(...size.slice(0, 4)), wide: size[4] };
   const g = new THREE.Group(), k = c.cabin, xs = k.roof.map((q) => q[0]);
@@ -590,6 +606,7 @@ export function build(c) {
       g.add(place(softBox(0.36, 0.05, 0.5, 0.015), dark, x, y)); g.add(place(softBox(0.3, 0.15, 0.36, 0.03), steel, x - 0.01, y + 0.08)); for (const q of [-0.09, -0.03, 0.03, 0.09]) g.add(place(softBox(0.022, 0.17, 0.375, 0.008), steel, x + q, y + 0.082));
       g.add(place(cut([[-0.15, 0], [0.12, 0], [0.18, 0.13], [0.1, 0.15], [-0.15, 0.08]], 0.4, 0.018), steel, x, y + 0.16, -0.2)); for (const z of [-0.12, 0, 0.12]) g.add(place(softBox(0.03, 0.075, 0.095, 0.012), solid("0.75", "0.12", "0.09", ".3"), x + 0.155, y + 0.232, z)); }
   }
+  if (c.stock) stockParts(g, c, plain);
   if (c.rails) {
     const dark = c.rails === 2 ? colored(0.72, 0.75, 0.78, 0.6) : plainly(mat(common + "void main(){ emit(vec3(.2, .21, .22) * (light(N()) + .4), 1., .2, 0.); }", {}), [0.2, 0.21, 0.22]), roof = curve(k.roof), from = k.glass[0] + 0.12, to = k.glass[1] - 0.02;
     for (const s of [-1, 1]) {
