@@ -1,3 +1,4 @@
+import { listPrice } from "../src/game/dealership.ts";
 import { brands, evCars, evModel, evToday } from "../src/game/ev.ts";
 /** S150 the EV District on the map, S151 the charging station, the meter of the garage, a dealer, buying and using an electric car, the market and the gallery. */
 export async function electric({ page, errors, ctx, check, shot, save, patch, menu, button, tab, close, fits, drive, resume }) {
@@ -10,7 +11,7 @@ export async function electric({ page, errors, ctx, check, shot, save, patch, me
   // Every dealer opens with its cars.
   let good = 0; const pick = dialog.getByLabel("Pilih dealer"); for (const b of brands) { await pick.selectOption(b.id); const want = evToday(b.id, day); await dialog.getByRole("heading", { name: evModel(want[0]).name, exact: true }).waitFor(); if ((await dialog.locator("[data-today]").evaluateAll((l) => l.map((e) => e.dataset.today))).join() === want.join()) good++; } check(good === 36, `all 36 dealers show what the day says (${good})`);
   await button("Dealer berikutnya").click(); check(await pick.inputValue() === brands[0].id, "after the last dealer comes the first"); await pick.selectOption("wuling"); await ready();
-  const c0 = await save(); await button("Beli mobil").dblclick(); await page.getByText(`${car.name} jadi milikmu`).first().waitFor(); let s = await save(); check(s.coins === c0.coins - car.price && s.cars.length === c0.cars.length + 1 && s.cars.at(-1).model === id && s.known.includes(id), "a double click buys one electric car"); await settle(); await shot("S150-dibeli"); await close(); await close();
+  const c0 = await save(); await button("Beli mobil").dblclick(); await page.getByText(`${car.name} jadi milikmu`).first().waitFor(); let s = await save(); check(s.coins === c0.coins - listPrice("wuling", id, await page.evaluate(() => Date.now())) && s.cars.length === c0.cars.length + 1 && s.cars.at(-1).model === id && s.known.includes(id), "a double click buys one electric car"); await settle(); await shot("S150-dibeli"); await close(); await close();
   await patch((s) => { s.level = 1; s.xp = 0; s.coins = 0; }); await button(/^Peta kunjungan/).first().click(); await dialog.locator('[data-dealer="porsche"]').click({ timeout: 30_000 }); /* the stage in 3D can hold a slow machine */ check(await button("Beli mobil").isDisabled(), "too low a level or too few coins: no sale"); await shot("S150-terkunci"); await close(); await close();
   // In the garage it is a car like the others.
   await rich(); await patch((s, a) => { const c = s.cars.find((x) => x.model === a), first = s.cars.find((x) => x.place && x !== c); if (!c.place) { c.place = first.place; first.place = null; } }, id);
