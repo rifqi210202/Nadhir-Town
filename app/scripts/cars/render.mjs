@@ -35,11 +35,13 @@ const first = await open(), all = await first.evaluate(() => window.slugs), name
 const book = at("../../src/components/ui/car-sheets.json"), sheets = JSON.parse(await readFile(book, "utf8").catch(() => "{}"));
 const skinBook = at("../../src/components/ui/car-skins.json"), skins = JSON.parse(await readFile(skinBook, "utf8").catch(() => "{}")), mapped = !mode || mode === "base" || mode === "skins"; if (["nets", "plates", "wheels", "flat"].includes(mode)) queue.length = 0;
 // The maps and parts of all cars together do not fit in 16 GB, so a page starts afresh after a few cars.
+const afresh = async (page) => { await page.reload(); await page.waitForFunction(() => window.slugs, null, { timeout: 20000 }); };
 const work = async (page) => { let done = 0; for (let slug; (slug = queue.shift()); ) {
-  if (done++ && done % 6 === 1) { await page.reload(); await page.waitForFunction(() => window.slugs, null, { timeout: 20000 }); }
+  if (done++ && done % 4 === 1) await afresh(page);
   if (mapped) { const { url, span } = await page.evaluate((s) => window.renderSkin(s), slug); skins[slug] = span; await writeFile(at(`../../public/cars/${slug}-skin.webp`), Buffer.from(url.split(",")[1], "base64")); count++; if (mode === "skins") continue; }
   for (const [name, made] of Object.entries(await page.evaluate(([s, m, k]) => (m === "parts" ? window.renderParts(s, k) : window.renderCar(s, m === "rims")), [slug, mode, kinds.length ? kinds : undefined]))) { const { url, ...place } = typeof made === "string" ? { url: made } : made; if (place.at) (sheets[slug] ??= {})[name.slice(slug.length + 1)] = place; await writeFile(at(`../../public/cars/${name}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; } } };
 const pages = [first, ...(await Promise.all([open(), open()]))]; await Promise.all(pages.map(work));
+await Promise.all(pages.map(afresh));
 if (mapped || mode === "nets") {
   const parts = [], each = {}, left = [...all], keep = async (name, url) => { await writeFile(at(`../../public/cars/${name}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; };
   await Promise.all(pages.map(async (page) => { for (let slug; (slug = left.shift()); ) { const made = await page.evaluate((s) => window.renderNets([s]), slug); parts.push(made.packed); Object.assign(each, made.at); await keep(`${slug}-net`, made.files[slug]); } }));
@@ -48,7 +50,7 @@ if (mapped || mode === "nets") {
 if (!mode || mode === "base" || mode === "plates") { const found = await first.evaluate(() => Object.fromEntries(window.slugs.map((s) => [s, window.findPlates(s)]))); await writeFile(at("../../src/components/ui/car-plates.json"), `{\n${all.map((s) => `"${s}": ${JSON.stringify(found[s])}`).join(",\n")}\n}\n`); }
 if (!mode || mode === "base" || mode === "wheels") { const found = await first.evaluate(() => Object.fromEntries(window.slugs.map((s) => [s, window.findWheels(s)]))); await writeFile(at("../../src/components/ui/car-wheels.json"), `{\n${all.map((s) => `"${s}": ${JSON.stringify(found[s])}`).join(",\n")}\n}\n`); }
 if (!mode || mode === "base" || mode === "flat") {
-  const cells = {}, left = [...all, "kits"]; await Promise.all(pages.map(async (page) => { for (let slug; (slug = left.shift()); ) cells[slug] = await page.evaluate(([s, k]) => window.renderFlat(s, k), slug === "kits" ? [all[0], true] : [slug, false]); }));
+  await Promise.all(pages.map(afresh)); const cells = {}, left = [...all, "kits"]; await Promise.all(pages.map(async (page) => { for (let slug; (slug = left.shift()); ) cells[slug] = await page.evaluate(([s, k]) => window.renderFlat(s, k), slug === "kits" ? [all[0], true] : [slug, false]); }));
   for (let n = 0; n * PER < all.length; n++) { const url = await first.evaluate(async ([list, [w, h], cols]) => { const o = document.createElement("canvas"); o.width = w * cols; o.height = h * Math.ceil(list.length / cols); const x = o.getContext("2d"); for (let i = 0; i < list.length; i++) { const p = new Image(); p.src = list[i]; await p.decode(); x.drawImage(p, (i % cols) * w, Math.floor(i / cols) * h); } return o.toDataURL("image/webp", 0.86); }, [[cells.kits, ...all.slice(n * PER, (n + 1) * PER).map((s) => cells[s])], CELL, COLS]); await writeFile(at(`../../public/cars/flat-${n + 1}.webp`), Buffer.from(url.split(",")[1], "base64")); count++; }
   await writeFile(at("../../src/components/ui/car-flat.json"), JSON.stringify(all) + "\n");
 }
