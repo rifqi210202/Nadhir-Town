@@ -1,9 +1,10 @@
 // Land in the town. A business of your own needs a plot first. It is sold in the shop, not on the map: once it is paid, the building goes up on a random free spot of the town, and that takes a while.
-// The owner of the game named seven: the online taxi, the travel business, the tow truck, the hospital with ambulances for hire, Nadh Truck, the Angkot Garage, and the bus terminal. Everything else on the map is always there.
+// The owner of the game named eight: the online taxi, the travel business, the tow truck, the hospital with ambulances for hire, Nadh Truck, the Angkot Garage, the bus terminal, and the car wash. Everything else on the map is always there.
 import type { State } from "./engine.ts";
 import { AID } from "./ambulance.ts";
 import { ANGKOT } from "./angkot.ts";
 import { BUS } from "./bus.ts";
+import { CARWASH } from "./carwash.ts";
 import { TAXI } from "./taxi.ts";
 import { TOW } from "./tow.ts";
 import { TRAVEL } from "./travel.ts";
@@ -11,11 +12,11 @@ import { HAUL } from "./trucks.ts";
 
 const HOUR = 3_600_000;
 /** How many places in town a business can end up on. Where they lie is in plot-art.tsx. */
-export const SPOTS = 7;
+export const SPOTS = 8;
 /** A plot you bought: which business, on which spot, and when the building is done. */
 export type Plot = { id: LandId; spot: number; ready: number };
 type Text = readonly [string, string];
-export type LandId = "taxi" | "travel" | "tow" | "hospital" | "truck" | "angkot" | "bus";
+export type LandId = "taxi" | "travel" | "tow" | "hospital" | "truck" | "angkot" | "bus" | "wash";
 export type Land = { id: LandId; name: Text; /** What you can do there. */ says: Text; level: number; price: number; /** How long the builders need. */ ms: number };
 export const lands: Land[] = [
   { id: "taxi", name: ["Kantor taxi online", "Online taxi office"], says: ["Tarik penumpang kapan saja, tanpa batas dan tanpa bensin.", "Drive passengers whenever you like, without a limit and without fuel."], level: TAXI.level, price: 1000, ms: 3 * HOUR },
@@ -25,6 +26,7 @@ export const lands: Land[] = [
   { id: "truck", name: ["Nadh Truck", "Nadh Truck"], says: ["Sewakan truk untuk sayuran, hewan, paket, dan belanjaan, atau buka food truck. Satu Mitsubishi Colt L300 gratis.", "Rent out trucks for vegetables, animals, parcels and groceries, or open a food truck. One Mitsubishi Colt L300 comes for free."], level: HAUL.level, price: 3000, ms: 14 * HOUR },
   { id: "angkot", name: ["Garasi Angkot", "Angkot Garage"], says: ["Sewakan sampai 20 angkot, bensin atau listrik, dari oplet sampai Mikrotrans EV. Satu Oplet Morris gratis.", "Rent out up to 20 public minibuses, gasoline or electric, from the oplet to the Mikrotrans EV. One Morris oplet comes for free."], level: ANGKOT.level, price: 1800, ms: 7 * HOUR },
   { id: "bus", name: ["Terminal Bus", "Bus Terminal"], says: ["Lahan terminal untuk PO bus AKAP-mu sendiri. Berangkatkan sampai 20 bus bensin dan 20 bus listrik dari Jakarta ke Bandung dan kota lain. Satu bus bensin dan satu bus listrik gratis.", "Land for a coach company of your own. Send up to 20 gasoline and 20 electric coaches from Jakarta to Bandung and other towns. One of each comes for free."], level: BUS.level, price: 6000, ms: 16 * HOUR },
+  { id: "wash", name: ["Cuci Mobil Kinclong", "Kinclong Car Wash"], says: ["Cuci sampai 10 mobil pelanggan sekaligus, dari kilat sampai detailing. Sepuluh pekerja sudah siap. Listrik, sabun, dan upah kamu yang bayar.", "Wash up to 10 customers' cars at once, from a quick rinse to full detailing. Ten workers are ready. You pay for power, soap and wages."], level: CARWASH.level, price: 4500, ms: 12 * HOUR },
 ];
 export const landOf = (id: LandId) => lands.find((l) => l.id === id)!;
 export const plotOf = (s: Pick<State, "land">, id: LandId) => s.land.find((p) => p.id === id);
@@ -38,7 +40,7 @@ export const landRush = (p: Plot, now: number) => Math.max(1, Math.ceil((p.ready
 export const spotFor = (s: Pick<State, "land">, seed: number) => { const free = Array.from({ length: SPOTS }, (_, i) => i).filter((i) => !s.land.some((p) => p.spot === i)); return free[seed % free.length]; };
 /** The land of a save from before land was sold: whoever already ran a business there keeps it for free, where it always was. */
 export const landInUse = (s: Pick<State, "taxi" | "travel" | "tow" | "aid" | "fleet" | "angkot" | "bus">): Plot[] => {
-  const used: Record<LandId, boolean> = { taxi: s.taxi.rides > 0, travel: s.travel.trips > 0 || s.travel.vans.length > 1, tow: s.tow.truck > 0, hospital: s.aid.cars.length > 0, truck: s.fleet.rentals > 0, angkot: s.angkot.rentals > 0, bus: s.bus.n > 0 };
+  const used: Record<LandId, boolean> = { taxi: s.taxi.rides > 0, travel: s.travel.trips > 0 || s.travel.vans.length > 1, tow: s.tow.truck > 0, hospital: s.aid.cars.length > 0, truck: s.fleet.rentals > 0, angkot: s.angkot.rentals > 0, bus: s.bus.n > 0, wash: false /* newer than the land */ };
   return lands.flatMap((l, spot) => (used[l.id] ? [{ id: l.id, spot, ready: 0 }] : []));
 };
 export const isLand = (x: unknown): x is Plot[] => Array.isArray(x) && x.every((p) => p && lands.some((l) => l.id === p.id) && Number.isInteger(p.spot) && p.spot >= 0 && p.spot < SPOTS && Number.isFinite(p.ready) && p.ready >= 0) && new Set(x.map((p) => p.id)).size === x.length && new Set(x.map((p) => p.spot)).size === x.length;

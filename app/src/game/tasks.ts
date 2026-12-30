@@ -41,6 +41,7 @@ const kinds: Kind[] = [
   { event: "drift_perfect", say: (n) => [`Ngedrift sempurna di ${n} tikungan`, `Drift perfectly through ${many(n, "bend")}`], day: [[3, 170, 4], [6, 280, 9]], week: [[20, 1400, 5], [40, 2400, 12]] },
   { event: "strip_run", say: (n) => [`Ikut ${n} drag jarak`, `Run ${many(n, "distance drag race")}`], day: [[1, 160, 3], [3, 300, 4]], week: [[8, 1500, 3], [15, 2600, 8]] },
   { event: "bus_trip", say: (n) => [`Berangkatkan bus ${n} kali`, `Send out ${many(n, "coach", "coaches")}`], day: [[2, 240, 8], [5, 520, 11]], week: [[15, 2000, 8], [30, 3400, 13]] },
+  { event: "carwash_done", say: (n) => [`Cuci ${n} mobil di cucianmu`, `Wash ${many(n, "car")} at your car wash`], day: [[4, 180, 5], [10, 360, 8]], week: [[30, 1700, 5], [60, 2900, 10]] },
   { event: "angkot_rented", say: (n) => [`Sewakan angkot ${n} kali`, `Rent out ${many(n, "angkot")}`], day: [[1, 170, 6], [3, 380, 9]], week: [[8, 1600, 6], [16, 2700, 11]] },
   { event: "truck_rented", say: (n) => [`Sewakan truk ${n} kali`, `Rent out ${many(n, "truck")}`], day: [[1, 190, 6], [3, 420, 9]], week: [[8, 1800, 6], [16, 3000, 11]] },
   { event: "ambulance_rented", say: (n) => [`Sewakan ambulans ${n} kali`, `Rent out ${many(n, "ambulance")}`], day: [[1, 180, 6], [3, 400, 9]], week: [[8, 1700, 6], [16, 2900, 11]] },

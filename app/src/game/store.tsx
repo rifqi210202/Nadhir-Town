@@ -46,6 +46,7 @@ const messages: Record<ErrorCode, Text> = {
   land: ["Beli dulu lahannya di Toko", "Buy the land in the shop first"], building: ["Gedungnya masih dibangun", "The building is not finished yet"],
   damaged: ["Mobil ini rusak. Perbaiki dulu", "This car is damaged. Have it fixed first"], insured: ["Mobil ini masih diasuransikan", "This car is still insured"], not_covered: ["Asuransinya tidak menanggung ini", "The insurance does not cover this"],
   bus_line: ["Trayek ini belum terbuka", "This line is not open yet"], bus_empty: ["Bensin atau baterainya tidak cukup. Isi dulu.", "Not enough fuel or battery. Fill it up first."], bus_place: ["Bus itu tidak berada di trayek ini", "That coach does not stand on this line"],
+  wash_gone: ["Pelanggan itu sudah pergi. Lihat antrean yang baru.", "That customer has left. Have a look at the new queue."], wash_full: ["Tempat atau pekerjanya tidak cukup", "Not enough bays or workers"], wash_power: ["Listriknya padam. Bayar dulu tagihannya.", "The power is off. Pay the bill first."],
   angkot_need: ["Angkot ini tidak cocok untuk pesanan itu", "This angkot does not fit that request"],
   truck_need: ["Pesanan ini butuh truk yang lebih besar", "This request needs a bigger truck"],
   aid_need: ["Pesanan ini butuh ambulans yang lebih bagus", "This request needs a better ambulance"], aid_rentals: ["Ambulansmu belum cukup sering disewa", "Your ambulances have not been rented often enough yet"],

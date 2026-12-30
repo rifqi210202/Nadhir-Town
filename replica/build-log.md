@@ -1186,6 +1186,15 @@ The owner wants every car to follow the theme of the game: chubby, still 3D, in 
 - **One sheet a rim, not one a car.** 15 rims for 43 cars the old way would have been 30 MB. All wheels look the same from one angle apart from their size, so a rim is photographed once in five views (40 KB) and stretched to the box of each wheel in `car-rims.json`.
 - **Gems prices** run from 30 to 80. A level that is a multiple of five pays 2 to 10 gems and the dearest thing for gems was 40 until now. A first guess, like all prices.
 
+## v2.13, the car wash (owner request)
+
+- **"1-1, 1-2, 1-3" is read in two ways at once.** A number takes that many cars from the queue with one press (1 to 10), and every car gets one, two or three workers. There are ten workers, so three on each car means three cars.
+- **Customers come from the clock.** `comer(seed, minute)` says who came in a minute, and they wait half an hour. The hour, the weekend and the weather set how many, and one minute in fifteen always brings somebody, so there is work at night. Only the cars in the bays and the served minutes are saved.
+- **Two kinds of costs.** Soap and wages come off at the till, so a wash can never take coins the player does not have. Power collects on a meter. At 120 kWh it goes off; a part can be paid, so nobody gets stuck. Nothing is charged while nobody washes.
+- **An eighth spot.** The playground became `lot7`. The numbers of the other spots stay, because saves know them.
+- **The live view** melts the station into one mesh per material and draws every car in a pass of its own, because the paint is shared by all cars. Foam lies where rays hit the body. It adds one car per frame when the window opens, draws less sharp on a slow machine, and shows a photo while it loads or without WebGL. Without a graphics card ten cars run at one or two frames a second.
+- **Prices, times and crowds** are a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

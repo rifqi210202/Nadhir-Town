@@ -17,6 +17,7 @@ import * as tv from "./travel.ts";
 import * as am from "./ambulance.ts";
 import * as tk from "./trucks.ts";
 import * as ak from "./angkot.ts";
+import * as cw from "./carwash.ts";
 import * as bu from "./bus.ts";
 import * as busModels from "../../scripts/bus/models.js";
 import busSheet from "../components/ui/bus-sheet.json" with { type: "json" };
@@ -1989,7 +1990,7 @@ test("travel: the office starts with an Elf, and the profit opens more vans and 
 
 test("land: bought in the shop, a random free spot, some time to build, and free for whoever already ran the business", () => {
   assert.deepEqual(newGame("Baru", id).land, []); const g = game({ level: 10, coins: 50_000, credits: 0, land: [] });
-  const works: Record<ld.LandId, (s: State, now: number) => unknown> = { taxi: (s, n) => run(s, "passTaxi", { n: s.taxi.n }, n), travel: (s, n) => run({ ...s, travel: { ...s.travel, queue: { ...s.travel.queue, jakarta: { n: 60, at: n } } } }, "departVan", { van: 1 }, n), tow: (s, n) => run(s, "buyTow", { to: 1 }, n), hospital: (s, n) => run(s, "buyAmbulance", { to: 1 }, n), truck: (s, n) => run(s, "buyTruck", { to: 2 }, n), angkot: (s, n) => run(s, "buyAngkot", { to: 2, kind: "oplet" }, n), bus: (s, n) => run(s, "departBuses", { line: "bandung", buses: [1] }, n) };
+  const works: Record<ld.LandId, (s: State, now: number) => unknown> = { taxi: (s, n) => run(s, "passTaxi", { n: s.taxi.n }, n), travel: (s, n) => run({ ...s, travel: { ...s.travel, queue: { ...s.travel.queue, jakarta: { n: 60, at: n } } } }, "departVan", { van: 1 }, n), tow: (s, n) => run(s, "buyTow", { to: 1 }, n), hospital: (s, n) => run(s, "buyAmbulance", { to: 1 }, n), truck: (s, n) => run(s, "buyTruck", { to: 2 }, n), angkot: (s, n) => run(s, "buyAngkot", { to: 2, kind: "oplet" }, n), bus: (s, n) => run(s, "departBuses", { line: "bandung", buses: [1] }, n), wash: (s, n) => run(s, "startWash", { ids: [cw.queueOf(s.carwash, n)[0].id], crew: 1 }, n) };
   assert.ok(run(g, "buildBiz", { plot: "p0", id: "wash" }, T)); assert.ok(run(g, "startShow", { id: "a", film: "flat", seed: 1 }, T), "the others need no land");
   for (const l of ld.lands) {
     const buy = (s: State, seed = 4) => run(s, "buyLand", { id: l.id, seed }, T).state; refuses("land", () => works[l.id](g, T));
@@ -2006,7 +2007,7 @@ test("land: bought in the shop, a random free spot, some time to build, and free
   const older = (more: Partial<State>) => { const { land: _, ...old } = structuredClone({ ...g, ...more }); return upgradeSave(old as unknown as State, T).land; };
   assert.deepEqual(older({}), []); assert.deepEqual(older({ taxi: { ...g.taxi, rides: 3 }, travel: { ...g.travel, trips: 1 } }), [{ id: "taxi", spot: 0, ready: 0 }, { id: "travel", spot: 1, ready: 0 }]); assert.deepEqual(older({ tow: { ...g.tow, truck: 1 } }), [{ id: "tow", spot: 2, ready: 0 }]);
   const mine = run(g, "buyLand", { id: "tow", seed: 3 }, T).state; assert.deepEqual(readBackup(makeBackup(mine, T), T)?.state?.land, mine.land);
-  const p = { id: "taxi", spot: 1, ready: 0 }; for (const bad of [null, "taxi", ["taxi"], [null], [{ ...p, id: "moon" }], [{ ...p, spot: 7 }], [{ ...p, ready: -1 }], [p, { ...p, spot: 2 }], [p, { ...p, id: "tow" }]]) assert.equal(ld.isLand(bad), false);
+  const p = { id: "taxi", spot: 1, ready: 0 }; for (const bad of [null, "taxi", ["taxi"], [null], [{ ...p, id: "moon" }], [{ ...p, spot: 8 }], [{ ...p, ready: -1 }], [p, { ...p, spot: 2 }], [p, { ...p, id: "tow" }]]) assert.equal(ld.isLand(bad), false);
 });
 
 test("ambulances: money for the first Colt L300, rentals of every size, and the ladder up to the Alphard", () => {
@@ -2097,6 +2098,31 @@ test("the Angkot Garage: 19 models, gasoline or electric, routes in Jakarta and 
   const end = Math.max(...s.angkot.cars.map((c) => c.job!.end)), sum = s.angkot.cars.reduce((n, c) => n + ak.runProfit(c.job!), 0), done = run(s, "collectAngkots", {}, end); assert.equal(done.angkot!.rentals.length, 20); assert.equal(done.angkot!.profit, sum); assert.equal(done.state.coins, s.coins + sum + ak.angkotRanks[1].coins); assert.equal(done.angkot!.rank, 1); assert.equal(run(done.state, "collectAngkots", {}, end).reward, undefined);
   // Saves.
   const old = structuredClone(a) as Partial<State>; delete old.angkot; assert.ok(ak.isAngkots(upgradeSave(old as State, T).angkot)); for (const bad of [{ cars: [] }, { top: 6 }, { had: [] }, { cars: [{ id: 1, kind: "bajaj" }] }, { cars: [{ id: 1, kind: "oplet", job: { ...gone.angkot.cars[0].job!, route: "mars" } }] }]) assert.equal(ak.isAngkots({ ...a.angkot, ...bad }), false);
+});
+
+test("the car wash: ten bays, prices by size and package, one to ten cars at once, and soap, wages and power to pay", () => {
+  const M = 60_000, l = ld.landOf("wash"); assert.ok(l.level === cw.CARWASH.level && l.ms >= 12 * 3_600_000); assert.deepEqual(["fiat-500-1957", "toyota-ae86", "toyota-kijang-1992", "toyota-alphard-2026"].map(cw.carSize), ["s", "m", "l", "xl"]); for (const z of cw.sizes) assert.ok(cat.allCars.some((c) => cw.carSize(c.id) === z.id), z.id);
+  // A bigger car and a better package cost more and take longer, more hands are faster, and nothing ever loses money.
+  const like = ["fiat-500-1957", "toyota-ae86", "toyota-kijang-1992", "toyota-alphard-2026"]; for (const w of cw.washRanks) for (const p of cw.packs) for (const [i, m] of like.entries()) for (const k of cw.crews) {
+    const q = cw.quote(w.at, m, p.id, k.n); assert.ok(q.profit > 15 && q.profit < q.price, `${m} ${p.id} ${k.n}: ${q.profit}`); assert.ok(q.soap > 0 && q.wage > 0 && q.kwh > 0);
+    if (i) { const s = cw.quote(w.at, like[i - 1], p.id, k.n); assert.ok(q.price > s.price && q.ms > s.ms); } if (k.n > 1) { const f = cw.quote(w.at, m, p.id, (k.n - 1) as cw.Crew); assert.ok(q.ms < f.ms && q.wage >= f.wage); }
+  }
+  // The crowd follows the clock. Everybody waits half an hour, and there is always somebody.
+  const day = (h: number, d = 3) => new Date(2027, 1, d, h, 10).getTime(); assert.ok(cw.crowdAt(day(3)) < cw.crowdAt(day(17))); let quiet = 0, busy = 0; for (let seed = 1; seed < 400; seed++) { const a = cw.queueOf({ seed, served: [] }, day(3)), b = cw.queueOf({ seed, served: [] }, day(17)); quiet += a.length; busy += b.length; for (const q of [a, b]) { assert.ok(q.length >= 1 && q.length <= cw.CARWASH.bays); assert.equal(new Set(q.map((c) => c.id)).size, q.length); } } assert.ok(busy > quiet * 2, `${busy} ${quiet}`);
+  const seen = new Set<string>(); for (let m = 0; m < 20_000; m++) { const c = cw.comer(5, 30_000_000 + m); if (c) { seen.add(c.model); seen.add(c.pack); } } assert.equal(seen.size, cat.allCars.length + cw.packs.length);
+  // One car, one worker. A double click starts it once, and nothing is paid before it is clean.
+  const g = game({ level: 10, coins: 0, credits: 0 }), full = Array.from({ length: 500 }, (_, i) => i + 1).find((seed) => cw.queueOf({ seed, served: [] }, T).length === 10)!; const a = { ...g, carwash: cw.newCarWash(full) }, ids = cw.queueOf(a.carwash, T).map((c) => c.id); assert.ok(cw.washCalls(a, T));
+  refuses("land", () => run({ ...a, land: [] }, "startWash", { ids: [ids[0]], crew: 1 }, T)); refuses("level", () => run({ ...a, level: 3 }, "startWash", { ids: [ids[0]], crew: 1 }, T)); refuses("gone", () => run(a, "startWash", { ids: [], crew: 1 }, T)); refuses("gone", () => run(a, "startWash", { ids: [ids[0]], crew: 4 as cw.Crew }, T)); refuses("wash_gone", () => run(a, "startWash", { ids: [ids[0] - 40], crew: 1 }, T));
+  const first = cw.queueOf(a.carwash, T)[0], q = cw.quote(0, first.model, first.pack, 1), b = run(a, "startWash", { ids: [ids[0], ids[0]], crew: 1 }, T).state, x = b.carwash.cars[0]; assert.deepEqual([b.carwash.cars.length, x.bay, x.end - T, x.price, b.carwash.meter, b.coins], [1, 1, q.ms, q.price, q.kwh, 0]); assert.deepEqual(run(b, "startWash", { ids: [ids[0]], crew: 1 }, T).state.carwash, b.carwash); assert.ok(!cw.queueOf(b.carwash, T).some((c) => c.id === ids[0]));
+  assert.equal(run(b, "collectWash", {}, x.end - 1).wash, undefined); const c = run(b, "collectWash", {}, x.end); assert.equal(c.state.coins, x.price + x.tip - x.soap - x.wage); assert.deepEqual([c.wash!.cars.length, c.state.carwash.cars.length, c.state.carwash.washes, c.state.counts.carwash_done], [1, 0, 1, 1]); assert.equal(run(c.state, "collectWash", {}, x.end).state.coins, c.state.coins);
+  // Ten at once with one worker each, five with two, three with three.
+  const ten = run(a, "startWash", { ids, crew: 1 }, T).state; assert.deepEqual(ten.carwash.cars.map((k) => k.bay), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); assert.equal(cw.roomFor(ten.carwash, 1, T), 0); refuses("wash_full", () => run(a, "startWash", { ids: ids.slice(0, 6), crew: 2 }, T)); refuses("wash_full", () => run(a, "startWash", { ids: ids.slice(0, 4), crew: 3 }, T)); const three = run(a, "startWash", { ids: ids.slice(0, 3), crew: 3 }, T).state; assert.equal(cw.freeWorkers(three.carwash, T), 1); assert.equal(cw.roomFor(three.carwash, 1, T), 1);
+  assert.deepEqual(readBackup(makeBackup(ten, T), T)?.state?.carwash, ten.carwash); const end = Math.max(...ten.carwash.cars.map((k) => k.end)), all = run(ten, "collectWash", {}, end); assert.equal(all.state.coins, ten.carwash.cars.reduce((n, k) => n + cw.takings(k), 0)); { const near = structuredClone(ten); near.carwash.washes = 15; const up = run(near, "collectWash", {}, end); assert.equal(up.wash!.rank, 1); assert.equal(up.state.credits, cw.washRanks[1].credits); }
+  // The bill: at the limit the power goes off, and a player without enough coins can always pay a part.
+  const dark = { ...a, coins: 5000, carwash: { ...a.carwash, meter: cw.CARWASH.meter } }; assert.equal(cw.roomFor(dark.carwash, 1, T), 0); assert.ok(cw.washCalls(dark, T)); refuses("wash_power", () => run(dark, "startWash", { ids: [ids[0]], crew: 1 }, T)); const paid = run(dark, "payWashBill", { meter: dark.carwash.meter }, T); assert.deepEqual([paid.state.carwash.meter, 5000 - paid.state.coins], [0, cw.billOf(dark.carwash).all]); assert.equal(run(paid.state, "payWashBill", { meter: dark.carwash.meter }, T).state.coins, paid.state.coins, "a double click pays once");
+  const poor = run({ ...dark, coins: 100 }, "payWashBill", { meter: dark.carwash.meter }, T).state; assert.ok(poor.coins >= 0 && poor.coins < 10 && poor.carwash.meter < cw.CARWASH.meter && !cw.powerOff(poor.carwash)); refuses("coins", () => run({ ...dark, coins: 0 }, "payWashBill", { meter: dark.carwash.meter }, T));
+  // Saves.
+  const old = structuredClone(g) as Partial<State>; delete old.carwash; assert.ok(cw.isCarWash(upgradeSave(old as State, T).carwash)); const k0 = ten.carwash.cars[0]; for (const bad of [{ cars: null }, { meter: -1 }, { served: ["x"] }, { cars: [k0, k0] }, { cars: [{ ...k0, bay: 11 }] }, { cars: [{ ...k0, price: 99999 }] }, { cars: [{ ...k0, model: "moon" }] }, { cars: [{ ...k0, end: k0.end + 1e9 }] }]) assert.equal(cw.isCarWash({ ...ten.carwash, ...bad }), false);
 });
 
 test("the bus terminal: ninety coaches, lines both ways, one or twenty at once, and all of them come in once", () => {
