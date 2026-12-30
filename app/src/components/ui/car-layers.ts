@@ -5,6 +5,10 @@ import { SPOT, spots } from "../../../scripts/cars/cells.js";
 import places from "./car-sheets.json";
 
 import { isEv } from "@/game/ev";
+import { isStock } from "@/game/nascar";
+
+/** Electric cars and stock cars have no files: their pictures are taken in the browser, see ev-shots.ts. */
+export const isShot = (model: string) => isEv(model) || isStock(model);
 
 const added = (id?: string): id is string => !!id && id !== "standard";
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */
@@ -55,7 +59,7 @@ export type PlateSpots = Partial<Record<"nose" | "tail" | "show" | "front" | "re
 export const plateSpots = (model: string) => (plates as Record<string, PlateSpots>)[model];
 /** From a drawing of a plate, one by one, to its place in the picture, for SVG and canvas. In a picture that is shown mirrored the letters still read from left to right. */
 export function plateMatrix(model: string, view: CarView, flip?: boolean): [number, number, number, number, number, number] | null {
-  const p = view !== "side" && !isEv(model) && plateSpots(model)[view]; if (!p) return null; const [x, y, ax, ay, bx, by] = p; return flip ? [-ax, -ay, bx, by, x + ax, y + ay] : [ax, ay, bx, by, x, y];
+  const p = view !== "side" && !isShot(model) && plateSpots(model)[view]; if (!p) return null; const [x, y, ax, ay, bx, by] = p; return flip ? [-ax, -ay, bx, by, x + ax, y + ay] : [ax, ay, bx, by, x, y];
 }
 /** One metre up, as a share of the height of the picture, for the angle of each view. */
 const metre: Record<CarView, number> = { show: 33.7, front: 30, rear: 30, side: 34.4 };
@@ -69,7 +73,7 @@ export const evSheet = ({ model, paint, rim, fit = {} }: CarLook, view: CarView,
  */
 export function carLayers({ model, paint, rim, fit = {} }: CarLook, view: CarView) {
   // One picture with everything on it.
-  if (isEv(model)) return { lift: 0, arches: null, ground: [] as CarLayer[], body: [{ key: "trim", sheet: evSheet({ model, paint, rim, fit }, view), size: [W, H], from: [0, 0] }] as CarLayer[], over: [] as CarLayer[] };
+  if (isShot(model)) return { lift: 0, arches: null, ground: [] as CarLayer[], body: [{ key: "trim", sheet: evSheet({ model, paint, rim, fit }, view), size: [W, H], from: [0, 0] }] as CarLayer[], over: [] as CarLayer[] };
   const turned = view !== "show", neon = neons[fit.lights ?? ""], film = filmOf(fit.glass), lift = liftOf(fit.suspension) * metre[view];
   const base = (n: number) => ({ sheet: `${model}-${turned ? "turn" : "show"}`, size: [turned ? W * 3 : W, H * 3] as [number, number], from: [turned ? turns.indexOf(view) * W : 0, n * H] as [number, number] });
   /** Nothing when the car does not wear it, or when it is hidden from this side. */

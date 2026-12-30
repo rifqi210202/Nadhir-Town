@@ -271,7 +271,7 @@ test("every car has all its pictures, and the wheel sheets follow the catalog", 
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
   }
   const flat = JSON.parse(readFileSync(new URL("../components/ui/car-flat.json", import.meta.url), "utf8")) as string[]; assert.deepEqual([...flat].sort(), cat.allCars.map((c) => c.id).sort(), "run render.mjs flat after a change of the cars"); for (let i = 0; i * 23 < flat.length; i++) assert.ok(files.delete(`flat-${i + 1}.webp`), `flat-${i + 1}`);
-  assert.ok(files.delete("ev.webp"), "the electric cars share one sheet, see ev-sheet.mjs");
+  assert.ok(files.delete("ev.webp"), "the electric cars share one sheet, see ev-sheet.mjs"); assert.ok(files.delete("nascar.webp") && files.delete("flat-nascar.webp"), "and so do the stock cars");
   assert.deepEqual([...files], [], "no pictures that nobody uses");
   // Every car has its marks for the pattern, in order, as many as the pattern for all cars has.
   type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.allCars.map((c) => c.id).sort());
@@ -2557,4 +2557,9 @@ test("nascar: a season for every difficulty, a trophy for every podium, and a go
   assert.equal(nc.goldFor({ cars: nc.gallery.filter((m) => nc.isGold(m)).map((model) => ({ id: model, model, place: null, up: {} })) }, "nc-ram"), null); assert.equal(nc.goldFor(n, "nc-camaro"), "nc-mustang-gold");
   const back = readBackup(makeBackup(s, T), T)!.state; assert.deepEqual(back.nascar, s.nascar); const old = structuredClone(s) as Partial<State>; delete old.nascar; assert.deepEqual(upgradeSave(old as State, T).nascar, nc.NO_NASCAR);
   const colt = nc.driver("colt"), r = nc.recordOf(nc.NO_NASCAR, "colt"); assert.deepEqual([r.starts, r.first, r.second, r.third, r.titles], [colt.starts, ...colt.won, colt.titles]); assert.equal(new Set(nc.drivers.map((x) => x.livery.no)).size, 14); assert.equal(nc.stockModels.length, 22);
+});
+
+test("every stock car has a shape of its own kind", async () => {
+  const { kindIn } = await import("../../scripts/nascar/body.js"), n = await import("./nascar.ts");
+  for (const m of n.stockModels) assert.equal(kindIn(m), n.stockModel(m).kind, m);
 });

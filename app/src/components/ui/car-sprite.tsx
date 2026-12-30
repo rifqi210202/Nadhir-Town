@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { plateSrc, readySrc } from "./plate-art";
 import { dirtKey, dirtOn } from "./dirt-art";
-import { carLayers, coatOf, carPart, carSheet, H, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
+import { carLayers, coatOf, carPart, carSheet, H, isShot, plateMatrix, W, type CarLayer, type CarLook, type CarView } from "./car-layers";
 import { EV_STOCK, rimSheets, tireSheets } from "./car-look";
 import { coat, coatKey, type Coat } from "./livery-paint";
 import type { Roll } from "./wheel-art";
@@ -62,7 +62,7 @@ function Dirt({ look, view, level }: { look: CarLook; view: CarView; level: numb
 
 /** A car on the page. What it is made of is in car-layers.ts. */
 export function CarSprite(props: Props) {
-  if (!isEv(props.model)) return <DrawnSprite {...props} />;
+  if (!isShot(props.model)) return <DrawnSprite {...props} />;
   const { label, className, style, flip, view = "show", dirt } = props, look = { model: props.model, paint: props.paint, rim: props.rim, fit: props.fit };
   return <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}><EvPicture look={look} view={view} flip={flip} />{!!dirt && <Dirt look={look} view={view} level={dirt} />}</div>;
 }

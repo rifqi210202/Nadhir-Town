@@ -3,10 +3,9 @@ import clsx from "clsx";
 import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { useLang } from "@/game/i18n";
-import { coatOf, plateSpots, type CarLook } from "./car-layers";
+import { coatOf, isShot, plateSpots, type CarLook } from "./car-layers";
 import { filmOf, liftOf, neons } from "./car-look";
 import { CarSprite } from "./car-sprite";
-import { isEv } from "@/game/ev";
 import type { WorkLook } from "./work-art";
 import { TurnIcon } from "./game-icons";
 import { liverySheet } from "./livery-paint";
@@ -75,9 +74,9 @@ export function Car3D({ look = NOTHING, work, picture, name, inspect, faded, sta
   const by = (d: number) => viewer.current?.turnBy(d, !calm());
   return (
     <div className="absolute inset-0 select-none">
-      {status !== "ready" && <div className={clsx("absolute", camera ? "bottom-[20%]" : "bottom-[6%]", inspect ? "inset-x-0 mx-auto w-[min(80%,60cqh)]" : "left-[2%] w-[56%]", faded && (work || isEv(look.model) ? grey : pale))}>{picture ?? <CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" />}</div>}
+      {status !== "ready" && <div className={clsx("absolute", camera ? "bottom-[20%]" : "bottom-[6%]", inspect ? "inset-x-0 mx-auto w-[min(80%,60cqh)]" : "left-[2%] w-[56%]", faded && (work || isShot(look.model) ? grey : pale))}>{picture ?? <CarSprite {...look} label={status === "none" ? name : undefined} className="mx-auto max-w-100" />}</div>}
       <canvas ref={canvas} data-status={status} data-zoom={inspect ? near.toFixed(2) : undefined} data-livery={dressed && dressed === coatOf(look.fit) ? "ready" : undefined} tabIndex={status === "ready" ? 0 : -1} role="slider" aria-label={t(`Putar ${name}`, `Turn the ${name}`)} aria-valuemin={0} aria-valuemax={359} aria-valuenow={angle} aria-valuetext={t(`${angle} derajat`, `${angle} degrees`)}
-        className={clsx("absolute inset-y-0 h-full touch-none transition-[filter,opacity] duration-300 focus-visible:outline-0", inspect ? "left-0 w-full" : "left-[-15%] w-[88%]", faded && (work || isEv(look.model) ? grey : pale), status === "ready" ? "peer cursor-grab active:cursor-grabbing" : "invisible")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        className={clsx("absolute inset-y-0 h-full touch-none transition-[filter,opacity] duration-300 focus-visible:outline-0", inspect ? "left-0 w-full" : "left-[-15%] w-[88%]", faded && (work || isShot(look.model) ? grey : pale), status === "ready" ? "peer cursor-grab active:cursor-grabbing" : "invisible")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onKeyDown={(e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key], z = { "+": 1.2, "=": 1.2, "-": 1 / 1.2 }[e.key]; if (d) { e.preventDefault(); by(d); } else if (z) closer(z); else if (e.key === "Home") { e.preventDefault(); viewer.current?.face(0); } }} />
       <div aria-hidden className="pointer-events-none absolute inset-1 hidden rounded-lg border-3 border-accent peer-focus-visible:block" />
       {status === "loading" && <p role="status" className={clsx("absolute bottom-2 text-sm font-bold", inspect ? "inset-x-0 text-center" : "left-[20%]")}>{t("Menyiapkan 3D", "Preparing 3D")}</p>}
