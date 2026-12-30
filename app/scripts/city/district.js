@@ -4,12 +4,12 @@ import * as T from "./things.js";
 const { pane, door, shutter, awning, curtain, rows, cooler, panels, rim, tree, palm, hedge, flowers, person, car, pavers, DARK, STEEL, WOOD, GOLD } = T;
 const W = "#f7fafc", G = "#86d0f5", K = "#2b3742", GREY = "#c9d2da", CREAM = "#fff1d0";
 /** A hall with glass to both streets and a flat roof that sticks out. */
-const hall = (b, x, y, w, d, h, wall, roof, z = 0) => { b.box(x, y, z, w, d, h, wall); curtain(b, "y", y + d, x + 0.1, z + 0.08, w - 0.2, h - 0.18, G, W, 0.6); curtain(b, "x", x + w, y + 0.1, z + 0.08, d - 0.2, h - 0.18, G, W, 0.6); b.box(x - 0.1, y - 0.1, z + h, w + 0.24, d + 0.24, 0.14, roof, 0.04); b.flat(x, y, w + 0.04, d + 0.04, mix(roof, "#ffffff", 0.55), z + h + 0.142); };
+export const hall = (b, x, y, w, d, h, wall, roof, z = 0) => { b.box(x, y, z, w, d, h, wall); curtain(b, "y", y + d, x + 0.1, z + 0.08, w - 0.2, h - 0.18, G, W, 0.6); curtain(b, "x", x + w, y + 0.1, z + 0.08, d - 0.2, h - 0.18, G, W, 0.6); b.box(x - 0.1, y - 0.1, z + h, w + 0.24, d + 0.24, 0.14, roof, 0.04); b.flat(x, y, w + 0.04, d + 0.04, mix(roof, "#ffffff", 0.55), z + h + 0.142); };
 /** A round part of glass, with posts and rings. */
-const drum = (b, x, y, z, r, h, c = G, top = 1, frame = W, n = 20) => { b.can(x, y, z, r, h, c, top, 40); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, p = (R, Z) => [x + Math.cos(a) * R, y + Math.sin(a) * R, Z]; b.stick(p(r + 0.004, z), p(r * top + 0.004, z + h), 0.017, frame, 4); } const m = Math.max(1, Math.round(h / 0.42)); for (let i = 1; i < m; i++) { const f = i / m; b.can(x, y, z + h * f, r * (1 + (top - 1) * f) + 0.014, 0.025, frame, 1, 40); } };
-const slab = (b, x, y, w, d, z, c, h = 0.12, o = 0.08) => b.box(x - o, y - o, z, w + 2 * o, d + 2 * o, h, c, 0.03);
+export const drum = (b, x, y, z, r, h, c = G, top = 1, frame = W, n = 20) => { b.can(x, y, z, r, h, c, top, 40); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, p = (R, Z) => [x + Math.cos(a) * R, y + Math.sin(a) * R, Z]; b.stick(p(r + 0.004, z), p(r * top + 0.004, z + h), 0.017, frame, 4); } const m = Math.max(1, Math.round(h / 0.42)); for (let i = 1; i < m; i++) { const f = i / m; b.can(x, y, z + h * f, r * (1 + (top - 1) * f) + 0.014, 0.025, frame, 1, 40); } };
+export const slab = (b, x, y, w, d, z, c, h = 0.12, o = 0.08) => b.box(x - o, y - o, z, w + 2 * o, d + 2 * o, h, c, 0.03);
 /** A tower of glass on the two sides you see. */
-const tower = (b, x, y, z, w, d, h, c = G, frame = W) => { b.box(x, y, z, w, d, h, mix(c, "#3f7fb0", 0.3)); curtain(b, "y", y + d, x, z, w, h, c, frame, 0.4); curtain(b, "x", x + w, y, z, d, h, c, frame, 0.4); };
+export const tower = (b, x, y, z, w, d, h, c = G, frame = W) => { b.box(x, y, z, w, d, h, mix(c, "#3f7fb0", 0.3)); curtain(b, "y", y + d, x, z, w, h, c, frame, 0.4); curtain(b, "x", x + w, y, z, d, h, c, frame, 0.4); };
 
 export const dealers = {
   byd(b, c) { hall(b, -1.4, -1.2, 2.8, 2.4, 0.75, W, c); tower(b, -1.2, -1, 0.89, 1.15, 1.1, 1.15); slab(b, -1.2, -1, 1.15, 1.1, 2.04, c); cooler(b, 0.7, -0.6, 0.9); cooler(b, 0.7, 0.1, 0.9); b.box(-1.0, 1.24, 0.8, 1.1, 0.03, 0.1, W, 0); },

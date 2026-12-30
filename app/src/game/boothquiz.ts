@@ -3,6 +3,7 @@
 import * as cat from "./catalog.ts";
 import { isDealer } from "./dealership.ts";
 import { evModel, hash, shapeNames } from "./ev.ts";
+import { gasModel, gasShapes } from "./ice.ts";
 import { boothOf, booths, fairAt, type Booth, type Coupon } from "./fair.ts";
 import { random } from "./race.ts";
 import { quizMerch } from "./stickers.ts";
@@ -52,7 +53,8 @@ export function questionsAt(id: string, now: number): BoothQuestion[] {
     const best = (f: (id: string) => number) => { const l = [...new Map(mix(b.models).map((m) => [f(m), m])).values()].sort((x, y) => f(y) - f(x)); return l.length < 3 ? null : [l[0], ...mix(l.slice(1)).slice(0, 2)]; }, says = (l: string[], ask: Text) => () => make(ask, { car: l[0] }, l.slice(1).map((car) => ({ car })));
     const dear = best(cost), fast = best(top), one = any(b.models), ways: (() => BoothQuestion)[] = [];
     if (dear) ways.push(says(dear, [`Mana mobil ${b.name} yang paling mahal?`, `Which ${b.name} costs the most?`])); if (fast) ways.push(says(fast, [`Mana mobil ${b.name} yang paling kencang?`, `Which ${b.name} is the fastest?`]));
-    const ev = evModel(one); if (ev) { const kinds = shapeNames, wrong = mix(Object.values(kinds).filter((x) => x !== kinds[ev.shape])).slice(0, 2); ways.push(() => make([`${ev.name} termasuk jenis apa?`, `What kind of car is the ${ev.name}?`], word(kinds[ev.shape]), wrong.map(word), one)); }
+    const ev = evModel(one), petrol = gasModel(one); if (petrol) { const wrong = mix(Object.entries(gasShapes).filter(([k]) => k !== petrol.shape && !("MV".includes(k) && "MV".includes(petrol.shape)) && !("CX".includes(k) && "CX".includes(petrol.shape)) && !("PK".includes(k) && "PK".includes(petrol.shape))).map(([, x]) => x)).slice(0, 2); ways.push(() => make([`${petrol.name} termasuk jenis apa?`, `What kind of car is the ${petrol.name}?`], word(gasShapes[petrol.shape]), wrong.map(word), one)); }
+    else if (ev) { const kinds = shapeNames, wrong = mix(Object.values(kinds).filter((x) => x !== kinds[ev.shape])).slice(0, 2); ways.push(() => make([`${ev.name} termasuk jenis apa?`, `What kind of car is the ${ev.name}?`], word(kinds[ev.shape]), wrong.map(word), one)); }
     else { const y = year(one), gaps = mix([-14, -9, 8, 13].filter((d) => y + d <= 2026)).slice(0, 2), num = (n: number): Option => word([String(n), String(n)]); ways.push(() => make([`Tahun berapa ${cat.carModel(one).name} ini dibuat?`, `From which year is this ${cat.carModel(one).name}?`], num(y), gaps.map((d) => num(y + d)), one)); }
     const others = mix(booths.filter((x) => x !== b)).slice(0, 2).map((x) => any(x.models)); ways.push(says([one, ...others], [`Mana mobil buatan ${b.name}?`, `Which of these cars is a ${b.name}?`]));
     return any(ways)();
@@ -62,9 +64,11 @@ export function questionsAt(id: string, now: number): BoothQuestion[] {
 
 /* ---------- the prizes ---------- */
 export type Prize = { kind: "coins" | "gems" | "fuel" | "power"; n: number } | { kind: "sticker"; id: string } | { kind: "service" | "car"; off: number } | { kind: "drive" };
+/** The brands that came with the petrol dealers get their prizes last, so the others keep theirs. */
+const isLate = (b: Booth) => !isDealer(b.id) && b.models.every((m) => gasModel(m));
 /** What a booth gives for three, for two, and for fewer right answers. Everybody who answers gets something. */
-const table = new Map([...booths].sort((a, b) => hash(`prize:${a.id}`) - hash(`prize:${b.id}`)).map((b, i): [string, [Prize, Prize, Prize]] => {
-  const works = isDealer(b.id), ev = b.models.some(isEv), gas = b.models.some((m) => !isEv(m)), lux = b.luxury ? 1 : 0, fill = (n: number): Prize => (ev && (!gas || i % 2) ? { kind: "power", n } : { kind: "fuel", n }), coins = (n: number): Prize => ({ kind: "coins", n });
+const table = new Map([...booths].sort((a, b) => Number(isLate(a)) - Number(isLate(b)) || hash(`prize:${a.id}`) - hash(`prize:${b.id}`)).map((b, i): [string, [Prize, Prize, Prize]] => {
+  const works = isDealer(b.id) || isDealer(`ic-${b.id}`), ev = b.models.some(isEv), gas = b.models.some((m) => !isEv(m)), lux = b.luxury ? 1 : 0, fill = (n: number): Prize => (ev && (!gas || i % 2) ? { kind: "power", n } : { kind: "fuel", n }), coins = (n: number): Prize => ({ kind: "coins", n });
   const gold: Prize[] = [{ kind: "sticker", id: quizMerch[Math.floor(i / 6) % quizMerch.length].id }, works ? { kind: "service", off: 40 + 5 * lux } : coins(500 + 10 * i), { kind: "car", off: 4 + lux }, coins(350 + 10 * (i % 20) + 100 * lux), { kind: "gems", n: 1 }, fill(40 + 10 * lux)];
   const silver: Prize[] = [coins(150 + 10 * (i % 9)), fill(15 + 5 * (i % 3)), works ? { kind: "service", off: 15 + 5 * (i % 3) } : coins(180 + 5 * i), { kind: "drive" }, { kind: "car", off: 2 }], a = gold[i % 6]; let c = silver[i % 5];
   // Three of the same kind would be no list at all.

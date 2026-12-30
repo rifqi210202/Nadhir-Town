@@ -18,7 +18,8 @@ import { useGame, useNow } from "@/game/store";
 import { RentPick, RentTab } from "./rent-window";
 import { listPrice } from "@/game/dealership";
 import { evCars, evModel } from "@/game/ev";
-import { EvBadge } from "./ev-dealer";
+import { gasBrands, gasCars, gasSeller, isGas } from "@/game/ice";
+import { EvBadge, GasBadge } from "./ev-dealer";
 import { classNames } from "./windows";
 
 type Pay = { coins: number; credits: number };
@@ -90,7 +91,7 @@ export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of 
         <div className="grid items-start gap-4 md:grid-cols-2 short:grid-cols-2">
           <div><CarStage model={model} paint={own?.paint ?? m.paint} rim={own?.rim} fit={own?.fit} label={m.name} className="rounded-md" carClass="max-w-46 md:max-w-none short:max-w-56" />
             <p className="mt-2 text-center text-sm text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${own ? carPower(own) : m.power} HP`, `${own ? carPower(own) : m.power} HP`)}</p>
-            <div className="mt-1 flex justify-center gap-2"><RarityBadge rarity={m.rarity} />{m.isElectric && <EvBadge />}</div>
+            <div className="mt-1 flex justify-center gap-2"><RarityBadge rarity={m.rarity} />{m.isElectric ? <EvBadge /> : isGas(m.id) && <GasBadge />}</div>
             <div className="mt-1 flex items-center justify-center gap-3"><Heat d={d} /><Change now={d} before={before(model)} /></div></div>
           <div className="space-y-3">
             <PriceChart key={model} points={week.map((p) => ({ tick: p.tick, value: value(p.d) }))} currency={currency} name={own ? t("Dibayar pasar untuk mobilnya", "The market pays for the car") : t("Harga di pasar", "Market price")} base={{ value: value(1), label: t("Harga biasa", "Usual price") }} />
@@ -98,7 +99,7 @@ export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of 
               {row(t("Mobilnya", "The car"), <Money pay={offers(own, 0, d)} className="text-sm" />)}
               {x > 1 && row(t("Part dan mesin, setengah harga", "Parts and engine, at half price"), <Price amount={Math.floor(x / 2)} currency="coins" className="text-sm" />)}
               {x > 1 && row(t("Jumlahnya", "Together"), <Money pay={pays!} className="text-sm" />)}</>
-              : row(m.isElectric ? t("Harga di dealer", "Price at the dealer") : t("Harga di toko", "Price in the shop"), <Price amount={m.isElectric ? listPrice(evModel(m.id)!.brand, m.id, now) : m.price} currency="coins" className="text-sm" />)}</dl>
+              : row(m.isElectric || isGas(m.id) ? t("Harga di dealer", "Price at the dealer") : t("Harga di toko", "Price in the shop"), <Price amount={m.isElectric ? listPrice(evModel(m.id)!.brand, m.id, now) : isGas(m.id) ? listPrice(gasSeller(m.id)!, m.id, now) : m.price} currency="coins" className="text-sm" />)}</dl>
             {own && !gems && <p className={clsx("text-sm", pays!.coins < quick && "rounded-md bg-accent-soft p-2 font-semibold")}>{t(`Jual cepat dari garasi membayar ${formatAmount(quick, lang)} koin.`, `The quick sale in the garage pays ${formatAmount(quick, lang)} coins.`)}{pays!.coins < quick && t(" Pasar sedang sepi, jadi itu lebih untung, atau tunggu sampai ramai.", " The market is quiet, so that pays more, or wait until it gets busy.")}</p>}
             {own && !gems && forGems(model) && <p className="text-sm text-muted">{t("Mobil ini tidak dibeli dengan gems di pasar, jadi pasar membayar dengan koin.", "You did not buy this car with gems at the market, so the market pays in coins.")}</p>}
             <p className="text-sm text-muted">{own ? t("Setiap mobil yang kamu jual menurunkan peminat model itu untuk sementara. Penjualan tidak bisa dibatalkan.", "Every car you sell lowers the demand for that model for a while. A sale cannot be undone.") : t("Setiap mobil yang kamu beli menaikkan harga model itu untuk sementara.", "Every car you buy raises the price of that model for a while.")}</p>
@@ -112,7 +113,7 @@ export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of 
     <p className="text-sm text-muted md:col-span-2 short:col-span-2">{t(`Harga bergerak lagi dalam ${formatTime(((tick + 1) * MARKET.tick - now) / 1000, lang)}. Panah membandingkan dengan kemarin.`, `Prices move again in ${formatTime(((tick + 1) * MARKET.tick - now) / 1000, lang)}. The arrow compares with yesterday.`)}</p></section>;
   const grid = "grid grid-cols-2 gap-3 md:grid-cols-4 short:grid-cols-4";
   const card = (key: string, m: cat.CarModel, picture: ReactNode, detail: string, d: number, was: number, pay: Pay, foot: ReactNode) => (
-    <article key={key} className="flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card"><div className="relative">{picture}<RarityBadge rarity={m.rarity} className="absolute top-1.5 left-1.5" />{m.isElectric && <EvBadge className="absolute top-1.5 right-1.5" />}</div>
+    <article key={key} className="flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card"><div className="relative">{picture}<RarityBadge rarity={m.rarity} className="absolute top-1.5 left-1.5" />{m.isElectric ? <EvBadge className="absolute top-1.5 right-1.5" /> : isGas(m.id) && <GasBadge className="absolute right-1.5 bottom-1.5" />}</div>
       <div className="flex grow flex-col gap-1.5 p-2.5"><div className="grow"><h3 className="leading-5 font-bold">{m.name}</h3><p className="text-sm text-muted">{detail}</p></div>
         <Heat d={d} /><p className="flex flex-wrap items-center justify-between gap-x-2"><Money pay={pay} /><Change now={d} before={was} /></p>{foot}</div></article>);
   const stall = (list: cat.CarModel[], gems: boolean) => <>{board}{gems && <p className="mb-3 text-sm">{t("Mobil incaran kolektor. Dibeli dengan gems, dan kalau dijual lagi di sini juga dibayar gems.", "Sought after by collectors. They cost gems, and the market pays gems when you sell them here again.")}</p>}
@@ -123,6 +124,7 @@ export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of 
   return <GameWindow key="stalls" open onOpenChange={(o) => !o && onClose()} title={t("Pasar mobil", "Car market")} tabs={[
     { value: "coins", label: t("Pakai koin", "For coins"), content: stall(cat.cars.filter((m) => !collectors.includes(m.id)), false) },
     { value: "gems", label: t("Pakai gems", "For gems"), content: stall(cat.cars.filter((m) => collectors.includes(m.id)), true) },
+    { value: "gas", label: t("Mobil Bensin", "Petrol cars"), content: <><p className="mb-3 text-sm">{t(`${gasCars.length} mobil bensin dari ${gasBrands.length} merek, dengan harga pasar. Di Distrik Bensin pada peta tiap dealer hanya memajang 1 sampai 3 mobil sehari.`, `${gasCars.length} petrol cars of ${gasBrands.length} brands, at market prices. In the Petrol District on the map each dealer shows only 1 to 3 cars a day.`)}</p>{stall(gasCars, false)}</> },
     { value: "ev", label: t("Mobil Listrik", "Electric cars"), content: <><p className="mb-3 text-sm">{t(`${evCars.length} mobil listrik dari 36 merek, dengan harga pasar. Di Distrik EV pada peta harganya selalu tetap, tapi tiap dealer hanya memajang 1 sampai 3 mobil sehari.`, `${evCars.length} electric cars of 36 brands, at market prices. In the EV District on the map the price never changes, but each dealer shows only 1 to 3 cars a day.`)}</p>{stall(evCars, false)}</> },
     { value: "sell", label: t(`Jual mobilku (${state.cars.length})`, `Sell mine (${state.cars.length})`), content: mine },
     { value: "rent", label: rentBack(state, now) ? t("Sewakan (ambil)", "Rent out (collect)") : t("Sewakan", "Rent out"), content: <RentTab onPick={setAsk} /> },

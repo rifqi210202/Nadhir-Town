@@ -49,11 +49,11 @@ const tiers: Record<Shape, { price: [number, number]; top: [number, number] }> =
 const LUXURY = 1.4, paints = ["#f1f3f4", "#2f7de0", "#19b3a6", "#e8402c", "#7cc84a", "#9aa7b4", "#ffc823", "#26303a", "#8a63d8", "#ff8a3c", "#1d5b8f", "#e98bb5"];
 /** The same number for the same words, on every device. */
 export const hash = (text: string) => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ (h >>> 13)) >>> 0; };
-const slug = (text: string) => text.toLowerCase().replaceAll("+", " plus").replaceAll("#", "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const slug = (text: string) => text.toLowerCase().replaceAll("+", " plus").replaceAll("#", "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /** Along the prices of the cars that were there first: what opens at which level, and how strong it is. */
 const steps: [price: number, level: number, power: number][] = [[900, 1, 150], [3000, 2, 225], [5200, 4, 290], [8500, 5, 345], [11000, 6, 380], [14000, 7, 410], [19000, 8, 465], [24000, 9, 500], [32000, 11, 545], [40000, 13, 575], [54000, 14, 610], [72000, 16, 650]];
-const along = (price: number, k: 1 | 2) => { const i = Math.max(1, steps.findIndex((s) => s[0] >= price)), [a, b] = [steps[i - 1], steps[i]]; return Math.round(a[k] + ((b[k] - a[k]) * (price - a[0])) / (b[0] - a[0])); };
-const stars = (price: number): Rarity => (price < 5000 ? "common" : price < 10500 ? "uncommon" : price < 21000 ? "rare" : price < 38000 ? "epic" : "legendary");
+export const along = (price: number, k: 1 | 2) => { const i = Math.max(1, steps.findIndex((s) => s[0] >= price)), [a, b] = [steps[i - 1], steps[i]]; return Math.round(a[k] + ((b[k] - a[k]) * (price - a[0])) / (b[0] - a[0])); };
+export const stars = (price: number): Rarity => (price < 5000 ? "common" : price < 10500 ? "uncommon" : price < 21000 ? "rare" : price < 38000 ? "epic" : "legendary");
 
 export type Brand = { id: string; name: string; luxury: boolean; from: Text; /** The color of its showroom. */ color: string; models: string[] };
 export type EvModel = CarModel & { isElectric: true; brand: string; shape: Shape };

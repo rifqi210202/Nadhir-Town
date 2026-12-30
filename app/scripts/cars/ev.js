@@ -1,6 +1,9 @@
 // One generator for all electric cars. The letter in the id (ev-s-byd-atto-3) picks a silhouette, and the rest of the id bends it a little, so no two are the same.
+// The petrol cars of the dealers (ic-s-toyota-rush) are made here too, with the words and extra shapes of gas.js.
 // There are only numbers here and nothing of three.js, so the page can draw a simple outline with them too.
+import { gasLooks, gasShapes } from "./gas.js";
 const shapes = {
+  ...gasShapes,
   h: { way: "small", length: 3.95, tall: 1.05, squash: 0.6, wheels: [-1.22, 1.25], half: 0.83, corner: 0.13, round: 0.56, flare: 0.03, sill: 0.15, rim: 4, lip: "roof",
     top: [[-1, 0.96], [-0.7, 1.0], [0.3, 0.97], [0.72, 0.92], [1, 0.8]], belt: 0.95, tumble: 0.82, roof: [[-0.97, 0.99], [-0.88, 1.32], [-0.74, 1.47], [-0.2, 1.52], [0.06, 1.48], [0.2, 1.38], [0.68, 0.95]], glass: [-0.8, 0.14], pillars: [-0.18] },
   s: { way: "big", length: 4.5, tall: 0.94, squash: 0.59, wheels: [-1.34, 1.38], half: 0.87, corner: 0.11, round: 0.48, flare: 0.05, sill: 0.22, rim: 7, lip: "roof", rails: 1,
@@ -35,20 +38,20 @@ mercedes-benz-eqa 4.46 1.62 bar shield bar;mercedes-benz-eqb 4.68 1.67 bar shiel
 porsche-taycan 4.96 1.38 quad low bar f;porsche-macan-electric 4.78 1.62 quad low bar fk;audi-q4-e-tron 4.59 1.63 slant frame bar k;audi-q6-e-tron 4.77 1.65 split frame bar k;audi-e-tron-gt 4.99 1.41 slant frame bar f
 volvo-ex30 4.23 1.55 hammer smooth upright k;volvo-ex40 4.44 1.65 hammer smooth upright k;volvo-c40 4.44 1.59 hammer smooth upright fk;maxus-mifa-7 4.91 1.76 slim smooth bar;maxus-mifa-9 5.27 1.84 line chrome upright;dfsk-gelora-e 4.50 2.00 eye low box`
   .split(/[;\n]/).map((x) => { const [id, length, tall, lamp, mouth, tail, more = ""] = x.split(" "); return [id, { length: +length, tall: +tall, lamp, mouth, tail, more }]; }));
-const names = Object.keys(looks).sort((a, b) => b.length - a.length);
+const longest = (l) => Object.keys(l).sort((a, b) => b.length - a.length), names = longest(looks), gasNames = longest(gasLooks);
 /** @param {string} id */
-export const lookOf = (id) => looks[names.find((n) => id.slice(5).startsWith(n)) ?? ""];
+export const lookOf = (id) => id.startsWith("ic-") ? gasLooks[gasNames.find((n) => id.slice(5).startsWith(n)) ?? ""] : looks[names.find((n) => id.slice(5).startsWith(n)) ?? ""];
 
-/** The numbers of an electric car, in the form of the list in models.js. @param {string} id */
+/** The numbers of an electric car or a petrol car of the dealers, in the form of the list in models.js. @param {string} id */
 export function evNumbers(id) {
   const s = shapes[id.slice(3, 4)] ?? shapes.h, h = hash(id), l = lookOf(id), has = (x) => l.more.includes(x), bus = id[3] === "b", length = bus ? 5.6 * (l.length / 6.7) : Math.min(l.length, 5.05), scale = length / s.length, e = length / 2, square = has("q"), open = has("o"), sloped = has("f"), at = (x) => x * e;
-  const { way, belt, tumble, glass, pillars, roof, top, ...rest } = s, peak = Math.max(...roof.map((q) => q[1])), foot = roof.at(-1)[0], front = roof.at(-2)[0], tall = rest.tall * Math.max(0.88, Math.min(1.14, bus ? l.tall / 2.85 : l.tall / (peak * (id[3] === "h" ? 1.04 : 0.985))));
+  const { way, belt, tumble, glass, pillars, roof, top, ...rest } = s, peak = Math.max(...roof.map((q) => q[1])), foot = roof.at(-1)[0], front = roof.at(-2)[0], tall = rest.tall * Math.max(0.88, Math.min(has("u") ? 1.2 : 1.14, bus ? l.tall / 2.85 : l.tall / (peak * (id[3] === "h" ? 1.04 : 0.985))));
   // The windscreen of a square car stands up. A sloping tail comes down behind the back seats, that of a square car does not.
-  const cap = roof.map(([x, y], i) => { const n = roof.length - 1; if (i === n) return [at(front + (foot - front) * (square ? 0.45 : 1)), y]; if (square && i < 3) return [at(roof[0][0] + i * 0.03), y]; if (sloped && /[dc]/.test(id[3]) && y > belt + 0.05) return [at(x + Math.max(0, 0.06 - x) * 0.16 * (i < 3 ? 1.6 : 1)), y - (i < 3 ? 0.04 : 0)]; return [at(x), open && y > belt + 0.05 ? belt + (y - belt) * 0.72 : y]; });
+  const back = has("g") ? 0.13 : 0, cap = roof.map(([X, y], i) => { const x = X - (X > -0.5 ? back : back * 0.3); if (has("T") && i < 3) return [at([-0.95, -0.86, -0.66][i]), [1.0, 1.31, 1.39][i]]; const n = roof.length - 1; if (i === n) return [at(front + (foot - front) * (square ? 0.45 : 1)), y]; if (square && i < 3) return [at(roof[0][0] + i * 0.03), y]; if (sloped && /[dc]/.test(id[3]) && y > belt + 0.05 && !has("T")) return [at(x + Math.max(0, 0.06 - x) * 0.16 * (i < 3 ? 1.6 : 1)), y - (i < 3 ? 0.04 : 0)]; return [at(x), open && y > belt + 0.05 ? belt + (y - belt) * 0.72 : y]; });
   // The others lean their back window forward, but keep it.
   if (sloped && /[hsm]/.test(id[3])) for (const i of [1, 2]) cap[i] = [cap[i][0] + e * 0.05 * i, cap[i][1] - 0.03];
   const van = id.endsWith("blind-van") || id.endsWith("box-ev");
   return { way: l.length < 3.5 ? "small" : way, real: { ...rest, length, tall, corner: square ? 0.07 : rest.corner, round: square ? 0.3 : rest.round, flare: rest.flare + (has("k") ? 0.02 : 0), wheels: rest.wheels.map((x) => x * scale), lamp: "wide", grille: "none", tail: "bar", rim: [4, 7, 8, 6, 2][(h >>> 12) % 5], rails: has("r") ? 1 : 0,  spare: has("s") ? 1 : 0,
-    whiteRoof: has("w") || id.endsWith("two-tone") || id.endsWith("takumi") ? 1 : 0, neat: 1, fin: open ? 0 : 1, face: { ...l, id, bus, blind: van, e, van: van || id[3] === "v" || id[3] === "m", tint: (h >>> 6) % 3 },
-    top: top.map(([x, y], i) => [at(x), square && i === top.length - 1 ? y + 0.07 : y]), cabin: { belt, tumble: square ? 0.93 : tumble, roof: cap, glass: glass.map(at), pillars: has("2") ? pillars.slice(0, 1).map((x) => at(x - 0.12)) : pillars.map(at) } } };
+    whiteRoof: has("w") || id.endsWith("two-tone") || id.endsWith("takumi") ? 1 : has("b") ? 2 : 0, neat: 1, fin: open || id[3] === "x" ? 0 : 1, ...(rest.bed && { bed: rest.bed.map(at) }), ...(has("W") && { spoiler: 0.16 }), face: { ...l, id, bus, blind: van, e, van: van || id[3] === "v" || id[3] === "m", tint: (h >>> 6) % 3 },
+    top: top.map(([x, y], i) => [at(x), square && i === top.length - 1 ? y + 0.07 : y]), cabin: { belt, tumble: square ? 0.93 : tumble, roof: cap, glass: glass.map((x) => at(has("T") && x < 0 ? -0.78 : x - back)), pillars: has("T") ? [at(-0.16), at(-0.56)] : has("2") ? pillars.slice(0, 1).map((x) => at(x - 0.12)) : pillars.map((x) => at(x - back)) } } };
 }

@@ -41,7 +41,7 @@ export function boardsOf(picture, spots) {
 export function makeStand(id, fine = 1) {
   if (isF1(id)) return makeF1(id, fine);
   const c = bodyOf(id), car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
-  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const spots = id.startsWith("ev-") ? plateSpotsOf(c, up) : undefined; all.add(shadow(c), glow, car, up); return { all, up, ev: id.startsWith("ev-"), kits, pods, glow, wheels, spots, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
+  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const spots = /^(ev|ic)-/.test(id) ? plateSpotsOf(c, up) : undefined; all.add(shadow(c), glow, car, up); return { all, up, ev: id.startsWith("ev-"), kits, pods, glow, wheels, spots, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
 }
 /** Paint and parts. The colors are shared by all cars, so with two cars this runs before each of them is drawn.
  * @param {ReturnType<typeof makeStand>} stand @param {{ paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */

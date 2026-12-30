@@ -26,9 +26,12 @@ const paddock = [18, 19, 20, 21].flatMap((row) => sides(row).map((side) => cell(
 export const f1Arena = { row: 19, side: 0, x: 9.5 * PITCH, y: 9.5 * PITCH, half: PITCH / 2 + BLOCK / 2 }, f1ArenaBlocks = paddock.filter((c) => circuit.has(`${c.row},${c.side}`)), myF1Block = paddock.find((c) => `${c.row},${c.side}` === MINE), teamBlocks = paddock.filter((c) => { const k = `${c.row},${c.side}`; return !circuit.has(k) && !HOUSES.has(k) && k !== MINE; });
 /** Where your cars stand in front of your garage, from the middle of its block, the furthest first: twelve, one for every car. */
 export const F1_BAYS = Array.from({ length: 12 }, (_, i) => ({ x: -1.6 + (i % 3) * 1.575, y: -0.55 + Math.floor(i / 3) * 0.83 }));
+/** The petrol district lies in front of all that: 34 dealers, a petrol station and a market for tyres in the middle of the first row you see. */
+const fuel = Array.from({ length: 8 }, (_, i) => sides(22 + i).map((side) => cell(22 + i, side))).flat(), EXTRA = ["29,-1", "29,1"];
+export const gasBlocks = fuel.filter((c) => !EXTRA.includes(`${c.row},${c.side}`)), gasExtras = fuel.filter((c) => EXTRA.includes(`${c.row},${c.side}`));
 export const LOTS = 8, lots = Array.from({ length: LOTS }, (_, i) => blockOf[`lot${i}`]);
 /** What always fits in the window, in pixels of the map, and the picture, which goes on past it on every side. */
-export const VIEW = { x: -1152, y: -330, w: 2304, h: 2881 };
-export const PICTURE = { x: -1632, y: -510, w: 3264, h: 3241 };
+export const VIEW = { x: -1152, y: -330, w: 2304, h: 3803 };
+export const PICTURE = { x: -1632, y: -510, w: 3264, h: 4163 };
 /** One business or building site by itself: this much around the middle of its block. */
 export const CUT = { x: -190, y: -240, w: 380, h: 340 };

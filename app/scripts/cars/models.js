@@ -182,7 +182,7 @@ export function bodyOf(id) {
   if (cars[id]) return cars[id];
   // Stock cars of one kind share their shape; only the livery is another one.
   if (id.startsWith("nc-")) { const k = `nc-${kindIn(id)}`; let s = electric.get(k); if (!s) { s = chubby(stockNumbers(k), ways.stock, LONG); electric.set(k, s); } return s; }
-  if (!id.startsWith("ev-")) return cars[id]; let c = electric.get(id); if (!c) { const { way, real: r } = evNumbers(id); c = chubby(r, ways[way], LONG); electric.set(id, c); } return c;
+  if (!id.startsWith("ev-") && !id.startsWith("ic-")) return cars[id]; let c = electric.get(id); if (!c) { const { way, real: r } = evNumbers(id); c = chubby(r, ways[way], LONG); electric.set(id, c); } return c;
 }
 
 /** The vans of the travel office. Nobody can buy them in the shop, so they are not in `cars`. Photographed by scripts/travel/render.mjs. */

@@ -312,8 +312,8 @@ void main(){
   }
   float trim = side > .5 ? aa(max(d - .018, .014 - gap)) : 0.;
   col = mix(vec3(.1, .11, .12), col, g);
-  float roof = whiteRoof * aa(max(T - .07 - p.y, max(glass.x - .1 - p.x, p.x - glass.y - .08))) * (1. - g);
-  col = mix(col, vec3(.97, .96, .92) * min(L + .02, 1.), roof);
+  float roof = min(whiteRoof, 1.) * aa(max(T - .07 - p.y, max(glass.x - .1 - p.x, p.x - glass.y - .08))) * (1. - g);
+  col = mix(col, (whiteRoof > 1.5 ? vec3(.07, .075, .085) + sky.x * F * .5 : vec3(.97, .96, .92) * min(L + .02, 1.)), roof);
   float solid = max(max(g, trim), roof);
   if (drawn > .5 && side > .5) {                                                                                                    // drawn windows: the panes take the same dark glass, the frames stay as they are drawn
     vec4 k = texture2D(ink, (p.xy - frame.xy) / frame.zw); vec3 own = k.rgb / max(k.a, 1e-3); solid = k.a; float l = dot(own, vec3(.3, .59, .11)), hue = max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b)), glassy = smoothstep(.085, .1, l) * (1. - smoothstep(.42, .5, l)) * (1. - smoothstep(.2, .3, hue)); col = mix(own, vec3(.045, .056, .08) + own * .22 + vec3(.6, .72, .85) * sky.x * (1. - sky.y) * F * .4, glassy); paneOwn = glassy * k.a; }

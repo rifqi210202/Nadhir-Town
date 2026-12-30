@@ -1,9 +1,10 @@
 // What every car dealer does besides selling: service, a test drive, a promotion that changes every week, and taking your car in part payment.
-// There are 37 dealers: Ferrari, and the 36 electric brands. Each has prices and a trade-in policy of its own, and both follow from its name, so nothing here is saved.
+// There are 71 dealers: Ferrari, the 36 electric brands, and the 34 petrol brands of ice.ts. A brand that makes both has two. Each has prices and a trade-in policy of its own, and both follow from its name, so nothing here is saved.
 import * as cat from "./catalog.ts";
 import { careFor, isElectric } from "./charge.ts";
 import { lineup } from "./dealer.ts";
 import { brandOf, brands, evModel, evToday, hash } from "./ev.ts";
+import { gasBrand, gasBrands, gasModel, gasToday, isGasDealer, plainBrand } from "./ice.ts";
 import { weekEnd, weekOf } from "./league.ts";
 import { demand, tickOf } from "./market.ts";
 import type { OwnedCar, State } from "./engine.ts";
@@ -13,16 +14,19 @@ export const FERRARI = "ferrari";
 export type Dealer = { id: string; name: string; electric: boolean; luxury: boolean; color: string; /** What service costs here, times the price of the workshop. Always more than that, because here nobody waits. */ rate: number; /** The share of the market price it pays for a car: of its own brand, and of any other. */ own: number; other: number };
 // A place in a row, by the hash of the name: so no two dealers have the same rate, and none the same pair of shares.
 const row = [FERRARI, ...brands.map((b) => b.id)].sort((a, b) => hash(`rate:${a}`) - hash(`rate:${b}`)), daily = row.filter((id) => id !== FERRARI && !brandOf(id).luxury), posh = row.filter((id) => id !== FERRARI && brandOf(id).luxury);
-export const dealers: Dealer[] = [FERRARI, ...brands.map((b) => b.id)].map((id) => {
+const old: Dealer[] = [FERRARI, ...brands.map((b) => b.id)].map((id) => {
   const b = id === FERRARI ? null : brandOf(id), at = row.indexOf(id), rate = !b ? 2.4 : b.luxury ? 1.6 + posh.indexOf(id) * 0.05 : 1.1 + daily.indexOf(id) * 0.015;
   return { id, name: b?.name ?? "Ferrari", electric: !!b, luxury: b?.luxury ?? true, color: b?.color ?? "#d3121d", rate: Math.round(rate * 100) / 100, other: 64 + (at % 7), own: 75 + (at % 6) };
 });
+// The petrol dealers came later and have a row of their own, so the others keep their rates.
+const pumps = gasBrands.map((b) => b.id).sort((a, b) => hash(`rate:${a}`) - hash(`rate:${b}`)), plainPumps = pumps.filter((id) => !gasBrand(id).luxury), poshPumps = pumps.filter((id) => gasBrand(id).luxury);
+export const dealers: Dealer[] = [...old, ...gasBrands.map(({ id, name, luxury, color }): Dealer => { const at = pumps.indexOf(id); return { id, name, electric: false, luxury, color, rate: Math.round((luxury ? 1.62 + poshPumps.indexOf(id) * 0.05 : 1.08 + plainPumps.indexOf(id) * 0.02) * 100) / 100, other: 64 + (at % 7), own: 75 + (at % 6) }; })];
 const byId = new Map(dealers.map((d) => [d.id, d]));
 export const isDealer = (id: string) => byId.has(id);
 export const dealerOf = (id: string) => byId.get(id)!;
 /** A car that was made by this brand. BMW, Nissan and a few others make petrol cars too. */
-export const ownBrand = (d: Dealer, model: string) => (isElectric({ model }) ? evModel(model)?.brand === d.id : cat.carModel(model).name.toLowerCase().startsWith(`${d.name.toLowerCase()} `));
-/** Ferrari looks after every petrol car and the electric dealers after every electric one. A brand always takes its own cars. */
+export const ownBrand = (d: Dealer, model: string) => (isElectric({ model }) ? evModel(model)?.brand === plainBrand(d.id) : cat.carModel(model).name.toLowerCase().startsWith(`${d.name.toLowerCase()} `));
+/** Ferrari and the petrol dealers look after every petrol car, and the electric dealers after every electric one. A brand always takes its own cars. */
 export const servesHere = (d: Dealer, model: string) => isElectric({ model }) === d.electric || ownBrand(d, model);
 
 /* ---------- the price of a car ---------- */
@@ -42,10 +46,12 @@ function stepOf(id: string, period: number): number {
   if (period <= 0) return 0; const key = `${id}:${period}`, had = steps.get(key); if (had !== undefined) return had;
   const l = PRICE.steps, at = hash(`price:${key}`) % l.length, step = l[at] === stepOf(id, period - 1) ? l[(at + 1) % l.length] : l[at]; steps.set(key, step); return step;
 }
-/** What a dealer sells itself: a Ferrari, or an electric car of its brand. The petrol cars of the other brands stand in the shop, at a price that never changes. */
-const sells = (id: string, model: string) => isDealer(id) && (id === FERRARI ? ownBrand(dealerOf(id), model) : evModel(model)?.brand === id);
+/** The dealer that sets the price of a car. The petrol cars of the shop keep their price for good, also when a petrol dealer shows them. */
+const sellerOf = (model: string) => evModel(model)?.brand ?? gasModel(model)?.brand ?? (cat.carModel(model).name.startsWith("Ferrari ") ? FERRARI : null);
+/** The dealer that this price comes from, when you ask at a dealer or at the booth of its brand. */
+const asked = (id: string, model: string) => { const by = sellerOf(model); return by && (by === id || plainBrand(by) === id) ? by : null; };
 /** The price of a car at this dealer today. */
-export const listPrice = (id: string, model: string, now: number) => { const { price } = cat.carModel(model); return sells(id, model) ? Math.round((price * (100 + stepOf(id, periodOf(id, now)))) / 1000) * 10 : price; };
+export const listPrice = (id: string, model: string, now: number) => { const { price } = cat.carModel(model); const by = asked(id, model); return by ? Math.round((price * (100 + stepOf(by, periodOf(by, now)))) / 1000) * 10 : price; };
 /** The mark on a car that cost less than usual, so it also sells for that much less. */
 export const markOf = (model: string, paid: number): { promo?: number } => { const n = Math.ceil(100 - (paid * 100) / cat.carModel(model).price); return n > 0 ? { promo: n } : {}; };
 
@@ -82,7 +88,7 @@ export function serviceBill(d: Dealer, car: Pick<OwnedCar, "model" | "care">, ch
 /* ---------- trade-in ---------- */
 /** The cars a dealer has today: what can be bought, driven and taken for your own. */
 export type Stock = { model: string; paint: string; rim?: string };
-export const stockOf = (id: string, now: number): Stock[] => (id === FERRARI ? lineup(weekOf(now)).map(({ model, paint, rim }) => ({ model, paint, ...(rim && { rim }) })) : evToday(id, new Date(now).toISOString().slice(0, 10)).map((model) => ({ model, paint: evModel(model)!.paint })));
+export const stockOf = (id: string, now: number): Stock[] => (id === FERRARI ? lineup(weekOf(now)).map(({ model, paint, rim }) => ({ model, paint, ...(rim && { rim }) })) : (isGasDealer(id) ? gasToday : evToday)(id, new Date(now).toISOString().slice(0, 10)).map((model) => ({ model, paint: cat.carModel(model).paint })));
 export type Swap = { /** The new car, what the promotion takes off, and what is left. */ price: number; off: number; ask: number; /** Your car on the market today, but never above the price of a new one. */ market: number; /** The share the dealer pays, in percent, and how much of that is the promotion. */ share: number; plus: number; /** Half of what the parts on it cost. */ extras: number; value: number; /** What you still pay. */ pay: number };
 /** The whole sum. `extras` is what the parts on the old car cost once. */
 export function tradeIn(d: Dealer, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number, /** From a price list in the bag, see `askOf` in bag.ts. */ price = listPrice(d.id, model, now)): Swap {
@@ -96,3 +102,12 @@ export function swapOf(d: Dealer, old: Pick<OwnedCar, "model" | "promo">, extras
   const worth = Math.floor((cat.carModel(old.model).price * (100 - (old.promo ?? 0)) * Math.min(1, demand(market, old.model, tickOf(now)))) / 100), half = Math.floor(extras / 2), value = Math.floor((worth * share) / 100) + half;
   return { price, off, ask: price - off, market: worth, share, plus, extras: half, value, pay: price - off - value };
 }
+
+/* ---------- test drives ---------- */
+/** At a petrol dealer a test drive is free, so many times a day. The electric dealers do not count, because there a lap costs no fuel. */
+export const TRIAL = { perDay: 3 } as const;
+export type Trials = { day: string; by: Record<string, number> };
+export const NO_TRIALS: Trials = { day: "", by: {} };
+/** How many are left at this dealer today, or null where nobody counts. */
+export const drivesLeft = (s: Pick<State, "trials">, id: string, now: number) => (dealerOf(id).electric ? null : TRIAL.perDay - (s.trials.day === new Date(now).toISOString().slice(0, 10) ? s.trials.by[id] ?? 0 : 0));
+export const isTrials = (x: unknown): x is Trials => { const y = x as Trials; return !!y && typeof y === "object" && typeof y.day === "string" && !!y.by && typeof y.by === "object" && !Array.isArray(y.by) && Object.entries(y.by).every(([id, n]) => isDealer(id) && !dealerOf(id).electric && Number.isInteger(n) && n >= 1 && n <= TRIAL.perDay); };
