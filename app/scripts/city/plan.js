@@ -11,7 +11,7 @@ const town = [
   ["yard", "bagas", "home", "tigor", "cinema"],
   ["lot4", "friends", "sari", "lot0"],
   ["cafe", "lot5", "dealer", "biz", "square"],
-  ["lot6", "spklu", "lake", "lot7"],
+  ["lot6", "spklu", "fair", "lot7"],
 ];
 export const blocks = town.flatMap((list, row) => list.map((id, i) => ({ id, ...cell(row, sides(row)[i]) })));
 export const blockOf = Object.fromEntries(blocks.map((b) => [b.id, b]));

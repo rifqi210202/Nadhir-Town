@@ -13,7 +13,7 @@ import { HudCounter } from "@/components/ui/hud-counter";
 import { ShopCard, type ShopState } from "@/components/ui/shop-card";
 import { useToast } from "@/components/ui/toast";
 import * as cat from "@/game/catalog";
-import { boxFree, carWorth, conflicts, dayOf, freeSpot, runStatus, salePrice, carStop, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
+import { boxFree, sellsFor, conflicts, dayOf, freeSpot, runStatus, salePrice, carStop, tripOf, TUTORIAL_DONE, type Place, type State } from "@/game/engine";
 import { dareNow } from "@/game/dare";
 import { gacha } from "@/game/gacha";
 import { levelNames, PRIZES } from "@/game/mastery";
@@ -350,7 +350,7 @@ function EditGarage({ onDone }: { onDone: () => void }) {
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 short:gap-1">
         <section aria-label={t("Barang terpilih", "Selected item")} className="mx-3 rounded-lg border-4 border-accent bg-surface p-3 shadow-pop short:border-3 short:px-3 short:py-1">
           {thing ? selling ? (
-            <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1 font-semibold">{t(`Jual ${name} seharga`, `Sell ${name} for`)} <Price amount={salePrice(car ? carWorth(car) : cat.item(it!.item).price)} currency="coins" />?</p>
+            <div className="flex flex-wrap items-center gap-2"><p className="flex items-center gap-1 font-semibold">{t(`Jual ${name} seharga`, `Sell ${name} for`)} <Price amount={car ? sellsFor(car) : salePrice(cat.item(it!.item).price)} currency="coins" />?</p>
               <Button size="sm" variant="secondary" onClick={() => setSelling(false)}>{t("Batal", "Cancel")}</Button>
               <Button size="sm" variant="danger" loading={pending === "sell"} onClick={async () => { if (await (car ? act("sellCar", { car: car.id }, "sell") : act("sellItem", { item: it!.id }, "sell"))) { setMoved(({ [thing.id]: _, ...m }) => m); select(null); } }}>{t("Jual", "Sell")}</Button></div>
           ) : (

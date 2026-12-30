@@ -18,7 +18,7 @@ import { carFacts, drives, seats } from "@/game/car-facts";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import { upstairs } from "@/game/loft";
 import * as cat from "@/game/catalog";
-import { careDue, carPower, carStop, carWorth, salePrice, tank, tripOf, type OwnedCar, type State } from "@/game/engine";
+import { careDue, carPower, carStop, carWorth, sellsFor, tank, tripOf, type OwnedCar, type State } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
 import { liveries } from "@/game/livery";
@@ -132,7 +132,7 @@ export function MyCars({ car, onWork, onClose, onOpen, onLivery, onPlate }: { /*
     {cell(dressed !== none ? "Livery" : t("Cat", "Paint"), dressed !== none ? t(...liveryName(state, dressed)) : <><span aria-hidden className="size-4 rounded-pill border border-line-input" style={{ background: own.paint }} />{own.paint.toLowerCase() === m.paint ? stock : t("Warna pilihanmu", "Your own color")}</>)}
     {cell(t("Pelek", "Rims"), wearing("rims") !== none ? t(...cat.rim(wearing("rims")).name) : stock)}{slots.map((s) => cell(t(...words[s]), wearing(s) !== none ? t(...cat.part(wearing(s)).name) : stock))}
     {cell(energy(own).Word, t(`${fuel.amount} dari ${fuel.cap}`, `${fuel.amount} of ${fuel.cap}`))}{cell(t("Servis", "Service"), stop === "pump" || stop === "workshop" ? say(stop, own) : due ? <span className="text-danger">{t("Perlu servis", "Needs service")}</span> : t("Kondisi bagus", "In good shape"))}
-    {cell(t("Nilai mobil", "Worth"), <Price amount={carWorth(own)} currency="coins" className="text-sm" />)}{cell(t("Harga jual", "Sells for"), <Price amount={salePrice(carWorth(own))} currency="coins" className="text-sm" />)}</dl>
+    {cell(t("Nilai mobil", "Worth"), <Price amount={carWorth(own)} currency="coins" className="text-sm" />)}{cell(t("Harga jual", "Sells for"), <Price amount={sellsFor(own)} currency="coins" className="text-sm" />)}</dl>
     <Button size="sm" className="h-full! min-h-9 px-1! md:col-span-3" onClick={() => onOpen(own.id)}>{t("Antar, balapan, jual", "Deliver, race, sell")}</Button></div>;
   const real = <><h3 className="wide text-lg text-accent">{t("Mobil aslinya", "The real car")}</h3><p className="leading-5">{t(...facts.story)}</p>
     <dl className="mt-2 grid gap-1.5 md:grid-cols-3">{cell(t("Asal merek", "Brand from"), t(...facts.from))}{cell(t("Mesin", "Engine"), `${t(...facts.engine)}, ${t(...seats[facts.sits])}`)}{cell(t("Penggerak", "Driven by"), t(...drives[facts.drive]))}</dl>

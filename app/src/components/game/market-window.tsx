@@ -10,7 +10,7 @@ import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
 import { RarityBadge } from "@/components/ui/rarity-badge";
 import * as cat from "@/game/catalog";
-import { carPower, carWorth, inShop, marketPays, salePrice, tripOf, type OwnedCar } from "@/game/engine";
+import { carPower, carWorth, inShop, marketPays, sellsFor, tripOf, type OwnedCar } from "@/game/engine";
 import { uid, useLang } from "@/game/i18n";
 import { asks, collectors, demand, forGems, heat, history, levels, MARKET, newsOf, offers, tickOf } from "@/game/market";
 import { rentBack } from "@/game/rent";
@@ -73,7 +73,7 @@ export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of 
 
   if (ask) return <RentPick ask={ask} car={rent ? car : undefined} onBack={() => setAsk(null)} onClose={onClose} />;
   if (view && model) {
-    const m = cat.carModel(model), d = want(model), gems = own ? !!own.gems : forGems(model), currency: Currency = gems ? "credits" : "coins", price = asks(model, d), pays = own ? marketPays(state, own, now) : null, quick = own ? salePrice(carWorth(own)) : 0, back = () => setView(null);
+    const m = cat.carModel(model), d = want(model), gems = own ? !!own.gems : forGems(model), currency: Currency = gems ? "credits" : "coins", price = asks(model, d), pays = own ? marketPays(state, own, now) : null, quick = own ? sellsFor(own) : 0, back = () => setView(null);
     const locked = state.level < m.level, missing = price - state[currency], no = own ? stuck(own) : null, x = own ? extras(own) : 0;
     // The chart shows the car alone, so parts do not lift the line.
     const value = (at: number) => (own ? offers(own, 0, at)[currency] : asks(model, at));

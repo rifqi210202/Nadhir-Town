@@ -17,10 +17,11 @@ import { truckCalls } from "@/game/trucks";
 import { angkotCalls } from "@/game/angkot";
 import { busCalls } from "@/game/bus";
 import { washCalls } from "@/game/carwash";
+import { fairAt, fairCalls } from "@/game/fair";
 import { companies, INSURE, insureCalls } from "@/game/insure";
 import { TRAVEL, travelCalls } from "@/game/travel";
 import { TOW, towCalls } from "@/game/tow";
-import { SpkluIcon, InsureIcon, TruckIcon, AngkotIcon, BusIcon, SpongeIcon, AmbulanceIcon, TravelIcon, TaxiIcon, SchoolIcon, TowIcon } from "@/components/ui/game-icons";
+import { FairIcon, SpkluIcon, InsureIcon, TruckIcon, AngkotIcon, BusIcon, SpongeIcon, AmbulanceIcon, TravelIcon, TaxiIcon, SchoolIcon, TowIcon } from "@/components/ui/game-icons";
 import { townWaits } from "@/game/celeb";
 import { AUCTION, HALL, hallCalls, hallNow } from "@/game/auction";
 import { DEALER, dealerNow } from "@/game/dealer";
@@ -40,6 +41,7 @@ import { useGame, useNow } from "@/game/store";
 import { DragMap } from "@/components/ui/drag-map";
 import { brands, evToday } from "@/game/ev";
 import { EvDealer } from "./ev-dealer";
+import { FairWindow } from "./fair-window";
 import { SpkluWindow } from "./spklu-window";
 import { isElectric } from "@/game/charge";
 import { carStop } from "@/game/engine";
@@ -48,7 +50,7 @@ import { blockOf, evBlocks, lots, PICTURE, VIEW } from "../../../scripts/city/pl
 
 /** The middle of the building on a block, in tiles, and how high its pin floats. The blocks themselves are in scripts/city/plan.js. */
 const over = (id: string, z: number): [x: number, y: number, z: number] => [blockOf[id].x - 0.5, blockOf[id].y - 0.5, z];
-const at: Record<string, [x: number, y: number, z: number]> = { wayan: over("wayan", 3.4), mei: over("mei", 3), tigor: over("tigor", 2.6), rina: over("rina", 2.4), home: over("home", 2.9), sari: over("sari", 2.4), bagas: over("bagas", 2.4), friends: over("friends", 3.5), [DEALER]: over("dealer", 2.5), [YARD]: over("yard", 1.8), [HALL]: over("hall", 3.7), [CAFE]: over("cafe", 3), biz: over("biz", 2.8), cinema: over("cinema", 2.6), school: over("school", 2.5), insure: over("insure", 4.4), spklu: over("spklu", 2) };
+const at: Record<string, [x: number, y: number, z: number]> = { wayan: over("wayan", 3.4), mei: over("mei", 3), tigor: over("tigor", 2.6), rina: over("rina", 2.4), home: over("home", 2.9), sari: over("sari", 2.4), bagas: over("bagas", 2.4), friends: over("friends", 3.5), [DEALER]: over("dealer", 2.5), [YARD]: over("yard", 1.8), [HALL]: over("hall", 3.7), [CAFE]: over("cafe", 3), biz: over("biz", 2.8), cinema: over("cinema", 2.6), school: over("school", 2.5), insure: over("insure", 4.4), spklu: over("spklu", 2), fair: over("fair", 2.8) };
 const evAt = brands.map((brand, i) => ({ brand, ...evBlocks[i] }));
 /** Where the map opens for the EV District: between its first rows. */
 const EV_LOOK: [number, number, number] = [evBlocks[11].x, evBlocks[11].y, 0];
@@ -67,7 +69,7 @@ const Ground = memo(function Ground({ own }: { /** Your businesses as id:spot:st
 export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, onBiz, onDream, onStickers, onCinema, onTow, onSchool, onTaxi, onTravel, onAid, onTruck, onAngkot, onBus, onWash, onInsure, onGifts }: { onInsure: () => void; onTruck: () => void; onAngkot: () => void; onBus: () => void; onWash: () => void; onAid: () => void; onTravel: () => void; onTaxi: () => void; onSchool: () => void; onTow: () => void; onGifts: () => void; onCinema: () => void; onStickers: () => void; onDream: () => void; onBiz: () => void; /** Where you are now. */ here?: string; /** A business of yours to open the map at. */ show?: LandId | "ev"; /** Only from your own garage. */ onPassport?: () => void; onClose: () => void; onVisit: (id: string) => void; onFriends: () => void }) {
   const [site, setSite] = useState<LandId | undefined>(), /* The second half of a double click on Finish now would land on the map behind it. */ [hold, setHold] = useState(false);
   useEffect(() => { if (!hold) return; const id = setTimeout(() => setHold(false), 1500); return () => clearTimeout(id); }, [hold]);
-  const [ev, setEv] = useState<string | null>(null), [seen, setSeen] = useState(show === "ev"), [plug, setPlug] = useState(false);
+  const [ev, setEv] = useState<string | null>(null), [seen, setSeen] = useState(show === "ev"), [plug, setPlug] = useState(false), [fair, setFair] = useState(false);
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), dealer = dealerNow(now), wanted = needHelp(state, dayOf(now));
   const put = ([x, y, z]: [number, number, number]) => { const p = iso(x, y, z); return { left: `${((p.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y - VIEW.y) / VIEW.h) * 100}%` }; };
   const middle = ([x, y]: [number, number, number]) => { const p = iso(x, y, 0.5); return { x: (p.x - VIEW.x) / VIEW.w, y: (p.y - VIEW.y) / VIEW.h }; };
@@ -80,6 +82,7 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
       <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-cta-top to-cta")}><Icon className="size-8 opacity-60 md:size-10 short:size-7!" /><span className="absolute -right-1.5 -bottom-1 grid size-6 place-items-center rounded-pill border-2 border-surface bg-hud text-on-hud"><Hammer className="size-3.5" strokeWidth={2.75} /></span></span>{tag(<span className="tabular-nums">{left}</span>)}</button>); };
   const open = site && plotOf(state, site), from = plotOf(state, site ?? (show === "ev" ? undefined : show) ?? "taxi");
   if (open && now < open.ready) return <SiteWindow plot={open} onClose={() => setSite(undefined)} onRush={() => setHold(true)} />;
+  if (fair) return <FairWindow onClose={() => setFair(false)} />;
   if (ev) return <EvDealer brand={ev} onBrand={setEv} onClose={() => setEv(null)} />;
   if (plug) return <SpkluWindow onClose={() => setPlug(false)} onDealers={() => setPlug(false)} />;
   const star = dealer.offers[dealer.offers.length - 1], car = iso(blockOf.dealer.x, blockOf.dealer.y + 1.55, 0.17), wide = (SPRITE.w / VIEW.w) * 62;
@@ -147,6 +150,9 @@ export function CityMap({ here, show, onClose, onVisit, onFriends, onPassport, o
         {(() => { const calls = state.cars.some((c) => isElectric(c) && carStop(state, c, now) === "fuel"); return (
           <button type="button" onClick={() => { setSeen(true); setPlug(true); }} style={put(at.spklu)} className={clsx("group z-20", pin)} aria-label={calls ? t("SPKLU, ada mobil listrik yang perlu dicas", "Charging station, an electric car needs charging") : t("SPKLU, cas mobil listrik", "Charging station for electric cars")}>
             <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><SpkluIcon className="size-8 md:size-10 short:size-7!" />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(t("SPKLU", "Charging"))}</button>); })()}
+        {(() => { const calls = fairCalls(state, now), on = fairAt(now).open; return (
+          <button type="button" data-fair={on} onClick={() => { setSeen(true); setFair(true); }} style={put(at.fair)} className={clsx("group z-20", pin)} aria-label={on ? calls ? t("Pameran Mobil, sedang buka dan mencari kru", "Motor show, open now and looking for crew") : t("Pameran Mobil, sedang buka", "Motor show, open now") : t("Pameran Mobil, sedang tutup", "Motor show, closed now")}>
+            <span aria-hidden className={clsx(ball, "border-surface bg-linear-to-b from-sky to-accent")}><FairIcon className="size-8 md:size-10 short:size-7!" />{calls && <span className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</span>{tag(t("Pameran", "Motor show"))}</button>); })()}
         {evAt.map(({ brand: b, x, y }) => <button key={b.id} type="button" data-dealer={b.id} onClick={() => { setSeen(true); setEv(b.id); }} style={put([x + 2.75, y + 2.75, -0.1])} className="group absolute z-10 flex h-[max(1.9rem,5.2%)] -translate-x-1/2 -translate-y-full items-end justify-center in-data-[step=0]:scale-75 max-md:in-data-[step=0]:scale-45" aria-label={t(`Dealer ${b.name}, ${evToday(b.id, dayOf(now)).length} mobil listrik hari ini`, `${b.name} dealer, ${evToday(b.id, dayOf(now)).length} electric cars today`)}><span aria-hidden className="flex items-center gap-0.5 rounded-pill border-2 border-surface px-1.5 text-xs leading-4 font-bold whitespace-nowrap text-on-hud shadow-pop group-hover:brightness-125 bg-hud"><i className="size-2 rounded-pill" style={{ background: b.color }} />{b.name}</span></button>)}
       </DragMap></div>
       <p className="mt-2 text-sm text-muted select-none">{t(`Dealer Ferrari memajang 5 mobil. Susunannya ganti dalam ${formatDays((dealer.ends - now) / 1000, lang)}.`, `The Ferrari dealer has 5 cars on show. The line-up changes in ${formatDays((dealer.ends - now) / 1000, lang)}.`)} {state.level >= AUCTION.level && t(`Balai lelang membawa 4 mobil baru dalam ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`, `The auction hall gets 4 new cars in ${formatDays((hallNow(state, now).ends - now) / 1000, lang)}.`)}</p>

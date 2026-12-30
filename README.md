@@ -107,6 +107,19 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 
 Taxi online memakai mobil pribadimu, jadi tidak punya kendaraan sendiri.
 
+## Pameran mobil tahunan
+
+Setiap 26 Desember sampai 25 Januari gedung **Pameran** di Peta kunjungan dibuka: aula 3D dengan 49 booth, yaitu semua merek bensin, Ferrari, dan 36 merek mobil listrik.
+
+- **Tiket masuk:** 150 koin di hari biasa, 500 koin di hari Sabtu dan Minggu. Satu tiket berlaku satu hari, dan boleh keluar masuk.
+- **Perang harga:** setiap merek memotong harga, dan merek yang kalah murah dari saingannya membalas. Harga lama dicoret, harga promo dan persennya terlihat. Berganti tiap hari, paling murah di 3 hari terakhir.
+- **Test drive gratis dan tukar tambah** di setiap booth, dengan bonus kecil kalau mobil lamamu bermerek sama.
+- **Merchandise:** setiap mobil datang dengan satu stiker pameran yang tidak dijual. Ada 12, sesudah itu hadiahnya jeriken 20 liter.
+- **Kru pameran:** tunjukkan booth yang tepat kepada 6 pengunjung, 3 shift sehari, digaji koin.
+- Mobil dari pameran dijual lagi menurut harga promonya. Di luar tanggal itu kamu tetap boleh melihat-lihat dan test drive.
+
+Tanggalnya diatur di `FAIR` pada `app/src/game/fair.ts`.
+
 ## Layanan di dealer
 
 Dealer Ferrari dan 36 dealer di Distrik EV punya tab **Servis**, **Tukar tambah**, dan **Test drive**, dengan bay servis dan jalur test drive 3D yang menyatu dengan gedung tiap merek.

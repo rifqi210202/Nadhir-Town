@@ -34,7 +34,10 @@ export const shops: Souvenirs[] = [
   shop(CAFE, 1, ["Beli kopi, bawa pulang stiker.", "Buy a coffee, take home a sticker."], [["mug", ["Cangkir Ceria", "Happy Cup"]], ["donut", ["Donat Meses", "Sprinkle Donut"]], ["bean", ["Biji Kopi", "Coffee Bean"]], ["iced", ["Es Kopi Kilau", "Shiny Iced Coffee"]]]),
 ];
 export const stickers: Sticker[] = shops.flatMap((s) => s.stickers);
-const byId = new Map(stickers.map((s) => [s.id, s]));
+/** The souvenirs of the motor show. They are not for sale: one comes with every car you buy there, see fair.ts. */
+export const FAIR_SHOP = "fair";
+export const merch: Sticker[] = ([["fairballoon", ["Balon Pameran", "Show Balloons"]], ["fairbag", ["Tas Suvenir", "Goodie Bag"]], ["fairpass", ["Kartu Pengunjung", "Visitor Pass"]], ["fairmegaphone", ["Pengeras Suara", "Megaphone"]], ["faircap", ["Topi Kru", "Crew Cap"]], ["fairspot", ["Lampu Sorot", "Spotlight"]], ["fairsale", ["Banting Harga", "Price Smash"]], ["fairbottle", ["Botol Minum", "Water Bottle"]], ["fairhall", ["Balai Pameran", "Show Hall"]], ["faircamera", ["Kamera Berita", "Press Camera"]], ["fairstage", ["Panggung Putar", "Turntable"]], ["fairtrophy", ["Piala Pameran", "Show Trophy"]]] as [string, Text][]).map(([id, name]) => ({ id, shop: FAIR_SHOP, name }));
+const byId = new Map([...stickers, ...merch].map((s) => [s.id, s]));
 export const sticker = (id: string) => { const s = byId.get(id); if (!s) throw new Error(`Unknown sticker: ${id}`); return s; };
 export const shopOf = (id: string) => { const s = shops.find((x) => x.id === id); if (!s) throw new Error(`Unknown souvenir shop: ${id}`); return s; };
 export const hasShop = (place: string) => shops.some((s) => s.id === place);
