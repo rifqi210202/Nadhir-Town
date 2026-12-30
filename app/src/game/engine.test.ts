@@ -2354,3 +2354,11 @@ test("test drive: every car of every dealer can make a lap in time, and the buil
   for (const model of ["vw-beetle-1967", "ferrari-laferrari-2013", ...ev.brands.map((b) => b.models[0])]) { const t = lap(model); assert.equal(t.laps, 1, model); assert.ok(t.best > 20); }
   for (const keys of [GAS, GAS | LEFT, GAS | RIGHT]) { const t = td.newTest(), f = td.feel("ferrari-laferrari-2013"); t.h = -Math.PI / 2; td.pressTest(t, keys); while (!t.over) { td.stepTest(t, f); assert.ok(Math.abs(t.x) <= td.TRACK.wall.x && Math.abs(t.z) <= td.TRACK.wall.z); const h = td.TRACK.house; assert.ok(!(t.x > h.x0 && t.x < h.x1 && t.z > h.z0 && t.z < h.z1)); } assert.equal(t.tick, td.TEST.secs * td.TEST.hz); }
 });
+
+test("a backup from before 2.14, with four parts to service, still opens and keeps its wear", () => {
+  const s = game(), old = JSON.parse(makeBackup(s, T)), worn = { at: T - 20 * 86_400_000, races: 2 };
+  for (const c of old.save.cars) c.care = { oil: worn, plugs: worn, brakes: worn, filter: worn };
+  const back = readBackup(JSON.stringify(old), T); assert.ok(back);
+  for (const c of back.state.cars) { assert.deepEqual(c.care?.oil, worn); assert.deepEqual(c.care?.gear, { at: T, races: 0 }); assert.equal(Object.keys(c.care ?? {}).length, cat.care.length); }
+  assert.equal(back.state.coins, s.coins); assert.equal(back.state.cars.length, s.cars.length);
+});
