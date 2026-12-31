@@ -1,5 +1,6 @@
 // Nadh Truck: trucks for hire. The business starts with one truck, a Colt L300 pickup. Every rental brings money, and with money you trade up: nothing else is asked, as the owner wants it.
 // The same truck gets another body for every job: an open bed, a box, a cage for animals, or a kitchen. What people ask for follows from the seed and a counter, so only the trucks and the counters are saved.
+import { eager, type Level } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { GEMS } from "./catalog.ts";
 import { random } from "./race.ts";
@@ -75,10 +76,12 @@ export type Truck = { id: number; kind: TruckKind; /** What stood behind the cab
 export type Fleet = { seed: number; /** Counts the lists of requests seen so far. */ n: number; /** The best truck of the ladder when this list was drawn, so a new truck does not chase the requests away. */ top: number; cars: Truck[]; /** Rentals that came back. */ rentals: number; /** All pay and tips minus all costs. */ profit: number };
 export const newFleet = (seed: number): Fleet => ({ seed, n: 0, top: 0, cars: [{ id: 1, kind: "l300", body: "bed" }], rentals: 0, profit: 0 });
 export type TruckOrder = { job: TruckJobId; pay: number };
-/** The four requests of now. The first can be done with any truck, the second is always for a food truck, and the last may ask for the next truck of the ladder. */
-export function truckOrders(a: Pick<Fleet, "seed" | "n" | "top">): TruckOrder[] {
+/** How many people want to rent, from a quiet moment to a very busy one, see crowd.ts. */
+export const truckCount = [2, 4, 5, 6] as const;
+/** Everybody who could ask now; `truckCount` says how many of them are really there. The first can be done with any truck, the second is always for a food truck, and from the fourth on they may ask for the next truck of the ladder. */
+export function truckOrders(a: Pick<Fleet, "seed" | "n" | "top">, crowd: Level = 1): TruckOrder[] {
   const r = random((a.seed % 1_000_000_007) + a.n * 6959), out: TruckOrder[] = []; r();
-  for (const [most, food] of [[0, false], [a.top, true], [a.top, false], [a.top + 1, false]] as const) { const list = truckJobs.filter((j) => j.need <= most && isFood(j.body) === food && !out.some((o) => o.job === j.id)), j = list[Math.floor(r() * list.length)]; out.push({ job: j.id, pay: Math.round(j.pay * (0.9 + r() * 0.25)) }); }
+  for (const [most, food] of [[0, false], [a.top, true], [a.top, false], [a.top + 1, false], [a.top, false], [a.top + 1, false]] as const) { const list = truckJobs.filter((j) => j.need <= most && isFood(j.body) === food && !out.some((o) => o.job === j.id)), j = list[Math.floor(r() * list.length)]; out.push({ job: j.id, pay: Math.round(j.pay * (0.9 + r() * 0.25) * eager[crowd]) }); }
   return out;
 }
 /** Draws the next four requests. */

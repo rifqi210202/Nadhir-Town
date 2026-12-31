@@ -6,14 +6,16 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { TaxiIcon } from "@/components/ui/game-icons";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
 import * as cat from "@/game/catalog";
+import { crowdOf } from "@/game/crowd";
 import { dayOf, TUTORIAL_DONE, type Outcome, type OwnedCar } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
 import { BRAKE, GAS, LEFT, middle, press, RIGHT, SCHOOL, type Pose } from "@/game/school";
 import { enterRace, leaveRace, play, revs, squeal } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
-import { carPose, costs, driverRating, facing, fareOf, goalCoins, goalOf, goals, kmOf, lateOf, lights, LINE, looks, newRide, ordersOf, placeAt, places, rankOf, ranks, ratingOf, riders, routeTo, signal, step, surgeNow, TAXI, town, usedOn, wayOf, type FaultId, type Mood, type Order, type Ride } from "@/game/taxi";
+import { carPose, costs, driverRating, facing, fareOf, goalCoins, goalOf, goals, kmOf, lateOf, lights, LINE, looks, newRide, orderCount, ordersOf, placeAt, places, rankOf, ranks, ratingOf, riders, routeTo, signal, step, surgeNow, TAXI, town, usedOn, wayOf, type FaultId, type Mood, type Order, type Ride } from "@/game/taxi";
 import { CarSelect } from "./car-care";
 import { picture } from "./race-street";
 import { dress } from "./school-window";
@@ -58,7 +60,7 @@ function OrderCard({ o, i, onGo }: { o: Order; i: number; onGo: () => void }) {
 
 /** S138. The office: your rating and rank, the prizes of the day, and three people who want a ride now. */
 function Office({ car, onCar, onGo }: { car: string; onCar: (id: string) => void; onGo: (i: number) => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(30000), d = state.taxi, rank = rankOf(d.good), next = ranks[rank + 1], used = usedOn(state, dayOf(now)), surge = surgeNow(now), orders = useMemo(() => ordersOf({ seed: d.seed, n: d.n, at: d.at }), [d.seed, d.n, d.at]);
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(30000), d = state.taxi, rank = rankOf(d.good), next = ranks[rank + 1], used = usedOn(state, dayOf(now)), surge = surgeNow(now), crowd = crowdOf("taxi", d.seed, now), orders = useMemo(() => ordersOf({ seed: d.seed, n: d.n, at: d.at }, orderCount[crowd]), [d.seed, d.n, d.at, crowd]);
   return (
     <>
       <div className="grid gap-3 md:grid-cols-2">
@@ -69,6 +71,7 @@ function Office({ car, onCar, onGo }: { car: string; onCar: (id: string) => void
       {surge > 1 && <p data-surge={surge} className="mt-3 flex items-center gap-2 rounded-md bg-warning-soft px-3 py-2 font-bold"><Zap aria-hidden className="size-5 shrink-0 fill-coins" />{surge === 1.5 ? t("Jam sibuk: semua tarif naik 50%", "Rush hour: all fares are up 50%") : t("Malam hari: semua tarif naik 25%", "Night time: all fares are up 25%")}</p>}
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3"><div className="max-w-md min-w-60 grow"><CarSelect value={car} onChange={onCar} /></div><p className="min-w-52 flex-1 text-sm text-muted">{t("Bensin ditanggung aplikasi dan mobilmu tidak rusak. Order selalu ada, siang dan malam.", "The app pays for the fuel and your car takes no harm. There is always an order, day and night.")}</p></div>
       <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold">{t(`Order di dekat ${places[d.at].name[0]}`, `Orders near: ${places[d.at].name[1]}`)}</h3><Button size="sm" variant="secondary" loading={pending === "pass-taxi"} onClick={() => act("passTaxi", { n: d.n }, "pass-taxi")}><RefreshCw aria-hidden className="size-4" />{t("Cari order lain", "Look for others")}</Button></div>
+      <CrowdSign id="taxi" at={(x) => crowdOf("taxi", d.seed, x)} now={now} className="mb-3" />
       <ul className="grid gap-3 sm:grid-cols-3 short:grid-cols-3">{orders.map((o, i) => <OrderCard key={`${d.n}-${i}`} o={o} i={i} onGo={() => onGo(i)} />)}</ul>
     </>
   );
@@ -165,7 +168,7 @@ export function TaxiWindow({ onClose }: { onClose: () => void }) {
   const { state, act, pending } = useGame(), { t, lang } = useLang(), [pick, setPick] = useState(() => (state.cars.find((c) => c.place) ?? state.cars[0]).id), car = state.cars.find((c) => c.id === pick) ?? state.cars[0];
   const [on, setOn] = useState<{ o: Order; i: number; key: number; from: { seed: number; n: number; at: number } } | null>(null), [out, setOut] = useState<Outcome | null>(null), [lost, setLost] = useState<{ r: Ride; o: Order } | null>(null), title = t("Taxi online", "Online taxi"), close = (o: boolean) => { if (!o) onClose(); }, office = () => { setOn(null); setOut(null); setLost(null); }, back = (o: boolean) => { if (!o) office(); };
   if (state.tutorial < TUTORIAL_DONE || state.level < TAXI.level) return <GameWindow open onOpenChange={close} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${TAXI.level}`, `Opens at level ${TAXI.level}`)}</p></GameWindow>;
-  const go = (i: number) => { const { seed, n, at } = state.taxi; setOut(null); setLost(null); setOn((was) => ({ o: ordersOf(state.taxi)[i], i, key: (was?.key ?? 0) + 1, from: { seed, n, at } })); }, face = (o: Order, text: Text) => <div className="mt-3 flex items-center gap-3 rounded-md bg-accent-soft p-2"><Avatar look={riders[o.rider].look} crop="face" className="size-11 shrink-0 rounded-pill bg-sky" /><p className="text-sm"><b>{riders[o.rider].name}</b><br />“{t(...text)}”</p></div>;
+  const go = (i: number) => { const { seed, n, at } = state.taxi; setOut(null); setLost(null); setOn((was) => ({ o: ordersOf(state.taxi, orderCount[3])[i], i, key: (was?.key ?? 0) + 1, from: { seed, n, at } })); }, face = (o: Order, text: Text) => <div className="mt-3 flex items-center gap-3 rounded-md bg-accent-soft p-2"><Avatar look={riders[o.rider].look} crop="face" className="size-11 shrink-0 rounded-pill bg-sky" /><p className="text-sm"><b>{riders[o.rider].name}</b><br />“{t(...text)}”</p></div>;
   if (out?.taxi) {
     const d = out.taxi, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2"><Price amount={coins} currency="coins" />{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
     return (

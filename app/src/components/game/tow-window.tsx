@@ -9,8 +9,10 @@ import { Price } from "@/components/ui/currency";
 import { formatDays } from "@/components/ui/format";
 import { StarIcon } from "@/components/ui/game-icons";
 import { TowScene, TowTruck } from "@/components/ui/tow-art";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
 import type { Seen } from "@/game/people";
+import { crowdOf } from "@/game/crowd";
 import { TUTORIAL_DONE, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { useGame, useNow } from "@/game/store";
@@ -128,7 +130,7 @@ function Yard({ state, call, now, lang, title, pending, onClose, onGo, onSkip, o
       footer={call ? <><p className="mr-auto flex items-center gap-1 text-sm">{t("Sampai", "Up to")} <Price amount={towPay(state, 3).coins} currency="coins" /></p><Button variant="secondary" loading={pending === "skip-tow"} onClick={onSkip}>{t("Lain kali", "Not now")}</Button><Button onClick={onGo}>{t("Jemput", "Pick up")}</Button></> : undefined}>
       {!tow.truck ? <div className="mx-auto max-w-90"><p className="mb-3 text-center">{t("Mobil orang mogok di jalan, dan tidak ada yang menolong. Beli mobil derek, lalu jemput mereka lewat jalan tercepat.", "Cars break down in town and nobody helps. Buy a tow truck and pick them up by the quickest way.")}</p>{buy}</div>
         : <div className="items-start gap-4 md:grid md:grid-cols-[1fr_15rem] short:grid short:grid-cols-[1fr_13rem]">
-          <section aria-label={t("Telepon masuk", "On the phone")}>{call && who ? <><TowScene street car={who.car} truck={tow.truck} on={0} />
+          <section aria-label={t("Telepon masuk", "On the phone")}><CrowdSign id="tow" at={(x) => crowdOf("tow", tow.seed, x)} now={now} className="mb-3" />{call && who ? <><TowScene street car={who.car} truck={tow.truck} on={0} />
             <div className="mt-3 flex items-center gap-3"><Avatar look={who.look} crop="face" className="size-16 shrink-0 rounded-md border-3 border-accent bg-sky" /><div className="min-w-0 grow"><p className="leading-5"><b>{who.name}</b> <span className="text-sm text-muted">{t(...who.work)}</span></p><p className="mt-1 rounded-md bg-accent-soft px-2.5 py-1.5 text-sm leading-4.5 font-semibold">{t(`“${call.trouble.line[0]}”`, `“${call.trouble.line[1]}”`)}</p></div></div>
             <p className="mt-2 text-sm"><b>{t("Masalahnya:", "The trouble:")}</b> {t(...call.trouble.name)}</p></>
             : <div className="flex flex-col items-center rounded-md bg-surface-sunken p-5 text-center"><TowTruck level={tow.truck} className="w-full max-w-52" /><p className="wide mt-2 text-lg">{t("Belum ada yang mogok", "Nobody needs you right now")}</p><p className="mt-1">{t(`Panggilan berikutnya dalam ${formatDays((tow.at - now) / 1000, lang)}. Sehari paling banyak ${TOW.perDay} mobil.`, `The next call comes in ${formatDays((tow.at - now) / 1000, lang)}. There are at most ${TOW.perDay} cars a day.`)}</p></div>}</section>

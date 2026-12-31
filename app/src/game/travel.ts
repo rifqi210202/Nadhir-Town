@@ -1,5 +1,6 @@
 // The travel business: your own vans take people from Jakarta to Bandung and back. The office starts with one Elf; the profit opens more vans and the Hiace.
 // What kind of day it is, the promos and the people on a trip follow from the calendar and the seed, so only the vans and the queues are saved.
+import { luckAt, luckEnds } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 import { EID } from "./season.ts";
@@ -83,10 +84,12 @@ export const ranks: { at: number; name: Text; fare: number; coins: number; credi
 ];
 export const rankOf = (riders: number) => ranks.findLastIndex((r) => riders >= r.at);
 const perHour = (d: DayInfo) => days[d.kind].perHour * (1 + (d.promo?.off ?? 0) * TRAVEL.less);
+/** The same people an hour, times this, by the luck of the moment. */
+const flow = [0.5, 0.75, 1, 1.35, 1.7];
 /** How many people wait in a city now, with the part of the next one. */
 export function waiting(t: Pick<Travel, "seed" | "queue">, c: CityId, now: number) {
   let { n, at } = t.queue[c]; if (at < now - 3 * DAY) return TRAVEL.queue;   // after three days it is full on any day
-  while (at < now && n < TRAVEL.queue) { const day = wib(at), end = Math.min(now, startOf(plus(day, 1))); n += ((end - at) / HOUR) * perHour(dayInfo(t.seed, day)); at = end; }
+  while (at < now && n < TRAVEL.queue) { const day = wib(at), end = Math.min(now, startOf(plus(day, 1)), luckEnds("travel", at)); n += ((end - at) / HOUR) * perHour(dayInfo(t.seed, day)) * flow[luckAt("travel", t.seed, at) + 2]; at = end; }
   return Math.min(TRAVEL.queue, n);
 }
 /** What one seat costs on a day, before and after the promo. */

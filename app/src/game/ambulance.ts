@@ -1,5 +1,6 @@
 // The hospital and its ambulances for hire. You need money for the first one, a Colt L300; every rental brings some back, and better cars get better work.
 // What people ask for follows from the seed and a counter, so only the cars and the counters are saved.
+import { eager, type Level } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 
@@ -51,10 +52,12 @@ export type Ambulance = { id: number; kind: AidKind; job?: Rental };
 export type Aid = { seed: number; /** Counts the lists of requests seen so far. */ n: number; /** The best car of the ladder when this list was drawn, so a new car does not chase the requests away. */ top: number; cars: Ambulance[]; /** Rentals that came back. */ rentals: number; /** All pay and tips minus all costs. */ profit: number };
 export const newAid = (seed: number): Aid => ({ seed, n: 0, top: 0, cars: [], rentals: 0, profit: 0 });
 export type AidOrder = { job: AidJobId; pay: number };
-/** The three requests of now. One of them can be done with any car; one may ask for the next car of the ladder. */
-export function aidOrders(a: Pick<Aid, "seed" | "n" | "top">): AidOrder[] {
+/** How many people want to rent, from a quiet moment to a very busy one, see crowd.ts. */
+export const aidCount = [2, 3, 4, 5] as const;
+/** Everybody who could ask now; `aidCount` says how many of them are really there. The first can be done with any car; the third and the last may ask for the next car of the ladder. */
+export function aidOrders(a: Pick<Aid, "seed" | "n" | "top">, crowd: Level = 1): AidOrder[] {
   const r = random((a.seed % 1_000_000_007) + a.n * 7919), out: AidOrder[] = []; r();
-  for (const most of [0, a.top, a.top + 1]) { const list = aidJobs.filter((j) => j.need <= most && !out.some((o) => o.job === j.id)), j = list[Math.floor(r() * list.length)]; out.push({ job: j.id, pay: Math.round(j.pay * (0.9 + r() * 0.25)) }); }
+  for (const most of [0, a.top, a.top + 1, a.top + 1, a.top + 1]) { const list = aidJobs.filter((j) => j.need <= most && !out.some((o) => o.job === j.id)), j = list[Math.floor(r() * list.length)]; out.push({ job: j.id, pay: Math.round(j.pay * (0.9 + r() * 0.25) * eager[crowd]) }); }
   return out;
 }
 /** Draws the next three requests. */

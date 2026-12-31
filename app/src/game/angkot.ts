@@ -1,6 +1,7 @@
 // The Angkot Garage: public minibuses for hire, from the wooden oplet to electric feeders. The business starts with one Morris Minor Traveler; every other model can be bought for the next free place, or traded for one you have, with coins or gems.
 // Gasoline and electric ones do not work alike: the first pay for every kilometre at the pump, the second for kWh at the price of the garage meter, earn a green bonus, and have requests that nobody else may take. The requests follow from the seed and a counter, so only the fleet and the counters are saved.
 import { tokens } from "./charge.ts";
+import { eager, type Level } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 
@@ -105,10 +106,12 @@ export type Angkot = { id: number; kind: AngkotKind; job?: AngkotRun };
 export type AngkotFleet = { seed: number; /** Counts the lists of requests seen so far. */ n: number; /** The best tier when this list was drawn, so a new one does not chase the requests away. */ top: number; cars: Angkot[]; /** Every model that was ever yours, for the gallery. */ had: AngkotKind[]; rentals: number; /** All pay and tips minus all costs. */ profit: number };
 export const newAngkots = (seed: number): AngkotFleet => ({ seed, n: 0, top: 1, cars: [{ id: 1, kind: "oplet" }], had: ["oplet"], rentals: 0, profit: 0 });
 export type AngkotOrder = { job: AngkotJobId; route: RouteId; pay: number };
-/** The four requests of now: one that any angkot can do, one for what you have, one that may ask for a tier more, and one for an electric one. */
-export function angkotOrders(a: Pick<AngkotFleet, "seed" | "n" | "top">): AngkotOrder[] {
+/** Which of the requests are there, from a quiet moment to a very busy one, see crowd.ts. The first and the electric one always are. */
+export const angkotShown: readonly (readonly number[])[] = [[0, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5]];
+/** Everybody who could ask now: one that any angkot can do, one for what you have, one that may ask for a tier more, one for an electric one, and two more for a busy moment. */
+export function angkotOrders(a: Pick<AngkotFleet, "seed" | "n" | "top">, crowd: Level = 1): AngkotOrder[] {
   const r = random((a.seed % 1_000_000_007) + a.n * 7993), out: AngkotOrder[] = []; r();
-  for (const [most, kind] of [[1, "any"], [a.top, ""], [a.top + 1, ""], [5, "ev"]] as const) { const list = angkotJobs.filter((j) => j.need <= most && !!j.ev === (kind === "ev") && !(kind === "any" && j.max) && !out.some((o) => o.job === j.id)), j = list[Math.floor(r() * list.length)]; const l = routesFor(j); out.push({ job: j.id, route: l[Math.floor(r() * l.length)].id, pay: Math.round(j.pay * (0.9 + r() * 0.25)) }); }
+  for (const [most, kind] of [[1, "any"], [a.top, ""], [a.top + 1, ""], [5, "ev"], [a.top, ""], [a.top + 1, ""]] as const) { const list = angkotJobs.filter((j) => j.need <= most && !!j.ev === (kind === "ev") && !(kind === "any" && j.max) && !out.some((o) => o.job === j.id)), j = list[Math.floor(r() * list.length)]; const l = routesFor(j); out.push({ job: j.id, route: l[Math.floor(r() * l.length)].id, pay: Math.round(j.pay * (0.9 + r() * 0.25) * eager[crowd]) }); }
   return out;
 }
 /** Draws the next four requests. */

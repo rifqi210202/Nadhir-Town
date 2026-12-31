@@ -351,12 +351,32 @@ Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 1
 
 Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi dan tetap di tempatnya. Tempat lain, seperti bioskop dan sekolah mengemudi, selalu ada di peta.
 
+## Ramai dan sepi di semua usahamu
+
+Sejak v2.24 pembeli di sepuluh usahamu datang acak: kadang **Sepi**, **Biasa**, **Ramai**, atau **Ramai sekali**. Papan dengan wajah pelanggan di jendela setiap usaha menunjukkan ramainya sekarang, sebabnya, dan berapa lama lagi berubah.
+
+Ada dua penyebab: **peruntungan**, yang diundi tiap 40 menit untuk setiap usaha sendiri-sendiri, dan **keadaan**:
+
+| Usaha | Lebih ramai | Lebih sepi | Yang berubah |
+|---|---|---|---|
+| Taxi online | jam 6–9 dan 16–19, hujan | lewat tengah malam | 2 sampai 5 order |
+| Travel | akhir pekan dan libur | lewat tengah malam | penumpang datang lebih cepat atau lebih pelan |
+| Mobil derek | jam 6–9 dan 16–19, hujan | | panggilan berikutnya datang 7 sampai 40 menit lagi |
+| Sewa ambulans | akhir pekan dan libur | | 2 sampai 5 penyewa |
+| Nadh Truck | jam 7–16 di hari kerja | akhir pekan, libur, malam | 2 sampai 6 penyewa |
+| Garasi Angkot | jam 6–9 dan 16–19 | lewat tengah malam | 2 sampai 6 penyewa |
+| Terminal Bus | akhir pekan dan libur | lewat tengah malam | kursi yang terisi |
+| Cuci Mobil Kinclong | siang, akhir pekan | hujan, malam | panjang antrean |
+| Spesialis Audio dan Interior | sore, akhir pekan, promo | malam | panjang antrean |
+
+Waktu ramai, penyewa ambulans, truk, dan angkot membayar 5% lebih mahal, dan 10% waktu ramai sekali. Waktu sepi tetap selalu ada pembeli, dan bus maupun travel tidak pernah berangkat rugi. Sepuluh toko di **Kota usaha** punya hari cukup ramai (+20%) dan hari sepi (−20%), di samping satu toko yang paling ramai setiap hari.
+
 ## Garasi Angkot
 
 Usaha sewa angkot di **Peta kunjungan**, terbuka di level 5 setelah lahannya dibeli di Toko dan garasinya jadi.
 
 1. Tekan **Angkot** di peta. Satu **Morris Minor Traveler (Oplet)** sudah menunggu, gratis.
-2. Selalu ada empat pesanan dengan rute di **Jakarta** dan **Tangerang**, misalnya Blok M – Ciledug atau Poris Plawad – Bandara Soetta. Satu angkot untuk satu penyewa, keluar 15 menit sampai 8 jam, juga waktu gamenya ditutup.
+2. Ada 2 sampai 6 pesanan, tergantung ramainya, dengan rute di **Jakarta** dan **Tangerang**, misalnya Blok M – Ciledug atau Poris Plawad – Bandara Soetta. Satu angkot untuk satu penyewa, keluar 15 menit sampai 8 jam, juga waktu gamenya ditutup.
 3. Setelah kembali, **ambil hasilnya**. Biaya jalannya sudah dipotong.
 4. **Tambah angkot** satu per satu sampai **20**, model apa saja, dengan **koin atau gems**. Angkot yang sedang berdiri bisa **ditukar tambah**: kamu hanya membayar selisihnya.
 
@@ -546,7 +566,7 @@ Ada dua armada di dua tab, **Bus Bensin** dan **Bus Listrik**. Keduanya punya bu
 Usaha sewa truk di **Peta kunjungan**, terbuka di level 7 setelah lahannya dibeli di Toko dan gudangnya jadi. Lama dibangunnya 14 jam, atau langsung jadi dengan gems.
 
 1. Tekan **Nadh Truck** di peta. Awalnya kamu punya satu truk, **Mitsubishi Colt L300**, dan itu gratis.
-2. Selalu ada empat pesanan. Satu di antaranya untuk **food truck**: kopi atau jajanan. Tekan **Sewakan**, dan truknya keluar 15 menit sampai 8 jam, juga waktu gamenya ditutup. Tidak ada yang cocok? Tekan **Cari yang lain**.
+2. Ada 2 sampai 6 pesanan, tergantung ramainya. Satu di antaranya selalu untuk **food truck**: kopi atau jajanan. Tekan **Sewakan**, dan truknya keluar 15 menit sampai 8 jam, juga waktu gamenya ditutup. Tidak ada yang cocok? Tekan **Cari yang lain**.
 3. Bak dan livery truknya otomatis mengikuti penyewanya. "Nadh Truck" hanya nama usahanya, jadi hanya tertulis di gudang.
 4. Setelah kembali, **ambil hasilnya**. Solar, kru, dan bahan sudah dipotong.
 5. Tambah truk atau ganti ke truk yang lebih besar dengan **koin atau gems**, pilih salah satu. Tidak ada syarat lain.
@@ -574,7 +594,7 @@ Kamu bisa punya sampai **20 truk**. Truk ke-2 harganya 7.000 koin, ke-3 11.000, 
 Rumah sakit di **Peta kunjungan**, terbuka di level 6 setelah lahannya dibeli di Toko dan gedungnya jadi. Kamu menyewakan ambulans dari halamannya.
 
 1. Tekan **Rumah sakit** di peta, lalu beli ambulans pertamamu, **Mitsubishi Colt L300**, seharga 4.500 koin. Itu modalnya.
-2. Selalu ada tiga orang yang mau menyewa: antar pasien, siaga lomba, siaga konser, sampai jaga malam di klinik. Tekan **Sewakan**, dan ambulansnya keluar 10 menit sampai 8 jam, juga waktu gamenya ditutup. Tidak ada yang cocok? Tekan **Cari yang lain**.
+2. Ada 2 sampai 5 orang yang mau menyewa, tergantung ramainya: antar pasien, siaga lomba, siaga konser, sampai jaga malam di klinik. Tekan **Sewakan**, dan ambulansnya keluar 10 menit sampai 8 jam, juga waktu gamenya ditutup. Tidak ada yang cocok? Tekan **Cari yang lain**.
 3. Setelah kembali, **ambil hasilnya**. Bensin dan kru sudah dipotong.
 4. Ganti mobilnya selangkah demi selangkah:
 
@@ -612,7 +632,7 @@ Seret **Peta kunjungan** dengan jari atau mouse. Tombol di pojok kanan bawah mem
 
 Gedung hijau di **Peta kunjungan**, terbuka di level 3 setelah lahannya dibeli di Toko dan gedungnya jadi. Kamu bisa menarik penumpang kapan saja, tanpa batas dan tanpa bensin.
 
-1. Buka **Peta kunjungan**, tekan **Taxi**, lalu pilih satu dari tiga order. Tidak ada yang cocok? Tekan **Cari order lain**.
+1. Buka **Peta kunjungan**, tekan **Taxi**, lalu pilih satu dari 2 sampai 5 order, tergantung ramainya. Tidak ada yang cocok? Tekan **Cari order lain**.
 2. Ikuti **panah biru** di jalur kiri. Berhenti di **kotak hijau** untuk menjemput, lalu antar sampai tujuan. Peta kecil di bawah rating menunjukkan jalannya.
 3. Rating mulai dari **5,0**. Menabrak, menerobos lampu merah, naik trotoar, dan terlambat menurunkannya. Di bawah 2,5 penumpangnya turun.
 4. Rating 4,5 ke atas mendapat **tip**. Penumpang yang **buru-buru** atau **minta santai** memberi dua kali lipat.
@@ -693,7 +713,7 @@ Jemput mobil orang yang mogok, mulai level 5:
 3. Kaitkan dua rantai: tekan saat jarumnya di bagian hijau.
 4. Cari jalan pulang. Gang sempit tidak muat lagi, karena ada mobil di belakangmu.
 
-Jalan yang cepat dan rantai yang pas memberi sampai 3 bintang. Panggilan baru datang setiap 20 menit, paling banyak 6 sehari.
+Jalan yang cepat dan rantai yang pas memberi sampai 3 bintang. Panggilan baru datang sekitar 20 menit sekali, 7 menit waktu ramai sekali dan 40 menit waktu sepi, paling banyak 6 sehari.
 
 ## Sewakan mobil
 

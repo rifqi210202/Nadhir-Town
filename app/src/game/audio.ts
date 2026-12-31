@@ -4,6 +4,7 @@
 import { kwhPrice } from "./angkot.ts";
 import { carSize, sizeOf } from "./carwash.ts";
 import { allCars } from "./catalog.ts";
+import { luckAt } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { hash } from "./ev.ts";
 import { gasCars } from "./ice.ts";
@@ -119,12 +120,12 @@ export const newShop = <J,>(seed: number): Shop<J> => ({ seed, jobs: [], served:
 export const newAudio = (seed: number): AudioShop => newShop(seed);
 
 export const hasAdmin = (w: Pick<AudioShop, "staff">) => w.staff.some((p) => p.role === "admin");
-/** How many customers wait when nobody is served. */
-export function crowdAt(w: Pick<AudioShop, "stars" | "staff">, now: number) {
+/** How many customers wait when nobody is served. Luck makes it busier or quieter, see crowd.ts. */
+export function crowdAt(w: Pick<AudioShop, "seed" | "stars" | "staff">, now: number) {
   const d = new Date(now), h = d.getHours(), weekend = d.getDay() === 0 || d.getDay() === 6, base = h < 7 ? 2 : h < 10 ? 3 : h < 16 ? 4 : h < 21 ? 5 : 3;
-  return Math.min(AUDIO.queue, base + (weekend && h >= 9 && h < 21 ? 1 : 0) + audioRanks[audioRank(w.stars)].crowd + (promoOn(now)?.crowd ?? 0) + (hasAdmin(w) ? 1 : 0));
+  return Math.max(2, Math.min(AUDIO.queue, luckAt("audio", w.seed, now) + base + (weekend && h >= 9 && h < 21 ? 1 : 0) + audioRanks[audioRank(w.stars)].crowd + (promoOn(now)?.crowd ?? 0) + (hasAdmin(w) ? 1 : 0)));
 }
-export const crowdName = (n: number): Text => (n <= 3 ? ["Sepi", "Quiet"] : n <= 5 ? ["Biasa", "Normal"] : n <= 6 ? ["Ramai", "Busy"] : ["Ramai sekali", "Very busy"]);
+export const crowdLevel = (n: number) => (n <= 3 ? 0 : n <= 5 ? 1 : n <= 6 ? 2 : 3);
 const paints = ["#e8402c", "#1f7fd6", "#f7f9f9", "#262d34", "#ffc21f", "#b9c1c9", "#8a3fd6", "#12a3a8"];
 const passing = [...allCars, ...gasCars].flatMap((c) => Array.from({ length: c.price < 12_000 ? 4 : c.price < 30_000 ? 3 : 1 }, () => c));
 /** Who came in this minute, or nobody. One in every fifteen minutes always comes. */

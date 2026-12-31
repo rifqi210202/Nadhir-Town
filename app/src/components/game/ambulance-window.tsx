@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { AmbulanceIcon } from "@/components/ui/game-icons";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
-import { AID, aidBack, aidJob, aidKinds, aidOffer, aidOrders, aidRank, aidRanks, aidStories, bays, rentalProfit, stepOf, type Ambulance, type AidOrder } from "@/game/ambulance";
+import { AID, aidBack, aidJob, aidKinds, aidOffer, aidCount, aidOrders, aidRank, aidRanks, aidStories, bays, rentalProfit, stepOf, type Ambulance, type AidOrder } from "@/game/ambulance";
+import { crowdOf } from "@/game/crowd";
 import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
@@ -63,7 +65,7 @@ function Order({ o, pick, free }: { o: AidOrder; pick: number; free: Ambulance[]
 
 /** S144 and S145. The hospital: the yard with your ambulances, what people ask for, every car, and the ladder up to the Alphard. */
 export function AmbulanceWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = t("Rumah Sakit Gembul", "Gembul Hospital"), a = state.aid;
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = t("Rumah Sakit Gembul", "Gembul Hospital"), a = state.aid, crowd = crowdOf("hospital", a.seed, now);
   if (state.tutorial < TUTORIAL_DONE || state.level < AID.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${AID.level}`, `Opens at level ${AID.level}`)}</p></GameWindow>;
   if (out?.aid) {
     const d = out.aid, gift = d.rank !== undefined ? aidRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -87,7 +89,8 @@ export function AmbulanceWindow({ onClose }: { onClose: () => void }) {
       <h3 className="mt-4 mb-2 text-lg font-bold">{t("Ambulansmu", "Your ambulances")} {a.cars.length}/{bays.length}</h3>
       <ul className="grid gap-3 min-[34rem]:grid-cols-2 md:grid-cols-3 short:grid-cols-3">{a.cars.map((c) => <CarCard key={c.id} c={c} now={now} />)}<NextCar /></ul>
       <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold">{t("Yang mau menyewa", "Who wants to rent")}</h3><Button size="sm" variant="secondary" loading={pending === "pass-aid"} onClick={() => act("passAid", { n: a.n }, "pass-aid")}><RefreshCw aria-hidden className="size-4" />{t("Cari yang lain", "Look for others")}</Button></div>
-      <ul className="grid gap-3 md:grid-cols-3 short:grid-cols-3">{aidOrders(a).map((o, i) => <Order key={`${a.n}-${o.job}`} o={o} pick={i} free={free} />)}</ul>
+      <CrowdSign id="hospital" at={(x) => crowdOf("hospital", a.seed, x)} now={now} pays className="mb-3" />
+      <ul className="grid gap-3 md:grid-cols-3 short:grid-cols-3">{aidOrders(a, crowd).slice(0, aidCount[crowd]).map((o, i) => <Order key={`${a.n}-${o.job}`} o={o} pick={i} free={free} />)}</ul>
       <section aria-label={t("Tangga ambulans", "The ladder")} className="mt-4"><h3 className="text-lg font-bold">{t("Dari Colt L300 sampai Alphard", "From the Colt L300 to the Alphard")}</h3><p className="mb-2 text-sm text-muted">{t("Setiap ambulans diganti selangkah demi selangkah. Mobil yang lebih bagus dibayar lebih mahal dan boleh ambil pesanan yang lebih besar.", "Every ambulance goes up one step at a time. A better car is paid more, and may take bigger requests.")}</p>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 short:grid-cols-6">{aidKinds.map((k, i) => <li key={k.id} data-step={k.id} data-owned={i <= best} className={clsx("flex flex-col items-center rounded-md border-2 p-2 text-center", i <= best ? "border-success bg-success-soft" : "border-line")}><AmbulancePicture kind={k.id} className="w-full max-w-32" /><b className="text-sm leading-4">{k.name}</b><span className="grow text-sm">×{k.pay.toLocaleString(lang)}</span>{i <= best ? <span className="flex items-center gap-1 text-sm font-bold"><Check aria-hidden className="size-4" strokeWidth={3} />{t("Punya", "Yours")}</span> : <Price amount={k.price || bays[0].price} currency="coins" />}{k.rentals > 0 && i > best && <span className="text-xs text-muted">{t(`${k.rentals} kali sewa`, `${k.rentals} rentals`)}</span>}</li>)}</ol></section>
       <p className="mt-3 text-sm text-muted">{t("Ambulans tetap bekerja waktu gamenya ditutup. Uangnya menunggu sampai kamu ambil.", "Ambulances keep working while the game is closed. The money waits until you collect it.")}</p>

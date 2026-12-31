@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { TruckIcon } from "@/components/ui/game-icons";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
+import { crowdOf } from "@/game/crowd";
 import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
-import { bodyName, HAUL, haulProfit, inGems, isBig, isFood, ROW, trucksBack, truckBays, truckJob, truckKinds, truckOffer, truckOrders, truckRank, truckRanks, truckStep, truckStories, type Truck, type TruckOrder } from "@/game/trucks";
+import { bodyName, HAUL, haulProfit, inGems, isBig, isFood, ROW, trucksBack, truckBays, truckJob, truckKinds, truckOffer, truckCount, truckOrders, truckRank, truckRanks, truckStep, truckStories, type Truck, type TruckOrder } from "@/game/trucks";
 
 /** The two ways to pay for a truck, coins or gems. Each needs a press of its own. */
 function PayTwo({ price, tag, what, go, children }: { price: number; tag: string; what: [string, string]; go: (gems: boolean, tag: string) => Promise<unknown>; children: React.ReactNode }) {
@@ -63,7 +65,7 @@ function Order({ o, pick, free }: { o: TruckOrder; pick: number; free: Truck[] }
 
 /** S146 and S147. Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD. */
 export function TruckWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = "Nadh Truck", a = state.fleet, [page, setPage] = useState(0);
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = "Nadh Truck", a = state.fleet, crowd = crowdOf("truck", a.seed, now), [page, setPage] = useState(0);
   if (state.tutorial < TUTORIAL_DONE || state.level < HAUL.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${HAUL.level}`, `Opens at level ${HAUL.level}`)}</p></GameWindow>;
   if (out?.fleet) {
     const d = out.fleet, gift = d.rank !== undefined ? truckRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -89,7 +91,8 @@ export function TruckWindow({ onClose }: { onClose: () => void }) {
         {pages > 1 && <div data-page={at + 1} className="flex items-center gap-2"><Button size="sm" variant="secondary" disabled={!at} aria-label={t("Truk sebelumnya", "Earlier trucks")} onClick={() => setPage(at - 1)}><ChevronLeft aria-hidden className="size-5" /></Button><span className="text-sm font-bold tabular-nums">{t("Halaman", "Page")} {at + 1}/{pages}</span><Button size="sm" variant="secondary" disabled={at === pages - 1} aria-label={t("Truk berikutnya", "More trucks")} onClick={() => setPage(at + 1)}><ChevronRight aria-hidden className="size-5" /></Button></div>}</div>
       <ul className="grid gap-3 min-[34rem]:grid-cols-2 lg:grid-cols-4 short:grid-cols-2">{shown.map((c) => <CarCard key={c.id} c={c} now={now} />)}{at === pages - 1 && shown.length < ROW && <NextCar />}</ul>
       <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold">{t("Yang mau menyewa", "Who wants to rent")}</h3><Button size="sm" variant="secondary" loading={pending === "pass-trucks"} onClick={() => act("passTrucks", { n: a.n }, "pass-trucks")}><RefreshCw aria-hidden className="size-4" />{t("Cari yang lain", "Look for others")}</Button></div>
-      <ul className="grid gap-3 min-[34rem]:grid-cols-2 lg:grid-cols-4 short:grid-cols-2">{truckOrders(a).map((o, i) => <Order key={`${a.n}-${o.job}`} o={o} pick={i} free={free} />)}</ul>
+      <CrowdSign id="truck" at={(x) => crowdOf("truck", a.seed, x)} now={now} pays className="mb-3" />
+      <ul className="grid gap-3 min-[34rem]:grid-cols-2 lg:grid-cols-4 short:grid-cols-2">{truckOrders(a, crowd).slice(0, truckCount[crowd]).map((o, i) => <Order key={`${a.n}-${o.job}`} o={o} pick={i} free={free} />)}</ul>
       <section aria-label={t("Tangga truk", "The ladder")} className="mt-4"><h3 className="text-lg font-bold">{t("Dari Colt L300 sampai UD Trucks", "From the Colt L300 to the UD")}</h3><p className="mb-2 text-sm text-muted">{t("Setiap truk diganti selangkah demi selangkah. Truk yang lebih besar dibayar lebih mahal dan boleh ambil pesanan yang lebih besar.", "Every truck goes up one step at a time. A bigger truck is paid more, and may take bigger requests.")}</p>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-7 short:grid-cols-7">{truckKinds.map((k, i) => <li key={k.id} data-step={k.id} data-owned={i <= best} className={clsx("flex flex-col items-center rounded-md border-2 p-2 text-center", i <= best ? "border-success bg-success-soft" : "border-line")}><TruckPicture kind={k.id} className="-mt-5 w-full max-w-32" /><b className="text-sm leading-4">{k.name}</b><span className="grow text-sm">×{k.pay.toLocaleString(lang)}</span>{i <= best ? <span className="flex items-center gap-1 text-sm font-bold"><Check aria-hidden className="size-4" strokeWidth={3} />{t("Punya", "Yours")}</span> : <span className="flex flex-wrap justify-center gap-x-2"><Price amount={k.price} currency="coins" /><Price amount={inGems(k.price)} currency="credits" /></span>}</li>)}</ol></section>
       <p className="mt-3 text-sm text-muted">{t("Truk tetap bekerja waktu gamenya ditutup. Uangnya menunggu sampai kamu ambil.", "Trucks keep working while the game is closed. The money waits until you collect it.")}</p>

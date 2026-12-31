@@ -5,9 +5,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
 import { TravelIcon } from "@/components/ui/game-icons";
 import { RoadPicture, VanPicture, type RoadVan } from "@/components/ui/travel-art";
+import { crowdOf } from "@/game/crowd";
 import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
@@ -92,6 +94,7 @@ export function TravelWindow({ onClose }: { onClose: () => void }) {
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title}>
       <RoadPicture vans={onRoad}>{people("jakarta")}{people("bandung")}</RoadPicture>
+      <CrowdSign id="travel" at={(x) => crowdOf("travel", s.seed, x)} now={now} className="mt-3" />
       {inn.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${inn.length} travel sudah sampai`, `${inn.length} ${inn.length === 1 ? "van has" : "vans have"} arrived`)}</p><Button loading={pending === "collect-vans"} onClick={collect}>{t("Ambil hasil", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <section aria-label={t("Usahamu", "Your business")} className="flex items-center gap-3 rounded-lg border-3 border-surface bg-linear-to-br from-[#12808d] to-[#0a4d57] p-3 text-on-hud shadow-pop"><TravelIcon className="size-14 shrink-0" /><div className="min-w-0 grow"><p className="wide text-lg leading-6">{t(...ranks[rank].name)}</p><p className="font-semibold">{t(`${formatAmount(s.riders, lang)} penumpang`, `${formatAmount(s.riders, lang)} ${s.riders === 1 ? "rider" : "riders"}`)} · <span data-total={s.profit}>{t("untung", "profit")} {formatAmount(s.profit, lang)}</span></p>

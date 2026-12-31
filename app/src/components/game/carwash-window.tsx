@@ -8,8 +8,9 @@ import { CarWashView } from "@/components/ui/carwash-art";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { SpongeIcon } from "@/components/ui/game-icons";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
-import { billOf, carSize, CARWASH, crews, crowdAt, crowdName, freeBays, freeWorkers, packOf, packs, powerOff, queueOf, quote, roomFor, sizeOf, sizes, takings, washed, washRank, washRanks, type Crew, type Customer } from "@/game/carwash";
+import { billOf, carSize, CARWASH, crews, crowdAt, crowdLevel, freeBays, freeWorkers, packOf, packs, powerOff, queueOf, quote, roomFor, sizeOf, sizes, takings, washed, washRank, washRanks, type Crew, type Customer } from "@/game/carwash";
 import { carModel } from "@/game/catalog";
 import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
@@ -68,7 +69,8 @@ export function CarWashWindow({ onClose }: { onClose: () => void }) {
       <CarWashView cars={w.cars} now={now} />
       {done.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${done.length} mobil sudah kinclong`, `${done.length} ${done.length === 1 ? "car is" : "cars are"} shiny clean`)}</p><Button loading={pending === "collect-wash"} onClick={collect}>{t("Ambil bayaran", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}
       {!w.washes && !w.cars.length && <p className="anim-pop mt-3 rounded-lg border-2 border-coins bg-warning-soft p-3 font-semibold">{t("Tempat cucinya sudah buka! Pilih mobil yang antre, tentukan jumlah pekerjanya, lalu tekan Cuci.", "The car wash is open! Choose cars from the queue, decide how many workers they get, then press Wash.")}</p>}
-      <div className="mt-3 grid grid-cols-3 gap-2">{stat(Droplets, t("Pengunjung", "Customers"), t(...crowdName(crowdAt(now))), "crowd")}{stat(Warehouse, t("Tempat kosong", "Free bays"), `${free}/${CARWASH.bays}`, "bays")}{stat(Users, t("Pekerja bebas", "Free workers"), `${workers}/${CARWASH.workers}`, "workers")}</div>
+      <CrowdSign id="wash" at={(x) => crowdLevel(crowdAt(w.seed, x))} now={now} className="mt-3" />
+    <div className="mt-2 grid grid-cols-3 gap-2">{stat(Droplets, t("Antrean", "Waiting"), `${queue.length}`, "queue")}{stat(Warehouse, t("Tempat kosong", "Free bays"), `${free}/${CARWASH.bays}`, "bays")}{stat(Users, t("Pekerja bebas", "Free workers"), `${workers}/${CARWASH.workers}`, "workers")}</div>
       <section aria-label={t("Tagihan listrik", "Electricity bill")} data-meter={w.meter} className={clsx("mt-3 flex flex-wrap items-center gap-3 rounded-lg border-2 p-3", dark ? "border-danger bg-danger-soft" : "border-line")}><Zap aria-hidden className={clsx("size-8 shrink-0", dark ? "text-danger" : "text-accent")} /><div className="min-w-0 grow basis-52"><p className="font-bold">{dark ? t("Listriknya padam! Bayar tagihannya dulu.", "The power is off! Pay the bill first.") : t("Tagihan listrik", "Electricity bill")}</p><div className="my-1 h-2.5 overflow-hidden rounded-pill bg-surface-sunken"><div className={clsx("h-full rounded-pill", used > 0.8 ? "bg-danger" : "bg-accent")} style={{ width: `${used * 100}%` }} /></div><p className="text-sm">{t(`${w.meter} dari ${CARWASH.meter} kWh. Kalau penuh, listrik padam sampai dibayar.`, `${w.meter} of ${CARWASH.meter} kWh. When it is full, the power goes off until you pay.`)}</p></div>
         <Button variant="secondary" disabled={!bill.kwh} loading={pending === `wash-bill-${w.meter}`} onClick={async () => { if (await act("payWashBill", { meter: w.meter }, `wash-bill-${w.meter}`)) play("coins"); }}>{bill.kwh < w.meter && bill.kwh > 0 ? t("Bayar sebagian", "Pay a part") : t("Bayar listrik", "Pay the bill")}<Price amount={bill.kwh ? bill.coins : bill.all} currency="coins" /></Button></section>
       <h3 className="mt-4 mb-2 text-lg font-bold">{t("Antrean", "The queue")} <span className="tabular-nums">{queue.length}</span></h3>

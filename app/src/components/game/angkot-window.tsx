@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { AngkotIcon } from "@/components/ui/game-icons";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
-import { ANGKOT, angkotJob, angkotKinds, angkotModel, angkotOffer, angkotOrders, angkotRank, angkotRanks, angkotRoute, angkotsBack, angkotStories, areaName, newAngkotPrice, PAGE, runProfit, tradePrice, wayOf, type Angkot, type AngkotJobId, type AngkotOrder, type Fuel, type RouteId } from "@/game/angkot";
+import { ANGKOT, angkotJob, angkotKinds, angkotModel, angkotOffer, angkotOrders, angkotRank, angkotRanks, angkotRoute, angkotShown, angkotsBack, angkotStories, areaName, newAngkotPrice, PAGE, runProfit, tradePrice, wayOf, type Angkot, type AngkotJobId, type AngkotOrder, type Fuel, type RouteId } from "@/game/angkot";
+import { crowdOf } from "@/game/crowd";
 import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
@@ -72,7 +74,7 @@ function Showroom({ car, onDone }: { car?: Angkot; onDone: () => void }) {
 
 /** S153 and S154. The Angkot Garage: the yard, what people want, every angkot of yours, and the showroom with all models. */
 export function AngkotWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), [shop, setShop] = useState<{ car?: number } | null>(null), [page, setPage] = useState(0), title = t("Garasi Angkot", "Angkot Garage"), a = state.angkot;
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), [shop, setShop] = useState<{ car?: number } | null>(null), [page, setPage] = useState(0), title = t("Garasi Angkot", "Angkot Garage"), a = state.angkot, crowd = crowdOf("angkot", a.seed, now), requests = angkotOrders(a, crowd);
   if (state.tutorial < TUTORIAL_DONE || state.level < ANGKOT.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${ANGKOT.level}`, `Opens at level ${ANGKOT.level}`)}</p></GameWindow>;
   if (out?.angkot) {
     const d = out.angkot, gift = d.rank !== undefined ? angkotRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -96,7 +98,8 @@ export function AngkotWindow({ onClose }: { onClose: () => void }) {
       <section aria-label={t("Usahamu", "Your business")} className="mt-3 flex items-center gap-3 rounded-lg border-3 border-surface bg-linear-to-br from-[#1f9d63] to-[#0b5a3b] p-3 text-on-hud shadow-pop"><AngkotIcon className="size-14 shrink-0" /><div className="min-w-0 grow"><p className="wide text-lg leading-6">{t(...angkotRanks[rank].name)}</p><p className="font-semibold">{t(`${formatAmount(a.rentals, lang)} kali disewa`, `Rented out ${formatAmount(a.rentals, lang)} ${a.rentals === 1 ? "time" : "times"}`)} · <span data-total={a.profit}>{t("untung", "profit")} {formatAmount(a.profit, lang)}</span></p>
         {next ? <><div className="mt-1.5 h-2.5 overflow-hidden rounded-pill bg-black/30"><div className="h-full rounded-pill bg-coins" style={{ width: `${((a.rentals - angkotRanks[rank].at) / (next.at - angkotRanks[rank].at)) * 100}%` }} /></div><p className="mt-1 text-sm">{t(`${next.at - a.rentals} kali lagi: ${next.name[0]}, bayaran +${Math.round((next.pay - 1) * 100)}%`, `${next.at - a.rentals} more: ${next.name[1]}, pay +${Math.round((next.pay - 1) * 100)}%`)}</p></> : <p className="mt-1 text-sm">{t("Semua orang di terminal mengenalmu.", "Everybody at the terminal knows you.")}</p>}</div></section>
       <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold">{t("Yang mau menyewa", "Who wants to rent")}</h3><Button size="sm" variant="secondary" loading={pending === "pass-angkots"} onClick={() => act("passAngkots", { n: a.n }, "pass-angkots")}><RefreshCw aria-hidden className="size-4" />{t("Cari yang lain", "Look for others")}</Button></div>
-      <ul className="grid gap-3 min-[34rem]:grid-cols-2 lg:grid-cols-4 short:grid-cols-2">{angkotOrders(a).map((o, i) => <Order key={`${a.n}-${o.job}`} o={o} pick={i} free={free} />)}</ul>
+      <CrowdSign id="angkot" at={(x) => crowdOf("angkot", a.seed, x)} now={now} pays className="mb-3" />
+      <ul className="grid gap-3 min-[34rem]:grid-cols-2 lg:grid-cols-4 short:grid-cols-2">{angkotShown[crowd].map((i) => <Order key={`${a.n}-${requests[i].job}`} o={requests[i]} pick={i} free={free} />)}</ul>
       <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold">{t("Angkotmu", "Your angkots")} {a.cars.length}/{ANGKOT.most}</h3>
         {pages > 1 && <div data-page={at + 1} className="flex items-center gap-2"><Button size="sm" variant="secondary" disabled={!at} aria-label={t("Angkot sebelumnya", "Earlier angkots")} onClick={() => setPage(at - 1)}><ChevronLeft aria-hidden className="size-5" /></Button><span className="text-sm font-bold tabular-nums">{t("Halaman", "Page")} {at + 1}/{pages}</span><Button size="sm" variant="secondary" disabled={at === pages - 1} aria-label={t("Angkot berikutnya", "More angkots")} onClick={() => setPage(at + 1)}><ChevronRight aria-hidden className="size-5" /></Button></div>}
         {room && <Button size="sm" onClick={() => setShop({})}><Plus aria-hidden className="size-4" strokeWidth={3} />{t("Tambah angkot", "Add an angkot")}</Button>}</div>

@@ -112,12 +112,14 @@ export const riders: Rider[] = [
 export type Order = { rider: number; mood: Mood; from: number; to: number; /** How far with the passenger, and in all. */ far: number; all: number; /** Seconds without a point off. */ par: number };
 export type Taxi = { seed: number; /** Counts every list of orders. */ n: number; /** Where you were last. */ at: number; rides: number; /** Rides with a rating of 4.5 or more. */ good: number; /** The latest ratings, in tenths. */ last: number[]; earned: number; day: string; used: number };
 export const newTaxi = (seed: number): Taxi => ({ seed, n: 0, at: 0, rides: 0, good: 0, last: [], earned: 0, day: "", used: 0 });
-/** Three people who want a ride now. Somebody always does. */
-export function ordersOf(t: Pick<Taxi, "seed" | "n" | "at">): Order[] {
+/** How many people want a ride, from a quiet moment to a very busy one, see crowd.ts. */
+export const orderCount = [2, 3, 4, 5] as const;
+/** The people who want a ride now. Somebody always does. The first ones stay the same however many there are. */
+export function ordersOf(t: Pick<Taxi, "seed" | "n" | "at">, count = 3): Order[] {
   const r = random((t.seed ^ Math.imul(t.n + 1, 0x9e3779b1)) >>> 0), pick = (n: number) => Math.floor(r() * n), out: Order[] = [], start = poseAt(places[t.at]);
-  for (let tries = 0; out.length < 3; tries++) {
+  for (let tries = 0; out.length < count; tries++) {
     const from = pick(places.length), to = pick(places.length), rider = pick(riders.length), mood = (["plain", "plain", "hurry", "calm"] as const)[pick(4)]; if (from === t.at || to === from || out.some((o) => o.rider === rider || o.from === from)) continue;
-    const go = routeTo(start, places[from]), e = go.turns.length ? go.turns[go.turns.length - 1] : go.d, trip = routeTo(poseAt(places[from], e), places[to]), want = [70, 110, 160][out.length]; if (tries < 60 && (go.far > 75 || trip.far > want || trip.far < want - 45)) continue;
+    const go = routeTo(start, places[from]), e = go.turns.length ? go.turns[go.turns.length - 1] : go.d, trip = routeTo(poseAt(places[from], e), places[to]), want = [70, 110, 160][out.length % 3]; if (tries < 60 * (1 + Math.floor(out.length / 3)) && (go.far > 75 || trip.far > want || trip.far < want - 45)) continue;
     const all = go.far + trip.far, cross = [...go.nodes, ...trip.nodes].filter((n) => lights.some((l) => l[0] === n[0] && l[1] === n[1])).length, corners = go.nodes.length + trip.nodes.length; out.push({ rider, mood, from, to, far: Math.round(trip.far), all: Math.round(all), par: Math.round((all / 4.3 + corners * 0.6 + cross * 4 + 14) * (mood === "hurry" ? 0.92 : mood === "calm" ? 1.15 : 1)) });
   }
   return out;

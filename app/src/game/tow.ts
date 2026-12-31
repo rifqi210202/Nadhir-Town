@@ -1,5 +1,6 @@
 // The tow truck. Somebody's car broke down in town: find the quickest way there, put it on the hook, and bring it home.
 // The map of a call follows from the player's own number, so only that number, the truck and the stars are saved.
+import { crowdOf } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { member, members } from "./kopdar.ts";
 import { random } from "./race.ts";
@@ -20,6 +21,8 @@ export const towRanks: { at: number; name: Text; coins: number; credits: number 
   { at: 0, name: ["Sopir derek baru", "New tow driver"], coins: 0, credits: 0 }, { at: 12, name: ["Penolong jalanan", "Helper of the road"], coins: 800, credits: 1 }, { at: 40, name: ["Andalan kota", "The town relies on you"], coins: 2500, credits: 2 },
   { at: 90, name: ["Pahlawan mogok", "Breakdown hero"], coins: 6000, credits: 3 }, { at: 180, name: ["Legenda derek", "Tow truck legend"], coins: 15000, credits: 5 },
 ];
+/** How long until the next call: on a busy moment somebody breaks down soon, on a quiet one it takes a while. */
+export const towWait = (seed: number, now: number) => TOW.next * [2, 1, 0.6, 0.35][crowdOf("tow", seed, now)];
 export const towRank = (stars: number) => towRanks.findLastIndex((r) => stars >= r.at);
 
 export type Tow = { seed: number; /** 0 is no truck yet. */ truck: number; /** The number of the next call, and when it comes. */ n: number; at: number; day: string; done: number; stars: number; jobs: number };
