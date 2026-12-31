@@ -1287,6 +1287,8 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - A window shows a small arrow while there is more below, because the owner could not tell whether a window was cut off or could be scrolled.
 - Playing every part at these sizes found real faults: the card of a neighbor covered the Go home button, the sign of the next plot covered a car, and the arrow for the next car lay on the zoom buttons.
 - The smallest step of the town map is 28rem wide on its side. The whole town in 280 px of height could not be read.
+- A window that closes under a double click hands the second half to the button below it. In the Mystery Box that bought another box. Buttons that spend or open something there now ignore a click with `detail` of 2.
+- On its side a message stands at the left, over the picture of a window, and only the newest one shows.
 - `e2e/android.mjs` keeps this from slipping back.
 
 ## Known limits

@@ -8,7 +8,8 @@ export const versions: Version[] = [
     ["Garasi lebih lega: tombol bulat berdiri di tepi layar dan tidak menutupi mobil.", "More room for the garage: the round buttons stand at the edge of the screen and off the cars."],
     ["Saat HP dimiringkan, tab pindah ke bilah judul, jadi toko, dealer, dan jendela lain mendapat lebih banyak tempat.", "With the phone on its side the tabs move into the title bar, so the shop, the dealers and other windows get more room."],
     ["Peta kunjungan dan test drive memenuhi layar. Panah kecil di bawah jendela memberi tahu kalau isinya masih ada.", "The town map and the test drive fill the screen. A small arrow at the bottom of a window tells you there is more."],
-    ["Kartu tetangga tidak lagi menutupi tombol Pulang saat HP dimiringkan.", "The card of a neighbor no longer covers the Go home button when the phone is on its side."]] },
+    ["Kartu tetangga tidak lagi menutupi tombol Pulang saat HP dimiringkan.", "The card of a neighbor no longer covers the Go home button when the phone is on its side."],
+    ["Ketukan ganda di Mystery Box dan Pasar mobil tidak lagi mengenai tombol di bawahnya, jadi koin tidak terpakai tanpa sengaja.", "A double tap in the Mystery Box and the car market no longer hits the button below, so no coins are spent by accident."]] },
   { id: "2.20", date: "2026-12-30", name: ["Distrik Bensin", "The Petrol District"], changes: [
     ["Distrik Bensin di Peta kunjungan: 34 dealer merek mobil bensin, masing-masing dengan gedung yang berbeda, ditambah pom bensin dan pasar ban.", "The Petrol District on the map: 34 dealers of petrol car brands, each in a different building, with a petrol station and a tire market."],
     ["115 mobil bensin baru yang gembul dalam 3D, dari Daihatsu Ayla sampai Lamborghini Revuelto. Setiap mobil bertanda Bensin.", "115 new chubby petrol cars in 3D, from the Daihatsu Ayla to the Lamborghini Revuelto. Each of them has a Petrol mark."],
