@@ -19,6 +19,8 @@ Buka http://localhost:3000. Tidak perlu login: progres tersimpan otomatis di bro
 
 Untuk mencoba dari HP di Wi-Fi yang sama, jalankan `npm run build` lalu `npm start`, dan buka alamat "Network" yang muncul di terminal. Mode `npm run dev` hanya bisa dibuka dari komputer itu sendiri.
 
+Sejak v2.21 semua layar disusun untuk HP Android zaman sekarang, tegak maupun miring, dari yang kecil (360 × 640) sampai yang panjang seperti iQOO 15R (360 × 786 dan 786 × 360). Panah kecil di bawah jendela berarti isinya masih ada, jadi geser ke atas.
+
 ## Menjadikannya situs online (GitHub Pages)
 
 1. Di GitHub, buka **Settings → Pages**. Pada **Source**, pilih **GitHub Actions**.

@@ -13,7 +13,7 @@ Semua di `app/src/game`. 93 modul dipakai langsung oleh APK lewat `@game/<nama>`
 | `daytime.ts` | `dayParts`, `partAt`, `lightOf`, `skyChoice`, `chooseSky`, `useSky`, `useDayPart` | Day and night in the garage. It follows the clock of the player's own device and only changes how things look, so nobody has to stay up for a reward. |
 | `i18n.tsx` | `useLang`, `useT`, `LangProvider`, `uid` |  |
 | `pictures.ts` | `pictures` | The pictures players use as a livery. They live next to the save in this browser, each under its own key, so the save itself stays small. |
-| `screen.ts` | `useScreen`, `toggleFull`, `turnScreen` |  |
+| `screen.ts` | `useShort`, `useScreen`, `toggleFull`, `turnScreen` |  |
 | `songs.ts` | `SONGS`, `SONG_SIZE`, `songName`, `songAfter`, `clock`, `shelf`, `measure` | The player's own songs. A song is far too large for the save, so they live in a database of this browser, next to it. They never leave the device. |
 | `sound.ts` | `useSoundChoice`, `chooseSound`, `wake`, `useSongs`, `nextSong`, `addSongs`, `dropSong`, `setMood`, `play`, `honk`, `enterRace`, `revs`, `squeal`, `bang`, `announce`, `cheer`, `leaveRace`, `LISTEN`, `gas`, `hush`, `listen`, `enterGame` | Starts and stops the sound. Browsers only allow it after a click, so nothing is created before the first one. |
 | `store.tsx` | `useGame`, `GameProvider`, `useNow` |  |
@@ -198,7 +198,7 @@ Semua di `app/src/game`. 93 modul dipakai langsung oleh APK lewat `@game/<nama>`
   Ekspor: cities, across, kinds, costOf, TRAVEL, spots, wib, startOf, easter, holidayOn, days, cuts, PROMO_DAYS, promoOn, dayInfo, calendar, newTravel, ranks, rankOf, waiting, fareOf, fewest, offerOf, stories, depart, profitOf, arrived, travelCalls, isTravel. Tipe: CityId, VanKind, DayKind, Promo, DayInfo, Trip, Van, Travel, Offer, TravelResult
 - **`trucks.ts`** (16 KB). Nadh Truck: trucks for hire. The business starts with one truck, a Colt L300 pickup. Every rental brings money, and with money you trade up: nothing else is asked, as the owner wants it. The same truck gets another body for every job: an open bed, a box, a cage for animals, or a kitchen. What people ask for follows from the …
   Ekspor: truckKinds, truckStep, HAUL, truckBays, inGems, truckCost, ROW, bodies, isFood, isBig, bodyName, truckJobs, truckJob, truckRanks, truckRank, newFleet, truckOrders, nextHauls, truckOffer, truckStories, truckOut, haulProfit, trucksBack, truckCalls, isFleet. Tipe: TruckKind, TruckBody, TruckJobId, Haul, Truck, Fleet, TruckOrder, FleetResult
-- **`versions.ts`** (126 KB). 
+- **`versions.ts`** (127 KB). 
   Ekspor: versions. Tipe: Version
 - **`vip.ts`** (3 KB). VIP: a rank for what you spend in the game. Only coins and gems count, there is no real money anywhere.
   Ekspor: VIP, NO_VIP, vips, MAX_VIP, vipLevel, vipNow, vipPay, vipGifts, spentOn. Tipe: Vip, VipLevel

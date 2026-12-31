@@ -32,8 +32,8 @@ export function BayMarker({ bay, state, icon, onPress }: { bay: string; state: B
   }[state.status];
   return (
     <button type="button" aria-label={label} onClick={onPress}
-      className={clsx("relative inline-flex h-11 items-center gap-1.5 overflow-hidden rounded-pill border-2 px-3.5 text-sm font-bold transition active:translate-y-px", view.look, state.status === "working" && "on-hud")}>
-      <Icon aria-hidden className={clsx("size-6 shrink-0", state.status === "ready" && "anim-bob")} strokeWidth={3.5} />
+      className={clsx("relative inline-flex h-11 items-center gap-1.5 overflow-hidden rounded-pill border-2 px-3.5 text-sm upright:h-10 upright:gap-1 upright:px-2.5 upright:text-xs short:h-10 short:gap-1 short:px-2.5 short:text-xs font-bold transition active:translate-y-px", view.look, state.status === "working" && "on-hud")}>
+      <Icon aria-hidden className={clsx("size-6 shrink-0 upright:size-5 short:size-5", state.status === "ready" && "anim-bob")} strokeWidth={3.5} />
       <span aria-hidden>{time || view.text}</span>
       {quick && <span aria-hidden className="-mr-1.5 inline-flex items-center gap-0.5 rounded-pill bg-hud px-1.5 py-0.5 text-on-hud"><Zap className="size-3.5 fill-coins text-coins" />+{quick.coins}</span>}
       {quick && <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-hud/30"><span className="block h-full bg-hud" style={{ width: `${quick.share * 100}%` }} /></span>}

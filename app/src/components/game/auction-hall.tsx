@@ -117,8 +117,8 @@ export function LotWindow({ lot, over, onClose }: { lot: Lot; over: boolean; onC
       <div className="mr-auto min-w-0 leading-5"><p className="text-sm text-muted">{t("Harga buka", "Opening price")}</p><Price amount={lot.start} currency="coins" className="text-xl" /></div>{no && <p className="text-sm font-semibold text-danger">{no}</p>}
       {!over && <Button disabled={!!no} loading={pending === "auction-join"} onClick={() => act("auctionJoin", { lot: lot.id }, "auction-join")}>{low && <Lock aria-hidden className="size-4" strokeWidth={3} />}{t("Ikut lelang", "Take a seat")}</Button>}</>}>
       <div className={split}>
-        <div className="min-w-0"><div className="showroom-floor [container-type:size] relative h-[min(36dvh,19rem)] overflow-hidden rounded-lg border-4 border-hud md:h-[min(46dvh,25rem)] short:h-[calc(100dvh-10.5rem)]"><Car3D inspect look={{ model: lot.model, paint: lot.paint, rim: lot.rim, fit: lot.fit }} name={m.name} /></div>
-          <p className="mt-1 flex items-center justify-center gap-1.5 text-center text-sm text-muted short:text-xs"><Hand aria-hidden className="size-4 shrink-0" />{t("Geser untuk memutar, cubit untuk zoom.", "Drag to turn, pinch to zoom.")}</p></div>
+        <div className="min-w-0"><div className="showroom-floor [container-type:size] relative h-[min(36dvh,19rem)] overflow-hidden rounded-lg border-4 border-hud md:h-[min(46dvh,25rem)] short:h-[calc(100dvh-7.5rem)]"><Car3D inspect look={{ model: lot.model, paint: lot.paint, rim: lot.rim, fit: lot.fit }} name={m.name} /></div>
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-center text-sm text-muted short:hidden"><Hand aria-hidden className="size-4 shrink-0" />{t("Geser untuk memutar, cubit untuk zoom.", "Drag to turn, pinch to zoom.")}</p></div>
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1"><RarityBadge rarity={m.rarity} /><span className="text-sm">{m.year} · {t(...classNames[m.class])} · {t(...lot.coat)}</span></p>
           <p className="mt-2 leading-5">“{t(...lot.story)}”</p>

@@ -112,7 +112,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
             "inset-x-0 bottom-0 max-h-[calc(100dvh-2rem-var(--st))] rounded-t-lg border-b-0 pb-[var(--sb)]",
             "md:inset-0 md:m-auto md:h-fit md:max-h-[80dvh] md:rounded-lg md:border-b-4 md:pb-0",
             // On its side a phone has no height to spare: big windows take the whole screen, small ones all of its height.
-            size === "sm" ? "short:inset-0 short:m-auto short:h-fit short:max-h-dvh short:max-w-120 short:rounded-lg" : "short:inset-0 short:m-0 short:h-dvh short:max-h-none short:max-w-none short:rounded-none short:border-0",
+            size === "sm" ? "short:inset-0 short:m-auto short:h-fit short:max-h-dvh short:max-w-120 short:rounded-lg short:[&_.stage>div]:max-w-[calc((100dvh-10rem)*1.15)]" : "short:inset-0 short:m-0 short:h-dvh short:max-h-none short:max-w-none short:rounded-none short:border-0",
             size === "sm" ? "md:max-w-110" : size === "md" ? "md:max-w-110 short:max-w-none" : size === "xl" ? "md:max-w-[min(1100px,calc(100vw-48px))]" : "md:max-w-[var(--l-window)]",
           )}>
           {list ? (

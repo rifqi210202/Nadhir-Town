@@ -38,9 +38,9 @@ export function WorkExhibit({ id, own, onStep, place, onBack, back, onBusiness, 
             <Car3D inspect faded={!open} work={look} picture={<WorkPicture {...look} className="mx-auto w-full max-w-90" />} name={name} />
             <p className={clsx("pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 rounded-pill px-2.5 text-sm leading-7 font-bold", own && whereIs(own, now) === "out" ? "bg-danger text-on-danger" : open ? "bg-success text-on-success" : "bg-hud text-on-hud")}>{open ? <Check aria-hidden className="size-4" strokeWidth={3.5} /> : <Lock aria-hidden className="size-4" strokeWidth={3} />}{own ? say(own, now) : mine.length ? t(`Punya ${mine.length}`, `${mine.length} owned`) : open ? t("Pernah jadi milikmu", "Once yours") : t("Terkunci", "Locked")}</p>
             {place[1] > 1 && <><button type="button" aria-label={t("Kendaraan sebelumnya", "Previous vehicle")} onClick={() => onStep(-1)} className={clsx(arrow, "left-2")}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>
-              <button type="button" aria-label={t("Kendaraan berikutnya", "Next vehicle")} onClick={() => onStep(1)} className={clsx(arrow, "right-2")}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button></>}
+              <button type="button" aria-label={t("Kendaraan berikutnya", "Next vehicle")} onClick={() => onStep(1)} className={clsx(arrow, "right-2 short:right-13")}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button></>}
           </div>
-          <p className="mt-1 flex items-center justify-center gap-1.5 text-center text-sm text-muted short:text-xs"><Hand aria-hidden className="size-4 shrink-0" />{t("Geser untuk memutar, cubit untuk zoom.", "Drag to turn, pinch to zoom.")}</p>
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-center text-sm text-muted short:hidden"><Hand aria-hidden className="size-4 shrink-0" />{t("Geser untuk memutar, cubit untuk zoom.", "Drag to turn, pinch to zoom.")}</p>
           {w.type === "bus" && open && <div className="mt-1.5 flex justify-center"><TeloletButton /></div>}
         </div>
         <div className="min-w-0">

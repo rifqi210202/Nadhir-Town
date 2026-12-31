@@ -45,7 +45,7 @@ export function customer(run: string) {
 }
 
 export function RoundTool({ label, onPress, dot, children }: { label: string; onPress: () => void; /** Something waits behind it. Say so in the label too. */ dot?: boolean; children: ReactNode }) {
-  return <button type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onPress(); }}
+  return <button type="button" data-tool aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onPress(); }}
     className="gloss-blue on-hud relative grid size-12 max-md:size-11 short:size-10 short:[&>svg]:scale-88 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110">{children}{dot && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</button>;
 }
 
@@ -64,7 +64,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
   const side = box.h < 480 && box.w > box.h, pad = side ? { top: visit || edit ? 48 : 36, bottom: visit ? 64 : 52 } : { top: 60, bottom: visit ? (visit.dig ? 320 : 230) : 100 }, high = view * TILE + WALL_PX + 40, fit = Math.min(1.7, (box.w - 16) / (view * 2 * TILE + 24), (box.h - pad.top - pad.bottom) / high), s = Math.max(0.1, fit * zoom), closest = Math.max(3.5, 1.7 / fit);
   const limit = (p: { x: number; y: number }, k = s) => { const mx = (view * TILE * k), my = (high * k) / 2; return { x: Math.max(-mx, Math.min(mx, p.x)), y: Math.max(-my, Math.min(my, p.y)) }; };
   const scaleBy = (f: number) => { const next = Math.max(1, Math.min(closest, zoom * f)); setPan((p) => (next === 1 ? { x: 0, y: 0 } : limit({ x: (p.x * next) / zoom, y: (p.y * next) / zoom }, fit * next))); setZoom(next); };
-  const origin = { x: box.w / 2 + (side && visit ? 140 : 0) + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
+  const origin = { x: box.w / 2 + (side && visit ? 160 : 0) + pan.x, y: pad.top + (box.h - pad.top - pad.bottom - high * s) / 2 + (WALL_PX + 10) * s + pan.y };
 
   // Editing on a phone starts closer, so one tile is big enough for a finger. A big garage on a small screen opens on the things in it.
   // Turning the phone starts the view afresh, because the old one was meant for the other shape.
@@ -200,7 +200,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             <div key={`dig-${id}`} className="absolute" style={{ left: c.x, top: c.y - 44, zIndex: 1000, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
               <button type="button" disabled={visit.dig!.off} aria-label={visit.dig!.label} title={visit.dig!.label} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(c)} onClick={(e) => { e.stopPropagation(); visit.dig!.onDig(id); }} className="gloss-cta anim-bob grid size-12 place-items-center rounded-pill border-3 border-surface text-on-cta shadow-pop hover:brightness-105 disabled:animate-none disabled:opacity-60 disabled:grayscale"><Search aria-hidden className="size-7" strokeWidth={3} /></button></div>); })}
           {/* The plot next door. The button is the sign on it. */}
-          {!edit && plot && onLand && (() => { const at = iso((n + plot.size) / 2, (n + plot.size) / 2), low = state.level < plot.level; return (
+          {!edit && plot && onLand && (() => { const mid = side || box.w < 480 ? plot.size - 0.4 : (n + plot.size) / 2 /* on a phone it keeps off the cars */, at = iso(mid, mid), low = state.level < plot.level; return (
             <div className="absolute w-max" style={{ left: at.x, top: at.y, zIndex: 950, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
               <button type="button" onClick={(e) => { e.stopPropagation(); onLand(); }} aria-label={low ? t(`Lahan dijual, terbuka di level ${plot.level}`, `Land for sale, opens at level ${plot.level}`) : t(`Lahan dijual, ${formatAmount(plot.price, "id")} koin`, `Land for sale, ${formatAmount(plot.price, "en")} coins`)} className="group/sign flex origin-bottom flex-col items-center rounded-md outline-offset-4 upright:scale-78 short:scale-78">
                 <span aria-hidden className="rounded-md border-3 border-[#7a4a28] bg-[#fff3d6] px-3 pt-0.5 pb-1 text-center leading-5 text-ink shadow-pop transition group-hover/sign:-translate-y-0.5 group-hover/sign:brightness-105">
@@ -249,7 +249,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
         ))}
       </div>
       {/* A tall phone has them in one column along the edge, so the garage stays in view. On a short screen they continue in a second column, away from the menu. */}
-      <div className={clsx(visit ? "top-[calc(8rem+var(--st))] short:top-48" : onLand ? "top-[calc(7.25rem+var(--st))] max-md:right-2 max-md:max-h-[calc(100dvh-13.5rem-var(--st)-var(--sb))] max-md:gap-1.5 tall:top-[calc(4.4rem+var(--st))] tall:max-h-[calc(100dvh-10.25rem-var(--st)-var(--sb))] short:top-2" : "top-[calc(14rem+var(--st))] short:top-2", "absolute right-3 z-10 flex max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5")}>
+      <div className={clsx(visit ? "top-[calc(8rem+var(--st))] short:top-48" : onLand ? "top-[calc(7.25rem+var(--st))] max-md:right-2 max-md:max-h-[calc(100dvh-13.5rem-var(--st)-var(--sb))] max-md:gap-1.5 tall:top-[calc(4.4rem+var(--st))] tall:max-h-[calc(100dvh-10.25rem-var(--st)-var(--sb))] short:top-2" : "top-[calc(14rem+var(--st))] short:top-2", "pointer-events-none absolute right-3 z-10 flex [&>*]:pointer-events-auto max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5")}>
         {onPhoto && <RoundTool label={pagesReady(state) ? t("Foto garasi, ada hadiah album", "Garage photo, an album reward is waiting") : t("Foto garasi", "Garage photo")} dot={pagesReady(state) > 0} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );
