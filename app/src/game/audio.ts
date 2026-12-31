@@ -108,9 +108,15 @@ export type Job = { bay: number; /** The minute the customer came, or 0 for a ca
 /** What happened in this month so far. `wage` is what is owed to people who already left. */
 export type Use = { week: number; jobs: number; in: number; parts: number; kwh: number; wage: number };
 export type Bill = { week: number; jobs: number; in: number; parts: number; power: number; care: number; wage: number; due: number; paid?: number; fine?: number };
-export type AudioShop = { seed: number; jobs: Job[]; /** Customers who were served and could still be waiting. */ served: number[]; done: number; stars: number; staff: Staff[]; open: Vacancy[]; use: Use; /** The newest first. */ bills: Bill[]; /** Pays the bills by itself. */ auto: boolean };
+/** A shop with bays, a team and books. The interior shop is one as well, with jobs of its own, see interior.ts. */
+export type Shop<J> = { seed: number; jobs: J[]; /** Customers who were served and could still be waiting. */ served: number[]; done: number; stars: number; staff: Staff[]; open: Vacancy[]; use: Use; /** The newest first. */ bills: Bill[]; /** Pays the bills by itself. */ auto: boolean };
+export type AudioShop = Shop<Job>;
+type Work = Pick<Job, "bay" | "car" | "by" | "end">;
+/** What a job in any of the shops has, whatever is being fitted. */
+export type AnyJob = Omit<Job, "item" | "brand">;
 const noUse = (week: number): Use => ({ week, jobs: 0, in: 0, parts: 0, kwh: 0, wage: 0 });
-export const newAudio = (seed: number): AudioShop => ({ seed, jobs: [], served: [], done: 0, stars: 0, staff: [], open: [], use: noUse(0), bills: [], auto: false });
+export const newShop = <J,>(seed: number): Shop<J> => ({ seed, jobs: [], served: [], done: 0, stars: 0, staff: [], open: [], use: noUse(0), bills: [], auto: false });
+export const newAudio = (seed: number): AudioShop => newShop(seed);
 
 export const hasAdmin = (w: Pick<AudioShop, "staff">) => w.staff.some((p) => p.role === "admin");
 /** How many customers wait when nobody is served. */
@@ -145,14 +151,14 @@ export function starsFor(c: Pick<Customer, "item" | "tier" | "wish">, brand: Bra
 const tips = [0, 0, 0, 0, 0.04, 0.1];
 export const tipFor = (stars: number, price: number, admin: boolean) => Math.round(price * tips[stars] * (admin ? 1.5 : 1));
 
-export const freeBays = (w: Pick<AudioShop, "jobs">) => Array.from({ length: AUDIO.bays }, (_, i) => i + 1).filter((b) => !w.jobs.some((j) => j.bay === b));
+export const freeBays = (w: { jobs: Pick<Job, "bay">[] }) => Array.from({ length: AUDIO.bays }, (_, i) => i + 1).filter((b) => !w.jobs.some((j) => j.bay === b));
 /** Somebody works on one car at a time, and is free when it is done. */
-export const busyWith = (w: Pick<AudioShop, "jobs">, who: number, now: number) => w.jobs.find((j) => j.by === who && now < j.end);
+export const busyWith = <J extends Pick<Job, "by" | "end">>(w: { jobs: J[] }, who: number, now: number) => w.jobs.find((j) => j.by === who && now < j.end);
 export const handsOf = (w: Pick<AudioShop, "staff">) => [handOf(w, 0)!, ...w.staff.filter((p) => p.role !== "admin")];
-export const freeHands = (w: Pick<AudioShop, "staff" | "jobs">, now: number) => handsOf(w).filter((p) => !busyWith(w, p.who, now));
-export const doneJobs = (w: Pick<AudioShop, "jobs">, now: number) => w.jobs.filter((j) => now >= j.end);
+export const freeHands = (w: Pick<AudioShop, "staff"> & { jobs: Work[] }, now: number) => handsOf(w).filter((p) => !busyWith(w, p.who, now));
+export const doneJobs = <J extends Pick<Job, "end">>(w: { jobs: J[] }, now: number) => w.jobs.filter((j) => now >= j.end);
 /** What a customer's car brings in at the till. */
-export const takings = (j: Job) => j.price + j.tip - j.parts;
+export const takings = (j: Pick<Job, "price" | "tip" | "parts">) => j.price + j.tip - j.parts;
 
 // The books.
 const spanOf = (from: number, to: number, week: number) => Math.max(0, Math.min(1, (Math.min(to, weekEnd(week)) - Math.max(from, weekEnd(week - 1))) / (weekEnd(week) - weekEnd(week - 1))));
@@ -172,14 +178,14 @@ export const stopped = (w: Pick<AudioShop, "bills">, now: number) => unpaid(w).s
 /** The last day to pay. Whoever was away for a while still gets two days. */
 export const dueAt = (week: number, grace: number, now: number) => Math.max(weekEnd(week - 1) + grace, now + 2 * DAY);
 /** Closes the month that is over and writes its bill. Your own cars that are done drive out by themselves. */
-export function settleAudio(w: AudioShop, now: number) {
+export function settleAudio<J extends Work>(w: Shop<J>, now: number) {
   if (w.jobs.some((j) => j.car && now >= j.end)) w.jobs = w.jobs.filter((j) => !j.car || now < j.end);
   const week = weekOf(now), u = w.use; if (week <= u.week) return;
   if (u.week && u.jobs) { const { power, care, wage } = costsOf(w, weekEnd(u.week)), all = [{ week: u.week, jobs: u.jobs, in: u.in, parts: u.parts, power, care, wage, due: dueAt(week, AUDIO.grace, now) }, ...w.bills]; w.bills = all.filter((b, i) => i < AUDIO.log || b.paid === undefined).slice(0, 60); }
   w.use = noUse(week);
 }
 /** The books as they are now, without changing the save. */
-export const booksNow = (w: AudioShop, now: number): AudioShop => { if (weekOf(now) <= w.use.week && !w.jobs.some((j) => j.car && now >= j.end)) return w; const x = structuredClone(w); settleAudio(x, now); return x; };
+export const booksNow = <J extends Work>(w: Shop<J>, now: number): Shop<J> => { if (weekOf(now) <= w.use.week && !w.jobs.some((j) => j.car && now >= j.end)) return w; const x = structuredClone(w); settleAudio(x, now); return x; };
 
 // The player's own cars.
 /** What is in a car: the brand of every part. Coaxial and component speakers do not go together. */
@@ -204,14 +210,16 @@ export const audioCalls = (s: Pick<State, "audio">, now: number) => { const w = 
 export type AudioResult = { jobs: Job[]; pay: number; tips: number; parts: number; stars: number; profit: number; /** The new rank. */ rank?: number };
 
 const whole = (n: unknown, most = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && (n as number) >= 0 && (n as number) <= most, big = 2 ** 32;
-export const isAudio = (x: unknown): x is AudioShop => {
-  const w = x as AudioShop; if (!w || typeof w !== "object" || ![w.seed, w.done, w.stars].every((n) => whole(n)) || w.stars > w.done * 5 || typeof w.auto !== "boolean" || ![w.jobs, w.served, w.staff, w.open, w.bills].every(Array.isArray) || w.served.length > 500 || !w.served.every((n) => whole(n))) return false;
+/** `fits` looks at what only this kind of shop writes down for a job. */
+export const isShop = <J extends Job | Omit<Job, "item" | "brand">>(x: unknown, fits: (j: J) => boolean): x is Shop<J> => {
+  const w = x as Shop<J>; if (!w || typeof w !== "object" || ![w.seed, w.done, w.stars].every((n) => whole(n)) || w.stars > w.done * 5 || typeof w.auto !== "boolean" || ![w.jobs, w.served, w.staff, w.open, w.bills].every(Array.isArray) || w.served.length > 500 || !w.served.every((n) => whole(n))) return false;
   const role = (r: unknown) => roles.some((q) => q.id === r), uses = (u: Use) => !!u && typeof u === "object" && [u.week, u.jobs, u.in, u.parts, u.kwh, u.wage].every((n) => whole(n));
   return uses(w.use) && w.staff.length <= AUDIO.team && w.staff.every((p) => p && whole(p.who, big) && p.who > 0 && role(p.role) && whole(p.skill, 5) && p.skill > 0 && whole(p.pay, 1e5) && whole(p.since)) && new Set(w.staff.map((p) => p.who)).size === w.staff.length && roles.every((r) => placesFor(w, r.id) >= 0)
     && w.open.length <= roles.length && w.open.every((v) => v && role(v.role) && whole(v.at)) && new Set(w.open.map((v) => v.role)).size === w.open.length
     && w.bills.length <= 60 && w.bills.every((b) => b && [b.week, b.jobs, b.in, b.parts, b.power, b.care, b.wage, b.due].every((n) => whole(n)) && (b.paid === undefined || whole(b.paid)) && (b.fine === undefined || whole(b.fine)))
-    && w.jobs.length <= AUDIO.bays && new Set(w.jobs.map((j) => j?.bay)).size === w.jobs.length && w.jobs.every((j) => j && [j.bay, j.id, j.by, j.start, j.end, j.price, j.parts, j.kwh, j.stars, j.tip].every((n) => whole(n)) && j.bay >= 1 && j.bay <= AUDIO.bays && j.end > j.start && j.stars <= 5 && j.price < 20_000 && j.tip <= j.price && (j.car === undefined || typeof j.car === "string") && items.some((i) => i.id === j.item) && brands.some((b) => b.id === j.brand) && /^#[0-9a-f]{6}$/i.test(j.paint));
+    && w.jobs.length <= AUDIO.bays && new Set(w.jobs.map((j) => j?.bay)).size === w.jobs.length && w.jobs.every((j) => j && [j.bay, j.id, j.by, j.start, j.end, j.price, j.parts, j.kwh, j.stars, j.tip].every((n) => whole(n)) && j.bay >= 1 && j.bay <= AUDIO.bays && j.end > j.start && j.stars <= 5 && j.price < 20_000 && j.tip <= j.price && (j.car === undefined || typeof j.car === "string") && fits(j) && /^#[0-9a-f]{6}$/i.test(j.paint));
 };
+export const isAudio = (x: unknown): x is AudioShop => isShop<Job>(x, (j) => items.some((i) => i.id === j.item) && brands.some((b) => b.id === j.brand));
 
 /** What a car sounds like, for the test in the shop: how low and how high it goes, how loud and clean it is, and whether it was tuned. All from 0 to 1. */
 export type Voice = { low: number; high: number; loud: number; clean: number; tuned: number };

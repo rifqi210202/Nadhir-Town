@@ -332,7 +332,7 @@ Satu asuransi untuk satu mobil, 7 atau 30 hari (30 hari lebih murah per harinya)
 
 ## Beli lahan untuk usahamu
 
-Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi Angkot, Terminal Bus, Cuci Mobil Kinclong, dan Spesialis Audio Mobil, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
+Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi Angkot, Terminal Bus, Cuci Mobil Kinclong, Spesialis Audio Mobil, dan Spesialis Desain Interior Mobil, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
 
 | Usaha | Terbuka di level | Harga lahan | Lama dibangun |
 |---|---|---|---|
@@ -344,9 +344,10 @@ Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi
 | Spesialis Audio Mobil | 6 | 5.000 koin atau 10 gems | 10 jam |
 | Rumah sakit (sewa ambulans) | 6 | 2.000 koin | 8 jam |
 | Nadh Truck (sewa truk dan food truck) | 7 | 3.000 koin | 14 jam |
+| Spesialis Desain Interior Mobil | 7 | 5.500 koin atau 11 gems | 11 jam |
 | Terminal Bus (PO bus AKAP) | 7 | 6.000 koin | 16 jam |
 
-Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 8 tempat kosong. Di sana terlihat proyeknya lengkap dengan derek bangunan dan sisa waktunya. Pembangunan tetap berjalan walau gamenya ditutup, dan usahanya bisa dipakai setelah gedungnya jadi. Tidak mau menunggu? Tekan **Percepat** di Toko atau di proyeknya: 1 gems untuk setiap jam yang tersisa.
+Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 10 tempat kosong. Di sana terlihat proyeknya lengkap dengan derek bangunan dan sisa waktunya. Pembangunan tetap berjalan walau gamenya ditutup, dan usahanya bisa dipakai setelah gedungnya jadi. Tidak mau menunggu? Tekan **Percepat** di Toko atau di proyeknya: 1 gems untuk setiap jam yang tersisa.
 
 Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi dan tetap di tempatnya. Tempat lain, seperti bioskop dan sekolah mengemudi, selalu ada di peta.
 
@@ -409,6 +410,39 @@ Harga dan lamanya berubah menurut merek, nama usahamu, ukuran mobil, dan pekerja
 
 Mereknya nama sungguhan, tanpa logo dan tanpa tulisan di alatnya. Kalau game mau dirilis ke publik, periksa dulu izin memakai namanya.
 
+## Spesialis Desain Interior Mobil
+
+Usaha interior mobil di **Peta kunjungan** (v2.23), terbuka di level 7. Lahannya 5.500 koin **atau 11 gems**, dibangun 11 jam, dan bisa dipercepat dengan gems. Cara mainnya sama dengan Spesialis Audio Mobil: 4 tempat, antrean pelanggan, karyawan, promo, dan tagihan bulanan.
+
+1. Tekan **Interior Mobil** di peta, lalu pilih pelanggan di antrean.
+2. Pilih **bahan** dan **siapa yang mengerjakan**. Atap mobilnya terbuka, jadi kabinnya terlihat dalam 3D. Geser untuk memutar.
+3. Tekan **Pasang**, tunggu selesai, lalu **ambil bayaran**.
+
+| Pekerjaan | Harga dasar | Lama dasar |
+|---|---|---|
+| Jok & Sarung Jok | 420 koin | 24 menit |
+| Setir | 190 koin | 10 menit |
+| Dasbor & Trim | 320 koin | 18 menit |
+| Panel Pintu | 260 koin | 16 menit |
+| Karpet | 170 koin | 10 menit |
+| Plafon | 240 koin | 16 menit |
+| Lampu Ambient | 220 koin | 14 menit |
+| Paket Full Interior | 1.640 koin | 80 menit |
+
+| Kelas | Bahan |
+|---|---|
+| Entry | Kain Jacquard, Kulit Sintetis, Karet TPE, LED Satu Warna |
+| Mid | Kulit Asli, Suede, Beludru, Kayu Asli, LED Neon |
+| High | Kulit Nappa, Alcantara, Serat Karbon, Karpet Wol, Lampu Bintang |
+
+Setiap bahan punya beberapa warna, dan teksturnya terlihat di model 3D-nya.
+
+- **Mobilku:** ganti bagian kabin mobilmu sendiri satu per satu, atau sekaligus lewat paket lengkap. Bayarnya bahan saja, dengan **koin atau gems**. Pilihanmu langsung tampak di kabin 3D, lalu tersimpan di mobil itu. Nilai nyamannya 0 sampai 100.
+- **Karyawan:** 3 tukang interior, 1 penjahit jok, dan 1 kasir.
+- **Semua mobil di game** bisa dibuka kabinnya, termasuk mobil listrik dan mobil bensin. Mobil bermesin tengah punya dua kursi.
+
+Alcantara adalah merek dagang. Kalau game mau dirilis ke publik, periksa dulu izin memakai namanya.
+
 ## Keuangan, biaya operasional, dan pajak
 
 Tombol **Keuangan** ada di garasi mulai level 5. Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.
@@ -416,7 +450,7 @@ Tombol **Keuangan** ada di garasi mulai level 5. Satu bulan di game sama dengan 
 | Tab | Isi |
 |---|---|
 | Ringkasan | koin sekarang, tagihan, yang perlu disiapkan, dan peringatan kalau koin hampir habis |
-| Operasional | pemasukan dan pengeluaran toko audio: Listrik & Utilitas, air dan perawatan alat, Gaji Karyawan |
+| Operasional | pemasukan dan pengeluaran toko audio dan toko interior, masing-masing sendiri: Listrik & Utilitas, air dan perawatan alat, Gaji Karyawan |
 | Pajak | tagihan pajak, perkiraan bulan ini, dan pajak setiap mobil |
 | Riwayat | tagihan yang lalu beserta dendanya |
 
@@ -426,13 +460,13 @@ Tombol **Keuangan** ada di garasi mulai level 5. Satu bulan di game sama dengan 
 | Pajak Bangunan (PBB) | 1% dari harga lahan usaha, ditambah garasi dan lantai atasnya |
 | Pajak Usaha (PPh UMKM) | 0,5% dari koin yang masuk, kalau punya usaha |
 | Pajak Reklame | 25 koin untuk setiap usaha yang berdiri |
-| Pajak Barang Mewah | mobil mulai 60.000 koin, pelek eksklusif, dan audio kelas High |
+| Pajak Barang Mewah | mobil mulai 60.000 koin, pelek eksklusif, serta audio dan interior kelas High |
 
 - Tagihannya datang setiap Senin. Biaya operasional dibayar paling lambat Rabu, pajak paling lambat Kamis. Kalau kamu baru membuka game sesudahnya, kamu tetap punya dua hari.
 - Tekan **Bayar**, atau nyalakan **Bayar otomatis**.
-- Telat membayar operasional kena denda 10%, dan tempat audionya tidak bisa menerima mobil baru sampai dibayar. Telat membayar pajak kena denda 10% setiap minggu, paling banyak 50%.
+- Telat membayar operasional kena denda 10%, dan toko itu tidak bisa menerima mobil baru sampai dibayar. Telat membayar pajak kena denda 10% setiap minggu, paling banyak 50%.
 - Pajak sebulan paling banyak 15% dari koin yang masuk. Mobil dan usahamu tidak pernah disita.
-- Bulan tanpa pemasangan berarti toko audionya libur, jadi tidak ada tagihan operasional.
+- Bulan tanpa pemasangan berarti tokonya libur, jadi tidak ada tagihan operasional.
 
 ## Cuci Mobil Kinclong
 

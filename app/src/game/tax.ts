@@ -2,6 +2,7 @@
 // The owner of the game asked for a due date, a history, paying by hand or by itself, and a fine for whoever is late.
 // A month of the game is one real week, from Monday to Monday. Only the last month you played in is counted, so nobody comes back to a pile of bills, and a month never costs more than a share of what came in.
 import { dueAt, topParts } from "./audio.ts";
+import { topPieces } from "./interior.ts";
 import { isElectric } from "./charge.ts";
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
@@ -19,7 +20,7 @@ export const taxes: { id: TaxId; name: Text; short: Text; says: Text }[] = [
   { id: "land", name: ["Pajak Bangunan (PBB)", "Property Tax"], short: ["Bangunan", "Property"], says: ["1% dari harga lahan usaha, ditambah garasi dan lantai atasnya.", "1% of the price of your business land, plus the garage and its upper floor."] },
   { id: "biz", name: ["Pajak Usaha (PPh UMKM)", "Business Tax"], short: ["Usaha", "Business"], says: ["0,5% dari uang yang masuk bulan ini, kalau kamu punya usaha.", "0.5% of what came in this month, if you own a business."] },
   { id: "sign", name: ["Pajak Reklame", "Sign Tax"], short: ["Reklame", "Signs"], says: [`${TAX.sign} koin untuk setiap papan nama usaha yang berdiri.`, `${TAX.sign} coins for the sign on every business.`] },
-  { id: "luxury", name: ["Pajak Barang Mewah", "Luxury Tax"], short: ["Mewah", "Luxury"], says: ["Untuk mobil mulai 60.000 koin, pelek eksklusif, dan audio kelas High.", "For cars from 60,000 coins on, exclusive rims, and audio in the High tier."] },
+  { id: "luxury", name: ["Pajak Barang Mewah", "Luxury Tax"], short: ["Mewah", "Luxury"], says: ["Untuk mobil mulai 60.000 koin, pelek eksklusif, serta audio dan interior kelas High.", "For cars from 60,000 coins on, exclusive rims, and audio and interiors in the High tier."] },
 ];
 export type Sums = Record<TaxId, number>;
 /** `off` is what the cap took away. */
@@ -32,7 +33,7 @@ const steps = (i: number) => Math.min(2, 1 + i * 0.05);
 export const carTax = (model: string, i: number) => { const m = cat.carModel(model), n = m.price * 0.003 * steps(i) * (isElectric({ model }) ? 0.2 : 1); return Math.max(5, Math.round(n)); };
 type Seen = Pick<State, "cars" | "land" | "lot" | "loft" | "stats" | "tax">;
 const here = (s: Pick<State, "land">, now: number) => lands.filter((l) => { const p = plotOf(s, l.id); return p && now >= p.ready; });
-export const luxuryOf = (c: State["cars"][number]) => { const m = cat.carModel(c.model), rims = cat.gemRims.filter((r) => c.rims?.includes(r.id)).length; return (m.price >= TAX.rich ? Math.round(m.price * 0.003) : 0) + rims * TAX.rim + topParts(c.audio) * TAX.part; };
+export const luxuryOf = (c: State["cars"][number]) => { const m = cat.carModel(c.model), rims = cat.gemRims.filter((r) => c.rims?.includes(r.id)).length; return (m.price >= TAX.rich ? Math.round(m.price * 0.003) : 0) + rims * TAX.rim + (topParts(c.audio) + topPieces(c.interior)) * TAX.part; };
 /** What every tax comes to if the month ended now, before the cap. */
 export function sumsNow(s: Seen, now: number): Sums {
   const open = here(s, now), dear = [...s.cars].sort((a, b) => cat.carModel(b.model).price - cat.carModel(a.model).price), floor = s.loft.size ? lofts[s.loft.size - 1].price : 0;
