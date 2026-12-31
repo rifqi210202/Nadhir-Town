@@ -3,9 +3,9 @@ import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
 import { weekEnd, weekOf } from "./league.ts";
 import { random } from "./race.ts";
-import { weekFill } from "./tasks.ts";
+import { taskXp, weekFill } from "./tasks.ts";
 
-type Pay = { coins: number; credits?: number };
+type Pay = { coins: number; credits?: number; xp?: number };
 /** `level` is where the things it asks for open. */
 type Quest = cat.Mission & { level: number };
 /** This one comes back every week. */
@@ -30,7 +30,7 @@ export function questsOn(week: number, level: number): Quest[] {
   return weekFill([always, ...Array.from({ length: 4 }, () => pool.splice(Math.floor(r() * pool.length), 1)[0])], week, level);
 }
 function board(x: State["quest"]) {
-  const list = questsOn(x.week, x.level).map((q) => { const n = Math.min(q.target, x.counts[q.event] ?? 0); return { m: q, n, done: n >= q.target, claimed: x.claimed.includes(q.id), pay: { coins: grow(q.coins, x.level) } as Pay }; }), full = list.filter((q) => q.done).length;
+  const list = questsOn(x.week, x.level).map((q) => { const n = Math.min(q.target, x.counts[q.event] ?? 0); return { m: q, n, done: n >= q.target, claimed: x.claimed.includes(q.id), pay: { coins: grow(q.coins, x.level), ...(q.credits && { credits: q.credits }), ...(q.xp && { xp: taskXp(q.xp, x.level) }) } as Pay }; }), full = list.filter((q) => q.done).length;
   return { list, full, goals: WEEK_GOALS.filter((g) => g.at <= list.length).map((g) => ({ ...g, done: full >= g.at, claimed: x.claimed.includes(g.id) })) };
 }
 /** Everything finished but not collected yet, by id. */
@@ -38,7 +38,7 @@ const due = (x: State["quest"]) => { const b = board(x); return [...b.list.map((
 /** The week as it stands now. What was finished but not collected in an older week waits in `left`. */
 export function questNow(s: Pick<State, "quest" | "level">, now: number): State["quest"] {
   const x = s.quest, week = weekOf(now); if (week <= x.week) return x;
-  const left = { ...x.left }; for (const q of due(x)) { left.coins += q.pay.coins; left.credits += q.pay.credits ?? 0; }
+  const left = { ...x.left }; for (const q of due(x)) { left.coins += q.pay.coins + (q.pay.xp ?? 0) /* XP that was never collected becomes coins */; left.credits += q.pay.credits ?? 0; }
   return { week, level: s.level, counts: {}, claimed: [], left };
 }
 /** For the window: the missions, the goals, and when new ones come. */

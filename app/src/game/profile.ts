@@ -183,7 +183,10 @@ export const titles: Title[] = [
   { id: "sultan", name: ["Sultan Garasi", "Sultan of Garages"], rarity: "legendary", how: ["Capai VIP 10", "Reach VIP 10"], target: 10, of: (s) => vipLevel(s.vip.spent) },
   ...diffs.map((x, i): Title => ({ id: `nascar-${x.id}`, name: [["Juara Dunia NASCAR (Easy)", "NASCAR World Champion (Easy)"], ["Juara Dunia NASCAR (Medium)", "NASCAR World Champion (Medium)"], ["Raja Dunia NASCAR (Hard)", "NASCAR World King (Hard)"]][i] as [string, string], rarity: (["rare", "epic", "legendary"] as const)[i], how: [`Jadi juara dunia NASCAR di ${x.name[0]}`, `Become NASCAR world champion on ${x.name[1]}`], target: 1, of: (s) => titlesOf(s.nascar, x.id) })),
   ...f1Diffs.map((x, i): Title => ({ id: `f1-${x.id}`, name: [["Juara Dunia F1 (Easy)", "F1 World Champion (Easy)"], ["Juara Dunia F1 (Medium)", "F1 World Champion (Medium)"], ["Raja Dunia F1 (Hard)", "F1 World King (Hard)"]][i] as [string, string], rarity: (["rare", "epic", "legendary"] as const)[i], how: [`Jadi juara dunia F1 di ${x.name[0]}`, `Become F1 world champion on ${x.name[1]}`], target: 1, of: (s) => f1Titles(s.f1, x.id) })),
-  { id: "eternal", name: ["Legenda Garasi", "Garage Legend"], rarity: "legendary", how: ["Capai level 100", "Reach level 100"], target: cat.MAX_LEVEL, of: (s) => s.level },
+  { id: "eternal", name: ["Legenda Garasi", "Garage Legend"], rarity: "legendary", how: ["Capai level 100", "Reach level 100"], target: 100, of: (s) => s.level },
+  { id: "polar", name: ["Penguasa Kutub", "Ruler of the Poles"], rarity: "epic", how: ["Selesaikan 500 servis AC", "Finish 500 AC services"], target: 500, of: n("ac_done") },
+  { id: "dealmaker", name: ["Jago Nego", "Master of Deals"], rarity: "rare", how: ["Menangkan 10 nego gaji di atas tarif normal", "Win 10 pay talks above the usual rate"], target: 10, of: n("side_deal") },
+  { id: "beyond", name: ["Dewa Garasi", "Garage Deity"], rarity: "legendary", how: ["Capai level 200", "Reach level 200"], target: cat.MAX_LEVEL, of: (s) => s.level },
 ];
 export const title = (id: string) => { const x = titles.find((y) => y.id === id); if (!x) throw new Error(`Unknown title: ${id}`); return x; };
 export const hasTitle = (s: State, x: Title) => x.of(s) >= x.target;

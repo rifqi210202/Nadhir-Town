@@ -332,7 +332,7 @@ Satu asuransi untuk satu mobil, 7 atau 30 hari (30 hari lebih murah per harinya)
 
 ## Beli lahan untuk usahamu
 
-Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi Angkot, Terminal Bus, Cuci Mobil Kinclong, Spesialis Audio Mobil, dan Spesialis Desain Interior Mobil, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
+Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi Angkot, Terminal Bus, Cuci Mobil Kinclong, Spesialis Audio Mobil, Spesialis Desain Interior Mobil, dan Spesialis AC, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
 
 | Usaha | Terbuka di level | Harga lahan | Lama dibangun |
 |---|---|---|---|
@@ -345,6 +345,7 @@ Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi
 | Rumah sakit (sewa ambulans) | 6 | 2.000 koin | 8 jam |
 | Nadh Truck (sewa truk dan food truck) | 7 | 3.000 koin | 14 jam |
 | Spesialis Desain Interior Mobil | 7 | 5.500 koin atau 11 gems | 11 jam |
+| Spesialis AC | 8 | 7.500 koin atau 15 gems | 18 jam |
 | Terminal Bus (PO bus AKAP) | 7 | 6.000 koin | 16 jam |
 
 Bayarnya cukup sekali. Letaknya di **Peta kunjungan** acak, di salah satu dari 10 tempat kosong. Di sana terlihat proyeknya lengkap dengan derek bangunan dan sisa waktunya. Pembangunan tetap berjalan walau gamenya ditutup, dan usahanya bisa dipakai setelah gedungnya jadi. Tidak mau menunggu? Tekan **Percepat** di Toko atau di proyeknya: 1 gems untuk setiap jam yang tersisa.
@@ -353,7 +354,7 @@ Usaha yang sudah kamu jalankan sebelum versi 1.98 tidak perlu dibeli lagi dan te
 
 ## Ramai dan sepi di semua usahamu
 
-Sejak v2.24 pembeli di sepuluh usahamu datang acak: kadang **Sepi**, **Biasa**, **Ramai**, atau **Ramai sekali**. Papan dengan wajah pelanggan di jendela setiap usaha menunjukkan ramainya sekarang, sebabnya, dan berapa lama lagi berubah.
+Sejak v2.24 pembeli di semua usahamu datang acak: kadang **Sepi**, **Biasa**, **Ramai**, atau **Ramai sekali**. Papan dengan wajah pelanggan di jendela setiap usaha menunjukkan ramainya sekarang, sebabnya, dan berapa lama lagi berubah.
 
 Ada dua penyebab: **peruntungan**, yang diundi tiap 40 menit untuk setiap usaha sendiri-sendiri, dan **keadaan**:
 
@@ -429,6 +430,45 @@ Harga dan lamanya berubah menurut merek, nama usahamu, ukuran mobil, dan pekerja
 - **Promo acak:** misalnya Diskon Paket Subwoofer, Gratis Pasang Peredam, Cashback Head Unit, atau Promo Weekend satu merek. Kabarnya muncul sekali sehari waktu garasi dibuka.
 
 Mereknya nama sungguhan, tanpa logo dan tanpa tulisan di alatnya. Kalau game mau dirilis ke publik, periksa dulu izin memakai namanya.
+
+## Spesialis AC
+
+Bengkel AC untuk mobil dan bus di **Peta kunjungan** (v2.25), terbuka di level 8. Lahannya 7.500 koin **atau 15 gems**, dibangun 18 jam, dan bisa dipercepat dengan gems. Ada **20 tempat servis** dalam 3D, lengkap dengan mesin freon, manifold gauge, selang, pompa vakum, evaporator, dan kompresor.
+
+1. Tekan **Spesialis AC** di peta.
+2. **Manual:** pilih kendaraan dari antrean, tentukan **1–1**, **1–2**, atau **1–3** teknisi per kendaraan, lalu tekan **Kerjakan**. **Pas** memilih sendiri menurut ramainya.
+3. **Otomatis:** teknisinya mengambil antrean sendiri, juga waktu game ditutup, paling lama 4 jam.
+4. Tekan **Ambil bayaran**.
+
+| Layanan | Harga dasar | Untuk |
+|---|---|---|
+| Cek Tekanan Freon | 45 koin | semua |
+| Isi Freon | 130 koin | semua |
+| Ganti Filter Kabin | 85 koin | semua |
+| Cuci Evaporator | 190 koin | semua |
+| Flush Sistem AC | 290 koin | semua |
+| Perbaikan Kondensor | 460 koin | semua |
+| Ganti Kompresor | 780 koin | semua |
+| Service Double Blower | 330 koin | van, SUV, travel, ambulans, angkot |
+| Service AC Bus/AKAP | 430 koin | bus |
+| Overhaul AC Transportasi | 980 koin | truk, angkot, travel, ambulans, bus |
+
+- **Kru:** 4 tempat langsung aktif, dan setiap teknisi yang direkrut membuka 2 tempat lagi, sampai 8 orang dan 20 tempat. Ada teknisi AC mobil, bus, dan transportasi; di bidangnya mereka lebih cepat dan bintangnya lebih banyak.
+- **Promo acak:** hari, jam, dan potongannya (10 sampai 25%) tidak tentu, misalnya Diskon Freon atau Promo Armada Bus.
+- **Tagihan bulanan:** listrik tegangan tinggi, stok freon, perawatan alat, sewa dan pajak lahan, dan gaji. Semuanya juga ada di jendela **Keuangan**.
+
+## Side job dan nego gaji
+
+Mulai level 3, buka **Misi**, tab **Side job** (v2.25). Ada 16 macam pekerjaan, dari menyebar brosur sampai audit pendingin transportasi kota. Papannya berisi 6 lowongan dan ganti tiap 6 jam.
+
+| Minta bayaran | Dari tarif normal | Peluang awal |
+|---|---|---|
+| Rendah | 90% | 95% |
+| Normal | 100% | 80% |
+| Tinggi | 135% | 40% |
+| Nekat | 180% | 10% |
+
+Peluangnya naik bersama levelmu, namamu, dan skill kru AC. Kalau ditolak, terima tawaran mereka yang lebih rendah atau coba sekali lagi. Terlalu nekat membuat mereka tidak mau bicara dulu selama 2 jam.
 
 ## Spesialis Desain Interior Mobil
 
@@ -730,6 +770,8 @@ Mobilnya selalu pulang, hanya sedikit kotor dan bensinnya berkurang. Makin banya
 Garasi mengikuti jam perangkatmu: pagi mulai pukul 05.00, siang 07.00, senja 17.00, dan malam 19.00. Saat gelap, lampu jalan dan jendela kota menyala. Kalau lebih suka selalu siang atau selalu malam, tekan gambar musim di atas garasi lalu pilih di bagian **Siang dan malam**. Ini hanya mengubah tampilan, bukan hadiah.
 
 ## Misi harian dan mingguan
+
+Sejak v2.25 setiap misi juga memberi XP, dan misi mingguan yang besar memberi gems. Jenis barunya antara lain servis di bengkel AC, bus, side job, sewa truk, dan angkot.
 
 1. Pilih **Misi**. Tab **Harian** berisi 15 misi baru setiap hari, dan tab **Mingguan** sampai 15 misi yang lebih besar.
 2. Misinya diambil dari lebih dari 200 jenis dan disesuaikan dengan level kamu.

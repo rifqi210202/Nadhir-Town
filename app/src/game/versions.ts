@@ -3,6 +3,14 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.25", date: "2026-12-31", name: ["Spesialis AC, side job, dan level 200", "AC Specialist, side jobs and level 200"], changes: [
+    ["Usaha baru: Spesialis AC Mobil & Bus. Sampai 20 kendaraan diservis sekaligus dalam 3D: mobil, truk, angkot, travel, ambulans, dan bus, lengkap dengan alat AC 3D di setiap tempat.", "A new business: the Car & Coach AC Specialist. Up to 20 vehicles are serviced at once in 3D: cars, trucks, angkots, vans, ambulances and coaches, with AC tools in 3D in every bay."],
+    ["Sepuluh layanan, dari Isi Freon sampai Service AC Bus. Kerjakan sendiri, atau nyalakan mode Otomatis: bengkelnya tetap jalan sampai 4 jam waktu gamenya ditutup.", "Ten services, from a freon refill to coach AC. Do it by hand, or switch to Automatic: the shop goes on for up to 4 hours while the game is closed."],
+    ["Rekrut teknisi AC mobil, bus, dan transportasi. Promonya acak, dan tagihannya listrik tegangan tinggi, freon, perawatan alat, lahan, dan gaji.", "Hire technicians for cars, coaches and transport. Promotions come by chance, and the bills are high-voltage power, freon, tool care, land and wages."],
+    ["Side job: tab baru di Misi. Lamar pekerjaan sampingan dan nego gajinya: rendah, normal, tinggi, atau nekat.", "Side jobs: a new tab in Missions. Apply for extra work and negotiate the pay: low, normal, high or reckless."],
+    ["Level sekarang sampai 200, dengan hadiah di setiap level dan sepuluh mobil hadiah baru.", "Levels now go up to 200, with a prize on every level and ten more prize cars."],
+    ["Misi harian dan mingguan lebih banyak jenisnya, dan semuanya juga memberi XP. Misi mingguan yang besar memberi gems.", "There are more kinds of daily and weekly missions, and all of them pay XP too. The big weekly ones pay gems."],
+  ] },
   { id: "2.24", date: "2026-12-31", name: ["Kadang ramai, kadang sepi", "Busy days and quiet days"], changes: [
     ["Pembeli di sepuluh usahamu sekarang datang acak: kadang sepi, kadang ramai sekali. Setiap usaha punya peruntungannya sendiri.", "Customers now come to your ten businesses by chance: sometimes it is quiet, sometimes very busy. Every business has its own luck."],
     ["Ramainya menyesuaikan keadaan: jam berangkat dan pulang kerja, malam, akhir pekan, hari libur, dan hujan.", "It fits the moment: the way to work and home, the night, weekends, holidays and rain."],

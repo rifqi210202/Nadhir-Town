@@ -17,7 +17,7 @@ export const levels: Text[] = [["Sepi", "Quiet"], ["Biasa", "Normal"], ["Ramai",
 export const eager = [1, 1, 1.05, 1.1] as const;
 
 /** Every business changes at another minute, and draws its own luck. */
-const own: Record<LandId, number> = { taxi: 1, travel: 2, tow: 3, hospital: 4, truck: 5, angkot: 6, bus: 7, wash: 8, audio: 9, interior: 10 };
+const own: Record<LandId, number> = { taxi: 1, travel: 2, tow: 3, hospital: 4, truck: 5, angkot: 6, bus: 7, wash: 8, audio: 9, interior: 10, ac: 11 };
 const slotOf = (id: LandId, now: number) => Math.floor((now / MIN + own[id] * CROWD.step) / CROWD.slot);
 /** When the luck of now ends. */
 export const luckEnds = (id: LandId, now: number) => ((slotOf(id, now) + 1) * CROWD.slot - own[id] * CROWD.step) * MIN;
@@ -38,11 +38,12 @@ export function momentOf(id: LandId, now: number): Moment {
     case "truck": return h < 5 ? less(night) : off ? less(["Banyak proyek dan toko libur", "Many shops and sites are closed"]) : h >= 7 && h < 16 ? more(["Jam kirim barang", "Hours for deliveries"]) : { n: 0 };
     case "hospital": return off ? more(["Banyak acara yang butuh ambulans", "Many events need an ambulance"]) : { n: 0 };
     case "wash": return isWet(now) ? less(["Cuaca basah, malas cuci mobil", "Wet weather, nobody washes a car"]) : h < 6 || h >= 22 ? less(night) : off ? more(off) : { n: 0 };
+    case "ac": return h < 6 || h >= 22 ? less(night) : h >= 11 && h < 16 ? more(["Siang terik, semua cari AC dingin", "A hot afternoon, everybody wants cold air"]) : off ? more(off) : { n: 0 };
     case "audio": case "interior": return h < 7 || h >= 22 ? less(night) : off ? more(off) : { n: 0 };
     default: return h < 5 ? less(night) : off ? more(off) : { n: 0 };
   }
 }
-/** How busy a business is now. The car wash and the two shops count heads instead, see `crowdAt` there. */
+/** How busy a business is now. The car wash, the two shops and the AC shop count heads instead, see `crowdAt` there. */
 export function crowdOf(id: LandId, seed: number, now: number): Level { const n = luckAt(id, seed, now) + momentOf(id, now).n; return n < 0 ? 0 : n === 0 ? 1 : n === 1 ? 2 : 3; }
 /** When it will be busier or quieter than now, or null when that is far away. */
 export function nextChange(at: (now: number) => Level, now: number): { at: number; to: Level } | null {

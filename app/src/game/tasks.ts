@@ -7,8 +7,12 @@ import type { Text } from "./i18n";
 export type Task = cat.Mission & { level: number };
 /** How many a day and a week have, as soon as enough is open. */
 export const TASKS = 15;
-/** One thing to do, in several sizes: [how often, coins, level]. A day has at most one size of each. */
-type Kind = { event: cat.EventName; say: (n: number) => Text; day?: [number, number, number][]; week?: [number, number, number][] };
+/** One thing to do, in several sizes: [how often, coins, level, gems]. A day has at most one size of each. */
+type Size = [number, number, number] | [number, number, number, number];
+type Kind = { event: cat.EventName; say: (n: number) => Text; day?: Size[]; week?: Size[] };
+/** The bigger the size, the more XP on top of the coins. It grows with the level, like the XP a level asks for. */
+const XP = { day: [8, 16, 28, 40], week: [50, 100, 160, 220] };
+export const taskXp = (xp: number, level: number) => Math.round(xp * (1 + level * 0.03));
 const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`), many = (n: number, one: string, more = `${one}s`) => (n === 1 ? `1 ${one}` : `${n} ${more}`);
 const kinds: Kind[] = [
   // The workshop
@@ -43,6 +47,14 @@ const kinds: Kind[] = [
   { event: "bus_trip", say: (n) => [`Berangkatkan bus ${n} kali`, `Send out ${many(n, "coach", "coaches")}`], day: [[2, 240, 8], [5, 520, 11]], week: [[15, 2000, 8], [30, 3400, 13]] },
   { event: "carwash_done", say: (n) => [`Cuci ${n} mobil di cucianmu`, `Wash ${many(n, "car")} at your car wash`], day: [[4, 180, 5], [10, 360, 8]], week: [[30, 1700, 5], [60, 2900, 10]] },
   { event: "interior_done", say: (n) => [`Selesaikan ${n} pengerjaan interior`, `Finish ${many(n, "job")} at your interior shop`], day: [[2, 200, 8], [5, 420, 11]], week: [[14, 1900, 8], [30, 3200, 13]] },
+  { event: "ac_done", say: (n) => [`Selesaikan ${n} servis AC di bengkelmu`, `Finish ${many(n, "service")} at your AC shop`], day: [[5, 220, 9], [15, 480, 12], [30, 760, 25]], week: [[40, 2000, 9], [120, 4000, 14, 1], [250, 6500, 30, 2]] },
+  { event: "ac_bus", say: (n) => [`Servis AC ${n} bus`, `Service the AC of ${many(n, "coach", "coaches")}`], day: [[1, 200, 9], [3, 420, 14]], week: [[8, 2100, 9], [20, 3800, 18, 1]] },
+  { event: "ac_promo", say: (n) => [`Layani ${n} pelanggan promo di bengkel AC`, `Serve ${many(n, "customer")} who came for an AC promotion`], week: [[6, 1800, 10], [25, 3600, 16, 1]] },
+  { event: "side_done", say: (n) => [`Selesaikan ${n} side job`, `Finish ${many(n, "side job")}`], day: [[1, 160, 3], [2, 320, 6], [4, 620, 15]], week: [[6, 1700, 3], [14, 3300, 10, 1]] },
+  { event: "side_deal", say: (n) => [`Menangkan ${n} nego gaji di atas tarif normal`, `Win ${many(n, "pay talk")} above the usual rate`], day: [[1, 260, 6]], week: [[3, 1700, 6], [7, 3200, 15, 1]] },
+  { event: "dealer_served", say: (n) => [`Servis mobil di dealer resmi ${n} kali`, `Have a car serviced at a dealer ${times(n)}`], day: [[1, 240, 7]], week: [[3, 1500, 7], [6, 2600, 14]] },
+  { event: "hrd_hired", say: (n) => [`Rekrut ${n} karyawan dealer`, `Hire ${many(n, "person", "people")} for the dealers`], day: [[1, 220, 10]], week: [[4, 1900, 10]] },
+  { event: "food_truck", say: (n) => [`Sewakan food truck ${n} kali`, `Rent out a food truck ${times(n)}`], week: [[2, 1500, 8], [5, 2700, 13]] },
   { event: "audio_done", say: (n) => [`Selesaikan ${n} pemasangan audio`, `Finish ${many(n, "job")} at your audio shop`], day: [[2, 200, 7], [5, 420, 10]], week: [[14, 1900, 7], [30, 3200, 12]] },
   { event: "angkot_rented", say: (n) => [`Sewakan angkot ${n} kali`, `Rent out ${many(n, "angkot")}`], day: [[1, 170, 6], [3, 380, 9]], week: [[8, 1600, 6], [16, 2700, 11]] },
   { event: "truck_rented", say: (n) => [`Sewakan truk ${n} kali`, `Rent out ${many(n, "truck")}`], day: [[1, 190, 6], [3, 420, 9]], week: [[8, 1800, 6], [16, 3000, 11]] },
@@ -89,7 +101,7 @@ const kinds: Kind[] = [
   { event: "snack_sold", say: (n) => [`Antar ${n} camilan di bioskop`, `Bring ${many(n, "snack")} at the drive-in`], day: [[4, 170, 7], [8, 280, 10]], week: [[25, 1500, 7], [50, 2600, 12]] },
   { event: "auction_won", say: (n) => [`Menangkan ${n} lelang mobil`, `Win ${many(n, "car auction")}`], week: [[1, 1300, 6]] },
 ];
-const pool = (when: "day" | "week"): Task[][] => kinds.filter((k) => k[when]).map((k) => k[when]!.map(([target, coins, level]) => ({ id: `${when}-${k.event}-${target}`, title: k.say(target), event: k.event, target, coins, level })));
+const pool = (when: "day" | "week"): Task[][] => kinds.filter((k) => k[when]).map((k) => k[when]!.map(([target, coins, level, credits], i) => ({ id: `${when}-${k.event}-${target}`, title: k.say(target), event: k.event, target, coins, level, xp: XP[when][i], ...(credits && { credits }) })));
 export const dayTasks = pool("day"), weekTasks = pool("week");
 
 /** Fills up a list to fifteen. Everything already on it is left out, and so is what is still closed. */
