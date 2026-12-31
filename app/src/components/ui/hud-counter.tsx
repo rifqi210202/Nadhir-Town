@@ -29,10 +29,10 @@ export function HudCounter({ kind, value, max, gain, quick, low, note, name, onP
   const Shell = onPress ? "button" : "div";
   const full = max !== undefined && value >= max;
   return (
-    <Shell {...(onPress && { type: "button", onClick: onPress })} className={clsx(onPress && "pointer-events-auto text-left hover:brightness-110", "on-hud gloss-blue relative flex h-11 items-center gap-1.5 rounded-pill border-2 border-surface pr-3.5 pl-1.5 text-on-hud shadow-pop")}>
-      <Icon className={clsx("size-8 shrink-0", gain && "anim-pop")} />
+    <Shell {...(onPress && { type: "button", onClick: onPress })} className={clsx(onPress && "pointer-events-auto text-left hover:brightness-110", "on-hud gloss-blue relative flex h-11 short:h-9 items-center gap-1.5 short:gap-1 rounded-pill border-2 border-surface pr-3.5 short:pr-2.5 pl-1.5 short:pl-1 text-on-hud shadow-pop")}>
+      <Icon className={clsx("size-8 short:size-7 shrink-0", gain && "anim-pop")} />
       <div>
-        <p className="lettering text-base leading-5 font-bold whitespace-nowrap">
+        <p className="lettering text-base short:text-sm short:leading-4 leading-5 font-bold whitespace-nowrap">
           <span className="sr-only">{name ?? t(label[0], label[1])}: </span>{formatAmount(value, lang)}
           {max !== undefined && <span className="font-normal text-on-hud-muted"><span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</span>}
           {(low || full || note) && <span className={clsx("ml-1 text-xs", low ? "text-light-early" : "text-on-hud-muted")}>{note ?? (low ? t("Tipis", "Low") : t("Penuh", "Full"))}</span>}

@@ -57,5 +57,5 @@ export function SeasonTab({ onShow }: { onShow: () => void }) {
 /** The counter on the garage screen while an event is on. */
 export function SeasonPill({ onPress }: { onPress: () => void }) {
   const { state } = useGame(), { lang, t } = useLang(), now = useNow(1000), on = seasonOn(now); if (!on) return null; const Icon = tokenIcon[on.season.id], n = seasonNow(state, now).tokens;
-  return <button type="button" onClick={onPress} aria-label={t(`${on.season.name[0]}, ${n} ${on.season.token[0]}`, `${on.season.name[1]}, ${n} ${on.season.token[1]}`)} className="gloss-blue on-hud pointer-events-auto flex h-11 items-center gap-1.5 rounded-pill border-2 border-surface pr-3.5 pl-2 font-bold text-on-hud shadow-pop hover:brightness-110"><Icon className="size-8" /><span className="tabular-nums">{formatAmount(n, lang)}</span></button>;
+  return <button type="button" onClick={onPress} aria-label={t(`${on.season.name[0]}, ${n} ${on.season.token[0]}`, `${on.season.name[1]}, ${n} ${on.season.token[1]}`)} className="gloss-blue on-hud pointer-events-auto flex h-11 short:h-9 items-center gap-1.5 rounded-pill border-2 border-surface pr-3.5 pl-2 font-bold text-on-hud shadow-pop hover:brightness-110"><Icon className="size-8 short:size-7" /><span className="tabular-nums">{formatAmount(n, lang)}</span></button>;
 }

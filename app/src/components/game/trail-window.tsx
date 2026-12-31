@@ -43,9 +43,9 @@ export function TrailWindow({ onClose, onBoss }: { onClose: () => void; onBoss: 
   const verb = (s: Stop) => (s.kind === "boss" ? t("Tantang", "Race") : s.kind === "block" ? t("Hadapi", "Face it") : s.kind === "shop" ? t("Mampir", "Visit") : t("Jalan", "Drive"));
   return (
     <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={t(`Petualangan: ${map.name[0]}`, `Adventure: ${map.name[1]}`)}>
-      <div className="items-start gap-4 max-lg:space-y-3 lg:grid lg:grid-cols-[17fr_10fr]">
+      <div className="items-start gap-4 max-lg:space-y-3 lg:grid lg:grid-cols-[17fr_10fr] short:grid short:grid-cols-[1.1fr_1fr] short:gap-3 short:space-y-0">
         <div>
-          <div role="group" aria-label={t("Bagian peta", "Parts of the map")} className="mb-2 grid grid-cols-3 gap-2">{map.parts.map((p, i) => <button key={p[1]} type="button" aria-pressed={part === i} onClick={() => setLook(i)} className={clsx("flex min-h-11 items-center justify-center gap-1 rounded-md border-2 px-1 text-sm leading-4 font-bold", part === i ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:border-accent")}>{at >= (i + 1) * 10 && <Check aria-hidden className="size-4 shrink-0" strokeWidth={4} />}{t(...p)}</button>)}</div>
+          <div role="group" aria-label={t("Bagian peta", "Parts of the map")} className="mb-2 grid grid-cols-3 gap-2">{map.parts.map((p, i) => <button key={p[1]} type="button" aria-pressed={part === i} onClick={() => setLook(i)} className={clsx("flex min-h-11 short:min-h-9 items-center justify-center gap-1 rounded-md border-2 px-1 text-sm short:text-xs leading-4 font-bold", part === i ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:border-accent")}>{at >= (i + 1) * 10 && <Check aria-hidden className="size-4 shrink-0" strokeWidth={4} />}{t(...p)}</button>)}</div>
           <TrailPicture key={`${season}-${part}`} map={map} part={part} steps={steps} picks={picks} at={closed ? -1 : at} car={car} label={tell} onPick={go} />
         </div>
         <section aria-labelledby="next">

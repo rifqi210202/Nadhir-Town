@@ -104,7 +104,7 @@ export function TrailPicture({ map, part, steps, picks, at: here, car, label, on
   const stand = from < 0 ? null : from === 0 ? { x: mirror ? W - 24 : 24, y: LOW - 40 } : from <= 10 ? (() => { const p = at(from - 1, picks[here - 1] ?? 0, own[from - 1].length > 1, mirror); return { x: p.x, y: p.y - 4 }; })() : null;
   const left = from >= 5 ? !mirror : mirror;
   return (
-    <div className="relative aspect-[1000/760] w-full overflow-hidden rounded-md border-3 border-hud">
+    <div className="relative mx-auto aspect-[1000/760] w-full overflow-hidden short:max-w-[calc((100dvh-6.75rem)*1.316)] rounded-md border-3 border-hud">
       <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full">
         <Land id={map.id} part={part} mirror={mirror} />
         <g fill="none" strokeLinecap="round"><path d={way} stroke="#fff" strokeWidth={54} opacity={0.55} /><path d={way} stroke="#59636e" strokeWidth={42} /><path d={way} stroke="#ffd23f" strokeWidth={4} strokeDasharray="16 14" /></g>

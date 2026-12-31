@@ -46,7 +46,7 @@ export function customer(run: string) {
 
 export function RoundTool({ label, onPress, dot, children }: { label: string; onPress: () => void; /** Something waits behind it. Say so in the label too. */ dot?: boolean; children: ReactNode }) {
   return <button type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onPress(); }}
-    className="gloss-blue on-hud relative grid size-12 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110">{children}{dot && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</button>;
+    className="gloss-blue on-hud relative grid size-12 max-md:size-11 short:size-10 short:[&>svg]:scale-88 place-items-center rounded-pill border-2 border-surface text-on-hud shadow-pop hover:brightness-110">{children}{dot && <span aria-hidden className="absolute -top-1 -right-1 size-4 rounded-pill border-2 border-surface bg-danger" />}</button>;
 }
 
 export type EditProps = { selected: string | null; bad: Set<string>; onSelect: (id: string | null) => void; onMove: (id: string, p: Place) => void; onTurn: (id: string) => void };
@@ -202,7 +202,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           {/* The plot next door. The button is the sign on it. */}
           {!edit && plot && onLand && (() => { const at = iso((n + plot.size) / 2, (n + plot.size) / 2), low = state.level < plot.level; return (
             <div className="absolute w-max" style={{ left: at.x, top: at.y, zIndex: 950, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
-              <button type="button" onClick={(e) => { e.stopPropagation(); onLand(); }} aria-label={low ? t(`Lahan dijual, terbuka di level ${plot.level}`, `Land for sale, opens at level ${plot.level}`) : t(`Lahan dijual, ${formatAmount(plot.price, "id")} koin`, `Land for sale, ${formatAmount(plot.price, "en")} coins`)} className="group/sign flex flex-col items-center rounded-md outline-offset-4">
+              <button type="button" onClick={(e) => { e.stopPropagation(); onLand(); }} aria-label={low ? t(`Lahan dijual, terbuka di level ${plot.level}`, `Land for sale, opens at level ${plot.level}`) : t(`Lahan dijual, ${formatAmount(plot.price, "id")} koin`, `Land for sale, ${formatAmount(plot.price, "en")} coins`)} className="group/sign flex origin-bottom flex-col items-center rounded-md outline-offset-4 upright:scale-78 short:scale-78">
                 <span aria-hidden className="rounded-md border-3 border-[#7a4a28] bg-[#fff3d6] px-3 pt-0.5 pb-1 text-center leading-5 text-ink shadow-pop transition group-hover/sign:-translate-y-0.5 group-hover/sign:brightness-105">
                   <span className="wide block text-base text-danger">{t("DIJUAL", "FOR SALE")}</span>
                   <span className="flex items-center justify-center gap-1 text-sm font-bold">{low ? <><Lock className="size-4" strokeWidth={3} />Level {plot.level}</> : <><CoinIcon className="size-5" />{formatAmount(plot.price, lang)}</>}</span></span>
@@ -243,13 +243,13 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
           })}
         </div>
       )}
-      <div role="group" aria-label={t("Perbesaran", "Zoom")} className={clsx("absolute right-3 z-10 gloss-blue on-hud flex overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4 short:right-[max(0.5rem,var(--sr))]", visit ? "top-[calc(4rem+var(--st))] md:flex-col short:top-13 short:flex-col" : edit ? "top-[calc(4.5rem+var(--st))] flex-col short:top-13" : "top-[calc(4.5rem+var(--st))] flex-col short:top-auto short:right-auto short:bottom-[calc(4.1rem+var(--sb))] short:left-[max(0.5rem,var(--sl))]")}>
+      <div role="group" aria-label={t("Perbesaran", "Zoom")} className={clsx("absolute right-3 z-10 gloss-blue on-hud flex overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4 short:right-[max(0.5rem,var(--sr))]", visit ? "top-[calc(4rem+var(--st))] md:flex-col short:top-13 short:flex-col" : edit ? "top-[calc(4.5rem+var(--st))] flex-col short:top-13" : onLand ? "max-md:right-16 max-md:bottom-[calc(6.75rem+var(--sb))] md:flex-col short:top-auto! short:right-auto! short:bottom-[calc(4.1rem+var(--sb))] short:left-[calc(max(0.5rem,var(--sl))+6.4rem)] short:flex-row!" : "top-[calc(4.5rem+var(--st))] flex-col short:top-auto short:right-auto short:bottom-[calc(4.1rem+var(--sb))] short:left-[max(0.5rem,var(--sl))]")}>
         {([[Plus, t("Perbesar", "Zoom in"), 1.35], [Minus, t("Perkecil", "Zoom out"), 1 / 1.35], [House, t("Lihat semua", "Show all"), 0]] as const).map(([Icon, label, f]) => (
-          <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
+          <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); scaleBy(f || 0.001); }} className="grid size-11 short:size-9 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>
         ))}
       </div>
-      {/* On a short screen the buttons continue in a second column, away from the menu. */}
-      <div className={clsx(visit ? "top-[calc(8rem+var(--st))] short:top-48" : "top-[calc(14rem+var(--st))] short:top-2", "absolute right-3 z-10 flex max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5")}>
+      {/* A tall phone has them in one column along the edge, so the garage stays in view. On a short screen they continue in a second column, away from the menu. */}
+      <div className={clsx(visit ? "top-[calc(8rem+var(--st))] short:top-48" : onLand ? "top-[calc(7.25rem+var(--st))] max-md:right-2 max-md:max-h-[calc(100dvh-13.5rem-var(--st)-var(--sb))] max-md:gap-1.5 tall:top-[calc(4.4rem+var(--st))] tall:max-h-[calc(100dvh-10.25rem-var(--st)-var(--sb))] short:top-2" : "top-[calc(14rem+var(--st))] short:top-2", "absolute right-3 z-10 flex max-h-[calc(100dvh-324px-var(--st)-var(--sb))] flex-col flex-wrap-reverse content-start gap-2 md:top-58 md:gap-3 md:right-4 short:right-[max(0.5rem,var(--sr))] short:max-h-[calc(100dvh-4.75rem)] short:gap-1.5")}>
         {onPhoto && <RoundTool label={pagesReady(state) ? t("Foto garasi, ada hadiah album", "Garage photo, an album reward is waiting") : t("Foto garasi", "Garage photo")} dot={pagesReady(state) > 0} onPress={onPhoto}><Camera aria-hidden className="size-6" strokeWidth={2.5} /></RoundTool>}{tools}</div>
     </div>
   );

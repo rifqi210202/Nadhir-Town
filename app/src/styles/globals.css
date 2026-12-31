@@ -6,6 +6,9 @@
 
 /* A phone on its side: plenty of width, very little height. */
 @custom-variant short (@media (orientation: landscape) and (max-height: 30rem));
+/* A phone held upright, and one with the height of nearly every Android of today. */
+@custom-variant upright (@media (orientation: portrait) and (max-width: 48rem));
+@custom-variant tall (@media (orientation: portrait) and (max-width: 48rem) and (min-height: 44rem));
 /* Room for the notch, the round corners and the home bar. */
 :root { --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); }
 

@@ -12,7 +12,7 @@ import { liverySheet } from "./livery-paint";
 import { plateSheet } from "./plate-art";
 
 type Viewer = Awaited<ReturnType<typeof import("../../../scripts/cars/live.js")["createViewer"]>>;
-const zoomKey = "grid size-11 place-items-center rounded-pill hover:brightness-110 disabled:opacity-45";
+const zoomKey = "grid size-11 short:size-9 place-items-center rounded-pill hover:brightness-110 disabled:opacity-45";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const NOTHING: CarLook = { model: "", paint: "#ffffff" };
@@ -81,8 +81,8 @@ export function Car3D({ look = NOTHING, work, picture, name, inspect, faded, sta
       <div aria-hidden className="pointer-events-none absolute inset-1 hidden rounded-lg border-3 border-accent peer-focus-visible:block" />
       {status === "loading" && <p role="status" className={clsx("absolute bottom-2 text-sm font-bold", inspect ? "inset-x-0 text-center" : "left-[20%]")}>{t("Menyiapkan 3D", "Preparing 3D")}</p>}
       {status === "none" && !camera && <p className="absolute inset-x-3 bottom-1 rounded-md bg-surface/90 px-2 py-1 text-sm">{t("Browser ini tidak bisa menampilkan 3D, jadi mobilnya tampil sebagai gambar.", "This browser cannot show 3D, so the car appears as a picture.")}</p>}
-      {status === "ready" && !camera && <button type="button" aria-label={t("Putar mobil", "Turn the car")} title={t("Putar mobil", "Turn the car")} onClick={() => by(45)} className={clsx("gloss-cta absolute grid h-11 w-13 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-14 md:w-17", inspect ? "bottom-2 left-2" : "bottom-[max(38px,8%)] left-[2.300cqw]")}><TurnIcon className="size-7 md:size-9" /></button>}
-      {inspect && !stand && !camera && status === "ready" && <div role="group" aria-label={t("Perbesar atau perkecil", "Zoom")} className="on-hud gloss-blue absolute right-2 bottom-2 flex items-center rounded-pill border-2 border-surface text-on-hud shadow-pop">
+      {status === "ready" && !camera && <button type="button" aria-label={t("Putar mobil", "Turn the car")} title={t("Putar mobil", "Turn the car")} onClick={() => by(45)} className={clsx("gloss-cta absolute grid h-11 w-13 place-items-center rounded-[50%] text-on-cta hover:brightness-108 active:translate-y-0.5 md:h-14 md:w-17", inspect ? "bottom-2 left-2 short:h-10 short:w-12" : "bottom-[max(38px,8%)] left-[2.300cqw]")}><TurnIcon className="size-7 md:size-9" /></button>}
+      {inspect && !stand && !camera && status === "ready" && <div role="group" aria-label={t("Perbesar atau perkecil", "Zoom")} className="on-hud gloss-blue absolute right-2 bottom-2 flex items-center rounded-pill short:right-1.5 short:bottom-1.5 short:flex-col-reverse border-2 border-surface text-on-hud shadow-pop">
         <button type="button" aria-label={t("Perkecil", "Zoom out")} disabled={near <= REACH.far + 0.001} onClick={() => closer(1 / STEP)} className={zoomKey}><Minus aria-hidden className="size-5" strokeWidth={3} /></button>
         <button type="button" aria-label={t(`Ukuran ${Math.round(near * 100)}%, kembalikan ke awal`, `Size ${Math.round(near * 100)}%, start over`)} onClick={() => { viewer.current?.home(); setNear(1); }} className="h-11 min-w-12 rounded-md text-sm font-bold tabular-nums hover:brightness-110">{Math.round(near * 100)}%</button>
         <button type="button" aria-label={t("Perbesar", "Zoom in")} disabled={near >= REACH.near - 0.001} onClick={() => closer(STEP)} className={zoomKey}><Plus aria-hidden className="size-5" strokeWidth={3} /></button></div>}
