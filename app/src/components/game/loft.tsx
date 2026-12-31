@@ -72,7 +72,7 @@ export function LoftScene({ state, now, climate: other, tools, onSpot, onRoom, o
         })}
         <svg aria-hidden className="pointer-events-none absolute size-px overflow-visible" style={{ zIndex: 99 }}><Rail n={n} /></svg>
       </div>}
-      <div role="group" aria-label={t("Perbesaran", "Zoom")} className="absolute top-[calc(4.5rem+var(--st))] right-3 z-10 gloss-blue on-hud flex flex-col overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4 short:top-auto! short:right-auto! short:bottom-[calc(4.1rem+var(--sb))] short:left-[calc(max(0.5rem,var(--sl))+6.4rem)] short:flex-row">
+      <div role="group" aria-label={t("Perbesaran", "Zoom")} className="absolute top-[calc(4.5rem+var(--st))] right-3 z-10 gloss-blue on-hud flex flex-col overflow-hidden rounded-pill border-2 border-surface text-on-hud shadow-pop md:top-20 md:right-4 short:top-auto! short:right-auto! short:bottom-[calc(4.1rem+var(--sb))] short:left-[calc(max(0.5rem,var(--sl))+6.4rem)] short:[@media(max-height:345px)]:left-[calc(max(0.5rem,var(--sl))+9.5rem)]! short:flex-row">
         {([[Plus, t("Perbesar", "Zoom in"), 1.35], [Minus, t("Perkecil", "Zoom out"), 1 / 1.35], [House, t("Lihat semua", "Show all"), 0.001]] as const).map(([Icon, label, f]) => <button key={label} type="button" aria-label={label} title={label} onPointerDown={(e) => e.stopPropagation()} onClick={() => scaleBy(f)} className="grid size-11 short:size-9 place-items-center -outline-offset-4 hover:bg-hud-raised"><Icon aria-hidden className="size-5" strokeWidth={3} /></button>)}
       </div>
       {/* On a phone held upright they would hide half the stands. They are all downstairs too. */}
