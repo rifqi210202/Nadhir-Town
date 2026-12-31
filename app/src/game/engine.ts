@@ -15,7 +15,8 @@ import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { dealerNow } from "./dealer.ts";
 import { evModel, evToday } from "./ev.ts";
-import { dealerOf, FERRARI, isDealer, markOf, serviceBill, servesHere, stockOf, tradeIn, type Line, type Swap } from "./dealership.ts";
+import { gasToday, isGasDealer, plainBrand } from "./ice.ts";
+import { dealerOf, drivesLeft, FERRARI, isDealer, markOf, NO_TRIALS, TRIAL, type Trials, serviceBill, servesHere, stockOf, tradeIn, type Line, type Swap } from "./dealership.ts";
 import { careFor, DEALER_CHARGE, freePlugs, HOME, isElectric, isPlug, NEW_POWER, plugsIn, speedOf, stationGems, type Plug, type Power, type SpeedId, tokens } from "./charge.ts";
 import { AUCTION, isSpan, isStart, liveNow, lotCar, mineNow, readLot, sessionOf, slotsLeft, valueOf, yours, YOU, type Live, type Mine, type SpanId, type StartId } from "./auction.ts";
 import { dig, finds, isKind, JUNK, kinds, lacks, progress, searches, spareCount, spares, yardNow, type Count, type Dug, type PartKind, type Project } from "./junkyard.ts";
@@ -177,6 +178,8 @@ export type State = {
   hrd: Hrd;
   /** What you took along, see bag.ts. */
   bag: Bag;
+  /** The test drives at the petrol dealers today. */
+  trials: Trials;
   /** The contacts, and the rare guests you met, see secret.ts. */
   phone: Phone;
   /** The car wash, see carwash.ts. */
@@ -268,7 +271,7 @@ export type Outcome = { /** How a race of the NASCAR career ended. */ nascar?: n
 /** What came out of a mystery box. `again` means you had the item, so it paid coins. */
 export type Drawn = { id: string; item?: string; again?: boolean };
 
-export type ErrorCode = "f1_first" | "f1_open" | "nascar_first" | "nascar_open" | "quiz_done" | "hrd_budget" | "hrd_talked" | "fair_ticket" | "fair_closed" | "fair_booth" | "not_here" | "trade_up" | "ev_tires" | "gas_tires" | "kind" | "ev_livery" | "ev_fuel" | "no_charger" | "plugs" | "token" | "damaged" | "insured" | "not_covered" | "truck_need" | "angkot_need" | "wash_gone" | "wash_full" | "wash_power" | "bus_line" | "bus_place" | "bus_empty" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
+export type ErrorCode = "f1_first" | "f1_open" | "nascar_first" | "nascar_open" | "trials" | "quiz_done" | "hrd_budget" | "hrd_talked" | "fair_ticket" | "fair_closed" | "fair_booth" | "not_here" | "trade_up" | "ev_tires" | "gas_tires" | "kind" | "ev_livery" | "ev_fuel" | "no_charger" | "plugs" | "token" | "damaged" | "insured" | "not_covered" | "truck_need" | "angkot_need" | "wash_gone" | "wash_full" | "wash_power" | "bus_line" | "bus_place" | "bus_empty" | "aid_need" | "aid_rentals" | "land" | "building" | "travel_few" | "travel_profit" | "block" | "quiz_open" | "cinema_day" | "cinema_open" | "sponsors" | "sponsor_car" | "sticker_others" | "dream_day" | "dream_open" | "pot_day" | "pot_open" | "power" | "team" | "coins" | "ended" | "credits" | "level" | "workers" | "bay_busy" | "no_bay" | "not_ready" | "gone" | "busy" | "last_car" | "layout" | "no_room" | "max" | "color" | "name" | "claimed" | "race" | "fuel" | "shop" | "care" | "engine_max" | "tuning" | "tutorial" | "crew" | "seats" | "bet" | "worth" | "pals" | "tokens" | "price" | "spin" | "prints" | "dealer" | "yard" | "parts" | "projects" | "outbid" | "sale" | "sales" | "meet" | "wish";
 export class GameError extends Error {
   code: ErrorCode;
   constructor(code: ErrorCode) { super(code); this.code = code; }
@@ -349,7 +352,7 @@ export function upgradeSave(s: State, now: number): State {
   s.expo ??= { said: -1, entry: null }; s.market ??= {}; s.auction ??= { done: [], live: null, mine: null, day: "", n: 0 }; s.spin ??= { last: "", open: null }; s.gacha ??= { last: "", pulls: 0 }; s.known ??= []; s.sets ??= []; s.tires ??= structuredClone(NO_TIRES); s.album ??= structuredClone(NO_ALBUM); meet(s); s.skill ??= {}; s.till ??= {}; settleTill(s, now); s.loft ??= { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }; settleLoft(s); s.junk ??= { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }; s.chest ??= { at: 0, last: "" }; s.liveries ??= []; s.prints ??= []; s.plates ??= [];
   s.dare ??= { seed: dareSeed(s.cars[0].id), n: 0, at: 0, day: "", done: 0 };
   s.duel ??= structuredClone(NO_DUELS); for (const id of Object.keys(s.duel.book)) if (!isBuddy(id)) delete s.duel.book[id];   // 1.76 raced the garage files of friends
-  s.drift ??= structuredClone(NO_DRIFT); s.oval ??= structuredClone(ov.NO_OVALS); s.nascar ??= structuredClone(nc.NO_NASCAR); s.f1 ??= fo.newF1(); s.strip ??= structuredClone(sr.NO_STRIPS); s.dyno ??= structuredClone(dy.NO_DYNO); s.school ??= structuredClone(sc.NO_SCHOOL); s.power ??= { ...NEW_POWER }; s.angkot ??= ak.newAngkots(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.fair = { ...structuredClone(NO_FAIR), ...s.fair }; s.hrd ??= structuredClone(NO_HRD); s.bag ??= structuredClone(EMPTY_BAG); for (const b of s.bag.items) if (!(b.at > 0)) b.at = now; s.phone ??= newPhone(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.carwash ??= cw.newCarWash(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.bus ??= bu.newBuses(s.dare?.seed ?? dareSeed(s.cars[0].id)); bu.refit(s.bus); s.insure ??= ins.newInsure(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.taxi ??= tx.newTaxi(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.travel ??= tv.newTravel(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.aid ??= am.newAid(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.fleet ??= tk.newFleet(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.gifts ??= structuredClone(NO_GIFTS); s.stats ??= firstStats(s); s.quiz ??= structuredClone(NO_QUIZ); s.cinema ??= structuredClone(NO_CINEMA); s.sponsor ??= structuredClone(NO_SPONSORS); s.stickers ??= structuredClone(NO_STICKERS); s.dream ??= { seed: s.dare.seed, day: "", done: 0, open: null, wall: {} };
+  s.trials ??= structuredClone(NO_TRIALS); s.drift ??= structuredClone(NO_DRIFT); s.oval ??= structuredClone(ov.NO_OVALS); s.nascar ??= structuredClone(nc.NO_NASCAR); s.f1 ??= fo.newF1(); s.strip ??= structuredClone(sr.NO_STRIPS); s.dyno ??= structuredClone(dy.NO_DYNO); s.school ??= structuredClone(sc.NO_SCHOOL); s.power ??= { ...NEW_POWER }; s.angkot ??= ak.newAngkots(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.fair = { ...structuredClone(NO_FAIR), ...s.fair }; s.hrd ??= structuredClone(NO_HRD); s.bag ??= structuredClone(EMPTY_BAG); for (const b of s.bag.items) if (!(b.at > 0)) b.at = now; s.phone ??= newPhone(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.carwash ??= cw.newCarWash(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.bus ??= bu.newBuses(s.dare?.seed ?? dareSeed(s.cars[0].id)); bu.refit(s.bus); s.insure ??= ins.newInsure(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.taxi ??= tx.newTaxi(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.travel ??= tv.newTravel(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.aid ??= am.newAid(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.fleet ??= tk.newFleet(s.dare?.seed ?? dareSeed(s.cars[0].id)); s.gifts ??= structuredClone(NO_GIFTS); s.stats ??= firstStats(s); s.quiz ??= structuredClone(NO_QUIZ); s.cinema ??= structuredClone(NO_CINEMA); s.sponsor ??= structuredClone(NO_SPONSORS); s.stickers ??= structuredClone(NO_STICKERS); s.dream ??= { seed: s.dare.seed, day: "", done: 0, open: null, wall: {} };
   s.tow ??= newTow(s.dare.seed); s.bench ??= newBench(s.dare.seed); s.celeb ??= { seed: s.dare.seed, n: 0, at: 0, level: s.level, day: "", done: 0, book: {} };
   s.hood ??= { day: "", done: {}, friends: {} }; s.passport ??= firstPassport(s); s.business ??= structuredClone(biz.NO_BUSINESS); biz.settleBiz(s, now);
   s.bet ??= { week: 0, done: {}, open: null }; if (s.bet.open && !s.cars.some((c) => c.id === s.bet.open!.car)) s.bet.open = null;
@@ -444,8 +447,8 @@ const happened = (s: State, event: cat.EventName, now: number, times = 1) => {
 const freeCar = (s: State, id: string, now: number) => { const c = s.cars.find((x) => x.id === id); need(c, "gone"); need(!tripOf(s, id), "busy"); need(s.bet.open?.car !== id, "bet"); need(!inShop(c, now), "shop"); delete c.shop; if (s.race?.car === id) s.race = null; return c; };
 /** A coupon is gone once it was used. */
 const spend = (s: State, c?: Coupon) => { if (c) s.fair = { ...s.fair, coupons: s.fair.coupons.filter((x) => x !== c) }; };
-/** The dealer of an electric brand as it is this month, ready to be changed. */
-const officeOf = (s: State, brand: string, now: number): Shop => { need(isDealer(brand) && dealerOf(brand).electric, "dealer"); const x = structuredClone(shopAt(s, brand, now)); s.hrd = { ...s.hrd, shops: { ...s.hrd.shops, [brand]: x } }; return x; };
+/** The office of a dealer as it is this month, ready to be changed. */
+const officeOf = (s: State, brand: string, now: number): Shop => { need(isDealer(brand), "dealer"); const x = structuredClone(shopAt(s, brand, now)); s.hrd = { ...s.hrd, shops: { ...s.hrd.shops, [brand]: x } }; return x; };
 /** The souvenir that comes with a car from the motor show. */
 const souvenir = (s: State, now: number): Pick<Outcome, "gift"> => { const gift = nextGift(s); s.fair = { ...s.fair, bought: s.fair.bought + 1 }; happened(s, "fair_bought", now); if ("sticker" in gift) { s.stickers.own.push(gift.sticker); } else s.can += gift.fuel; return { gift }; };
 /** A car leaves the garage for good. One always stays, besides the one in an open bet. */
@@ -479,7 +482,7 @@ export function newGame(name: string, id: () => string): State {
     cars: [{ id: first, model: cat.STARTER_CAR, paint: cat.carModel(cat.STARTER_CAR).paint, place: { x: 6, y: 5, turn: 0 }, dirt: 0 }],
     items: [{ id: id(), item: "bay", place: { x: 0, y: 0, turn: 0 } }, { id: id(), item: "toolbox", place: { x: 5, y: 0, turn: 0 } }, { id: id(), item: "tires", place: { x: 6, y: 0, turn: 0 } }],
     f1: fo.newF1(),
-    power: { ...NEW_POWER }, land: [], insure: ins.newInsure(dareSeed(first)), fleet: tk.newFleet(dareSeed(first)), angkot: ak.newAngkots(dareSeed(first)), bus: bu.newBuses(dareSeed(first)), carwash: cw.newCarWash(dareSeed(first)), fair: structuredClone(NO_FAIR), hrd: structuredClone(NO_HRD), bag: structuredClone(EMPTY_BAG), phone: newPhone(dareSeed(first)), aid: am.newAid(dareSeed(first)), travel: tv.newTravel(dareSeed(first)), taxi: tx.newTaxi(dareSeed(first)), school: structuredClone(sc.NO_SCHOOL), dyno: structuredClone(dy.NO_DYNO), strip: structuredClone(sr.NO_STRIPS), rent: structuredClone(NO_RENTALS), tow: newTow(dareSeed(first)), bench: newBench(dareSeed(first)), duel: structuredClone(NO_DUELS), runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), passport: structuredClone(NO_PASSPORT), stickers: structuredClone(NO_STICKERS), sponsor: structuredClone(NO_SPONSORS), cinema: structuredClone(NO_CINEMA), quiz: structuredClone(NO_QUIZ), drift: structuredClone(NO_DRIFT), oval: structuredClone(ov.NO_OVALS), nascar: structuredClone(nc.NO_NASCAR), gifts: structuredClone(NO_GIFTS), stats: structuredClone(NO_STATS), business: structuredClone(biz.NO_BUSINESS), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, celeb: { seed: dareSeed(first), n: 0, at: 0, level: 1, day: "", done: 0, book: {} }, dream: { seed: dareSeed(first), day: "", done: 0, open: null, wall: {} }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, pack: { rope: 0, lunch: 0, bought: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0, sum: 0, road: [], bell: false, show: "" }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
+    power: { ...NEW_POWER }, land: [], insure: ins.newInsure(dareSeed(first)), fleet: tk.newFleet(dareSeed(first)), angkot: ak.newAngkots(dareSeed(first)), bus: bu.newBuses(dareSeed(first)), carwash: cw.newCarWash(dareSeed(first)), fair: structuredClone(NO_FAIR), hrd: structuredClone(NO_HRD), bag: structuredClone(EMPTY_BAG), trials: structuredClone(NO_TRIALS), phone: newPhone(dareSeed(first)), aid: am.newAid(dareSeed(first)), travel: tv.newTravel(dareSeed(first)), taxi: tx.newTaxi(dareSeed(first)), school: structuredClone(sc.NO_SCHOOL), dyno: structuredClone(dy.NO_DYNO), strip: structuredClone(sr.NO_STRIPS), rent: structuredClone(NO_RENTALS), tow: newTow(dareSeed(first)), bench: newBench(dareSeed(first)), duel: structuredClone(NO_DUELS), runs: [], lastCollected: [], counts: {}, claimed: [], tutorial: 0, daily: { day: "", days: 0 }, race: null, pit: structuredClone(NO_PIT), story: { seed: 0, done: { easy: 0, medium: 0, hard: 0 } }, wins: { day: "", by: {} }, market: {}, auction: { done: [], live: null, mine: null, day: "", n: 0 }, spin: { last: "", open: null }, gacha: { last: "", pulls: 0 }, sets: [], tires: structuredClone(NO_TIRES), album: structuredClone(NO_ALBUM), passport: structuredClone(NO_PASSPORT), stickers: structuredClone(NO_STICKERS), sponsor: structuredClone(NO_SPONSORS), cinema: structuredClone(NO_CINEMA), quiz: structuredClone(NO_QUIZ), drift: structuredClone(NO_DRIFT), oval: structuredClone(ov.NO_OVALS), nascar: structuredClone(nc.NO_NASCAR), gifts: structuredClone(NO_GIFTS), stats: structuredClone(NO_STATS), business: structuredClone(biz.NO_BUSINESS), known: [cat.STARTER_CAR], skill: {}, till: {}, loft: { size: 0, spots: {}, room: { ...cat.DEFAULT_ROOM } }, junk: { day: "", n: 0, last: "", parts: {}, cars: [], taken: [] }, chest: { at: 0, last: "" }, liveries: [], prints: [], plates: [], expo: { said: -1, entry: null }, dare: { seed: dareSeed(first), n: 0, at: 0, day: "", done: 0 }, celeb: { seed: dareSeed(first), n: 0, at: 0, level: 1, day: "", done: 0, book: {} }, dream: { seed: dareSeed(first), day: "", done: 0, open: null, wall: {} }, can: 0, trips: [], street: {}, today: { day: "", counts: {}, claimed: [] }, avatar: { ...cat.DEFAULT_LOOK }, wardrobe: [], chains: {}, room: { ...cat.DEFAULT_ROOM }, styles: [], box: { day: "", last: "" }, trail: { season: -1, picks: [] }, pack: { rope: 0, lunch: 0, bought: [] }, crew: {}, rode: { day: "", ids: [] }, show: { day: "", level: 1, place: 0, car: null }, league: { week: 0, points: 0, claimed: [], prizes: [] }, bet: { week: 0, done: {}, open: null }, hood: { day: "", done: {}, friends: {} }, pals: [], card: "", season: { key: "", tokens: 0, gift: "", day: "", today: 0, counts: {}, claimed: [], old: 0, sum: 0, road: [], bell: false, show: "" }, quest: { week: 0, level: 1, counts: {}, claimed: [], left: { coins: 0, credits: 0 } },
   };
 }
 
@@ -693,6 +696,17 @@ export const actions = {
     const m = evModel(i.model); need(m && evToday(m.brand, dayOf(now)).includes(m.id), "dealer"); need(s.level >= m.level, "level"); const ask = askOf(s, m.brand, m.id, now); need(i.price === undefined || i.price === ask.price, "price"); pay(s, { coins: -ask.price });
     const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: i.id, model: m.id, paint: m.paint, place, ...markOf(m.id, ask.price) }); happened(s, "car_bought", now); return { stored: !place };
   },
+  /** A new petrol car from the dealer of its brand, on a day when it is on show. `price` is what the player saw. */
+  gasBuy(s: State, i: { id: string; dealer: string; model: string; price: number }, now: number): Outcome {
+    if (s.cars.some((c) => c.id === i.id)) return {};
+    need(isGasDealer(i.dealer) && gasToday(i.dealer, dayOf(now)).includes(i.model), "dealer"); const m = cat.carModel(i.model), ask = askOf(s, i.dealer, m.id, now); need(s.level >= m.level, "level"); need(i.price === ask.price, "price"); pay(s, { coins: -ask.price });
+    const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: i.id, model: m.id, paint: m.paint, place, ...markOf(m.id, ask.price) }); happened(s, "car_bought", now); return { stored: !place };
+  },
+  /** A test drive begins. The petrol dealers count them. `left` is what the player saw, so a second press is not a second drive. */
+  testDrive(s: State, i: { dealer: string; model: string; left: number }, now: number): Outcome {
+    need(isDealer(i.dealer), "dealer"); const left = drivesLeft(s, i.dealer, now); need(stockOf(i.dealer, now).some((o) => o.model === i.model), "dealer"); if (left === null) return {}; need(left > 0, "trials"); if (left !== i.left) return {};
+    const day = dayOf(now); s.trials = { day, by: { ...(s.trials.day === day ? s.trials.by : {}), [i.dealer]: TRIAL.perDay - left + 1 } }; return {};
+  },
   dealerBuy(s: State, i: { id: string; model: string; paint: string; price?: number }, now: number): Outcome {
     if (s.cars.some((c) => c.id === i.id)) return {};
     const o = dealerNow(now).offers.find((x) => x.model === i.model && x.paint === i.paint); need(o, "dealer");
@@ -741,7 +755,7 @@ export const actions = {
   dealerService(s: State, i: { dealer: string; car: string; parts: cat.CareId[]; total: number }, now: number): Outcome {
     need(isDealer(i.dealer), "dealer"); const d = dealerOf(i.dealer), own = s.cars.find((x) => x.id === i.car); need(own, "gone"); need(servesHere(d, own.model), "not_here");
     const cut = serviceCut(s, d.id, now), bill = serviceBill(d, own, i.parts, now, cut.off); if (!bill.lines.length) return {}; need(bill.total === i.total, "price"); const c = freeCar(s, i.car, now);
-    pay(s, { coins: -bill.total }); c.care = { ...c.care }; for (const l of bill.lines) c.care[l.id] = { at: now, races: 0 }; if (cut.voucher) spend(s, couponFor(s, d.id, "service", now)); happened(s, "dealer_served", now); return { served: bill };
+    pay(s, { coins: -bill.total }); c.care = { ...c.care }; for (const l of bill.lines) c.care[l.id] = { at: now, races: 0 }; if (cut.voucher) spend(s, couponFor(s, plainBrand(d.id), "service", now)); happened(s, "dealer_served", now); return { served: bill };
   },
   /** Your car and coins for one that the dealer has today. The new one takes the place of the old one. `pay` is what the player saw. */
   dealerTrade(s: State, i: { id: string; dealer: string; car: string; model: string; paint: string; pay: number }, now: number): Outcome {
@@ -901,7 +915,7 @@ export const actions = {
   },
   /** Puts a livery on, or takes it off. A ready-made one is paid once and then fits every car in the garage. */
   fitLivery(s: State, i: { car: string; livery: string }, now: number): Outcome {
-    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(!evModel(c.model), "ev_livery");
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(cat.wearsLivery(c.model), "ev_livery");
     if (i.livery === cat.STANDARD_RIM) { if (c.fit) delete c.fit.livery; return {}; }
     const own = readOwn(i.livery); if (own) need(s.prints.some((p) => p.id === own.picture), "gone");
     else if (!s.liveries.includes(i.livery)) { const l = livery(i.livery); need(s.level >= l.level, "level"); pay(s, { ...(l.coins && { coins: -l.coins }), ...(l.credits && { credits: -l.credits }) }); s.liveries = [...s.liveries, l.id]; happened(s, "livery_on", now); }
@@ -922,7 +936,7 @@ export const actions = {
   },
   /** A picture from the device. It is on the car at once, and costs nothing. */
   addPrint(s: State, i: { car: string; print: Print; livery: string }, now: number): Outcome {
-    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(!evModel(c.model), "ev_livery"); if (s.prints.some((p) => p.id === i.print.id)) return {};
+    const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(cat.wearsLivery(c.model), "ev_livery"); if (s.prints.some((p) => p.id === i.print.id)) return {};
     need(isPrint(i.print) && readOwn(i.livery)?.picture === i.print.id, "gone"); need(s.prints.length < PRINTS, "prints");
     s.prints = [...s.prints, { id: i.print.id, name: i.print.name, ...(readOwn(i.livery)!.way === "net" && { net: true as const }) }]; c.fit = { ...c.fit, livery: i.livery }; happened(s, "livery_on", now); return {};
   },
@@ -944,19 +958,19 @@ export const actions = {
   },
   /** Only for the clock: `run` fits every part whose time is up before anything else. */
   tuneDone(_: State, __: object): Outcome { return {}; },
-  /** Fills the tank, or as much of it as the coins allow. The jerrycan pours at once, the pump takes a while. An electric car charges at the station, at home or at its dealer instead, see charge.ts. */
-  refuel(s: State, i: { car: string; from: "pump" | "can" | Plug; speed?: SpeedId; gems?: boolean }, now: number): Outcome {
+  /** Fills the tank, or as much of it as the coins allow. The jerrycan and the pump of a petrol dealer (`desk`) pour at once, the pump in town takes a while. An electric car charges at the station, at home or at its dealer instead, see charge.ts. */
+  refuel(s: State, i: { car: string; from: "pump" | "can" | "desk" | Plug; speed?: SpeedId; gems?: boolean }, now: number): Outcome {
     const at = s.cars.find((x) => x.id === i.car); if (at && inShop(at, now)?.what === "fuel") return {};
     const c = freeCar(s, i.car, now), { amount, missing } = tank(c); if (!missing) return {};
     need(isElectric(c) === isPlug(i.from), "ev_fuel");
-    if (i.from !== "pump" && i.from !== "can") {
+    if (i.from !== "pump" && i.from !== "can" && i.from !== "desk") {
       let n = missing, ms: number = DEALER_CHARGE.ms;
       if (i.from === "home") { need(plugsIn(s) > 0, "no_charger"); need(freePlugs(s, now) > 0, "plugs"); need(s.power.kwh > 0, "token"); ms = HOME.ms; n = Math.min(n, s.power.kwh); s.power.kwh -= n; s.power.used += n; }
       if (i.from === "spklu") { const v = speedOf(i.speed); ms = v.ms; if (i.gems) pay(s, { credits: -stationGems(n, v.id) }); else { n = Math.min(n, Math.floor(s.coins / v.price)); need(n > 0, "coins"); pay(s, { coins: -n * v.price }); } }
       c.fuel = amount + n; c.shop = { what: "fuel", at: i.from, startedAt: now, endsAt: now + n * ms }; happened(s, "ev_charged", now); return {};
     }
     const n = Math.min(missing, i.from === "can" ? s.can : Math.floor(s.coins / cat.FUEL.price)); need(n > 0, i.from === "can" ? "fuel" : "coins"); c.fuel = amount + n;
-    if (i.from === "can") s.can -= n; else { pay(s, { coins: -n * cat.FUEL.price }); c.shop = { what: "fuel", startedAt: now, endsAt: now + n * cat.FUEL.ms }; }
+    if (i.from === "can") s.can -= n; else { pay(s, { coins: -n * cat.FUEL.price }); if (i.from === "pump") c.shop = { what: "fuel", startedAt: now, endsAt: now + n * cat.FUEL.ms }; }
     return {};
   },
   /** Oil, spark plugs and the rest. Any of them can be done early. */
@@ -1818,13 +1832,13 @@ export const actions = {
   signSponsor(s: State, i: { brand: string; week: number; car: string }, now: number): Outcome {
     const id = `${i.brand}-${i.week}`; if (s.sponsor.deals.some((d) => d.id === id)) return {};
     need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= SPONSOR.level, "level"); const offer = i.week === weekOf(now) ? offersNow(s.level, now).find((o) => o.brand === i.brand) : undefined; need(offer, "ended");
-    need(!takenNow(s, i.brand, now) && !s.sponsor.deals.some((d) => d.brand === i.brand), "claimed"); need(s.sponsor.deals.length < slotsAt(s.level), "sponsors"); const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(!evModel(c.model), "ev_livery"); need(!c.fit?.sponsor, "sponsor_car");
+    need(!takenNow(s, i.brand, now) && !s.sponsor.deals.some((d) => d.brand === i.brand), "claimed"); need(s.sponsor.deals.length < slotsAt(s.level), "sponsors"); const c = s.cars.find((x) => x.id === i.car); need(c, "gone"); need(cat.wearsLivery(c.model), "ev_livery"); need(!c.fit?.sponsor, "sponsor_car");
     const d: Deal = { id, ...offer, level: s.level, stars: trustOf(s, i.brand), at: now, week: 0, n: 0, got: false, paid: 0 }; s.sponsor.deals.push(d); s.sponsor.signed = { week: i.week, ids: [...(s.sponsor.signed.week === i.week ? s.sponsor.signed.ids : []), i.brand] };
     c.fit = { ...c.fit, sponsor: i.brand }; happened(s, "sponsor_signed", now); return { reward: earn(s, { coins: termsOf(d).fee }) };
   },
   /** Puts the sticker on another car. What was reached this week stays. */
   moveSponsor(s: State, i: { deal: string; car: string }): Outcome {
-    const d = s.sponsor.deals.find((x) => x.id === i.deal), c = s.cars.find((x) => x.id === i.car); need(d && c, "gone"); need(!evModel(c.model), "ev_livery"); if (c.fit?.sponsor === d.brand) return {}; need(!c.fit?.sponsor, "sponsor_car");
+    const d = s.sponsor.deals.find((x) => x.id === i.deal), c = s.cars.find((x) => x.id === i.car); need(d && c, "gone"); need(cat.wearsLivery(c.model), "ev_livery"); if (c.fit?.sponsor === d.brand) return {}; need(!c.fit?.sponsor, "sponsor_car");
     const old = wearer(s.cars, d.brand); if (old) delete old.fit!.sponsor; c.fit = { ...c.fit, sponsor: d.brand }; return {};
   },
   /** The pay of a week. `week` is the one the player saw, so a second click pays nothing. After the last week the contract is done. */

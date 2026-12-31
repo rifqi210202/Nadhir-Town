@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.20", date: "2026-12-30", name: ["Distrik Bensin", "The Petrol District"], changes: [
+    ["Distrik Bensin di Peta kunjungan: 34 dealer merek mobil bensin, masing-masing dengan gedung yang berbeda, ditambah pom bensin dan pasar ban.", "The Petrol District on the map: 34 dealers of petrol car brands, each in a different building, with a petrol station and a tire market."],
+    ["115 mobil bensin baru yang gembul dalam 3D, dari Daihatsu Ayla sampai Lamborghini Revuelto. Setiap mobil bertanda Bensin.", "115 new chubby petrol cars in 3D, from the Daihatsu Ayla to the Lamborghini Revuelto. Each of them has a Petrol mark."],
+    ["Setiap dealer bensin punya brosur harga, promo mingguan, tukar tambah, dan servis: oli, tune-up, aki, isi bensin, ban, dan velg.", "Every petrol dealer has a price list, an offer of the week, a trade-in, and service: oil, tune-up, battery, fuel, tires and rims."],
+    ["Test drive gratis 3 kali sehari di setiap dealer bensin, juga di Ferrari. Dealer listrik tetap tanpa batas.", "Free test drives, 3 a day at each petrol dealer and at Ferrari. Electric dealers stay without a limit."],
+    ["HRD sekarang ada di semua dealer: pelamar baru setiap bulan game, nego gaji, dan karyawan yang resign.", "Every dealer now has a staff office: people who apply every game month, talks about pay, and people who leave."],
+    ["Mobil bensin punya tab sendiri di Pasar mobil, bagian sendiri di Galeri mobil, dan booth di Pameran Mobil, yang sekarang punya 59 booth.", "Petrol cars have a tab of their own in the car market, a part of their own in the gallery, and booths at the motor show, which now has 59 of them."]] },
   { id: "2.19", date: "2026-12-30", name: ["Karier Formula 1", "Formula 1 Career"], changes: [
     ["Arena F1 di Peta kunjungan: Career Mode tanpa batas waktu dengan tiga kejuaraan terpisah, Easy, Medium, dan Hard. Setiap musim 8 balapan di 8 sirkuit yang berbeda.", "The F1 arena on the map: a Career Mode without a time limit, with three separate championships, Easy, Medium and Hard. Every season has 8 races on 8 different circuits."],
     ["Sebelas mobil F1 gembul dalam 3D, dari Haas VF-26 yang termurah sampai Ferrari SF-26. Semuanya ada di Galeri mobil.", "Eleven chubby F1 cars in 3D, from the Haas VF-26, the cheapest, to the Ferrari SF-26. All of them are in the car gallery."],

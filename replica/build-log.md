@@ -1265,6 +1265,18 @@ The owner asked for the eleven cars of 2026 by name. Team and car names are real
 - Your garage on the map has twelve empty bays in the picture. The cars you own are laid over them, so a new car is there at once without a new picture.
 - The browser test drives on a clock that is sped up and mostly without a graphics card. The first seconds are looked at with one.
 
+## v2.20: petrol brands and their dealers
+
+The owner asked for every petrol passenger car brand sold in Indonesia, with the dealers of the EV District as the example.
+
+- 34 new dealers and the Ferrari showroom make 35 petrol brands. A brand that sells both has two dealers on the map and one booth at the motor show, so dealer ids start with `ic-`.
+- 115 new cars. Veloz, Brio and Mobilio were in the shop already, so their dealers sell those and there is no second one.
+- The cars are not in `allCars`. Rivals, auctions and prizes draw from that list, and a longer list would change what is waiting for a player. Quizzes stay on the old list for the same reason.
+- The petrol dealers use the window of the electric ones. Service got fuel, tires and rims. Fuel at a dealer costs what it costs at the pump, and is there at once.
+- Test drives at petrol dealers, Ferrari included, are limited to three a day each, as the owner asked. Electric dealers stay without a limit.
+- The town picture grew by eight rows. The pins are sized by the height of the map, so their size was scaled to keep them as they were.
+- Shapes come from one table row per car, like the electric cars. They follow the kind and the marks of the real car and are not exact copies.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -3,6 +3,7 @@
 import * as cat from "./catalog.ts";
 import { dealers, isDealer, listPrice, markOf, PRICE, stockOf, swapOf, type Dealer, type Swap } from "./dealership.ts";
 import { brands, evModel, hash } from "./ev.ts";
+import { gasBrand, gasBrands, isGas, isGasDealer, plainBrand } from "./ice.ts";
 import type { OwnedCar, State } from "./engine.ts";
 import { random } from "./race.ts";
 import { merch } from "./stickers.ts";
@@ -36,13 +37,15 @@ const petrol: [string, string, Text][] = [
   ["Ferrari", "#d3121d", ["Italia", "Italy"]], ["Lamborghini", "#e8a80c", ["Italia", "Italy"]], ["Fiat", "#a3283a", ["Italia", "Italy"]], ["Toyota", "#e0202f", ["Jepang", "Japan"]], ["Honda", "#d8232f", ["Jepang", "Japan"]], ["Subaru", "#1b4fa8", ["Jepang", "Japan"]], ["Mazda", "", ["Jepang", "Japan"]], ["Nissan", "", ["Jepang", "Japan"]], ["Suzuki", "", ["Jepang", "Japan"]],
   ["Volkswagen", "#1c4f9c", ["Jerman", "Germany"]], ["BMW", "", ["Jerman", "Germany"]], ["Porsche", "", ["Jerman", "Germany"]], ["Mini", "#1f7a56", ["Inggris", "United Kingdom"]], ["Ford", "#1c5fc0", ["Amerika", "United States"]], ["Chevrolet", "#d99a1a", ["Amerika", "United States"]], ["Dodge", "#c2261f", ["Amerika", "United States"]], ["Buick", "#7a3040", ["Amerika", "United States"]], ["Plymouth", "#8a3fb0", ["Amerika", "United States"]]];
 const priceOf = (id: string) => cat.carModel(id).price, dearest = (l: string[]) => [...l].sort((a, b) => priceOf(b) - priceOf(a) || (a < b ? -1 : 1));
-const gas = (name: string) => cat.allCars.filter((c) => c.name.startsWith(`${name} `)).map((c) => c.id);
+const gas = (name: string) => [...cat.allCars.filter((c) => c.name.startsWith(`${name} `)).map((c) => c.id), ...(gasBrands.find((b) => b.name.toLowerCase() === name.toLowerCase())?.models.filter(isGas) ?? [])];
 const shares = (id: string) => ({ own: 75 + (hash(`fair:${id}`) % 6), other: 64 + (hash(`fair:${id}`) % 7) });
 /** Petrol brands first, then the brands that only make electric cars. A brand that makes both has one booth with both. */
 export const booths: Booth[] = [
   ...petrol.map(([name, color, from]): Booth => { const id = name.toLowerCase(), b = brands.find((x) => x.name === name), d = dealers.find((x) => x.id === id); return { id, name, electric: false, luxury: d?.luxury ?? name === "Lamborghini", color: color || b!.color, rate: 1, ...(d ? { own: d.own, other: d.other } : shares(id)), from, models: dearest([...gas(name), ...(b?.models ?? [])]) }; }),
-  ...brands.filter((b) => !petrol.some(([name]) => name === b.name)).map((b): Booth => ({ ...dealers.find((d) => d.id === b.id)!, from: b.from, models: dearest(b.models) })),
+  ...brands.filter((b) => !petrol.some(([name]) => name === b.name)).map((b): Booth => ({ ...dealers.find((d) => d.id === b.id)!, from: b.from, models: dearest([...gas(b.name), ...b.models]) })),
 ];
+// The brands that only came with the petrol dealers stand at the end, so the others keep their places in the hall.
+for (const b of gasBrands) if (!booths.some((x) => x.id === plainBrand(b.id))) booths.push({ ...dealers.find((d) => d.id === b.id)!, id: plainBrand(b.id), from: b.from, models: dearest(b.models) });
 const byId = new Map(booths.map((b) => [b.id, b])), at = new Map(booths.map((b, i) => [b.id, i]));
 export const isBooth = (id: string) => byId.has(id);
 export const boothOf = (id: string) => byId.get(id)!;
@@ -79,14 +82,19 @@ export function fairSwap(id: string, old: Pick<OwnedCar, "model" | "promo">, ext
 }
 
 /* ---------- the price list ---------- */
+/** Whose price list this is and which cars are on it. At the show it is that of the whole booth. In a showroom a petrol dealer has its petrol cars, and an electric one leaves those out. */
+export function boardOf(id: string, place: "fair" | "room"): { name: string; color: string; models: string[] } {
+  if (place === "fair") return boothOf(id); if (isGasDealer(id)) { const { name, color, models } = gasBrand(id); return { name, color, models: dearest(models) }; }
+  const b = boothOf(id); return { ...b, models: b.models.filter((m) => !isGas(m)) };
+}
 export type PriceLine = { model: string; /** In the showroom, or in the shop for a brand without one. */ full: number; off: number; price: number; /** On the booth today. */ booth: boolean; /** In the showroom today. */ room: boolean };
 /** Every car of a brand with both prices. The prices of the show are those of today, or null while it is closed. */
-export function priceList(id: string, now: number): { open: boolean; ends: number; starts: number; lines: PriceLine[] } {
-  const f = fairAt(now), on = f.open ? lineupOf(id, now) : [], room = isDealer(id) ? stockOf(id, now).map((o) => o.model) : []; return { open: f.open, ends: f.end, starts: f.start, lines: boothOf(id).models.map((model) => ({ model, ...dealOf(id, model, now), booth: on.includes(model), room: room.includes(model) })) };
+export function priceList(id: string, now: number, place: "fair" | "room" = "fair"): { open: boolean; ends: number; starts: number; lines: PriceLine[] } {
+  const f = fairAt(now), booth = plainBrand(id), on = f.open ? lineupOf(booth, now) : [], room = (place === "room" ? [id] : [id, `ic-${id}`]).filter(isDealer).flatMap((d) => stockOf(d, now).map((o) => o.model)); return { open: f.open, ends: f.end, starts: f.start, lines: boardOf(id, place).models.map((model) => ({ model, ...dealOf(booth, model, now), booth: on.includes(model), room: room.includes(model) })) };
 }
 
 /* ---------- coupons ---------- */
-/** Won at the quiz of a booth, see boothquiz.ts. `car` counts in the same show, `service` at the dealer of the brand, and `drive` for one long test drive. */
+/** Won at the quiz of a booth, see boothquiz.ts. `car` counts in the same show, `service` at a dealer of the brand, electric or petrol, and `drive` for one long test drive. */
 export type Coupon = { booth: string; kind: "car" | "service" | "drive"; off: number; /** The show it comes from. */ key: string };
 export const couponFor = (s: Pick<State, "fair">, booth: string, kind: Coupon["kind"], now: number) => s.fair.coupons.find((c) => c.booth === booth && c.kind === kind && (kind !== "car" || (fairAt(now).open && c.key === fairAt(now).key)));
 /** The most that a car can cost less: at the show with the best coupon, of a brand whose own prices are at their lowest. */

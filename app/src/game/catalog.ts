@@ -3,6 +3,7 @@ type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN;
 
 import { evCars, hash, isEv } from "./ev.ts";
+import { gasCars } from "./ice.ts";
 export type CarClass = "street" | "classic" | "muscle" | "sport";
 /** How special a car is. Only for show: it changes no price and no race. */
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
@@ -315,6 +316,8 @@ export const evTires: Part[] = [
   evTire("evgrip", ["Cengkeram Torsi", "Torque Grip"], 2600, 6, { saves: 10, pads: 1.5, note: ["Menahan torsi motor listrik. Kampas rem 50% lebih awet dan baterai 10% lebih awet.", "Holds the torque of the motor. Brake pads last 50% longer and the battery 10%."] }),
   evTire("evaero", ["Cincin Aero", "Aero Ring"], 4200, 8, { saves: 40, note: ["Paling licin dan menyala. Baterai 40% lebih awet.", "The smoothest, and it glows. The battery lasts 40% longer."] }),
 ];
+/** The liveries and the stickers of sponsors are drawn for the cars of the shop. A car of a brand dealer, electric or petrol, wears paint and window film. */
+export const wearsLivery = (model: string) => allCars.some((c) => c.id === model);
 /** Whether this part belongs on this car. Only tires are different for petrol and electric cars. */
 export const suits = (model: string, p: Pick<Part, "slot" | "ev">) => p.slot !== "tires" || !!p.ev === isEv(model);
 /** Everything in the shop for a slot, for both kinds of cars. */
@@ -803,7 +806,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find([...allCars, ...evCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rim = find(allRims, "rim"), part = find([...parts, ...evTires], "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour");
+export const carModel = find([...allCars, ...evCars, ...gasCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rim = find(allRims, "rim"), part = find([...parts, ...evTires], "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental], "delivery"), tour = find(tours, "tour");
 /** Anyone you can race, from the list or from the map. */
 /** Races for electric cars stand apart from the others: their ids begin with this, and everybody in them drives electric. */
 export const EV = "ev-";

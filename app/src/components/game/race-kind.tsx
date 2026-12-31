@@ -55,7 +55,7 @@ export function KindRoom({ children }: { children: ReactNode }) {
       <KindSwitch />
       <section aria-labelledby="no-kind" className="mx-auto flex max-w-110 flex-col items-center gap-2 py-6 text-center">{ev ? <BatteryIcon className="size-18" /> : <FuelIcon className="size-18" />}
         <h3 id="no-kind" className="wide text-xl">{ev ? t("Belum punya mobil listrik", "No electric car yet") : t("Belum punya mobil bensin", "No gasoline car yet")}</h3>
-        <p>{ev ? t("Mobil listrik hanya balapan lawan mobil listrik. Beli satu di dealer Distrik EV, lalu semua balapan listrik terbuka untukmu.", "Electric cars only race other electric cars. Buy one from a dealer in the EV District, and all the electric races are open to you.") : t("Mobil bensin hanya balapan lawan mobil bensin. Beli satu di Toko.", "Gasoline cars only race other gasoline cars. Buy one in the Shop.")}</p>
+        <p>{ev ? t("Mobil listrik hanya balapan lawan mobil listrik. Beli satu di dealer Distrik EV, lalu semua balapan listrik terbuka untukmu.", "Electric cars only race other electric cars. Buy one from a dealer in the EV District, and all the electric races are open to you.") : t("Mobil bensin hanya balapan lawan mobil bensin. Beli satu di Toko, atau di dealer Distrik Bensin pada peta.", "Gasoline cars only race other gasoline cars. Buy one in the Shop, or from a dealer in the Petrol District on the map.")}</p>
         {onBuy && <Button className="mt-1" onClick={() => onBuy(ev)}>{ev ? t("Lihat dealer mobil listrik", "See the electric dealers") : t("Buka Toko", "Open the Shop")}</Button>}</section>
     </>
   );

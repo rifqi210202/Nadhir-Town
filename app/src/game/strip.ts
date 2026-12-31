@@ -3,6 +3,7 @@
 import * as cat from "./catalog.ts";
 import { challengers, evRides, paints, rides, type Challenger } from "./dare.ts";
 import { evCars } from "./ev.ts";
+import { gasCars } from "./ice.ts";
 import { driveOf } from "./drift.ts";
 import type { State } from "./engine.ts";
 import { biteHalf, course, NO_HELP, random, rpmAt, startFor, type Call, type Help, type Start } from "./race.ts";
@@ -118,5 +119,5 @@ export const coinsOf = (x: Strip, rung: number, first: boolean) => Math.round((x
 export type StripResult = { strip: string; rung: number; foe: Foe; ms: number | null; foeMs: number; early: boolean; won: boolean; first: boolean; /** The last of the three. */ cleared: boolean; trophy: boolean; paid: boolean; record: boolean; reaction: number; start: Start | null; calls: Call[]; fast: number };
 export function isStrips(x: Strips): boolean {
   const whole = (n: unknown, max: number, min = 0) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max, known = (id: unknown) => everyStrip.some((t) => t.id === id), by = (l: unknown, max: number) => !!l && typeof l === "object" && !Array.isArray(l) && Object.entries(l).every(([k, n]) => known(k) && whole(n, max, 1)), o = x?.open, part = (n: unknown) => typeof n === "number" && n >= 0 && n <= 5;
-  return !!x && typeof x.day === "string" && whole(x.used, STRIP.perDay) && whole(x.n, 1e9) && by(x.won, rungs.length) && by(x.best, 2e5) && by(x.fast, 2000) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && known(o.strip) && whole(o.rung, rungs.length - 1) && [...cat.allCars, ...evCars].some((c) => c.id === o.model) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5, 1) && whole(o.top, 2000, 1) && !!o.help && part(o.help.start) && part(o.help.shift)));
+  return !!x && typeof x.day === "string" && whole(x.used, STRIP.perDay) && whole(x.n, 1e9) && by(x.won, rungs.length) && by(x.best, 2e5) && by(x.fast, 2000) && (o === null || (!!o && typeof o.id === "string" && typeof o.car === "string" && known(o.strip) && whole(o.rung, rungs.length - 1) && [...cat.allCars, ...evCars, ...gasCars].some((c) => c.id === o.model) && whole(o.seed, 2 ** 31) && whole(o.power, 1e5, 1) && whole(o.top, 2000, 1) && !!o.help && part(o.help.start) && part(o.help.shift)));
 }

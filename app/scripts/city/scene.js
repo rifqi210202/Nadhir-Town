@@ -2,10 +2,11 @@
 import * as THREE from "three";
 import { Bag, random } from "./kit.js";
 import * as T from "./things.js";
-import { blocks, blockOf, cell, CUT, evBlocks, arenaBlocks, driverBlocks, f1ArenaBlocks, myF1Block, teamBlocks, BLOCK, PICTURE, PITCH } from "./plan.js";
+import { blocks, blockOf, cell, CUT, evBlocks, arenaBlocks, driverBlocks, f1ArenaBlocks, myF1Block, teamBlocks, gasBlocks, gasExtras, BLOCK, PICTURE, PITCH } from "./plan.js";
 import { businesses, places, site, suburb, vacant } from "./town.js";
 import { dealerPlot } from "./district.js";
 import { circuitSite, myPlot, teamPlot } from "./formula.js";
+import { petrolPlot, station, tyreMarket } from "./petrol.js";
 import { arenaSite, driverPlot } from "./racing.js";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping;
@@ -14,7 +15,7 @@ const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE
 const scale = Math.SQRT2 * 32, down = Math.asin(0.5), far = 400;
 const screen = (x, y) => [(x - y) * 32, (x + y) * 16];
 function lights(scene, mx, my, reach) {
-  scene.add(new THREE.HemisphereLight("#e6f1ff", "#c4b492", 2.0)); const sun = new THREE.DirectionalLight("#fff0d2", 2.2); sun.position.set(mx + 36, 62, my + 21); sun.target.position.set(mx, 0, my); sun.castShadow = true; const c = sun.shadow.camera; c.left = c.bottom = -reach; c.right = c.top = reach; c.near = 1; c.far = 260; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.025; sun.shadow.radius = 2.2; scene.add(sun, sun.target);
+  scene.add(new THREE.HemisphereLight("#e6f1ff", "#c4b492", 2.0)); const sun = new THREE.DirectionalLight("#fff0d2", 2.2); sun.position.set(mx + 36, 62, my + 21); sun.target.position.set(mx, 0, my); sun.castShadow = true; const c = sun.shadow.camera; c.left = c.bottom = -reach; c.right = c.top = reach; c.near = 1; c.far = 300; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.025; sun.shadow.radius = 2.2; scene.add(sun, sun.target);
 }
 /** Photographs a rectangle of the map, in its own pixels, `k` times as sharp. */
 function shoot(scene, rect, k) {
@@ -25,7 +26,7 @@ function shoot(scene, rect, k) {
 const picture = (canvas, w, h, quality) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, w, h); return c.toDataURL("image/webp", quality); };
 
 /** Every block of the plane: those with a place, and houses on all that the picture still shows. */
-const grid = () => { const known = new Map([...blocks, ...evBlocks, ...arenaBlocks, ...driverBlocks, ...f1ArenaBlocks, myF1Block, ...teamBlocks].map((b) => [`${b.row},${b.side}`, b])), list = []; for (let row = -5; row <= 28; row++) for (let side = -11; side <= 11; side++) if ((row + side) % 2 === 0) { const c = known.get(`${row},${side}`) ?? cell(row, side), [u, v] = screen(c.x, c.y); if (u > PICTURE.x - 330 && u < PICTURE.x + PICTURE.w + 330 && v > PICTURE.y - 260 && v < PICTURE.y + PICTURE.h + 330) list.push({ ...c, known: known.has(`${row},${side}`) }); } return list; };
+const grid = () => { const known = new Map([...blocks, ...evBlocks, ...arenaBlocks, ...driverBlocks, ...f1ArenaBlocks, myF1Block, ...teamBlocks, ...gasBlocks, ...gasExtras].map((b) => [`${b.row},${b.side}`, b])), list = []; for (let row = -5; row <= 36; row++) for (let side = -11; side <= 11; side++) if ((row + side) % 2 === 0) { const c = known.get(`${row},${side}`) ?? cell(row, side), [u, v] = screen(c.x, c.y); if (u > PICTURE.x - 330 && u < PICTURE.x + PICTURE.w + 330 && v > PICTURE.y - 260 && v < PICTURE.y + PICTURE.h + 330) list.push({ ...c, known: known.has(`${row},${side}`) }); } return list; };
 const WALK = "#d5dadf", KERB = "#b9c1c9", H = 0.09;
 function block(scene, c, brands) {
   const b = new Bag(), i = Math.abs(c.row * 31 + c.side * 17), r = random(i * 977 + 5), half = BLOCK / 2, gap = PITCH / 2; b.ox = c.x; b.oy = c.y;
@@ -34,7 +35,7 @@ function block(scene, c, brands) {
   for (let u = -2.1; u < 2.1; u += 0.84) { dash(u, gap - 0.03, 0.46, 0.06); dash(gap - 0.03, u, 0.06, 0.46); dash(u, -gap - 0.03, 0.46, 0.06); dash(-gap - 0.03, u, 0.06, 0.46); }
   for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const u = gap - 0.62 + k * 0.3 - 0.07; for (const e of [-1, 1]) { b.flat(s * (half - 0.38) - 0.2, e * u - 0.07, 0.4, 0.15, "#f4f7fa", 0.005); b.flat(e * u - 0.07, s * (half - 0.38) - 0.2, 0.15, 0.4, "#f4f7fa", 0.005); } }
   b.box(-half, -half, 0, BLOCK, BLOCK, H, KERB, 0.03); T.pavers(b, -half + 0.07, -half + 0.07, BLOCK - 0.14, BLOCK - 0.14, WALK, H + 0.002, 0.42);
-  b.at(0, 0, (b) => { const brand = brands.get(c.key); if (c.id?.startsWith("lot")) vacant(b, r); else if (c.id) places[c.id](b, r); else if (brand?.wall) driverPlot(b, brand, r); else if (brand?.mine) myPlot(b, r); else if (brand?.helmet) teamPlot(b, brand, r); else if (brand) dealerPlot(b, brand.id, brand.color, brand.i, r); else suburb[c.kind](b, r); }, 0, 1, H);
+  b.at(0, 0, (b) => { const brand = brands.get(c.key); if (c.id?.startsWith("lot")) vacant(b, r); else if (c.id) places[c.id](b, r); else if (brand?.wall) driverPlot(b, brand, r); else if (brand?.mine) myPlot(b, r); else if (brand?.helmet) teamPlot(b, brand, r); else if (brand?.extra) [station, tyreMarket][brand.i](b, r); else if (brand?.gas) petrolPlot(b, brand.id, brand.color, brand.i, r); else if (brand) dealerPlot(b, brand.id, brand.color, brand.i, r); else suburb[c.kind](b, r); }, 0, 1, H);
   // A business that is built on a lot is a picture on top of this one, so nothing may stand on the pavement there that it would cut off.
   if (!c.id?.startsWith("lot")) b.at(0, 0, (b) => { T.lamp(b, half - 0.14, half - 1.7, 0.3, 0); T.lamp(b, -half + 1.7, half - 0.14, 0, 0.3); T.signal(b, half - 0.13, -half + 0.13, 0); if (r() < 0.5) T.person(b, half - 0.16, -1.6 + r() * 2, i); if (r() < 0.5) T.person(b, -1 + r() * 2, half - 0.16, i + 3); if (r() < 0.35) T.person(b, -1 + r() * 2, half - 0.18, i + 5); }, 0, 1, H);
   // Traffic keeps left, as in Indonesia.
@@ -42,14 +43,14 @@ function block(scene, c, brands) {
   if (r() < 0.55) one(-1.5 + r() * 2.6, gap - lane, 0); if (r() < 0.4) one(gap - lane, -1.3 + r() * 2.6, 3); if (r() < 0.4) one(-gap + lane, -1.3 + r() * 2.6, 1); if (r() < 0.4) one(-1.5 + r() * 2.6, -gap + lane, 2);
   scene.add(b.mesh(material));
 }
-window.town = (brands, drivers, teams) => {
-  const scene = new THREE.Scene(); scene.background = new THREE.Color("#8fce55"); const named = new Map(evBlocks.map((c, i) => [`${c.row},${c.side}`, { ...brands[i], i }])); driverBlocks.forEach((c, i) => named.set(`${c.row},${c.side}`, { ...drivers[i], i })); teamBlocks.forEach((c, i) => named.set(`${c.row},${c.side}`, { ...teams[i], i })); named.set(`${myF1Block.row},${myF1Block.side}`, { mine: true }); const oval = new Set([...arenaBlocks, ...f1ArenaBlocks].map((c) => `${c.row},${c.side}`));
+window.town = (brands, drivers, teams, gas) => {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color("#8fce55"); const named = new Map(evBlocks.map((c, i) => [`${c.row},${c.side}`, { ...brands[i], i }])); driverBlocks.forEach((c, i) => named.set(`${c.row},${c.side}`, { ...drivers[i], i })); teamBlocks.forEach((c, i) => named.set(`${c.row},${c.side}`, { ...teams[i], i })); named.set(`${myF1Block.row},${myF1Block.side}`, { mine: true }); gasBlocks.forEach((c, i) => named.set(`${c.row},${c.side}`, { ...gas[i], gas: true, i })); gasExtras.forEach((c, i) => named.set(`${c.row},${c.side}`, { extra: true, i })); const oval = new Set([...arenaBlocks, ...f1ArenaBlocks].map((c) => `${c.row},${c.side}`));
   for (const c of grid()) { const key = `${c.row},${c.side}`, i = Math.abs(c.row * 7 + c.side * 13 + (c.row * c.side) % 5); if (oval.has(key)) continue; block(scene, { ...c, key, kind: [0, 1, 0, 2, 1, 0, 3, 1, 4, 0, 2, 5][i % 12] }, named); }
   { const b = new Bag(); arenaSite(b, random(4242)); scene.add(b.mesh(material)); }
   { const b = new Bag(); circuitSite(b, random(1950)); scene.add(b.mesh(material)); }
-  const cx = PICTURE.x + PICTURE.w / 2, cy = PICTURE.y + PICTURE.h / 2; lights(scene, (cx / 32 + cy / 16) / 2, (cy / 16 - cx / 32) / 2, 84);
+  const cx = PICTURE.x + PICTURE.w / 2, cy = PICTURE.y + PICTURE.h / 2; lights(scene, (cx / 32 + cy / 16) / 2, (cy / 16 - cx / 32) / 2, 100);
   // The photo is taken in tiles, since a software renderer has no canvas this large at twice the size.
-  const K = 2, N = 5, w = PICTURE.w / N, out = document.createElement("canvas"); out.width = PICTURE.w * SHARP; out.height = PICTURE.h * SHARP; const g = out.getContext("2d"); g.imageSmoothingQuality = "high"; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const h = PICTURE.h / N, rect = { x: PICTURE.x + i * w, y: PICTURE.y + j * h, w, h }; g.drawImage(shoot(scene, rect, K * SHARP), i * w * SHARP, j * h * SHARP, w * SHARP, h * SHARP); }
+  const K = 2, N = 5, M = 6, w = PICTURE.w / N, out = document.createElement("canvas"); out.width = PICTURE.w * SHARP; out.height = PICTURE.h * SHARP; const g = out.getContext("2d"); g.imageSmoothingQuality = "high"; for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const h = PICTURE.h / M, rect = { x: PICTURE.x + i * w, y: PICTURE.y + j * h, w, h }; g.drawImage(shoot(scene, rect, K * SHARP), i * w * SHARP, j * h * SHARP, w * SHARP, h * SHARP); }
   const small = document.createElement("canvas"); small.width = 1088; small.height = Math.round((1088 * PICTURE.h) / PICTURE.w); const sg = small.getContext("2d"); sg.imageSmoothingQuality = "high"; sg.drawImage(out, 0, 0, small.width, small.height);
   return [out.toDataURL("image/webp", 0.72), small.toDataURL("image/webp", 0.6)];
 };

@@ -3,6 +3,8 @@ import { billOf, CARWASH, queueOf, quote, takings } from "../src/game/carwash.ts
 export async function carwash({ page, check, shot, save, patch, button, close, fits }) {
   const dialog = page.getByRole("dialog"), settle = (ms = 250) => page.waitForTimeout(ms), view = dialog.getByTestId("carwash-view"), go = dialog.locator("[data-wash-go]"), now = () => page.evaluate(() => Date.now()), ready = async (n) => { await dialog.locator('[data-testid=carwash-view][data-show="3d"]').waitFor({ timeout: 60_000 }); await page.waitForFunction((n) => Number(document.querySelector("[data-testid=carwash-view] canvas")?.dataset.cars) === n, n, { timeout: 90_000 }); };
   const open = async () => { await button(/^Peta kunjungan/).first().click(); await button(/^Cuci mobil/).click(); await view.waitFor(); };
+  // At night hardly anybody comes, so it is always four in the afternoon here.
+  const clock = (h) => page.evaluate((h) => { const v = Number(sessionStorage.getItem("test-shift") ?? NaN), was = Number.isNaN(v) ? Date.now() - performance.timeOrigin - performance.now() : v; sessionStorage.setItem("test-shift", String(was + h * 3_600_000)); }, h), hours = 16 - (await page.evaluate(() => new Date().getHours())); await clock(hours);
   // A number with a full queue, so that ten at once can be tried at any hour.
   const at = await now(), seed = Array.from({ length: 9000 }, (_, i) => i + 1).reduce((b, x) => { const n = queueOf({ seed: x, served: [] }, at + 60_000).length; return n > b.n ? { x, n } : b; }, { x: 1, n: 0 }).x;
   const set = (more = {}, coins = 0) => patch((s, a) => { Object.assign(s, { level: 10, xp: 100, coins: a.coins, credits: 0 }); s.carwash = { seed: a.seed, cars: [], served: [], washes: 0, profit: 0, meter: 0, billed: 0, ...a.more }; }, { more, coins, seed });
@@ -18,4 +20,5 @@ export async function carwash({ page, check, shot, save, patch, button, close, f
   // The bill.
   await set({ meter: CARWASH.meter, washes: 90 }, 5000); await open(); check(await dialog.getByText("Listriknya padam! Bayar tagihannya dulu.").isVisible() && await go.isDisabled(), "at the limit the power is off"); await shot("S157-padam"); await button(/^Bayar listrik/).dblclick(); await dialog.locator('[data-meter="0"]').waitFor(); await settle(700); s = await save(); check(s.coins === 5000 - billOf({ meter: CARWASH.meter }).all && s.carwash.meter === 0, "the bill is paid once, and the power is back"); await dialog.locator("[data-customer]").first().click(); check(await go.isEnabled(), "and cars can be washed again");
   await dialog.getByText("Daftar harga dan paket").click(); await dialog.getByText("Daftar harga dan paket").scrollIntoViewIfNeeded(); await settle(); await shot("S157-harga"); await fits("the price list"); await close();
+  await clock(-hours); await page.reload();
 }

@@ -6,10 +6,11 @@ import places from "./car-sheets.json";
 
 import { isEv } from "@/game/ev";
 import { isF1 } from "@/game/f1";
+import { isGas } from "@/game/ice";
 import { isStock } from "@/game/nascar";
 
-/** Electric, stock and formula cars have no files: their pictures are taken in the browser, see ev-shots.ts. */
-export const isShot = (model: string) => isEv(model) || isStock(model) || isF1(model);
+/** Electric, stock and formula cars and the petrol cars of the dealers have no files: their pictures are taken in the browser, see ev-shots.ts. */
+export const isShot = (model: string) => isEv(model) || isGas(model) || isStock(model) || isF1(model);
 
 const added = (id?: string): id is string => !!id && id !== "standard";
 /** show: low showroom angle for shop and paint. front, rear: isometric, for the garage. side: races. */

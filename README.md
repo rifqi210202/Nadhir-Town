@@ -114,11 +114,12 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 
 - **Garasi usaha**: semua kendaraan usahamu berdiri menurut jenisnya. Yang sedang disewa tetap terlihat, dengan tanda **Disewa** (travel: **Di jalan**) dan sisa waktunya. Ketuk satu untuk memutarnya dalam 3D atau membuka usahanya.
 - **Koleksi**, tab Koleksi mobil: daftar yang sama, di bawah mobil pribadimu.
-- **Galeri mobil**: 277 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha dan mobil listrik yang terkunci berwarna abu-abu.
+- **Galeri mobil**: 412 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha dan mobil listrik yang terkunci berwarna abu-abu.
 
 | Jenis | Jumlah | Kendaraan |
 |---|---|---|
 | Mobil pribadi | 43 | daftar lengkapnya di Galeri mobil |
+| Mobil bensin dealer | 115 | 34 merek, lihat Distrik Bensin di bawah |
 | Mobil listrik | 107 | 36 merek, lihat Distrik EV di bawah |
 | Mobil travel | 2 | Isuzu Elf, Toyota Hiace |
 | Ambulans | 6 | Mitsubishi Colt L300, Suzuki APV, Daihatsu Gran Max, Hyundai Starex Mover, Toyota Hiace, Toyota Alphard 2026 |
@@ -131,7 +132,7 @@ Taxi online memakai mobil pribadimu, jadi tidak punya kendaraan sendiri.
 
 ## Pameran mobil tahunan
 
-Setiap 26 Desember sampai 25 Januari gedung **Pameran** di Peta kunjungan dibuka: aula 3D dengan 49 booth, yaitu semua merek bensin, Ferrari, dan 36 merek mobil listrik.
+Setiap 26 Desember sampai 25 Januari gedung **Pameran** di Peta kunjungan dibuka: aula 3D dengan 59 booth, yaitu semua merek bensin dan listrik (merek yang menjual keduanya punya satu booth).
 
 - **Tiket masuk:** 150 koin di hari biasa, 500 koin di hari Sabtu dan Minggu. Satu tiket berlaku satu hari, dan boleh keluar masuk.
 - **Perang harga:** setiap merek memotong harga, dan merek yang kalah murah dari saingannya membalas. Harga lama dicoret, harga promo dan persennya terlihat. Berganti tiap hari, paling murah di 3 hari terakhir.
@@ -146,7 +147,7 @@ Setiap 26 Desember sampai 25 Januari gedung **Pameran** di Peta kunjungan dibuka
 
 Tombol **Tas** di garasi, di sebelah peti (v2.16). Isinya brosur yang dibawa pulang dari pameran dan dari semua dealer di peta, serta kupon dan voucher kuis yang masih berlaku. Satu brosur per merek dan tempat; brosur baru menggantikan yang lama. Tas dibuat supaya barang lain bisa ikut disimpan nanti.
 
-**Harga brosur terkunci 6 bulan (v2.17).** Dealer Ferrari dan 36 dealer mobil listrik mengubah harganya setiap 6 bulan game (1 bulan game = 1 minggu sungguhan), masing-masing dengan jadwal sendiri, naik 3 sampai 10% atau turun 3 sampai 9% dari harga dasar. Brosur showroom yang dibawa pulang mengunci harganya selama 6 bulan game. Yang dibayar harga brosur, atau harga dealer kalau lebih murah. Sesudah itu brosur berstatus "Harga diperbarui" dengan panah dan persen naik atau turunnya. Mobil bensin merek lain harganya tetap, dan brosur pameran tetap hanya berlaku di harinya.
+**Harga brosur terkunci 6 bulan (v2.17).** Dealer Ferrari, 36 dealer mobil listrik, dan 34 dealer mobil bensin mengubah harganya setiap 6 bulan game (1 bulan game = 1 minggu sungguhan), masing-masing dengan jadwal sendiri, naik 3 sampai 10% atau turun 3 sampai 9% dari harga dasar. Brosur showroom yang dibawa pulang mengunci harganya selama 6 bulan game. Yang dibayar harga brosur, atau harga dealer kalau lebih murah. Sesudah itu brosur berstatus "Harga diperbarui" dengan panah dan persen naik atau turunnya. Brosur pameran tetap hanya berlaku di harinya.
 
 ### Teman Secret dan Kontak Teman (v2.17)
 
@@ -201,11 +202,11 @@ Buka **Peta kunjungan**, tekan **Arena F1**, lalu ketuk sirkuitnya (v2.19). Aren
 
 Pembalap, sponsor, dan sirkuitnya karangan, dan tidak ada logo. "F1", nama tim, dan nama mobilnya merek milik orang lain, jadi minta izin sebelum game dirilis ke publik. Bentuk dan livery mobilnya buatan sendiri yang mengikuti ciri tiap tim, bukan salinan persis.
 
-## HRD dealer di Distrik EV
+## HRD dealer
 
-Setiap dealer di Distrik EV punya tab **HRD** (v2.16). Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.
+Setiap dealer, yaitu Ferrari, Distrik EV, dan Distrik Bensin, punya tab **HRD** (v2.16, dealer bensin sejak v2.20). Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.
 
-- Setiap bulan ada karyawan yang resign (dua orang kalau moral timnya rendah) dan ada pelamar baru. Kabarnya muncul di atas peta Distrik EV.
+- Setiap bulan ada karyawan yang resign (dua orang kalau moral timnya rendah) dan ada pelamar baru. Kabarnya muncul di atas peta Distrik EV dan Distrik Bensin.
 - **Nego gaji:** 3 tawaran untuk setiap pelamar, dengan peluang yang terlihat. Peluangnya mengikuti harapan gaji pelamar dan reputasi dealer. Karyawan lama bisa dimintakan kenaikan gaji sekali sebulan.
 - Gaji memengaruhi moral, siapa yang resign, dan biaya gaji dealer. Dealer yang membayar gajinya, bukan pemain, dan ada batas anggaran.
 - Pemain dapat honor koin untuk setiap orang yang diterima, dan diskon servis 5% atau 10% di dealer yang reputasinya bagus.
@@ -214,14 +215,73 @@ Tanggalnya diatur di `FAIR` pada `app/src/game/fair.ts`.
 
 ## Layanan di dealer
 
-Dealer Ferrari dan 36 dealer di Distrik EV punya tab **Servis**, **Tukar tambah**, dan **Test drive**, dengan bay servis dan jalur test drive 3D yang menyatu dengan gedung tiap merek.
+Dealer Ferrari, 36 dealer di Distrik EV, dan 34 dealer di Distrik Bensin punya tab **Servis**, **Tukar tambah**, dan **Test drive**, dengan bay servis dan jalur test drive 3D yang menyatu dengan gedung tiap merek.
 
-- **Test drive:** gratis, 90 detik, dengan mobil yang sedang dipajang. Mobilnya model 3D aslinya, dan boleh diulang. Tombol **Selesai, kembali ke dealer** mengakhirinya kapan saja.
-- **Servis:** pilih bagian yang mau dikerjakan, dan kondisinya langsung kembali baru. Ferrari menerima semua mobil bensin, dealer listrik semua mobil listrik, dan setiap merek juga menerima mobil mereknya sendiri. Tarifnya 1,1 sampai 2,4 kali harga bengkel, tergantung merek.
+- **Test drive:** gratis, 90 detik, dengan mobil yang sedang dipajang. Mobilnya model 3D aslinya. Di dealer listrik boleh diulang sesukamu, di dealer bensin 3 kali sehari. Tombol **Selesai, kembali ke dealer** mengakhirinya kapan saja.
+- **Servis:** pilih bagian yang mau dikerjakan, dan kondisinya langsung kembali baru. Ferrari dan dealer bensin menerima semua mobil bensin, dealer listrik semua mobil listrik, dan setiap merek juga menerima mobil mereknya sendiri. Tarifnya 1,1 sampai 2,4 kali harga bengkel, tergantung merek.
 - **Tukar tambah:** mobil lamamu dihargai 64 sampai 80% dari harga pasar, lebih tinggi kalau mereknya sama, ditambah setengah harga part-nya. Kamu membayar selisihnya, jadi mobil barunya harus lebih mahal.
 - **Promo mingguan:** setiap dealer punya satu, berganti setiap Senin pukul 07.00 WIB, dan sisa waktunya tertulis di layar.
 
 Bagian yang diservis sekarang tujuh. Bensin: oli mesin, tune-up, kampas rem, filter udara, spooring, aki, dan oli transmisi. Listrik: baterai, pendingin baterai, kampas rem regeneratif, filter kabin, rotasi ban, software BMS, serta motor dan port cas.
+
+## Distrik Bensin
+
+Sejak v2.20 ada dealer untuk mobil bensin (ICE), terpisah dari mobil listrik.
+
+1. Buka **Peta kunjungan**, lalu ketuk **Distrik Bensin**. Ada 34 dealer, satu per merek, dengan bentuk gedung yang berbeda-beda, ditambah pom bensin dan pasar ban. Ferrari tetap di gedungnya sendiri, jadi semuanya 35 merek bensin.
+2. Setiap dealer memajang 1 sampai 3 mobil dan berganti tiap hari. Harganya berganti setiap 6 bulan game, dan brosur yang dibawa pulang mengunci harganya.
+3. Setiap mobil dari daftar ini bertanda **Bensin**. Mobil listrik bertanda **EV**.
+
+| Merek | Mobil |
+|---|---|
+| Toyota | Agya, Calya, Avanza, Veloz, Rush, Raize, Innova Zenix, Camry, Corolla Altis, Land Cruiser FJ |
+| Daihatsu | Ayla, Sigra, Xenia, Terios, Sirion, Rocky |
+| Honda | Brio, Mobilio RS, BR-V, Civic |
+| Suzuki | S-Presso, Ignis, Ertiga, XL7 |
+| Mitsubishi | Xpander, Destinator |
+| Nissan | Magnite |
+| Mazda | CX-30, All New CX-5 |
+| Subaru | Forester |
+| Hyundai | Stargazer, Stargazer X, Cartenz, Creta, Venue, Tucson, Santa Fe, Palisade, Staria |
+| Kia | Sonet, Carens, Seltos, Carnival |
+| Wuling | New Alvez, New Confero, New Confero S, New Cortez, New Cortez S, Formo S |
+| MG | ZS, 5 GT, HS |
+| Chery | Tiggo Cross, Tiggo 7 Pro, Tiggo 8, Tiggo 8 Pro, Tiggo 8 Pro Max, C5, Omoda 5 GT |
+| Jaecoo | J8 Ardis |
+| Jetour | Dashing, X70 Plus, T1, T2 |
+| Geely | Coolray, Okavango |
+| BAIC | BJ40 Plus, X55 II |
+| DFSK | Supercab, Gelora |
+| BMW | Seri 3, Seri 5, 218i Gran Coupe, M2, M2 CS, M3 Competition Touring |
+| Mercedes-Benz | A-Class Sedan, C-Class, E-Class, GLC 200 |
+| MINI | Cooper 3-Door, Cooper 5-Door, Cooper Cabrio, Countryman |
+| Audi | Q5, Q5 Sportback |
+| Volkswagen | T-Cross, Tiguan |
+| Citroen | C3, C3 Aircross, C5 Aircross, Basalt |
+| Renault | KWID, Triber, Kiger |
+| Land Rover | Defender |
+| Porsche | 911 Carrera S, Cayenne, Panamera |
+| Maserati | Grecale, GranTurismo, MCPura |
+| Bentley | Bentayga, Continental GT, Flying Spur |
+| Lamborghini | Urus, Huracan, Revuelto |
+| McLaren | GTS, Artura, 750S |
+| Aston Martin | Vantage, DBX707, DB12 |
+| Ford | Mustang 2.3 EcoBoost Fastback |
+| Jeep | Compass, Wrangler, Gladiator |
+
+115 mobil di antaranya baru. Toyota Veloz, Honda Brio, dan Honda Mobilio RS sudah ada di Toko, jadi dealernya menjual mobil yang sama dan tidak dibuat dua kali.
+
+**Yang bisa dilakukan di setiap dealer bensin:**
+
+- **Beli dan jual** dengan brosur harga: Harga Showroom, Harga Pameran, dan promo mingguan. Mobilmu dijual lagi di Pasar mobil.
+- **Tukar tambah** mobil lama dengan mobil yang sedang dipajang.
+- **Servis** untuk mobil bensin: oli mesin, tune-up, kampas rem, filter udara, spooring, aki, dan oli transmisi. Di tempat yang sama bisa **isi bensin** (20 koin per bensin, langsung penuh) dan ganti **ban dan velg bensin**.
+- **Test drive** gratis 90 detik, 3 kali sehari di setiap dealer bensin, termasuk Ferrari. Dealer listrik tetap tanpa batas.
+- **HRD:** karyawan dan pelamar berganti setiap bulan game, dengan nego gaji dan resign seperti dealer listrik.
+
+**Di tempat lain:** Galeri mobil (abu-abu dan terkunci sebelum dimiliki), Pasar mobil tab **Mobil Bensin**, dan Pameran mobil. Merek yang menjual bensin dan listrik punya satu booth untuk keduanya.
+
+Semua mobilnya 3D dan gembul, dibuat dari ciri tiap mobil dengan kode, jadi tidak ada file gambar per mobil. Tidak ada logo. Nama merek dan mobil milik pabrikannya. Harga, level, dan tenaganya tebakan pertama untuk game ini, bukan harga asli. Mobil dari dealer bensin belum bisa memakai livery atau stiker sponsor.
 
 ## Distrik EV
 

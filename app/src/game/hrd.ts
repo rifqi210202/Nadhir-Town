@@ -1,8 +1,9 @@
-// The personnel office of the 36 dealers in the EV District. Every month somebody leaves and somebody applies, and you talk about the pay.
+// The personnel office of every dealer: the 36 in the EV District, the 34 in the Petrol District, and Ferrari. Every month somebody leaves and somebody applies, and you talk about the pay.
 // A month of the game is one real week, from Monday to Monday, like the offers of the dealers. The dealers pay the wages themselves; you get a fee for every person you bring in.
 // People, moods and answers follow from the brand and the month, so a dealer that you never visited still has a history, and only the dealers you worked for are saved.
-import { brandOf, brands, hash } from "./ev.ts";
-import { START_WEEK } from "./dealership.ts";
+import { hash } from "./ev.ts";
+import { dealerOf, dealers, isDealer, START_WEEK } from "./dealership.ts";
+import { plainBrand } from "./ice.ts";
 import { couponFor } from "./fair.ts";
 import { weekEnd, weekOf } from "./league.ts";
 import { riders } from "./taxi.ts";
@@ -15,6 +16,9 @@ export const roles: { name: Text; pay: number }[] = [
   { name: ["Sales mobil listrik", "EV sales"], pay: 620 }, { name: ["Teknisi baterai", "Battery technician"], pay: 760 }, { name: ["Penasihat servis", "Service adviser"], pay: 580 },
   { name: ["Pemandu test drive", "Test drive guide"], pay: 500 }, { name: ["Operator pengecasan", "Charging operator"], pay: 460 },
 ];
+/** The same work with the same pay at a petrol dealer. */
+const petrolRoles: Text[] = [["Sales mobil bensin", "Petrol car sales"], ["Teknisi mesin", "Engine technician"], ["Penasihat servis", "Service adviser"], ["Pemandu test drive", "Test drive guide"], ["Petugas bensin dan ban", "Fuel and tire attendant"]];
+export const roleName = (brand: string, role: number): Text => (dealerOf(brand).electric ? roles[role].name : petrolRoles[role]);
 /** `who` is a number that says everything about a person: the face, the name and what they hope to earn. */
 export type Staff = { role: number; who: number; pay: number; /** 0 to 100. */ mood: number; since: number; /** The month of the last talk about pay. */ talk?: number };
 export type Job = { role: number; who: number; left: number; /** The last offer that was turned down. */ last?: number };
@@ -31,7 +35,7 @@ export const monthOf = (now: number) => Math.max(1, weekOf(now) - START + 1);
 export const monthEnds = (now: number) => weekEnd(weekOf(now));
 export const personOf = (who: number) => { const r = riders[who % riders.length]; return { name: `${r.name} ${"ABDFGHKLMNPRSTW"[Math.floor(who / 97) % 15]}.`, look: r.look }; };
 /** What this work usually pays at this dealer in a month. */
-export const usual = (brand: string, role: number) => ten(roles[role].pay * (brandOf(brand).luxury ? 1.35 : 1) * (0.94 + (hash(`pay:${brand}`) % 13) / 100));
+export const usual = (brand: string, role: number) => ten(roles[role].pay * (dealerOf(brand).luxury ? 1.35 : 1) * (0.94 + (hash(`pay:${brand}`) % 13) / 100));
 /** What somebody who applies hopes for. */
 export const hopes = (brand: string, j: Pick<Job, "role" | "who">) => ten((usual(brand, j.role) * (92 + (Math.floor(j.who / 31) % 22))) / 100);
 export const payroll = (x: Pick<Shop, "team">) => x.team.reduce((n, p) => n + p.pay, 0);
@@ -68,7 +72,7 @@ export function shopAt(s: Pick<State, "hrd">, brand: string, now: number): Shop 
 
 /** How likely somebody takes this pay, in percent. It depends on what they hope for and on the name of the dealer. */
 export const chanceOf = (brand: string, x: Shop, j: Job, pay: number) => Math.round(clamp(62 + (pay / hopes(brand, j) - 1) * 260 + (x.rep - 50) * 0.5, 4, 97));
-export const feeOf = (brand: string, role: number, pay: number) => HRD.fee + (brandOf(brand).luxury ? HRD.luxury : 0) + clamp(Math.round((1 - pay / usual(brand, role)) * 40) * 5, -20, 40);
+export const feeOf = (brand: string, role: number, pay: number) => HRD.fee + (dealerOf(brand).luxury ? HRD.luxury : 0) + clamp(Math.round((1 - pay / usual(brand, role)) * 40) * 5, -20, 40);
 /** Whether the office can pay it. */
 export const affords = (brand: string, x: Shop, more: number) => payroll(x) + more <= budgetOf(brand, x);
 export type PayTalk = { ok: boolean; /** Offers that are left. */ left: number; coins: number };
@@ -86,15 +90,15 @@ export function askRaise(brand: string, x: Shop, p: Staff, by: number): PayTalk 
   const ok = hash(`${brand}:${x.m}:${p.who}:raise`) % 100 < raiseChance(brand, x, p, by), pay = raised(p, by); p.talk = x.m; if (ok) p.pay = pay; p.mood = clamp(p.mood + (ok ? 6 + by : -6), 5, 98); note(x, { m: x.m, k: ok ? "raise" : "no", who: p.who, role: p.role, pay }); return { ok, left: 0, coins: 0 };
 }
 
-/** What happened in the whole district this month. */
+/** What happened at all the dealers this month. */
 export function monthReport(s: Pick<State, "hrd">, now: number) {
-  let out = 0, open = 0; for (const b of brands) { const x = shopAt(s, b.id, now); out += x.log.filter((e) => e.m === x.m && e.k === "out").length; open += x.jobs.filter((j) => j.left).length; } return { month: monthOf(now), out, open };
+  let out = 0, open = 0; for (const b of dealers) { const x = shopAt(s, b.id, now); out += x.log.filter((e) => e.m === x.m && e.k === "out").length; open += x.jobs.filter((j) => j.left).length; } return { month: monthOf(now), out, open };
 }
 /** What comes off the bill of the service: the voucher of the quiz and what the dealer gives a friend of the house. */
-export const serviceCut = (s: Pick<State, "hrd" | "fair">, id: string, now: number) => { const voucher = couponFor(s, id, "service", now)?.off ?? 0, perk = brands.some((b) => b.id === id) ? perkOf(shopAt(s, id, now)) : 0; return { voucher, perk, off: Math.min(50, voucher + perk) }; };
+export const serviceCut = (s: Pick<State, "hrd" | "fair">, id: string, now: number) => { const voucher = couponFor(s, plainBrand(id), "service", now)?.off ?? 0, perk = isDealer(id) ? perkOf(shopAt(s, id, now)) : 0; return { voucher, perk, off: Math.min(50, voucher + perk) }; };
 
 const whole = (n: unknown, low: number, high: number) => Number.isInteger(n) && (n as number) >= low && (n as number) <= high, big = 2 ** 32, wage = (n: unknown) => whole(n, 1, 1e5);
 const isShop = (x: Shop) => !!x && whole(x.m, 1, 1e6) && whole(x.rep, 0, 100) && Array.isArray(x.team) && x.team.length <= roles.length && x.team.every((p) => p && whole(p.role, 0, roles.length - 1) && whole(p.who, 0, big) && wage(p.pay) && whole(p.mood, 0, 100) && whole(p.since, 0, 1e6) && (p.talk === undefined || whole(p.talk, 1, 1e6)))
   && Array.isArray(x.jobs) && new Set([...x.team, ...x.jobs].map((p) => p?.role)).size === x.team.length + x.jobs.length && x.jobs.every((j) => j && whole(j.role, 0, roles.length - 1) && whole(j.who, 0, big) && whole(j.left, 0, HRD.tries) && (j.last === undefined || wage(j.last)))
   && Array.isArray(x.log) && x.log.length <= HRD.log && x.log.every((e) => e && whole(e.m, 1, 1e6) && ["in", "auto", "out", "walk", "raise", "no"].includes(e.k) && whole(e.who, 0, big) && whole(e.role, 0, roles.length - 1) && (e.pay === undefined || wage(e.pay)) && (e.why === undefined || whole(e.why, 0, reasons.length - 1)));
-export const isHrd = (h: unknown): h is Hrd => { const x = h as Hrd; return !!x && typeof x === "object" && !!x.shops && typeof x.shops === "object" && Object.entries(x.shops).every(([id, shop]) => brands.some((b) => b.id === id) && isShop(shop)) && whole(x.hired, 0, 1e9) && whole(x.paid, 0, 1e12) && whole(x.seen, 0, 1e6); };
+export const isHrd = (h: unknown): h is Hrd => { const x = h as Hrd; return !!x && typeof x === "object" && !!x.shops && typeof x.shops === "object" && Object.entries(x.shops).every(([id, shop]) => isDealer(id) && isShop(shop)) && whole(x.hired, 0, 1e9) && whole(x.paid, 0, 1e12) && whole(x.seen, 0, 1e6); };
