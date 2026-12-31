@@ -99,7 +99,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
     <header className="on-hud gloss-blue flex shrink-0 items-center justify-between gap-3 rounded-t-[18px] py-1.5 pr-2 pl-4 text-on-hud short:min-h-11 short:rounded-none short:py-0 short:pr-[max(0.5rem,var(--sr))] short:pl-[max(1rem,var(--sl))]">
       <Dialog.Title className={clsx("wide lettering text-lg short:text-base", flat && (list || bar) && "max-w-[26%] shrink-0 truncate")}>{title}</Dialog.Title>
       {flat && list}{bar && <div className="min-w-0 flex-1">{bar}</div>}
-      {tools}<Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 short:size-10 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
+      {tools && <span className="ml-auto flex shrink-0">{tools}</span>}<Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 short:size-10 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
     </header>
   );
   // When a window gets smaller at a press, the second half of a double click lands beside it. That is no wish to close it.

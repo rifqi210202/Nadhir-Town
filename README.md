@@ -431,6 +431,41 @@ Harga dan lamanya berubah menurut merek, nama usahamu, ukuran mobil, dan pekerja
 
 Mereknya nama sungguhan, tanpa logo dan tanpa tulisan di alatnya. Kalau game mau dirilis ke publik, periksa dulu izin memakai namanya.
 
+## Nama usaha, toko, dan kegiatan
+
+Sejak v2.26 setiap usahamu punya dua tombol di judul jendelanya. Untuk usaha di Kota usaha, tombolnya ada di kartu usahanya.
+
+- **Pensil, ganti nama:** 3 gems. Panjangnya 3 sampai 20 karakter. Nama barunya langsung tampil di papan bangunan (juga yang 3D), di peta, dan di judul jendela. Kembali ke nama awal gratis. Nama bengkelmu sendiri diganti dari **Mulai kerja** atau dari Profil, tab nama; tulisannya ada di dinding garasi.
+- **Tas belanja, toko dan kegiatan:** ada di 22 usaha: 11 usaha di peta, bioskop drive-in, dan 10 usaha di Kota usaha.
+
+Di tokonya:
+
+1. Beli barang 10 sekaligus, atau tekan **Isi semua rak**. Satu rak muat 30.
+2. Barangnya laku sendiri, juga waktu game ditutup. Uangnya masuk laci kasir.
+3. Tekan **Ambil** di laci kasir.
+
+Seluruhnya ada 112 barang dan paket, masing-masing gambar 3D. Paket terbuka setelah cukup banyak barang laku. Barang favorit berganti setiap hari dan laku 50% lebih mahal.
+
+**Kegiatan:** setiap usaha punya 3 tugas kecil sehari, misalnya *Gosok bebek raksasa* atau *Setel klakson telolet*. Setiap yang selesai memberi koin, XP, dan harga jual +25% selama 2 jam.
+
+Layanan utamanya juga bertambah: 3 paket cuci, 4 layanan AC, 6 jenis mobil mogok, 5 panggilan ambulans, 6 sewa truk, 5 sewa angkot, 4 trayek bus, 2 barang audio (layar headrest dan kamera), dan 3 bahan interior (denim, batik, songket).
+
+## Arisan dan touring
+
+Dua acara dari teman (v2.26), mulai level 3. Undangannya muncul di garasi dan di **Kotak surat**, dan kamu selalu bisa memilih **Setuju** atau **Tolak**. Keduanya juga ada di **Acara**.
+
+**Arisan** datang di hari acak. Enam orang membayar iuran yang sama. Sehari sekali satu nama dikocok, dan yang keluar membawa pulang seluruh isi toples. Semua pasti dapat satu kali. Tuan rumah menambah 20%, jadi sampai selesai kamu pasti untung. Kalau kamu tidak membuka game, arisannya menunggu.
+
+**Touring** datang setiap libur panjang, yaitu libur 3 hari berturut-turut atau lebih. Teman mengajak ke satu kota acak. Pilih mobil dan gayanya:
+
+| Gaya | Lama | Biaya | Hadiah |
+|---|---|---|---|
+| Jalan santai | 2 jam | 120 koin | 420 koin, 40 XP |
+| Wisata kuliner | 4 jam | 260 koin | 820 koin, 1 gems, 70 XP |
+| Petualangan penuh | 8 jam | 450 koin | 1.450 koin, 2 gems, 120 XP |
+
+Itu angka di level 1; biaya dan koinnya naik bersama levelmu. Kota yang baru pertama didatangi memberi cap paspor.
+
 ## Spesialis AC
 
 Bengkel AC untuk mobil dan bus di **Peta kunjungan** (v2.25), terbuka di level 8. Lahannya 7.500 koin **atau 15 gems**, dibangun 18 jam, dan bisa dipercepat dengan gems. Ada **20 tempat servis** dalam 3D, lengkap dengan mesin freon, manifold gauge, selang, pompa vakum, evaporator, dan kompresor.
@@ -452,6 +487,10 @@ Bengkel AC untuk mobil dan bus di **Peta kunjungan** (v2.25), terbuka di level 8
 | Service Double Blower | 330 koin | van, SUV, travel, ambulans, angkot |
 | Service AC Bus/AKAP | 430 koin | bus |
 | Overhaul AC Transportasi | 980 koin | truk, angkot, travel, ambulans, bus |
+| Lacak Kebocoran UV | 150 koin | semua |
+| Fogging Kabin | 105 koin | semua |
+| Ganti Katup Ekspansi | 320 koin | semua |
+| Ganti Belt & Kipas | 240 koin | semua |
 
 - **Kru:** 4 tempat langsung aktif, dan setiap teknisi yang direkrut membuka 2 tempat lagi, sampai 8 orang dan 20 tempat. Ada teknisi AC mobil, bus, dan transportasi; di bidangnya mereka lebih cepat dan bintangnya lebih banyak.
 - **Promo acak:** hari, jam, dan potongannya (10 sampai 25%) tidak tentu, misalnya Diskon Freon atau Promo Armada Bus.

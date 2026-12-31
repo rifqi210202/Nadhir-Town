@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
-import { formatTime } from "@/components/ui/format";
+import { formatAmount, formatTime } from "@/components/ui/format";
 import { FuelIcon } from "@/components/ui/game-icons";
 import { ARISAN, arisanCall, canDraw, ME, potOf, type Group } from "@/game/arisan";
 import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
@@ -30,7 +30,7 @@ const useWho = () => { const { t } = useLang(); return (id: string) => (id === M
 export function ArisanCard({ group, onOpen, onHide }: { group: Group; onOpen: () => void; onHide: () => void }) {
   const { act, pending } = useGame(), { t } = useLang(), who = member(group.host);
   return (
-    <Notice id={`arisan${group.n}`} look={who.look} label={t("Undangan arisan", "Invitation to an arisan")} title={t("Ikut arisan, yuk!", "Join our arisan!")} onHide={onHide} line={<>{t(`“Iurannya ${group.dues} koin sekali kocok, dan isi toplesnya ${potOf(group)} koin!” — ${who.name}`, `“${group.dues} coins for each draw, and there are ${potOf(group)} coins in the jar!” — ${who.name}`)}</>}>
+    <Notice id={`arisan${group.n}`} look={who.look} label={t("Undangan arisan", "Invitation to an arisan")} title={t("Ikut arisan, yuk!", "Join our arisan!")} onHide={onHide} line={<>{t(`“Iurannya ${group.dues} koin sekali kocok, dan isi toplesnya ${formatAmount(potOf(group), "id")} koin!” — ${who.name}`, `“${group.dues} coins for each draw, and there are ${formatAmount(potOf(group), "en")} coins in the jar!” — ${who.name}`)}</>}>
       <Button size="sm" className="grow" loading={pending === "arisan-yes"} onClick={async () => { if (await act("answerArisan", { n: group.n, yes: true }, "arisan-yes")) onOpen(); }}>{t("Setuju", "Agree")}</Button><Button size="sm" variant="secondary" loading={pending === "arisan-no"} onClick={() => act("answerArisan", { n: group.n, yes: false }, "arisan-no")}>{t("Tolak", "Decline")}</Button>
     </Notice>
   );
@@ -43,7 +43,7 @@ export function ArisanTab() {
   if (!g) return (
     <div className="flex flex-col items-center py-4 text-center"><Jar left={6} className="h-36" /><p className="wide mt-1 text-lg">{t("Belum ada arisan", "No arisan right now")}</p>
       <p className="mt-1 max-w-110">{state.level < ARISAN.level ? t(`Teman mulai mengajak arisan di level ${ARISAN.level}.`, `Friends start asking you at level ${ARISAN.level}.`) : t("Teman atau tetangga bisa mengajak kapan saja. Undangannya muncul di garasi dan di kotak surat.", "A friend or neighbor may ask you any day. The invitation shows up in the garage and in the mailbox.")}</p>
-      {a.done > 0 && <p className="mt-2 text-sm font-semibold">{t(`${a.done} arisan selesai, dan toplesnya memberimu ${a.got} koin.`, `${a.done} arisan finished, and the jar gave you ${a.got} coins.`)}</p>}</div>);
+      {a.done > 0 && <p className="mt-2 text-sm font-semibold">{t(`${a.done} arisan selesai, dan toplesnya memberimu ${formatAmount(a.got, "id")} koin.`, `${a.done} arisan finished, and the jar gave you ${formatAmount(a.got, "en")} coins.`)}</p>}</div>);
   const pot = potOf(g), left = ARISAN.people - g.won.length, open = mine && canDraw(mine, now), wait = ((dayNumber(now) + 1) * 86_400_000 - now) / 1000, short = g.dues - state.coins, me = won?.winner === ME;
   return (
     <div data-testid="arisan" data-round={g.won.length} className="grid items-start gap-4 md:grid-cols-2 short:grid-cols-2">
@@ -57,7 +57,7 @@ export function ArisanTab() {
       </div>
       <div><h3 className="wide text-lg">{mine || won ? t(`Kocokan ${Math.min(ARISAN.people, g.won.length + (won ? 0 : 1))} dari ${ARISAN.people}`, `Draw ${Math.min(ARISAN.people, g.won.length + (won ? 0 : 1))} of ${ARISAN.people}`) : t(`Diajak ${whoIs(g.host)}`, `${whoIs(g.host)} is asking you`)}</h3>
         <ul className="mt-2 grid grid-cols-2 gap-2">{[...g.who, ME].map((id) => { const k = g.won.indexOf(id); return <li key={id} data-member={id} className={clsx("flex items-center gap-2 rounded-md border-2 p-1.5", id === ME ? "border-accent bg-accent-soft" : "border-line bg-surface")}><Person id={id} className={clsx("size-10 shrink-0", k >= 0 && "border-2 border-coins")} /><span className="min-w-0 leading-4.5"><b className="block truncate text-sm">{whoIs(id)}</b><span className="flex items-center gap-1 text-xs">{k >= 0 ? <><Check aria-hidden className="size-3.5 text-success" strokeWidth={3.5} />{t(`Dapat ke-${k + 1}`, `Drawn as ${k + 1}`)}</> : id === g.host ? <><Crown aria-hidden className="size-3.5 text-cta-edge" />{t("Tuan rumah", "Host")}</> : t("Belum dapat", "Still waiting")}</span></span></li>; })}</ul>
-        <p className="mt-3 text-sm leading-5">{t(`Setiap hari semua membayar iuran ${g.dues} koin, lalu satu nama dikocok dan membawa pulang ${pot} koin. Semua pasti dapat satu kali, dan tuan rumah menambah ${ARISAN.extra * 100}% ke toples. Kalau kamu tidak datang, arisannya menunggu.`, `Everybody pays ${g.dues} coins a day, then one name is drawn and takes home ${pot} coins. Everybody is drawn exactly once, and the host adds ${ARISAN.extra * 100}% to the jar. The group waits when you stay away.`)}</p>
+        <p className="mt-3 text-sm leading-5">{t(`Setiap hari semua membayar iuran ${g.dues} koin, lalu satu nama dikocok dan membawa pulang ${formatAmount(pot, "id")} koin. Semua pasti dapat satu kali, dan tuan rumah menambah ${ARISAN.extra * 100}% ke toples. Kalau kamu tidak datang, arisannya menunggu.`, `Everybody pays ${g.dues} coins a day, then one name is drawn and takes home ${formatAmount(pot, "en")} coins. Everybody is drawn exactly once, and the host adds ${ARISAN.extra * 100}% to the jar. The group waits when you stay away.`)}</p>
         <p className="mt-1 text-sm leading-5 text-muted">{t(`Yang belum dapat punya peluang ${ARISAN.door * 100}% untuk hadiah kecil di setiap kocokan. Yang keluar juga mendapat gems atau bensin.`, `If you are not drawn there is a ${ARISAN.door * 100}% chance of a small prize each time. The one who is drawn also gets gems or fuel.`)}</p></div>
     </div>
   );
