@@ -3,6 +3,7 @@
 // Who comes follows from the player's own number and the minute, so only the cars in the bays and those already served are saved.
 import { kwhPrice } from "./angkot.ts";
 import { allCars } from "./catalog.ts";
+import { luckAt } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 import { isWet } from "./wash.ts";
@@ -55,12 +56,12 @@ export type Wash = { bay: number; /** The minute the customer came. */ id: numbe
 export type CarWash = { seed: number; /** What stands in the bays, also when it is done. */ cars: Wash[]; /** Customers who were served and could still be waiting. */ served: number[]; washes: number; /** All prices and tips minus soap and wages. */ profit: number; /** kWh since the last bill. */ meter: number; /** Coins paid for electricity so far. */ billed: number };
 export const newCarWash = (seed: number): CarWash => ({ seed, cars: [], served: [], washes: 0, profit: 0, meter: 0, billed: 0 });
 
-/** How many customers wait when nobody is served, from 2 at night to 10 on a dry weekend afternoon. */
-export function crowdAt(now: number) {
+/** How many customers wait when nobody is served, from 2 at night to 10 on a dry weekend afternoon. Luck makes it busier or quieter, see crowd.ts. */
+export function crowdAt(seed: number, now: number) {
   const d = new Date(now), h = d.getHours(), weekend = d.getDay() === 0 || d.getDay() === 6, base = h < 6 ? 2 : h < 8 ? 4 : h < 11 ? 6 : h < 15 ? 5 : h < 19 ? 8 : h < 22 ? 5 : 3;
-  return Math.max(2, Math.min(CARWASH.bays, base + (weekend && h >= 8 && h < 19 ? 2 : 0) - (isWet(now) ? 2 : 0)));
+  return Math.max(2, Math.min(CARWASH.bays, base + (weekend && h >= 8 && h < 19 ? 2 : 0) - (isWet(now) ? 2 : 0) + [-3, -2, 0, 1, 2][luckAt("wash", seed, now) + 2]));
 }
-export const crowdName = (n: number): Text => (n <= 3 ? ["Sepi", "Quiet"] : n <= 5 ? ["Biasa", "Normal"] : n <= 7 ? ["Ramai", "Busy"] : ["Ramai sekali", "Very busy"]);
+export const crowdLevel = (n: number) => (n <= 3 ? 0 : n <= 5 ? 1 : n <= 7 ? 2 : 3);
 
 export type Customer = { id: number; model: string; paint: string; pack: PackId; leaves: number };
 const paints = ["#e8402c", "#1f7fd6", "#f7f9f9", "#262d34", "#ffc21f", "#2fa85a", "#b9c1c9", "#ff8a1f", "#8a3fd6", "#12a3a8"];
@@ -68,7 +69,7 @@ const paints = ["#e8402c", "#1f7fd6", "#f7f9f9", "#262d34", "#ffc21f", "#2fa85a"
 const passing = allCars.flatMap((c) => Array.from({ length: c.price < 12_000 ? 5 : c.price < 30_000 ? 2 : 1 }, () => c));
 /** Who came in this minute, or nobody. One in every fifteen minutes always comes, so there is work at night too. */
 export function comer(seed: number, minute: number): Customer | null {
-  const r = random((seed % 1_000_000_007) + (minute % 9_999_991) * 101); r(); const luck = r(); if (minute % 15 && luck >= (crowdAt(minute * MIN) - 2) / CARWASH.wait) return null;
+  const r = random((seed % 1_000_000_007) + (minute % 9_999_991) * 101); r(); const luck = r(); if (minute % 15 && luck >= (crowdAt(seed, minute * MIN) - 2) / CARWASH.wait) return null;
   const c = passing[Math.floor(r() * passing.length)], q = r() * 100; let sum = 0; const pack = packs.find((p) => q < (sum += p.share)) ?? packs[0];
   return { id: minute, model: c.id, paint: r() < 0.5 ? c.paint : paints[Math.floor(r() * paints.length)], pack: pack.id, leaves: (minute + CARWASH.wait) * MIN };
 }

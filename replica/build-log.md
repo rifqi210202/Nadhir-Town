@@ -1316,6 +1316,16 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - Wood, carbon and lights are not offered for every part: nobody sits on wood.
 - Prices and wages are a first guess.
 
+## v2.24: busy and quiet moments
+
+- The owner wants crowds that are random and still fit the moment. So a business has a luck of its own that changes every forty minutes, and the hour, the weekend, a holiday or the rain adds or takes one step.
+- Nothing is saved. The crowd follows from the player's number and the clock, so the garage, the engine and the tests agree without storing anything.
+- Quiet never means closed. There are always two requests, one waiting car and a coach that earns money. A test looks at a whole week for every business.
+- The engine takes every request that could exist, not only the ones on the screen. Otherwise a request would vanish under a finger when the crowd changes.
+- Travel and coaches already knew weekends and holidays, so only the luck was added there.
+- The extra requests are drawn after the old ones, so nobody's open list changed.
+- How strong a crowd is (5% and 10% more pay, 20% for a shop in town) is a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

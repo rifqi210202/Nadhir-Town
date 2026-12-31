@@ -8,9 +8,10 @@ import { CarSprite } from "@/components/ui/car-sprite";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { InteriorIcon } from "@/components/ui/game-icons";
+import { CrowdSign } from "@/components/ui/crowd-sign";
 import { GameWindow } from "@/components/ui/game-window";
 import { CabinStage, InteriorShopView, PartPicture } from "@/components/ui/interior-art";
-import { booksNow, crowdName, doneJobs, freeBays, freeHands, handsOf, hasAdmin, stopped, takings, tiers, tipFor, unpaid } from "@/game/audio";
+import { booksNow, crowdLevel, doneJobs, freeBays, freeHands, handsOf, hasAdmin, stopped, takings, tiers, tipFor, unpaid } from "@/game/audio";
 import { carModel } from "@/game/catalog";
 import { carStop, TUTORIAL_DONE, type Outcome, type OwnedCar } from "@/game/engine";
 import { personOf } from "@/game/hrd";
@@ -57,7 +58,8 @@ function Workshop({ onOut }: { onOut: (o: Outcome) => void }) {
     {promo && <section data-promo={promo.id} aria-label={t("Promo hari ini", "Promotion today")} className="mt-3 flex items-center gap-3 rounded-lg border-3 border-surface bg-linear-to-br from-[#c0392b] to-[#6e1a34] p-3 text-on-hud shadow-pop"><Megaphone aria-hidden className="size-9 shrink-0" /><div className="min-w-0 grow leading-5"><p className="text-xs font-bold uppercase">{t("Promo hari ini", "Today only")}</p><p className="wide text-lg leading-6">{t(...promo.name)}</p><p className="text-sm">{t(`${promo.says[0]}. Pelanggan lebih ramai, berlaku juga untuk mobilmu.`, `${promo.says[1]}. More customers, and it counts for your own cars too.`)}</p></div>{promo.material ? <PartPicture part={materialOf(promo.material).makes[0]} material={promo.material} className="size-16 shrink-0" /> : promo.part && <PartPicture part={promo.part} material={usual(promo.part)} className="size-16 shrink-0" />}</section>}
     {stopped(w, now) && <p className="mt-3 flex items-center gap-2 rounded-lg border-2 border-danger bg-danger-soft p-3 font-bold"><Zap aria-hidden className="size-6 shrink-0 text-danger" />{t("Listriknya diputus. Bayar dulu tagihan yang telat di tab Keuangan.", "The power is off. Pay the late bill on the Finances tab first.")}</p>}
     {!w.done && !w.jobs.length && <p className="anim-pop mt-3 rounded-lg border-2 border-coins bg-warning-soft p-3 font-semibold">{t("Tokonya sudah buka! Pilih pelanggan yang antre, tentukan bahannya, lalu tekan Pasang.", "The shop is open! Choose somebody from the queue, decide on a material, then press Fit it.")}</p>}
-    <div className="mt-3 grid grid-cols-3 gap-2">{stat(Users, t("Pengunjung", "Customers"), t(...crowdName(crowdAt(w, now))), "crowd")}{stat(Warehouse, t("Tempat kosong", "Free bays"), `${freeBays(w).length}/${INTERIOR.bays}`, "bays")}{stat(Briefcase, t("Pekerja bebas", "Free hands"), `${free}/${hands.length}`, "hands")}</div>
+    <CrowdSign id="interior" at={(x) => crowdLevel(crowdAt(w, x))} now={now} className="mt-3" />
+    <div className="mt-2 grid grid-cols-3 gap-2">{stat(Users, t("Antrean", "Waiting"), `${queue.length}`, "queue")}{stat(Warehouse, t("Tempat kosong", "Free bays"), `${freeBays(w).length}/${INTERIOR.bays}`, "bays")}{stat(Briefcase, t("Pekerja bebas", "Free hands"), `${free}/${hands.length}`, "hands")}</div>
     <h3 className="mt-4 mb-2 text-lg font-bold">{t("Antrean", "The queue")} <span className="tabular-nums">{queue.length}</span></h3>
     {queue.length ? <ul className="grid grid-cols-2 gap-2 min-[34rem]:grid-cols-3 lg:grid-cols-4 short:grid-cols-4">{queue.map((c) => { const on = chosen?.id === c.id, x = partOf(c.part), model = carModel(c.model).name, wish = c.wish && materialOf(c.wish).name; return (
       <li key={c.id}><button type="button" data-customer={c.id} data-item={c.part} data-tier={c.tier} aria-pressed={on} onClick={() => setPick(on ? undefined : c.id)} aria-label={t(`${model}, ${x.name[0]}, kelas ${tiers[c.tier].name[0]}${wish ? `, suka ${wish[0]}` : ""}`, `${model}, ${x.name[1]}, ${tiers[c.tier].name[1]} tier${wish ? `, likes ${wish[1]}` : ""}`)} className={clsx("relative flex h-full w-full flex-col rounded-lg border-3 p-2 text-left shadow-card transition", on ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-line-input")}>

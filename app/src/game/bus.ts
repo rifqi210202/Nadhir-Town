@@ -2,6 +2,7 @@
 // There are two fleets that are run apart: gasoline and electric, up to twenty of each, on the same lines. A full tank or battery lasts for `range` kilometres, and an empty coach stays where it is until you fill it.
 // Coaches really move: one that left for Bandung stands in Bandung afterwards, and brings people back from there. How full they are follows from the seed, the counters and how many drive the same way, so only the fleet and the counters are saved.
 import type { Fuel } from "./angkot.ts";
+import { luckAt } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { random } from "./race.ts";
 import { dayInfo, wib, type DayKind } from "./travel.ts";
@@ -131,12 +132,14 @@ export const busCost = (l: Line, axles: number, fuel: Fuel) => Math.round((BUS.p
 /** A strong engine is a little quicker. */
 export const busMin = (l: Line, hp: number) => Math.round(l.min * (hp >= 400 ? 0.88 : hp >= 350 ? 0.93 : 1));
 export type BusOffer = { bus: number; from: Town; to: Town; seats: number; riders: number; fare: number; cost: number; profit: number; /** What the road takes out of the tank or the battery, in kilometres and in coins at the next fill. */ km: number; energy: number; min: number; kind: DayKind };
+/** How many more seats of a hundred are taken, by the luck of the moment. */
+const rush = [-0.22, -0.1, 0, 0.06, 0.12];
 /** What these coaches would do if they left together now, in this order. Everyone goes to the other end of the line. The more of the same fleet drive the same way, the fewer people are left for the next one. */
 export function busPlan(b: BusCompany, line: LineId, ids: readonly number[], now: number): BusOffer[] {
-  const l = lineOf(line), kind = dayInfo(b.seed, wib(now)).kind, name = busRanks[busRank(b.trips)].pay, on = new Map<string, number>(); for (const x of b.buses) if (x.trip && now < x.trip.end) { const way = `${busModel(x.kind).fuel}${x.trip.from}${x.trip.to}`; on.set(way, (on.get(way) ?? 0) + 1); }
+  const l = lineOf(line), kind = dayInfo(b.seed, wib(now)).kind, luck = rush[luckAt("bus", b.seed, now) + 2], name = busRanks[busRank(b.trips)].pay, on = new Map<string, number>(); for (const x of b.buses) if (x.trip && now < x.trip.end) { const way = `${busModel(x.kind).fuel}${x.trip.from}${x.trip.to}`; on.set(way, (on.get(way) ?? 0) + 1); }
   return ids.map((id) => {
     const x = b.buses.find((v) => v.id === id)!, m = busModel(x.kind), to = otherEnd(line, x.at), way = `${m.fuel}${x.at}${to}`, before = on.get(way) ?? 0; on.set(way, before + 1); const r = random((b.seed % 1_000_000_007) + b.n * 7919 + id * 104_729 + l.km); r();
-    const riders = Math.max(1, Math.floor(m.seats * Math.max(BUS.load.least, BUS.load.from + r() * BUS.load.more - before * BUS.load.less))), fare = Math.max(1, Math.round(l.fare * BUS.day[kind] * m.pay * name)), cost = busCost(l, m.axles, m.fuel);
+    const riders = Math.max(1, Math.floor(m.seats * Math.min(1, Math.max(BUS.load.least, BUS.load.from + r() * BUS.load.more + luck - before * BUS.load.less)))), fare = Math.max(1, Math.round(l.fare * BUS.day[kind] * m.pay * name)), cost = busCost(l, m.axles, m.fuel);
     return { bus: id, from: x.at, to, seats: m.seats, riders, fare, cost, profit: riders * fare - cost, km: l.km, energy: energyCost(x.kind, l.km), min: busMin(l, m.hp), kind };
   });
 }

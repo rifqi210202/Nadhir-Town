@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.24", date: "2026-12-31", name: ["Kadang ramai, kadang sepi", "Busy days and quiet days"], changes: [
+    ["Pembeli di sepuluh usahamu sekarang datang acak: kadang sepi, kadang ramai sekali. Setiap usaha punya peruntungannya sendiri.", "Customers now come to your ten businesses by chance: sometimes it is quiet, sometimes very busy. Every business has its own luck."],
+    ["Ramainya menyesuaikan keadaan: jam berangkat dan pulang kerja, malam, akhir pekan, hari libur, dan hujan.", "It fits the moment: the way to work and home, the night, weekends, holidays and rain."],
+    ["Papan dengan wajah pelanggan di setiap usaha menunjukkan ramainya sekarang, sebabnya, dan kapan berubah.", "A board with the faces of your customers in every business shows how busy it is, why, and when that changes."],
+    ["Waktu ramai antrean dan pesanannya lebih banyak, bus lebih penuh, mobil mogok lebih sering, dan penyewa ambulans, truk, serta angkot membayar lebih.", "On a busy moment there are more customers and requests, coaches are fuller, more cars break down, and whoever rents an ambulance, a truck or an angkot pays more."],
+    ["Toko di Kota usaha juga punya hari ramai dan hari sepi.", "The shops in your business town have good and quiet days too."],
+  ] },
   { id: "2.23", date: "2026-12-31", name: ["Spesialis Interior Mobil", "Car Interior Shop"], changes: [
     ["Usaha baru: Spesialis Desain Interior Mobil. Beli lahannya di Toko dengan koin atau gems, tunggu gedungnya jadi atau percepat dengan gems, lalu layani pelanggan.", "A new business: the Car Interior Specialist. Buy the land in the Shop with coins or gems, wait for the building or speed it up with gems, then serve customers."],
     ["Delapan pekerjaan: jok, setir, dasbor, panel pintu, karpet, plafon, lampu ambient, dan paket lengkap.", "Eight kinds of work: seats, steering wheel, dashboard, door panels, carpet, headliner, ambient light, and the full package."],

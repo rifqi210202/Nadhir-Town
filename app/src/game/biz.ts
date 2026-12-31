@@ -27,7 +27,7 @@ export const kindOf = (id: string) => { const x = kinds.find((k) => k.id === id)
 const ring: BizId[] = ["fuel", "wash", "tire", "kart", "bakso", "drive", "bakery", "museum", "hotel", "mart"];
 export const friendsOf = (id: BizId): BizId[] => { const i = ring.indexOf(id); return [ring[(i + 9) % 10], ring[(i + 1) % 10]]; };
 
-export const BIZ = { level: 3, max: 5, /** More for every friend next door. */ friend: 0.15, /** More for the one that is busy today. */ busy: 0.5 };
+export const BIZ = { level: 3, max: 5, /** More or less for the others, by the crowd of the day. */ tide: 0.2, /** More for every friend next door. */ friend: 0.15, /** More for the one that is busy today. */ busy: 0.5 };
 /** What a level earns, against level 1. Level 0 is a building site. */
 const PAY = [0, 1, 1.5, 2.1, 2.8, 3.6], COST = [0, 1, 0.8, 1.6, 2.8, 4.5], TIME = [0, 1, 2, 3, 4, 6];
 export const stepPrice = (k: Kind, to: number) => Math.round((k.price * COST[to]) / 100) * 100;
@@ -58,9 +58,11 @@ export function wait(b: Biz, now: number) { const past = now - b.at; return past
 export const nextDoor = (s: Seen, plot: string, now: number, id: BizId = s.business.plots[plot].id): BizId[] => { const near = beside(plot).flatMap((q) => { const b = s.business.plots[q.id]; return b && levelOf(b, now) ? [b.id] : []; }); return friendsOf(id).filter((f) => near.includes(f)); };
 /** One of your businesses is busy today. Everybody with the same ones has the same one. */
 export function busyToday(s: Seen, now: number): BizId | null { const mine = kinds.filter((k) => { const p = at(s, k.id); return p && levelOf(s.business.plots[p], now); }); return mine.length ? mine[Math.floor(random(dayNumber(now) * 61 + 7)() * mine.length)].id : null; }
+/** Whether a shop has a good day (1), a normal one (0) or a quiet one (-1). Everybody has the same day, like the busy one. */
+export function tideOf(id: BizId, now: number): -1 | 0 | 1 { const r = random(dayNumber(now) * 131 + kinds.findIndex((k) => k.id === id) * 7907 + 3); r(); const x = r(); return x < 0.3 ? -1 : x < 0.65 ? 0 : 1; }
 export function payOf(s: Seen, plot: string, now: number, level = levelOf(s.business.plots[plot], now)) {
   const b = s.business.plots[plot], k = kindOf(b.id), friends = nextDoor(s, plot, now).length, busy = busyToday(s, now) === b.id;
-  return Math.round(basePay(k, level) * (1 + friends * BIZ.friend + (busy ? BIZ.busy : 0)));
+  return Math.round(basePay(k, level) * (1 + friends * BIZ.friend + (busy ? BIZ.busy : tideOf(b.id, now) * BIZ.tide)));
 }
 export const fullOnes = (s: Seen, now: number) => open(s, now).filter((x) => !wait(x.b, now)).map((x) => x.plot);
 /** What is in all the full ones together. */

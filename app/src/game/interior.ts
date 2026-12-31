@@ -4,6 +4,7 @@ import { AUDIO, audioRanks, booksNow, doneJobs, hasAdmin, isShop, newShop, unpai
 import { kwhPrice } from "./angkot.ts";
 import { carSize, sizeOf } from "./carwash.ts";
 import { allCars } from "./catalog.ts";
+import { luckAt } from "./crowd.ts";
 import type { State } from "./engine.ts";
 import { hash } from "./ev.ts";
 import { gasCars } from "./ice.ts";
@@ -113,9 +114,9 @@ export type InteriorShop = Shop<Job>;
 export const newInterior = (seed: number): InteriorShop => newShop(seed + 1);
 
 /** How many customers wait when nobody is served. */
-export function crowdAt(w: Pick<InteriorShop, "stars" | "staff">, now: number) {
+export function crowdAt(w: Pick<InteriorShop, "seed" | "stars" | "staff">, now: number) {
   const d = new Date(now), h = d.getHours(), weekend = d.getDay() === 0 || d.getDay() === 6, base = h < 7 ? 2 : h < 10 ? 3 : h < 16 ? 4 : h < 21 ? 5 : 3;
-  return Math.min(INTERIOR.queue, base + (weekend && h >= 9 && h < 21 ? 1 : 0) + interiorRanks[interiorRank(w.stars)].crowd + (promoOn(now)?.crowd ?? 0) + (hasAdmin(w) ? 1 : 0));
+  return Math.max(2, Math.min(INTERIOR.queue, luckAt("interior", w.seed, now) + base + (weekend && h >= 9 && h < 21 ? 1 : 0) + interiorRanks[interiorRank(w.stars)].crowd + (promoOn(now)?.crowd ?? 0) + (hasAdmin(w) ? 1 : 0)));
 }
 const paints = ["#e8402c", "#1f7fd6", "#f7f9f9", "#262d34", "#ffc21f", "#b9c1c9", "#8a3fd6", "#12a3a8"];
 const passing = [...allCars, ...gasCars].flatMap((c) => Array.from({ length: c.price < 12_000 ? 4 : c.price < 30_000 ? 3 : 1 }, () => c));

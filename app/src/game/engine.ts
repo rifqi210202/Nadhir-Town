@@ -65,6 +65,7 @@ import { areMoves, DRIFT, driftLeft, driveOf, driveRun, fieldOf, NO_DRIFT, stars
 import { dragOf, firstStats, money, NO_STATS, tally, type BestId, type Stats } from "./stats.ts";
 import { BOWS, bowsFor, dayAt, GIFT, gift, givenOn, giftsLeft, likes, NO_GIFTS, papers, ribbons, tastes, weigh, type GiftResult, type Gifts, type PaperId, type RibbonId } from "./gifts.ts";
 import { helps, knowGifts, NO_QUIZ, questionsOf, QUIZ, quizLeft, quizPay, rightOf, type Help, type Quiz, type QuizResult } from "./quiz.ts";
+import { crowdOf as levelOf } from "./crowd.ts";
 import { billOf, CINEMA, colsOf, crowdOf, film, hotToday, NO_CINEMA, ordersOf, showsLeft, up, type Bill, type Cinema, type Show, type UpId } from "./cinema.ts";
 import { NO_SPONSORS, offersNow, reached, slotsAt, SPONSOR, trustOf, takenNow, termsOf, wearer, weekIn, type Deal, type Goal, type Sponsors } from "./sponsor.ts";
 import { circleLetter, dealLetter, due, holds, MAIL, NO_MAIL, post, rankLetter, type Mail } from "./mail.ts";
@@ -74,7 +75,7 @@ import { goldCars, GOLD, judgeShow, MIDNIGHT, reached as stopsReached, road as p
 import { collect, gain, SEASON, seasonNow, seasonOn } from "./season.ts";
 import { earnerIn, full, settleTill, tillSum } from "./till.ts";
 import { BENCH, benchNow, benchPay, benchRank, benchRanks, judgeBuild, newBench, type Bench, type BenchResult } from "./bench.ts";
-import { callNow, judgeTow, newTow, TOW, towPay, towRank, towRanks, trucks, type Tow, type TowResult } from "./tow.ts";
+import { callNow, judgeTow, newTow, TOW, towPay, towRank, towRanks, towWait, trucks, type Tow, type TowResult } from "./tow.ts";
 import { asksAt, boardAt, fameOf, NO_RENTALS, quote, RENT, rentals, slotsAt as rentSlots, type Lease, type Rentals } from "./rent.ts";
 import { forLoft, lofts, settleLoft, spotOf, upstairs, type Loft } from "./loft.ts";
 import { mastery, masteryOf, PRIZES } from "./mastery.ts";
@@ -1362,7 +1363,7 @@ export const actions = {
   },
   /** Rents one out for one of the four requests. */
   rentAngkot(s: State, i: { n: number; pick: number; car: number }, now: number): Outcome {
-    const a = s.angkot; if (i.n !== a.n) return {}; const c = a.cars.find((x) => x.id === i.car), o = ak.angkotOrders(a)[i.pick]; need(c && o, "gone"); pool(s); need(!c.job, "busy"); need(ak.angkotOffer(a, c.kind, o).able, "angkot_need"); ak.angkotOut(a, c, o, now); happened(s, "angkot_rented", now); return {};
+    const a = s.angkot; if (i.n !== a.n) return {}; const c = a.cars.find((x) => x.id === i.car), o = ak.angkotOrders(a, levelOf("angkot", a.seed, now))[i.pick]; need(c && o, "gone"); pool(s); need(!c.job, "busy"); need(ak.angkotOffer(a, c.kind, o).able, "angkot_need"); ak.angkotOut(a, c, o, now); happened(s, "angkot_rented", now); return {};
   },
   /** The money of every angkot that came back. */
   collectAngkots(s: State, _: unknown, now: number): Outcome {
@@ -1406,7 +1407,7 @@ export const actions = {
   },
   /** Rents a truck out for one of the four requests, with the body that the work needs. */
   rentTruck(s: State, i: { n: number; pick: number; car: number }, now: number): Outcome {
-    const a = s.fleet; if (i.n !== a.n) return {}; const c = a.cars.find((x) => x.id === i.car), o = tk.truckOrders(a)[i.pick]; need(c && o, "gone"); depot(s); need(!c.job, "busy"); need(tk.truckOffer(a, c, o).able, "truck_need"); tk.truckOut(a, c, o, now); happened(s, "truck_rented", now); if (tk.isFood(c.body)) happened(s, "food_truck", now); return {};
+    const a = s.fleet; if (i.n !== a.n) return {}; const c = a.cars.find((x) => x.id === i.car), o = tk.truckOrders(a, levelOf("truck", a.seed, now))[i.pick]; need(c && o, "gone"); depot(s); need(!c.job, "busy"); need(tk.truckOffer(a, c, o).able, "truck_need"); tk.truckOut(a, c, o, now); happened(s, "truck_rented", now); if (tk.isFood(c.body)) happened(s, "food_truck", now); return {};
   },
   /** The money of every truck that came back. */
   collectTrucks(s: State, _: unknown, now: number): Outcome {
@@ -1425,7 +1426,7 @@ export const actions = {
   },
   /** Rents an ambulance out for one of the three requests. */
   rentAmbulance(s: State, i: { n: number; pick: number; car: number }, now: number): Outcome {
-    const a = s.aid; if (i.n !== a.n) return {}; const c = a.cars.find((x) => x.id === i.car), o = am.aidOrders(a)[i.pick]; need(c && o, "gone"); hospital(s); need(!c.job, "busy"); need(am.aidOffer(a, c, o).able, "aid_need"); am.rentOut(a, c, o, now); happened(s, "ambulance_rented", now); return {};
+    const a = s.aid; if (i.n !== a.n) return {}; const c = a.cars.find((x) => x.id === i.car), o = am.aidOrders(a, levelOf("hospital", a.seed, now))[i.pick]; need(c && o, "gone"); hospital(s); need(!c.job, "busy"); need(am.aidOffer(a, c, o).able, "aid_need"); am.rentOut(a, c, o, now); happened(s, "ambulance_rented", now); return {};
   },
   /** The money of every ambulance that came back. */
   collectAmbulances(s: State, _: unknown, now: number): Outcome {
@@ -1437,7 +1438,7 @@ export const actions = {
   passTaxi(s: State, i: { n: number }): Outcome { if (i.n !== s.taxi.n) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= tx.TAXI.level, "level"); s.taxi.n++; return {}; },
   /** A taxi ride that reached its end. The whole ride is driven again from the keys, and one where the passenger got out is never sent. */
   finishTaxi(s: State, i: { n: number; pick: number; moves: number[] }, now: number): Outcome {
-    const t = s.taxi; if (i.n !== t.n) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= tx.TAXI.level, "level"); const o = tx.ordersOf(t)[i.pick]; need(o, "gone"); const r = tx.replay(o, t, i.moves); need(r?.over === "done", "race");
+    const t = s.taxi; if (i.n !== t.n) return {}; need(s.tutorial >= TUTORIAL_DONE, "tutorial"); need(s.level >= tx.TAXI.level, "level"); const o = tx.ordersOf(t, tx.orderCount[3])[i.pick]; need(o, "gone"); const r = tx.replay(o, t, i.moves); need(r?.over === "done", "race");
     // Whoever set off in the rush hour is paid for it.
     const day = dayOf(now), time = r.tick / tx.TAXI.hz, surge = Math.max(tx.surgeNow(now), tx.surgeNow(now - time * 1000)), rating = tx.ratingOf(o, r), fare = tx.fareOf(s, o, surge), tip = tx.tipOf(o, fare, rating), had = tx.rankOf(t.good);
     if (t.day !== day) { t.day = day; t.used = 0; } t.used++; t.n++; t.rides++; t.at = o.to; t.last = [...t.last, rating].slice(-tx.TAXI.keep); if (rating >= tx.TAXI.good) t.good++; const rank = tx.rankOf(t.good), up = rank > had && tx.ranks[rank], prize = tx.goals.find((g) => g.rides === t.used), goal = prize && { ...prize, coins: tx.goalCoins(s.level, prize.coins) };
@@ -1814,7 +1815,7 @@ export const actions = {
     if (s.tow.n > i.n) return {}; const call = callNow(s, now); need(call?.n === i.n, "ended"); const x = judgeTow(call, s.tow.truck, i); need(x, "race");
     const day = dayOf(now), done = (s.tow.day === day ? s.tow.done : 0) + 1, old = towRank(s.tow.stars), rank = towRank(s.tow.stars + x.stars), gift = rank > old ? towRanks[rank] : null, p = towPay(s, x.stars);
     const reward = earn(s, { coins: p.coins + (gift?.coins ?? 0), xp: p.xp, ...(gift && { credits: gift.credits }) });
-    s.tow = { ...s.tow, n: i.n + 1, day, done, at: done >= TOW.perDay ? (Math.floor(now / 86_400_000) + 1) * 86_400_000 : now + TOW.next, stars: s.tow.stars + x.stars, jobs: s.tow.jobs + 1 };
+    s.tow = { ...s.tow, n: i.n + 1, day, done, at: done >= TOW.perDay ? (Math.floor(now / 86_400_000) + 1) * 86_400_000 : now + towWait(s.tow.seed, now), stars: s.tow.stars + x.stars, jobs: s.tow.jobs + 1 };
     happened(s, "tow_done", now); if (x.stars === 3) happened(s, "tow_perfect", now); return { reward, tow: { ...x, ...(gift && { rank }) } };
   },
   /** Somebody else can help them. The next call comes soon, and it costs nothing. */
