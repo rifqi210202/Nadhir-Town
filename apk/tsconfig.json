@@ -1,0 +1,11 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "paths": { "react": ["./node_modules/@types/react"], "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"], "@game/*": ["../app/src/game/*"], "@/*": ["../app/src/*"], "asli:@/*": ["../app/src/*"], "@ui/*": ["../app/src/components/ui/*"] }
+  },
+  "include": ["index.ts", "src"]
+}

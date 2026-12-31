@@ -1,0 +1,27 @@
+// Pilihan berkas, geseran, dan daftar pilihan.
+import { Children, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { pick } from "../platform/berkas";
+import { textStyle } from "./engine";
+
+type Any = Record<string, any>;
+export const askFile = async (p: Any, node: Any) => { const files = await pick(p.accept ?? "", p.multiple); if (!files.length) return; const target = { ...node, files, value: files[0].name, name: p.name }; p.onChange?.({ target, currentTarget: target, preventDefault() {}, stopPropagation() {} }); };
+/** Tidak terlihat: tombol di layar memanggil input.current.click(). */
+export function FileInput({ p, outer }: { p: Any; v: Any; outer?: any }) { const last = useRef(p); last.current = p; useEffect(() => { const node: Any = { click: () => { askFile(last.current, node).catch((e) => console.warn(e)); }, value: "", files: [] }; if (typeof outer === "function") outer(node); else if (outer) outer.current = node; return () => { if (typeof outer === "function") outer(null); else if (outer) outer.current = null; }; }, []); return null; }
+
+export function Range({ p, v }: { p: Any; v: Any }) {
+  const min = +(p.min ?? 0), max = +(p.max ?? 100), step = p.step === "any" ? 0 : +(p.step ?? 1), value = +(p.value ?? p.defaultValue ?? min), [own, setOwn] = useState(value), now = p.value === undefined ? own : value, wide = useRef(1), left = useRef(0), box = useRef<any>(null), share = Math.min(1, Math.max(0, (now - min) / (max - min || 1)));
+  const move = (x: number) => { const k = Math.min(1, Math.max(0, (x - left.current - 12) / Math.max(1, wide.current - 24))); let to = min + k * (max - min); if (step) to = min + Math.round((to - min) / step) * step; to = +Math.min(max, to).toFixed(6); if (to === now) return; setOwn(to); const target = { value: String(to), valueAsNumber: to, name: p.name }; p.onChange?.({ target, currentTarget: target }); p.onInput?.({ target, currentTarget: target }); };
+  return <View ref={box} style={{ height: 36, justifyContent: "center", alignSelf: "stretch", flexGrow: 1, ...v }} accessibilityRole="adjustable" accessibilityLabel={p["aria-label"]} accessibilityValue={{ min, max, now }} onLayout={(e) => { wide.current = e.nativeEvent.layout.width; }} onStartShouldSetResponder={() => !p.disabled} onMoveShouldSetResponder={() => !p.disabled} onResponderTerminationRequest={() => false}
+    onResponderGrant={(e) => { const x = e.nativeEvent.pageX; box.current?.measureInWindow((l: number) => { left.current = l; move(x); }); }} onResponderMove={(e) => move(e.nativeEvent.pageX)} onResponderRelease={() => { const target = { value: String(now) }; p.onPointerUp?.({ target, currentTarget: target }); p.onMouseUp?.({ target }); }}>
+    <View pointerEvents="none" style={{ height: 8, borderRadius: 9, backgroundColor: "#c9dcec", overflow: "hidden", marginHorizontal: 4 }}><View style={{ width: `${share * 100}%`, height: 8, backgroundColor: "#0b5fae" }} /></View>
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 24, height: 24 }}><View style={{ position: "absolute", left: `${share * 100}%`, width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff", borderWidth: 4, borderColor: "#0b5fae" }} /></View></View>;
+}
+
+const words = (n: ReactNode): string => Children.toArray(n).map((x) => (typeof x === "string" || typeof x === "number" ? x : isValidElement(x) ? words((x.props as Any).children) : "")).join("");
+const options = (n: ReactNode): { value: string; label: string; off?: boolean }[] => Children.toArray(n).flatMap((x) => { if (!isValidElement(x)) return []; const q = x.props as Any; return (x.type as Any).tag === "option" ? [{ value: String(q.value ?? words(q.children)), label: words(q.children), off: q.disabled }] : options(q.children); });
+export function Select({ p, v, text }: { p: Any; v: Any; text: Any }) {
+  const [open, setOpen] = useState(false), all = options(p.children), [own, setOwn] = useState(String(p.defaultValue ?? all[0]?.value ?? "")), now = p.value === undefined ? own : String(p.value), send = (x: string) => { setOpen(false); setOwn(x); const target = { value: x, name: p.name }; p.onChange?.({ target, currentTarget: target }); };
+  return <><Pressable disabled={p.disabled} onPress={() => setOpen(true)} accessibilityRole="combobox" accessibilityLabel={p["aria-label"]} style={{ justifyContent: "center", ...v }}><Text numberOfLines={1} style={textStyle({ ...text, textAlign: "left" }) as never}>{all.find((o) => o.value === now)?.label ?? ""}  ▾</Text></Pressable>
+    <Modal visible={open} transparent animationType="fade" supportedOrientations={["portrait", "landscape"]} statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(false)}><Pressable onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: "rgba(4,24,50,.6)", justifyContent: "center", alignItems: "center", padding: 24 }}><View style={{ backgroundColor: "#fff", borderRadius: 18, maxHeight: "85%", width: "100%", maxWidth: 420, padding: 8 }}><ScrollView>{all.map((o) => <Pressable key={o.value} disabled={o.off} onPress={() => send(o.value)} style={{ padding: 13, borderRadius: 12, opacity: o.off ? 0.45 : 1, backgroundColor: o.value === now ? "#dbecfa" : "transparent" }}><Text style={{ fontFamily: o.value === now ? "Baloo2_700Bold" : "Baloo2_500Medium", fontSize: 16, color: "#12283c" }}>{o.label}</Text></Pressable>)}</ScrollView></View></Pressable></Modal></>;
+}

@@ -1,0 +1,43 @@
+// Potongan bersama halaman pembuka: logo, tombol, dan kolom isian.
+import { LinearGradient as Shade, Canvas, Fill, RoundedRect, vec } from "@shopify/react-native-skia";
+import { useEffect, useState, type ReactNode } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { icon } from "../web/icons";
+import { blip } from "../native/title-song";
+
+export const font = { sign: "LilitaOne_400Regular", body: "Baloo2_500Medium", semi: "Baloo2_600SemiBold", bold: "Baloo2_700Bold", heavy: "Baloo2_800ExtraBold" };
+const icons: Record<string, any> = {}; export const Icon = ({ name, size = 20, color = "#fff", weight = 2.5 }: { name: string; size?: number; color?: string; weight?: number }) => { const I = (icons[name] ??= icon(name)); return <I size={size} color={color} strokeWidth={weight} />; };
+
+/** Huruf dengan tepi tebal: salinan yang sama di delapan arah, lalu huruf aslinya di atas. */
+function Outline({ text, size, color, edge, wide }: { text: string; size: number; color: string; edge: string; wide: number }) {
+  const s = { fontFamily: font.sign, fontSize: size, lineHeight: size * 1.16, letterSpacing: 0.5 }; return <View>{Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * 2 * Math.PI; return <Text key={i} allowFontScaling={false} style={[s, { position: "absolute", color: edge, left: Math.cos(a) * wide, top: Math.sin(a) * wide + (i % 2 ? 0 : wide * 0.5) }]}>{text}</Text>; })}<Text allowFontScaling={false} style={[s, { color: edge, position: "absolute", top: wide * 2 }]}>{text}</Text><Text allowFontScaling={false} style={[s, { color }]}>{text}</Text></View>;
+}
+export function Logo({ size }: { size: number }) {
+  const a = useSharedValue(0), b = useSharedValue(0), sway = useSharedValue(0); useEffect(() => { a.value = withDelay(120, withSpring(1, { damping: 9, stiffness: 120 })); b.value = withDelay(330, withSpring(1, { damping: 8, stiffness: 120 })); sway.value = withDelay(1200, withRepeat(withSequence(withTiming(1, { duration: 1700, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 1700, easing: Easing.inOut(Easing.sin) })), -1)); }, []);
+  const one = useAnimatedStyle(() => ({ opacity: Math.min(1, a.value * 1.5), transform: [{ translateY: (1 - a.value) * -90 - sway.value * 5 }, { rotate: "-4deg" }, { scale: 0.6 + a.value * 0.4 }] })), two = useAnimatedStyle(() => ({ opacity: Math.min(1, b.value * 1.5), transform: [{ translateY: (1 - b.value) * 80 - sway.value * 5 }, { rotate: "-4deg" }, { scale: 0.5 + b.value * 0.5 }] }));
+  return <View accessible accessibilityRole="header" accessibilityLabel="Garasi Gembul" style={{ alignItems: "center" }}><Animated.View style={one}><Outline text="GARASI" size={size * 0.62} color="#ffffff" edge="#0a2b5c" wide={size * 0.055} /></Animated.View><Animated.View style={[two, { marginTop: -size * 0.12 }]}><Outline text="GEMBUL" size={size} color="#ffd23f" edge="#0a2b5c" wide={size * 0.06} /></Animated.View></View>;
+}
+
+export function Gloss({ colors, radius, edge }: { colors: string[]; radius: number; edge: string }) {
+  const [s, set] = useState({ w: 0, h: 0 }); return <View style={StyleSheet.absoluteFill} onLayout={(e) => set({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>{s.w > 0 && <Canvas style={{ width: s.w, height: s.h }}><RoundedRect x={0} y={0} width={s.w} height={s.h} r={radius} color={edge} /><RoundedRect x={0} y={0} width={s.w} height={s.h - 4} r={radius}><Shade start={vec(0, 0)} end={vec(0, s.h)} colors={colors} /></RoundedRect><RoundedRect x={4} y={3} width={s.w - 8} height={s.h * 0.36} r={radius * 0.8} color="rgba(255,255,255,.28)" /></Canvas>}</View>;
+}
+/** Muncul halus. Kalau animasi dimatikan di pengaturan HP, isinya langsung terlihat. */
+export function Appear({ children, style, rise = 0, ms = 260 }: { children: ReactNode; style?: any; rise?: number; ms?: number }) { const a = useSharedValue(0), on = useAnimatedStyle(() => ({ opacity: a.value, transform: [{ translateY: (1 - a.value) * rise }] })); useEffect(() => { a.value = withTiming(1, { duration: ms, easing: Easing.out(Easing.cubic) }); }, []); return <Animated.View style={[style, on]}>{children}</Animated.View>; }
+const looks = { gold: { colors: ["#ffe06a", "#ffa51f"], edge: "#a85100", ink: "#3a1c00" }, blue: { colors: ["#3f8ee6", "#1557a3"], edge: "#082b5a", ink: "#fff" }, red: { colors: ["#f2655a", "#c0261c"], edge: "#7a120b", ink: "#fff" } };
+export function Button({ label, icon: i, onPress, look = "gold", busy, small, off }: { label: string; icon?: string; onPress: () => void; look?: keyof typeof looks; busy?: boolean; small?: boolean; off?: boolean }) {
+  const down = useSharedValue(0), style = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.04 }, { translateY: down.value * 2 }] })), l = looks[look], h = small ? 44 : 54;
+  return <Animated.View style={[style, { height: h, opacity: off ? 0.55 : 1, flexGrow: 1 }]}><Pressable accessibilityRole="button" accessibilityState={{ disabled: off || busy, busy }} disabled={off || busy} onPressIn={() => { down.value = withTiming(1, { duration: 70 }); }} onPressOut={() => { down.value = withSpring(0); }} onPress={() => { blip("tap"); onPress(); }} style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14, paddingBottom: 4 }}><Gloss colors={l.colors} edge={l.edge} radius={small ? 13 : 17} />{busy ? <ActivityIndicator color={l.ink} /> : i && <Icon name={i} size={small ? 18 : 22} color={l.ink} weight={2.8} />}<Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontFamily: small ? font.bold : font.sign, fontSize: small ? 15 : 20, color: l.ink }}>{label}</Text></Pressable></Animated.View>;
+}
+export function Round({ icon: i, label, onPress, text }: { icon?: string; label: string; onPress: () => void; text?: string }) { return <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={() => { blip("tap"); onPress(); }} style={({ pressed }) => ({ minWidth: 44, height: 44, paddingHorizontal: text ? 12 : 0, borderRadius: 22, borderWidth: 2, borderColor: "rgba(255,255,255,.85)", backgroundColor: pressed ? "#1557a3" : "rgba(12,60,116,.82)", flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" })}>{i && <Icon name={i} size={20} />}{text && <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: font.bold, color: "#fff", fontSize: 14 }}>{text}</Text>}</Pressable>; }
+
+export function Field({ label, icon: i, error, secret, dense, ...p }: { label: string; icon: string; error?: string; secret?: boolean; dense?: boolean } & TextInputProps) {
+  const [on, setOn] = useState(false), [show, setShow] = useState(false);
+  return <View style={{ gap: 3 }}><Text maxFontSizeMultiplier={1.15} style={{ fontFamily: font.bold, fontSize: 14, color: "#dbecff" }}>{label}</Text>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 9, height: dense ? 44 : 50, borderRadius: 14, borderWidth: 2, borderColor: error ? "#ff8f85" : on ? "#ffd23f" : "rgba(127,178,229,.65)", backgroundColor: "rgba(6,24,58,.72)", paddingLeft: 13, paddingRight: secret ? 4 : 13 }}><Icon name={i} size={20} color={on ? "#ffd23f" : "#7fb2e5"} />
+      <TextInput {...p} accessibilityLabel={label} maxFontSizeMultiplier={1.15} secureTextEntry={secret && !show} autoCapitalize="none" autoCorrect={false} spellCheck={false} placeholderTextColor="#7e9cc2" selectionColor="#ffd23f" cursorColor="#ffd23f" onFocus={() => setOn(true)} onBlur={() => setOn(false)} style={{ flex: 1, height: "100%", padding: 0, color: "#fff", fontFamily: font.semi, fontSize: 17, includeFontPadding: false }} />
+      {secret && <Pressable accessibilityRole="button" accessibilityLabel={show ? "Sembunyikan kata sandi" : "Lihat kata sandi"} onPress={() => setShow(!show)} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Icon name={show ? "EyeOff" : "Eye"} size={20} color="#c9e0f7" /></Pressable>}</View>
+    {!!error && <Text accessibilityLiveRegion="polite" maxFontSizeMultiplier={1.15} style={{ fontFamily: font.semi, fontSize: 13, lineHeight: 17, color: "#ffb4ac" }}>{error}</Text>}</View>;
+}
+export const Panel = ({ children }: { children: ReactNode }) => <View style={{ borderRadius: 26, borderWidth: 3, borderColor: "#ffc823", backgroundColor: "rgba(10,38,86,.88)", padding: 14, gap: 10, shadowColor: "#000", elevation: 14 }}>{children}</View>;
+void Fill;
