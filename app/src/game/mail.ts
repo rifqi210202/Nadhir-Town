@@ -5,12 +5,15 @@ import type { State } from "./engine.ts";
 import { expoNow, expoOf } from "./expo.ts";
 import { barista, captain, CAFE_NAME, contacts, dayNumber, KOPDAR, meetOn, member, ranks, rankOf, weekday, members } from "./kopdar.ts";
 import { random } from "./race.ts";
+import { ARISAN, arisanCall } from "./arisan.ts";
+import { chapters } from "./story.ts";
+import { touringCall } from "./touring.ts";
 import { thanks, thanksDue } from "./gifts.ts";
 import { brand, brands, slotsAt, SPONSOR, type Deal } from "./sponsor.ts";
 type Text = readonly [string, string];
 const DAY = 86_400_000;
 
-const kinds = ["welcome", "meet", "expo", "friend", "sponsor", "rank", "circle", "offer", "pay", "deal", "thanks"] as const;
+const kinds = ["welcome", "meet", "expo", "friend", "sponsor", "rank", "circle", "offer", "pay", "deal", "thanks", "arisan", "touring"] as const;
 export type MailKind = (typeof kinds)[number];
 export type MailGift = { coins?: number; credits?: number; /** For the jerrycan. */ fuel?: number };
 /** `n` says which: the day of a meet, the number of an exhibition, a rank, or how many people you know. `who` is a member, a brand for a letter about a contract, or a neighbor who got a gift. */
@@ -35,7 +38,7 @@ export const circleLetter = (k: number, at: number): Letter => ({ id: `circle-${
 /** The pay of a contract that was not collected in time. With `credits`, also when they are 0, the contract is over. */
 export const dealLetter = (d: Deal, at: number, coins: number, credits?: number): Letter => ({ id: `${credits === undefined ? `pay-${d.week}` : "deal"}-${d.id}`, kind: credits === undefined ? "pay" : "deal", at, n: credits ? 1 : 0, who: d.brand, ...((coins || credits) && { gift: { ...(coins && { coins }), ...(credits && { credits }) } }) });
 /** What the postman brings now, oldest first. Whoever stayed away finds the letters of the day they come back, not a pile. */
-export function due(s: Pick<State, "mail" | "kopdar" | "level" | "expo" | "sponsor" | "gifts">, now: number): Letter[] {
+export function due(s: Pick<State, "mail" | "kopdar" | "level" | "expo" | "sponsor" | "gifts" | "arisan" | "touring">, now: number): Letter[] {
   const day = dayNumber(now), last = s.mail.day, at = day * DAY, out: Letter[] = thanksDue(s, day); if (day <= last) return out;   // the thanks wait in the save until they are in the box, so they do not go by the last day
   if (!last) out.push({ id: "welcome", kind: "welcome", at: now, n: 0, gift: { coins: MAIL.welcome } });
   const rank = rankOf(s.kopdar.fame); let monday = day; while (weekday(monday) !== MAIL.sponsorDay) monday--;
@@ -45,6 +48,8 @@ export function due(s: Pick<State, "mail" | "kopdar" | "level" | "expo" | "spons
   if (known.length && r() < writeChance(known.length)) { const { m, bond } = known[Math.floor(r() * known.length)]; out.push({ id: `friend-${day}`, kind: "friend", at, n: day, who: m.id, gift: friendGift(bond, s.level, day) }); }
   const e = expoNow(now); if (e && s.level >= 3 && dayNumber(e.start) > last && !s.expo.entry) out.push({ id: `expo-${e.n}`, kind: "expo", at, n: e.n });
   if (meetOn(day) && s.level >= KOPDAR.level) out.push({ id: `meet-${day}`, kind: "meet", at, n: day });
+  const jar = arisanCall(s, now); if (jar) out.push({ id: `arisan-${jar.n}`, kind: "arisan", at, n: jar.n, who: jar.host });
+  const away = touringCall(s, now); if (away && !s.mail.list.some((l) => l.id === `touring-${away.key}`)) out.push({ id: `touring-${away.key}`, kind: "touring", at, n: chapters.indexOf(away.town), who: away.host });
   return out;
 }
 /** Puts letters on top. When the box is full, what was read and holds nothing goes first, then the oldest. */
@@ -76,6 +81,8 @@ export type Written = { from: string; look?: Look; /** For the logo of a sponsor
 export function written(l: Letter): Written {
   if (l.kind === "friend") { const m = member(l.who!), [title, body] = notes[(l.n + members.indexOf(m)) % notes.length]; return { from: m.name, look: m.look, title, body }; }
   if (l.kind === "thanks") return thanks(l);
+  if (l.kind === "arisan") { const m = member(l.who!); return { from: m.name, look: m.look, title: ["Ikut arisan, yuk!", "Join our arisan!"], body: [`Aku mau kumpulkan ${ARISAN.people} orang. Semua bayar iuran yang sama, sehari sekali nama dikocok, dan yang keluar membawa pulang seluruh isi toples. Semua pasti kebagian satu kali. Kamu ikut?`, `I am bringing ${ARISAN.people} people together. Everybody puts in the same, a name is drawn once a day, and whoever it is takes the whole jar home. Everybody gets a turn. Are you in?`] }; }
+  if (l.kind === "touring") { const m = member(l.who!), c = chapters[l.n]; return { from: m.name, look: m.look, title: [`Touring ke ${c.town[0]}`, `Road trip to ${c.town[1]}`], body: [`Libur panjang begini sayang kalau di rumah saja. Kami mau konvoi ke ${c.town[0]}. Bawa satu mobil, pilih gaya jalannya, dan kita berangkat bareng!`, `It would be a shame to stay home on a long holiday. We are driving to ${c.town[1]} together. Bring a car, pick how you like to travel, and come along!`] }; }
   if (l.kind === "sponsor") { const b = brands[Math.floor(Number(l.id.split("-")[1]) / 7) % 4], r = ranks[l.n]; return { from: b.name, brand: b.id, title: ["Uang sponsor mingguan", "This week's sponsor money"], body: [`Orang seterkenal kamu cocok dengan merek kami. Selama gelarmu ${r.name[0]}, setiap minggu kami kirim uang sponsor. Makin terkenal, makin besar.`, `Somebody as well known as you suits our brand. As long as people call you ${r.name[1]}, we send you money every week. The better known you are, the more it is.`] }; }
   if (l.kind === "pay" || l.kind === "deal") {
     const b = brand(l.who!), say = (title: Text, body: Text): Written => ({ from: b.name, brand: b.id, title, body });

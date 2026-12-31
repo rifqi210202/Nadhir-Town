@@ -19,6 +19,7 @@ import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { Stars } from "./audio-window";
 import { RunningCosts } from "./money-window";
+import { ShopTools, useShopName } from "./shop-corner";
 
 type W = ReturnType<typeof useGame>["state"]["ac"];
 const chip = "relative grid h-11 min-w-11 cursor-pointer place-items-center rounded-pill border-2 px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-45", radio = "border-line-input bg-surface text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
@@ -55,7 +56,7 @@ function Workshop({ onOut }: { onOut: (o: Outcome) => void }) {
   const stat = (Icon: typeof Users, name: string, value: string, id: string) => <div data-stat={id} className="flex items-center gap-2 rounded-md bg-surface-sunken p-2"><Icon aria-hidden className="size-6 shrink-0 text-accent" /><span className="min-w-0 leading-4.5"><span className="block text-xs text-muted">{name}</span><b className="text-sm">{value}</b></span></div>;
   const hand: 0 | Crew = w.run ? w.crew : want;
   return (<>
-    <AcView jobs={w.jobs} now={now} />
+    <AcView sign={state.names.ac} jobs={w.jobs} now={now} />
     {till.n > 0 && <div data-till={money} className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${till.n} kendaraan sudah dingin`, `${till.n} ${till.n === 1 ? "vehicle is" : "vehicles are"} cold again`)}</p><Button loading={pending === "collect-ac"} onClick={collect}>{t("Ambil bayaran", "Collect")}<Price amount={money} currency="coins" className="text-on-cta!" /></Button></div>}
     {!w.done && !w.jobs.length && !till.n && <p className="anim-pop mt-3 rounded-lg border-2 border-coins bg-warning-soft p-3 font-semibold">{t("Bengkel AC-nya sudah buka! Pilih kendaraan yang antre lalu tekan Kerjakan, atau nyalakan mode Otomatis.", "The AC shop is open! Choose vehicles from the queue and press Start, or switch on Automatic.")}</p>}
     {off && <p className="mt-3 rounded-lg border-2 border-danger bg-danger-soft p-3 font-bold">{t("Listriknya diputus karena tagihannya telat. Bayar dulu di tab Keuangan.", "The power is off because a bill is late. Pay it in the Finances tab first.")}</p>}
@@ -115,7 +116,7 @@ function Team({ w }: { w: W }) {
 export type AcTab = "shop" | "services" | "team" | "money";
 /** S190 to S193. The AC specialist: twenty bays in 3D, services and promotions, the crew, and the bills. */
 export function AcWindow({ onClose, start = "shop" }: { onClose: () => void; start?: AcTab }) {
-  const { state } = useGame(), { t, lang } = useLang(), now = useNow(5000), [tab, setTab] = useState<AcTab>(start), [out, setOut] = useState<Outcome | null>(null), title = t("Spesialis AC Adem Ayem", "Adem Ayem AC Specialist"), w = state.ac, bills = unpaid(acBooks(w, now)).length;
+  const { state } = useGame(), { t, lang } = useLang(), now = useNow(5000), [tab, setTab] = useState<AcTab>(start), [out, setOut] = useState<Outcome | null>(null), title = useShopName("ac"), w = state.ac, bills = unpaid(acBooks(w, now)).length;
   if (state.tutorial < TUTORIAL_DONE || state.level < AC.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${AC.level}`, `Opens at level ${AC.level}`)}</p></GameWindow>;
   if (out?.ac) {
     const d = out.ac, gift = d.rank !== undefined ? acRanks[d.rank] : null, row = (k: ReactNode, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -129,5 +130,5 @@ export function AcWindow({ onClose, start = "shop" }: { onClose: () => void; sta
           <p className="mt-2 flex items-start gap-1.5 text-sm text-muted"><Percent aria-hidden className="mt-0.5 size-4 shrink-0" />{t("Freon, listrik tegangan tinggi, alat, sewa lahan, dan gaji datang lewat tagihan bulanan di tab Keuangan.", "Freon, high-voltage power, tools, land rent and wages come with the monthly bill in the Finances tab.")}</p>
         </div></GameWindow>);
   }
-  return <GameWindow key="ac" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tab={tab} onTab={(v) => setTab(v as AcTab)} tabs={[{ value: "shop", label: t("Bengkel", "Workshop"), content: <Workshop onOut={setOut} /> }, { value: "services", label: t("Layanan & promo", "Services & deals"), content: <Services w={w} /> }, { value: "team", label: t("Kru", "Crew"), content: <Team w={w} /> }, { value: "money", label: bills ? t(`Keuangan (${bills})`, `Finances (${bills})`) : t("Keuangan", "Finances"), content: <RunningCosts shop="ac" /> }]} />;
+  return <GameWindow key="ac" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="ac" />} tab={tab} onTab={(v) => setTab(v as AcTab)} tabs={[{ value: "shop", label: t("Bengkel", "Workshop"), content: <Workshop onOut={setOut} /> }, { value: "services", label: t("Layanan & promo", "Services & deals"), content: <Services w={w} /> }, { value: "team", label: t("Kru", "Crew"), content: <Team w={w} /> }, { value: "money", label: bills ? t(`Keuangan (${bills})`, `Finances (${bills})`) : t("Keuangan", "Finances"), content: <RunningCosts shop="ac" /> }]} />;
 }

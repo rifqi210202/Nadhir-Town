@@ -80,7 +80,7 @@ function GarageView({ state, shape, mood, me, name, line, ready: tell, take }: V
   return (
     <><div ref={stage} aria-hidden className="pointer-events-none fixed top-0 left-0 size-0 overflow-hidden opacity-0">
         <svg data-layer="town" {...box}><Town n={n} climate={climate} /><StillWeather climate={climate} box={frame} /></svg>
-        <svg data-layer="shell" {...box}><Shell sky={mood} n={n} floor={state.room.floor} wall={state.room.wall} name={state.name} door={state.stickers.door} />{season && <Festive n={n} season={season} name={state.name} />}{state.items.filter((i) => cat.item(i.item).kind === "bay" && i.place).map((i) => { const p = iso(i.place!.x, i.place!.y); return <g key={i.id} transform={`translate(${p.x} ${p.y})`}><BayPad item={i.item} {...footprint(cat.item(i.item), i.place!)} /></g>; })}</svg>
+        <svg data-layer="shell" {...box}><Shell sky={mood} n={n} floor={state.room.floor} wall={state.room.wall} name={state.names.garage ?? state.name} door={state.stickers.door} />{season && <Festive n={n} season={season} name={state.names.garage ?? state.name} />}{state.items.filter((i) => cat.item(i.item).kind === "bay" && i.place).map((i) => { const p = iso(i.place!.x, i.place!.y); return <g key={i.id} transform={`translate(${p.x} ${p.y})`}><BayPad item={i.item} {...footprint(cat.item(i.item), i.place!)} /></g>; })}</svg>
         {layers.map((l, i) => "items" in l && <svg key={i} data-layer={i} {...box}>{l.items.map((x) => { const p = iso(x.x, x.y); return <g key={x.id} transform={`translate(${p.x} ${p.y})`}><ItemArt item={x.item} turn={x.turn} /></g>; })}</svg>)}
         <svg data-layer="me" {...box}><svg x={stand.x - 32} y={stand.y - 90} width={64} height={96}><Avatar look={state.avatar} /></svg></svg>
       </div>

@@ -83,6 +83,11 @@ const work = [
   { id: "green", name: ["Tur kampus hijau", "A green campus tour"], says: ["Rektornya mau rombongan tamu datang tanpa polusi.", "The dean wants the guests to arrive without pollution."], min: 40, pay: 340, km: 14, need: 5, ev: true },
   { id: "carfree", name: ["Angkutan hari bebas kendaraan", "The car-free day shuttle"], says: ["Hanya yang listrik boleh lewat jalan utama.", "Only electric ones may use the main street."], min: 180, pay: 1200, km: 40, need: 5, ev: true },
   { id: "silent", name: ["Trayek senyap tengah malam", "The silent midnight route"], says: ["Tidak ada satu bayi pun yang terbangun.", "Not a single baby wakes up."], min: 480, pay: 2400, km: 120, need: 5, ev: true },
+  { id: "choir", name: ["Rombongan paduan suara", "A choir on its way"], says: ["Klaksonnya harus senada dengan lagunya.", "The horn has to be in tune."], min: 45, pay: 290, km: 15, need: 1 },
+  { id: "fishing", name: ["Pemancing ke empang", "Anglers to the pond"], says: ["Umpannya jangan sampai tertukar dengan bekal.", "Do not mix up the bait and the lunch."], min: 75, pay: 440, km: 26, need: 2 },
+  { id: "bazaar", name: ["Bazar kampung", "The village bazaar"], says: ["Berangkat bawa dagangan, pulang bawa dagangan tetangga.", "Out with their goods, home with the neighbors' goods."], min: 120, pay: 720, km: 32, need: 3 },
+  { id: "museum", name: ["Study tour ke museum", "School trip to the museum"], says: ["Hitung muridnya dua kali. Selalu kurang satu.", "Count the children twice. One is always missing."], min: 150, pay: 940, km: 36, need: 4 },
+  { id: "startup", name: ["Antar jemput kantor ramah lingkungan", "Shuttle for a green office"], says: ["Mereka rapat sambil jalan, dan tidak ada yang mendengar mesin.", "They hold a meeting on the way, without a sound from the motor."], min: 90, pay: 700, km: 30, need: 5, ev: true },
 ] as const satisfies readonly { id: string; name: Text; says: Text; min: number; pay: number; km: number; need: number; max?: number; ev?: true; at?: readonly RouteId[] }[];
 export type AngkotJobId = (typeof work)[number]["id"];
 export type AngkotJob = { id: AngkotJobId; name: Text; says: Text; min: number; pay: number; km: number; need: number; max?: number; ev?: true; at?: readonly RouteId[] };

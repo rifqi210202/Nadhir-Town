@@ -24,6 +24,10 @@ type Props = {
   onTab?: (value: string) => void;
   /** Buttons that stand in the title bar, next to the title. A phone on its side has no height for a row of its own. */
   bar?: ReactNode;
+  /** Small round buttons next to the one that closes. */
+  tools?: ReactNode;
+  /** Lies over another window that stays open. */
+  above?: boolean;
   children?: ReactNode;
   footer?: ReactNode;
 };
@@ -37,6 +41,8 @@ if (typeof window !== "undefined") window.addEventListener("click", (e) => {
   tap = { x: e.clientX, y: e.clientY, at, made: e.timeStamp };
 }, true);
 
+/** The open windows. Escape belongs to the one on top. */
+const stack: object[] = [];
 /** What every window needs besides its looks: Escape closes it, and it remembers when it closed for the double tap above. */
 export function useWindowKeys(open: boolean, onOpenChange: (open: boolean) => void) {
   useEffect(() => () => { closedAt = performance.now(); }, []);
@@ -45,8 +51,9 @@ export function useWindowKeys(open: boolean, onOpenChange: (open: boolean) => vo
   // Escape belongs to this window even while a message is showing, which would otherwise take the key.
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); latest.current(false); } };
-    addEventListener("keydown", key, true); return () => removeEventListener("keydown", key, true);
+    const me = {}; stack.push(me);
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && stack.at(-1) === me) { e.stopPropagation(); latest.current(false); } };
+    addEventListener("keydown", key, true); return () => { stack.splice(stack.indexOf(me), 1); removeEventListener("keydown", key, true); };
   }, [open]);
 }
 
@@ -62,7 +69,7 @@ function More() {
 }
 
 /** Every menu in the game. Centered on wide screens, a bottom sheet on phones. */
-export function GameWindow({ open, onOpenChange, title, size = "lg", status = "ready", onRetry, tabs, defaultTab, tab, onTab, bar, children, footer }: Props) {
+export function GameWindow({ open, onOpenChange, title, size = "lg", status = "ready", onRetry, tabs, defaultTab, tab, onTab, bar, tools, above, children, footer }: Props) {
   const { t: tr } = useLang(), flat = useShort();
   // Windows open from state, not from a Radix trigger, so we return focus ourselves.
   const opener = useRef<HTMLElement | null>(null);
@@ -92,7 +99,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
     <header className="on-hud gloss-blue flex shrink-0 items-center justify-between gap-3 rounded-t-[18px] py-1.5 pr-2 pl-4 text-on-hud short:min-h-11 short:rounded-none short:py-0 short:pr-[max(0.5rem,var(--sr))] short:pl-[max(1rem,var(--sl))]">
       <Dialog.Title className={clsx("wide lettering text-lg short:text-base", flat && (list || bar) && "max-w-[26%] shrink-0 truncate")}>{title}</Dialog.Title>
       {flat && list}{bar && <div className="min-w-0 flex-1">{bar}</div>}
-      <Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 short:size-10 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
+      {tools}<Dialog.Close aria-label={tr("Tutup", "Close")} className="gloss-red grid size-11 shrink-0 short:size-10 place-items-center rounded-pill hover:brightness-90"><X aria-hidden className="size-6" strokeWidth={3.5} /></Dialog.Close>
     </header>
   );
   // When a window gets smaller at a press, the second half of a double click lands beside it. That is no wish to close it.
@@ -100,7 +107,7 @@ export function GameWindow({ open, onOpenChange, title, size = "lg", status = "r
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="anim-fade fixed inset-0 z-40 bg-hud/55" />
+        <Dialog.Overlay className={clsx("anim-fade fixed inset-0 bg-hud/55", above ? "z-50" : "z-40")} />
         <Dialog.Content aria-describedby={undefined}
           onPointerDownCapture={(e) => { inside.current = { x: e.clientX, y: e.clientY, at: performance.now() }; }}
           onPointerDownOutside={(e) => { const p = e.detail.originalEvent; if (again(p.clientX, p.clientY)) e.preventDefault(); }}

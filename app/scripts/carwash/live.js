@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { drop, makeStand, wearLook } from "../cars/live.js";
 import { detail, eye, ghost, layer, live } from "../cars/build.js";
-import { BAYS, lights, melt, roller, SHIRTS, station, worker } from "./parts.js";
+import { BAYS, lights, melt, roller, rename, SHIRTS, station, worker } from "./parts.js";
 
 const FOAM = 95, DROPS = 46, COLORS = ["#ff5f8a", "#ffb31f", "#2fb8e8", "#58c04a", "#9a6be0"], UP = new THREE.Vector3(0, -1, 0);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (p, a, b) => { const t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -54,6 +54,8 @@ export function createCarWash(canvas, { calm = false, onView } = {}) {
     const key = [w, h, yaw, tilt, zoom, side].join(); if (key !== view) { view = key; onView?.(BAYS.map(([x, z]) => { const v = new THREE.Vector3(x - 0.35, 2.95, z).project(cam); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 }; })); }
   };
   return {
+    /** The name on the sign, or nothing for the first one. */
+    name(text) { rename(ground, text); },
     /** The cars in the bays. A car keeps its place until it is not in the list anymore.
      * @param {{ bay: number; id: number; model: string; paint: string; crew: number; start: number; end: number }[]} cars */
     show(cars) { list = cars; bays.forEach((b, i) => { const c = cars.find((q) => q.bay === i + 1); if (b && (!c || c.id !== b.id)) leave(i); else if (b && c) b.c = c; }); dirty = true; },

@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { drop, makeStand, skinOf, stockSkin, wearLook } from "../cars/live.js";
 import { detail, eye, ghost, layer, live } from "../cars/build.js";
+import { rename } from "../carwash/parts.js";
 import { gear, mirror, studio } from "./gear.js";
 import { BAYS, cart, cartAt, installer, light, melt, note, shop, SHIRTS, TINTS } from "./parts.js";
 
@@ -48,6 +49,8 @@ export function createAudioShop(canvas, { calm = false, onView, kit = AUDIO } = 
     const key = [w, h, yaw, tilt, zoom, side].join(); if (key !== view) { view = key; onView?.(BAYS.map(([x, z]) => { const v = new THREE.Vector3(x - 0.3, 2.6, z).project(cam); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 }; })); }
   };
   return {
+    /** The name on the sign, or nothing for the first one. */
+    name(text) { rename(ground, text); },
     /** The cars in the bays. A car keeps its place until it is not in the list anymore.
      * @param {{ key: string; bay: number; look: { model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; film?: string; neon?: string }; skin?: HTMLCanvasElement | null; item: string; color: string; tier: 0 | 1 | 2; mat?: string; by: number; start: number; end: number }[]} cars */
     show(cars) { list = cars; bays.forEach((b, i) => { const c = cars.find((q) => q.bay === i + 1); if (b && c?.key !== b.key) leave(i); else if (b && c) b.c = c; }); dirty = true; },

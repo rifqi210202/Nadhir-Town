@@ -16,6 +16,7 @@ import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { inGems } from "@/game/trucks";
+import { ShopTools, useShopName } from "./shop-corner";
 
 /** Where it drives, how often, and in which town. */
 function Way({ job, route }: { job: AngkotJobId; route: RouteId }) {
@@ -74,12 +75,12 @@ function Showroom({ car, onDone }: { car?: Angkot; onDone: () => void }) {
 
 /** S153 and S154. The Angkot Garage: the yard, what people want, every angkot of yours, and the showroom with all models. */
 export function AngkotWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), [shop, setShop] = useState<{ car?: number } | null>(null), [page, setPage] = useState(0), title = t("Garasi Angkot", "Angkot Garage"), a = state.angkot, crowd = crowdOf("angkot", a.seed, now), requests = angkotOrders(a, crowd);
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), [shop, setShop] = useState<{ car?: number } | null>(null), [page, setPage] = useState(0), title = useShopName("angkot"), a = state.angkot, crowd = crowdOf("angkot", a.seed, now), requests = angkotOrders(a, crowd);
   if (state.tutorial < TUTORIAL_DONE || state.level < ANGKOT.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${ANGKOT.level}`, `Opens at level ${ANGKOT.level}`)}</p></GameWindow>;
   if (out?.angkot) {
     const d = out.angkot, gift = d.rank !== undefined ? angkotRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
     return (
-      <GameWindow open onOpenChange={(o) => !o && setOut(null)} size="sm" title={t("Hasil sewa", "What the rentals brought")} footer={<Button onClick={() => setOut(null)}>{t("Kembali ke Garasi Angkot", "Back to the Angkot Garage")}</Button>}>
+      <GameWindow open onOpenChange={(o) => !o && setOut(null)} size="sm" title={t("Hasil sewa", "What the rentals brought")} footer={<Button onClick={() => setOut(null)}>{t(`Kembali ke ${title}`, `Back to ${title}`)}</Button>}>
         <div data-testid="angkot-result" data-profit={d.profit}>
           {gift && <div data-rank={d.rank} className="anim-pop mb-3 rounded-md border-2 border-coins bg-warning-soft p-3 text-center"><b className="wide text-lg">{t(`Naik nama: ${gift.name[0]}!`, `A better name: ${gift.name[1]}!`)}</b><p className="text-sm">{t(`Bayaran semua angkotmu sekarang +${Math.round((gift.pay - 1) * 100)}%.`, `All your angkots now earn +${Math.round((gift.pay - 1) * 100)}%.`)}</p></div>}
           <ul className="grid gap-2">{d.rentals.map((x) => { const r = angkotRoute(x.route); return <li key={x.car} className="rounded-md bg-accent-soft p-2.5"><p className="flex flex-wrap items-center justify-between gap-x-3 font-bold"><span>Angkot {x.car}: {t(...angkotJob(x.job).name)}</span><Price amount={runProfit(x)} currency="coins" /></p><p className="text-sm">{r.from} – {r.to}. {t(...angkotStories[x.story].says)}</p></li>; })}</ul>
@@ -91,8 +92,8 @@ export function AngkotWindow({ onClose }: { onClose: () => void }) {
   const pages = Math.ceil(Math.min(ANGKOT.most, a.cars.length + 1) / PAGE), at = Math.min(page, pages - 1), from = at * PAGE, shown = a.cars.slice(from, from + PAGE);
   const collect = async () => { const r = await act("collectAngkots", {}, "collect-angkots"); if (r?.angkot) { setOut(r); play(r.angkot.rank !== undefined ? "prize" : "win"); } };
   return (
-    <GameWindow key="yard" open onOpenChange={(o) => !o && onClose()} size="xl" title={title}>
-      <AngkotYard first={from + 1} cars={shown.map((c) => (!c.job || now >= c.job.end ? c.kind : null))} />
+    <GameWindow key="yard" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="angkot" />}>
+      <AngkotYard sign={state.names.angkot} first={from + 1} cars={shown.map((c) => (!c.job || now >= c.job.end ? c.kind : null))} />
       {!a.rentals && a.cars.every((c) => !c.job) && <p className="anim-pop mt-3 rounded-lg border-2 border-coins bg-warning-soft p-3 font-semibold">{t("Garasinya siap, dan Oplet Morris pertamamu sudah menunggu. Pilih penyewa di bawah, lalu tambah angkot kalau koin atau gemsnya cukup.", "The garage is ready, and your first Morris oplet is waiting. Pick a renter below, and add more angkots once you have the coins or the gems.")}</p>}
       {back.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${back.length} angkot sudah kembali`, `${back.length} ${back.length === 1 ? "angkot is" : "angkots are"} back`)}</p><Button loading={pending === "collect-angkots"} onClick={collect}>{t("Ambil hasil", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}
       <section aria-label={t("Usahamu", "Your business")} className="mt-3 flex items-center gap-3 rounded-lg border-3 border-surface bg-linear-to-br from-[#1f9d63] to-[#0b5a3b] p-3 text-on-hud shadow-pop"><AngkotIcon className="size-14 shrink-0" /><div className="min-w-0 grow"><p className="wide text-lg leading-6">{t(...angkotRanks[rank].name)}</p><p className="font-semibold">{t(`${formatAmount(a.rentals, lang)} kali disewa`, `Rented out ${formatAmount(a.rentals, lang)} ${a.rentals === 1 ? "time" : "times"}`)} · <span data-total={a.profit}>{t("untung", "profit")} {formatAmount(a.profit, lang)}</span></p>

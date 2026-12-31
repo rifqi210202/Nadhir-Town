@@ -12,9 +12,11 @@ export const SHIRTS = ["#1f8be0", "#ff8a1c", "#e8402c", "#2fa85a", "#8a3fd6"];
 
 /** A word on a board. */
 export function letters(text, w, h, back, ink, [x, y, z], ry = 0) {
-  const o = document.createElement("canvas"); o.width = 1024; o.height = Math.round((1024 * h) / w); const g = o.getContext("2d"); g.fillStyle = back; g.fillRect(0, 0, o.width, o.height); g.fillStyle = ink; g.font = `${o.height * 0.86}px "Lilita One", Baloo, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, o.width / 2, o.height * 0.54, o.width * 0.94);
-  const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); m.position.set(x, y, z); m.rotation.y = ry; return m;
+  const o = document.createElement("canvas"); o.width = 1024; o.height = Math.round((1024 * h) / w); const g = o.getContext("2d"); const write = (words) => { g.fillStyle = back; g.fillRect(0, 0, o.width, o.height); g.fillStyle = ink; const font = (k) => `${o.height * k}px "Lilita One", Baloo, sans-serif`; g.font = font(0.86); g.font = font(Math.min(0.86, (0.86 * o.width * 0.94) / g.measureText(words).width)); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(words, o.width / 2, o.height * 0.54); }; write(text);
+  const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); if (w > 5) m.material.userData.write = (words) => { write(words || text); t.needsUpdate = true; }; m.position.set(x, y, z); m.rotation.y = ry; return m;
 }
+/** Paints a new name on the big sign of a shop, or the first one again. */
+export function rename(root, name) { root.traverse((m) => m.material?.userData?.write?.(name?.toUpperCase())); }
 /** A worker in the shirt of the house, with a cap. The hands are at the front (+z). */
 export function worker(shirt) {
   return group(tube(0.12, 0.13, 0.46, "#2b4a78", [0, 0, 0]), box(0.34, 0.12, 0.3, "#ffd23f", [0, 0, 0.03], { r: 0.05 }), tube(0.15, 0.19, 0.5, shirt, [0, 0.42, 0]), ball(0.2, "#e8b48c", [0, 1.1, 0]), put(new THREE.SphereGeometry(0.215, 20, 12, 0, 7, 0, 1.5), shirt, [0, 1.13, 0]), box(0.26, 0.04, 0.18, shirt, [0, 1.12, 0.2], { r: 0.02 }),

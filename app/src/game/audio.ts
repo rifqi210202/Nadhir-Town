@@ -18,18 +18,20 @@ export const AUDIO = { level: 6, bays: 4, queue: 8, wait: 45, parts: 0.55, idle:
 
 export type Tier = 0 | 1 | 2;
 export const tiers: { name: Text; says: Text }[] = [{ name: ["Entry", "Entry"], says: ["Hemat", "Good value"] }, { name: ["Mid", "Mid"], says: ["Seimbang", "Balanced"] }, { name: ["High", "High"], says: ["Mewah", "Luxury"] }];
-export type ItemId = "head" | "coax" | "split" | "sub" | "amp" | "dsp" | "damp" | "full";
+export type ItemId = "head" | "coax" | "split" | "sub" | "amp" | "dsp" | "damp" | "full" | "tv" | "cam";
 /** `price` is for a brand in the middle, `min` how long an average hand needs, `sound` how much it adds to a car. `big`: a bigger car needs more of it. */
 export type Item = { id: ItemId; name: Text; says: Text; price: number; min: number; kwh: number; sound: number; big?: true; /** How many of a hundred customers want it. */ share: number };
 export const items: Item[] = [
-  { id: "head", name: ["Ganti Head Unit", "New Head Unit"], says: ["Layar sentuh besar di dasbor, lengkap dengan panel dan soketnya.", "A big touch screen in the dash, with its frame and plugs."], price: 260, min: 12, kwh: 1, sound: 15, share: 20 },
-  { id: "coax", name: ["Speaker Coaxial", "Coaxial Speakers"], says: ["Speaker dua arah di pintu. Paling cepat terasa bedanya.", "Two-way speakers in the doors. The quickest difference you can hear."], price: 180, min: 10, kwh: 1, sound: 11, share: 18 },
-  { id: "split", name: ["Speaker Split", "Component Speakers"], says: ["Midbass di pintu, tweeter di pilar, dan kotak crossover.", "Midbass in the door, a tweeter on the pillar, and a crossover box."], price: 340, min: 18, kwh: 2, sound: 22, share: 14 },
-  { id: "sub", name: ["Pasang Subwoofer", "Subwoofer"], says: ["Kotak kayu di bagasi dengan bass yang terasa di jok.", "A wooden box in the trunk, with bass you feel in the seat."], price: 300, min: 18, kwh: 2, sound: 18, share: 16 },
+  { id: "head", name: ["Ganti Head Unit", "New Head Unit"], says: ["Layar sentuh besar di dasbor, lengkap dengan panel dan soketnya.", "A big touch screen in the dash, with its frame and plugs."], price: 260, min: 12, kwh: 1, sound: 15, share: 17 },
+  { id: "coax", name: ["Speaker Coaxial", "Coaxial Speakers"], says: ["Speaker dua arah di pintu. Paling cepat terasa bedanya.", "Two-way speakers in the doors. The quickest difference you can hear."], price: 180, min: 10, kwh: 1, sound: 11, share: 15 },
+  { id: "split", name: ["Speaker Split", "Component Speakers"], says: ["Midbass di pintu, tweeter di pilar, dan kotak crossover.", "Midbass in the door, a tweeter on the pillar, and a crossover box."], price: 340, min: 18, kwh: 2, sound: 22, share: 12 },
+  { id: "sub", name: ["Pasang Subwoofer", "Subwoofer"], says: ["Kotak kayu di bagasi dengan bass yang terasa di jok.", "A wooden box in the trunk, with bass you feel in the seat."], price: 300, min: 18, kwh: 2, sound: 18, share: 14 },
   { id: "amp", name: ["Power Amplifier", "Power Amplifier"], says: ["Tenaga untuk speaker dan subwoofer, dengan kabel besar dari aki.", "Power for speakers and subwoofer, on a thick cable from the battery."], price: 320, min: 16, kwh: 2, sound: 15, share: 11 },
   { id: "dsp", name: ["DSP Tuning", "DSP Tuning"], says: ["Prosesor suara, lalu disetel dengan mikrofon di jok pengemudi.", "A sound processor, tuned with a microphone on the driver's seat."], price: 380, min: 22, kwh: 2, sound: 18, share: 8 },
   { id: "damp", name: ["Peredam Pintu & Kabin", "Door and Cabin Damping"], says: ["Lembaran butil dan busa: jalan jadi senyap, bass jadi padat.", "Butyl sheets and foam: a quiet road and a tight bass."], price: 240, min: 20, kwh: 1, sound: 12, big: true, share: 8 },
   { id: "full", name: ["Paket Full Audio", "Full Audio Package"], says: ["Head unit, split, subwoofer, power, DSP, dan peredam sekaligus.", "Head unit, components, subwoofer, amplifier, DSP and damping in one go."], price: 1560, min: 75, kwh: 8, sound: 0, big: true, share: 5 },
+  { id: "tv", name: ["Layar Headrest", "Headrest Screens"], says: ["Dua layar untuk penumpang belakang, kartun aman sepanjang jalan.", "Two screens for the back seat, and cartoons all the way."], price: 290, min: 15, kwh: 1, sound: 4, share: 5 },
+  { id: "cam", name: ["Dashcam & Kamera Parkir", "Dashcam and Parking Camera"], says: ["Kamera depan dan belakang, lengkap dengan layar kecilnya.", "Cameras front and rear, with a little screen of their own."], price: 220, min: 13, kwh: 1, sound: 2, share: 5 },
 ];
 export const itemOf = (id: ItemId) => items.find((x) => x.id === id)!;
 /** What the full package puts in a car. */
@@ -39,13 +41,13 @@ export type BrandId = "sony" | "kenwood" | "venom" | "pioneer" | "jbl" | "rockfo
 /** `cost` is the price against a brand in the middle, `ear` how good it sounds from 0 to 100. */
 export type Brand = { id: BrandId; name: string; from: Text; tier: Tier; cost: number; ear: number; color: string; makes: ItemId[]; says: Text };
 export const brands: Brand[] = [
-  { id: "sony", name: "Sony", from: ["Jepang", "Japan"], tier: 0, cost: 0.7, ear: 62, color: "#3b4652", makes: ["head", "coax", "sub", "amp", "full"], says: ["Layarnya bagus, harganya ramah.", "A good screen at a friendly price."] },
-  { id: "kenwood", name: "Kenwood", from: ["Jepang", "Japan"], tier: 0, cost: 0.75, ear: 65, color: "#c8322b", makes: ["head", "coax", "split", "sub", "amp", "full"], says: ["Awet dan suaranya bersih.", "It lasts, and it sounds clean."] },
+  { id: "sony", name: "Sony", from: ["Jepang", "Japan"], tier: 0, cost: 0.7, ear: 62, color: "#3b4652", makes: ["head", "coax", "sub", "amp", "full", "tv", "cam"], says: ["Layarnya bagus, harganya ramah.", "A good screen at a friendly price."] },
+  { id: "kenwood", name: "Kenwood", from: ["Jepang", "Japan"], tier: 0, cost: 0.75, ear: 65, color: "#c8322b", makes: ["head", "coax", "split", "sub", "amp", "full", "cam"], says: ["Awet dan suaranya bersih.", "It lasts, and it sounds clean."] },
   { id: "venom", name: "Venom", from: ["Indonesia", "Indonesia"], tier: 0, cost: 0.65, ear: 60, color: "#2fa85a", makes: ["coax", "split", "sub", "amp", "dsp", "damp", "full"], says: ["Merek lokal yang bass-nya berani.", "A local brand with a bold bass."] },
-  { id: "pioneer", name: "Pioneer", from: ["Jepang", "Japan"], tier: 1, cost: 1, ear: 76, color: "#1f6fc4", makes: ["head", "coax", "split", "sub", "amp", "dsp", "full"], says: ["Pilihan aman untuk semua selera.", "A safe choice for every taste."] },
-  { id: "jbl", name: "JBL", from: ["Amerika", "USA"], tier: 1, cost: 1.08, ear: 79, color: "#ff6a1a", makes: ["head", "coax", "split", "sub", "amp", "dsp", "full"], says: ["Vokal ke depan, seru untuk pop dan dangdut.", "Voices up front, great for pop and dangdut."] },
+  { id: "pioneer", name: "Pioneer", from: ["Jepang", "Japan"], tier: 1, cost: 1, ear: 76, color: "#1f6fc4", makes: ["head", "coax", "split", "sub", "amp", "dsp", "full", "tv", "cam"], says: ["Pilihan aman untuk semua selera.", "A safe choice for every taste."] },
+  { id: "jbl", name: "JBL", from: ["Amerika", "USA"], tier: 1, cost: 1.08, ear: 79, color: "#ff6a1a", makes: ["head", "coax", "split", "sub", "amp", "dsp", "full", "tv"], says: ["Vokal ke depan, seru untuk pop dan dangdut.", "Voices up front, great for pop and dangdut."] },
   { id: "rockford", name: "Rockford Fosgate", from: ["Amerika", "USA"], tier: 1, cost: 1.18, ear: 82, color: "#e0b01a", makes: ["coax", "split", "sub", "amp", "dsp", "damp", "full"], says: ["Rajanya bass dan power.", "The king of bass and power."] },
-  { id: "alpine", name: "Alpine", from: ["Jepang", "Japan"], tier: 2, cost: 1.65, ear: 92, color: "#2b57d6", makes: ["head", "coax", "split", "sub", "amp", "dsp", "full"], says: ["Detail halus, andalan kontes.", "Fine detail, a favorite at contests."] },
+  { id: "alpine", name: "Alpine", from: ["Jepang", "Japan"], tier: 2, cost: 1.65, ear: 92, color: "#2b57d6", makes: ["head", "coax", "split", "sub", "amp", "dsp", "full", "tv", "cam"], says: ["Detail halus, andalan kontes.", "Fine detail, a favorite at contests."] },
   { id: "focal", name: "Focal", from: ["Prancis", "France"], tier: 2, cost: 1.9, ear: 97, color: "#b0353f", makes: ["coax", "split", "sub", "amp", "dsp", "damp", "full"], says: ["Seperti konser di kursi depan.", "Like a concert in the front seat."] },
 ];
 export const brandOf = (id: BrandId) => brands.find((b) => b.id === id)!;

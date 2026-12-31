@@ -21,7 +21,7 @@ export const AID = { level: 6, xp: 8, perHour: 10 } as const;
 /** Every place in the yard: what the Colt L300 for it costs, and how often you must have rented out by then. */
 export const bays: { price: number; rentals: number }[] = [{ price: 4500, rentals: 0 }, { price: 6000, rentals: 8 }, { price: 9000, rentals: 30 }];
 
-export type AidJobId = "checkup" | "home" | "blood" | "run" | "night" | "move" | "match" | "film" | "concert" | "city" | "airport" | "circuit" | "guest";
+export type AidJobId = "checkup" | "home" | "blood" | "run" | "night" | "move" | "match" | "film" | "concert" | "city" | "airport" | "circuit" | "guest" | "therapy" | "vaccine" | "marathon" | "baby" | "camp";
 /** The work. `need` is the first car of the ladder that may do it, `cost` is fuel and the crew. */
 export const aidJobs: { id: AidJobId; name: Text; says: Text; min: number; pay: number; cost: number; need: number }[] = [
   { id: "checkup", name: ["Antar kakek kontrol", "Take grandpa to his check-up"], says: ["Beliau minta sirenenya dinyalakan sebentar saja.", "He would love to hear the siren, just once."], min: 10, pay: 130, cost: 25, need: 0 },
@@ -37,6 +37,11 @@ export const aidJobs: { id: AidJobId; name: Text; says: Text; min: number; pay: 
   { id: "airport", name: ["Jemput pasien di bandara", "Meet a patient at the airport"], says: ["Dokternya ikut naik dan minta berdiri.", "The doctor rides along and wants to stand."], min: 120, pay: 1150, cost: 120, need: 4 },
   { id: "circuit", name: ["Siaga hari balap di sirkuit", "Stand by at the race track"], says: ["Semua pembalap berharap tidak bertemu kamu.", "Every driver hopes not to meet you."], min: 360, pay: 2100, cost: 220, need: 4 },
   { id: "guest", name: ["Kawal tamu negara", "Ride along with a state guest"], says: ["Ikut iring-iringan sampai acaranya selesai.", "Part of the motorcade until the day is done."], min: 480, pay: 2900, cost: 300, need: 5 },
+  { id: "therapy", name: ["Antar jemput fisioterapi", "Trips to the physiotherapist"], says: ["Berangkat pakai kursi roda, pulang sudah bercanda.", "Out in a wheelchair, back with a joke."], min: 25, pay: 240, cost: 40, need: 0 },
+  { id: "vaccine", name: ["Vaksin keliling desa", "Vaccines for the villages"], says: ["Anak-anak dapat permen, orang tuanya juga minta.", "The children get candy, and so do the parents."], min: 90, pay: 640, cost: 80, need: 0 },
+  { id: "marathon", name: ["Siaga maraton kota", "Stand by at the city marathon"], says: ["Empat puluh kilometer, dan kita mengikuti yang terakhir.", "Forty kilometers, right behind the last runner."], min: 240, pay: 1450, cost: 170, need: 1 },
+  { id: "baby", name: ["Jemput ibu dan bayi", "Bring mother and baby home"], says: ["Seluruh keluarga ikut, balonnya juga.", "The whole family comes along, and so do the balloons."], min: 40, pay: 520, cost: 55, need: 2 },
+  { id: "camp", name: ["Klinik keliling di pengungsian", "Clinic at the relief camp"], says: ["Dokter, obat, dan satu kotak mainan.", "Doctors, medicine, and one box of toys."], min: 300, pay: 1900, cost: 230, need: 3 },
 ];
 export const aidJob = (id: AidJobId) => aidJobs.find((j) => j.id === id)!;
 

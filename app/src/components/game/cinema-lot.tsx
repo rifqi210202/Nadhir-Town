@@ -42,14 +42,20 @@ function Screen({ cols, big, film, state }: { cols: number; big: number; film: s
     {state === "off" ? <><path d="M0 0h320v180H0Z" fill="#101a38" /><path d="M0 0h320v180H0Z" fill="#fff" opacity=".05" /></> : <FilmStage id={film} moving={state === "on"} />}<path d="M0 0h130L40 180H0Z" fill="#fff" opacity=".07" /></g></g>;
 }
 
+/** The board with the name, on two posts on top of the screen. */
+function Marquee({ cols, big, name }: { cols: number; big: number; name: string }) {
+  const { w, h, x, z } = sizeOf(cols, big), W = 320, H = 34, at = iso(x + w * 0.09, WALL, z + h + 1), k = (w * 0.82) / W, size = Math.min(26, (W - 26) / (Math.max(4, [...name].length) * 0.58));
+  return <g data-sign="cinema" transform={`matrix(${k * TILE} ${(k * TILE) / 2} 0 ${(0.95 * RISE) / H} ${at.x} ${at.y})`}><path d={`M40 ${H}V${H + 6}M280 ${H}V${H + 6}`} stroke="#4d5d7a" strokeWidth={6} /><rect width={W} height={H} rx={4} fill="#ffc823" /><rect x={4} y={4} width={W - 8} height={H - 8} rx={2} fill="#7a1530" /><text x={W / 2} y={H / 2 + size * 0.36} textAnchor="middle" fontSize={size} fill="#fff3c4" style={{ fontFamily: '"Lilita One", sans-serif' }}>{name}</text></g>;
+}
+
 export type Lit = "still" | "on" | "off";
 /** `at` says where every guest stands. The parent draws its own buttons over it with `over`. */
-export function CinemaLot({ cols, big, stand, film, lit, guests = [], at = [], picked, over, helper, className }: { cols: number; big: number; stand: number; film: string; lit: Lit; guests?: Guest[]; at?: (number | null)[]; picked?: number | null; over?: ReactNode; /** You, next to the stand, with what is in your hand. */ helper?: { look: Look; item: SnackId | null }; className?: string }) {
+export function CinemaLot({ name, cols, big, stand, film, lit, guests = [], at = [], picked, over, helper, className }: { /** The name of the drive-in, on a board over the screen. */ name?: string; cols: number; big: number; stand: number; film: string; lit: Lit; guests?: Guest[]; at?: (number | null)[]; picked?: number | null; over?: ReactNode; /** You, next to the stand, with what is in your hand. */ helper?: { look: Look; item: SnackId | null }; className?: string }) {
   const v = viewOf(cols), { W, D, w, h, x, z } = sizeOf(cols, big), booth = iso(W / 2 + 1.4, D + 0.25, 0.9), cars = guests.map((g, i) => ({ g, i, spot: at[i] ?? null })).filter((c) => c.spot !== null).sort((a, b) => { const p = spotAt(cols, a.spot!), q = spotAt(cols, b.spot!); return p.col + p.row * 1.4 - q.col - q.row * 1.4; });
   const beam = [iso(x, WALL, z + h), iso(x + w, WALL, z + h), iso(x + w, WALL, z), iso(x, WALL, z)].map((p) => `${p.x},${p.y}`);
   return (
     <div data-lit={lit} className={clsx("relative overflow-hidden rounded-md border-3 border-hud bg-linear-to-b from-[#0b1640] to-[#274a86]", className)} style={{ aspectRatio: `${v.w} / ${v.h}` }}>
-      <svg aria-hidden viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} className="absolute inset-0 size-full"><Yard cols={cols} big={big} stand={stand} /><Screen cols={cols} big={big} film={film} state={lit} />
+      <svg aria-hidden viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} className="absolute inset-0 size-full"><Yard cols={cols} big={big} stand={stand} /><Screen cols={cols} big={big} film={film} state={lit} />{name && <Marquee cols={cols} big={big} name={name} />}
         {lit === "on" && <polygon points={points([x - 0.6, WALL + 0.2, 0], [x + w + 0.6, WALL + 0.2, 0], [W, TOP + ROW * 1.4, 0], [0, TOP + ROW * 1.4, 0])} fill="#bcd8ff" opacity={0.16} className="film-twinkle motion-safe:animate-pulse" />}</svg>
       {cars.map(({ g, i, spot }) => { const { col, row } = spotAt(cols, spot!), p = iso((col + 0.5) * LANE, TOP + (row + 0.5) * ROW - 0.05); return (
         <div key={g.p.id} data-parked={spot} className={clsx("pointer-events-none absolute transition-[filter] duration-300", picked === i && "brightness-125 drop-shadow-[0_0_6px_#ffc823]", lit === "on" && picked !== i && "brightness-[.82]")} style={{ width: `${((SPRITE.w * 1.02) / v.w) * 100}%`, left: `${((p.x - v.x) / v.w) * 100}%`, top: `${((p.y - v.y) / v.h) * 100}%`, transform: `translate(-50%, -${(SPRITE.ground * 100) / 0.875}%)` }}><CarSprite small model={g.p.car.model} paint={g.p.car.paint} rim={g.p.car.rim} fit={g.p.car.fit} view="rear" /></div>); })}

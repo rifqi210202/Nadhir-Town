@@ -56,7 +56,7 @@ export const vehicleOf = (v: string) => byId.get(v)!;
 /** What to draw: a car, or a vehicle of a business. */
 export function lookOf(v: string) { const [w, type, kind] = v.split(":"); return w === "w" ? { type: type as "truck" | "angkot" | "travel" | "ambulance" | "bus", kind, ...(type === "bus" && { skin: busModel(kind).skin }), ...(type === "truck" && { body: "bed" as const }) } : null; }
 
-export type ServiceId = "check" | "refill" | "cabin" | "evap" | "flush" | "cond" | "comp" | "double" | "coach" | "overhaul";
+export type ServiceId = "check" | "refill" | "cabin" | "evap" | "flush" | "cond" | "comp" | "double" | "coach" | "overhaul" | "leak" | "fog" | "valve" | "belt";
 export type ToolId = "gauge" | "machine" | "filter" | "foam" | "vacuum" | "condenser" | "compressor" | "blower" | "roof" | "hoist";
 const big: ClassId[] = ["truck", "angkot", "fleet", "bus", "ebus"], buses: ClassId[] = ["bus", "ebus"];
 /** `min`, `pay`, `parts`, `freon` (coins of gas) and `kwh` are for a small car. `for`: only these classes. */
@@ -71,6 +71,10 @@ export const services: { id: ServiceId; name: Text; says: Text; tool: ToolId; mi
   { id: "double", name: ["Service Double Blower", "Double Blower Service"], says: ["Blower depan dan belakang dibongkar dan dibersihkan.", "The front and the rear blower come out for cleaning."], tool: "blower", min: 35, pay: 330, parts: 34, freon: 26, kwh: 9, share: 16, for: ["van", "suv", "fleet", "angkot"] },
   { id: "coach", name: ["Service AC Bus/AKAP", "Coach AC Service"], says: ["Unit AC atap, ducting, dan semua louver penumpang.", "The roof unit, the ducts and every passenger vent."], tool: "roof", min: 50, pay: 430, parts: 50, freon: 48, kwh: 18, share: 40, for: buses },
   { id: "overhaul", name: ["Overhaul AC Transportasi", "Transport AC Overhaul"], says: ["Dibongkar total: kompresor, kondensor, evaporator, dan selang.", "Everything apart: compressor, condenser, evaporator and hoses."], tool: "hoist", min: 95, pay: 980, parts: 270, freon: 48, kwh: 26, share: 10, for: big },
+  { id: "leak", name: ["Lacak Kebocoran UV", "UV Leak Search"], says: ["Cairan berpendar dimasukkan, lalu dicari dengan lampu UV.", "Glowing dye goes in, and a UV lamp finds the leak."], tool: "gauge", min: 15, pay: 150, parts: 12, freon: 8, kwh: 2, share: 9 },
+  { id: "fog", name: ["Fogging Kabin", "Cabin Fogging"], says: ["Kabut disinfektan masuk ke semua kisi-kisi AC.", "A disinfecting mist through every vent."], tool: "foam", min: 10, pay: 105, parts: 10, freon: 0, kwh: 2, share: 11 },
+  { id: "valve", name: ["Ganti Katup Ekspansi", "New Expansion Valve"], says: ["Katup kecil yang menentukan sedingin apa kabinnya.", "The little valve that decides how cold it gets."], tool: "machine", min: 28, pay: 320, parts: 90, freon: 26, kwh: 6, share: 5 },
+  { id: "belt", name: ["Ganti Belt & Kipas", "New Belt and Fan"], says: ["Belt retak dan kipas berisik diganti sekaligus.", "A cracked belt and a noisy fan, replaced together."], tool: "compressor", min: 22, pay: 240, parts: 62, freon: 0, kwh: 4, share: 6 },
 ];
 export const serviceOf = (id: ServiceId) => services.find((x) => x.id === id)!;
 export const canGet = (cls: ClassId) => services.filter((s) => !s.for || s.for.includes(cls));

@@ -15,7 +15,9 @@ import { carStop, TUTORIAL_DONE, type OwnedCar, type State, type Trip } from "@/
 import { uid, useLang } from "@/game/i18n";
 import { member } from "@/game/kopdar";
 import { asksAt, boardAt, canRent, fame, fameOf, quote, RENT, rentals, saysOf, slotsAt, wish, type Ask } from "@/game/rent";
+import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
+import { chapters } from "@/game/story";
 import { upstairs } from "@/game/loft";
 import { CarCare, useStopText } from "./car-care";
 import { Stars } from "./drift-window";
@@ -24,7 +26,9 @@ import { Stars } from "./drift-window";
 export function useCollect() {
   const { act } = useGame(), { t } = useLang(), toast = useToast();
   return async (x: Trip) => {
-    const out = await act("collectDelivery", { trip: x.id }, x.id), r = out?.rent; if (!r) return;
+    const out = await act("collectDelivery", { trip: x.id }, x.id), r = out?.rent, v = out?.convoy;
+    if (v) { const town = chapters.find((c) => c.place === v.town)!.town; play("prize"); toast({ tone: "reward", title: t(`Pulang dari ${town[0]}`, `Back from ${town[1]}`), detail: t(`Dapat ${out!.reward!.coins} koin${v.credits ? `, ${v.credits} gems` : ""}, dan ${out!.reward!.xp} XP.${v.stamp ? " Paspormu dapat cap baru!" : ""}`, `${out!.reward!.coins} coins${v.credits ? `, ${v.credits} gems` : ""} and ${out!.reward!.xp} XP.${v.stamp ? " There is a new stamp in your passport!" : ""}`) }); }
+    if (!r) return;
     const says = saysOf(r, r.id); toast({ tone: "reward", title: t(`${member(r.who).name}: ${r.stars} bintang`, `${member(r.who).name}: ${r.stars} ${r.stars === 1 ? "star" : "stars"}`), detail: t(`“${says[0]}”`, `“${says[1]}”`) });
     if (r.fame !== undefined) toast({ tone: "level", title: t(`Rentalmu sekarang: ${fame[r.fame].name[0]}`, `Your rental is now: ${fame[r.fame].name[1]}`), detail: t(`Semua penyewa membayar ${Math.round(fame[r.fame].more * 100)}% lebih banyak.`, `Every customer pays ${Math.round(fame[r.fame].more * 100)}% more.`) });
   };

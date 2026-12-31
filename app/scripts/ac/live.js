@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { drop, makeStand, wearLook } from "../cars/live.js";
 import { detail, eye, ghost, layer, live } from "../cars/build.js";
 import { mirror } from "../audio/gear.js";
-import { melt, worker } from "../carwash/parts.js";
+import { melt, rename, worker } from "../carwash/parts.js";
 import { group, place } from "../towns/toys.js";
 import { makeWork } from "../works/models.js";
 import { BAYS, lights, PITCH, ROWS, SHIRTS, station } from "./parts.js";
@@ -64,6 +64,8 @@ export function createAcShop(canvas, { calm = false, onView } = {}) {
     const m = b.made; live.rimKit.value = live.tireKit.value = live.lampOn.value = 0; live.film.value.set(0, 0, 0, 0); live.skin.value = m.skin; live.skinned.value = m.skin ? 1 : 0; if (typeof m.paint === "function") m.paint(); else live.paint.value.set(...m.paint); renderer.outputColorSpace = m.lit ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace;
   }
   return {
+    /** The name on the sign, or nothing for the first one. */
+    name(text) { rename(ground, text); },
     /** The vehicles in the bays. Each keeps its place until it is not in the list anymore. `look` is there for a vehicle of a business, see makeWork.
      * @param {{ bay: number; id: number; v: string; look: { type: string; kind: string; skin?: string; body?: string; no?: string } | null; paint: string; tool: string; gas: string; crew: number; start: number; end: number }[]} cars */
     show(cars) { list = cars; bays.forEach((b, i) => { const c = cars.find((q) => q.bay === i + 1); if (b && (!c || c.id !== b.id)) leave(i); else if (b && c) b.c = c; }); dirty = true; },

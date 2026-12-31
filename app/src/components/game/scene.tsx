@@ -130,7 +130,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
     const status = runStatus(run, now), job = t(...cat.job(run.job).name), quick = quickBonus(run, now);
     return status === "working" ? { status, job, secondsLeft: (run.endsAt - now) / 1000, duration: (run.endsAt - run.startedAt) / 1000 } : status === "ready" && quick ? { status, job, quick: { coins: quick.coins, share: (quick.until - now) / (quick.until - run.endsAt) } } : { status, job };
   };
-  const season = seasonOn(now)?.season.id, climate = other ?? climateNow(now).climate.id, room = { n, next: plot?.size, grid: !!edit, name: state.name, floor: state.room.floor, wall: state.room.wall, season, climate, sky, door: visit ? visit.door : state.stickers.door };
+  const season = seasonOn(now)?.season.id, climate = other ?? climateNow(now).climate.id, room = { n, next: plot?.size, grid: !!edit, name: state.names.garage ?? state.name, floor: state.room.floor, wall: state.room.wall, season, climate, sky, door: visit ? visit.door : state.stickers.door };
   // Cars that can not go out: at the pump, in the workshop, or waiting for either.
   const own = (id: string) => state.cars.find((c) => c.id === id), stops = new Map(edit || visit ? [] : state.cars.map((c) => [c.id, carStop(state, c, now)] as const)), ill = (id: string) => { const x = stops.get(id); return x === "care" || x === "fuel" || x === "hit" ? x : null; };
   const Pointer = () => <ArrowDown aria-hidden className="anim-bob mx-auto mb-1 size-12 text-danger drop-shadow-[0_0_2px_white]" strokeWidth={4} />;
@@ -213,7 +213,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             const c = iso(x.x + x.w / 2, x.y + x.d / 2), out = now < trip.endsAt, job = t(...cat.delivery(trip.delivery).name);
             return (
               <div key={trip.id} className="absolute w-max" style={{ left: c.x, top: c.y - (out ? -10 : 66), zIndex: 1001, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
-                <BayMarker bay={x.name} icon={trip.rent ? RentIcon : trip.ride ? MapIcon : ParcelIcon} state={out ? { status: "working", job, secondsLeft: (trip.endsAt - now) / 1000, duration: (trip.endsAt - trip.startedAt) / 1000 } : { status: "ready", job }} onPress={() => onTrip?.(x.id)} />
+                <BayMarker bay={x.name} icon={trip.rent ? RentIcon : trip.ride || trip.convoy ? MapIcon : ParcelIcon} state={out ? { status: "working", job, secondsLeft: (trip.endsAt - now) / 1000, duration: (trip.endsAt - trip.startedAt) / 1000 } : { status: "ready", job }} onPress={() => onTrip?.(x.id)} />
               </div>
             );
           })}

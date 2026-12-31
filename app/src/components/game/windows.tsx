@@ -39,6 +39,7 @@ import { useGame, useNow } from "@/game/store";
 import { canWash, dirtLevel, washPay } from "@/game/wash";
 import { EngineWork } from "./engine-parts";
 import { CarCare } from "./car-care";
+import { chapters } from "@/game/story";
 import { useCollect } from "./rent-window";
 import { BackupButton, RestoreButton } from "./backup";
 import type { Kind } from "./parts";
@@ -63,8 +64,9 @@ export function CarWindow({ onInsure, car, onClose, onPaint, onLivery, onPlate, 
       </div><div className="min-w-0 short:[&>*:first-child]:mt-0">
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
-          <p className="flex items-center justify-center gap-2 font-bold">{trip.rent ? <RentIcon className="size-7" /> : trip.ride ? <MapIcon className="size-7" /> : <ParcelIcon className="size-7" />}{t(...cat.delivery(trip.delivery).name)}</p>
+          <p className="flex items-center justify-center gap-2 font-bold">{trip.rent ? <RentIcon className="size-7" /> : trip.ride || trip.convoy ? <MapIcon className="size-7" /> : <ParcelIcon className="size-7" />}{t(...cat.delivery(trip.delivery).name)}</p>
           {trip.rent && <p className="my-2 flex items-center justify-center gap-2"><Avatar look={member(trip.rent.who).look} crop="face" className="size-12 rounded-pill border-2 border-surface bg-sky" />{member(trip.rent.who).name}</p>}
+          {trip.convoy && <p className="my-2 flex items-center justify-center gap-2 font-semibold"><span className="flex -space-x-2">{trip.convoy.friends.map((id) => <Avatar key={id} look={member(id).look} crop="face" label={member(id).name} className="size-10 rounded-pill border-2 border-surface bg-sky" />)}</span>{t(...chapters.find((c) => c.place === trip.convoy!.town)!.town)}</p>}
           {trip.ride && <ul aria-label={t("Penumpang", "Passengers")} className="my-2 flex flex-wrap justify-center gap-1">{trip.ride.map(guest).map((g) => <li key={g.id}><Avatar look={g.look} crop="face" label={g.name} className="size-10 rounded-pill border-2 border-surface bg-sky" /></li>)}</ul>}
           <p role="status" className="mt-1">{out ? t(`Kembali dalam ${formatTime((trip.endsAt - now) / 1000, lang)}`, `Back in ${formatTime((trip.endsAt - now) / 1000, lang)}`) : t("Mobil sudah kembali", "The car is back")}</p>
           {out ? <p className="mt-1 flex items-center justify-center gap-2 text-sm">{t("Bayaran", "Pay")} <Price amount={trip.coins} currency="coins" /> +{trip.xp} XP</p>

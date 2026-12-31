@@ -10,13 +10,14 @@ import { GameWindow } from "@/components/ui/game-window";
 import { newSeed } from "@/game/api";
 import { CINEMA, colsOf, crowdOf, film, films, genre, guestsOf, heights, hotToday, lengthOf, ordersOf, parkRest, patience, seatsOf, showsLeft, snack, snacks, ticketOf, ups, type Guest, type Order, type Show, type SnackId, type UpId } from "@/game/cinema";
 import { dayOf, type Outcome } from "@/game/engine";
-import { useLang, type Text } from "@/game/i18n";
+import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { CinemaLot, roofStyle, spotStyle } from "./cinema-lot";
+import { ShopTools, useShopName } from "./shop-corner";
 import { FilmPoster, FilmStage, SnackArt } from "./film-art";
 
-export const CINEMA_NAME: Text = ["Bioskop drive-in", "Drive-in cinema"];
+
 const Stars = ({ n, big }: { n: number; big?: boolean }) => { const { t } = useLang(); return <span role="img" aria-label={t(`${n} dari 3 bintang`, `${n} of 3 stars`)} className="inline-flex">{[0, 1, 2].map((i) => <Star key={i} aria-hidden className={clsx(big ? "size-11" : "size-5", i < n ? "fill-coins text-cta-edge" : "fill-surface-sunken text-line-input", big && i < n && "anim-pop")} />)}</span>; };
 /** A short, a middle and a high car, told by bars as well as by the word. */
 const Tall = ({ h }: { h: 0 | 1 | 2 }) => { const { t } = useLang(); return <span className={clsx("inline-flex items-center gap-1 rounded-pill border-2 px-1.5 text-xs leading-4.5 font-bold whitespace-nowrap", ["border-success bg-success-soft text-success", "border-accent bg-accent-soft text-accent", "border-danger bg-danger-soft text-danger"][h])}><span aria-hidden className="flex items-end gap-px">{[0, 1, 2].map((i) => <span key={i} className={clsx("w-1 rounded-[1px] bg-current", i > h && "opacity-25")} style={{ height: 4 + i * 3 }} />)}</span>{t(...heights[h])}</span>; };
@@ -25,7 +26,7 @@ const useWish = () => { const { t } = useLang(); return (g: Guest, all: Guest[])
 /** S96 to S99. The drive-in: choose a film, park the audience, bring the snacks, and count the stars. A show that is open goes on where it was. */
 export function CinemaWindow({ onClose }: { onClose: () => void }) {
   const { state } = useGame(), { t } = useLang(), [spots, setSpots] = useState<{ id: string; at: number[] } | null>(null), [out, setOut] = useState<{ show: NonNullable<Outcome["show"]>; coins: number; credits: number; xp: number; x: Show; at: number[] } | null>(null), open = state.cinema.open;
-  const title = out ? t("Pertunjukan selesai", "The show is over") : open ? t(...film(open.film).name) : t(...CINEMA_NAME);
+  const home = useShopName("cinema"), title = out ? t("Pertunjukan selesai", "The show is over") : open ? t(...film(open.film).name) : home;
   if (out) return <Result title={title} {...out} onClose={onClose} onNext={() => setOut(null)} />;
   if (open && spots?.id === open.id) return <Playing key={open.id} title={title} x={open} at={spots.at} onClose={onClose} onDone={(o) => { if (o?.show) setOut({ show: o.show, coins: o.reward?.coins ?? 0, credits: o.reward?.credits ?? 0, xp: o.reward?.xp ?? 0, x: open, at: spots.at }); }} />;
   if (open) return <Parking key={open.id} title={title} x={open} onClose={onClose} onStart={(at) => setSpots({ id: open.id, at })} />;
@@ -51,14 +52,14 @@ function Lobby({ title, onClose }: { title: string; onClose: () => void }) {
     </>
   );
   const build = (
-    <div className="grid items-start gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><CinemaLot cols={colsOf(state)} big={c.up.screen} stand={c.up.stand} film={lead.id} lit="still" className="w-full" />
+    <div className="grid items-start gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><CinemaLot name={title} cols={colsOf(state)} big={c.up.screen} stand={c.up.stand} film={lead.id} lit="still" className="w-full" />
       <ul className="space-y-2.5">{ups.map((u) => { const n = c.up[u.id], step = u.steps[n], name = t(...u.name), low = step && state.level < step.level; return (
         <li key={u.id} data-up={u.id} className="rounded-md border-2 border-line bg-surface p-3 shadow-card"><p className="flex items-center justify-between gap-2"><b className="wide text-base">{name}</b><span role="img" aria-label={t(`Tingkat ${n} dari ${u.steps.length}`, `Level ${n} of ${u.steps.length}`)} className="flex gap-1">{u.steps.map((_, i) => <span key={i} className={clsx("h-3 w-6 rounded-pill border-2", i < n ? "border-cta-edge bg-cta" : "border-line-input bg-surface-sunken")} />)}</span></p>
           <p className="mt-0.5 text-sm">{t(...u.note)}{u.id === "stand" && n < 2 && <b> {t(`Tambah ${snack(n ? "ice" : "satay").name[0].toLowerCase()}!`, `Adds ${snack(n ? "ice" : "satay").name[1].toLowerCase()}!`)}</b>}</p>
           <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">{step ? <><Price amount={step.price} currency="coins" />{low ? <span className="inline-flex items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {step.level}</span> : <Button size="sm" disabled={state.coins < step.price} loading={pending === `grow-${u.id}`} aria-label={t(`Tingkatkan ${name}`, `Upgrade: ${name}`)} onClick={() => act("growCinema", { id: u.id as UpId, to: n + 1 }, `grow-${u.id}`)}>{state.coins < step.price ? t("Koin kurang", "Too pricey") : t("Tingkatkan", "Upgrade")}</Button>}</> : <span className="inline-flex items-center gap-1 text-sm font-bold text-success"><Check aria-hidden className="size-4" strokeWidth={3} />{t("Sudah paling bagus", "As good as it gets")}</span>}</div></li>); })}
         <li className="rounded-md bg-accent-soft p-3 text-sm">{t(`Punya Bioskop Mobil di kota usaha? Setiap tingkatnya menaikkan harga tiket di sini ${CINEMA.biz * 100}%.`, `Do you own the Drive-in Cinema in the business town? Every level of it raises the tickets here by ${CINEMA.biz * 100}%.`)}</li></ul></div>
   );
-  return <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tabs={[{ value: "films", label: t("Film", "Films"), content: list }, { value: "build", label: t("Bangun", "Build"), content: build }]} />;
+  return <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="cinema" />} tabs={[{ value: "films", label: t("Film", "Films"), content: list }, { value: "build", label: t("Bangun", "Build"), content: build }]} />;
 }
 
 /** S97. The cars wait in a queue. Pick one and put it on a spot; pick a parked one to move it. */

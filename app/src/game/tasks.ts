@@ -99,6 +99,8 @@ const kinds: Kind[] = [
   { event: "show_done", say: (n) => [`Putar ${n} film di bioskop drive-in`, `Show ${many(n, "film")} at the drive-in`], day: [[1, 180, 7], [2, 290, 9], [3, 400, 14]], week: [[7, 1600, 7], [14, 2700, 12]] },
   { event: "show_full", say: (n) => [`Dapat 3 bintang di bioskop ${n} kali`, `Get 3 stars at the drive-in ${times(n)}`], day: [[1, 260, 8]], week: [[4, 1700, 8]] },
   { event: "snack_sold", say: (n) => [`Antar ${n} camilan di bioskop`, `Bring ${many(n, "snack")} at the drive-in`], day: [[4, 170, 7], [8, 280, 10]], week: [[25, 1500, 7], [50, 2600, 12]] },
+  { event: "goods_filled", say: (n) => [`Isi rak toko usahamu ${n} kali`, `Fill a shelf in your shops ${times(n)}`], day: [[2, 150, 8], [4, 240, 12]], week: [[10, 1300, 8], [20, 2200, 12]] },
+  { event: "shop_task", say: (n) => [`Selesaikan ${n} kegiatan usaha`, `Finish ${many(n, "small job")} at your shops`], day: [[1, 150, 8], [2, 250, 12]], week: [[6, 1400, 8], [12, 2300, 12]] },
   { event: "auction_won", say: (n) => [`Menangkan ${n} lelang mobil`, `Win ${many(n, "car auction")}`], week: [[1, 1300, 6]] },
 ];
 const pool = (when: "day" | "week"): Task[][] => kinds.filter((k) => k[when]).map((k) => k[when]!.map(([target, coins, level, credits], i) => ({ id: `${when}-${k.event}-${target}`, title: k.say(target), event: k.event, target, coins, level, xp: XP[when][i], ...(credits && { credits }) })));

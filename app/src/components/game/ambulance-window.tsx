@@ -15,6 +15,7 @@ import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
+import { ShopTools, useShopName } from "./shop-corner";
 
 /** The bar that shows how many rentals are still missing. */
 function Missing({ have, needs }: { have: number; needs: number }) {
@@ -65,7 +66,7 @@ function Order({ o, pick, free }: { o: AidOrder; pick: number; free: Ambulance[]
 
 /** S144 and S145. The hospital: the yard with your ambulances, what people ask for, every car, and the ladder up to the Alphard. */
 export function AmbulanceWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = t("Rumah Sakit Gembul", "Gembul Hospital"), a = state.aid, crowd = crowdOf("hospital", a.seed, now);
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = useShopName("hospital"), a = state.aid, crowd = crowdOf("hospital", a.seed, now);
   if (state.tutorial < TUTORIAL_DONE || state.level < AID.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${AID.level}`, `Opens at level ${AID.level}`)}</p></GameWindow>;
   if (out?.aid) {
     const d = out.aid, gift = d.rank !== undefined ? aidRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -80,8 +81,8 @@ export function AmbulanceWindow({ onClose }: { onClose: () => void }) {
   const rank = aidRank(a.rentals), next = aidRanks[rank + 1], back = aidBack(a, now), sum = back.reduce((n, c) => n + rentalProfit(c.job!), 0), free = a.cars.filter((c) => !c.job), best = Math.max(-1, ...a.cars.map((c) => stepOf(c.kind)));
   const collect = async () => { const r = await act("collectAmbulances", {}, "collect-aid"); if (r?.aid) { setOut(r); play(r.aid.rank !== undefined ? "prize" : "win"); } };
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title}>
-      <YardPicture cars={bays.map((_, i) => { const c = a.cars[i]; return c && (!c.job || now >= c.job.end) ? c.kind : null; })} />
+    <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="hospital" />}>
+      <YardPicture sign={state.names.hospital} cars={bays.map((_, i) => { const c = a.cars[i]; return c && (!c.job || now >= c.job.end) ? c.kind : null; })} />
       {!a.cars.length && <p className="anim-pop mt-3 rounded-lg border-2 border-coins bg-warning-soft p-3 font-semibold">{t("Rumah sakitnya siap, tapi halamannya masih kosong. Beli Colt L300 sebagai modal pertama, lalu sewakan ke yang butuh.", "The hospital is ready, but the yard is empty. Buy a Colt L300 to start with, and rent it out to whoever needs it.")}</p>}
       {back.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${back.length} ambulans sudah kembali`, `${back.length} ${back.length === 1 ? "ambulance is" : "ambulances are"} back`)}</p><Button loading={pending === "collect-aid"} onClick={collect}>{t("Ambil hasil", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}
       {a.cars.length > 0 && <section aria-label={t("Usahamu", "Your business")} className="mt-3 flex items-center gap-3 rounded-lg border-3 border-surface bg-linear-to-br from-[#1f63c4] to-[#0d346f] p-3 text-on-hud shadow-pop"><AmbulanceIcon className="size-14 shrink-0" /><div className="min-w-0 grow"><p className="wide text-lg leading-6">{t(...aidRanks[rank].name)}</p><p className="font-semibold">{t(`${formatAmount(a.rentals, lang)} kali disewa`, `Rented out ${formatAmount(a.rentals, lang)} ${a.rentals === 1 ? "time" : "times"}`)} · <span data-total={a.profit}>{t("untung", "profit")} {formatAmount(a.profit, lang)}</span></p>

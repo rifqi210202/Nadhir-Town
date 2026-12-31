@@ -19,6 +19,7 @@ import { useGame, useNow } from "@/game/store";
 import { callNow, hooked, HOOK, minutes, nextTo, personOf, seatName, streetAt, thanksOf, TOW, towPay, towRank, towRanks, trucks, type Call, type City, type Leg, type TowResult } from "@/game/tow";
 import { needleAt } from "@/game/trail";
 import { Stars } from "./drift-window";
+import { ShopTools, useShopName } from "./shop-corner";
 
 const ink = "#26333f";
 
@@ -86,7 +87,7 @@ export function TowWindow({ onClose }: { onClose: () => void }) {
   useEffect(() => { if (step === null) return; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, last = step >= way.length - 1, id = setTimeout(() => (last ? arrive.current() : setStep(step + 1)), calm ? 20 : last ? 350 : 220); return () => clearTimeout(id); }, [step, way.length]);
   useEffect(() => { if (hits.length < 2 || stage !== "hook") return; const id = setTimeout(() => setStage("home"), 1100); return () => clearTimeout(id); }, [hits.length, stage]);
 
-  const close = (o: boolean) => { if (!o) onClose(); }, title = t("Mobil derek", "Tow truck");
+  const close = (o: boolean) => { if (!o) onClose(); }, title = useShopName("tow");
   if (state.tutorial < TUTORIAL_DONE || state.level < TOW.level) return <GameWindow open onOpenChange={close} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${TOW.level}`, `Opens at level ${TOW.level}`)}</p></GameWindow>;
   if (call && job && stage !== "call") {
     const who = personOf(call), { city } = call;
@@ -126,7 +127,7 @@ function Yard({ state, call, now, lang, title, pending, onClose, onGo, onSkip, o
     <p className="text-sm text-muted">{mine ? t(`Bayaran ${Math.round((next.pay / mine.pay - 1) * 100)}% lebih besar, dan rantainya lebih mudah dikaitkan.`, `It pays ${Math.round((next.pay / mine.pay - 1) * 100)}% more, and the chains are easier to hook.`) : t("Truk ini tetap milikmu. Bensinnya gratis dari kota.", "It stays yours, and the town pays for its fuel.")}</p>
     <Button className="mt-2 w-full" variant={mine ? "secondary" : "primary"} disabled={low || short} loading={pending === "buy-tow"} onClick={onBuy}>{low ? <><Lock aria-hidden className="size-4" />{t(`Level ${next.level}`, `Level ${next.level}`)}</> : <>{t("Beli", "Buy")} <Price amount={next.price} currency="coins" className={mine || short ? undefined : "text-on-cta"} /></>}</Button></div>;
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} title={title}
+    <GameWindow open onOpenChange={(o) => !o && onClose()} title={title} tools={<ShopTools id="tow" />}
       footer={call ? <><p className="mr-auto flex items-center gap-1 text-sm">{t("Sampai", "Up to")} <Price amount={towPay(state, 3).coins} currency="coins" /></p><Button variant="secondary" loading={pending === "skip-tow"} onClick={onSkip}>{t("Lain kali", "Not now")}</Button><Button onClick={onGo}>{t("Jemput", "Pick up")}</Button></> : undefined}>
       {!tow.truck ? <div className="mx-auto max-w-90"><p className="mb-3 text-center">{t("Mobil orang mogok di jalan, dan tidak ada yang menolong. Beli mobil derek, lalu jemput mereka lewat jalan tercepat.", "Cars break down in town and nobody helps. Buy a tow truck and pick them up by the quickest way.")}</p>{buy}</div>
         : <div className="items-start gap-4 md:grid md:grid-cols-[1fr_15rem] short:grid short:grid-cols-[1fr_13rem]">
