@@ -1292,6 +1292,19 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - The driving school hid "Start over" and "Try it yourself" on a phone on its side. They now stand on the picture, away from the car.
 - `e2e/android.mjs` keeps this from slipping back.
 
+## v2.22: the car audio shop, running costs and taxes
+
+- The owner asked for real brand names here too. They stand only in the text: no logo and no writing on the gear.
+- The ninth plot (`lot8`) took the place of one of the green squares, so older saves keep their spots.
+- The land can be bought with coins or gems. Only this plot has a price in gems.
+- You can always do one job yourself, for free, so nobody needs a team before the first coin.
+- A bill for the audio shop comes only for a month with work in it, and taxes are capped at 15% of the coins that came in. Months without the game are not billed. Otherwise a holiday would end in debt.
+- Only the audio shop has these running costs. The older businesses keep their own bills (power at the car wash, fuel, crews), so nobody pays twice.
+- A finished job on your own car is put on at the next action. The screens show it at once through `booksNow`.
+- The due date shown is the last day to pay, a second before the deadline at midnight.
+- Test the sound is our own beat through filters: a factory radio has no bass and some noise, a full package has all of it.
+- Prices, wages and taxes are a first guess and were not tried over several real weeks.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

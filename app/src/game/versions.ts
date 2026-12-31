@@ -3,6 +3,14 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.22", date: "2026-12-31", name: ["Spesialis Audio Mobil", "Car Audio Shop"], changes: [
+    ["Usaha baru: Spesialis Audio Mobil. Beli lahannya di Toko dengan koin atau gems, lalu pasang audio di mobil pelanggan. Mobil dan alatnya 3D.", "A new business: the Car Audio Specialist. Buy the land in the Shop with coins or gems, then fit audio in customers' cars. The cars and the gear are in 3D."],
+    ["Delapan layanan, dari head unit sampai Paket Full Audio, dengan delapan merek: Sony, Kenwood, Venom, Pioneer, JBL, Rockford Fosgate, Alpine, dan Focal.", "Eight services, from a head unit to the full package, by eight brands: Sony, Kenwood, Venom, Pioneer, JBL, Rockford Fosgate, Alpine and Focal."],
+    ["Mobilmu sendiri juga bisa dipasangi audio. Tekan Tes suara untuk mendengar bedanya.", "Your own cars can have new audio too. Press Test the sound to hear the difference."],
+    ["Buka lowongan teknisi, tuner, dan kasir. Pada hari yang acak ada promo yang membuat pelanggan lebih ramai.", "Open vacancies for technicians, a tuner and a cashier. On random days a promotion brings more customers."],
+    ["Tombol baru di garasi: Keuangan. Isinya listrik, air, dan gaji toko audio, pajak, riwayat, dan peringatan kalau koinmu hampir habis.", "A new button in the garage: Finances. It has power, water and wages of the audio shop, taxes, a history, and a warning when your coins run low."],
+    ["Mulai level 5 ada pajak mobil, bangunan, usaha, reklame, dan barang mewah. Tagihannya datang tiap Senin, bisa dibayar otomatis, dan paling banyak 15% dari koin yang masuk.", "From level 5 there are taxes on cars, buildings, business, signs and luxury. The bill comes on Monday, can be paid by itself, and is at most 15% of the coins that came in."],
+  ] },
   { id: "2.21", date: "2026-12-31", name: ["Pas di HP", "Made to Fit Your Phone"], changes: [
     ["Semua layar disusun ulang untuk HP Android zaman sekarang yang panjang, baik ditegakkan maupun dimiringkan.", "Every screen is laid out again for the long Android phones of today, upright and on their side."],
     ["Garasi lebih lega: tombol bulat berdiri di tepi layar dan tidak menutupi mobil.", "More room for the garage: the round buttons stand at the edge of the screen and off the cars."],

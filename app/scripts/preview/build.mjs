@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 const root = fileURLToPath(new URL("../../", import.meta.url)), out = root + "preview/";
 await rm(out, { recursive: true, force: true }); await mkdir(out + "fonts", { recursive: true });
-const live = { name: "live", setup: (b) => b.onResolve({ filter: /scripts\/((cars|bench|strip|dyno|school|taxi|carwash|dealer|fair)\/live|(dealer|fair)\/soft|nascar\/(live|soft|hall-live|hall-soft)|cars\/shell)\.js$/ }, () => ({ path: root + "scripts/preview/car-3d.ts" })) };
+const live = { name: "live", setup: (b) => b.onResolve({ filter: /scripts\/((cars|bench|strip|dyno|school|taxi|carwash|audio|dealer|fair)\/live|(dealer|fair)\/soft|nascar\/(live|soft|hall-live|hall-soft)|cars\/shell)\.js$/ }, () => ({ path: root + "scripts/preview/car-3d.ts" })) };
 await build({ entryPoints: [root + "scripts/preview/three.ts"], bundle: true, minify: true, format: "iife", globalName: "GarasiMobil3d", target: "es2022", outfile: out + "car-3d.js", logLevel: "error" });
 await build({ plugins: [live], entryPoints: [root + "scripts/preview/main.tsx"], bundle: true, minify: true, format: "iife", target: "es2022", jsx: "automatic", outfile: out + "game.js", alias: { "next/link": root + "scripts/preview/link.tsx" }, define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_ASSETS": '""' }, logLevel: "error" });
 const chunks = root + ".next/static/", files = (await readdir(chunks, { recursive: true })).filter((f) => /\.(css|woff2?)$/.test(f));

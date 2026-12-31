@@ -23,6 +23,7 @@
     "trucks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/trucks/render.mjs",
     "insure": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/insure/render.mjs",
     "works": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/works/render.mjs",
+    "audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audio/render.mjs",
     "city": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/city/render.mjs",
     "contrast": "python3 scripts/contrast.py ../replica/design/tokens.json"
   },

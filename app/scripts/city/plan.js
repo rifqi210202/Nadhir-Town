@@ -4,13 +4,13 @@ export const PITCH = 7.2, BLOCK = 5.6;
 /** The middle of a block: the row from the back to the front, and how far left or right of the middle, in half blocks. */
 export const cell = (row, side) => ({ row, side, x: ((row + side) / 2) * PITCH, y: ((row - side) / 2) * PITCH });
 export const sides = (row) => (row % 2 ? [-3, -1, 1, 3] : [-4, -2, 0, 2, 4]);
-/** Who stands where, from the back to the front and from left to right. `lot0` to `lot7` are for sale: your own businesses go there. */
+/** Who stands where, from the back to the front and from left to right. `lot0` to `lot8` are for sale: your own businesses go there. */
 const town = [
   ["lot3", "lot1", "wayan", "school", "insure"],
   ["lot2", "rina", "mei", "hall"],
   ["yard", "bagas", "home", "tigor", "cinema"],
   ["lot4", "friends", "sari", "lot0"],
-  ["cafe", "lot5", "dealer", "biz", "square"],
+  ["cafe", "lot5", "dealer", "biz", "lot8"],
   ["lot6", "spklu", "fair", "lot7"],
 ];
 export const blocks = town.flatMap((list, row) => list.map((id, i) => ({ id, ...cell(row, sides(row)[i]) })));
@@ -29,7 +29,7 @@ export const F1_BAYS = Array.from({ length: 12 }, (_, i) => ({ x: -1.6 + (i % 3)
 /** The petrol district lies in front of all that: 34 dealers, a petrol station and a market for tyres in the middle of the first row you see. */
 const fuel = Array.from({ length: 8 }, (_, i) => sides(22 + i).map((side) => cell(22 + i, side))).flat(), EXTRA = ["29,-1", "29,1"];
 export const gasBlocks = fuel.filter((c) => !EXTRA.includes(`${c.row},${c.side}`)), gasExtras = fuel.filter((c) => EXTRA.includes(`${c.row},${c.side}`));
-export const LOTS = 8, lots = Array.from({ length: LOTS }, (_, i) => blockOf[`lot${i}`]);
+export const LOTS = 9, lots = Array.from({ length: LOTS }, (_, i) => blockOf[`lot${i}`]);
 /** What always fits in the window, in pixels of the map, and the picture, which goes on past it on every side. */
 export const VIEW = { x: -1152, y: -330, w: 2304, h: 3803 };
 export const PICTURE = { x: -1632, y: -510, w: 3264, h: 4163 };

@@ -1,6 +1,6 @@
 # Garasi Gembul
 
-Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, menjalankan Garasi Angkot dengan rute Jakarta dan Tangerang, memimpin PO bus AKAP dari Terminal Bus dengan 50 bus bensin, 40 bus listrik, dan telolet, membuka tempat cuci mobil 3D untuk 10 mobil sekaligus, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 277 kendaraan gembul: 107 mobil listrik, 127 kendaraan usaha, dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, Career Mode NASCAR dan Formula 1 dalam 3D, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
+Game garasi di browser: beli mobil, layani pelanggan, modifikasi, balapan, belajar menyetir di sekolah mengemudi 3D sampai dapat SIM, menarik penumpang taxi online di kota 3D kapan saja, punya usaha travel Jakarta-Bandung, menyewakan ambulans dari rumah sakitmu sendiri, menyewakan truk lewat Nadh Truck, menjalankan Garasi Angkot dengan rute Jakarta dan Tangerang, memimpin PO bus AKAP dari Terminal Bus dengan 50 bus bensin, 40 bus listrik, dan telolet, membuka tempat cuci mobil 3D untuk 10 mobil sekaligus, menjadi spesialis audio mobil dengan 8 merek, mengatur biaya operasional dan pajak, mengasuransikan mobilmu di salah satu dari enam perusahaan, antar barang, jalankan misi, foto garasi dan mobilmu untuk album dengan 8 halaman hadiah, jelajahi peta petualangan yang berganti setiap 14 hari, singkirkan pohon tumbang, batu longsor, dan rintangan lain di jalannya, mampir ke toko di pinggir jalan, kumpulkan 48 cap tempat di paspor petualangan, bangun kota usahamu sendiri dengan 10 tempat usaha yang menghasilkan koin, antar 10 tamu istimewa dengan mobil yang mereka minta, wujudkan 24 mobil impian tetangga dengan mencocokkan gambarnya, lalu kumpulkan 40 stiker dari 10 toko oleh-oleh dan tempel di pintu garasimu. Semua kendaraan usahamu ikut parkir di garasi usaha. Ada 277 kendaraan gembul: 107 mobil listrik, 127 kendaraan usaha, dan 43 mobil pribadi, dari mobil kecil, MPV rendah, dan SUV sampai supercar (10 di antaranya hanya dari gacha, 9 hanya dari dealer Ferrari), galeri semua mobil dalam 3D, 13 koleksi mobil yang memberi hadiah kalau lengkap, tempat rongsokan untuk memperbaiki mobil karatan, pelat nomor yang bisa kamu tulis sendiri, cuci mobil dengan tanganmu sendiri, main ganti ban melawan waktu, tanda tangani kontrak sponsor dan pasang stikernya di mobil balapmu, putar film di bioskop drive-in dan antar jajanan ke mobil penonton, jawab kuis mobil dari bayangan dan suara mesinnya, balapan melawan tetangga dan kenalanmu dari kopdar, balapan 8 mobil di sirkuit oval dengan pit stop yang kamu kerjakan sendiri, balapan drift di lima lintasan dengan satu pedal, kirim kado ke tetangga dan terima balasannya, lihat statistik dan rekor pribadi, ajak karyawanmu jadi kru balap, bentuk tim dari 2 sampai 6 mobil untuk merebut piala Grand Prix, ikut kejuaraan lima seri sampai naik podium, balapan taruhan koin, ikut lelang mobil atau lelang mobilmu sendiri, datang ke kopdar dan Sunmori di kedai kopi untuk mencari teman dan ketenaran, kotak surat, Career Mode NASCAR dan Formula 1 dalam 3D, dan halaman profil dengan foto, bingkai, gelar, mobil utama, dan VIP tanpa uang sungguhan, dengan bahasa Indonesia dan Inggris.
 
 Terinspirasi dari game tycoon garasi tahun 2010-an. Semua kode, gambar, dan teks dibuat baru untuk proyek ini.
 
@@ -332,7 +332,7 @@ Satu asuransi untuk satu mobil, 7 atau 30 hari (30 hari lebih murah per harinya)
 
 ## Beli lahan untuk usahamu
 
-Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi Angkot, Terminal Bus, dan Cuci Mobil Kinclong, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
+Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi Angkot, Terminal Bus, Cuci Mobil Kinclong, dan Spesialis Audio Mobil, butuh lahan. Belinya di **Toko**, tab **Lahan usaha**.
 
 | Usaha | Terbuka di level | Harga lahan | Lama dibangun |
 |---|---|---|---|
@@ -341,6 +341,7 @@ Usaha milikmu, yaitu taxi online, travel, derek, rumah sakit, Nadh Truck, Garasi
 | Cuci Mobil Kinclong (cuci mobil pelanggan) | 4 | 4.500 koin | 12 jam |
 | Derek | 5 | 1.200 koin | 6 jam |
 | Garasi Angkot (sewa angkot bensin dan listrik) | 5 | 1.800 koin | 7 jam |
+| Spesialis Audio Mobil | 6 | 5.000 koin atau 10 gems | 10 jam |
 | Rumah sakit (sewa ambulans) | 6 | 2.000 koin | 8 jam |
 | Nadh Truck (sewa truk dan food truck) | 7 | 3.000 koin | 14 jam |
 | Terminal Bus (PO bus AKAP) | 7 | 6.000 koin | 16 jam |
@@ -374,6 +375,64 @@ Usaha sewa angkot di **Peta kunjungan**, terbuka di level 5 setelah lahannya dib
 | Pesanan khusus | film jadul dan wisata kota tua untuk angkot tua | Mikrotrans EV, Feeder Kota, dan tiga lainnya |
 
 Semua angkot ada di **Galeri mobil**, abu-abu dan terkunci sampai kamu punya. Angkot milikmu berdiri di **Garasi usaha** dan **Koleksi**, juga selagi disewa, dengan tanda Disewa dan sisa waktunya.
+
+## Spesialis Audio Mobil
+
+Usaha audio mobil di **Peta kunjungan** (v2.22), terbuka di level 6. Lahannya 5.000 koin **atau 10 gems**, dibangun 10 jam, dan bisa dipercepat dengan gems. Bengkelnya 3D: ada 4 tempat, rak alat, dan pekerja. Mobilnya mengikuti bentuk aslinya dan tetap gembul, dan semua alatnya model 3D yang bisa diputar.
+
+1. Tekan **Audio Mobil** di peta, lalu pilih pelanggan di antrean.
+2. Pilih **merek** dan **siapa yang mengerjakan**. Perkiraan bintang dan untungnya sudah tertulis.
+3. Tekan **Pasang**, tunggu selesai, lalu **ambil bayaran**.
+
+| Layanan | Harga dasar | Lama dasar |
+|---|---|---|
+| Ganti Head Unit | 260 koin | 12 menit |
+| Speaker Coaxial | 180 koin | 10 menit |
+| Speaker Split | 340 koin | 18 menit |
+| Pasang Subwoofer | 300 koin | 18 menit |
+| Power Amplifier | 320 koin | 16 menit |
+| DSP Tuning | 380 koin | 22 menit |
+| Peredam Pintu & Kabin | 240 koin | 20 menit |
+| Paket Full Audio | 1.560 koin | 75 menit |
+
+Harga dan lamanya berubah menurut merek, nama usahamu, ukuran mobil, dan pekerjanya.
+
+| Kelas | Merek |
+|---|---|
+| Entry | Sony, Kenwood, Venom |
+| Mid | Pioneer, JBL, Rockford Fosgate |
+| High | Alpine, Focal |
+
+- **Mobilku:** mobilmu sendiri cukup membayar alatnya. Nilai suaranya 0 sampai 100, dan **Tes suara** memutar musik sesuai audio yang terpasang.
+- **Karyawan:** buka lowongan untuk 3 teknisi, 1 tuner, dan 1 kasir. Pelamar punya skill 1 sampai 5 dan gaji sendiri. Karyawan bisa dipecat dan lowongannya dibuka lagi.
+- **Promo acak:** misalnya Diskon Paket Subwoofer, Gratis Pasang Peredam, Cashback Head Unit, atau Promo Weekend satu merek. Kabarnya muncul sekali sehari waktu garasi dibuka.
+
+Mereknya nama sungguhan, tanpa logo dan tanpa tulisan di alatnya. Kalau game mau dirilis ke publik, periksa dulu izin memakai namanya.
+
+## Keuangan, biaya operasional, dan pajak
+
+Tombol **Keuangan** ada di garasi mulai level 5. Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.
+
+| Tab | Isi |
+|---|---|
+| Ringkasan | koin sekarang, tagihan, yang perlu disiapkan, dan peringatan kalau koin hampir habis |
+| Operasional | pemasukan dan pengeluaran toko audio: Listrik & Utilitas, air dan perawatan alat, Gaji Karyawan |
+| Pajak | tagihan pajak, perkiraan bulan ini, dan pajak setiap mobil |
+| Riwayat | tagihan yang lalu beserta dendanya |
+
+| Pajak | Besarnya sebulan |
+|---|---|
+| Pajak Mobil (PKB) | 0,3% dari harga mobil, naik bertahap mulai mobil kedua, jauh lebih murah untuk mobil listrik |
+| Pajak Bangunan (PBB) | 1% dari harga lahan usaha, ditambah garasi dan lantai atasnya |
+| Pajak Usaha (PPh UMKM) | 0,5% dari koin yang masuk, kalau punya usaha |
+| Pajak Reklame | 25 koin untuk setiap usaha yang berdiri |
+| Pajak Barang Mewah | mobil mulai 60.000 koin, pelek eksklusif, dan audio kelas High |
+
+- Tagihannya datang setiap Senin. Biaya operasional dibayar paling lambat Rabu, pajak paling lambat Kamis. Kalau kamu baru membuka game sesudahnya, kamu tetap punya dua hari.
+- Tekan **Bayar**, atau nyalakan **Bayar otomatis**.
+- Telat membayar operasional kena denda 10%, dan tempat audionya tidak bisa menerima mobil baru sampai dibayar. Telat membayar pajak kena denda 10% setiap minggu, paling banyak 50%.
+- Pajak sebulan paling banyak 15% dari koin yang masuk. Mobil dan usahamu tidak pernah disita.
+- Bulan tanpa pemasangan berarti toko audionya libur, jadi tidak ada tagihan operasional.
 
 ## Cuci Mobil Kinclong
 
