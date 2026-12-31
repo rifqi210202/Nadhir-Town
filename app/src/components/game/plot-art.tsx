@@ -1,4 +1,6 @@
+import clsx from "clsx";
 import type { CSSProperties } from "react";
+import { LotSign } from "@/components/ui/shop-sign";
 import { iso } from "@/game/iso";
 import { landOf, type LandId, type Plot } from "@/game/land";
 import { CUT, lots, VIEW } from "../../../scripts/city/plan.js";
@@ -16,12 +18,12 @@ const LOW = 9;
 export const pinAt = (p: Plot): [number, number, number] => [lots[p.spot].x - 0.5, lots[p.spot].y - 0.5, p.spot >= LOW ? 0.4 : high[p.id]];
 
 /** Your business on the lot it got: the finished building, or the site as far as it is. */
-export function OnSpot({ id, spot, step }: { id: LandId; spot: number; /** 3 is done. */ step: number }) {
+export function OnSpot({ id, spot, step, name }: { /** The name you gave it. */ name?: string; id: LandId; spot: number; /** 3 is done. */ step: number }) {
   const p = iso(lots[spot].x, lots[spot].y);
-  return <div data-spot={spot} className="absolute" style={{ left: `${((p.x + CUT.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y + CUT.y - VIEW.y) / VIEW.h) * 100}%`, width: `${(CUT.w / VIEW.w) * 100}%`, height: `${(CUT.h / VIEW.h) * 100}%` }}><div {...mark(id, step)} className="size-full" style={picture(id, step)} /></div>;
+  return <div data-spot={spot} className="absolute" style={{ left: `${((p.x + CUT.x - VIEW.x) / VIEW.w) * 100}%`, top: `${((p.y + CUT.y - VIEW.y) / VIEW.h) * 100}%`, width: `${(CUT.w / VIEW.w) * 100}%`, height: `${(CUT.h / VIEW.h) * 100}%` }}><div {...mark(id, step)} className="size-full" style={picture(id, step)} />{step > 2 && <LotSign id={id} name={name} />}</div>;
 }
 
 /** One lot by itself, for the shop and for the window that shows how far the builders are. */
-export function LandPicture({ id, step = 3, className }: { id: LandId; step?: number; className?: string }) {
-  return <div role="img" aria-label={landOf(id).name[0]} {...mark(id, step)} className={className} style={{ aspectRatio: CUT.w / CUT.h, ...picture(id, step) }} />;
+export function LandPicture({ id, step = 3, name, className }: { name?: string; id: LandId; step?: number; className?: string }) {
+  return <div role="img" aria-label={landOf(id).name[0]} {...mark(id, step)} className={clsx("relative", className)} style={{ aspectRatio: CUT.w / CUT.h, ...picture(id, step) }}>{step > 2 && <LotSign id={id} name={name} />}</div>;
 }

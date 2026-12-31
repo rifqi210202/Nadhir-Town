@@ -24,13 +24,16 @@ const small = ["vw-beetle", "mini-", "honda-brio", "fiat-500", "suzuki-jimny", "
 /** How big a model is. Whatever is not in a list is a normal sedan or sports car. */
 export const carSize = (model: string): SizeId => { const is = (l: string[]) => l.some((x) => model.startsWith(x)); return is(small) ? "s" : is(jumbo) ? "xl" : is(large) ? "l" : "m"; };
 
-export type PackId = "quick" | "snow" | "wax" | "detail";
+export type PackId = "quick" | "snow" | "wax" | "detail" | "under" | "cabin" | "nano";
 /** `min`, `kwh`, `soap` and `pay` are for a small car. */
 export const packs: { id: PackId; name: Text; says: Text; min: number; pay: number; soap: number; kwh: number; /** How many of a hundred customers want it. */ share: number }[] = [
-  { id: "quick", name: ["Cuci Kilat", "Quick Wash"], says: ["Bilas, sabun, bilas, lap.", "Rinse, soap, rinse, dry."], min: 5, pay: 60, soap: 6, kwh: 1, share: 42 },
-  { id: "snow", name: ["Salju Tebal", "Thick Snow"], says: ["Busa salju setebal selimut, kolong ikut disemprot.", "Snow foam as thick as a blanket, and the underside too."], min: 10, pay: 110, soap: 14, kwh: 2, share: 30 },
-  { id: "wax", name: ["Cuci + Wax", "Wash + Wax"], says: ["Dicuci, divakum, lalu diwax sampai mengilap.", "Washed, vacuumed, and waxed until it shines."], min: 20, pay: 210, soap: 30, kwh: 4, share: 20 },
-  { id: "detail", name: ["Detailing Komplit", "Full Detailing"], says: ["Luar, dalam, mesin, sampai sela jok.", "Outside, inside, the engine, and between the seats."], min: 45, pay: 500, soap: 70, kwh: 9, share: 8 },
+  { id: "quick", name: ["Cuci Kilat", "Quick Wash"], says: ["Bilas, sabun, bilas, lap.", "Rinse, soap, rinse, dry."], min: 5, pay: 60, soap: 6, kwh: 1, share: 34 },
+  { id: "snow", name: ["Salju Tebal", "Thick Snow"], says: ["Busa salju setebal selimut, kolong ikut disemprot.", "Snow foam as thick as a blanket, and the underside too."], min: 10, pay: 110, soap: 14, kwh: 2, share: 23 },
+  { id: "wax", name: ["Cuci + Wax", "Wash + Wax"], says: ["Dicuci, divakum, lalu diwax sampai mengilap.", "Washed, vacuumed, and waxed until it shines."], min: 20, pay: 210, soap: 30, kwh: 4, share: 15 },
+  { id: "detail", name: ["Detailing Komplit", "Full Detailing"], says: ["Luar, dalam, mesin, sampai sela jok.", "Outside, inside, the engine, and between the seats."], min: 45, pay: 500, soap: 70, kwh: 9, share: 6 },
+  { id: "under", name: ["Cuci Kolong", "Undercarriage Wash"], says: ["Lumpur dan garam di kolong disemprot sampai rontok.", "Mud and salt under the car are blasted off."], min: 8, pay: 90, soap: 9, kwh: 3, share: 10 },
+  { id: "cabin", name: ["Salon Kabin", "Cabin Salon"], says: ["Jok, karpet, dan dasbor dibersihkan sampai wangi.", "Seats, carpet and dashboard, cleaned until they smell fresh."], min: 30, pay: 310, soap: 38, kwh: 6, share: 7 },
+  { id: "nano", name: ["Nano Coating", "Nano Coating"], says: ["Lapisan bening yang membuat air langsung menggelinding.", "A clear coat that makes water roll right off."], min: 60, pay: 720, soap: 110, kwh: 11, share: 5 },
 ];
 export const packOf = (id: PackId) => packs.find((x) => x.id === id)!;
 

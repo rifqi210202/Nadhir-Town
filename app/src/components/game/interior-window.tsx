@@ -22,6 +22,7 @@ import { useGame, useNow } from "@/game/store";
 import { radio, Stars, Team, TierTag, useName } from "./audio-window";
 import { RunningCosts } from "./money-window";
 import { dress } from "./school-window";
+import { ShopTools, useShopName } from "./shop-corner";
 
 const usual = (part: PartId) => makersOf(part).find((m) => m.tier === 1)!.id;
 const Swatch = ({ color, className }: { color: ColorId; className?: string }) => <span aria-hidden className={clsx("block rounded-pill border-2 border-surface shadow-card", className)} style={{ background: `radial-gradient(circle at 32% 26%, #ffffffb0, transparent 46%), ${colorOf(color).hex}` }} />;
@@ -53,7 +54,7 @@ function Workshop({ onOut }: { onOut: (o: Outcome) => void }) {
   const collect = async () => { const r = await act("collectInterior", {}, "collect-interior"); if (r?.interior) { onOut(r); play(r.interior.rank !== undefined ? "prize" : "win"); } };
   const stat = (Icon: typeof Users, label: string, value: string, id: string) => <div data-stat={id} className="flex items-center gap-2 rounded-md bg-surface-sunken p-2"><Icon aria-hidden className="size-6 shrink-0 text-accent max-[26rem]:hidden" /><span className="min-w-0 leading-4.5"><span className="block text-xs text-muted">{label}</span><b className="text-sm">{value}</b></span></div>;
   return (<>
-    <InteriorShopView jobs={w.jobs} cars={state.cars} now={now} dress={dress} />
+    <InteriorShopView sign={state.names.interior} jobs={w.jobs} cars={state.cars} now={now} dress={dress} />
     {done.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${done.length} mobil sudah selesai`, `${done.length} ${done.length === 1 ? "car is" : "cars are"} ready`)}</p><Button loading={pending === "collect-interior"} onClick={collect}>{t("Ambil bayaran", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}
     {promo && <section data-promo={promo.id} aria-label={t("Promo hari ini", "Promotion today")} className="mt-3 flex items-center gap-3 rounded-lg border-3 border-surface bg-linear-to-br from-[#c0392b] to-[#6e1a34] p-3 text-on-hud shadow-pop"><Megaphone aria-hidden className="size-9 shrink-0" /><div className="min-w-0 grow leading-5"><p className="text-xs font-bold uppercase">{t("Promo hari ini", "Today only")}</p><p className="wide text-lg leading-6">{t(...promo.name)}</p><p className="text-sm">{t(`${promo.says[0]}. Pelanggan lebih ramai, berlaku juga untuk mobilmu.`, `${promo.says[1]}. More customers, and it counts for your own cars too.`)}</p></div>{promo.material ? <PartPicture part={materialOf(promo.material).makes[0]} material={promo.material} className="size-16 shrink-0" /> : promo.part && <PartPicture part={promo.part} material={usual(promo.part)} className="size-16 shrink-0" />}</section>}
     {stopped(w, now) && <p className="mt-3 flex items-center gap-2 rounded-lg border-2 border-danger bg-danger-soft p-3 font-bold"><Zap aria-hidden className="size-6 shrink-0 text-danger" />{t("Listriknya diputus. Bayar dulu tagihan yang telat di tab Keuangan.", "The power is off. Pay the late bill on the Finances tab first.")}</p>}
@@ -95,7 +96,7 @@ function Mine({ first }: { first?: string }) {
 export type InteriorTab = "shop" | "mine" | "team" | "money";
 /** S163 and S164. The car interior shop: the bays in 3D, customers, the cabins of your own cars, the team, and the running costs. The same shape as AudioWindow. */
 export function InteriorWindow({ onClose, car, start }: { onClose: () => void; /** Opens at this car of yours. */ car?: string; start?: InteriorTab }) {
-  const { state } = useGame(), { t, lang } = useLang(), now = useNow(5000), [out, setOut] = useState<Outcome | null>(null), [tab, setTab] = useState<InteriorTab>(start ?? (car ? "mine" : "shop")), title = t("Spesialis Interior Mobil", "Car Interior Specialist");
+  const { state } = useGame(), { t, lang } = useLang(), now = useNow(5000), [out, setOut] = useState<Outcome | null>(null), [tab, setTab] = useState<InteriorTab>(start ?? (car ? "mine" : "shop")), title = useShopName("interior");
   if (state.tutorial < TUTORIAL_DONE || state.level < INTERIOR.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${INTERIOR.level}`, `Opens at level ${INTERIOR.level}`)}</p></GameWindow>;
   if (out?.interior) {
     const d = out.interior, gift = d.rank !== undefined ? interiorRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -109,5 +110,5 @@ export function InteriorWindow({ onClose, car, start }: { onClose: () => void; /
         </div></GameWindow>);
   }
   const bills = unpaid(booksNow(state.interior, now)).length;
-  return <GameWindow key="interior" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tab={tab} onTab={(v) => setTab(v as InteriorTab)} tabs={[{ value: "shop", label: t("Bengkel", "Workshop"), content: <Workshop onOut={setOut} /> }, { value: "mine", label: t("Mobilku", "My cars"), content: <Mine first={car} /> }, { value: "team", label: t("Karyawan", "Team"), content: <Team shop="interior" /> }, { value: "money", label: bills ? t(`Keuangan (${bills})`, `Finances (${bills})`) : t("Keuangan", "Finances"), content: <RunningCosts shop="interior" /> }]} />;
+  return <GameWindow key="interior" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="interior" />} tab={tab} onTab={(v) => setTab(v as InteriorTab)} tabs={[{ value: "shop", label: t("Bengkel", "Workshop"), content: <Workshop onOut={setOut} /> }, { value: "mine", label: t("Mobilku", "My cars"), content: <Mine first={car} /> }, { value: "team", label: t("Karyawan", "Team"), content: <Team shop="interior" /> }, { value: "money", label: bills ? t(`Keuangan (${bills})`, `Finances (${bills})`) : t("Keuangan", "Finances"), content: <RunningCosts shop="interior" /> }]} />;
 }

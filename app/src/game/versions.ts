@@ -3,6 +3,14 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.26", date: "2026-12-31", name: ["Nama usahamu sendiri, arisan, dan touring", "Your own business names, arisan and road trips"], changes: [
+    ["Ganti nama bengkel dan semua usahamu dengan 3 gems. Tekan tombol pensil di jendela usahanya. Nama barunya langsung tampil di papan bangunan, di peta, dan di judul jendela.", "Rename your garage and every business for 3 gems. Press the pencil in the window of the business. The new name shows at once on the sign of the building, on the map and in the title."],
+    ["Setiap usaha sekarang punya toko sendiri: 112 barang dan paket dalam 3D yang laku sendiri, juga saat gamenya ditutup.", "Every business now has a shop of its own: 112 goods and packages in 3D that sell by themselves, also while the game is closed."],
+    ["Tiga kegiatan baru sehari di setiap usaha, dari menggosok bebek raksasa sampai menyetel klakson telolet.", "Three small jobs a day in every business, from scrubbing the giant duck to tuning the telolet horn."],
+    ["Layanan baru di cuci mobil, AC, derek, ambulans, truk, angkot, bus, audio, dan interior. Batik dan songket juga ada!", "New services at the car wash, AC shop, tow truck, ambulances, trucks, angkots, coaches, audio and interior. Batik and songket too!"],
+    ["Arisan: teman bisa mengajakmu kapan saja. Bayar iuran, kocok toplesnya, dan setiap orang pasti dapat satu kali.", "Arisan: a friend may ask you along any day. Pay the dues, draw from the jar, and everybody wins it once."],
+    ["Touring antar kota di setiap libur panjang. Konvoi bareng teman ke kota acak, lalu pulang membawa koin, gems, XP, dan cap paspor.", "Road trips on every long holiday. Drive to a random town with friends and come home with coins, gems, XP and a passport stamp."],
+  ] },
   { id: "2.25", date: "2026-12-31", name: ["Spesialis AC, side job, dan level 200", "AC Specialist, side jobs and level 200"], changes: [
     ["Usaha baru: Spesialis AC Mobil & Bus. Sampai 20 kendaraan diservis sekaligus dalam 3D: mobil, truk, angkot, travel, ambulans, dan bus, lengkap dengan alat AC 3D di setiap tempat.", "A new business: the Car & Coach AC Specialist. Up to 20 vehicles are serviced at once in 3D: cars, trucks, angkots, vans, ambulances and coaches, with AC tools in 3D in every bay."],
     ["Sepuluh layanan, dari Isi Freon sampai Service AC Bus. Kerjakan sendiri, atau nyalakan mode Otomatis: bengkelnya tetap jalan sampai 4 jam waktu gamenya ditutup.", "Ten services, from a freon refill to coach AC. Do it by hand, or switch to Automatic: the shop goes on for up to 4 hours while the game is closed."],

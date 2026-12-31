@@ -15,6 +15,7 @@ import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { across, arrived, calendar, cities, days, fareOf, kinds, offerOf, profitOf, rankOf, ranks, spots, stories, TRAVEL, waiting, wib, type CityId, type DayInfo, type DayKind, type Van } from "@/game/travel";
+import { ShopTools, useShopName } from "./shop-corner";
 
 const tone: Record<DayKind, string> = { work: "bg-success-soft", weekend: "bg-warning-soft", holiday: "bg-danger-soft" };
 const percent = (off: number) => `${Math.round(off * 100)}%`;
@@ -74,7 +75,7 @@ function Calendar({ list }: { list: DayInfo[] }) {
 
 /** S141 and S142. The travel business: the road with your vans on it, the fares of the day, every van, and the calendar with the promos. */
 export function TravelWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = "Gembul Travel", s = state.travel;
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = useShopName("travel"), s = state.travel;
   if (state.tutorial < TUTORIAL_DONE || state.level < TRAVEL.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${TRAVEL.level}`, `Opens at level ${TRAVEL.level}`)}</p></GameWindow>;
   if (out?.travel) {
     const d = out.travel, gift = d.rank !== undefined ? ranks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -92,7 +93,7 @@ export function TravelWindow({ onClose }: { onClose: () => void }) {
   const collect = async () => { const r = await act("collectVans", {}, "collect-vans"); if (r?.travel) { setOut(r); play(r.travel.rank !== undefined ? "prize" : "win"); } };
   const people = (c: CityId) => { const n = Math.floor(waiting(s, c, now) + 1e-6); return <p data-waiting={c} data-n={n} className={clsx("absolute top-1.5 rounded-md bg-hud px-2 py-0.5 text-on-hud md:top-2.5 md:px-3 md:py-1", c === "jakarta" ? "left-1.5 md:left-2.5" : "right-1.5 text-right md:right-2.5")}><b className="block leading-5">{t(...cities[c])}</b><span className="flex items-center gap-1 text-xs leading-4 md:text-sm"><Users aria-hidden className="size-3.5" />{t(`${n} menunggu`, `${n} waiting`)}</span></p>; };
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title}>
+    <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="travel" />}>
       <RoadPicture vans={onRoad}>{people("jakarta")}{people("bandung")}</RoadPicture>
       <CrowdSign id="travel" at={(x) => crowdOf("travel", s.seed, x)} now={now} className="mt-3" />
       {inn.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${inn.length} travel sudah sampai`, `${inn.length} ${inn.length === 1 ? "van has" : "vans have"} arrived`)}</p><Button loading={pending === "collect-vans"} onClick={collect}>{t("Ambil hasil", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}

@@ -25,17 +25,22 @@ const draws = {
   wood: (g, r) => { fill(g, 214); for (let i = 0; i < 90; i++) { const y = r() * S, a = 6 + r() * 16, f = 1 + Math.floor(r() * 2), p = r() * 6; g.strokeStyle = grey(r() < 0.5 ? 120 : 250, 0.18 + r() * 0.25); g.lineWidth = 1.5 + r() * 7; for (const o of [-S, 0, S]) { g.beginPath(); for (let x = 0; x <= S; x += 8) g.lineTo(x, y + o + Math.sin((x / S) * 6.283 * f + p) * a); g.stroke(); } } },
   rubber: (g) => { fill(g, 200); const n = 8, q = S / n; for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { g.fillStyle = grey(110); g.beginPath(); g.roundRect(i * q + 4, k * q + 4, q - 8, q - 8, 12); g.fill(); g.fillStyle = grey(245); g.beginPath(); g.roundRect(i * q + 8, k * q + 6, q - 18, q - 18, 10); g.fill(); } },
   wool: (g, r) => { fill(g, 190); for (let i = 0; i < 2600; i++) { const x = r() * S, y = r() * S, k = 7 + r() * 6, l = 175 + r() * 80; round(x, y, k, (u, v) => { g.fillStyle = grey(110, 0.35); g.beginPath(); g.arc(u + 1.5, v + 2.5, k, 0, 7); g.fill(); g.fillStyle = grey(Math.round(l)); g.beginPath(); g.arc(u, v, k, 0, 7); g.fill(); }); } },
+  denim: (g, r) => { fill(g, 206); const n = 64, q = S / n; for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { g.fillStyle = grey((i + k) % 4 < 2 ? 238 : 150, 0.75); g.fillRect(i * q, k * q, q, q * 0.8); } dots(g, r, 260, 26, 190, 255, 0.09); },
+  batik: (g) => { fill(g, 128); const n = 4, q = S / n, petal = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = grey(250); g.beginPath(); g.ellipse(q * 0.25, 0, q * 0.215, q * 0.135, 0, 0, 7); g.fill(); g.strokeStyle = grey(90); g.lineWidth = 3; g.beginPath(); g.ellipse(q * 0.25, 0, q * 0.15, q * 0.08, 0, 0, 7); g.stroke(); g.fillStyle = grey(70); for (const o of [-0.045, 0.045]) { g.beginPath(); g.arc(q * (0.25 + o), 0, q * 0.022, 0, 7); g.fill(); } g.restore(); };
+    for (let i = 0; i <= n; i++) for (let k = 0; k <= n; k++) { for (let j = 0; j < 4; j++) petal(i * q, k * q, Math.PI / 4 + (j * Math.PI) / 2); g.fillStyle = grey(255); for (const [u, v] of [[0, 0], [0.5, 0]]) { g.beginPath(); g.arc((i + u) * q, (k + v) * q, q * 0.035, 0, 7); g.fill(); } } },
+  songket: (g) => { fill(g, 120); const n = 8, q = S / n; for (let i = 0; i < n * 8; i++) { g.fillStyle = grey(i % 2 ? 150 : 100, 0.5); g.fillRect(0, (i * q) / 8, S, q / 16); } for (let i = 0; i <= n; i++) for (let k = 0; k <= n; k++) for (const [size, v] of [[0.46, 255], [0.33, 110], [0.2, 255]]) { const x = (i + (k % 2) / 2) * q, y = k * q; g.fillStyle = grey(v); g.beginPath(); g.moveTo(x, y - q * size); g.lineTo(x + q * size, y); g.lineTo(x, y + q * size); g.lineTo(x - q * size, y); g.fill(); } },
 };
 /** How each one takes the light. `size`: how many units one picture covers. */
 const looks = {
   fabric: { size: 0.42, bump: 1.4, roughness: 0.92 }, vinyl: { size: 0.5, bump: 0.6, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.35 }, leather: { size: 0.55, bump: 1.6, roughness: 0.5, clearcoat: 0.18, clearcoatRoughness: 0.45 }, suede: { size: 0.8, bump: 0.5, roughness: 1, sheen: 0.7, sheenRoughness: 0.6 }, velvet: { size: 0.9, bump: 0.4, roughness: 0.85, sheen: 1, sheenRoughness: 0.3 },
   alcantara: { size: 0.5, bump: 0.9, roughness: 1, sheen: 0.8, sheenRoughness: 0.75 }, nappa: { size: 0.42, bump: 3.2, roughness: 0.38, clearcoat: 0.3, clearcoatRoughness: 0.3 }, carbon: { size: 0.2, bump: 0.4, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 }, wood: { size: 0.8, bump: 0.2, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.06 }, rubber: { size: 0.4, bump: 3, roughness: 0.8 }, wool: { size: 0.34, bump: 4, roughness: 1 },
+  denim: { size: 0.36, bump: 1.2, roughness: 0.95 }, batik: { size: 0.62, bump: 0.5, roughness: 0.85 }, songket: { size: 0.7, bump: 1.4, roughness: 0.45, metalness: 0.25, sheen: 0.8, sheenRoughness: 0.35 },
 };
 const pale = new THREE.Color("#ffffff");
 /** The material in a color, as three.js wants it. The lamps have none: they are light, see `beam` in parts.js. */
 export function cloth(id, color) {
   const key = id + color; if (done.has(key)) return done.get(key); const { size, bump, ...how } = looks[id], map = sheet(id, draws[id]), m = new THREE.MeshPhysicalMaterial({ color, map, bumpMap: map, bumpScale: bump, ...how }); m.userData.size = size;
-  if (how.sheen) m.sheenColor = new THREE.Color(color).lerp(pale, 0.2); if (id === "carbon") m.color.lerp(pale, 0.12); done.set(key, m); return m;
+  if (how.sheen) m.sheenColor = new THREE.Color(color).lerp(pale, 0.2); if (id === "carbon") m.color.lerp(pale, 0.12); if (id === "denim") m.color.multiplyScalar(0.62); done.set(key, m); return m;
 }
 /** Lays the picture of the material flat on every side of a shape, in its own size, so that a small part is not stretched. */
 export function laid(m) {

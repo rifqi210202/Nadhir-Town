@@ -24,8 +24,10 @@ import { leagueNow, leaguePlace, rivalsAt } from "@/game/league";
 import { rankOf } from "@/game/levels";
 import { members, rankOf as fameRank, ranks } from "@/game/kopdar";
 import { arts, collectorOf, frames, hasFrame, hasTitle, hearts, mainCar, myTitles, newTitles, playerNumber, renameCost, strongest, titles, title, type Frame } from "@/game/profile";
+import { nameOf } from "@/game/names";
 import { useGame, useNow } from "@/game/store";
 import { VIP, vipGifts, vipLevel, vipNow, vips } from "@/game/vip";
+import { ShopTools } from "./shop-corner";
 import { KeyTiles, TypeCard } from "./stats-window";
 import { faceTrouble, wearFace } from "./photo-file";
 import { Platform, StageBack } from "./profile-stage";
@@ -188,6 +190,7 @@ function NameTab({ state }: { state: State }) {
       <Field label={t("Nama baru", "New name")} value={name} maxLength={20} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} error={clean && !ok ? t("Pakai 3 sampai 20 huruf, angka, atau garis bawah, tanpa spasi", "Use 3 to 20 letters, numbers or underscores, without spaces") : undefined} hint={t("3 sampai 20 huruf atau angka, tanpa spasi", "3 to 20 letters or numbers, without spaces")} />
       <div className="mt-3 flex flex-wrap items-center gap-3"><Button type="submit" confirm disabled={!ok || same || poor} loading={pending === "rename"}>{poor && !same ? t("Gems kurang", "Too few gems") : t("Ganti nama", "Change name")}</Button>{cost ? <Price amount={cost} currency="credits" /> : <b className="text-success">{t("Gratis", "Free")}</b>}</div>
       <p className="mt-2 text-sm text-muted">{t(`Pertama kali gratis. Setelah itu 5 gems, atau selalu gratis mulai VIP ${VIP.rename}.`, `The first time is free. After that it is 5 gems, or always free from VIP ${VIP.rename} on.`)}</p>
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-md border-2 border-line p-3"><p className="min-w-0 leading-5"><span className="block text-sm text-muted">{t("Nama bengkelmu", "The name of your garage")}</span><b className="wide block text-lg break-words">{t(...nameOf(state, "garage"))}</b></p><ShopTools plain id="garage" /></div>
     </form>
   );
 }

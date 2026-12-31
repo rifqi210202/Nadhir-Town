@@ -57,6 +57,10 @@ import { MAX_VIP } from "./vip.ts";
 import { checkLivery, isPicture, isPictureId, isPrint, livery, PRINTS } from "./livery.ts";
 import { isAudio, isCarAudio } from "./audio.ts";
 import { isAc } from "./ac.ts";
+import { isArisan } from "./arisan.ts";
+import { isKiosk } from "./kiosk.ts";
+import { isNames } from "./names.ts";
+import { isConvoy, isTouring } from "./touring.ts";
 import { isSide } from "./sidejob.ts";
 import { isCarInterior, isInterior } from "./interior.ts";
 import { isTax } from "./tax.ts";
@@ -100,7 +104,7 @@ function check(s: State) {
   }
   for (const i of s.items) { cat.item(i.item); need(!cat.yardThings.some((x) => x.id === i.item)); place(i.place); }
   for (const r of s.runs) { cat.job(r.job); words([r.id, r.bay]); [r.startedAt, r.endsAt, r.expiresAt].forEach(time); [r.coins, r.xp].forEach(count); }
-  for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); need((x.delivery === cat.rental.id) === (x.rent !== undefined) && (x.rent === undefined || isLease(x.rent))); }
+  for (const x of s.trips) { cat.delivery(x.delivery); words([x.id, x.car]); [x.startedAt, x.endsAt].forEach(time); [x.coins, x.xp].forEach(count); need((x.delivery === cat.convoy.id) === (x.convoy !== undefined) && (x.convoy === undefined || isConvoy(x.convoy))); need((x.delivery === cat.rental.id) === (x.rent !== undefined) && (x.rent === undefined || isLease(x.rent))); }
   { const x = s.bench; need(record(x) && record(x.best)); [x.seed, x.n, x.done, x.stars, x.jobs].forEach(count); need(x.seed > 0 && x.stars >= x.jobs && x.stars <= x.jobs * 3 && Object.entries(x.best).every(([k, v]) => engines.some((e) => e.id === k) && [1, 2, 3].includes(v as number))); time(x.at); words([x.day]); }
   { const x = s.tow; need(record(x)); [x.seed, x.truck, x.n, x.done, x.stars, x.jobs].forEach(count); need(x.seed > 0 && x.truck <= trucks.length && x.stars >= x.jobs && x.stars <= x.jobs * 3); time(x.at); words([x.day]); }
   [s.rent.stars, s.rent.n].forEach(count); words(s.rent.done);
@@ -133,6 +137,7 @@ function check(s: State) {
   need(record(s.mail) && Array.isArray(s.mail.list) && s.mail.list.length <= MAIL.size && s.mail.list.every(isLetter) && new Set(s.mail.list.map((l) => l.id)).size === s.mail.list.length); count(s.mail.day);
   need(record(s.gacha)); words([s.gacha.last]); count(s.gacha.pulls); words(s.known); s.known.forEach(cat.carModel); words(s.sets); s.sets.forEach(carSet); need(new Set(s.sets).size === s.sets.length); { const x = s.album; need(record(x) && record(x.slots)); words([x.last, ...Object.values(x.slots)]); need(Object.values(x.slots).every(isPictureId) && Object.keys(x.slots).every((k) => slotKeys.includes(k))); words(x.done); x.done.forEach(page); need(new Set(x.done).size === x.done.length); }
   { const x = s.passport; need(record(x)); words(x.been); x.been.forEach(stampSpot); counts(x.stamps); Object.keys(x.stamps).forEach(stampSpot); need(Object.values(x.stamps).every((t) => t > 0)); words(x.done); x.done.forEach(stampPage); need([x.been, x.done].every((l) => new Set(l).size === l.length)); }
+  need(isNames(s.names)); need(isKiosk(s.kiosk)); need(isArisan(s.arisan)); need(isTouring(s.touring));
   need(isTrials(s.trials)); need(isInsure(s.insure)); need(isAudio(s.audio) && s.audio.jobs.every((j) => !j.car || s.cars.some((c) => c.id === j.car))); s.audio.jobs.forEach((j) => cat.carModel(j.model)); need(isInterior(s.interior) && s.interior.jobs.every((j) => !j.car || s.cars.some((c) => c.id === j.car))); s.interior.jobs.forEach((j) => cat.carModel(j.model)); need(isAc(s.ac)); need(isSide(s.side)); need(isTax(s.tax)); need(isPower(s.power)); need(isDuels(s.duel) && Object.keys(s.duel.book).every(isBuddy)); need(isCinema(s.cinema)); need(isQuiz(s.quiz)); need(isDrift(s.drift)); need(isOvals(s.oval)); need(isNascar(s.nascar) && !s.nascar.cars.some((c) => ids.includes(c.id)) && new Set(s.nascar.cars.map((c) => c.id)).size === s.nascar.cars.length); need(isF1State(s.f1) && !s.f1.cars.some((c) => ids.includes(c.id) || s.nascar.cars.some((x) => x.id === c.id)) && new Set(s.f1.cars.map((c) => c.id)).size === s.f1.cars.length); need(isStrips(s.strip)); need(isDyno(s.dyno)); need(isSchool(s.school)); need(isTaxi(s.taxi)); need(isTravel(s.travel)); need(isAid(s.aid)); need(isFleet(s.fleet)); need(isAngkots(s.angkot)); need(isBuses(s.bus)); need(isCarWash(s.carwash)); need(isFair(s.fair)); need(isHrd(s.hrd)); need(isPhone(s.phone)); need(isBag(s.bag)); need(isLand(s.land)); need(isGifts(s.gifts)); need(isStats(s.stats)); need(isSponsors(s.sponsor)); { const worn = s.cars.flatMap((c) => c.fit?.sponsor ?? []); need(new Set(worn).size === worn.length && worn.every((id) => s.sponsor.deals.some((d) => d.brand === id))); }
   { const x = s.stickers; need(record(x)); words(x.own); x.own.forEach(sticker); need(new Set(x.own).size === x.own.length && [x.door, x.box].every((b) => boardOk(b) && b.every((p) => x.own.includes(p.id)))); }
   { const x = s.dream; need(record(x) && record(x.wall)); [x.seed, x.done].forEach(count); need(x.seed > 0 && x.done <= DREAM.perDay); words([x.day]); for (const [id, w] of Object.entries(x.wall)) { dream(id); need(record(w)); [w.stars, w.n].forEach(count); time(w.at); need(w.stars >= 1 && w.stars <= 3 && w.n >= 1); }

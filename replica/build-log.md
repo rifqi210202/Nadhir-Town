@@ -1338,6 +1338,19 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - Up to level 100 the XP is what it was, so nobody loses anything. The second hundred goes on with the same steps.
 - The owner asked to leave out the long browser suite for this version. The rules, the types, the build, and short browser runs of the AC shop, the side jobs, the land and the map were done. The other parts of the suite were not run.
 
+## v2.26: names, shops, the arisan and road trips
+
+- The signs in the yards are part of a photo, so the new name is drawn over the painted board, at the same place and slant. In the shops that are live 3D the texture of the sign itself is painted again. Without a name of your own nothing is drawn, so the pictures are as sharp as before.
+- Going back to the first name is free. Only a new name costs gems, and sending the same name twice costs nothing.
+- The words "NADH TRANS" on the coaches and "GEMBUL TRAVEL" on the vans are part of the pictures of the vehicles and stay. Only the building changes its name.
+- The shelves are settled from the last look, like the AC shop in automatic mode, and a test compares looking often with looking once.
+- A small job of a business is `shop_task`. It was `chore_done` for a while, which already counts the chores for the neighbors; the mission tests found it.
+- New bus lines stay under 900 km, because that is how far the electric coaches go.
+- In the arisan everybody is drawn exactly once and the host adds 20%, so nobody loses. The draw follows from the seed, so loading the page again does not change it.
+- A long holiday is three days off in a row, weekends counted, from the same calendar as the travel business.
+- Prices, dues and prizes are a first guess.
+- The owner asked to leave out the long browser suite again. The rules, the types and the build were checked, and short browser runs looked at every business window, the shop, the arisan and the road trip.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

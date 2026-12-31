@@ -1,4 +1,4 @@
-// The car interior shop: eight kinds of work, fourteen materials in three tiers, each in several colors, for customers and for the player's own cars.
+// The car interior shop: eight kinds of work, seventeen materials in three tiers, each in several colors, for customers and for the player's own cars.
 // The owner of the game asked for a copy of the car audio shop, see audio.ts. The bays, the team, the books and the bills are the same code; only what is sold and who comes is different.
 import { AUDIO, audioRanks, booksNow, doneJobs, hasAdmin, isShop, newShop, unpaid, type Job as AudioJob, type RoleId, type Shop, type Staff, type Tier } from "./audio.ts";
 import { kwhPrice } from "./angkot.ts";
@@ -42,7 +42,7 @@ export const colors: { id: ColorId; name: Text; hex: string }[] = [
 ];
 export const colorOf = (id: ColorId) => colors.find((c) => c.id === id)!;
 
-export type MaterialId = "fabric" | "vinyl" | "rubber" | "led" | "leather" | "suede" | "velvet" | "wood" | "neon" | "nappa" | "alcantara" | "carbon" | "wool" | "star";
+export type MaterialId = "fabric" | "vinyl" | "rubber" | "led" | "leather" | "suede" | "velvet" | "wood" | "neon" | "nappa" | "alcantara" | "carbon" | "wool" | "star" | "denim" | "batik" | "songket";
 /** `cost` is the price against a material in the middle, `feel` how good it is from 0 to 100. The first color is the one on the pictures. */
 export type Material = { id: MaterialId; name: Text; says: Text; tier: Tier; cost: number; feel: number; makes: PartId[]; colors: ColorId[] };
 const cloth: ColorId[] = ["grey", "black", "cream", "tan", "red", "green", "blue", "purple"], hide: ColorId[] = ["tan", "black", "cream", "white", "red", "maroon", "orange", "blue"], soft: ColorId[] = ["maroon", "black", "grey", "cream", "tan", "green", "blue", "purple"], timber: ColorId[] = ["walnut", "oak", "ebony"], beams: ColorId[] = ["ice", "amber", "red", "pink", "purple", "green", "blue"];
@@ -61,6 +61,9 @@ export const materials: Material[] = [
   { id: "carbon", name: ["Serat Karbon", "Carbon Fiber"], says: ["Anyaman karbon di bawah lapisan bening.", "Woven carbon under a clear coat."], tier: 2, cost: 1.7, feel: 93, makes: ["wheel", "dash", "door"], colors: ["black", "red", "blue", "grey"] },
   { id: "wool", name: ["Karpet Wol", "Wool Carpet"], says: ["Tebal seperti di hotel.", "As deep as in a hotel."], tier: 2, cost: 1.65, feel: 94, makes: ["floor"], colors: ["cream", "black", "grey", "tan", "maroon", "blue"] },
   { id: "star", name: ["Lampu Bintang", "Starlight"], says: ["Ratusan titik cahaya di plafon, ditambah garis di dasbor dan pintu.", "Hundreds of points of light in the ceiling, plus lines in the dash and doors."], tier: 2, cost: 1.9, feel: 98, makes: ["lamp"], colors: beams },
+  { id: "denim", name: ["Denim", "Denim"], says: ["Santai seperti celana jin, makin pudar makin keren.", "As easy as a pair of jeans, and better with age."], tier: 0, cost: 0.7, feel: 63, makes: ["seat", "door", "roof"], colors: ["blue", "black", "grey", "tan"] },
+  { id: "batik", name: ["Kain Batik", "Batik Cloth"], says: ["Motif kawung, dibuat khusus untuk jok.", "The kawung pattern, made for car seats."], tier: 1, cost: 1.05, feel: 81, makes: ["seat", "door", "roof"], colors: ["tan", "maroon", "blue", "green", "purple", "black"] },
+  { id: "songket", name: ["Tenun Songket", "Songket Weave"], says: ["Benang berkilau ditenun jadi berlian kecil.", "Shining thread, woven into little diamonds."], tier: 2, cost: 1.8, feel: 96, makes: ["seat", "door", "roof"], colors: ["maroon", "purple", "green", "blue", "black", "red"] },
 ];
 export const materialOf = (id: MaterialId) => materials.find((m) => m.id === id)!;
 export const makersOf = (part: PartId) => materials.filter((m) => m.makes.includes(part));

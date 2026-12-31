@@ -35,6 +35,12 @@ const troubles: { name: Text; line: Text }[] = [
   { name: ["Bensin habis", "Out of fuel"], line: ["Jarumnya sudah di merah sejak kemarin. Kukira hiasan.", "The needle was on red since yesterday. I thought it was decoration."] },
   { name: ["Kunci tertinggal di dalam", "Keys locked inside"], line: ["Kuncinya kelihatan jelas dari sini. Aku saja yang di luar.", "I can see the keys from here. It's just me who is outside."] },
   { name: ["Kopling jebol", "The clutch gave up"], line: ["Mesinnya meraung, mobilnya diam. Kami sama-sama bingung.", "The engine roars and the car stays put. We are both confused."] },
+  { name: ["Terjebak lumpur", "Stuck in the mud"], line: ["Jalan pintasnya ternyata sawah.", "The shortcut turned out to be a rice field."] },
+  { name: ["Alternator mati", "The alternator is dead"], line: ["Lampunya makin redup, romantis tapi mengkhawatirkan.", "The lights got dimmer and dimmer. Romantic, but worrying."] },
+  { name: ["Salah isi bahan bakar", "The wrong fuel"], line: ["Mesinnya minum solar. Sekarang ia batuk-batuk.", "It drank diesel. Now it will not stop coughing."] },
+  { name: ["Rem terkunci", "The brakes are locked"], line: ["Setidaknya aku yakin mobilnya tidak akan ke mana-mana.", "At least I know it is not going anywhere."] },
+  { name: ["Kucing di ruang mesin", "A cat in the engine bay"], line: ["Kucingnya sudah turun, tapi kabelnya sempat digigit.", "The cat has left, but not before it tried the cables."] },
+  { name: ["Terkunci di parkiran banjir", "Caught in a flooded car park"], line: ["Mobilku bisa berenang, ternyata cuma gaya batu.", "I thought it could swim. It only knows how to sink."] },
 ];
 
 /** A street between two crossings. In an alley the truck fits alone, but not with a car behind it. */

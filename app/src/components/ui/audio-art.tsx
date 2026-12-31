@@ -8,6 +8,7 @@ import type { OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { CarSprite } from "./car-sprite";
 import sheet from "./audio-sheet.json";
+import { PhotoSign } from "./shop-sign";
 
 type Live = typeof import("../../../scripts/audio/live.js");
 type Shop = ReturnType<Live["createAudioShop"]>;
@@ -18,7 +19,7 @@ const WIDE = 3.3 * sheet.metre, HIGH = WIDE * 0.875 * (W / H), GROUND = 0.704;
 
 /** One kind of gear from one brand, photographed from its 3D model. */
 export function GearPicture({ item, brand, className }: { item: ItemId; brand: BrandId; className?: string }) {
-  return <span aria-hidden className={clsx("block aspect-square", className)} style={{ backgroundImage: url("gear"), backgroundSize: "800% 800%", backgroundPosition: `${(brands.findIndex((b) => b.id === brand) / 7) * 100}% ${(items.findIndex((x) => x.id === item) / 7) * 100}%` }} />;
+  return <span aria-hidden className={clsx("block aspect-square", className)} style={{ backgroundImage: url("gear"), backgroundSize: `800% ${items.length * 100}%`, backgroundPosition: `${(brands.findIndex((b) => b.id === brand) / 7) * 100}% ${(items.findIndex((x) => x.id === item) / (items.length - 1)) * 100}%` }} />;
 }
 
 /** The same gear as a 3D model that turns, and that a finger can turn. */
@@ -41,22 +42,23 @@ export function GearStage({ item, brand, className }: { item: ItemId; brand: Bra
 }
 
 /** What differs between the shops that have four bays in a room of their own: the room in 3D, its picture, and what is fitted. */
-export type ShopKit<J> = { id: string; /** The picture of the empty room. */ photo: string; name: readonly [string, string]; load: () => Promise<Live["createAudioShop"]>; ware: (j: J) => Pick<Seen, "item" | "color" | "tier"> & { mat?: string }; piece: (j: J, className: string) => ReactNode };
+export type ShopKit<J> = { id: "audio" | "interior"; /** The picture of the empty room. */ photo: string; name: readonly [string, string]; load: () => Promise<Live["createAudioShop"]>; ware: (j: J) => Pick<Seen, "item" | "color" | "tier"> & { mat?: string }; piece: (j: J, className: string) => ReactNode };
 const kit: ShopKit<Job> = { id: "audio", photo: url("station"), name: ["Spesialis Audio Mobil 3D", "The car audio shop in 3D"], load: async () => (await import("../../../scripts/audio/live.js")).createAudioShop, ware: (j) => { const b = brandOf(j.brand); return { item: j.item, color: b.color, tier: b.tier }; }, piece: (j, className) => <GearPicture item={j.item} brand={j.brand} className={className} /> };
 /** S159. The audio shop in 3D. */
 export const AudioShopView = (p: Omit<ShopProps<Job>, "kit">) => <ShopView kit={kit} {...p} />;
 
 /** The shop without a graphics card: its picture, with the cars and the gear on it. */
-function ShopPhoto<J extends AnyJob>({ jobs, cars, kit }: { jobs: J[]; cars: OwnedCar[]; kit: ShopKit<J> }) {
-  return <div aria-hidden className="relative w-full bg-cover" style={{ aspectRatio: `${W} / ${H}`, backgroundImage: kit.photo }}>{[...jobs].sort((a, b) => sheet.bays[a.bay - 1][1] - sheet.bays[b.bay - 1][1]).map((j) => { const [x, y] = sheet.bays[j.bay - 1], own = cars.find((c) => c.id === j.car); return (
+function ShopPhoto<J extends AnyJob>({ jobs, cars, kit, sign }: { sign?: string; jobs: J[]; cars: OwnedCar[]; kit: ShopKit<J> }) {
+  return <div aria-hidden className="relative w-full bg-cover" style={{ aspectRatio: `${W} / ${H}`, backgroundImage: kit.photo }}><PhotoSign id={kit.id} name={sign} />{[...jobs].sort((a, b) => sheet.bays[a.bay - 1][1] - sheet.bays[b.bay - 1][1]).map((j) => { const [x, y] = sheet.bays[j.bay - 1], own = cars.find((c) => c.id === j.car); return (
     <div key={j.bay} className="absolute" style={{ left: part(x - WIDE / 2), top: part(y - HIGH * GROUND), width: part(WIDE) }}><CarSprite small model={j.model} paint={j.paint} rim={own?.rim} fit={own?.fit} view="front" />{kit.piece(j, "absolute top-[52%] left-[2%] w-[34%]")}</div>); })}</div>;
 }
 
-type ShopProps<J> = { kit: ShopKit<J>; jobs: J[]; /** Your own cars, for those that are in the shop. */ cars: OwnedCar[]; now: number; /** Everything a car of yours wears. */ dress: (c: OwnedCar) => Promise<{ look: Seen["look"]; skin?: HTMLCanvasElement | null }>; className?: string };
+type ShopProps<J> = { kit: ShopKit<J>; /** The name you gave it. */ sign?: string; jobs: J[]; /** Your own cars, for those that are in the shop. */ cars: OwnedCar[]; now: number; /** Everything a car of yours wears. */ dress: (c: OwnedCar) => Promise<{ look: Seen["look"]; skin?: HTMLCanvasElement | null }>; className?: string };
 /** A shop in 3D with the real cars, what goes into them and the team, and the progress of every bay over it. Drag to look around. */
-export function ShopView<J extends AnyJob>({ kit, jobs, cars, now, dress, className }: ShopProps<J>) {
+export function ShopView<J extends AnyJob>({ kit, sign, jobs, cars, now, dress, className }: ShopProps<J>) {
   const { t } = useLang(), canvas = useRef<HTMLCanvasElement>(null), scene = useRef<Shop | null>(null), latest = useRef<Seen[]>([]), finger = useRef<{ id: number; x: number; y: number } | null>(null), [show, setShow] = useState<"" | "3d" | "flat">(""), [spots, setSpots] = useState<{ x: number; y: number }[]>([]);
   const fresh = useRef({ kit, jobs, cars, dress }), key = JSON.stringify(jobs); useEffect(() => { fresh.current = { kit, jobs, cars, dress }; });
+  const word = useRef(sign); useEffect(() => { word.current = sign; scene.current?.name(sign); }, [sign]);
   useEffect(() => {
     let off = false; const { kit, jobs, cars, dress } = fresh.current;
     Promise.all(jobs.map(async (j): Promise<Seen> => { const own = cars.find((c) => c.id === j.car), worn = own && (await dress(own).catch(() => null)); return { key: `${j.bay}-${j.start}`, bay: j.bay, look: worn?.look ?? { model: j.model, paint: j.paint }, skin: worn?.skin, ...kit.ware(j), by: j.by, start: j.start, end: j.end }; })).then((list) => { if (off) return; latest.current = list; scene.current?.show(list); });
@@ -66,7 +68,7 @@ export function ShopView<J extends AnyJob>({ kit, jobs, cars, now, dress, classN
     let off = false, id = 0; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     (async () => {
       const [create] = await Promise.all([fresh.current.kit.load(), document.fonts.load('40px "Lilita One"').catch(() => null)]); if (off || !canvas.current) return;
-      const s = await create(canvas.current, { calm, onView: (l) => !off && setSpots(l) }); if (off) return s.dispose(); scene.current = s; s.show(latest.current);
+      const s = await create(canvas.current, { calm, onView: (l) => !off && setSpots(l) }); if (off) return s.dispose(); scene.current = s; s.name(word.current); s.show(latest.current);
       const tick = (frame: number) => { s.draw(api.now(), frame); id = requestAnimationFrame(tick); }; id = requestAnimationFrame(tick); setShow("3d");
     })().catch((e) => { if (off) return; console.warn(e); setShow("flat"); });
     return () => { off = true; cancelAnimationFrame(id); scene.current?.dispose(); scene.current = null; };
@@ -77,7 +79,7 @@ export function ShopView<J extends AnyJob>({ kit, jobs, cars, now, dress, classN
     <div data-testid={`${kit.id}-view`} data-show={show} className={clsx("relative overflow-hidden rounded-lg border-3 border-hud bg-[#86d45a] select-none", show === "3d" && "h-[clamp(15rem,44dvh,30rem)] short:h-[62dvh]", className)}>
       <canvas ref={canvas} role="img" aria-label={t(`${kit.name[0]}: ${busy} mobil sedang dikerjakan`, `${kit.name[1]}: ${busy} ${busy === 1 ? "car is" : "cars are"} being worked on`)} className={clsx("absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing", show === "flat" && "hidden")}
         onPointerDown={(e) => { if (finger.current || e.button) return; e.currentTarget.setPointerCapture(e.pointerId); finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; }} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} />
-      {show !== "3d" && <ShopPhoto jobs={jobs} cars={cars} kit={kit} />}
+      {show !== "3d" && <ShopPhoto sign={sign} jobs={jobs} cars={cars} kit={kit} />}
       {jobs.map((j) => { const [x, y] = live ? [spots[j.bay - 1].x, spots[j.bay - 1].y] : [sheet.bays[j.bay - 1][0], sheet.bays[j.bay - 1][1] - 0.22], done = now >= j.end, p = Math.max(0, Math.min(1, (now - j.start) / (j.end - j.start))); if (x < 0.02 || x > 0.98 || y < 0.02 || y > 0.98) return null; return (
         <span key={j.bay} aria-hidden data-bay={j.bay} data-state={done ? "done" : "work"} className={clsx("pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-pill border-2 border-surface px-1.5 text-xs leading-5 font-bold shadow-pop", done ? "bg-success text-on-success" : "bg-hud text-on-hud")} style={{ left: part(x), top: part(y) }}>{done ? <Check className="size-3.5" strokeWidth={4} /> : <span className="h-1.5 w-7 overflow-hidden rounded-pill bg-white/30 md:w-9"><span className="block h-full rounded-pill bg-coins" style={{ width: part(p) }} /></span>}{j.bay}</span>); })}
       {show === "3d" && <div className="absolute right-2 bottom-2 flex gap-1.5"><button type="button" className={tool} aria-label={t("Perkecil", "Zoom out")} onClick={() => scene.current?.zoom(1 / 1.35)}><ZoomOut aria-hidden className="size-5" /></button><button type="button" className={tool} aria-label={t("Perbesar", "Zoom in")} onClick={() => scene.current?.zoom(1.35)}><ZoomIn aria-hidden className="size-5" /></button><button type="button" className={tool} aria-label={t("Kembali ke pandangan awal", "Back to the first view")} onClick={() => scene.current?.home()}><RotateCcw aria-hidden className="size-5" /></button></div>}

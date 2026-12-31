@@ -19,6 +19,7 @@ import { carPose, costs, driverRating, facing, fareOf, goalCoins, goalOf, goals,
 import { CarSelect } from "./car-care";
 import { picture } from "./race-street";
 import { dress } from "./school-window";
+import { ShopTools, useShopName } from "./shop-corner";
 
 type Scene = Awaited<ReturnType<typeof import("../../../scripts/taxi/live.js")["createTaxi"]>>;
 const says: Record<FaultId, Text> = { crash: ["Menabrak", "Crash"], red: ["Menerobos lampu merah", "Ran a red light"], curb: ["Naik trotoar", "Drove on the sidewalk"], fast: ["Terlalu kencang", "Too fast"] };
@@ -166,7 +167,7 @@ const thanks = (rating: number): Text => (rating >= 50 ? ["Bintang lima! Besok a
 /** S138 to S140. The online taxi, from the office to the receipt. */
 export function TaxiWindow({ onClose }: { onClose: () => void }) {
   const { state, act, pending } = useGame(), { t, lang } = useLang(), [pick, setPick] = useState(() => (state.cars.find((c) => c.place) ?? state.cars[0]).id), car = state.cars.find((c) => c.id === pick) ?? state.cars[0];
-  const [on, setOn] = useState<{ o: Order; i: number; key: number; from: { seed: number; n: number; at: number } } | null>(null), [out, setOut] = useState<Outcome | null>(null), [lost, setLost] = useState<{ r: Ride; o: Order } | null>(null), title = t("Taxi online", "Online taxi"), close = (o: boolean) => { if (!o) onClose(); }, office = () => { setOn(null); setOut(null); setLost(null); }, back = (o: boolean) => { if (!o) office(); };
+  const [on, setOn] = useState<{ o: Order; i: number; key: number; from: { seed: number; n: number; at: number } } | null>(null), [out, setOut] = useState<Outcome | null>(null), [lost, setLost] = useState<{ r: Ride; o: Order } | null>(null), title = useShopName("taxi"), close = (o: boolean) => { if (!o) onClose(); }, office = () => { setOn(null); setOut(null); setLost(null); }, back = (o: boolean) => { if (!o) office(); };
   if (state.tutorial < TUTORIAL_DONE || state.level < TAXI.level) return <GameWindow open onOpenChange={close} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${TAXI.level}`, `Opens at level ${TAXI.level}`)}</p></GameWindow>;
   const go = (i: number) => { const { seed, n, at } = state.taxi; setOut(null); setLost(null); setOn((was) => ({ o: ordersOf(state.taxi, orderCount[3])[i], i, key: (was?.key ?? 0) + 1, from: { seed, n, at } })); }, face = (o: Order, text: Text) => <div className="mt-3 flex items-center gap-3 rounded-md bg-accent-soft p-2"><Avatar look={riders[o.rider].look} crop="face" className="size-11 shrink-0 rounded-pill bg-sky" /><p className="text-sm"><b>{riders[o.rider].name}</b><br />“{t(...text)}”</p></div>;
   if (out?.taxi) {
@@ -184,7 +185,7 @@ export function TaxiWindow({ onClose }: { onClose: () => void }) {
       <div data-testid="taxi-lost" className="rounded-md bg-warning-soft p-3 text-center"><p className="wide text-xl">{lost.r.over === "time" ? t("Kelamaan di jalan", "Too long on the road") : t("Penumpangnya turun duluan", "The passenger got out early")}</p><p className="mt-1 text-sm">{t("Tidak dibayar, tetapi rating dan mobilmu aman. Pelan-pelan saja, terutama di tikungan.", "No pay, but your rating and your car are safe. Take it easy, above all in the bends.")}</p></div>
       {face(lost.o, ["Aku pesan yang lain saja, ya.", "I think I will order another one."])}<Bill faults={lost.r.faults} late={lateOf(lost.o, lost.r.tick)} rating={ratingOf(lost.o, lost.r)} />
     </GameWindow>);
-  if (!on) return <GameWindow open onOpenChange={close} size="lg" title={title}><Office car={car.id} onCar={setPick} onGo={go} /></GameWindow>;
+  if (!on) return <GameWindow open onOpenChange={close} size="lg" title={title} tools={<ShopTools id="taxi" />}><Office car={car.id} onCar={setPick} onGo={go} /></GameWindow>;
   const finish = async (moves: number[]) => { const r = await act("finishTaxi", { n: on.from.n, pick: on.i, moves }, "finish-taxi"); if (r?.taxi) { setOut(r); play(r.taxi.rank !== undefined || r.taxi.goal ? "prize" : r.taxi.rating >= TAXI.good ? "win" : "shift"); } else office(); };
   return <GameWindow open onOpenChange={back} size="xl" title={t(`${riders[on.o.rider].name} ke ${places[on.o.to].name[0]}`, `${riders[on.o.rider].name}, to: ${places[on.o.to].name[1]}`)}><Drive key={on.key} o={on.o} car={car} from={on.from} onDone={finish} onFail={(r) => setLost({ r, o: on.o })} /></GameWindow>;
 }

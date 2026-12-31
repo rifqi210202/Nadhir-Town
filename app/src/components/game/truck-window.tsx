@@ -15,6 +15,7 @@ import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
 import { bodyName, HAUL, haulProfit, inGems, isBig, isFood, ROW, trucksBack, truckBays, truckJob, truckKinds, truckOffer, truckCount, truckOrders, truckRank, truckRanks, truckStep, truckStories, type Truck, type TruckOrder } from "@/game/trucks";
+import { ShopTools, useShopName } from "./shop-corner";
 
 /** The two ways to pay for a truck, coins or gems. Each needs a press of its own. */
 function PayTwo({ price, tag, what, go, children }: { price: number; tag: string; what: [string, string]; go: (gems: boolean, tag: string) => Promise<unknown>; children: React.ReactNode }) {
@@ -65,12 +66,12 @@ function Order({ o, pick, free }: { o: TruckOrder; pick: number; free: Truck[] }
 
 /** S146 and S147. Nadh Truck: the yard with your trucks, what people want to rent them for, every truck, and the ladder up to the UD. */
 export function TruckWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = "Nadh Truck", a = state.fleet, crowd = crowdOf("truck", a.seed, now), [page, setPage] = useState(0);
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), title = useShopName("truck"), a = state.fleet, crowd = crowdOf("truck", a.seed, now), [page, setPage] = useState(0);
   if (state.tutorial < TUTORIAL_DONE || state.level < HAUL.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${HAUL.level}`, `Opens at level ${HAUL.level}`)}</p></GameWindow>;
   if (out?.fleet) {
     const d = out.fleet, gift = d.rank !== undefined ? truckRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
     return (
-      <GameWindow open onOpenChange={(o) => !o && setOut(null)} size="sm" title={t("Hasil sewa", "What the rentals brought")} footer={<Button onClick={() => setOut(null)}>{t("Kembali ke Nadh Truck", "Back to Nadh Truck")}</Button>}>
+      <GameWindow open onOpenChange={(o) => !o && setOut(null)} size="sm" title={t("Hasil sewa", "What the rentals brought")} footer={<Button onClick={() => setOut(null)}>{t(`Kembali ke ${title}`, `Back to ${title}`)}</Button>}>
         <div data-testid="truck-result" data-profit={d.profit}>
           {gift && <div data-rank={d.rank} className="anim-pop mb-3 rounded-md border-2 border-coins bg-warning-soft p-3 text-center"><b className="wide text-lg">{t(`Naik nama: ${gift.name[0]}!`, `A better name: ${gift.name[1]}!`)}</b><p className="text-sm">{t(`Bayaran semua trukmu sekarang +${Math.round((gift.pay - 1) * 100)}%.`, `All your trucks now earn +${Math.round((gift.pay - 1) * 100)}%.`)}</p></div>}
           <ul className="grid gap-2">{d.rentals.map((x) => <li key={x.car} className="rounded-md bg-accent-soft p-2.5"><p className="flex flex-wrap items-center justify-between gap-x-3 font-bold"><span>{t(`Truk ${x.car}`, `Truck ${x.car}`)}: {t(...truckJob(x.job).name)}</span><Price amount={haulProfit(x)} currency="coins" /></p><p className="text-sm">{t(...truckStories[x.story].says)}</p></li>)}</ul>
@@ -81,8 +82,8 @@ export function TruckWindow({ onClose }: { onClose: () => void }) {
   const pages = Math.ceil(Math.min(truckBays.length, a.cars.length + 1) / ROW), at = Math.min(page, pages - 1), from = at * ROW, shown = a.cars.slice(from, from + ROW);
   const collect = async () => { const r = await act("collectTrucks", {}, "collect-trucks"); if (r?.fleet) { setOut(r); play(r.fleet.rank !== undefined ? "prize" : "win"); } };
   return (
-    <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title}>
-      <DepotPicture first={from + 1} cars={shown.map((c) => (!c.job || now >= c.job.end ? { kind: c.kind, body: c.body } : null))} />
+    <GameWindow open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="truck" />}>
+      <DepotPicture sign={state.names.truck} first={from + 1} cars={shown.map((c) => (!c.job || now >= c.job.end ? { kind: c.kind, body: c.body } : null))} />
       {!a.rentals && a.cars.every((c) => !c.job) && <p className="anim-pop mt-3 rounded-lg border-2 border-coins bg-warning-soft p-3 font-semibold">{t("Gudangnya siap, dan Colt L300 pertamamu sudah menunggu. Sewakan dulu, lalu ganti ke truk yang lebih besar kalau koin atau gemsnya cukup.", "The warehouse is ready, and your first Colt L300 is waiting. Rent it out, and trade up to a bigger truck once you have the coins or the gems.")}</p>}
       {back.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${back.length} truk sudah kembali`, `${back.length} ${back.length === 1 ? "truck is" : "trucks are"} back`)}</p><Button loading={pending === "collect-trucks"} onClick={collect}>{t("Ambil hasil", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}
       <section aria-label={t("Usahamu", "Your business")} className="mt-3 flex items-center gap-3 rounded-lg border-3 border-surface bg-linear-to-br from-[#ff8a1c] to-[#b8480a] p-3 text-on-hud shadow-pop"><TruckIcon className="size-14 shrink-0" /><div className="min-w-0 grow"><p className="wide text-lg leading-6">{t(...truckRanks[rank].name)}</p><p className="font-semibold">{t(`${formatAmount(a.rentals, lang)} kali disewa`, `Rented out ${formatAmount(a.rentals, lang)} ${a.rentals === 1 ? "time" : "times"}`)} · <span data-total={a.profit}>{t("untung", "profit")} {formatAmount(a.profit, lang)}</span></p>

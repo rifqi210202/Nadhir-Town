@@ -2,7 +2,7 @@
 import { memo } from "react";
 import type { BizId } from "@/game/biz";
 import type { Text } from "@/game/i18n";
-import { depthSort, iso, points, TILE } from "@/game/iso";
+import { depthSort, iso, points, RISE, TILE } from "@/game/iso";
 import { box, can, Shape, type Part } from "./art";
 
 const dark = "#26333f", rubber = "#3d4852", white = "#ffffff", cream = "#fff3d6", glass = "#bfe6f7", red = "#e8402c", gold = "#ffc823", blue = "#1f6fc4", steel = "#b4c2ce", wood = "#d9974f", leaf = "#3f9a35";
@@ -79,20 +79,27 @@ export function Sign({ x, y, z, w, c, ink, word }: ReturnType<Look["sign"]> & { 
   return <><polygon points={points([x, y, z], [x + w, y, z], [x + w, y, z + h / 39 + 0.1], [x, y, z + h / 39 + 0.1])} fill={c} stroke="#0003" strokeWidth={1} />
     <text transform={`matrix(1 .5 0 1 ${p.x + long / 2} ${p.y - 3.5 + long * 0.25})`} textAnchor="middle" className="wide" fontSize={Math.min(14.5, (long * 1.45) / word.length)} fill={ink}>{word}</text></>;
 }
+/** The name you gave it, on a board as wide as the house, on two lines when it is long. */
+function OwnSign({ x, y, z, w, c, ink, name }: ReturnType<Look["sign"]> & { name: string }) {
+  const words = name.toUpperCase().split(" "), cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]), lines = name.length > 9 && cuts.length ? cuts.sort((a, b) => Math.max(a[0].length, a[1].length) - Math.max(b[0].length, b[1].length))[0] : [words.join(" ")];
+  const wide = 3.3, from = Math.max(0.3, Math.min(3.75 - wide, x + w / 2 - wide / 2)), long = wide * TILE, size = Math.min(21, (long * 1.5) / Math.max(4, ...lines.map((l) => l.length))), high = (lines.length * size * 1.02 + 7) / RISE, p = iso(from, y + 0.04, z + high);
+  return <><polygon points={points([from, y + 0.04, z], [from + wide, y + 0.04, z], [from + wide, y + 0.04, z + high], [from, y + 0.04, z + high])} fill={c} stroke="#fff" strokeWidth={2.5} strokeLinejoin="round" />
+    {lines.map((l, i) => <text key={i} transform={`matrix(1 .5 0 1 ${p.x + long / 2} ${p.y + long / 4 + 3 + size * (0.86 + i * 1.02)})`} textAnchor="middle" className="wide" fontSize={size} fill={ink}>{l}</text>)}</>;
+}
 /** Poles and planks around a house the builders are busy with. */
 const scaffold = (h: number): Part[] => [...[0.15, 1.4, 2.65, 3.75].map((x) => box(x, 3.5, 0, 0.07, 0.07, h, wood)), ...[0.15, 1.6, 2.6].map((y) => box(3.75, y, 0, 0.07, 0.07, h, wood)), ...each(Math.floor(h / 0.9), (i) => [box(0.1, 3.42, 0.8 + i * 0.9, 3.75, 0.24, 0.07, "#e8b26a"), box(3.67, 0.1, 0.8 + i * 0.9, 0.24, 3.3, 0.07, "#e8b26a")]).flat()];
 const site: Part[] = [box(0.4, 0.4, 0, 3.1, 2.4, 0.16, "#c3ccd4"), box(0.4, 0.4, 0.16, 3.1, 0.16, 0.8, "#d98a5b"), box(0.4, 0.56, 0.16, 0.16, 2.24, 0.5, "#d98a5b"), box(1.2, 1.5, 0.16, 0.7, 0.5, 0.3, "#d98a5b"), box(2.3, 1.2, 0.16, 0.18, 0.18, 1.9, gold), box(1.1, 1.22, 2.06, 2.4, 0.14, 0.14, gold), box(1.25, 1.26, 1.4, 0.04, 0.04, 0.66, dark), box(1.05, 1.1, 1.14, 0.45, 0.36, 0.26, red), can(3, 3.3, 0, 0.17, 0.34, "#ff8a1f", 0.25), can(0.7, 3.3, 0, 0.17, 0.34, "#ff8a1f", 0.25)];
 
 /** One business, finished or with builders around it. Level 0 is a building site. */
-export const BizArt = memo(function BizArt({ id, level, busy, lang }: { id: BizId; level: number; /** The builders are here. */ busy?: boolean; lang: "id" | "en" }) {
+export const BizArt = memo(function BizArt({ id, level, busy, lang, name }: { /** The name you gave it. */ name?: string; id: BizId; level: number; /** The builders are here. */ busy?: boolean; lang: "id" | "en" }) {
   if (!level) return <g>{depthSort(site).map((p, i) => <Shape key={i} p={p} />)}</g>;
   const k = looks[id], sign = k.sign(level), star = iso(3.7, 0.25, 3.1);
-  return <g>{depthSort([...k.parts(level), ...trim(level)]).map((p, i) => <Shape key={i} p={p} />)}<Sign {...sign} word={k.word[lang === "id" ? 0 : 1]} />
+  return <g>{depthSort([...k.parts(level), ...trim(level)]).map((p, i) => <Shape key={i} p={p} />)}{name ? <OwnSign {...sign} name={name} /> : <Sign {...sign} word={k.word[lang === "id" ? 0 : 1]} />}
     {level > 4 && <g><path d={`M${star.x} ${star.y}V${star.y + 119}`} stroke={dark} strokeWidth={3} /><path transform={`translate(${star.x} ${star.y - 6})`} d="m0-17 5 10.500 11.500 1.600-8.300 8.100 2 11.500L0 9.200l-10.200 5.500 2-11.500-8.300-8.100L-5-6.500Z" fill={gold} stroke="#9a5b00" strokeWidth={2} strokeLinejoin="round" /></g>}
     {busy && depthSort(scaffold(2)).map((p, i) => <Shape key={`s${i}`} p={p} />)}</g>;
 });
 /** Framed, for a card. */
-export function BizPicture({ id, level = 1, lang, className }: { id: BizId; level?: number; lang: "id" | "en"; className?: string }) {
+export function BizPicture({ id, level = 1, lang, name, className }: { name?: string; id: BizId; level?: number; lang: "id" | "en"; className?: string }) {
   const high = Math.max(...[...looks[id].parts(level)].map((p) => (p.z ?? 0) + p.h)), top = -Math.max(level > 4 ? 84 : 60, high * 39 - 4), h = 140 - top;
-  return <svg aria-hidden viewBox={`${-140} ${top} 280 ${h}`} className={className} preserveAspectRatio="xMidYMax meet"><polygon points={points([0, 0], [4, 0], [4, 4], [0, 4])} fill="#c3ccd4" /><polygon points={points([0.12, 0.12], [3.88, 0.12], [3.88, 3.88], [0.12, 3.88])} fill="#dfe6ec" /><BizArt id={id} level={level} lang={lang} /></svg>;
+  return <svg aria-hidden viewBox={`${-140} ${top} 280 ${h}`} className={className} preserveAspectRatio="xMidYMax meet"><polygon points={points([0, 0], [4, 0], [4, 4], [0, 4])} fill="#c3ccd4" /><polygon points={points([0.12, 0.12], [3.88, 0.12], [3.88, 3.88], [0.12, 3.88])} fill="#dfe6ec" /><BizArt id={id} level={level} lang={lang} name={name} /></svg>;
 }

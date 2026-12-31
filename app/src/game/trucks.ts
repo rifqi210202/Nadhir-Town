@@ -59,6 +59,12 @@ const work = [
   { id: "nightfood", body: "snack", name: ["Jajanan di pasar malam", "Snacks at the night market"], says: ["Parkir di sebelah bianglala, tempat paling ramai.", "Parked next to the Ferris wheel, the best spot of all."], min: 180, pay: 1350, cost: 240, need: 2 },
   { id: "gig", body: "coffee", name: ["Kopi di konser musik", "Coffee at a concert"], says: ["Vokalisnya pesan tiga gelas tanpa gula.", "The singer orders three cups without sugar."], min: 240, pay: 1750, cost: 290, need: 3 },
   { id: "festival", body: "snack", name: ["Festival jajanan kota", "The food festival of the town"], says: ["Seharian penuh, dan juri lombanya suka pedas.", "A whole day, and the judges like it hot."], min: 480, pay: 2900, cost: 420, need: 5 },
+  { id: "plants", body: "veg", name: ["Tanaman hias ke pameran", "House plants to the flower show"], says: ["Kaktusnya duduk sendiri, tidak ada yang mau dekat.", "The cactus rides alone. Nobody wants to sit next to it."], min: 40, pay: 390, cost: 55, need: 0 },
+  { id: "market", body: "coffee", name: ["Kopi di pasar kreatif", "Coffee at the craft market"], says: ["Cangkirnya buatan tangan, antreannya juga panjang.", "Hand-made cups, and a very long queue."], min: 90, pay: 740, cost: 150, need: 0 },
+  { id: "office", body: "moving", name: ["Pindahan kantor", "Move an office"], says: ["Dua puluh kursi putar, dan semuanya ikut berputar.", "Twenty swivel chairs, all of them swiveling."], min: 180, pay: 1300, cost: 150, need: 2 },
+  { id: "icecream", body: "fish", name: ["Es krim ke pulau wisata", "Ice cream to the holiday island"], says: ["Berpacu dengan matahari.", "A race against the sun."], min: 210, pay: 1500, cost: 190, need: 3 },
+  { id: "horses", body: "live", name: ["Kuda ke arena berkuda", "Horses to the riding club"], says: ["Empat tenaga kuda tambahan di belakang.", "Four extra horsepower in the back."], min: 270, pay: 1900, cost: 240, need: 4 },
+  { id: "fashion", body: "stage", name: ["Panggung peragaan busana", "The catwalk of a fashion show"], says: ["Jangan sampai ada gaun yang kusut.", "Not one dress may crease."], min: 360, pay: 2500, cost: 290, need: 5 },
 ] as const satisfies readonly { id: string; body: TruckBody; name: Text; says: Text; min: number; pay: number; cost: number; need: number }[];
 export type TruckJobId = (typeof work)[number]["id"];
 export const truckJobs: readonly { id: TruckJobId; body: TruckBody; name: Text; says: Text; min: number; pay: number; cost: number; need: number }[] = work;

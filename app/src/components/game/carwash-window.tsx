@@ -16,6 +16,7 @@ import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
+import { ShopTools, useShopName } from "./shop-corner";
 
 /** Somebody who waits: the car, what it wants, and what it brings. Press to choose. */
 function Waiting({ c, on, crew, washes, now, full, onPick }: { c: Customer; on: boolean; crew: Crew; washes: number; now: number; full: boolean; onPick: () => void }) {
@@ -44,7 +45,7 @@ function Prices({ washes }: { washes: number }) {
 
 /** S157 and S158. The car wash: ten bays in 3D, the customers who wait, and the bills. */
 export function CarWashWindow({ onClose }: { onClose: () => void }) {
-  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), [picked, setPicked] = useState<number[]>([]), [crew, setCrew] = useState<Crew>(1), title = t("Cuci Mobil Kinclong", "Kinclong Car Wash"), w = state.carwash;
+  const { state, act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), [out, setOut] = useState<Outcome | null>(null), [picked, setPicked] = useState<number[]>([]), [crew, setCrew] = useState<Crew>(1), title = useShopName("wash"), w = state.carwash;
   if (state.tutorial < TUTORIAL_DONE || state.level < CARWASH.level) return <GameWindow open onOpenChange={(o) => !o && onClose()} size="sm" title={title}><p className="flex items-center justify-center gap-1.5 py-8 text-muted"><Lock aria-hidden className="size-4" />{t(`Terbuka di level ${CARWASH.level}`, `Opens at level ${CARWASH.level}`)}</p></GameWindow>;
   if (out?.wash) {
     const d = out.wash, gift = d.rank !== undefined ? washRanks[d.rank] : null, row = (k: string, coins: number, credits = 0) => <div className="flex items-center justify-between gap-3 py-1"><dt>{k}</dt><dd className="flex gap-2">{coins < 0 ? <span className="font-bold tabular-nums">−{formatAmount(-coins, lang)}</span> : <Price amount={coins} currency="coins" />}{!!credits && <Price amount={credits} currency="credits" />}</dd></div>;
@@ -65,8 +66,8 @@ export function CarWashWindow({ onClose }: { onClose: () => void }) {
   const stat = (Icon: typeof Users, name: string, value: string, id: string) => <div data-stat={id} className="flex items-center gap-2 rounded-md bg-surface-sunken p-2"><Icon aria-hidden className="size-6 shrink-0 text-accent" /><span className="min-w-0 leading-4.5"><span className="block text-xs text-muted">{name}</span><b className="text-sm">{value}</b></span></div>;
   const chip = "relative grid h-11 min-w-11 cursor-pointer place-items-center rounded-pill border-2 px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-45";
   return (
-    <GameWindow key="wash" open onOpenChange={(o) => !o && onClose()} size="xl" title={title}>
-      <CarWashView cars={w.cars} now={now} />
+    <GameWindow key="wash" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="wash" />}>
+      <CarWashView sign={state.names.wash} cars={w.cars} now={now} />
       {done.length > 0 && <div className="anim-pop mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-coins bg-warning-soft p-3"><p className="font-bold">{t(`${done.length} mobil sudah kinclong`, `${done.length} ${done.length === 1 ? "car is" : "cars are"} shiny clean`)}</p><Button loading={pending === "collect-wash"} onClick={collect}>{t("Ambil bayaran", "Collect")}<Price amount={sum} currency="coins" className="text-on-cta!" /></Button></div>}
       {!w.washes && !w.cars.length && <p className="anim-pop mt-3 rounded-lg border-2 border-coins bg-warning-soft p-3 font-semibold">{t("Tempat cucinya sudah buka! Pilih mobil yang antre, tentukan jumlah pekerjanya, lalu tekan Cuci.", "The car wash is open! Choose cars from the queue, decide how many workers they get, then press Wash.")}</p>}
       <CrowdSign id="wash" at={(x) => crowdLevel(crowdAt(w.seed, x))} now={now} className="mt-3" />

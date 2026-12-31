@@ -26,6 +26,7 @@
     "works": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/works/render.mjs",
     "audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audio/render.mjs",
     "interior": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/interior/render.mjs",
+    "goods": "node scripts/goods/render.mjs",
     "city": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/city/render.mjs",
     "contrast": "python3 scripts/contrast.py ../replica/design/tokens.json"
   },

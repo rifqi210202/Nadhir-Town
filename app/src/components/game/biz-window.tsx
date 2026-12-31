@@ -16,10 +16,12 @@ import { climateNow, type ClimateId } from "@/game/climate";
 import type { OwnedCar } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { iso, points, SPRITE } from "@/game/iso";
+import { nameOf } from "@/game/names";
 import { useGame, useNow } from "@/game/store";
 import { Area, Tree } from "./art";
 import { BizArt, BizPicture } from "./biz-art";
 import { lookOf } from "./climate-looks";
+import { ShopTools } from "./shop-corner";
 
 /** Plots of 4 tiles, a street of 2.2 under every row. */
 const DX = 4.3, DY = 6.2, WIDE = DX * biz.COLS - 0.3, VIEW = { x: -610, y: -160, w: 1200, h: 770 };
@@ -74,8 +76,8 @@ export function BizWindow({ onClose, onGuest }: { onClose: () => void; /** To th
             <Ground climate={climate} rows={s.rows} />
             {[0, 1, 2].map((r) => <div key={r}>
               <svg aria-hidden viewBox={box} className={layer}>{biz.plots.filter((p) => p.row === r).map((p) => { const { x, y } = corner(p), at = iso(x, y), b = s.plots[p.id]; return <g key={p.id}>
-                {(from ? from === p.id : pick === p.id) && <polygon points={points([x, y], [x + 4, y], [x + 4, y + 4], [x, y + 4])} fill="#ffc823" fillOpacity={0.45} stroke="#ffc823" strokeWidth={6} strokeLinejoin="round" />}{b && <g transform={`translate(${at.x} ${at.y})`}><BizArt id={b.id} level={biz.levelOf(b, now)} busy={!!biz.working(b, now)} lang={lang} /></g>}</g>; })}</svg><Traffic car={cars[r]} row={r} /></div>)}
-            {biz.plots.map((p) => { const { x, y } = corner(p), b = s.plots[p.id], k = b && biz.kindOf(b.id), shut = p.row >= s.rows, no = biz.plots.indexOf(p) + 1, job = b && biz.working(b, now), ripe = full.includes(p.id), c = spot(x + 2, y + 2); let tag: ReactNode = null, label = "";
+                {(from ? from === p.id : pick === p.id) && <polygon points={points([x, y], [x + 4, y], [x + 4, y + 4], [x, y + 4])} fill="#ffc823" fillOpacity={0.45} stroke="#ffc823" strokeWidth={6} strokeLinejoin="round" />}{b && <g transform={`translate(${at.x} ${at.y})`}><BizArt name={state.names[`biz:${b.id}`]} id={b.id} level={biz.levelOf(b, now)} busy={!!biz.working(b, now)} lang={lang} /></g>}</g>; })}</svg><Traffic car={cars[r]} row={r} /></div>)}
+            {biz.plots.map((p) => { const { x, y } = corner(p), b = s.plots[p.id], k = b && { ...biz.kindOf(b.id), name: nameOf(state, `biz:${b.id}`) }, shut = p.row >= s.rows, no = biz.plots.indexOf(p) + 1, job = b && biz.working(b, now), ripe = full.includes(p.id), c = spot(x + 2, y + 2); let tag: ReactNode = null, label = "";
               if (from) { if (shut) return null; label = from === p.id ? t("Tetap di sini", "Stay here") : b ? t(`Tukar dengan ${k!.name[0]}`, `Trade places with ${k!.name[1]}`) : t(`Pindah ke petak ${no}`, `Move to plot ${no}`); if (from !== p.id) tag = <span className={clsx(pin, "border-surface bg-accent text-on-accent")} style={spot(x + 2, y + 2, 0.6)}><ArrowLeftRight className="size-4" strokeWidth={3} /></span>; }
               else if (shut) { const row = biz.rows[p.row]; label = t(`Petak ${no}, belum dibeli`, `Plot ${no}, not bought yet`); if (p.row === s.rows) tag = <span className={clsx(pin, "border-surface bg-hud text-on-hud")} style={spot(x + 2, y + 2, 0.4)}>{state.level < row.level ? <><Lock className="size-3.5" strokeWidth={3} />Lv {row.level}</> : <Plus className="size-4" strokeWidth={3.5} />}</span>; }
               else if (!b) { label = t(`Petak ${no}, kosong`, `Plot ${no}, empty`); tag = <span className={clsx(pin, "size-8 justify-center border-surface bg-linear-to-b from-sky to-accent p-0! text-on-accent md:size-10")} style={spot(x + 2, y + 2, 0.1)}><Plus className="size-5 md:size-6" strokeWidth={3.5} /></span>; }
@@ -107,10 +109,10 @@ function Panel({ plot, now, busy, onMove }: { plot: string; now: number; busy: b
         <li key={k.id} data-kind={k.id} className="flex gap-2.5 rounded-md border-2 border-line bg-surface p-2 shadow-card"><BizPicture id={k.id} lang={lang} className={clsx("h-20 w-22 shrink-0 self-center rounded-md bg-sky", low && "opacity-55 grayscale")} />
           <div className="min-w-0 grow"><p className="leading-5 font-bold">{name}</p><p className="mb-1 text-sm leading-4.5 text-muted">{earn(k, biz.basePay(k, 1))}</p>{friends(k.id)}
             <div className="mt-1.5 flex min-h-9 flex-wrap items-center justify-between gap-x-2"><Price amount={k.price} currency="coins" />{low ? <span className="inline-flex items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {k.level}</span> : small(state.coins < k.price, `build-${k.id}`, t("Bangun", "Build"), t(`Bangun ${name}`, `Build ${name}`), () => act("buildBiz", { plot, id: k.id }, `build-${k.id}`))}</div></div></li>); })}</ul></section>); }
-  const k = biz.kindOf(b.id), tide = biz.tideOf(b.id, now), level = biz.levelOf(b, now), job = biz.working(b, now), left = biz.wait(b, now), to = level + 1, low = state.level < biz.stepLevel(k, to), price = biz.stepPrice(k, to), name = t(...k.name);
+  const k = biz.kindOf(b.id), tide = biz.tideOf(b.id, now), level = biz.levelOf(b, now), job = biz.working(b, now), left = biz.wait(b, now), to = level + 1, low = state.level < biz.stepLevel(k, to), price = biz.stepPrice(k, to), name = t(...nameOf(state, `biz:${k.id}`));
   return (
     <section aria-label={name} className={card}>
-      <div className="flex items-start gap-3"><BizPicture id={k.id} level={Math.max(1, level)} lang={lang} className="h-28 w-28 shrink-0 rounded-md bg-sky short:h-20 short:w-20" />
+      <div className="flex items-start gap-3"><BizPicture name={state.names[`biz:${k.id}`]} id={k.id} level={Math.max(1, level)} lang={lang} className="h-28 w-28 shrink-0 rounded-md bg-sky short:h-20 short:w-20" />
         <div className="min-w-0 grow"><h3 className="wide text-lg leading-6">{name}</h3>{level > 0 && <p><Stars n={level} /><span className="sr-only">{t(`Tingkat ${level} dari ${biz.BIZ.max}`, `Level ${level} of ${biz.BIZ.max}`)}</span></p>}<p className="mt-0.5 text-sm leading-4.5 text-muted">{t(...k.note)}</p></div></div>
       {level > 0 && <><p data-testid="biz-pay" className="mt-2 text-sm font-bold">{earn(k, biz.payOf(state, plot, now))}</p>{busy === b.id && <p className="mt-0.5 flex items-center gap-1 text-sm"><Flame aria-hidden className="size-4 fill-coins text-cta-edge" />{t(`Ramai hari ini, +${biz.BIZ.busy * 100}%`, `Busy today, +${biz.BIZ.busy * 100}%`)}</p>}{busy !== b.id && tide !== 0 && <p data-tide={tide} className="mt-0.5 flex items-center gap-1 text-sm"><Users aria-hidden className="size-4 text-accent" />{tide > 0 ? t(`Cukup ramai hari ini, +${biz.BIZ.tide * 100}%`, `A good day, +${biz.BIZ.tide * 100}%`) : t(`Sepi hari ini, −${biz.BIZ.tide * 100}%`, `A quiet day, −${biz.BIZ.tide * 100}%`)}</p>}</>}
       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-sm">{t("Cocok di sebelah:", "Goes well next to:")}</span>{friends(b.id)}</div>
@@ -120,7 +122,7 @@ function Panel({ plot, now, busy, onMove }: { plot: string; now: number; busy: b
       {!job && (level < biz.BIZ.max ? <div className="mt-2.5 rounded-md border-2 border-line bg-surface-sunken p-2.5"><p className="text-sm font-bold">{t(`Tingkat ${to}`, `Level ${to}`)}: {earn(k, biz.payOf(state, plot, now, to))}</p><div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><span className="flex flex-wrap items-center gap-x-3"><Price amount={price} currency="coins" /><span className="inline-flex items-center gap-1 text-sm"><Clock aria-hidden className="size-4" />{time(biz.stepTime(k, to))}</span></span>
         {low ? <span className="inline-flex items-center gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {biz.stepLevel(k, to)}</span> : small(state.coins < price, "biz-grow", t("Tingkatkan", "Upgrade"), t(`Tingkatkan ${name}`, `Upgrade ${name}`), () => act("growBiz", { plot, to }, "biz-grow"))}</div></div>
         : <p className="mt-2.5 flex items-center gap-1 text-sm font-bold text-success"><Star aria-hidden className="size-4.5 fill-coins text-cta-edge" />{t("Sudah tingkat tertinggi", "This is the highest level")}</p>)}
-      <Button size="sm" variant="secondary" className="mt-2.5" onClick={onMove}><ArrowLeftRight aria-hidden className="size-4.5" />{t("Pindahkan", "Move")}</Button>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2"><Button size="sm" variant="secondary" onClick={onMove}><ArrowLeftRight aria-hidden className="size-4.5" />{t("Pindahkan", "Move")}</Button><ShopTools plain id={`biz:${k.id}`} /></div>
     </section>
   );
 }

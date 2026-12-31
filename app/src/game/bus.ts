@@ -92,6 +92,7 @@ export const busTrade = (from: string, to: string) => (busModel(from).fuel === b
 export const lines = [
   { id: "bandung", name: "Bandung", km: 150, min: 30, fare: 18, need: 0 }, { id: "cirebon", name: "Cirebon", km: 220, min: 45, fare: 26, need: 10 }, { id: "semarang", name: "Semarang", km: 440, min: 90, fare: 46, need: 40 }, { id: "yogyakarta", name: "Yogyakarta", km: 540, min: 110, fare: 56, need: 80 },
   { id: "solo", name: "Solo", km: 560, min: 120, fare: 60, need: 130 }, { id: "surabaya", name: "Surabaya", km: 780, min: 180, fare: 86, need: 200 }, { id: "malang", name: "Malang", km: 850, min: 210, fare: 98, need: 300 },
+  { id: "lampung", name: "Lampung", km: 240, min: 60, fare: 34, need: 20 }, { id: "palembang", name: "Palembang", km: 600, min: 140, fare: 68, need: 160 }, { id: "purwokerto", name: "Purwokerto", km: 330, min: 70, fare: 36, need: 60 }, { id: "madiun", name: "Madiun", km: 640, min: 150, fare: 72, need: 250 },
 ] as const satisfies readonly { id: string; name: string; km: number; min: number; fare: number; need: number }[];
 export type LineId = (typeof lines)[number]["id"];
 export type Line = { id: LineId; name: string; km: number; min: number; fare: number; need: number };

@@ -8,6 +8,7 @@ import { Price } from "@/components/ui/currency";
 import { formatAmount, formatTime } from "@/components/ui/format";
 import { AirIcon, BrakeIcon, BucketIcon, CamperIcon, EngineIcon, HammerIcon, OilIcon, PaintIcon, PlugIcon, SeatIcon, ShineIcon, TireIcon, WrenchIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
+import { ShopTools } from "./shop-corner";
 import { useToast } from "@/components/ui/toast";
 import { BAY_FASTER, bayTime, refitPrice, specialOf, specials, suits } from "@/game/bays";
 import * as cat from "@/game/catalog";
@@ -63,7 +64,7 @@ export function JobsWindow({ bay, onClose }: { bay: string; onClose: () => void 
   }
   const hired = crew.filter((w) => w.id in state.crew).length;
   return (
-    <GameWindow open onOpenChange={change} title={t("Pilih pekerjaan", "Pick a job")} tabs={[
+    <GameWindow open onOpenChange={change} title={t("Pilih pekerjaan", "Pick a job")} tools={<ShopTools id="garage" />} tabs={[
       { value: "jobs", label: t("Pekerjaan", "Jobs"), content: <JobList bay={bay} blocked={!!run} onClose={onClose} /> },
       { value: "crew", label: t(`Karyawan (${hired} dari ${crew.length})`, `Employees (${hired} of ${crew.length})`), content: <CrewList /> },
       { value: "skill", label: t("Keahlian", "Mastery"), content: <SkillList /> },
