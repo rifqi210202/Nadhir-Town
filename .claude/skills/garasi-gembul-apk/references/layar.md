@@ -128,7 +128,7 @@ Kode tampilan web ada di `app/src/components`. Baca file layarnya sebelum membua
 | S133 | `DynoRun` | `game/dyno-window.tsx:58` | The car on the rollers. The gas is held by finger, mouse or space bar, and only how long it was held is told to the engine of the game |
 | S134 | `DynoSheet` | `game/dyno-window.tsx:113` | The sheet, what the upgrade brought, and what it paid |
 | S135 | `Hall` | `game/school-window.tsx:56` | The hall: three licenses with four lessons each |
-| S135 | `SchoolWindow` | `game/school-window.tsx:171` | to S137. The driving school, from the hall to the report |
+| S135 | `SchoolWindow` | `game/school-window.tsx:172` | to S137. The driving school, from the hall to the report |
 | S136 | `Drive` | `game/school-window.tsx:90` | The lesson itself. Every change of the keys is written down, and the engine of the game drives the lesson again from that |
 | S138 | `Office` | `game/taxi-window.tsx:59` | The office: your rating and rank, the prizes of the day, and three people who want a ride now |
 | S138 | `TaxiWindow` | `game/taxi-window.tsx:163` | to S140. The online taxi, from the office to the receipt |
@@ -291,7 +291,7 @@ Kolom aksi: aksi `engine.ts` yang dipanggil file itu.
 | `game/room-styles.tsx` | 26 |  | Height of the back walls, in tiles. |
 | `game/room-window.tsx` | 5 |  | S10, the room itself. Trying is free; one button pays for what is new and puts it in. `loft` does the same for the second floor. |
 | `game/scene.tsx` | 34 |  | Which render shows a car that faces along +x (0), +y (90), -x (180) or -y (270). |
-| `game/school-window.tsx` | 33 | finishLesson | S135 to S137. The driving school, from the hall to the report. |
+| `game/school-window.tsx` | 34 | finishLesson | S135 to S137. The driving school, from the hall to the report. |
 | `game/screen-tools.tsx` | 3 |  | On the garage: round buttons beside the others. |
 | `game/season-tab.tsx` | 9 | seasonRest, seasonGift, seasonItem, seasonTask | S35. The event of the season: collect, do three tasks, trade for things that are never sold. |
 | `game/secret.tsx` | 17 | saveContact, meetSecret, seeSecret, stampSecret | The mark of a rare friend. |

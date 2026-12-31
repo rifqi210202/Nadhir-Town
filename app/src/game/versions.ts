@@ -9,6 +9,7 @@ export const versions: Version[] = [
     ["Saat HP dimiringkan, tab pindah ke bilah judul, jadi toko, dealer, dan jendela lain mendapat lebih banyak tempat.", "With the phone on its side the tabs move into the title bar, so the shop, the dealers and other windows get more room."],
     ["Peta kunjungan dan test drive memenuhi layar. Panah kecil di bawah jendela memberi tahu kalau isinya masih ada.", "The town map and the test drive fill the screen. A small arrow at the bottom of a window tells you there is more."],
     ["Kartu tetangga tidak lagi menutupi tombol Pulang saat HP dimiringkan.", "The card of a neighbor no longer covers the Go home button when the phone is on its side."],
+    ["Di sekolah mengemudi, HP yang dimiringkan sekarang punya tombol Ulang dari awal, Lihat contoh, dan Coba sendiri.", "In the driving school a phone on its side now has the buttons Start over, Watch first and Try it yourself."],
     ["Ketukan ganda di Mystery Box dan Pasar mobil tidak lagi mengenai tombol di bawahnya, jadi koin tidak terpakai tanpa sengaja.", "A double tap in the Mystery Box and the car market no longer hits the button below, so no coins are spent by accident."]] },
   { id: "2.20", date: "2026-12-30", name: ["Distrik Bensin", "The Petrol District"], changes: [
     ["Distrik Bensin di Peta kunjungan: 34 dealer merek mobil bensin, masing-masing dengan gedung yang berbeda, ditambah pom bensin dan pasar ban.", "The Petrol District on the map: 34 dealers of petrol car brands, each in a different building, with a petrol station and a tire market."],
