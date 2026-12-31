@@ -82,34 +82,34 @@ function JobList({ bay, blocked, onClose }: { bay: string; blocked: boolean; onC
     <>
       {specialOf(kind) && <p data-bay={kind} className="mb-3 flex items-center gap-2 rounded-md bg-success-soft p-2.5 text-sm font-semibold text-success"><Zap aria-hidden className="size-5 shrink-0" />{t(`${cat.item(kind).name[0]}: pekerjaan bertanda petir selesai ${BAY_FASTER * 100}% lebih cepat.`, `${cat.item(kind).name[1]}: jobs with a lightning bolt take ${BAY_FASTER * 100}% less time.`)}</p>}
       {hired.length > 0 ? (
-        <fieldset className="mb-2"><legend className="mb-1.5 font-semibold">{t("Siapa yang mengerjakan?", "Who does it?")}</legend>
+        <fieldset className="mb-2"><legend className="mb-1.5 font-semibold short:sr-only">{t("Siapa yang mengerjakan?", "Who does it?")}</legend>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {[null, ...hired].map((w) => { const off = w ? crewBusy(state, w.id, now) : busy >= cap; return (
-              <label key={w?.id ?? ""} className={clsx("relative flex w-28 shrink-0 cursor-pointer flex-col items-center rounded-md border-2 border-line p-2 text-center select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent", off && "opacity-60")}>
+              <label key={w?.id ?? ""} className={clsx("relative flex w-28 shrink-0 cursor-pointer flex-col items-center rounded-md border-2 border-line p-2 text-center select-none short:grid short:w-auto short:grid-cols-[auto_auto] short:gap-x-2 short:px-2.5 short:py-1 short:text-left hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent", off && "opacity-60")}>
                 <input type="radio" name="who" className="sr-only" checked={pick === (w?.id ?? "")} onChange={() => setPick(w?.id ?? "")} />
-                {w ? <Avatar look={w.look} crop="face" className="size-12 rounded-pill bg-sky" /> : <WrenchIcon className="size-12" />}
-                <span className="mt-1 text-sm leading-4 font-bold">{w ? w.name : t("Pekerja biasa", "Regular worker")}</span>
+                {w ? <Avatar look={w.look} crop="face" className="size-12 rounded-pill bg-sky short:row-span-2 short:size-9" /> : <WrenchIcon className="size-12 short:row-span-2 short:size-9" />}
+                <span className="mt-1 text-sm leading-4 font-bold short:mt-0.5">{w ? w.name : t("Pekerja biasa", "Regular worker")}</span>
                 <span className="mt-0.5 text-xs leading-4">{off ? t("Sedang sibuk", "Busy") : w ? perkText(w, state.crew[w.id], t) : t(`${cap - busy} dari ${cap} bebas`, `${cap - busy} of ${cap} free`)}</span>
               </label>); })}
           </div></fieldset>
       ) : <p className="mb-2 flex items-center gap-2 text-sm text-muted"><Users aria-hidden className="size-4" />{t(`${busy} dari ${cap} pekerja sibuk`, `${busy} of ${cap} workers busy`)}</p>}
       {full && <p role="status" className="mb-2 rounded-md bg-warning-soft p-3 text-sm text-warning">{who ? t(`${who.name} masih sibuk. Pilih orang lain dulu.`, `${who.name} is still busy. Pick somebody else.`) : t("Semua pekerja sibuk. Tunggu satu selesai, ajak karyawan, atau naik level.", "All workers are busy. Wait for one to finish, hire somebody, or level up.")}</p>}
-      <fieldset className="mt-3 flex flex-wrap gap-2"><legend className="sr-only">{t("Lama pekerjaan", "Length of the job")}</legend>{(Object.keys(lengths) as Length[]).map((id) => (
-        <label key={id} className="flex h-10 cursor-pointer items-center rounded-pill border-2 border-line-input bg-surface px-3 text-sm font-bold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="radio" name="job-length" aria-label={lengthNames[id][1]} className="sr-only" checked={length === id} onChange={() => setLength(id)} />{lengthNames[id][0]}</label>))}</fieldset>
-      <ul>
+      <fieldset className="mt-3 flex flex-wrap gap-2 upright:gap-1.5 short:mt-1"><legend className="sr-only">{t("Lama pekerjaan", "Length of the job")}</legend>{(Object.keys(lengths) as Length[]).map((id) => (
+        <label key={id} className="flex h-10 cursor-pointer items-center rounded-pill border-2 border-line-input bg-surface px-3 upright:px-2 short:h-9 text-sm font-bold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="radio" name="job-length" aria-label={lengthNames[id][1]} className="sr-only" checked={length === id} onChange={() => setLength(id)} />{lengthNames[id][0]}</label>))}</fieldset>
+      <ul className="short:grid short:grid-cols-2 short:gap-x-6">
         {cat.jobs.filter(lengths[length]).sort((a, b) => +suits(kind, b.id) - +suits(kind, a.id)).map((j) => {
           const mine = suits(kind, j.id), locked = state.level < j.level, short = state.coins < j.cost, name = t(...j.name), m = mastery(state.skill, j.id), x = jobWith(j, who, who && state.crew[who.id], m.level), ms = bayTime(x.ms, kind, j.id), better = "font-bold text-success";
           return (
-            <li key={j.id} data-suits={mine || undefined} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
+            <li key={j.id} data-suits={mine || undefined} className="flex items-center gap-3 border-b border-line py-3 last:border-0 short:py-2">
               <JobIcon job={j.id} className={clsx("size-10 shrink-0", locked && "opacity-40 grayscale")} />
               <div className="min-w-0 grow">
                 <p className="font-semibold">{name}</p>
                 <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted"><span className={clsx("inline-flex items-center gap-1", ms < j.ms && better)}>{mine ? <Zap role="img" aria-label={t("Cocok dengan lapak ini", "Made for this bay")} className="size-4 fill-coins text-cta-edge" /> : <Clock aria-hidden className="size-4" />}{formatTime(ms / 1000, lang)}</span><span>{t("Modal", "Costs")} {formatAmount(j.cost, lang)}</span><span className={clsx(x.xp > j.xp && better)}>+{x.xp} XP</span><SeasonBonus now={now} kind="job" id={j.id} /></p>
                 {!locked && <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted"><Levels level={m.level} /><span className="whitespace-nowrap">{m.goal ? `${formatAmount(m.done, lang)}/${formatAmount(m.goal, lang)}` : t(...levelNames[m.level])}</span></p>}
               </div>
-              <Price amount={seasonPay(now, "job", j.id, x.coins)} currency="coins" />
+              <div className="flex shrink-0 items-center gap-x-3 gap-y-1 max-md:flex-col max-md:items-end short:flex-col short:items-end"><Price amount={seasonPay(now, "job", j.id, x.coins)} currency="coins" />
               {locked ? <p className="inline-flex w-24 shrink-0 items-center justify-end whitespace-nowrap gap-1 text-sm font-semibold text-muted"><Lock aria-hidden className="size-4" />Level {j.level}</p>
-                : <Button size="sm" className="w-24" disabled={short || full || blocked} loading={pending === j.id} aria-label={short ? t(`${name}, koin kurang`, `${name}, not enough coins`) : t(`Mulai ${name}`, `Start ${name}`)} onClick={async () => { if (await act("startJob", { id: uid(), job: j.id, bay, ...(who && { crew: who.id }) }, j.id)) onClose(); }}>{t("Mulai", "Start")}</Button>}
+                : <Button size="sm" className="w-24" disabled={short || full || blocked} loading={pending === j.id} aria-label={short ? t(`${name}, koin kurang`, `${name}, not enough coins`) : t(`Mulai ${name}`, `Start ${name}`)} onClick={async () => { if (await act("startJob", { id: uid(), job: j.id, bay, ...(who && { crew: who.id }) }, j.id)) onClose(); }}>{t("Mulai", "Start")}</Button>}</div>
             </li>
           );
         })}

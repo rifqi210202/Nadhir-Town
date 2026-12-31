@@ -63,8 +63,8 @@ export function DealerCar({ week, offer: o, room, onRoom, onPick, onClose }: { w
           <Car3D inspect look={{ model: o.model, paint: o.paint, rim: o.rim }} name={m.name} />
           {own > 0 && <p className="pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 rounded-pill bg-success px-2.5 text-sm leading-7 font-bold text-on-success"><Check aria-hidden className="size-4" strokeWidth={3.5} />{t(`Punya ${own}`, `${own} owned`)}</p>}
           <button type="button" aria-label={t("Mobil sebelumnya", "Previous car")} onClick={() => go(-1)} className={clsx(arrow, "left-2")}><ChevronLeft aria-hidden className="size-6" strokeWidth={3} /></button>
-          <button type="button" aria-label={t("Mobil berikutnya", "Next car")} onClick={() => go(1)} className={clsx(arrow, "right-2")}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button></div>
-          <p className="mt-1 flex items-center justify-center gap-1.5 text-center text-sm text-muted short:text-xs"><Hand aria-hidden className="size-4 shrink-0" />{t("Geser untuk memutar, cubit untuk zoom.", "Drag to turn, pinch to zoom.")}</p></div>
+          <button type="button" aria-label={t("Mobil berikutnya", "Next car")} onClick={() => go(1)} className={clsx(arrow, "right-2 short:right-13")}><ChevronRight aria-hidden className="size-6" strokeWidth={3} /></button></div>
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-center text-sm text-muted short:hidden"><Hand aria-hidden className="size-4 shrink-0" />{t("Geser untuk memutar, cubit untuk zoom.", "Drag to turn, pinch to zoom.")}</p></div>
         <div className="min-w-0">
           <h3 className="wide text-xl leading-7 text-accent">{m.name}</h3>
           <p className="mt-2 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1"><RarityBadge rarity={m.rarity} /><span className="text-sm">{m.year} · {t(...classNames[m.class])} · {t(`Kelas ${cat.gradeOf(m.power)}`, `Class ${cat.gradeOf(m.power)}`)}</span></p>

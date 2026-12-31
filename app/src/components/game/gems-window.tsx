@@ -40,7 +40,7 @@ export function GemsWindow({ onClose }: { onClose: () => void }) {
       <div className="flex flex-wrap items-center gap-4 rounded-md border-2 border-line bg-accent-soft p-3"><GemIcon className="size-16 shrink-0" />
         <div className="min-w-0 grow basis-48"><p className="wide text-xl">{t(`${have} gems`, `${have} ${have === 1 ? "gem" : "gems"}`)}</p><p className="text-sm">{t("Langka, dan hanya didapat dari bermain. Gems tidak dijual dengan uang.", "Rare, and only earned by playing. Gems are never sold for money.")}</p></div></div>
       <h3 className="wide mt-4 text-lg">{t("Khusus gems", "Only for gems")}</h3>
-      <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{cat.items.filter((m) => m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={detail(m)} image={<ItemPicture item={m.id} />} price={m.gems!} currency="credits" state={stateOf(m)} onBuy={() => buy(m)} />)}</div>
+      <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4 short:grid-cols-3!">{cat.items.filter((m) => m.gems).map((m) => <ShopCard key={m.id} name={t(...m.name)} detail={detail(m)} image={<ItemPicture item={m.id} />} price={m.gems!} currency="credits" state={stateOf(m)} onBuy={() => buy(m)} />)}</div>
       <div className="mt-4 gap-4 max-md:space-y-4 md:grid md:grid-cols-2">
         <section aria-labelledby="gems-how"><h3 id="gems-how" className="wide text-lg">{t("Cara mendapatkannya", "How to earn them")}</h3>
           <ul>{ways.map(([how, n]) => <li key={how} className="flex items-center justify-between gap-3 border-b border-line py-1.5 last:border-0"><span>{how}</span><span className="inline-flex shrink-0 items-center gap-1 font-bold text-credits-ink">{n}<GemIcon className="size-5" /></span></li>)}</ul></section>

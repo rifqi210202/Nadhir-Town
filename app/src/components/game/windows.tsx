@@ -51,11 +51,13 @@ export function CarWindow({ onInsure, car, onClose, onPaint, onLivery, onPlate, 
   const m = cat.carModel(own.model), last = state.cars.length === 1, back = sellsFor(own), offer = marketPays(state, own, now), power = carPower(own), trip = tripOf(state, car), out = !!trip && now < trip.endsAt, learning = state.tutorial < TUTORIAL_DONE;
   const policy = say(own, now), dirty = canWash(own), washable = dirty && !learning && !["trip", "bet", "pump", "workshop"].includes(carStop(state, own, now) ?? "");
   return (
-    <GameWindow open onOpenChange={closer(onClose)} size="sm" title={m.name}>
-      <div className="relative"><CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} dirt={dirtLevel(own)} label={m.name} className="mb-3 rounded-md" carClass="max-w-80" />
+    <GameWindow open onOpenChange={closer(onClose)} size="md" title={m.name}>
+      <div className="short:grid short:grid-cols-[1fr_1.3fr] short:items-start short:gap-3"><div className="short:sticky short:top-0">
+      <div className="relative"><CarStage tall model={own.model} paint={own.paint} rim={own.rim} fit={own.fit} dirt={dirtLevel(own)} label={m.name} className="mb-3 rounded-md short:mb-1.5" carClass="max-w-80 short:max-w-[calc((100dvh-8.5rem)*1.3)]" />
         {washable && <Button className="absolute right-2 bottom-5" onClick={onWash}><SpongeIcon className="size-7" />{t("Cuci", "Wash")} <Price amount={washPay(own, state.level).coins} currency="coins" className="text-on-cta" /></Button>}</div>
       <div className="mb-1 flex justify-center"><RarityBadge rarity={m.rarity} /></div>
       <p className="text-center text-muted">{m.year} · {t(...classNames[m.class])} · {t(`Tenaga ${power} HP`, `${power} HP`)}{!own.place && ` · ${upstairs(state, own.id) ? t("di lantai 2", "on the second floor") : t("di gudang", "in storage")}`}</p>
+      </div><div className="min-w-0 short:[&>*:first-child]:mt-0">
       {trip ? (
         <div className="mt-3 rounded-md bg-accent-soft p-3 text-center">
           <p className="flex items-center justify-center gap-2 font-bold">{trip.rent ? <RentIcon className="size-7" /> : trip.ride ? <MapIcon className="size-7" /> : <ParcelIcon className="size-7" />}{t(...cat.delivery(trip.delivery).name)}</p>
@@ -76,7 +78,7 @@ export function CarWindow({ onInsure, car, onClose, onPaint, onLivery, onPlate, 
       ) : (
         <><div className="mt-3"><EngineWork car={own} /><CarCare car={own} />{state.level >= INSURE.level && !learning && !own.hit && <button type="button" onClick={onInsure} className="mb-3 flex min-h-11 w-full items-center gap-2 rounded-md border-2 border-line bg-surface px-3 py-1 text-left hover:border-accent hover:bg-accent-soft"><InsureIcon className="size-8 shrink-0" /><span className="min-w-0 grow leading-5"><b className="block">{t("Asuransi", "Insurance")}</b><span className="block text-sm text-muted">{policy ? `${policy.name}, ${policy.left}` : t("Belum diasuransikan", "Not insured")}</span></span><ChevronRight aria-hidden className="size-5 shrink-0" /></button>}</div><div className="grid grid-cols-4 gap-2">
           {([[PaintIcon, t("Cat", "Paint"), onPaint], [BodyIcon, t("Bodi", "Body"), () => onPart("body")], [GlassIcon, t("Kaca", "Windows"), () => onPart("glass")], [LampIcon, t("Lampu", "Lights"), () => onPart("lights")], [WheelIcon, t("Pelek", "Rims"), () => onPart("rims")], [TireIcon, t("Ban", "Tires"), () => onPart("tires")], [SpringIcon, t("Suspensi", "Ride"), () => onPart("suspension")], [EngineIcon, t("Mesin", "Engine"), onEngine]] as const).map(([Icon, name, open]) =>
-            <Button key={name} className="h-18! flex-col gap-0.5! px-0! text-sm!" onClick={open}><Icon className="size-8" />{name}</Button>)}
+            <Button key={name} className="h-18! flex-col gap-0.5! px-0! text-sm! short:h-15! short:gap-0!" onClick={open}><Icon className="size-8" />{name}</Button>)}
           <Button className="col-span-2 px-2!" disabled={!cat.wearsLivery(m.id)} onClick={onLivery}><LiveryIcon className="size-8" />Livery</Button>
           <Button className="col-span-2 px-2!" onClick={onPlate}><PlateIcon className="size-8" />{t("Pelat nomor", "Number plate")}</Button>
         </div>
@@ -91,7 +93,7 @@ export function CarWindow({ onInsure, car, onClose, onPaint, onLivery, onPlate, 
           <Button variant="ghost" className={clsx(last && "col-span-2")} disabled={last} onClick={() => setSelling(true)}><Tag aria-hidden className="size-5" />{last ? t("Mobil terakhir tidak bisa dijual", "Your last car cannot be sold") : t("Jual", "Sell")}</Button>
           {(learning || !own.place) && <p className="col-span-2 text-center text-sm text-muted">{learning ? t("Antar barang dan jalan-jalan terbuka setelah panduan.", "Deliveries and trips open after the tutorial.") : t("Taruh mobil ini di garasi dulu supaya bisa mengantar dan jalan-jalan.", "Park this car in the garage before it can go out.")}</p>}
         </div></>
-      )}
+      )}</div></div>
     </GameWindow>
   );
 }
@@ -129,7 +131,7 @@ export function CarShop({ tab, onClose, onCar, onMarket, onMap }: Win & { /** Th
     const st: ShopState = state.level < m.level ? { status: "locked", level: m.level } : pending === m.id ? { status: "buying" } : state.coins < m.price ? { status: "short", missing: m.price - state.coins } : { status: "available" };
     return <ShopCard key={m.id} badge={<RarityBadge rarity={m.rarity} />} name={m.name} detail={`${m.year} · ${t(`Tenaga ${m.power} HP`, `${m.power} HP`)} · ${t(`Tangki ${m.tank}`, `Tank ${m.tank}`)}${own ? ` · ${t(`Punya ${own}`, `${own} owned`)}` : ""}`} image={<CarStage model={m.id} paint={m.paint} />} price={m.price} currency="coins" state={st} onBuy={() => buy(m)} />;
   };
-  const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3";
+  const grid = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 short:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] short:gap-2";
   const shop = (list: cat.CarModel[]) => <div className={grid}>{list.map(card)}</div>;
   return (
     <GameWindow open onOpenChange={closer(onClose)} title={t("Toko", "Shop")} footer={state.tutorial < TUTORIAL_DONE ? undefined : <><p className="mr-auto text-sm">{t("Harga di toko selalu tetap. Di pasar bisa lebih murah.", "Shop prices never change. The market can be cheaper.")}</p><Button size="sm" variant="secondary" onClick={onMarket}><MarketIcon className="size-7" />{t("Pasar mobil", "Car market")}</Button></>} defaultTab={tab} tabs={[

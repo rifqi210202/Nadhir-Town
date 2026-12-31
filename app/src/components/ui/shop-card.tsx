@@ -32,9 +32,9 @@ export function ShopCard({ badge, name, detail, image, price, currency, state, o
         </div>
   );
   return (
-    <article className="select-none flex flex-col overflow-hidden rounded-md border-2 border-line bg-surface shadow-card">
-      <div className="relative">{image}{badge && <div className="absolute top-1.5 left-1.5 flex">{badge}</div>}</div>
-      <div className="flex grow flex-col gap-3 p-3">
+    <article className="select-none flex flex-col overflow-hidden short:grid short:grid-cols-[2fr_3fr] short:items-stretch rounded-md border-2 border-line bg-surface shadow-card">
+      <div className="relative short:grid short:items-center short:overflow-hidden short:bg-surface-sunken">{image}{badge && <div className="absolute top-1.5 left-1.5 flex">{badge}</div>}</div>
+      <div className="flex grow flex-col gap-3 p-3 short:gap-1.5 short:p-2">
         <div className="grow">
           <h3 className="leading-5 font-bold">{name}</h3>
           <p className="text-sm text-muted">{detail}</p>

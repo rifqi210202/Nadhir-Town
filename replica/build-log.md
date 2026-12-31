@@ -1277,6 +1277,21 @@ The owner asked for every petrol passenger car brand sold in Indonesia, with the
 - The town picture grew by eight rows. The pins are sized by the height of the map, so their size was scaled to keep them as they were.
 - Shapes come from one table row per car, like the electric cars. They follow the kind and the marks of the real car and are not exact copies.
 
+## v2.21: made to fit a phone
+
+The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing is cramped on it or on other usual Android phones, upright or on its side.
+
+- Checked at 360x786 and 786x360 (that phone), 786x304 (with an address bar), 360x640, 640x360, 412x915 and 915x412. This was a browser made to these sizes, not the phone itself.
+- On its side the tabs stand in the title bar. That gives every window with tabs about 50 px more of the 360.
+- `short:` means on its side. `upright:` and `tall:` are new and mean upright, and upright with room for one column of round buttons.
+- A window shows a small arrow while there is more below, because the owner could not tell whether a window was cut off or could be scrolled.
+- Playing every part at these sizes found real faults: the card of a neighbor covered the Go home button, the sign of the next plot covered a car, and the arrow for the next car lay on the zoom buttons.
+- The smallest step of the town map is 28rem wide on its side. The whole town in 280 px of height could not be read.
+- A window that closes under a double click hands the second half to the button below it. In the Mystery Box that bought another box. Buttons that spend or open something there now ignore a click with `detail` of 2.
+- On its side a message stands at the left, over the picture of a window, and only the newest one shows there. Without a window both show, or the stars of a customer would be missed.
+- The driving school hid "Start over" and "Try it yourself" on a phone on its side. They now stand on the picture, away from the car.
+- `e2e/android.mjs` keeps this from slipping back.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

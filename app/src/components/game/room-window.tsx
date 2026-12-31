@@ -37,7 +37,7 @@ export function RoomWindow({ loft, onClose }: { loft?: boolean; onClose: () => v
               const mine = ownsStyle(state, x), chain = "chain" in x, lock = !mine && !chain && state.level < x.level;
               return (
                 <label key={x.id} className="relative flex cursor-pointer flex-col items-center gap-1 rounded-md border-2 border-line bg-surface px-1 py-1.5 text-center shadow-card select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
-                  <input type="radio" name={kind} className="sr-only max-md:scroll-mt-60" checked={room[kind] === x.id} onChange={() => setRoom((r) => ({ ...r, [kind]: x.id }))} />
+                  <input type="radio" name={kind} className="sr-only max-md:scroll-mt-60 short:scroll-mt-16" checked={room[kind] === x.id} onChange={() => setRoom((r) => ({ ...r, [kind]: x.id }))} />
                   <RoomPicture floor={kind === "floor" ? (x.id as cat.RoomStyleId<"floor">) : room.floor} wall={kind === "wall" ? (x.id as cat.RoomStyleId<"wall">) : room.wall} className={clsx("w-full max-w-24", !mine && (lock || chain) && "opacity-60")} />
                   <span className="text-sm leading-4 font-bold">{t(x.name[0], x.name[1])}</span>
                   <span className="mt-auto flex min-h-5 items-center gap-1 text-sm font-semibold text-muted">

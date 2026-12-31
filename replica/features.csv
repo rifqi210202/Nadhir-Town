@@ -148,6 +148,7 @@ Wheelspin at the start of a race,racing,should,yes,yes,"S13; hold the gas and le
 "Petrol District: 34 petrol brands with 115 new cars, each brand with a building of its own on the map",places,should,unknown,yes,"S187, v2.20, owner request; prices and power are first guesses, no logos"
 "Petrol dealers: buy, price list, trade-in, service with fuel, tires and rims, three test drives a day, and staff",places,should,unknown,yes,"S187, v2.20, owner request; e2e parts petrol and petrolCity"
 "Petrol cars of the dealers in the gallery, the market and at the motor show, apart from electric cars",cars,should,unknown,yes,"S187, v2.20, owner request; no liveries yet"
+"Every screen laid out for the long Android phones of today, upright and on their side",platform,should,unknown,yes,"v2.21, owner request; e2e part android, checked in a browser at the sizes of an iQOO 15R"
 "A more realistic cartoon town with a tidy plan: 3D buildings, streets, cars, people and trees on even blocks",places,should,unknown,yes,"S54, v2.07, owner request; one photo of a 3D model, made with npm run city"
 "Import harbor: a ship with containers every week, choose one by its clues",places,could,unknown,no,"idea offered 2026-12-28"
 "Homes on the map for the race tracks and the workshop games",places,could,unknown,no,"idea offered 2026-12-28"

@@ -16,6 +16,7 @@ import { dealerOf, drivesLeft, FERRARI, ownBrand, promoOf, serviceBill, serviceN
 import { careOf, carStop, carWorth, tank, type OwnedCar } from "@/game/engine";
 import { serviceCut, shopAt } from "@/game/hrd";
 import { uid, useLang } from "@/game/i18n";
+import { useShort } from "@/game/screen";
 import { useGame, useNow } from "@/game/store";
 import type { Test } from "@/game/testdrive";
 import { careIcon, useStopText } from "./car-care";
@@ -42,16 +43,16 @@ export function usePromoText() {
 export function PromoBanner({ d, now, onRoom, className }: { d: Dealer; now: number; onRoom: (r: Room) => void; className?: string }) {
   const { lang, t } = useLang(), p = promoOf(d.id, now), x = usePromoText()(d, p);
   return (
-    <button type="button" data-promo={p.kind} onClick={() => onRoom(x.room)} className={clsx("flex w-full items-center gap-2.5 rounded-md border-2 border-coins bg-coins/20 px-2.5 py-1.5 text-left hover:brightness-97", className)}>
+    <button type="button" data-promo={p.kind} onClick={() => onRoom(x.room)} className={clsx("flex w-full items-center gap-2.5 rounded-md border-2 border-coins bg-coins/20 px-2.5 py-1.5 short:py-0.5 text-left hover:brightness-97", className)}>
       <span className="wide grid h-9 shrink-0 place-items-center rounded-md bg-danger px-2 text-base text-on-danger">{x.short}</span>
-      <span className="min-w-0 grow leading-4.5"><span className="block text-sm font-bold">{x.title}</span><span className="block text-xs">{t(`Promo minggu ini, ${formatDays((p.ends - now) / 1000, lang)} lagi`, `This week's offer, ${formatDays((p.ends - now) / 1000, lang)} left`)}<span className="max-sm:hidden">. {x.note}</span></span></span><Tag aria-hidden className="size-5 shrink-0" />
+      <span className="min-w-0 grow leading-4.5"><span className="block text-sm font-bold short:line-clamp-2 short:text-xs">{x.title}</span><span className="block text-xs short:hidden">{t(`Promo minggu ini, ${formatDays((p.ends - now) / 1000, lang)} lagi`, `This week's offer, ${formatDays((p.ends - now) / 1000, lang)} left`)}<span className="max-sm:hidden short:hidden">. {x.note}</span></span></span><Tag aria-hidden className="size-5 shrink-0" />
     </button>
   );
 }
 
 /** Service, trade-in and test drive for every dealer. The cars that are for sale come from the dealer's own window. */
 export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick, onPick, onClose }: { id: string; title: string; room: Room; onRoom: (r: Room) => void; top?: ReactNode; cars: ReactNode; carsFooter: ReactNode; /** The car of the dealer that is looked at. */ pick: string; onPick: (model: string) => void; onClose: () => void }) {
-  const { state, act, pending } = useGame(), { lang, t } = useLang(), toast = useToast(), now = useNow(1000), say = useStopText(), d = dealerOf(id), promo = promoOf(id, now), stock = stockOf(id, now), next = stock.find((o) => o.model === pick) ?? stock[0], stage = useRef<StageHandle>(null);
+  const { state, act, pending } = useGame(), { lang, t } = useLang(), flat = useShort(), toast = useToast(), now = useNow(1000), say = useStopText(), d = dealerOf(id), promo = promoOf(id, now), stock = stockOf(id, now), next = stock.find((o) => o.model === pick) ?? stock[0], stage = useRef<StageHandle>(null);
   const [mine, setMine] = useState<string | null>(null), [skip, setSkip] = useState<cat.CareId[]>([]), [drive, setDrive] = useState<string | null>(null), [test, setTest] = useState<{ model: string; r: Test } | null>(null), row = useRef<HTMLDivElement>(null), [paper, setPaper] = useState(false), [part, setPart] = useState<"rims" | "tires" | null>(null), left = drivesLeft(state, id, now), call = shopAt(state, id, now).jobs.some((j) => j.left > 0);
   const cost = (n: number) => formatAmount(n, lang), nameOf = (c: OwnedCar) => cat.carModel(c.model).name;
   /** Why a car cannot be worked on or handed over now. A car that needs service or has no fuel can. */
@@ -122,10 +123,11 @@ export function DealerHub({ id, title, room, onRoom, top, cars, carsFooter, pick
   }[room];
   const driven = stock.find((o) => o.model === drive) ?? null;
   if (part && car) return <PartWindow kind={part} car={car.id} onClose={() => setPart(null)} />;
+  const nav = <div ref={row} role="tablist" aria-label={title} onKeyDown={keys} className={clsx("grid grid-cols-5 gap-1 rounded-md bg-accent-soft p-1", flat ? "p-0.5" : "mb-3")}>{rooms.map(([r, a, b, Icon]) => <button key={r} type="button" role="tab" aria-selected={r === room} tabIndex={r === room ? 0 : -1} onClick={() => go(r)} className={clsx("relative flex min-h-11 short:min-h-9 items-center justify-center gap-1.5 rounded-md px-1 text-sm leading-4 font-bold", r === room ? "bg-accent text-on-accent" : "text-accent hover:bg-surface")}><Icon className="size-5 shrink-0 max-sm:hidden short:hidden lg:short:block" />{t(a, b)}{(r === hot || (r === "hrd" && call)) && <span aria-hidden className="absolute -top-0.5 right-1 short:top-0 size-3 rounded-pill border-2 border-surface bg-danger" />}</button>)}</div>;
   return (
-    <GameWindow open onOpenChange={(x) => !x && onClose()} size="xl" title={title} footer={footer}>
-      {!driven && <>{top}{!paper && <div className="mb-2 flex gap-2 max-sm:flex-col"><PromoBanner d={d} now={now} onRoom={go} className="min-w-0 sm:flex-1" /><Button size="sm" variant="secondary" className="shrink-0 px-2.5! sm:h-auto!" onClick={() => { setTest(null); setPaper(true); }}><BookIcon className="size-6" />{t("Brosur harga", "Price list")}</Button></div>}
-        {!paper && <div ref={row} role="tablist" aria-label={title} onKeyDown={keys} className="mb-3 grid grid-cols-5 gap-1 rounded-md bg-accent-soft p-1">{rooms.map(([r, a, b, Icon]) => <button key={r} type="button" role="tab" aria-selected={r === room} tabIndex={r === room ? 0 : -1} onClick={() => go(r)} className={clsx("relative flex min-h-11 items-center justify-center gap-1.5 rounded-md px-1 text-sm leading-4 font-bold", r === room ? "bg-accent text-on-accent" : "text-accent hover:bg-surface")}><Icon className="size-5 shrink-0 max-sm:hidden" />{t(a, b)}{(r === hot || (r === "hrd" && call)) && <span aria-hidden className="absolute -top-0.5 right-1 size-3 rounded-pill border-2 border-surface bg-danger" />}</button>)}</div>}</>}
+    <GameWindow open onOpenChange={(x) => !x && onClose()} size="xl" title={title} footer={footer} bar={flat && !driven && !paper ? nav : undefined}>
+      {!driven && <><div className="short:flex short:gap-2">{top}{!paper && <div className="mb-2 flex gap-2 short:min-w-0 short:flex-[1.3]"><PromoBanner d={d} now={now} onRoom={go} className="min-w-0 flex-1" /><Button size="sm" variant="secondary" aria-label={t("Brosur harga", "Price list")} className="h-auto! shrink-0 px-2.5! max-sm:flex-col max-sm:gap-0 max-sm:text-xs" onClick={() => { setTest(null); setPaper(true); }}><BookIcon className="size-6" />{t("Brosur", "Prices")}<span className="max-sm:hidden short:hidden">{t(" harga", "")}</span></Button></div>}</div>
+        {!paper && !flat && nav}</>}
       {test && room === "drive" && !driven && <section role="status" data-testid="test-result" className="anim-pop mb-3 rounded-md border-2 border-success bg-success/10 p-3"><h3 className="wide text-lg text-success">{t("Test drive selesai", "Test drive finished")}</h3><p className="text-sm">{t(`${cat.carModel(test.model).name} mencapai ${test.r.best} km/jam dan ${test.r.laps} putaran.`, `The ${cat.carModel(test.model).name} reached ${test.r.best} km/h and did ${test.r.laps} ${test.r.laps === 1 ? "lap" : "laps"}.`)}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => go("cars")}>{t("Lihat harganya", "See the price")}</Button><Button size="sm" variant="secondary" onClick={() => go("trade")}>{t("Tukar tambah", "Trade in")}</Button></div></section>}
       {paper && !driven ? <Brochure id={id} place="room" now={now} onBack={() => setPaper(false)} onPick={(m) => { onPick(m); setPaper(false); go("cars"); }} /> : room === "hrd" ? <HrdRoom key={id} brand={id} now={now} /> : room === "cars" ? cars : <div className={clsx(driven ? "short:h-full" : "grid gap-3 md:grid-cols-[1.25fr_1fr] short:grid-cols-[1.15fr_1fr]")}>
         <div className={clsx("min-w-0", driven && "short:h-full")}><DealerStage key={id} ref={stage} d={d} view={room === "service" ? "bay" : "lane"} bay={room === "service" ? car ?? null : null} lane={next} drive={driven} onDone={(r) => { setDrive(null); if (drive) setTest({ model: drive, r }); }} /></div>

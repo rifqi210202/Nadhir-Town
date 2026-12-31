@@ -4,8 +4,8 @@ import { Home, Minus, Plus } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLang } from "@/game/i18n";
 
-/** How wide the map is on a phone and on a computer, in rem. The first step is the whole map at once. */
-const STEPS = [[0, 0], [78, 112], [112, 160]] as const;
+/** How wide the map is on a phone, on a computer, and on a phone on its side, in rem. The first step is the whole map at once, but on its side that would be too small to press. */
+const STEPS = [[0, 0, 28], [78, 112, 78], [112, 160, 112]] as const;
 /** A map larger than its window. A finger scrolls it like any page, a mouse drags it, and the keyboard and a wheel work by themselves. `ratio` is width over height; `home` is the place to start from, in parts of the map. */
 export function DragMap({ ratio, home, start, className, children }: { ratio: number; home: { x: number; y: number }; /** Where the map opens, if not at home. */ start?: { x: number; y: number }; className?: string; children: ReactNode }) {
   const { t } = useLang(), view = useRef<HTMLDivElement>(null), town = useRef<HTMLDivElement>(null), [step, setStep] = useState(1), aim = useRef(start ?? home), drag = useRef<{ x: number; y: number; left: number; top: number; far: boolean } | null>(null), dragged = useRef(false), [held, setHeld] = useState(false);
@@ -22,7 +22,7 @@ export function DragMap({ ratio, home, start, className, children }: { ratio: nu
         onPointerUp={() => { drag.current = null; setHeld(false); }} onPointerCancel={() => { drag.current = null; setHeld(false); }} onDragStart={(e) => e.preventDefault()}
         onClickCapture={(e) => { if (dragged.current) { dragged.current = false; e.preventDefault(); e.stopPropagation(); } }}>
         <div className="relative grid place-items-center overflow-hidden pt-10" /* room for the highest pin, which does not shrink with the map */ style={{ width: "max-content", minWidth: "100cqw", minHeight: "100cqh" }}>
-          <div ref={town} data-testid="town" className="relative w-(--phone) md:w-(--desk) short:w-(--phone)" style={{ aspectRatio: ratio, "--phone": wide(STEPS[step][0]), "--desk": wide(STEPS[step][1]) } as React.CSSProperties}>{children}</div>
+          <div ref={town} data-testid="town" className="relative w-(--phone) md:w-(--desk) short:w-(--side)" style={{ aspectRatio: ratio, "--phone": wide(STEPS[step][0]), "--desk": wide(STEPS[step][1]), "--side": wide(STEPS[step][2]) } as React.CSSProperties}>{children}</div>
         </div>
       </div>
       <div className="absolute right-2 bottom-2 z-30 flex gap-1.5">

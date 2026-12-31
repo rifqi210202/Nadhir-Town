@@ -49,7 +49,7 @@ export function Chest({ open, className }: { open?: boolean; className?: string 
 export function ChestButton({ onPress }: { onPress: () => void }) {
   const { state } = useGame(), { lang, t } = useLang(), left = chestWait(state, useNow(1000)), time = left ? short(left, lang) : "";
   return (
-    <button type="button" onClick={onPress} aria-label={left ? t(`Peti emas, terbuka dalam ${formatTime(left / 1000, lang)}`, `Golden chest, opens in ${formatTime(left / 1000, lang)}`) : t("Peti emas, siap dibuka", "Golden chest, ready to open")} className="on-hud relative grid h-17 w-16 justify-items-center rounded-md hover:brightness-108 short:h-12 short:w-14">
+    <button type="button" onClick={onPress} aria-label={left ? t(`Peti emas, terbuka dalam ${formatTime(left / 1000, lang)}`, `Golden chest, opens in ${formatTime(left / 1000, lang)}`) : t("Peti emas, siap dibuka", "Golden chest, ready to open")} className="on-hud relative grid h-17 w-16 justify-items-center rounded-md hover:brightness-108 short:h-11 short:w-10 short:-my-0.5">
       <Chest className={clsx("w-15 drop-shadow-[0_4px_0_rgb(8_38_74/.35)] short:w-11", !left && "anim-hop")} />
       <span aria-hidden className={clsx("absolute bottom-0 rounded-pill border-2 border-surface px-1.5 text-xs leading-4 font-bold whitespace-nowrap tabular-nums", left ? "bg-hud text-on-hud" : "bg-danger text-on-danger")}>{left ? time : t("Buka!", "Open!")}</span>
     </button>
