@@ -1305,6 +1305,17 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - Test the sound is our own beat through filters: a factory radio has no bass and some noise, a full package has all of it.
 - Prices, wages and taxes are a first guess and were not tried over several real weeks.
 
+## v2.23: the car interior shop
+
+- The owner asked for a copy of the audio shop. Bays, team, books and bills are now one piece of code for both, and only what is sold differs. The audio shop kept its save and its action names.
+- The cars are closed bodies without an inside. A shader leaves out everything above the belt line, the same part is drawn again as a lid that swings open, and a cabin is built inside from the size of the car. So every car has one without a model of its own.
+- A mid-engined car gets two seats. Others get rows by the length of their cabin.
+- Only the preview in the shop shows the cabin. In the garage the windows are dark, so a new interior cannot be seen there.
+- The tenth plot (`lot9`) is a new block next to the race arena, at the end of the list, so older saves keep their spots. The name of a rival stands right behind it and covered the pin, so pins hang lower there.
+- On a phone the cabin sticks to the top of the panel. Before that the colors were below the picture, and nobody could see what a color did.
+- Wood, carbon and lights are not offered for every part: nobody sits on wood.
+- Prices and wages are a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

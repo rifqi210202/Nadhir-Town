@@ -3,6 +3,14 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.23", date: "2026-12-31", name: ["Spesialis Interior Mobil", "Car Interior Shop"], changes: [
+    ["Usaha baru: Spesialis Desain Interior Mobil. Beli lahannya di Toko dengan koin atau gems, tunggu gedungnya jadi atau percepat dengan gems, lalu layani pelanggan.", "A new business: the Car Interior Specialist. Buy the land in the Shop with coins or gems, wait for the building or speed it up with gems, then serve customers."],
+    ["Delapan pekerjaan: jok, setir, dasbor, panel pintu, karpet, plafon, lampu ambient, dan paket lengkap.", "Eight kinds of work: seats, steering wheel, dashboard, door panels, carpet, headliner, ambient light, and the full package."],
+    ["Empat belas bahan 3D dalam banyak warna, dari kain, kulit, suede, dan kayu sampai Alcantara, serat karbon, dan lampu bintang.", "Fourteen materials in 3D in many colors, from fabric, leather, suede and wood to Alcantara, carbon fiber and starlight."],
+    ["Atap mobil terbuka, jadi kabinnya terlihat dalam 3D. Bahan dan warna yang kamu pilih langsung tampak. Berlaku untuk semua mobil.", "The roof of the car opens, so you see its cabin in 3D. The material and color you choose show at once. It works for every car."],
+    ["Kabin mobilmu sendiri juga bisa diganti dengan koin atau gems, dan ada nilai nyamannya dari 0 sampai 100.", "You can redo the cabins of your own cars for coins or gems, and each gets a comfort score from 0 to 100."],
+    ["Toko interior punya karyawan, promo, dan tagihannya sendiri di jendela Keuangan.", "The interior shop has a team, promotions and bills of its own in the Finances window."],
+  ] },
   { id: "2.22", date: "2026-12-31", name: ["Spesialis Audio Mobil", "Car Audio Shop"], changes: [
     ["Usaha baru: Spesialis Audio Mobil. Beli lahannya di Toko dengan koin atau gems, lalu pasang audio di mobil pelanggan. Mobil dan alatnya 3D.", "A new business: the Car Audio Specialist. Buy the land in the Shop with coins or gems, then fit audio in customers' cars. The cars and the gear are in 3D."],
     ["Delapan layanan, dari head unit sampai Paket Full Audio, dengan delapan merek: Sony, Kenwood, Venom, Pioneer, JBL, Rockford Fosgate, Alpine, dan Focal.", "Eight services, from a head unit to the full package, by eight brands: Sony, Kenwood, Venom, Pioneer, JBL, Rockford Fosgate, Alpine and Focal."],

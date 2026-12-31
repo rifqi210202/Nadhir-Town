@@ -12,20 +12,22 @@ export const stageOf = (p) => (p >= 1 ? "done" : p < 0.15 ? "unpack" : p < 0.45 
 /** Where they stand then: along the car, next to it, and which way they look. */
 const spots = { unpack: [1.05, 0.62, 0.7], door: [0.25, 1.06, Math.PI], dash: [0.75, 1.02, Math.PI + 0.5], trunk: [-1.95, 0.35, Math.PI / 2], test: [0.1, 1.2, Math.PI + 0.2], done: [1.15, 1.1, 0.8] };
 
+/** What makes it the audio shop: the room, what stands on a cart, and what rises from a car that is ready. The interior shop has its own, see scripts/interior/live.js. */
+const AUDIO = { room: shop, piece: (c) => gear(c.item, c.color, c.tier), high: (c) => (c.item === "full" ? 0.62 : 0.78), sign: () => ["#ff5f8a", "#ffd23f", "#25bcd4", "#ffffff"].map(note), tints: TINTS, shirts: SHIRTS };
 /** Throws when the browser has no WebGL.
  * @param {HTMLCanvasElement} canvas
- * @param {{ calm?: boolean; onView?: (spots: { x: number; y: number }[]) => void }} [o] `onView` gets the place over every bay, as parts of the picture, whenever the camera moved. */
-export function createAudioShop(canvas, { calm = false, onView } = {}) {
+ * @param {{ calm?: boolean; kit?: any; onView?: (spots: { x: number; y: number }[]) => void }} [o] `onView` gets the place over every bay, as parts of the picture, whenever the camera moved. */
+export function createAudioShop(canvas, { calm = false, onView, kit = AUDIO } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.autoClear = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; detail.value = 420; layer.value = 9; ghost.value = 0; live.whirl.value = 0;
   const scene = new THREE.Scene(), front = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 1, 140), shine = mirror(renderer); scene.background = new THREE.Color("#86d45a"); scene.environment = front.environment = shine; scene.environmentIntensity = front.environmentIntensity = 0.35;
-  const raw = shop(), ground = melt(raw); raw.traverse((m) => m.geometry?.dispose()); scene.add(ground); light(scene); light(front).castShadow = false;
+  const raw = kit.room(), ground = melt(raw); raw.traverse((m) => m.geometry?.dispose()); scene.add(ground); light(scene); light(front).castShadow = false;
   const bays = BAYS.map(() => null); let list = [], ratio = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, w = 0, h = 0, yaw = 0, tilt = 28, zoom = 1, side = 0, view = "", drawn = 0, drawnAt = -9999, dirty = true, gone = false, built = false;
 
   /** A car with its cart, its gear and whoever works on it. */
   function bring(c) {
     const s = makeStand(c.look.model), [x, z] = BAYS[c.bay - 1], own = new THREE.Scene(), mid = (s.ends[0] + s.ends[1]) / 2; s.all.position.set(x - mid, 0.03, z); own.add(s.all); own.updateMatrixWorld(true);
-    const table = melt(cart(TINTS[c.bay - 1])), box = new THREE.Group().add(melt(gear(c.item, c.color, c.tier))), man = melt(installer(SHIRTS[c.by % SHIRTS.length], SKINS[c.by % SKINS.length])), notes = ["#ff5f8a", "#ffd23f", "#25bcd4", "#ffffff"].map((q) => melt(note(q))), group = new THREE.Group().add(table, box, man, ...notes), [cx, cz] = cartAt(c.bay - 1);
-    table.position.set(cx, 0.02, cz); box.position.set(cx, 0.79, cz); box.scale.setScalar(c.item === "full" ? 0.62 : 0.78); front.add(group);
+    const table = melt(cart(kit.tints[c.bay - 1])), box = new THREE.Group().add(melt(kit.piece(c))), man = melt(installer(kit.shirts[c.by % kit.shirts.length], SKINS[c.by % SKINS.length])), notes = kit.sign().map((q) => melt(q)), group = new THREE.Group().add(table, box, man, ...notes), [cx, cz] = cartAt(c.bay - 1);
+    table.position.set(cx, 0.02, cz); box.position.set(cx, 0.79, cz); box.scale.setScalar(kit.high(c)); front.add(group);
     const skin = c.skin ? skinOf(c.skin) : /^(nc-|f1-)/.test(c.look.model) ? stockSkin(c.look.model) : null;
     return { key: c.key, c, s, own, skin, group, table, box, man, notes, top: new THREE.Box3().setFromObject(s.up).max.y, from: x + s.ends[0] - mid, x, z };
   }
@@ -47,7 +49,7 @@ export function createAudioShop(canvas, { calm = false, onView } = {}) {
   };
   return {
     /** The cars in the bays. A car keeps its place until it is not in the list anymore.
-     * @param {{ key: string; bay: number; look: { model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; film?: string; neon?: string }; skin?: HTMLCanvasElement | null; item: string; color: string; tier: 0 | 1 | 2; by: number; start: number; end: number }[]} cars */
+     * @param {{ key: string; bay: number; look: { model: string; paint: string; rim?: string; body?: string; lights?: string; tires?: string; film?: string; neon?: string }; skin?: HTMLCanvasElement | null; item: string; color: string; tier: 0 | 1 | 2; mat?: string; by: number; start: number; end: number }[]} cars */
     show(cars) { list = cars; bays.forEach((b, i) => { const c = cars.find((q) => q.bay === i + 1); if (b && c?.key !== b.key) leave(i); else if (b && c) b.c = c; }); dirty = true; },
     /** Draws one moment. `now` is the clock of the game. On a slow machine it draws less sharp, and in the end only now and then. @param {number} now @param {number} frame */
     draw(now, frame) {
