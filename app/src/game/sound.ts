@@ -4,7 +4,7 @@ import { gasMotor } from "./ice.ts";
 import { useSyncExternalStore } from "react";
 import { hum, motors, startMotor, startSqueal, type Running } from "./motors";
 import { measure, shelf, songAfter, songName, SONGS, SONG_SIZE, type Song } from "./songs";
-import { telolet, teloletLength, telolets, barLength, effects, playBar, type Effect, type Mood } from "./synth";
+import { beat, telolet, teloletLength, telolets, barLength, effects, playBar, type Effect, type Mood } from "./synth";
 
 /** `song` is the player's own song that plays, or null for the tunes of the game. `volume` is for own songs only, from 0 to 100. */
 export type SoundChoice = { music: boolean; effects: boolean; song: string | null; volume: number };
@@ -142,6 +142,11 @@ export const LISTEN = 4200;
 /** From a place in time (0 to 1) to the rev bar. */
 export const gas = (k: number) => 0.15 + 0.5 * Math.max(0, 1 - Math.abs(k - 0.2) / 0.08) + 0.6 * Math.max(0, 1 - Math.abs(k - 0.4) / 0.09) + 0.85 * (k < 0.52 ? 0 : k < 0.85 ? (k - 0.52) / 0.33 : Math.max(0, 1 - (k - 0.85) / 0.15));
 export function hush() { if (!ear) return; clearInterval(ear.tick); ear.motor.stop(); ear = null; if (playing) wake(); }
+/** Plays the stereo of a car, see `beat`. Gives the seconds it lasts, or 0 when nothing can be heard now. */
+export function testStereo(v: Parameters<typeof beat>[3]): number {
+  hush(); wake(); if (!heard()) return 0;
+  try { const g = ctx!.createGain(); g.gain.value = 1; g.connect(bus!.track); const long = beat(ctx!, g, ctx!.currentTime + 0.05, v), end = ctx!.currentTime + long + 0.3; ear = { motor: { set() {}, bang() {}, stop() { g.gain.setTargetAtTime(0, ctx!.currentTime, 0.04); setTimeout(() => g.disconnect(), 400); } }, tick: setInterval(() => { if (ctx!.currentTime > end) hush(); }, 200) }; wake(); return long; } catch { ear = null; return 0; }
+}
 /** False when nothing can be heard now. */
 export function listen(model: string): boolean {
   hush(); wake(); if (!heard()) return false;

@@ -8,6 +8,8 @@ import { TRAVEL } from "./travel.ts";
 import { AID } from "./ambulance.ts";
 import { HAUL } from "./trucks.ts";
 import { CARWASH } from "./carwash.ts";
+import { AUDIO } from "./audio.ts";
+import { TAX } from "./tax.ts";
 import { ANGKOT } from "./angkot.ts";
 import { BUS } from "./bus.ts";
 import { companies, INSURE } from "./insure.ts";
@@ -63,6 +65,7 @@ export function opensAt(level: number): Opened {
     { what: ["Asuransi mobil", "Car insurance"], names: level === INSURE.level ? [["Menara Asuransi di Peta kunjungan", "Insurance Tower on the map"]] : companies.filter((c) => c.level === level).map((c) => [c.name, c.name] as const) },
     { what: ["Terminal Bus", "Bus Terminal"], names: level === BUS.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
     { what: ["Cuci mobil", "Car wash"], names: level === CARWASH.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
+    { what: ["Spesialis Audio Mobil", "Car audio specialist"], names: level === AUDIO.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] }, { what: ["Pajak", "Taxes"], names: level === TAX.level ? [["Bayar sebulan sekali di Keuangan", "Paid once a month under Finances"]] : [] },
     { what: ["Garasi Angkot", "Angkot Garage"], names: level === ANGKOT.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
     { what: ["Nadh Truck", "Nadh Truck"], names: level === HAUL.level ? [["Lahan usaha truknya dijual di Toko", "Land for the truck business, for sale in the shop"]] : [] },
     { what: ["Sewa ambulans", "Ambulances for hire"], names: level === AID.level ? [["Lahan rumah sakitnya dijual di Toko", "Land for the hospital, for sale in the shop"]] : [] },

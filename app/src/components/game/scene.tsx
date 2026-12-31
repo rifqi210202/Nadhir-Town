@@ -224,7 +224,7 @@ export function Scene({ state, now, onBay, onCar, onTrip, onAvatar, onPhoto, onL
             return (
               <div key={`care-${x.id}`} className={clsx("absolute w-max", ill(x.id) && "pointer-events-none")} style={{ left: c.x, top: c.y - 44, zIndex: 999, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: "bottom center" }}>
                 {ill(x.id) ? <span aria-hidden className="grid size-10 place-items-center rounded-pill border-3 border-danger bg-surface shadow-pop"><Icon className="size-6" /></span>
-                  : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? (energy(x.car).electric ? t("mengecas", "charging") : t("isi bensin", "filling up")) : shop!.what === "fix" ? t("perbaikan", "repair") : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
+                  : <BayMarker bay={x.name} icon={Icon} state={{ status: "working", job: stop === "pump" ? (energy(x.car).electric ? t("mengecas", "charging") : t("isi bensin", "filling up")) : shop!.what === "fix" ? t("perbaikan", "repair") : shop!.what === "audio" ? "audio" : t("servis", "service"), secondsLeft: (shop!.endsAt - now) / 1000, duration: (shop!.endsAt - shop!.startedAt) / 1000 }} onPress={() => onCar(x.id)} />}
               </div>);
           })}
           {/* A coin over everything that is full. It hangs over the front corner of a tall thing. */}

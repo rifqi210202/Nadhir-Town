@@ -89,3 +89,16 @@ export function playBar(c: Ctx, out: AudioNode, mood: Mood, bar: number, t: numb
     if (race && i % 2 === 0) tone(c, out, t, { f: 130, to: 48, at, len: 0.12, vol: 0.3 });
   }
 }
+
+/** Two bars of our own beat, as a car stereo would play them: `v` says how good that stereo is, from the factory radio to a car for contests. Gives back how long it lasts, in seconds. */
+export function beat(c: Ctx, out: AudioNode, t: number, v: { low: number; high: number; loud: number; clean: number; tuned: number }) {
+  const step = 60 / 104 / 2, cut = c.createBiquadFilter(), top = c.createBiquadFilter(), all = c.createGain(); cut.type = "highpass"; cut.frequency.value = 260 - v.low * 225; top.type = "lowpass"; top.frequency.value = 2300 + v.high * 13_500; all.gain.value = 0.5 + v.loud * 0.75; cut.connect(top).connect(all).connect(out);
+  if (v.tuned) { const wait = c.createDelay(0.3), back = c.createGain(), side = c.createStereoPanner(); wait.delayTime.value = 0.021; back.gain.value = 0.3 * v.tuned; side.pan.value = 0.8; all.connect(wait).connect(back).connect(side).connect(out); }
+  noise(c, out, t, { len: 32 * step, vol: 0.022 * (1 - v.clean), f: 900, q: 0.4 });
+  const bass = [40, 0, 40, 43, 0, 40, 47, 45, 36, 0, 36, 40, 0, 43, 45, 47], lead = [76, 0, 79, 81, 0, 79, 76, 74, 72, 0, 76, 79, 0, 84, 83, 79];
+  for (let i = 0; i < 32; i++) {
+    const at = i * step, k = i % 16; if (i % 4 === 0) tone(c, cut, t, { f: 130, to: 42, at, len: 0.24, vol: 0.55 }); if (i % 4 === 2) noise(c, cut, t, { at, len: 0.12, vol: 0.2, f: 1900, q: 0.7 }); noise(c, cut, t, { at, len: 0.035, vol: i % 2 ? 0.09 : 0.05, f: 9000 });
+    if (bass[k]) { tone(c, cut, t, { f: hz(bass[k]), at, len: step * 1.5, vol: 0.34, type: "triangle" }); tone(c, cut, t, { f: hz(bass[k] - 12), at, len: step * 1.5, vol: 0.3 * v.low }); } if (lead[k]) for (const d of [0, 12]) tone(c, cut, t, { f: hz(lead[k] + d), at, len: step * 1.4, vol: d ? 0.04 : 0.11, type: "triangle" });
+  }
+  return 32 * step;
+}
