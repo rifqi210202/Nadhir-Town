@@ -58,7 +58,7 @@ function More() {
     const look = () => { const r = here.current?.parentElement?.querySelector(":scope > [data-room]"); setMore(!!r && r.scrollHeight - r.clientHeight - r.scrollTop > 24); }, box = here.current?.parentElement;
     look(); const id = setInterval(look, 400); box?.addEventListener("scroll", look, true); return () => { clearInterval(id); box?.removeEventListener("scroll", look, true); };
   }, []);
-  return <div ref={here} aria-hidden data-more={more} className="pointer-events-none relative z-20 h-0">{more && <span className="anim-fade absolute inset-x-0 bottom-0 flex h-9 items-end justify-center bg-linear-to-t from-surface/90 to-transparent pb-1"><i className="grid size-6 place-items-center rounded-pill border-2 border-surface bg-accent text-on-accent shadow-card"><ChevronDown className="size-4" strokeWidth={3.5} /></i></span>}</div>;
+  return <div ref={here} aria-hidden data-below={more} className="pointer-events-none relative z-20 h-0">{more && <span className="anim-fade absolute inset-x-0 bottom-0 flex h-9 items-end justify-center bg-linear-to-t from-surface/90 to-transparent pb-1"><i className="grid size-6 place-items-center rounded-pill border-2 border-surface bg-accent text-on-accent shadow-card"><ChevronDown className="size-4" strokeWidth={3.5} /></i></span>}</div>;
 }
 
 /** Every menu in the game. Centered on wide screens, a bottom sheet on phones. */

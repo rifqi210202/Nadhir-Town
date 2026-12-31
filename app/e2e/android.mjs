@@ -16,7 +16,7 @@ export const android = async ({ kind, page, check, shot, patch, menu, button, cl
     await close();
     await menu("Toko"); await settle(400); await shot(`S08-android-${size}`); const part = await room(), cut = await hidden("[role=dialog] article:first-of-type button"); check(await wide() && part > 0.6 && !cut.length, `${size}: the shop leaves ${Math.round(part * 100)}% of the height for the cars, and the first price is in view`);
     // The arrow says that there is more, and goes at the end.
-    check(await dialog.locator("[data-more=true]").count() === 1, `${size}: an arrow shows that the shop goes on`); await dialog.locator("[data-room]").first().evaluate((e) => { e.scrollTop = e.scrollHeight; }); await settle(300); check(await dialog.locator("[data-more=true]").count() === 0, `${size}: and is gone at the end`); await close();
+    check(await dialog.locator("[data-below=true]").count() === 1, `${size}: an arrow shows that the shop goes on`); await dialog.locator("[data-room]").first().evaluate((e) => { e.scrollTop = e.scrollHeight; }); await settle(300); check(await dialog.locator("[data-below=true]").count() === 0, `${size}: and is gone at the end`); await close();
   }
   await page.setViewportSize({ width: 786, height: 360 }); await settle(400); await button("Toyota Veloz", true).first().click(); await settle(400); await shot("S07-android"); const paint = await dialog.getByRole("button", { name: "Cat", exact: true }).boundingBox(), seen = await dialog.locator(".stage").first().boundingBox(); check(paint.y + paint.height < 360 && paint.x > seen.x + seen.width, "on its side the car stands beside its buttons"); await close();
 };

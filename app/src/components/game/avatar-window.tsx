@@ -32,7 +32,7 @@ export function AvatarWindow({ onClose }: { onClose: () => void }) {
     <fieldset><legend className="mb-1.5 text-sm font-semibold">{legend}</legend>
       <div className="flex flex-wrap gap-2">{list.map(([id, en, hex]) => (
         <label key={hex} title={t(id, en)} className="relative grid size-11 cursor-pointer place-items-center rounded-pill border-2 border-line-input shadow-card has-checked:border-accent has-checked:ring-3 has-checked:ring-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent" style={{ background: hex }}>
-          <input type="radio" name={key} aria-label={t(id, en)} className="absolute inset-0 cursor-pointer opacity-0 max-md:scroll-mt-60" checked={look[key] === hex} onChange={() => wear({ [key]: hex })} />
+          <input type="radio" name={key} aria-label={t(id, en)} className="absolute inset-0 cursor-pointer opacity-0 max-md:scroll-mt-60 short:scroll-mt-16" checked={look[key] === hex} onChange={() => wear({ [key]: hex })} />
         </label>))}</div></fieldset>
   );
   const tiles = (key: "face" | "hair" | "beard" | cat.ClothSlot, legend: string, list: readonly Named[], crop: AvatarCrop, dress?: Partial<cat.Look>, shown = false) => (
@@ -41,7 +41,7 @@ export function AvatarWindow({ onClose }: { onClose: () => void }) {
         const mine = !o.price || state.wardrobe.includes(o.id), lock = !mine && state.level < (o.level ?? 1), on = state.avatar[key] === o.id;
         return (
           <label key={o.id} className="relative flex cursor-pointer flex-col items-center gap-1 rounded-md border-2 border-line bg-surface px-1 py-1.5 text-center shadow-card select-none hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
-            <input type="radio" name={key} className="sr-only max-md:scroll-mt-60" checked={look[key] === o.id} onChange={() => wear({ [key]: o.id })} />
+            <input type="radio" name={key} className="sr-only max-md:scroll-mt-60 short:scroll-mt-16" checked={look[key] === o.id} onChange={() => wear({ [key]: o.id })} />
             <Avatar look={{ ...look, ...dress, [key]: o.id }} crop={crop} className={clsx("h-16 max-w-full", lock && "opacity-60")} />
             <span className="text-sm leading-4 font-bold">{t(...o.name)}</span>
             {o.price !== undefined && <span className="mt-auto flex min-h-5 items-center gap-1 text-sm font-semibold text-muted">
@@ -70,7 +70,7 @@ export function AvatarWindow({ onClose }: { onClose: () => void }) {
         </div>
         <Tabs.Root defaultValue="face" className="min-w-0">
           <Tabs.List aria-label={t("Bagian avatar", "Parts of the avatar")} className="mb-3 flex flex-wrap gap-1.5 md:gap-1">
-            {pages.map(([id, label]) => <Tabs.Trigger key={id} value={id} className="h-9 rounded-pill border-2 border-line bg-surface px-2.5 text-sm font-bold text-accent hover:border-accent data-[state=active]:border-accent data-[state=active]:bg-accent data-[state=active]:text-on-accent max-md:scroll-mt-60">{label}</Tabs.Trigger>)}
+            {pages.map(([id, label]) => <Tabs.Trigger key={id} value={id} className="h-9 rounded-pill border-2 border-line bg-surface px-2.5 text-sm font-bold text-accent hover:border-accent data-[state=active]:border-accent data-[state=active]:bg-accent data-[state=active]:text-on-accent max-md:scroll-mt-60 short:scroll-mt-16">{label}</Tabs.Trigger>)}
           </Tabs.List>
           {pages.map(([id, , content]) => <Tabs.Content key={id} value={id} tabIndex={-1} className="space-y-4 outline-none md:min-h-104">{content}</Tabs.Content>)}
         </Tabs.Root>

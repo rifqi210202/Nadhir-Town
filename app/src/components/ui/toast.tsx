@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </Toast.Root>
           );
         })}
-        <Toast.Viewport className="fixed right-17 left-3 top-[calc(0.5rem+var(--st))] z-60 mx-auto flex max-w-90 flex-col gap-2 md:top-20 md:right-4 md:left-auto md:mx-0 md:w-90 short:top-12.5 short:right-auto short:left-1/2 short:w-80 short:-translate-x-1/2" />
+        <Toast.Viewport className="fixed right-17 left-3 top-[calc(0.5rem+var(--st))] z-60 mx-auto flex max-w-90 flex-col gap-2 md:top-20 md:right-4 md:left-auto md:mx-0 md:w-90 short:top-12.5 short:right-auto short:left-1/2 short:w-80 short:-translate-x-1/2 short:[body:has([data-visit])_&]:top-1" />
       </Toast.Provider>
     </Push>
   );
