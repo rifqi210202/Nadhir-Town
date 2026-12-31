@@ -27,7 +27,7 @@ export function WorkPicture({ type, kind, body, skin, className }: WorkLook & { 
 }
 
 /** How wide each picture is in metres, its height as a share of its width, and where the middle of the vehicle meets the ground in it. */
-const cut: Record<WorkType, { wide: number; tall: number; x: number; y: number }> = {
+export const cut: Record<WorkType, { wide: number; tall: number; x: number; y: number }> = {
   travel: { wide: 3.7, tall: 0.8, x: 0.5, y: 0.782 }, ambulance: { wide: 3.5, tall: 0.875, x: 0.5, y: 0.791 }, truck: { wide: 4.75, tall: 411 / 420, x: 0.5, y: 0.833 },
   angkot: { wide: angkots.wide, tall: angkots.frame[1] / angkots.frame[0], x: 0.5, y: angkots.foot },
   bus: { wide: buses.wide, tall: buses.frame[1] / buses.frame[0], x: 0.5, y: buses.foot },

@@ -19,7 +19,7 @@ Car tasks: deliveries,jobs,should,yes,yes,ours: five errands from 5 min to 8 h; 
 Car tasks: road trip with neighbor passengers,jobs,should,yes,partial,"theirs: 24 h costs 250 coins and pays per passenger; ours: three destinations, six computer passengers a day, a tip when the car fits their wish; real neighbors need accounts"
 Car shop with classes and level locks,cars,must,yes,yes,4 classes and level locks; 20 cars
 Coins and credits (two currencies),economy,must,yes,yes,"credits are earned only, not sold"
-XP and levels with rewards,economy,must,yes,yes,"100 levels in ten ranks; S58 lists every level with its prize and what opens there; double coins above 30 and triple above 50, a car at 40 and every tenth level after; a new level also fills the tank"
+XP and levels with rewards,economy,must,yes,yes,"200 levels in twenty ranks since v2.25; S58 lists every level with its prize and what opens there; double coins above 30 and triple above 50, a car at 40 and every tenth level after; a new level also fills the tank"
 Fuel per car,economy,should,yes,yes,"owner request: every car has a tank of its own and does not refill by itself; 20 models with 20 different tank sizes from 8 to 27; a race costs 2; 20 coins and 2 min per unit at the pump; 2 gems skip the wait; prizes fill a jerrycan; full on level up"
 Paint any color (palette or RGB or hex),customization,must,yes,yes,500 coins or 3 credits
 Parts with live preview (wheels tires body suspension tint lights),customization,should,yes,yes,"rims, tires, body kits, lights and window film: six designs each; suspension: five heights; live preview on all cars, front and back"
@@ -154,6 +154,8 @@ Wheelspin at the start of a race,racing,should,yes,yes,"S13; hold the gas and le
 "Petrol cars of the dealers in the gallery, the market and at the motor show, apart from electric cars",cars,should,unknown,yes,"S187, v2.20, owner request; no liveries yet"
 "Every screen laid out for the long Android phones of today, upright and on their side",platform,should,unknown,yes,"v2.21, owner request; e2e part android, checked in a browser at the sizes of an iQOO 15R"
 "A more realistic cartoon town with a tidy plan: 3D buildings, streets, cars, people and trees on even blocks",places,should,unknown,yes,"S54, v2.07, owner request; one photo of a 3D model, made with npm run city"
+"AC specialist: twenty bays in 3D for cars, trucks, vans and coaches, by hand or automatic, a crew with skills, promotions, and bills for power, freon, tools and land",places,should,unknown,yes,"S190 to S193, v2.25, owner request"
+"Side jobs with a talk about the pay: four ways to ask, a chance that is shown, a lower offer after a no",progression,should,unknown,yes,"S194, v2.25, owner request"
 "Import harbor: a ship with containers every week, choose one by its clues",places,could,unknown,no,"idea offered 2026-12-28"
 "Homes on the map for the race tracks and the workshop games",places,could,unknown,no,"idea offered 2026-12-28"
 "A reminder to make a backup, and one board with everything you can do today",progression,should,unknown,no,"idea offered 2026-12-28"

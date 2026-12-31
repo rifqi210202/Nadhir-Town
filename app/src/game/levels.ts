@@ -11,6 +11,8 @@ import { CARWASH } from "./carwash.ts";
 import { AUDIO } from "./audio.ts";
 import { INTERIOR } from "./interior.ts";
 import { TAX } from "./tax.ts";
+import { AC } from "./ac.ts";
+import { SIDE, sideJobs } from "./sidejob.ts";
 import { ANGKOT } from "./angkot.ts";
 import { BUS } from "./bus.ts";
 import { companies, INSURE } from "./insure.ts";
@@ -41,7 +43,9 @@ type Text = readonly [string, string];
 export const ranks: { from: number; to: number; name: Text }[] = [
   { from: 1, to: 10, name: ["Montir Pemula", "Rookie Mechanic"] }, { from: 11, to: 20, name: ["Juragan Bengkel", "Workshop Boss"] }, { from: 21, to: 30, name: ["Raja Modifikasi", "Tuning King"] },
   { from: 31, to: 40, name: ["Master Garasi", "Garage Master"] }, { from: 41, to: 50, name: ["Legenda Kota", "City Legend"] }, { from: 51, to: 60, name: ["Bintang Drag", "Drag Star"] }, { from: 61, to: 70, name: ["Jagoan Nusantara", "Archipelago Ace"] },
-  { from: 71, to: 80, name: ["Kolektor Elite", "Elite Collector"] }, { from: 81, to: 90, name: ["Sultan Garasi", "Garage Sultan"] }, { from: 91, to: cat.MAX_LEVEL, name: ["Legenda Abadi", "Eternal Legend"] },
+  { from: 71, to: 80, name: ["Kolektor Elite", "Elite Collector"] }, { from: 81, to: 90, name: ["Sultan Garasi", "Garage Sultan"] }, { from: 91, to: 100, name: ["Legenda Abadi", "Eternal Legend"] },
+  { from: 101, to: 110, name: ["Penakluk Kota", "Conqueror of the City"] }, { from: 111, to: 120, name: ["Panglima Bengkel", "Workshop Commander"] }, { from: 121, to: 130, name: ["Juragan Lintas Pulau", "Boss of the Islands"] }, { from: 131, to: 140, name: ["Maestro Mesin", "Engine Maestro"] }, { from: 141, to: 150, name: ["Taipan Otomotif", "Motoring Tycoon"] },
+  { from: 151, to: 160, name: ["Pangeran Aspal", "Prince of the Road"] }, { from: 161, to: 170, name: ["Kaisar Turbo", "Turbo Emperor"] }, { from: 171, to: 180, name: ["Penjaga Sejarah", "Keeper of History"] }, { from: 181, to: 190, name: ["Ikon Dunia", "World Icon"] }, { from: 191, to: cat.MAX_LEVEL, name: ["Dewa Garasi", "Garage Deity"] },
 ];
 export const rankOf = (level: number) => ranks.find((r) => level <= r.to) ?? ranks.at(-1)!;
 
@@ -66,7 +70,7 @@ export function opensAt(level: number): Opened {
     { what: ["Asuransi mobil", "Car insurance"], names: level === INSURE.level ? [["Menara Asuransi di Peta kunjungan", "Insurance Tower on the map"]] : companies.filter((c) => c.level === level).map((c) => [c.name, c.name] as const) },
     { what: ["Terminal Bus", "Bus Terminal"], names: level === BUS.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
     { what: ["Cuci mobil", "Car wash"], names: level === CARWASH.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
-    { what: ["Spesialis Audio Mobil", "Car audio specialist"], names: level === AUDIO.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] }, { what: ["Spesialis Desain Interior", "Car interior specialist"], names: level === INTERIOR.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] }, { what: ["Pajak", "Taxes"], names: level === TAX.level ? [["Bayar sebulan sekali di Keuangan", "Paid once a month under Finances"]] : [] },
+    { what: ["Spesialis Audio Mobil", "Car audio specialist"], names: level === AUDIO.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] }, { what: ["Spesialis Desain Interior", "Car interior specialist"], names: level === INTERIOR.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] }, { what: ["Spesialis AC", "AC specialist"], names: level === AC.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] }, { what: ["Side job", "Side jobs"], names: level === SIDE.level ? [["Buka di jendela Misi", "Open in the Missions window"]] : sideJobs.filter((j) => j.level === level).map((j) => j.name) }, { what: ["Pajak", "Taxes"], names: level === TAX.level ? [["Bayar sebulan sekali di Keuangan", "Paid once a month under Finances"]] : [] },
     { what: ["Garasi Angkot", "Angkot Garage"], names: level === ANGKOT.level ? [["Lahannya dijual di Toko", "Land for sale in the shop"]] : [] },
     { what: ["Nadh Truck", "Nadh Truck"], names: level === HAUL.level ? [["Lahan usaha truknya dijual di Toko", "Land for the truck business, for sale in the shop"]] : [] },
     { what: ["Sewa ambulans", "Ambulances for hire"], names: level === AID.level ? [["Lahan rumah sakitnya dijual di Toko", "Land for the hospital, for sale in the shop"]] : [] },

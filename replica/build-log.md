@@ -1326,6 +1326,18 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - The extra requests are drawn after the old ones, so nobody's open list changed.
 - How strong a crowd is (5% and 10% more pay, 20% for a shop in town) is a first guess.
 
+## v2.25: the AC specialist, side jobs and level 200
+
+- The owner asked for twenty vehicles at once. Twenty bays from the first day would make the crew pointless, so four are open and every technician opens two more.
+- An automatic shop has to give the same result however often somebody looks. So it is played again minute by minute from the last look, for four hours at most, and a test compares both ways.
+- Vehicles are written as a car id or as `w:type:kind`. That way every car and every vehicle of a business can come, also the ones that are added later, and all of them are the 3D models that were there.
+- Power, freon and rent come on the bill at the end of the month like in the other shops. The estimate before a job already counts them, so what the button promises is what is left.
+- Every service pays for itself, for every vehicle, also with 25% off. That is tested for all of them.
+- A week of the AC shop brings about 1.7 to 1.9 times what the car audio shop brings with a crew of three to eight. That is a measured first guess: the land is dearer and it is watched less.
+- A side job answers from the player's number and the count of asks. Loading the page again does not change a no into a yes. The chance is on every button.
+- Up to level 100 the XP is what it was, so nobody loses anything. The second hundred goes on with the same steps.
+- The owner asked to leave out the long browser suite for this version. The rules, the types, the build, and short browser runs of the AC shop, the side jobs, the land and the map were done. The other parts of the suite were not run.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

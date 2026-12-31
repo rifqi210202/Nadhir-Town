@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatTime } from "@/components/ui/format";
-import { InsureIcon, TravelIcon, AmbulanceIcon, AngkotIcon, BusIcon, TruckIcon, TaxiIcon, SchoolIcon, BizIcon, RentIcon, TowIcon, BookIcon, CameraIcon, CarIcon, CinemaIcon, CoffeeIcon, CrateIcon, EngineIcon, FlagIcon, GalleryIcon, GavelIcon, GiftIcon, JunkIcon, ListIcon, MapIcon, NeighborIcon, PaintIcon, ParcelIcon, PlateIcon, SpongeIcon, AudioIcon, InteriorIcon, BillIcon, StarIcon, TireIcon, TrophyIcon, TurnIcon, WrenchIcon, StoryIcon } from "@/components/ui/game-icons";
+import { InsureIcon, TravelIcon, AmbulanceIcon, AngkotIcon, BusIcon, TruckIcon, TaxiIcon, SchoolIcon, BizIcon, RentIcon, TowIcon, BookIcon, CameraIcon, CarIcon, CinemaIcon, CoffeeIcon, CrateIcon, EngineIcon, FlagIcon, GalleryIcon, GavelIcon, GiftIcon, JunkIcon, ListIcon, MapIcon, NeighborIcon, PaintIcon, ParcelIcon, PlateIcon, SpongeIcon, AudioIcon, InteriorIcon, AcIcon, DealIcon, BillIcon, StarIcon, TireIcon, TrophyIcon, TurnIcon, WrenchIcon, StoryIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { Mechanic } from "@/components/ui/mechanic";
 import { ProgressRow } from "@/components/ui/progress-row";
@@ -15,6 +15,8 @@ import * as cat from "@/game/catalog";
 import { chainState, dailyMissions, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { questsWait, weekly } from "@/game/quest";
+import { sideReady } from "@/game/sidejob";
+import { SideJobs } from "./side-jobs";
 import { useGame, useNow } from "@/game/store";
 
 const reached = (s: State, m: cat.Mission) => !s.claimed.includes(m.id) && (s.counts[m.event] ?? 0) >= m.target;
@@ -35,13 +37,14 @@ export function MissionsWindow({ onClose }: { onClose: () => void }) {
       { value: "week", label: label(t("Mingguan", "Weekly"), n.week), content: <Weekly /> },
       { value: "chains", label: label(t("Berantai", "Chains"), n.chains), content: <Chains /> },
       { value: "always", label: label(t("Tetap", "Long-term"), n.always), content: <Always /> },
+      { value: "side", label: label(t("Side job", "Side jobs"), sideReady(state, now) ? 1 : 0), content: <SideJobs /> },
     ]} />
   );
 }
 
-type Pay = { coins: number; credits?: number };
-const Prize = ({ pay }: { pay: Pay }) => <span className="flex flex-wrap gap-x-2">{pay.coins > 0 && <Price amount={pay.coins} currency="coins" />}{!!pay.credits && <Price amount={pay.credits} currency="credits" />}</span>;
-const icons: Partial<Record<cat.EventName, typeof GiftIcon>> = { f1_run: FlagIcon, f1_podium: TrophyIcon, f1_won: TrophyIcon, f1_title: TrophyIcon, nascar_run: FlagIcon, nascar_podium: TrophyIcon, nascar_won: TrophyIcon, nascar_title: TrophyIcon, ev_charged: BatteryIcon, car_insured: InsureIcon, claim_paid: InsureIcon, truck_rented: TruckIcon, angkot_rented: AngkotIcon, carwash_done: SpongeIcon, audio_done: AudioIcon, audio_fitted: AudioIcon, interior_done: InteriorIcon, interior_fitted: InteriorIcon, tax_paid: BillIcon, bus_trip: BusIcon, food_truck: TruckIcon, truck_upgraded: TruckIcon, ambulance_rented: AmbulanceIcon, ambulance_upgraded: AmbulanceIcon, travel_trip: TravelIcon, travel_full: TravelIcon, taxi_ride: TaxiIcon, taxi_perfect: TaxiIcon, lesson_done: SchoolIcon, lesson_perfect: SchoolIcon, license_earned: SchoolIcon, job_collected: WrenchIcon, job_started: WrenchIcon, delivery_done: ParcelIcon, story_won: StoryIcon, story_chapter: StoryIcon, race_won: FlagIcon, race_run: FlagIcon, street_won: MapIcon, perfect_shift: EngineIcon, neighbor_helped: NeighborIcon, photo_taken: CameraIcon, box_opened: GiftIcon, tour_done: CarIcon, show_joined: TrophyIcon, daily_done: ListIcon,
+type Pay = { coins: number; credits?: number; xp?: number };
+const Prize = ({ pay }: { pay: Pay }) => <span className="flex flex-wrap gap-x-2">{pay.coins > 0 && <Price amount={pay.coins} currency="coins" />}{!!pay.credits && <Price amount={pay.credits} currency="credits" />}{!!pay.xp && <b className="text-sm tabular-nums">+{pay.xp} XP</b>}</span>;
+const icons: Partial<Record<cat.EventName, typeof GiftIcon>> = { f1_run: FlagIcon, f1_podium: TrophyIcon, f1_won: TrophyIcon, f1_title: TrophyIcon, nascar_run: FlagIcon, nascar_podium: TrophyIcon, nascar_won: TrophyIcon, nascar_title: TrophyIcon, ev_charged: BatteryIcon, car_insured: InsureIcon, claim_paid: InsureIcon, truck_rented: TruckIcon, angkot_rented: AngkotIcon, carwash_done: SpongeIcon, audio_done: AudioIcon, audio_fitted: AudioIcon, ac_done: AcIcon, ac_bus: AcIcon, ac_promo: AcIcon, ac_hired: AcIcon, side_done: DealIcon, side_deal: DealIcon, dealer_served: WrenchIcon, hrd_hired: NeighborIcon, interior_done: InteriorIcon, interior_fitted: InteriorIcon, tax_paid: BillIcon, bus_trip: BusIcon, food_truck: TruckIcon, truck_upgraded: TruckIcon, ambulance_rented: AmbulanceIcon, ambulance_upgraded: AmbulanceIcon, travel_trip: TravelIcon, travel_full: TravelIcon, taxi_ride: TaxiIcon, taxi_perfect: TaxiIcon, lesson_done: SchoolIcon, lesson_perfect: SchoolIcon, license_earned: SchoolIcon, job_collected: WrenchIcon, job_started: WrenchIcon, delivery_done: ParcelIcon, story_won: StoryIcon, story_chapter: StoryIcon, race_won: FlagIcon, race_run: FlagIcon, street_won: MapIcon, perfect_shift: EngineIcon, neighbor_helped: NeighborIcon, photo_taken: CameraIcon, box_opened: GiftIcon, tour_done: CarIcon, show_joined: TrophyIcon, daily_done: ListIcon,
   quick_collected: WrenchIcon, special_job: WrenchIcon, tires_changed: TireIcon, tires_gold: TireIcon, pit_perfect: TireIcon, celeb_ride: StarIcon, celeb_perfect: StarIcon, duel_run: FlagIcon, duel_won: FlagIcon, pot_entered: FlagIcon, oval_run: FlagIcon, oval_podium: TrophyIcon, prix_won: TrophyIcon, champ_race: TrophyIcon, pit_raced: FlagIcon,
   drift_run: TurnIcon, drift_won: TurnIcon, drift_perfect: TurnIcon, car_washed: SpongeIcon, car_painted: PaintIcon, plate_on: PlateIcon, item_bought: CrateIcon, car_photo: CameraIcon, chest_opened: CrateIcon, junk_dug: JunkIcon, chore_done: NeighborIcon, meet_joined: CoffeeIcon, dream_done: GalleryIcon, dream_perfect: GalleryIcon, dream_memory: GalleryIcon,
   biz_collected: BizIcon, quiz_done: BookIcon, quiz_right: BookIcon, show_done: CinemaIcon, show_full: CinemaIcon, snack_sold: CinemaIcon, auction_won: GavelIcon, car_rented: RentIcon, engine_built: EngineIcon, engine_perfect: EngineIcon, tow_done: TowIcon, tow_perfect: TowIcon };
