@@ -29,6 +29,7 @@ Sesi berikutnya mulai dari sini. Cara membangun dan jebakannya ada di `.claude/s
 - **APK final 2.26.0 (versionCode 1, 199 MB, arm64):** kembarannya untuk emulator, dengan kode JS yang sama persis, dipasang dari nol dalam mode pesawat: pembuka, daftar, dan garasi baru tampil. Kunci tanda tangannya dipegang pemilik. APK berikutnya harus memakai kunci yang sama dan versionCode yang lebih besar.
 
 - **versionCode 2:** drag race posisi miring. Di iQOO 15R milik pemilik area jalannya sempit dan mobilnya diam. Sesudah diperbaiki, hanya layar itu yang diuji ulang.
+- **versionCode 3:** drag race (`race.tsx` dan `strip-window.tsx`). Dari rekaman pemilik di iQOO 15R: rodanya diam, mobilnya hanya pindah 30 kali sedetik, dan speedometernya hilang selama melaju. Sekarang geraknya disambung di `src/web/mulus.tsx`, rodanya di `src/ganti/components/ui/wheels.tsx`, speedometer langsung digambar Skia (`Quick` di `svg.tsx`), dan panel Drag jarak dihitung paling sering 30 kali sedetik (`react-hemat.js`). Yang diuji hanya dua layar itu, di emulator lambat, jadi kelancaran di HP belum diukur.
 
 ## Belum diuji
 

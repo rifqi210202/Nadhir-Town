@@ -73,6 +73,9 @@ EXPO_OFFLINE=1 NODE_ENV=production npx expo export:embed --platform android --de
 | Mobil 3D hilang setelah halaman selesai dimuat | Kanvas dipasang ulang karena urutannya di induk berubah. Kunci dan susunan induknya harus tetap |
 | Mobil 3D kecil di pojok kiri bawah | three.js melewati `viewport` yang nilainya sama, padahal expo-gl sudah menggantinya. `src/web/gl.ts` memasangnya lagi setiap sasaran gambar berganti |
 | Balapan atau panggung 3D kosong di HP yang sibuk | Kanvasnya belum punya ukuran saat three.js meminta WebGL, jadi mendapat permukaan tersembunyi. `ready3d` di `src/web/gl.ts` menunggu sampai susunannya selesai |
+| Gerakan tersendat walau HP-nya cepat | Layar mengirim letak baru lewat `setState` pada setiap gambar. Sambung di sisi Android dengan `web/mulus.tsx` |
+| Roda diam, padahal `style.transform` ditulis setiap gambar | Pakai Reanimated, lihat `ganti/components/ui/wheels.tsx` |
+| `<svg>` yang berubah terus menghilang | PNG-nya berganti sebelum sempat tampil. Gambar langsung dengan Skia (`Quick` di `svg.tsx`) |
 | Kolom grid menyusut dan mobil balap diam di tempat | `self-start` di petak grid mengatur atas-bawah, tetapi di Yoga mengatur lebar. `host.tsx` membuangnya untuk isi petak (`upright`) |
 | Latar selebar layar tidak tampak, tanpa pesan | Gambar `data:` PNG besar dimuat tetapi tidak tergambar. Gambar langsung dengan Skia |
 | Label pendek terpotong satu huruf | Android membulatkan lebar teks ke bawah. Beri `minWidth` dari `widthOf` |

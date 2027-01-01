@@ -10,6 +10,7 @@ import { widthOf } from "./canvas";
 import { CanvasHost } from "./canvas-host";
 import { svgTags, SvgHost } from "./svg";
 import { Kabut } from "./kabut";
+import { Mulus, slides } from "./mulus";
 import { Panah } from "./panah";
 import { PlaceCtx, placeOf } from "./petak";
 import { across, near, register } from "./pohon";
@@ -169,6 +170,7 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
   if (pos && v.left !== undefined && v.right !== undefined && (/fit|max-content/.test(css.width ?? "") || (v.width !== undefined && !String(v.height ?? "").includes("%"))) && n.view.marginLeft === "auto") { const free = /fit|max-content/.test(css.width ?? ""), { left, right, top, bottom, zIndex, marginLeft, marginRight, alignSelf, width, ...rest } = v; void marginLeft; void marginRight; void alignSelf; return <View pointerEvents="box-none" style={{ position: "absolute", left, right, top, bottom, zIndex, alignItems: "center" }}><Shell ref={keep} onLayout={onLayout} style={[{ ...rest, position: "relative", ...(!free && { width }) }, anim]} {...touch} {...a11y(p)}>{content}</Shell></View>; }
   const out = pos && (["bottom", "top", "right", "left"] as const).find((k) => v[k] === "100%");
   if (out) { const { zIndex, ...rest } = v, far = 1200, at: Any = out === "bottom" ? { top: -far, height: far, left: 0, right: 0 } : out === "top" ? { bottom: -far, height: far, left: 0, right: 0 } : out === "right" ? { left: -far, width: far, top: 0, bottom: 0 } : { right: -far, width: far, top: 0, bottom: 0 }; return <View pointerEvents="box-none" style={{ position: "absolute", zIndex, ...at }}><Shell ref={keep} onLayout={onLayout} style={[{ ...rest, [out]: 0 }, anim]} {...touch} {...a11y(p)}>{content}</Shell></View>; }
+  if (!anim && slides(p.style?.transform)) return <Mulus ref={keep} onLayout={onLayout} style={v} {...touch} {...a11y(p)}>{content}</Mulus>;
   return <Shell ref={keep} onLayout={onLayout} style={anim ? [v, anim] : v} {...touch} {...a11y(p)}>{content}</Shell>;
 }
 const AnimatedPress = Animated.createAnimatedComponent(Pressable) as unknown as typeof Pressable;

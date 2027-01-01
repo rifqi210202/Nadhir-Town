@@ -1,5 +1,5 @@
 // <svg> dari kode web. Yang diam digambar sekali dengan Skia lalu dipakai sebagai satu gambar. Yang bergerak dibuat dari react-native-svg.
-import { Canvas, FilterMode, Image as Picture, ImageFormat, MipmapMode, Skia, type SkImage } from "@shopify/react-native-skia";
+import { Canvas, FilterMode, Image as Picture, ImageFormat, MipmapMode, Picture as Recorded, Skia, type SkCanvas, type SkImage } from "@shopify/react-native-skia";
 import { createContext, memo as memoized, use, useCallback, useMemo, useRef, useState } from "react";
 import { Image, PixelRatio, Pressable, View } from "react-native";
 import Animated, { useAnimatedProps, useFrameCallback, useSharedValue } from "react-native-reanimated";
@@ -22,8 +22,11 @@ function shot(tree: Node[], key: string, box: number[], w: number, h: number, co
   const s = drawn(tree, box, w, h, color, root, fit); if (!s) return null; const out = `data:image/png;base64,${s.encodeToBase64(ImageFormat.PNG, 100)}`; s.dispose?.(); kept.set(id, out); if (kept.size > MOST) kept.delete(kept.keys().next().value!); return out;
 }
 function drawn(tree: Node[], box: number[], w: number, h: number, color: string, root: Any, fit: string) {
-  const s = Skia.Surface.Make(w, h); if (!s) return null; const c = s.getCanvas(), kx = w / box[2], ky = h / box[3], k = /slice/.test(fit) ? Math.max(kx, ky) : Math.min(kx, ky); if (fit === "none") c.scale(kx, ky); else { const mx = /xMin/.test(fit) ? 0 : /xMax/.test(fit) ? 1 : 0.5, my = /YMin/.test(fit) ? 0 : /YMax/.test(fit) ? 1 : 0.5; c.translate((w - box[2] * k) * mx, (h - box[3] * k) * my); c.scale(k, k); } c.translate(-box[0], -box[1]);
-  drawTree(c, tree, { color, vb: [box[2], box[3]], root }); return s.makeImageSnapshot();
+  const s = Skia.Surface.Make(w, h); if (!s) return null; put(s.getCanvas(), tree, box, w, h, color, root, fit); return s.makeImageSnapshot();
+}
+function put(c: SkCanvas, tree: Node[], box: number[], w: number, h: number, color: string, root: Any, fit: string) {
+  const kx = w / box[2], ky = h / box[3], k = /slice/.test(fit) ? Math.max(kx, ky) : Math.min(kx, ky); if (fit === "none") c.scale(kx, ky); else { const mx = /xMin/.test(fit) ? 0 : /xMax/.test(fit) ? 1 : 0.5, my = /YMin/.test(fit) ? 0 : /YMax/.test(fit) ? 1 : 0.5; c.translate((w - box[2] * k) * mx, (h - box[3] * k) * my); c.scale(k, k); } c.translate(-box[0], -box[1]);
+  drawTree(c, tree, { color, vb: [box[2], box[3]], root });
 }
 // Foto garasi menyalin <svg> di layar menjadi gambar. Di web salinannya ditulis sebagai teks, di sini langsung digambar Skia.
 const wanted = new Map<string, () => SkImage | null>(); let copied = 0;
@@ -48,8 +51,8 @@ function Root(p: Any) {
   if (made && open) return <Shell ref={keep} style={[v, anim, inline]} {...label} {...touch} {...press} pointerEvents={p.onClick || p.onPointerDown ? "auto" : "box-none"} onLayout={typeof v.width === "number" && typeof v.height === "number" ? undefined : (e: Any) => { const l = e.nativeEvent.layout; if (!seen || Math.abs(seen.w - l.width) > 1 || Math.abs(seen.h - l.height) > 1) setSeen({ w: l.width, h: l.height }); }}><Spill made={made} box={p.viewBox ? box : null} w={typeof v.width === "number" ? v.width : seen?.w} h={typeof v.height === "number" ? v.height : seen?.h} color={color} root={root} fit={fit} /></Shell>;
   if (!made) return <Shell ref={keep} style={[v, anim, inline]} {...label} {...touch} {...press} pointerEvents={p.onClick || p.onPointerDown ? "auto" : "box-none"}><Live value><S.Svg width="100%" height="100%" viewBox={p.viewBox} preserveAspectRatio={fit === "none" ? "none" : fit} color={color} fill={root.fill === "currentColor" ? color : root.fill} stroke={root.stroke === "currentColor" ? color : root.stroke} strokeWidth={root.sw} strokeLinecap={p.strokeLinecap} strokeLinejoin={p.strokeLinejoin} style={open ? { overflow: "visible" } : undefined}><Ctx value={derive(scope, `w${color}`, () => ({ ...scope, text: { ...scope.text, color } }))}>{p.children}</Ctx></S.Svg></Live></Shell>;
   const w = typeof v.width === "number" ? v.width : seen?.w, h = typeof v.height === "number" ? v.height : typeof v.width === "number" && v.aspectRatio ? v.width / v.aspectRatio : seen?.h, k = Math.min(3, PixelRatio.get()), up = (x: number) => Math.min(2048, Math.max(1, Math.ceil(x * k)));
-  const large = !!(w && h) && up(w) * up(h) > 5e5, src = w && h && !large ? shot(made.tree, made.key, box, up(w), up(h), color, root, fit) : null;
-  return <Shell ref={keep} style={[v, anim, inline]} {...label} {...touch} {...press} onLayout={typeof v.width === "number" && (typeof v.height === "number" || v.aspectRatio) ? undefined : (e: Any) => { const l = e.nativeEvent.layout; if (!seen || Math.abs(seen.w - l.width) > 1 || Math.abs(seen.h - l.height) > 1) setSeen({ w: l.width, h: l.height }); }}>{large ? <Large made={made} box={box} w={w!} h={h!} W={up(w!)} H={up(h!)} color={color} root={root} fit={fit} /> : src && <Image source={{ uri: src }} fadeDuration={0} resizeMode="stretch" style={{ width: "100%", height: "100%" }} />}</Shell>;
+  const quick = p["data-speed"] !== undefined, large = !quick && !!(w && h) && up(w) * up(h) > 5e5, src = w && h && !large && !quick ? shot(made.tree, made.key, box, up(w), up(h), color, root, fit) : null;
+  return <Shell ref={keep} style={[v, anim, inline]} {...label} {...touch} {...press} onLayout={typeof v.width === "number" && (typeof v.height === "number" || v.aspectRatio) ? undefined : (e: Any) => { const l = e.nativeEvent.layout; if (!seen || Math.abs(seen.w - l.width) > 1 || Math.abs(seen.h - l.height) > 1) setSeen({ w: l.width, h: l.height }); }}>{quick ? !!(w && h) && <Quick made={made} box={box} w={w} h={h} color={color} root={root} fit={fit} /> : large ? <Large made={made} box={box} w={w!} h={h!} W={up(w!)} H={up(h!)} color={color} root={root} fit={fit} /> : src && <Image source={{ uri: src }} fadeDuration={0} resizeMode="stretch" style={{ width: "100%", height: "100%" }} />}</Shell>;
 }
 /** Gambar yang keluar dari kotaknya, misalnya lantai garasi. Digambar sekali seluas isinya, lalu diletakkan di tempatnya. */
 const Spill = memoized(function Spill({ made, box, w, h, color, root, fit }: { made: { tree: Node[]; key: string }; box: number[] | null; w?: number; h?: number; color: string; root: Any; fit: string }) {
@@ -67,6 +70,11 @@ const wholes = new Map<string, SkImage>();
 function Large({ made, box, w, h, W, H, color, root, fit }: { made: { tree: Node[]; key: string }; box: number[]; w: number; h: number; W: number; H: number; color: string; root: Any; fit: string }) {
   const id = `${made.key}|${box}|${W}x${H}|${color}|${fit}`, image = useMemo(() => { let i = wholes.get(id); if (!i) { i = drawn(made.tree, box, W, H, color, root, fit) ?? undefined; if (i) wholes.set(id, i); if (wholes.size > 4) wholes.delete(wholes.keys().next().value!); } return i; }, [id]);
   return image ? <Canvas style={{ position: "absolute", left: 0, top: 0, width: w, height: h }} pointerEvents="none"><Picture image={image} x={0} y={0} width={w} height={h} fit="fill" /></Canvas> : null;
+}
+/** Gambar yang berubah terus, yaitu speedometer. Sebagai PNG ia tidak sempat tampil dan membuat balapan tersendat, jadi langsung digambar Skia. */
+function Quick({ made, box, w, h, color, root, fit }: { made: { tree: Node[]; key: string }; box: number[]; w: number; h: number; color: string; root: Any; fit: string }) {
+  const picture = useMemo(() => { const r = Skia.PictureRecorder(); put(r.beginRecording(Skia.XYWHRect(0, 0, w, h)), made.tree, box, w, h, color, root, fit); return r.finishRecordingAsPicture(); }, [made.key, w, h, color, fit]);
+  return <Canvas style={{ position: "absolute", left: 0, top: 0, width: w, height: h }} pointerEvents="none"><Recorded picture={picture} /></Canvas>;
 }
 function Whole({ made, box, w, h, k, at, color, root }: { made: { tree: Node[]; key: string }; box: number[]; w: number; h: number; k: number; at: number[]; color: string; root: Any }) {
   const id = `${made.key}|${box}|${k}|${color}`, image = useMemo(() => { let i = wholes.get(id); if (!i) { i = drawn(made.tree, box, Math.round(w * k), Math.round(h * k), color, root, "none") ?? undefined; if (i) wholes.set(id, i); if (wholes.size > 4) wholes.delete(wholes.keys().next().value!); } return i; }, [id]);

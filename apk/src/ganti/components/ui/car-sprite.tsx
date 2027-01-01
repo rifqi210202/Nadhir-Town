@@ -1,6 +1,6 @@
 // Pengganti CarSprite: susunan lapisannya sama, tetapi menjadi satu gambar Android.
 import clsx from "clsx";
-import { useEffect, useState, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { Image, PixelRatio, View } from "react-native";
 import { carLayers, carPart, H, isShot, W, type CarLayer, type CarLook, type CarView } from "@/components/ui/car-layers";
 import { EV_STOCK, rimSheets, tireSheets } from "@/components/ui/car-look";
@@ -16,10 +16,10 @@ type Props = CarLook & { view?: CarView; flip?: boolean; label?: string; classNa
 const added = (id?: string) => id && id !== "standard", px = Math.min(3, PixelRatio.get());
 
 /** Satu gambar jadi. Selama yang baru dibuat, yang lama tetap terlihat. */
-function Picture({ shot, wide }: { shot: Shot; wide: number }) {
+function Picture({ shot, wide, onShown }: { shot: Shot; wide: number; onShown?: () => void }) {
   const size = sizes.find((s) => s >= wide * px * 0.92) ?? sizes.at(-1)!, now = readyCar(shot, size), key = JSON.stringify(shot) + size, [got, setGot] = useState<{ key: string; model: string; uri: string } | null>(null);
   useEffect(() => { if (now) { setGot({ key, model: shot.look.model, uri: now }); return; } let off = false; const done = want(shot, size); carPicture(shot, size).then((uri) => { if (!off) setGot({ key, model: shot.look.model, uri }); }, () => {}); return () => { off = true; done(); }; }, [key]);
-  const uri = now ?? (got?.model === shot.look.model ? got.uri : undefined); return uri ? <Image source={{ uri }} fadeDuration={0} resizeMode="stretch" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%" }} /> : null;
+  const uri = now ?? (got?.model === shot.look.model ? got.uri : undefined); return uri ? <Image source={{ uri }} onLoad={onShown} fadeDuration={0} resizeMode="stretch" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%" }} /> : null;
 }
 export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt, roll }: Props) {
   const [wide, setWide] = useState(0), look = { model, paint, rim, fit }, shot: Shot = { look, view, flip, dirt, small };
@@ -28,9 +28,10 @@ export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, 
 }
 /** Roda yang berputar, dengan spatbor digambar lagi di atasnya. */
 function Rolling({ look, view, roll, wide }: { look: CarLook; view: CarView; roll: RefObject<Roll>; wide: number }) {
-  const { body, over, lift } = carLayers(look, view); return <><Wheels look={look} view={view} roll={roll} /><Body look={look} view={view} wide={wide} key={`${body.length}${over.length}${lift}`} /></>;
+  // Rodanya baru terlihat bersama badannya, supaya tidak pernah ada roda tanpa mobil.
+  const { body, over, lift } = carLayers(look, view), [shown, setShown] = useState(false), show = useCallback(() => setShown(true), []); return <><View style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", opacity: shown ? 1 : 0 }}><Wheels look={look} view={view} roll={roll} /></View><Body onShown={show} look={look} view={view} wide={wide} key={`${body.length}${over.length}${lift}`} /></>;
 }
-function Body({ look, view, wide }: { look: CarLook; view: CarView; wide: number }) { return <Picture shot={{ look, view, body: true } as Shot} wide={wide} />; }
+function Body({ look, view, wide, onShown }: { look: CarLook; view: CarView; wide: number; onShown: () => void }) { return <Picture onShown={onShown} shot={{ look, view, body: true } as Shot} wide={wide} />; }
 
 const RIM = 192;
 /** Satu roda dari depan. */
