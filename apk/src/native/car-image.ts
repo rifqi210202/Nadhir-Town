@@ -10,7 +10,7 @@ import { pictureOf, bytesOf } from "../web/dom";
 import { imageOf } from "../web/canvas";
 
 export type Shot = { look: CarLook; view: CarView; flip?: boolean; dirt?: number; small?: boolean; /** Hanya badan, tanpa roda dan bayangan. */ body?: boolean };
-const smooth = (c: SkCanvas, i: SkImage, from: any, to: any, p?: any) => c.drawImageRectOptions(i, from, to, FilterMode.Linear, MipmapMode.Linear, p), full = Skia.XYWHRect(0, 0, W, H);
+const smooth = (c: SkCanvas, i: SkImage, from: any, to: any, p?: any) => c.drawImageRectOptions(i, from, to, FilterMode.Linear, MipmapMode.Linear, p ?? Skia.Paint()), full = Skia.XYWHRect(0, 0, W, H);
 const breath = () => new Promise<void>((ok) => setTimeout(ok));
 /** Lembar gambar yang baru dipakai tetap terbuka sebentar, karena mobil yang sama sering muncul beberapa kali. */
 const open = new Map<string, Promise<SkImage>>();
@@ -45,7 +45,7 @@ async function compose({ look, view, flip, dirt, small, body: only }: Shot, wide
   const raised = async (f: () => Promise<unknown>) => { c.save(); c.translate(0, up); await f(); c.restore(); };
   if (!only) { if (arches) await raised(() => layer(c, arches)); for (const x of ground) await layer(c, x); } if (!wheels) await breath();
   await raised(async () => {
-    for (const x of body) { const word = coatOf(fit), dressed = x.key === "paint" && word ? await coat({ model: look.model, paint: look.paint, livery: word, view, flip, small }).catch(() => null) : null, i = dressed && imageOf(dressed); if (i) smooth(c, i, Skia.XYWHRect(0, 0, i.width(), i.height()), full); else await layer(c, x); }
+    for (const x of body) { const word = coatOf(fit), dressed = x.key === "paint" && word ? await coat({ model: look.model, paint: look.paint, livery: word, view, flip, small }).catch(() => { flawed = true; return null; }) : null, i = dressed && imageOf(dressed); if (i) smooth(c, i, Skia.XYWHRect(0, 0, i.width(), i.height()), full); else await layer(c, x); }
     if (at) { const i = imageOf(await plateSheet(word)); if (i) { c.save(); c.concat(Skia.Matrix([at[0], at[2], at[4], at[1], at[3], at[5], 0, 0, 1])); smooth(c, i, Skia.XYWHRect(0, 0, i.width(), i.height()), Skia.XYWHRect(0, 0, 1, 1)); c.restore(); } }
     for (const x of over) await layer(c, x);
   });
@@ -56,7 +56,7 @@ async function compose({ look, view, flip, dirt, small, body: only }: Shot, wide
 }
 
 const ready = new Map<string, string>(), busy = new Map<string, Promise<string>>(); let folder: Directory | null = null;
-const home = () => { if (!folder) { folder = new Directory(Paths.cache, "mobil-2"); if (!folder.exists) folder.create({ intermediates: true, idempotent: true }); } return folder; };
+const home = () => { if (!folder) { folder = new Directory(Paths.cache, "mobil-3"); if (!folder.exists) folder.create({ intermediates: true, idempotent: true }); } return folder; };
 const hash = (s: string) => Array.from(sha256(new TextEncoder().encode(s)).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
 /** Ukuran gambar yang dibuat, dalam piksel. */
 export const sizes = [240, 400, 640];
@@ -65,11 +65,13 @@ export const readyCar = (x: Shot, wide: number) => ready.get(keyOf(x, wide));
 /** Alamat gambar sebuah mobil. Satu per satu dengan jeda, supaya sentuhan tetap lancar. */
 export function carPicture(x: Shot, wide: number): Promise<string> {
   const key = keyOf(x, wide), had = ready.get(key); if (had) return Promise.resolve(had); let p = busy.get(key); if (p) return p;
-  const f = new File(home(), `${hash(key)}.webp`); if (f.exists && f.size > 200) { ready.set(key, f.uri); return Promise.resolve(f.uri); }
-  p = new Promise<string>((ok, no) => { jobs.push({ key, no, run: async () => { await breath(); const i = await compose(x, wide, false); await breath(); const bytes = i.encodeToBytes(ImageFormat.WEBP, 92); i.dispose?.(); if (!f.exists) f.create(); f.writeSync(bytes); ready.set(key, f.uri); ok(f.uri); } }); });
+  const save = new File(home(), `${hash(key)}.webp`); if (save.exists && save.size > 200) { ready.set(key, save.uri); return Promise.resolve(save.uri); }
+  p = new Promise<string>((ok, no) => { jobs.push({ key, no, run: async () => { await breath(); flawed = false; const i = await compose(x, wide, false), f = flawed ? new File(home(), `${hash(`${key}|sementara`)}.webp`) : save; await breath(); const bytes = i.encodeToBytes(ImageFormat.WEBP, 92); i.dispose?.(); if (!f.exists) f.create(); f.writeSync(bytes); ready.set(key, f.uri); ok(f.uri); } }); });
   busy.set(key, p); p.finally(() => busy.delete(key)).catch(() => {}); void work(); return p;
 }
 const jobs: { key: string; no: (e: unknown) => void; run: () => Promise<void> }[] = []; let working = false;
+/** Livery yang gagal digambar: mobilnya tetap tampil polos, tetapi gambarnya tidak dipakai lagi lain kali. */
+let flawed = false;
 async function work() { if (working) return; working = true; for (let j = jobs.shift(); j; j = jobs.shift()) await j.run().catch((e) => { console.warn("mobil", j!.key, String(e)); j!.no(e); }); working = false; }
 /** Gambar yang masih antre tetapi sudah tidak ditampilkan di mana pun dibatalkan. */
 const wanted = new Map<string, number>();

@@ -1,10 +1,10 @@
 // Pengganti <div>, <span>, <button>, dan kawan-kawannya: setiap tag menjadi View, Text, Pressable, ScrollView, atau TextInput milik Android.
-import { Children, createContext, Fragment, isValidElement, memo, use, useCallback, useLayoutEffect, useMemo, useRef, useEffect, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, createContext, Fragment, isValidElement, memo, use, useCallback, useLayoutEffect, useMemo, useRef, useEffect, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { animation, glide, classStyle, commas, getEnv, inlineStyle, moves, setBox, size, spaces, textStyle, type Native, type Vars } from "./engine";
 import { asset, sheets } from "./assets";
-import { FileInput, Range, Select } from "./inputs";
+import { ColorInput, FileInput, Range, Select } from "./inputs";
 import { ears, patch, slotOf, watchers } from "./dom";
 import { CanvasHost } from "./canvas-host";
 import { svgTags, SvgHost } from "./svg";
@@ -66,7 +66,7 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
   if (tag === "input" && p.type === "file") return <FileInput p={p} v={{}} outer={ref} />;
   if (p.hidden || n.view.display === "none" || /(^|\s)sr-only(\s|$)/.test(cls)) return null;
   if (tag === "br") return <Text>{"\n"}</Text>;
-  let display = css.display ?? (inlineTags.has(tag) ? "inline" : boxTags.has(tag) ? "inline-block" : tag === "tr" ? "flex" : "block"); const pos = css.position === "absolute" || css.position === "fixed"; if (pos && display === "inline") display = "block"; if (tag === "table" || tag === "tbody" || tag === "thead" || tag === "td" || tag === "th") display = "block";
+  let display = css.display ?? (inlineTags.has(tag) ? "inline" : boxTags.has(tag) ? "inline-block" : tag === "tr" ? "flex" : "block"); const pos = css.position === "absolute" || css.position === "fixed"; if (pos && display === "inline") display = "block"; if (tag === "label" && !css.display && !inText && flat(p.children).some((c) => /(^|\s)(block|w-full)(\s|$)/.test(String((inner(c) as Any)?.props?.className ?? "")))) display = "block"; if (tag === "table" || tag === "tbody" || tag === "thead" || tag === "td" || tag === "th") display = "block";
   // Tulisan di dalam tulisan
   const boxed = Object.keys(n.view).some((k) => !/^(margin|flex|padding(Left|Right)$|opacity)/.test(k) && n.view[k] !== undefined && k !== "minWidth");
   const gap = (a: any) => (typeof a === "number" && a > 0 ? <Text style={{ fontSize: a, letterSpacing: 0 }}>{"\u2003"}</Text> : null);
@@ -74,7 +74,7 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
 
   const isFlex = display === "flex" || display === "inline-flex", isGrid = display === "grid" || display === "inline-grid"; let v: Any = { ...n.view }; delete v.display; if (n.view.display === "contents") v.display = "contents";
   if (css["background-url"]) v.overflow = "hidden"; if (!v.position) v.position = "static"; if ((css["overflow-x"] ?? css["overflow-y"]) && v.overflow === "hidden" && v.position === "static") v.position = "relative"; if (v.transform && v.position === "static") v.position = "relative"; if (pos && css.position === "fixed" && v.zIndex === undefined) v.zIndex = 50;
-  if (typeof v.maxWidth === "number" && v.maxWidth > (scope.box.w || getEnv().w) - 32) delete v.maxWidth;   // Yoga memakai batas ini sebagai lebar, walau layarnya lebih sempit
+  if (typeof v.maxWidth === "number" && v.maxWidth > (scope.box.w || getEnv().w) - 32) { if (scope.parent === "col" && !pos && v.width === undefined) v.maxWidth = (scope.box.w || getEnv().w) - (+v.marginLeft || 0) - (+v.marginRight || 0); else delete v.maxWidth; }   // Yoga memakai batas ini sebagai lebar, walau layarnya lebih sempit
   if (isFlex && v.flexWrap === "wrap" && v.alignItems === "baseline") v.alignItems = "flex-end";
   // Sifat yang di web hanya berlaku untuk flex dan grid.
   if (!isFlex && !isGrid) { delete v.flexWrap; delete v.flexDirection; delete v.alignItems; delete v.justifyContent; delete v.rowGap; delete v.columnGap; if (tag === "button") v.justifyContent = "center"; }
@@ -94,8 +94,6 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
   if (v.height === "100%" && !pos && scope.parent !== "row" && v.aspectRatio === undefined && !css["overflow-y"] && /^(button|label|a|div)$/.test(tag)) { delete v.height; v.flexGrow ??= 1; }
   // align-self tidak berlaku di dalam kotak biasa.
   if (!pos && !inText && scope.parent === "block" && !scope.cell && v.alignSelf !== undefined && n.view.alignSelf === v.alignSelf && !css.width && !css["width-off"]) delete v.alignSelf;
-  // Batas lebar yang melebihi layar membuat Android melupakan lebar induknya.
-  if (typeof v.maxWidth === "number" && v.maxWidth >= getEnv().w) delete v.maxWidth;
   const wide = v.width !== undefined || (v.left !== undefined && v.right !== undefined);
   if (pos && scope.cell?.justify && scope.cell.justify !== "stretch" && v.left === undefined && v.right === undefined) v.alignSelf ??= scope.cell.justify;
   if (!pos && !inText) {
@@ -129,7 +127,7 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
 
   // Isi
   let body: ReactNode; const kids = flat(p.children), lines = css.lines ? parseInt(css.lines) : undefined;
-  const say = (c: ReactNode[], key: string, extra?: Any) => { const lone = text.fontSize <= 14.5 && c.length === 1 && typeof c[0] === "string" && /^\S{7,}$/.test(c[0]), low = tuck(text), one = (more?: Any, k?: number) => <Text key={k} numberOfLines={lines ?? (text.nowrap || lone ? 1 : undefined)} adjustsFontSizeToFit={lone && !lines ? true : undefined} minimumFontScale={lone ? 0.75 : undefined} ellipsizeMode={lines ? "tail" : "clip"} {...(k !== undefined && { importantForAccessibility: "no" })} style={[textStyle(text), low, more, k === undefined && !text.stroke && extra] as never}>{c}</Text>; const st = text.stroke; return <Ctx key={key} value={derive(child, "text", () => ({ ...child, parent: "text" }))}>{st ? <View style={extra}><Ctx value={derive(child, "edge", () => ({ ...child, parent: "text", text: { ...text, stroke: undefined, forced: st.color, color: st.color } }))}>{around(st.w / 2).map(([x, y], i) => one({ position: "absolute", left: x, top: y, right: -x, color: st.color }, i))}</Ctx>{one()}</View> : one()}</Ctx>; };
+  const say = (c: ReactNode[], key: string, extra?: Any) => { const lone = text.fontSize <= 14.5 && c.length === 1 && typeof c[0] === "string" && /^\S{7,}$/.test(c[0]), snug = text.nowrap && c.length === 1 && typeof c[0] === "string" && /\S\s+\S/.test(c[0].trim()) && !text.stroke, low = tuck(text), one = (more?: Any, k?: number) => <Text key={k} numberOfLines={lines ?? (text.nowrap || lone ? 1 : undefined)} adjustsFontSizeToFit={(lone || snug) && !lines ? true : undefined} minimumFontScale={lone ? 0.75 : snug ? 0.8 : undefined} ellipsizeMode={lines ? "tail" : "clip"} {...(k !== undefined && { importantForAccessibility: "no" })} style={[textStyle(text), low, more, k === undefined && !text.stroke && extra] as never}>{c}</Text>; const st = text.stroke; return <Ctx key={key} value={derive(child, "text", () => ({ ...child, parent: "text" }))}>{st ? <View style={extra}><Ctx value={derive(child, "edge", () => ({ ...child, parent: "text", text: { ...text, stroke: undefined, forced: st.color, color: st.color } }))}>{around(st.w / 2).map(([x, y], i) => one({ position: "absolute", left: x, top: y, right: -x, color: st.color }, i))}</Ctx>{one()}</View> : one()}</Ctx>; };
   // Grid satu kolom: "align-items" mengatur atas-bawah, padahal di Android kebalikannya.
   const gridOf = v; if (isGrid) { v = { ...v }; const one = spaces((css["grid-template-columns"] ?? "none").replace(/\[[^\]]*\]/g, "")).length < 2 && !/^repeat/.test(css["grid-template-columns"] ?? "") && !/column/.test(css["grid-auto-flow"] ?? ""), y = v.alignContent ?? v.alignItems, x = v.justifyContent; delete v.alignItems; delete v.alignContent; if (one) { if (y && y !== "stretch") v.justifyContent = y; else delete v.justifyContent; if (x && x !== "stretch" && !/space/.test(x)) v.alignItems = x; } }
   if (named) body = runs(kids, child, say, text);
@@ -263,7 +261,7 @@ function Natural({ src, v, keep, alt }: { src: string; v: Any; keep: (x: Any) =>
 
 function Input({ p, v, text, keep }: { p: Any; v: Any; text: Any; keep: (x: Any) => void }) {
   const send = (value: string) => { const target = { value, name: p.name, checked: false }; p.onChange?.({ target, currentTarget: target, preventDefault() {}, stopPropagation() {} }); p.onInput?.({ target, currentTarget: target }); };
-  if (p.type === "range") return <Range p={p} v={v} />; if (p.type === "hidden") return null;
+  if (p.type === "range") return <Range p={p} v={v} />; if (p.type === "color") return <ColorInput p={p} v={v} />; if (p.type === "hidden") return null;
   if (p.type === "radio" || p.type === "checkbox") { if (v.opacity === 0) return <Pressable disabled={p.disabled} onPress={() => { ears.tap(); toggle(p); }} accessibilityRole={p.type === "radio" ? "radio" : "checkbox"} accessibilityState={{ checked: !!(p.checked ?? p.defaultChecked) }} accessibilityLabel={p["aria-label"]} style={v} />; const on = !!(p.checked ?? p.defaultChecked), round = p.type === "radio"; return <Pressable disabled={p.disabled} onPress={() => { ears.tap(); toggle(p); }} hitSlop={8} accessibilityRole={round ? "radio" : "checkbox"} accessibilityState={{ checked: on }} accessibilityLabel={p["aria-label"]} style={{ width: v.width ?? 20, height: v.height ?? 20, borderRadius: round ? 99 : 5, borderWidth: 2, borderColor: on ? "#0b5fae" : "#5b7891", backgroundColor: on && !round ? "#0b5fae" : "#fff", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{on && (round ? <View style={{ width: "55%", height: "55%", borderRadius: 99, backgroundColor: "#0b5fae" }} /> : <Text style={{ color: "#fff", fontSize: 13, lineHeight: 15, fontWeight: "900" }}>✓</Text>)}</Pressable>; }
   const { lineHeight: _, ...style } = textStyle(text); void _;
   return <TextInput ref={keep as never} style={[{ padding: 0, paddingVertical: 0 }, v, style] as never} value={p.value === undefined ? undefined : String(p.value)} defaultValue={p.defaultValue} placeholder={p.placeholder} placeholderTextColor="#6d8296" maxLength={p.maxLength} editable={!p.disabled && !p.readOnly} secureTextEntry={p.type === "password"} keyboardType={p.type === "number" || p.inputMode === "numeric" ? "number-pad" : "default"} autoCapitalize="none" autoCorrect={false} onChangeText={send} onBlur={p.onBlur} onFocus={p.onFocus} onSubmitEditing={() => { p.onKeyDown?.({ key: "Enter", preventDefault() {}, stopPropagation() {} }); ears.submit?.(); }} accessibilityLabel={p["aria-label"]} />;
@@ -271,9 +269,13 @@ function Input({ p, v, text, keep }: { p: Any; v: Any; text: Any; keep: (x: Any)
 function Details({ open: start, children }: { open?: boolean; children: ReactNode[] }) { const [open, setOpen] = useState(!!start), head = children.find((c) => tagOf(inner(c)) === "summary"); return <><Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => { ears.tap(); setOpen(!open); }}>{head}</Pressable>{open && children.filter((c) => c !== head)}</>; }
 
 const hosts: Record<string, ComponentType<any>> = {};
+/** Nomor atau titik di depan isi daftar. */
+function List({ tag, own }: { tag: string; own: Any }) { const how = /(^|\s)list-(decimal|disc)(\s|$)/.exec(own.className ?? "")?.[2]; if (!how) return <Box tag={tag} own={own} />; let n = 0; return <Box tag={tag} own={{ ...own, children: flat(own.children).map((c: ReactNode) => { const e = inner(c) as ReactElement<Any>; if (tagOf(e) !== "li") return c; n++; return cloneElement(e, { style: { ...e.props.style, position: "relative" } }, <Box key="tanda" tag="span" own={{ "aria-hidden": true, style: { position: "absolute", left: -20, top: 0, width: 20 }, children: how === "disc" ? "•" : `${n}.` }} />, ...flat(e.props.children)); }) }} />; }
+/** Di web judul kelompok selalu berdiri di atas isinya, walau kelompoknya berbaris ke samping. */
+function Fieldset(own: Any) { const list = Children.toArray(own.children), head = /(^|\s)(flex|grid)(\s|$)/.test(own.className ?? "") ? list.find((c) => tagOf(c) === "legend" && !/sr-only/.test((c as Any).props.className ?? "")) : undefined; return head ? <><Box tag="div" own={{ children: head }} /><Box tag="fieldset" own={{ ...own, children: list.filter((c) => c !== head) }} /></> : <Box tag="fieldset" own={own} />; }
 /** Komponen untuk sebuah tag. */
 export function host(tag: string): ComponentType<any> {
-  return (hosts[tag] ??= Object.assign(memo(svgTags[tag] ? (p: Any) => <SvgHost tag={tag} own={p} /> : tag === "form" ? Form : (p: Any) => <Box tag={tag} own={p} />, sameTag) as unknown as ComponentType<any>, { tag, displayName: tag }));
+  return (hosts[tag] ??= Object.assign(memo(svgTags[tag] ? (p: Any) => <SvgHost tag={tag} own={p} /> : tag === "form" ? Form : tag === "fieldset" ? Fieldset : tag === "ol" || tag === "ul" ? (p: Any) => <List tag={tag} own={p} /> : (p: Any) => <Box tag={tag} own={p} />, sameTag) as unknown as ComponentType<any>, { tag, displayName: tag }));
 }
 /** Tombol kirim di dalam formulir. */
 export const FormCtx = createContext<(() => void) | null>(null);

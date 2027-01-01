@@ -8,9 +8,9 @@ import { Canvas2D, imageOf } from "../../../web/canvas";
 import { pictureOf } from "../../../web/dom";
 
 export * from "asli:@/components/ui/livery-paint";
-const code = `uniform shader skin; uniform shader sheet; uniform shader car; uniform float2 skinAt; uniform float2 carAt; uniform float2 fine; uniform float2 big; uniform float step; uniform float flip; uniform float3 base; uniform float4 box[5];
+const code = `uniform shader skin; uniform shader sheet; uniform shader car; uniform float2 skinAt; uniform float2 carAt; uniform float2 fine; uniform float2 big; uniform float pace; uniform float flip; uniform float3 base; uniform float4 box[5];
 half4 main(float2 p) {
-  half4 d = car.eval(carAt + p * step * fine); if (d.a <= 0.0) return half4(0); float2 q = floor(p) * step + 0.5; half4 m = skin.eval(skinAt + q); float3 c = base;
+  half4 d = car.eval(carAt + p * pace * fine); if (d.a <= 0.0) return half4(0); float2 q = floor(p) * pace + 0.5; half4 m = skin.eval(skinAt + q); float3 c = base;
   if (m.a > 0.5) {
     float code = floor(m.b * 255.0 + 0.5), n = floor(code / 16.0), hi = mod(floor(code / 4.0), 4.0), lo = mod(code, 4.0), s = (floor(m.r * 255.0 + 0.5) + hi * 256.0 + 0.5) / 1024.0, t = (floor(m.g * 255.0 + 0.5) + lo * 256.0 + 0.5) / 1024.0;
     if (flip > 0.5) { if (n < 1.5) { n = 1.0 - n; s = 1.0 - s; } else if (n < 2.5) t = 1.0 - t; else s = 1.0 - s; }
