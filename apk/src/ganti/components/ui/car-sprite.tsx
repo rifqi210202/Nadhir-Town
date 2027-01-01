@@ -7,7 +7,7 @@ import { carLayers, carPart, H, isShot, W, type CarLayer, type CarLook, type Car
 import { EV_STOCK, rimSheets, tireSheets } from "@/components/ui/car-look";
 import type { Roll } from "@/components/ui/wheel-art";
 import { join, Wheels } from "./wheels";
-import { EvPicture } from "@/components/ui/ev-picture";
+import { EvPicture } from "./ev-picture";
 import { isEv } from "@/game/ev";
 import { carPicture, readyCar, sizes, want, type Shot } from "../../../native/car-image";
 import { arena } from "../../../native/laju";
@@ -27,7 +27,7 @@ function Picture({ shot, wide, onShown }: { shot: Shot; wide: number; onShown?: 
 export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt, roll }: Props) {
   const [wide, setWide] = useState(0), [apart, setApart] = useState(""), split = roll && !isShot(model) && !dirt, look = { model, paint, rim, fit }, shot: Shot = { look, view, flip, dirt, small };
   return <div role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={clsx("relative aspect-[640/560] w-full", flip && "-scale-x-100", className)} style={style}>
-    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%" }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>{wide > 0 && (isShot(model) && !dirt ? (roll ? <Sway roll={roll} wide={wide} soft={0.45}><EvPicture look={look} view={view} flip={flip} /></Sway> : <EvPicture look={look} view={view} flip={flip} />) : !(split && apart === model) && <Picture shot={shot} wide={wide} />)}{wide > 0 && split && <Rolling look={look} view={view} roll={roll} wide={wide} onReady={() => setApart(model)} />}</View></div>;
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%" }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>{wide > 0 && (isShot(model) && !dirt ? (roll ? <Sway roll={roll} wide={wide} soft={0.45}><EvPicture look={look} view={view} flip={flip} wide={wide} /></Sway> : <EvPicture look={look} view={view} flip={flip} wide={wide} />) : !(split && apart === model) && <Picture shot={shot} wide={wide} />)}{wide > 0 && split && <Rolling look={look} view={view} roll={roll} wide={wide} onReady={() => setApart(model)} />}</View></div>;
 }
 /** Roda yang berputar, dengan badan mobil di atasnya. Badannya digambar terpisah, supaya bisa mengangguk saat digas dan bergetar di jalan sementara rodanya tetap menapak. */
 function Rolling({ look, view, roll, wide, onReady }: { look: CarLook; view: CarView; roll: RefObject<Roll>; wide: number; onReady: () => void }) {

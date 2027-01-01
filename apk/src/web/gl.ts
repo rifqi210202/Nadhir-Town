@@ -15,7 +15,7 @@ export async function ready3d() {
   if (!spare.length && !broken) try { const { exglCtxId } = await requireNativeModule("ExpoGL").createContextAsync(); spare.push((globalThis as any).__EXGLContexts[exglCtxId]); } catch (e) { broken = true; console.warn(e); }
 }
 export function contextFor(canvas: Canvas2D) {
-  const shown = raws.get(canvas); const gl = shown ?? spare.pop(); if (!gl) return null; if (!shown) void ready3d();
+  const shown = raws.get(canvas); const gl = shown ?? spare.pop(); if (!gl) return null; require("./three-cepat"); if (!shown) void ready3d();
   const SS = shown ? 2 : 1.5, raw: any = {}; for (const k of ["bindFramebuffer", "viewport", "scissor", "pixelStorei", "texImage2D", "texSubImage2D", "enable", "disable", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced", "clear", "getParameter", "renderbufferStorage", "getContextAttributes"]) raw[k] = gl[k].bind(gl);
   let W = 0, H = 0, now: any = null, dirty = false, cut = false, due = false, premul = false; const fbo = gl.createFramebuffer(), tint = gl.createRenderbuffer(), deep = gl.createRenderbuffer(), main = () => now === null;
   const resized = (w: number, h: number) => { const a = Math.max(1, Math.round(w * SS)), b = Math.max(1, Math.round(h * SS)); if (a === W && b === H) return; W = a; H = b; gl.bindRenderbuffer(gl.RENDERBUFFER, tint); raw.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, W, H); gl.bindRenderbuffer(gl.RENDERBUFFER, deep); raw.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, W, H); gl.bindRenderbuffer(gl.RENDERBUFFER, null);

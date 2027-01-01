@@ -1,7 +1,7 @@
 // The car you can turn in the game: the same model as the pictures, drawn by the graphics card of the player.
 // This file and three.js are only loaded when somebody opens the collection.
 import * as THREE from "three";
-import { bodyKits, build, common, detail, eye, ghost, layer, lightKits, live, mat, podLamps, shadow, tint } from "./build.js";
+import { build, common, detail, eye, ghost, kitsOf, layer, lightKits, live, mat, podLamps, shadow, tint } from "./build.js";
 import { bodyOf } from "./models.js";
 import { classic, EV_STOCK, moldOf, rimIds, stockRims, tireIds } from "./rims.js";
 import { kindIn } from "../nascar/body.js";
@@ -24,8 +24,8 @@ function neon(c) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b - a + 1.4, c.half * 2 + 1.4), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set((a + b) / 2, 0.006, 0); return mesh;
 }
 /** Where the plates of an electric car hang: straight ahead of the skin, low in the nose and higher in the tail. The other cars have theirs in car-plates.json. */
-function plateSpotsOf(c, up) {
-  up.updateMatrixWorld(true); const look = (side, y) => { const hit = new THREE.Raycaster(new THREE.Vector3(side * 6, y, 0), new THREE.Vector3(-side, 0, 0)).intersectObjects(up.children.filter((m) => m.isMesh && m.visible), false)[0]; return [hit ? hit.point.x + side * 0.004 : side * c.ends[1], y, 0.45, 0.14]; };
+function plateSpotsOf(c, skin) {
+  for (const m of skin) { m.updateMatrix(); m.matrixWorld.copy(m.matrix); } const look = (side, y) => { const hit = new THREE.Raycaster(new THREE.Vector3(side * 6, y, 0), new THREE.Vector3(-side, 0, 0)).intersectObjects(skin, false)[0]; return [hit ? hit.point.x + side * 0.004 : side * c.ends[1], y, 0.45, 0.14]; };
   return { nose: look(1, c.sill + 0.21), tail: look(-1, c.sill + 0.36) };
 }
 /** Two boards with the picture of a number plate, for `stand.up`. */
@@ -37,18 +37,21 @@ export function boardsOf(picture, spots) {
   }
   return boards;
 }
+/** A group that is only filled when the car wears it: cutting every kit took longer than the car itself, and a phone stood still meanwhile. */
+const later = (fill) => { const g = new THREE.Group(); g.visible = false; g.userData.fill = fill; return g; };
+const wear = (g, on) => { g.visible = on; if (on && g.userData.fill) { const fill = g.userData.fill; delete g.userData.fill; fill(g); } };
 /** One car with everything that can be put on it, hidden until `wearLook`. @param {string} id */
 export function makeStand(id, fine = 1) {
   if (isF1(id)) return makeF1(id, fine);
-  const c = bodyOf(id), car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = bodyKits(c), pods = podLamps(c), glow = neon(c);
-  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const spots = /^(ev|ic)-/.test(id) ? plateSpotsOf(c, up) : undefined; all.add(shadow(c), glow, car, up); return { all, up, ev: id.startsWith("ev-"), kits, pods, glow, wheels, spots, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
+  const c = bodyOf(id), car = build(c), wheels = car.userData.chassis.slice(1), up = new THREE.Group(), all = new THREE.Group(), kits = Object.fromEntries(Object.entries(kitsOf(c)).map(([id, make]) => [id, later(make)])), pods = later((g) => podLamps(c, g)), glow = neon(c);
+  for (const m of [...car.children]) if (!wheels.includes(m)) up.add(m); for (const g of Object.values(kits)) up.add(g); up.add(pods); const skin = /^(ev|ic)-/.test(id) ? up.children.filter((m) => m.isMesh && m.visible) : null; let spots; all.add(shadow(c), glow, car, up); return { all, up, ev: id.startsWith("ev-"), kits, pods, glow, wheels, /** Measured when a plate is hung. */ get spots() { return (spots ??= skin ? plateSpotsOf(c, skin) : undefined); }, ends: c.ends, wheelR: c.wheelR, deep: c.tire / 2 };
 }
 /** Paint and parts. The colors are shared by all cars, so with two cars this runs before each of them is drawn.
  * @param {ReturnType<typeof makeStand>} stand @param {{ paint: string; rim?: string; body?: string; lights?: string; tires?: string; lift: number; film?: string; neon?: string }} look */
 export function wearLook(stand, look) {
   live.paint.value.set(...rgb(look.paint)); live.rimKit.value = rimIds.indexOf(look.rim ?? "") + 1; { const m = moldOf(look.rim); live.shape.value = m.shape; live.tone.value = m.tone; } live.tireKit.value = tireIds.indexOf(look.tires || (stand.ev ? EV_STOCK : "")) + 1; if (look.model?.startsWith("nc-")) { const m = stockRims[+look.model.endsWith("-gold")]; live.rimKit.value = classic.length + 1; live.shape.value = m.shape; live.tone.value = m.tone; live.tireKit.value = tireIds.indexOf("slick") + 1; } live.film.value.set(...(look.film ? [...rgb(look.film), 1] : [0, 0, 0, 0]));
   const lamps = look.neon ? lightKits.led : lightKits[look.lights ?? ""]; live.lampOn.value = lamps ? 1 : 0; if (lamps) tint.value.setRGB(...lamps.tint, THREE.LinearSRGBColorSpace);
-  for (const [id, g] of Object.entries(stand.kits)) g.visible = id === look.body; stand.pods.visible = !!lamps?.pods; stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
+  for (const [id, g] of Object.entries(stand.kits)) wear(g, id === look.body); wear(stand.pods, !!lamps?.pods); stand.up.position.y = look.lift; stand.glow.visible = !!look.neon; if (look.neon) stand.glow.material.uniforms.color.value.set(...rgb(look.neon));
 }
 /** The sheet of a livery as the car shader wants it. @param {HTMLCanvasElement} sheet */
 export function skinOf(sheet) { const t = new THREE.CanvasTexture(sheet); t.flipY = false; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4; return t; }

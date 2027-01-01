@@ -64,7 +64,11 @@ EXPO_OFFLINE=1 NODE_ENV=production npx expo export:embed --platform android --de
 | Kartu muncul lalu tidak terlihat kalau animasi HP dimatikan | `entering` dari Reanimated berhenti di awal. Pakai animasi sendiri (`Appear`) |
 | Kotak hitam di belakang mobil | Filter warna Skia ikut mewarnai piksel kosong. Jepit dengan bentuk gambarnya |
 | Garis putus-putus tampil penuh | Android hanya membuat garis putus kalau keempat sisinya sama |
-| Galeri mobil membeku | Ratusan kartu dipasang sekaligus. `host.tsx` memasang daftar panjang sedikit demi sedikit |
+| Daftar ratusan kartu membeku | Pasang `data-long` di pembungkusnya dan `data-cards` di setiap `<section>`, lalu hanya baris di sekitar layar yang dipasang (`web/panjang.tsx`). Setiap kartu harus komponen sendiri |
+| Kartu di petak jadi sangat panjang, jutaan titik | Ada yang masih bertinggi "100%" di dalam ScrollView. Lihat aturan "h-full" di `host.tsx` |
+| Layar macet saat banyak mobil listrik atau bensin tampil | Mobilnya dipotret 3D satu per satu. Foto cat asli ada di `assets/foto`; jalankan `node scripts/foto.mjs` di `apk` sesudah mobilnya berubah atau bertambah |
+| Layar tertahan saat mobil 3D dibuka | Hitungan di `app/scripts/cars` jalan di jalur utama Hermes, jauh lebih lambat daripada di Chrome. Ukur dengan `node --jitless`, bukan node biasa. Jangan hitung nilai yang sama per titik, dan buat body kit hanya saat dipakai |
+| Efek kabur di kanvas lambat atau hilang | `filter: blur()` di browser berukuran piksel dan tidak ikut skala. Skia mengikutkan skala, jadi `canvas.ts` membaginya dulu |
 | Peta tidak bisa digeser ke dua arah | ScrollView Android hanya satu arah. Pakai `src/ganti/components/ui/drag-map.tsx` |
 | Menu yang bisa digulir ke samping tidak punya latar | HorizontalScrollView tidak menggambar gradasi. Latarnya dipasang di tampilan luar |
 | Gambar kota tidak muncul di sebagian HP | 5203 piksel melebihi batas tekstur 4096. Gambarnya dipotong empat di `assets/kota-*.webp`. Buat ulang kalau `town.webp` berubah |

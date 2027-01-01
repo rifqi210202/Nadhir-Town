@@ -27,28 +27,31 @@ function curve(pts) {
   };
 }
 
-/** Grid of section(x) polylines, closed at both ends. info(x) goes to the shader as (top, half width). */
-function loft(xs, section, info, around = () => 0) {
-  const pos = [], inf = [], idx = [], wrap = [], grids = [];
+/** Keeps the last answer: all points of one section ask for the same x. */
+const once = (f) => { let was, v; return (x) => (x === was ? v : ((v = f((was = x))), v)); };
+/** Grid of section(x) polylines, closed at both ends. info(x) goes to the shader as (top, half width). `bare` leaves the normals to the caller.
+ * It fills the numbers straight into typed arrays: a phone does this on the thread that also draws the screen. */
+function loft(xs, section, info, around = () => 0, bare = false) {
+  const made = xs.map((x) => ({ x, pts: section(x) })), cols0 = made[0].pts.length, all = (made.length + 16) * cols0, pos = new Float32Array(all * 3), inf = new Float32Array(all * 2), wrap = new Float32Array(all), idx = new (all > 65535 ? Uint32Array : Uint16Array)((made.length + 13) * (cols0 - 1) * 6), grids = []; let at = 0, to = 0;
   const add = (rows) => {
-    const start = pos.length / 3, cols = rows[0].pts.length; grids.push({ start, rows: rows.length, cols });
-    for (const { x, pts, k } of rows) for (const [y, z] of pts) { pos.push(x, y, z); inf.push(...info(x)); wrap.push(around(x, k, z)); }
+    const start = at, cols = rows[0].pts.length; grids.push({ start, rows: rows.length, cols });
+    for (const { x, pts, k } of rows) { const [tall, wide] = info(x), flat = k === undefined ? around(x, k, 0) : 0; for (let j = 0; j < cols; j++, at++) { const y = pts[j][0], z = pts[j][1]; pos[at * 3] = x; pos[at * 3 + 1] = y; pos[at * 3 + 2] = z; inf[at * 2] = tall; inf[at * 2 + 1] = wide; wrap[at] = k === undefined ? flat : around(x, k, z); } }
     for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < cols - 1; j++) {
       const a = start + i * cols + j, b = a + cols;
-      idx.push(a, b, a + 1, b, b + 1, a + 1);
+      idx[to++] = a; idx[to++] = b; idx[to++] = a + 1; idx[to++] = b; idx[to++] = b + 1; idx[to++] = a + 1;
     }
   };
-  const rows = xs.map((x) => ({ x, pts: section(x) }));
+  const rows = made;
   add(rows);
   for (const r of [rows[0], rows.at(-1)]) {               // caps have their own vertices, so the edge stays crisp
     const steps = [1, 0.96, 0.88, 0.74, 0.56, 0.38, 0.18, 0].map((k) => ({ x: r.x, k, pts: r.pts.map(([y, z]) => [y, z * k]) }));
     add(r === rows[0] ? steps.reverse() : steps);
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("info", new THREE.Float32BufferAttribute(inf, 2));
-  g.setAttribute("wrap", new THREE.Float32BufferAttribute(wrap, 1));
-  g.setIndex(idx); g.computeVertexNormals(); g.userData.grids = grids;
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("info", new THREE.BufferAttribute(inf, 2));
+  g.setAttribute("wrap", new THREE.BufferAttribute(wrap, 1));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); if (!bare) g.computeVertexNormals(); g.userData.grids = grids;
   return g;
 }
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
@@ -71,17 +74,17 @@ function outline(c) {
 }
 
 /** How far the skin stands out from a flat nose or tail: rounded from side to side, and leaning back above and below the bumper. In metres, at most 3 cm. */
-export function swell(c, side, y, z) {
-  const deck = curve(c.top)(c.ends[side > 0 ? 1 : 0]), t = clamp((y - c.sill) / Math.max(0.2, deck - c.sill), 0, 1), low = clamp((0.32 - t) / 0.32, 0, 1), high = clamp((t - 0.32) / 0.68, 0, 1), across = clamp(Math.abs(z) / c.half, 0, 1);
+export function swell(c, side, y, z, deck = curve(c.top)(c.ends[side > 0 ? 1 : 0])) {
+  const t = clamp((y - c.sill) / Math.max(0.2, deck - c.sill), 0, 1), low = clamp((0.32 - t) / 0.32, 0, 1), high = clamp((t - 0.32) / 0.68, 0, 1), across = clamp(Math.abs(z) / c.half, 0, 1);
   return (side > 0 ? 1 : 0.7) * (c.swell ?? 1) * (0.03 - 0.075 * across * across - 0.02 * low * low - 0.05 * high ** 1.8);
 }
 function swollen(c, g) {
-  const q = g.attributes.position, [a, b] = c.ends, reach = 0.17;
-  for (let i = 0; i < q.count; i++) { const x = q.getX(i), side = x > (a + b) / 2 ? 1 : -1, d = side > 0 ? b - x : x - a; if (d < reach) { const k = 1 - d / reach; q.setX(i, x + side * swell(c, side, q.getY(i), q.getZ(i)) * k * k * (3 - 2 * k)); } }
+  const q = g.attributes.position, [a, b] = c.ends, reach = 0.17, tail = curve(c.top)(a), nose = curve(c.top)(b);
+  for (let i = 0; i < q.count; i++) { const x = q.getX(i), side = x > (a + b) / 2 ? 1 : -1, d = side > 0 ? b - x : x - a; if (d < reach) { const k = 1 - d / reach; q.setX(i, x + side * swell(c, side, q.getY(i), q.getZ(i), side > 0 ? nose : tail) * k * k * (3 - 2 * k)); } }
   g.computeVertexNormals(); return g;
 }
 function bodyGeometry(c) {
-  const o = outline(c), top = curve(c.top), half = plan(c), under = [c.cabin.roof[0][0] + 0.03, c.cabin.roof.at(-1)[0] - 0.03], [a, b] = c.ends, arch = c.wheelR + 0.042;
+  const o = outline(c), top = curve(c.top), half = once(plan(c)), inside = cabinHalf(c, half), under = [c.cabin.roof[0][0] + 0.03, c.cabin.roof.at(-1)[0] - 0.03], [a, b] = c.ends, arch = c.wheelR + 0.042;
   const section = (x) => {
     const e = endRound(x, a, b, 0.12), T = top(x) - 0.08 * (1 - e), W = half(x) - 0.05 * (1 - e);
     let low = c.sill + 0.04 * (1 - e);
@@ -96,7 +99,7 @@ function bodyGeometry(c) {
     const zi = zs - r, inBed = c.bed && x > c.bed[0] && x < c.bed[1];
     for (const k of range(0, 1, 30).slice(1)) {
       const z = zi * (1 - k); let y = T + c.crown * (1 - (1 - k) ** 2);
-      if (x > under[0] && x < under[1] && z < cabinHalf(c, half)(x) - 0.1) y = Math.min(y, c.cabin.belt - 0.08); // hidden by the cabin
+      if (x > under[0] && x < under[1] && z < inside(x) - 0.1) y = Math.min(y, c.cabin.belt - 0.08); // hidden by the cabin
       if (inBed && z < zi - 0.02) y = c.sill + 0.36;
       pts.push([y, z]);
     }
@@ -105,12 +108,12 @@ function bodyGeometry(c) {
   return swollen(c, loft(c.bed ? [...stations(a, b, 0.14), ...c.bed.flatMap((v) => [v - 0.001, v + 0.001])].sort((p, q) => p - q) : stations(a, b, 0.14), section, (x) => [top(x), half(x)], (x, k, z) => {
     if (k === undefined) return o.at(x);
     const u = o.edge * k * Math.min(1, Math.abs(z) / Math.max(1e-6, k * o.edge * 0.93)); return x > 0 ? u : o.length - u;
-  }));
+  }, true));
 }
 
 function cabinGeometry(c) {
-  const k = c.cabin, half = plan(c), deck = curve(c.top), ends = k.roof.map(([x, y], i) => [x, i === 0 || i === k.roof.length - 1 ? deck(x) + 0.012 : y]), top = curve(ends), a = k.roof[0][0], b = k.roof.at(-1)[0], peak = Math.max(...k.roof.map((p) => p[1]));
-  const widthAt = (y, x) => cabinHalf(c, half)(x) * (1 - (1 - k.tumble) * clamp((y - k.belt) / (peak - k.belt), 0, 1)) * (1 - 0.32 * clamp((Math.min(k.belt, deck(x) + 0.03) - y) / 0.2, 0, 1));                 // below the deck it draws in, so no corner stands outside the body
+  const k = c.cabin, inside = once(cabinHalf(c, plan(c))), deck = once(curve(c.top)), ends = k.roof.map(([x, y], i) => [x, i === 0 || i === k.roof.length - 1 ? deck(x) + 0.012 : y]), top = curve(ends), a = k.roof[0][0], b = k.roof.at(-1)[0], peak = Math.max(...k.roof.map((p) => p[1]));
+  const widthAt = (y, x) => inside(x) * (1 - (1 - k.tumble) * clamp((y - k.belt) / (peak - k.belt), 0, 1)) * (1 - 0.32 * clamp((Math.min(k.belt, deck(x) + 0.03) - y) / 0.2, 0, 1));                 // below the deck it draws in, so no corner stands outside the body
   const section = (x) => {
     const T = Math.max(top(x), k.belt + 0.002), low = Math.min(k.belt - 0.2, deck(x) - 0.22), r = Math.min(0.15, (T - k.belt) * 0.5 + 0.004), pts = [];
     for (const y of range(low, T - r, 20)) pts.push([y, widthAt(y, x)]);
@@ -493,8 +496,8 @@ export const place = (geometry, material, x = 0, y = 0, z = 0) => { const m = ne
 export const tube = (pts, r, material, closed = false) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, "catmullrom", 0.12), 80, r, 12, closed), material);
 export const softBox = (x, y, z, r = 0.02) => cut([[-x / 2 + r, -y / 2 + r], [x / 2 - r, -y / 2 + r], [x / 2 - r, y / 2 - r], [-x / 2 + r, y / 2 - r]], z, r).translate(0, 0, -z / 2);
 
-/** Body kits. They only ever add to a car, so each one is an overlay that is hidden correctly by the car itself. */
-export function bodyKits(c) {
+/** Body kits. They only ever add to a car, so each one is an overlay that is hidden correctly by the car itself. Nothing is made until you ask for it: a car wears one kit at most. */
+export function kitsOf(c) {
   const [a, b] = c.ends, [back, front] = c.wheels, half = plan(c), k = c.cabin, deck = curve(c.top), roof = curve(k.roof), gap = c.wheelR + 0.075, black = colored(0.1, 0.105, 0.115, 0.35), peak = Math.max(...k.roof.map((q) => q[1]));
   /** The outline of the car from above between two stations, a little wider than the car. */
   const around = (x0, x1, off) => { const xs = range(x0, x1, 40), nose = x1 >= b - 0.01 ? off : 0, tail = x0 <= a + 0.01 ? off : 0, end = (x) => x + (x === x1 ? nose : x === x0 ? -tail : 0); return [...xs.map((x) => [end(x), half(x) + off]), ...xs.slice().reverse().map((x) => [end(x), -half(x) - off])]; };
@@ -509,7 +512,7 @@ export function bodyKits(c) {
   const wing = (g) => { const top = k.roof.find((q) => q[1] > peak - 0.14)[0], hatch = top - a < 0.62 && !c.bed && !c.spoiler, x = hatch ? top - 0.06 : a + 0.17, foot = hatch ? roof(top + 0.08) : deck(x + 0.05), w = c.half * (hatch ? 1.5 : 1.84), y = foot + (c.spoiler ? 0.46 : hatch ? 0.2 : 0.38), blade = [[-0.15, 0.035], [-0.12, 0.05], [0.05, 0.022], [0.12, -0.012], [0.11, -0.03], [-0.02, -0.022]];
     g.add(place(cut(blade, w, 0.008), painted(1.04), x, y, -w / 2));
     for (const s of [-1, 1]) { g.add(place(softBox(0.32, 0.17, 0.03, 0.012), black, x, y, s * w / 2)); g.add(place(cut([[-0.05, y - foot], [0.05, y - foot - 0.03], [0.11, -0.06], [-0.01, -0.06]], 0.035, 0.008), black, x, foot, s * 0.36 - 0.017)); } };
-  const make = (...f) => { const g = new THREE.Group(); f.forEach((h) => h(g)); return g; };
+  const make = (...f) => (g = new THREE.Group()) => { f.forEach((h) => h(g)); return g; };
   return {
     lip: make((g) => low(g, 0.055)),
     scoop: make(scoop, (g) => low(g, 0.03, false)),
@@ -528,13 +531,15 @@ export function bodyKits(c) {
     race: make(wide, wing, scoop, (g) => low(g, 0.06)),
   };
 }
+/** All of them at once. */
+export const bodyKits = (c) => Object.fromEntries(Object.entries(kitsOf(c)).map(([id, make]) => [id, make()]));
 
 /** What the lamps show in each design. pods adds four round lamps on the nose. The neon sets wear the LED lamps plus the glow on the ground, which gets its color in the browser. */
 export const lightKits = {
   retro: { tint: [1, 0.8, 0.12] }, led: { tint: [0.93, 0.98, 1] }, xenon: { tint: [0.35, 0.62, 1] }, rally: { tint: [1, 0.95, 0.8], pods: true },
 };
-export function podLamps(c) {
-  const g = new THREE.Group(), b = c.ends[1] + 0.03, y = curve(c.top)(b) + 0.03, body = mat(common + "void main(){ gl_FragColor = ghost > .5 ? vec4(0.) : vec4(vec3(.13, .135, .145) * (light(N()) + .4), 1.); }", {});
+export function podLamps(c, g = new THREE.Group()) {
+  const b = c.ends[1] + 0.03, y = curve(c.top)(b) + 0.03, body = mat(common + "void main(){ gl_FragColor = ghost > .5 ? vec4(0.) : vec4(vec3(.13, .135, .145) * (light(N()) + .4), 1.); }", {});
   const lens = mat(common + "void main(){ float d = length(p.xy); gl_FragColor = vec4(mix(vec3(1., .86, .42), vec3(1., 1., .93), smoothstep(.09, .02, d)), 1.); }", {});
   g.add(tube([[b - 0.01, y - 0.08, -c.half * 0.66], [b - 0.01, y - 0.08, c.half * 0.66]], 0.024, body));
   for (const z of [-0.6, -0.2, 0.2, 0.6]) { const shell = new THREE.CylinderGeometry(0.105, 0.075, 0.1, 40).rotateZ(-Math.PI / 2); g.add(place(shell, body, b, y, z * c.half)); const glass = new THREE.Mesh(new THREE.CircleGeometry(0.088, 40), lens); glass.rotation.y = Math.PI / 2; glass.position.set(b + 0.052, y, z * c.half); g.add(glass); }
