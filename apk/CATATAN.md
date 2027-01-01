@@ -26,6 +26,8 @@ Sesi berikutnya mulai dari sini. Cara membangun dan jebakannya ada di `.claude/s
 - **Miring, Inggris:** garasi, toko, balapan, misi, gacha, kota usaha, dan profil.
 - **Balapan:** latihan drag race dijalankan sampai selesai dengan tombol gas dan pindah gigi. Drift race dan balapan F1 (12 mobil) tampil sampai hitungan mundur.
 
+- **APK final 2.26.0 (versionCode 1, 199 MB, arm64):** kembarannya untuk emulator, dengan kode JS yang sama persis, dipasang dari nol dalam mode pesawat: pembuka, daftar, dan garasi baru tampil. Kunci tanda tangannya dipegang pemilik. APK berikutnya harus memakai kunci yang sama dan versionCode 2.
+
 ## Belum diuji
 
 - HP sungguhan, termasuk iQOO 15R. Kelancaran dan pemakaian baterai belum diukur.
