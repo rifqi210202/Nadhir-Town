@@ -5,7 +5,7 @@ description: Membuat, melanjutkan, atau memperbaiki APK Android native untuk gam
 
 # APK native Garasi Gembul
 
-Game web ada di `app`. APK dibuat di folder `apk` di sampingnya, dengan React Native dan Expo. Aturan game (`app/src/game`) dipakai langsung tanpa disalin, sedangkan semua layar dibuat ulang sebagai tampilan Android.
+Game web ada di `app`. APK dibuat di folder `apk` di sampingnya, dengan React Native dan Expo. Aturan game (`app/src/game`) dipakai langsung tanpa disalin, sedangkan layarnya digambar sebagai tampilan Android. Sejak 1 Januari 2027 layar `.tsx` milik web dijalankan lewat lapisan `apk/src/web`, yang mengubah setiap tag dan kelas Tailwind menjadi `View`, `Text`, Skia, atau `expo-gl`. Tidak ada HTML dan browser di dalamnya.
 
 Pemiliknya berbahasa Indonesia dan bukan programmer. Balas dalam bahasa Indonesia sederhana, tunjukkan hasil dengan gambar, dan katakan terus terang apa yang belum diuji.
 
@@ -38,7 +38,7 @@ Jangan membaca `engine.ts` atau `catalog.ts` utuh. Cari dulu di peta, lalu buka 
 ## Aturan yang tidak boleh dilanggar
 
 - **Native, bukan browser.** Kata pemilik: *"Harus native apk jangan kayak browser."* Tidak boleh ada WebView, Expo DOM Components (`"use dom"`), Capacitor, Cordova, TWA, PWA, atau halaman HTML di dalam APK. Expo diam-diam memasukkan modul WebView `@expo/dom-webview`. Template sudah mengeluarkannya, jangan dikembalikan.
-- **Berjalan penuh tanpa internet**, tanpa login, tanpa server, tanpa uang sungguhan.
+- **Berjalan penuh tanpa internet**, tanpa server, tanpa uang sungguhan. Masuk dan daftar akun hanya lokal: filenya di HP, bisa diekspor dan diimpor (permintaan pemilik).
 - **Uang dan hadiah hanya berubah di `engine.ts`**, lewat `act(aksi, input, tag)`. Layar tidak menghitung sendiri. Aksi dengan `tag` sama dalam 0,6 detik dianggap ketuk ganda.
 - **Bentuk simpanan sama dengan web**: kunci `garage-save-v1`, `id` katalog tidak berubah. Pemain pindah dari web ke APK lewat Cadangkan dan Pulihkan (`makeBackup`, `readBackup` di `save.ts`).
 - **Tiru layar web, jangan mengarang.** Teks dua bahasa, warna, dan susunannya sama. Hadiah acak tetap menampilkan peluangnya. Kalau ada fitur yang belum dibuat, katakan.
@@ -61,7 +61,8 @@ t("Mulai", "Start")
 ```
 
 - File web di `app/src/game` yang memakai browser (`api`, `i18n`, `store`, `pictures`, `songs`, `sound`, `screen`) punya pengganti di `apk/src/platform`. Yang belum ada di template: `pictures`, `songs`, `sound`.
-- File `.tsx` di `app` tidak boleh diimpor dari `apk`, karena bisa memuat dua salinan React.
+- File `.tsx` di `app` **dipakai langsung** oleh APK. Aman karena `metro.config.js` mengarahkan `react` ke satu salinan. Kalau sebuah file tidak cocok untuk Android, buat penggantinya di `apk/src/ganti/<alamat yang sama>`, dan Metro menukarnya. `asli:@/…` memuat versi aslinya.
+- Layar yang tampil salah biasanya diperbaiki di `apk/src/web/host.tsx` (susunan) atau `engine.ts` (gaya), bukan di layarnya. Kelas Tailwind baru masuk lewat `node scripts/gaya.mjs`.
 - Isi yang acak ditentukan `seed`. Layar mengirim `seed` dari `crypto.getRandomValues`, mesin yang mengundi.
 - Waktu dihitung dari jam (`useNow`), jadi pekerjaan tetap selesai walau app ditutup.
 

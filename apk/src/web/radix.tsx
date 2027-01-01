@@ -2,6 +2,7 @@
 import { Component, createContext, createElement, Fragment, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type Context, type ReactNode } from "react";
 import { View } from "react-native";
 import { slots } from "./dom";
+const antre = require("./antre") as { open(): void };
 import { base, Ctx, host } from "./host";
 import { PlaceCtx } from "./petak";
 
@@ -17,7 +18,7 @@ class Carry extends Component<{ send: (n: ReactNode) => void; children?: ReactNo
     return <Bridge found={found} send={this.props.send}>{this.props.children}</Bridge>;
   }
 }
-function Bridge({ found, send, children }: { found: Context<any>[]; send: (n: ReactNode) => void; children?: ReactNode }) { let out = children; for (const C of found) out = <C value={use(C)}>{out}</C>; useLayoutEffect(() => { send(out); }); return null; }
+function Bridge({ found, send, children }: { found: Context<any>[]; send: (n: ReactNode) => void; children?: ReactNode }) { let out = children; for (const C of found) out = <C value={use(C)}>{out}</C>; useLayoutEffect(() => { antre.open(); send(out); }); return null; }
 function Top({ children }: { children: ReactNode }) { const id = useRef(0); if (!id.current) id.current = next++; useLayoutEffect(() => () => { tops.delete(id.current); tell(); }, []); return <Carry send={(n) => { tops.set(id.current, n); tell(); }}>{children}</Carry>; }
 /** createPortal ke sebuah elemen: isinya dipasang di dalam elemen itu. */
 export function Portal({ to, children }: { to: any; children?: ReactNode }) { useLayoutEffect(() => () => slots.get(to)?.(null), [to]); return <Carry send={(n) => slots.get(to)?.(n)}>{children}</Carry>; }

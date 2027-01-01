@@ -2,7 +2,7 @@
 
 Panduan ini untuk AI coding (Claude Code, Cursor, dan lainnya) yang diminta membuat APK dari game ini. Bagian pertama untuk pemilik, sisanya untuk AI.
 
-**Status: APK belum dibuat.** Yang ada sekarang adalah game versi web di folder `app`.
+**Status: APK sudah dibuat** di folder `apk` (mulai 1 Januari 2027), lengkap dengan layar pembuka serta masuk dan daftar akun lokal. Keadaan terakhirnya, termasuk yang belum diuji, ada di `apk/CATATAN.md`. Game versi web tetap di folder `app`.
 
 **Untuk Claude: pakai skill `garasi-gembul-apk`** di `.claude/skills/garasi-gembul-apk`. Isinya lebih baru dan lebih lengkap daripada file ini: peta kode, proyek awal yang siap dipakai, versi paket, dan jebakan saat membangun. AI lain boleh membaca folder yang sama, mulai dari `SKILL.md`.
 
@@ -43,7 +43,7 @@ Permintaan pemilik: *"Harus native apk jangan kayak browser."*
 - Tampilan cerah dan mengilap seperti game Facebook tahun 2010, bukan datar. Warna khas game tidak boleh diubah.
 - Semua gambar, kode, dan teks dibuat sendiri, tidak menyalin dari game lain.
 - Teks selalu dua bahasa: Indonesia dan Inggris.
-- Tanpa login dan tanpa server. Progres hanya tersimpan di HP.
+- Tanpa server. Di APK ada masuk dan daftar **akun lokal** (permintaan pemilik, 1 Januari 2027): ID, kata sandi, dan simpanan hanya ada di HP sebagai file, dan filenya bisa diekspor lalu diimpor di HP lain. Versi web tetap tanpa login.
 - Tanpa uang sungguhan. Hadiah acak harus menampilkan peluangnya.
 - Bisa dimainkan tegak dan miring, keduanya layar penuh.
 - Isi game sama dengan versi web. Jangan mengurangi fitur diam-diam. Kalau ada yang belum bisa, katakan.

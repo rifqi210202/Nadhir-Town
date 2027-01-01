@@ -58,6 +58,18 @@ EXPO_OFFLINE=1 NODE_ENV=production npx expo export:embed --platform android --de
 | `crypto` tidak dikenal | Hermes tidak punya. `src/platform/crypto.ts` harus diimpor paling awal di `index.ts` |
 | Angka ringkas dan satuan tampil aneh | `ui/format.ts` memakai `Intl.NumberFormat` dengan `compact`. **Belum dicek** di HP. Kalau berbeda, tulis sendiri |
 | Kode web memakai `@/…` | Alias itu milik `app` dan tidak ada di Metro. Impor tipe saja tidak masalah, karena hilang saat dibundel |
+| App tertutup saat layar 3D dibuka, hanya di APK rilis | R8 membuang kelas yang dipanggil `expo-gl` dari C++. Pengecilan kode harus tetap mati |
+| Ditambah gambar atau suara baru, tetapi kosong di HP | Aset masuk lewat Gradle, jadi APK harus dibangun ulang. Mengganti JS saja tidak cukup |
+| Kanvas 3D kosong tanpa pesan | TextureView dengan opasitas 0 tidak pernah membuat permukaan. Pakai 0,01 |
+| Kartu muncul lalu tidak terlihat kalau animasi HP dimatikan | `entering` dari Reanimated berhenti di awal. Pakai animasi sendiri (`Appear`) |
+| Kotak hitam di belakang mobil | Filter warna Skia ikut mewarnai piksel kosong. Jepit dengan bentuk gambarnya |
+| Garis putus-putus tampil penuh | Android hanya membuat garis putus kalau keempat sisinya sama |
+| Galeri mobil membeku | Ratusan kartu dipasang sekaligus. `host.tsx` memasang daftar panjang sedikit demi sedikit |
+| Peta tidak bisa digeser ke dua arah | ScrollView Android hanya satu arah. Pakai `src/ganti/components/ui/drag-map.tsx` |
+| Menu yang bisa digulir ke samping tidak punya latar | HorizontalScrollView tidak menggambar gradasi. Latarnya dipasang di tampilan luar |
+| Gambar kota tidak muncul di sebagian HP | 5203 piksel melebihi batas tekstur 4096. Gambarnya dipotong empat di `assets/kota-*.webp`. Buat ulang kalau `town.webp` berubah |
+| Layar tersendat setiap detik | Seluruh layar digambar ulang oleh jam. `sama.ts` melewati bagian yang isinya tidak berubah |
+| Jendela kehilangan data | Isi jendela dipasang di tempat lain, jadi konteks React harus dibawa (`Carry`) |
 
 ## Kunci tanda tangan
 
@@ -91,9 +103,11 @@ Dicoba 27 Desember 2026 di mesin cloud 4 inti dan memori 16 GB, dengan isi `temp
 - Aturan game dan simpanan versi Android dijalankan di Node dengan MMKV tiruan: mulai kerja, dibayar sekali, dan simpanan rusak tetap disimpan.
 - Gambar mobil Skia dilihat di komputer dengan `scripts/gambar.mjs`.
 
+**Emulator di mesin cloud bisa dipakai** (dicoba 1 Januari 2027). Tanpa `/dev/kvm` ia berjalan dengan `-accel off`, memakai gambar sistem API 30 x86_64, dan sekitar 20 sampai 50 kali lebih lambat daripada HP. Cukup untuk membandingkan gambar layar, tidak bisa untuk menilai kelancaran. Bangun dengan `-PreactNativeArchitectures=x86_64`, atur `wm size 540x1180` dan `wm density 240` supaya ukurannya sama dengan iQOO 15R, dan jangan menjalankannya bersama kompilasi C++.
+
 **Belum terbukti, jangan bilang sudah ke pemilik:**
-- APK-nya **belum pernah dijalankan** di HP atau emulator. Mesin cloud tidak punya `/dev/kvm`, jadi emulator tidak jalan di sana.
-- Suara, 3D, livery, notifikasi, dan kelancaran di HP.
+- Di HP sungguhan APK-nya belum dicoba oleh AI. Suara belum pernah didengar, dan kelancaran belum diukur.
+- Notifikasi dan getaran belum dibuat.
 - Workflow GitHub Actions.
 
 Untuk pertama kali di HP, periksa tiga hal lebih dulu: app terbuka, gambar mobil muncul (dimuat dari dalam APK lewat `fromURI`), dan simpanan tetap ada setelah app ditutup.
