@@ -1,5 +1,6 @@
 import type { ClimateId } from "@/game/climate";
 import type { PlaceId } from "@/game/story";
+import type { RefObject } from "react";
 
 /** Pictures by scripts/towns: the long view of a town, and its street with the crowd, which repeats. */
 export type RaceTown = PlaceId | "home" | "home-dusk" | "home-night";
@@ -7,6 +8,9 @@ export const streetTown = (time: "day" | "dusk" | "night" = "day"): RaceTown => 
 export const picture = (name: string) => `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}story/${name}.webp)`;
 /** The road is the lower 60 percent. The street picture has 480 lines of road and above that 132 of crowd, the finish 240 of its board. */
 const ROAD = 60, tall = (above: number) => `${(ROAD * (480 + above)) / 480}%`;
+
+/** How fast both cars drive past the street in m/s, and in how many ms they reach the finish, or -1 when that is not known yet. The race writes it on every picture. The Android app lets the street roll by with it, here the street stays. */
+export type Ride = { v: number; left: number };
 
 /** Two layers. The town behind slides a little as the car drives, the street with the crowd stays, and that gives the depth. */
 /** The town and the road take on the colors of the season. The pictures themselves stay the same. */
@@ -17,7 +21,7 @@ export const tone: Record<ClimateId, { back: string; road?: string; wash: string
   snow: { back: "saturate(.5) brightness(1.2)", road: "saturate(.7) brightness(1.12)", wash: "linear-gradient(rgb(226 240 252 / .28), rgb(240 248 255 / .2) 37%, rgb(255 255 255 / .9) 39%, rgb(250 253 255 / .85) 43%, rgb(240 248 255 / .24) 50%, rgb(240 248 255 / .14) 66%, rgb(240 248 255 / .3) 84%, rgb(255 255 255 / .92) 93%)" },
   spring: { back: "saturate(1.12) brightness(1.04)", wash: "linear-gradient(rgb(255 190 218 / .24), transparent 50%)" },
 };
-export const RaceStreet = ({ town, shift, climate }: { town: RaceTown; shift: number; climate: ClimateId }) => (
+export const RaceStreet = ({ town, shift, climate }: { town: RaceTown; shift: number; climate: ClimateId; ride?: RefObject<Ride> }) => (
   <div aria-hidden className="absolute inset-0 overflow-hidden bg-sky">
     <div className="absolute top-0 -right-[12%] left-0 bg-cover bg-[50%_30%] will-change-transform" style={{ bottom: `${ROAD}%`, backgroundImage: picture(`${town}-back`), filter: tone[climate].back, transform: `translateX(${-shift * 10}%)` }} />
     <div className="absolute inset-x-0 bottom-0 bg-road" style={{ height: `${ROAD}%` }} />

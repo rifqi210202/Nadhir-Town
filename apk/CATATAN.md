@@ -30,6 +30,7 @@ Sesi berikutnya mulai dari sini. Cara membangun dan jebakannya ada di `.claude/s
 
 - **versionCode 2:** drag race posisi miring. Di iQOO 15R milik pemilik area jalannya sempit dan mobilnya diam. Sesudah diperbaiki, hanya layar itu yang diuji ulang.
 - **versionCode 3:** drag race (`race.tsx` dan `strip-window.tsx`). Dari rekaman pemilik di iQOO 15R: rodanya diam, mobilnya hanya pindah 30 kali sedetik, dan speedometernya hilang selama melaju. Sekarang geraknya disambung di `src/web/mulus.tsx`, rodanya di `src/ganti/components/ui/wheels.tsx`, speedometer langsung digambar Skia (`Quick` di `svg.tsx`), dan panel Drag jarak dihitung paling sering 30 kali sedetik (`react-hemat.js`). Yang diuji hanya dua layar itu, di emulator lambat, jadi kelancaran di HP belum diukur.
+- **versionCode 4:** di drag race tampak samping kameranya ikut melaju, hanya di APK. Web menulis kecepatan di `ride` (`race.tsx`), lalu `src/ganti/components/game/race-street.tsx` menggeser jalan, penonton, kota, dan garis finis di thread layar. Badan mobil mengayun terpisah dari rodanya (`Sway` di `car-sprite.tsx`, hanya saat `arena.on`). Daun dan kru pinggir jalan ikut tertinggal lewat `src/native/laju.ts`. Filter warna musim pada jalan sengaja belum dipakai, sama seperti APK sebelumnya. Drag jarak (3D) tidak diubah.
 
 ## Belum diuji
 

@@ -36,7 +36,7 @@ import { TireSmoke } from "./tire-smoke";
 import { Souvenir } from "./trail-window";
 import { climateNow } from "@/game/climate";
 import { lightOf, useDayPart } from "@/game/daytime";
-import { RaceStreet, streetTown } from "./race-street";
+import { RaceStreet, streetTown, type Ride } from "./race-street";
 import { Weather } from "./weather";
 import { PrixTab, usePrix } from "./prix";
 import { DriftTab, useDrift } from "./drift-window";
@@ -60,7 +60,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   const light = lightOf(useDayPart(useNow(60_000)));   // a race at home happens at the hour of the garage
   const { green, shiftAt, biteAt } = course(race.seed), [climate] = useState(() => climateNow(Date.now()).climate.id);
   const g = useRef({ t0: 0, last: 0, launch: null as number | null, lift: null as number | null, start: "safe" as Start, shifts: [] as number[], me: 0, foe: 0, end: null as null | { at: number; me: number; foe: number; to: [number, number] }, sent: false, lit: false, said: 0, gear: 1 }), count = countAt(green);
-  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0, smoke: 0 as 0 | 1 | 2, foeSmoke: 0 as 0 | 1 | 2, tilt: 0 }), rolls = [useRef<Roll>({ v: 0, slip: 0 }), useRef<Roll>({ v: 0, slip: 0 })] as const, [call, setCall] = useState<Call | Start>();
+  const [view, setView] = useState({ time: 0, phase: "wait" as RacePhase, gear: 1 as 1 | 2 | 3 | 4, rpm: 0.15, me: 0, foe: 0, speed: 0, smoke: 0 as 0 | 1 | 2, foeSmoke: 0 as 0 | 1 | 2, tilt: 0 }), rolls = [useRef<Roll>({ v: 0, slip: 0 }), useRef<Roll>({ v: 0, slip: 0 })] as const, ride = useRef<Ride>({ v: 0, left: -1 }), [call, setCall] = useState<Call | Start>();
   const done = useRef(onDone); useEffect(() => { done.current = onDone; });
 
   // The list before it may have been scrolled down. The race starts at the top, so the town and the button are both in view.
@@ -92,6 +92,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
       const speed = r.launch === null || early ? 0 : speedAt(power, top, { launch: r.launch, shifts: r.shifts }, now), smoke = spin || (r.start === "slip" && after < 350) ? 2 : hold ? 1 : 0, foeSmoke = off && now < green + 900 ? 1 : 0;
       // The wheels follow the speed on the meter. On the line only the driven ones turn.
       rolls[0].current = { v: hold ? 0 : speed / 3.6, slip: slipOf(smoke) }; rolls[1].current = { v: off ? speedAt(them.power, foeTop, foeRun, now) / 3.6 : 0, slip: slipOf(foeSmoke) };
+      ride.current = { v: Math.min(rolls[0].current.v, rolls[1].current.v), left: r.end && !early ? Math.max(0, RUN_OUT - (now - r.end.at)) : -1 };
       setView({ time: now, me: r.me, foe: r.foe, speed, gear: (r.shifts.length + 1) as 1, rpm: racing ? rpmAt(power, r.shifts.length + 1, now - from) : r.end && !early ? 0.6 : 0.15, smoke, foeSmoke, tilt: spin ? -1.5 + Math.sin(now / 18) : hold ? -1.5 : r.start === "bite" && after < 400 ? -4 : 0,
         phase: early ? "early" : r.end ? "done" : hold ? "hold" : r.launch !== null ? "shift" : now < green ? "wait" : "go" });
       id = requestAnimationFrame(tick);
@@ -131,7 +132,7 @@ function Track({ race, state, onDone }: { race: Open; state: State; onDone: (i: 
   return (
     <div ref={start} className="space-y-3 short:grid short:h-full short:grid-cols-[minmax(0,1fr)_minmax(13.5rem,32%)] short:gap-3 short:space-y-0">
       <div className="@container relative overflow-hidden rounded-lg border-3 border-hud bg-road pt-[clamp(2.5rem,calc(100dvh-616px),5rem)] sm:pt-[clamp(2.5rem,calc(36vh-190px),7rem)] short:self-start short:pt-[calc((100dvh-78px)*0.235)]">
-        <RaceStreet climate={climate} shift={view.me} town={pot ? pot.table.place : series ? series.stop.place : scene ? chapters[scene.chapter].place : streetTown(street?.spot.time ?? light)} />
+        <RaceStreet climate={climate} ride={ride} shift={view.me} town={pot ? pot.table.place : series ? series.stop.place : scene ? chapters[scene.chapter].place : streetTown(street?.spot.time ?? light)} />
         {lane(rolls[1], race.practice ? t("Pemandu", "Pacer") : who.name, view.foe, who.car, who.paint, who.rim, who.fit, view.foeSmoke)}
         {race.crew && <PitSide ids={race.crew} cheer={view.phase === "done" || (view.phase === "shift" && view.me < 0.3)} />}
         {lane(rolls[0], t("Kamu", "You"), view.me, car.model, car.paint, car.rim, car.fit, view.smoke, view.tilt)}

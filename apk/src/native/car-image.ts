@@ -9,7 +9,7 @@ import { random } from "@game/race";
 import { pictureOf, bytesOf } from "../web/dom";
 import { imageOf } from "../web/canvas";
 
-export type Shot = { look: CarLook; view: CarView; flip?: boolean; dirt?: number; small?: boolean; /** Hanya badan, tanpa roda dan bayangan. */ body?: boolean };
+export type Shot = { look: CarLook; view: CarView; flip?: boolean; dirt?: number; small?: boolean; /** Hanya badan, tanpa roda dan bayangan. */ body?: boolean; /** Hanya roda, bayangan, dan bagian dalam spatbor. */ ground?: boolean };
 const smooth = (c: SkCanvas, i: SkImage, from: any, to: any, p?: any) => c.drawImageRectOptions(i, from, to, FilterMode.Linear, MipmapMode.Linear, p ?? Skia.Paint()), full = Skia.XYWHRect(0, 0, W, H);
 const breath = () => new Promise<void>((ok) => setTimeout(ok));
 /** Lembar gambar yang baru dipakai tetap terbuka sebentar, karena mobil yang sama sering muncul beberapa kali. */
@@ -40,11 +40,11 @@ function mud(level: number) {
   m = s.makeImageSnapshot(); muds.set(level, m); return m;
 }
 
-async function compose({ look, view, flip, dirt, small, body: only }: Shot, wide: number, wheels: boolean): Promise<SkImage> {
+async function compose({ look, view, flip, dirt, small, body: only, ground: low }: Shot, wide: number, wheels: boolean): Promise<SkImage> {
   const k = wide / W, s = Skia.Surface.Make(wide, Math.round(H * k))!, c = s.getCanvas(); c.scale(k, k); const { lift, arches, ground, body, over } = carLayers(look, view), up = (-lift / 100) * H, fit = look.fit, word = fit?.plate && fit.plate !== "standard" ? fit.plate : "", at = word ? plateMatrix(look.model, view, flip) : null;
   const raised = async (f: () => Promise<unknown>) => { c.save(); c.translate(0, up); await f(); c.restore(); };
   if (!only) { if (arches) await raised(() => layer(c, arches)); for (const x of ground) await layer(c, x); } if (!wheels) await breath();
-  await raised(async () => {
+  if (!low) await raised(async () => {
     for (const x of body) { const word = coatOf(fit), dressed = x.key === "paint" && word ? await coat({ model: look.model, paint: look.paint, livery: word, view, flip, small }).catch(() => { flawed = true; return null; }) : null, i = dressed && imageOf(dressed); if (i) smooth(c, i, Skia.XYWHRect(0, 0, i.width(), i.height()), full); else await layer(c, x); }
     if (at) { const i = imageOf(await plateSheet(word)); if (i) { c.save(); c.concat(Skia.Matrix([at[0], at[2], at[4], at[1], at[3], at[5], 0, 0, 1])); smooth(c, i, Skia.XYWHRect(0, 0, i.width(), i.height()), Skia.XYWHRect(0, 0, 1, 1)); c.restore(); } }
     for (const x of over) await layer(c, x);
@@ -60,7 +60,7 @@ const home = () => { if (!folder) { folder = new Directory(Paths.cache, "mobil-3
 const hash = (s: string) => Array.from(sha256(new TextEncoder().encode(s)).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
 /** Ukuran gambar yang dibuat, dalam piksel. */
 export const sizes = [240, 400, 640];
-const keyOf = (x: Shot, wide: number) => [x.look.model, x.look.paint, x.look.rim ?? "", ...["body", "lights", "tires", "suspension", "glass", "livery", "plate", "sponsor"].map((k) => (x.look.fit as any)?.[k] ?? ""), x.view, x.flip && (x.look.fit?.plate || coatOf(x.look.fit)) ? 1 : 0, x.dirt ?? 0, x.body ? 1 : 0, wide].join("|");
+const keyOf = (x: Shot, wide: number) => [x.look.model, x.look.paint, x.look.rim ?? "", ...["body", "lights", "tires", "suspension", "glass", "livery", "plate", "sponsor"].map((k) => (x.look.fit as any)?.[k] ?? ""), x.view, x.flip && (x.look.fit?.plate || coatOf(x.look.fit)) ? 1 : 0, x.dirt ?? 0, x.body ? 1 : x.ground ? 2 : 0, wide].join("|");
 export const readyCar = (x: Shot, wide: number) => ready.get(keyOf(x, wide));
 /** Alamat gambar sebuah mobil. Satu per satu dengan jeda, supaya sentuhan tetap lancar. */
 export function carPicture(x: Shot, wide: number): Promise<string> {

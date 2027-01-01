@@ -9,7 +9,7 @@ import { wheelArt, type Roll, type WheelArt } from "@/components/ui/wheel-art";
 const PER_METER = W / 3.3, CLOSE = 0.82, full = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" } as const;
 /** Satu putaran membaca kecepatan semua mobil di layar. */
 const all = new Set<() => void>(); let frame = 0; const tick = () => { all.forEach((f) => f()); frame = all.size ? requestAnimationFrame(tick) : 0; };
-const join = (f: () => void) => { all.add(f); if (!frame) frame = requestAnimationFrame(tick); return () => { all.delete(f); }; };
+export const join = (f: () => void) => { all.add(f); if (!frame) frame = requestAnimationFrame(tick); return () => { all.delete(f); }; };
 const made = new WeakMap<WheelArt, [string, string]>(), uris = (a: WheelArt) => { let u = made.get(a); if (!u) made.set(a, (u = [a.sharp.toDataURL(), a.smear.toDataURL()])); return u; };
 
 export function Wheels({ look, view, roll }: { look: CarLook; view: CarView; roll: RefObject<Roll> }) {
