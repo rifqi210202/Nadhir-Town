@@ -6,3 +6,5 @@ export const useShort = () => useSyncExternalStore(hear, () => flat().matches, (
 export const useScreen = () => ({ full: true, can: false, touch: true });
 export const toggleFull = async () => true;
 export async function turnScreen() { try { await Turn.lockAsync(matchMedia("(orientation: portrait)").matches ? Turn.OrientationLock.LANDSCAPE : Turn.OrientationLock.PORTRAIT_UP); return true; } catch { return false; } }
+/** Tombol bulat di garasi dikelompokkan jadi lima menu (tool-menu.tsx). Kata pemilik: dikelompokkan agar tidak berantakan. */
+export const grouped: boolean = true;

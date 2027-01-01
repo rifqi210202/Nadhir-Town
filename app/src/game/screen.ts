@@ -19,3 +19,5 @@ export async function turnScreen() {
   const way = screen.orientation as (ScreenOrientation & Turning) | undefined; if (!way?.lock) return false;
   try { const to = matchMedia("(orientation: portrait)").matches ? "landscape" : "portrait"; if (!isFull()) await enter(); await way.lock(to); return true; } catch { return false; }
 }
+/** The round buttons beside the garage stand in a few groups. Only in the Android app, which has its own version of this file. */
+export const grouped: boolean = false;
