@@ -327,6 +327,7 @@ export const files: Record<string, number> = {
   "cars/rim-turbofan.webp": require("../../../app/public/cars/rim-turbofan.webp"),
   "cars/rim-twin.webp": require("../../../app/public/cars/rim-twin.webp"),
   "cars/rims.webp": require("../../../app/public/cars/rims.webp"),
+  "cars/sport.webp": require("../../../app/public/cars/sport.webp"),
   "cars/subaru-wrx-sti-2009-body-a.webp": require("../../../app/public/cars/subaru-wrx-sti-2009-body-a.webp"),
   "cars/subaru-wrx-sti-2009-body-b.webp": require("../../../app/public/cars/subaru-wrx-sti-2009-body-b.webp"),
   "cars/subaru-wrx-sti-2009-lights.webp": require("../../../app/public/cars/subaru-wrx-sti-2009-lights.webp"),
