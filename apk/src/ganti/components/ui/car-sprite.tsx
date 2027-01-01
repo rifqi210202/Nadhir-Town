@@ -8,7 +8,7 @@ import type { Roll } from "@/components/ui/wheel-art";
 import { Wheels } from "@/components/ui/wheels";
 import { EvPicture } from "@/components/ui/ev-picture";
 import { isEv } from "@/game/ev";
-import { carPicture, readyCar, sizes, type Shot } from "../../../native/car-image";
+import { carPicture, readyCar, sizes, want, type Shot } from "../../../native/car-image";
 import { asset } from "../../../web/assets";
 
 export type { CarFit, CarView } from "@/components/ui/car-layers";
@@ -18,7 +18,7 @@ const added = (id?: string) => id && id !== "standard", px = Math.min(3, PixelRa
 /** Satu gambar jadi. Selama yang baru dibuat, yang lama tetap terlihat. */
 function Picture({ shot, wide }: { shot: Shot; wide: number }) {
   const size = sizes.find((s) => s >= wide * px * 0.92) ?? sizes.at(-1)!, now = readyCar(shot, size), key = JSON.stringify(shot) + size, [got, setGot] = useState<{ key: string; model: string; uri: string } | null>(null);
-  useEffect(() => { if (now) { setGot({ key, model: shot.look.model, uri: now }); return; } let off = false; carPicture(shot, size).then((uri) => { if (!off) setGot({ key, model: shot.look.model, uri }); }, () => {}); return () => { off = true; }; }, [key]);
+  useEffect(() => { if (now) { setGot({ key, model: shot.look.model, uri: now }); return; } let off = false; const done = want(shot, size); carPicture(shot, size).then((uri) => { if (!off) setGot({ key, model: shot.look.model, uri }); }, () => {}); return () => { off = true; done(); }; }, [key]);
   const uri = now ?? (got?.model === shot.look.model ? got.uri : undefined); return uri ? <Image source={{ uri }} fadeDuration={0} resizeMode="stretch" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%" }} /> : null;
 }
 export function CarSprite({ model, paint, rim, fit, view = "show", flip, label, className, style, small, dirt, roll }: Props) {

@@ -22,7 +22,9 @@ function sheet(name: string): Promise<SkImage> {
 /** Warna hanya jatuh di bentuk gambarnya, seperti mask-image dan background-blend-mode di web. */
 const tint = (x: CarLayer) => { const p = Skia.Paint(); p.setAntiAlias(true); if (x.tint) p.setColorFilter(Skia.ColorFilter.MakeBlend(Skia.Color(x.tint.color), x.tint.blend === "flat" ? BlendMode.SrcIn : x.tint.blend === "multiply" ? BlendMode.Modulate : BlendMode.Overlay)); else if (x.dark) p.setColorFilter(Skia.ColorFilter.MakeBlend(Skia.Color("#262626"), BlendMode.Modulate)); return p; };
 async function layer(c: SkCanvas, x: CarLayer) {
-  const i = await sheet(x.sheet); await breath(); const [l, t, w, h] = x.only ?? [0, 0, W, H], kx = i.width() / x.size[0], ky = i.height() / x.size[1]; smooth(c, i, Skia.XYWHRect((x.from[0] + l) * kx, (x.from[1] + t) * ky, w * kx, h * ky), Skia.XYWHRect(l, t, w, h), tint(x));
+  const i = await sheet(x.sheet); await breath(); const [l, t, w, h] = x.only ?? [0, 0, W, H], kx = i.width() / x.size[0], ky = i.height() / x.size[1], from = Skia.XYWHRect((x.from[0] + l) * kx, (x.from[1] + t) * ky, w * kx, h * ky), to = Skia.XYWHRect(l, t, w, h), film = x.tint?.blend === "hard-light";
+  // Kaca film: campurannya ikut mewarnai bagian yang kosong, jadi dipotong lagi dengan bentuk gambarnya.
+  if (film) c.saveLayer(undefined, to); smooth(c, i, from, to, tint(x)); if (film) { const cut = Skia.Paint(); cut.setBlendMode(BlendMode.DstIn); smooth(c, i, from, to, cut); c.restore(); }
 }
 
 const muds = new Map<number, SkImage>();
@@ -53,8 +55,8 @@ async function compose({ look, view, flip, dirt, small, body: only }: Shot, wide
   const out = Skia.Surface.Make(clean.width(), clean.height())!, o = out.getCanvas(); o.drawImage(clean, 0, 0); o.drawImage(d.makeImageSnapshot(), 0, 0); return out.makeImageSnapshot();
 }
 
-const ready = new Map<string, string>(), busy = new Map<string, Promise<string>>(); let folder: Directory | null = null, line: Promise<unknown> = Promise.resolve();
-const home = () => { if (!folder) { folder = new Directory(Paths.cache, "mobil-1"); if (!folder.exists) folder.create({ intermediates: true, idempotent: true }); } return folder; };
+const ready = new Map<string, string>(), busy = new Map<string, Promise<string>>(); let folder: Directory | null = null;
+const home = () => { if (!folder) { folder = new Directory(Paths.cache, "mobil-2"); if (!folder.exists) folder.create({ intermediates: true, idempotent: true }); } return folder; };
 const hash = (s: string) => Array.from(sha256(new TextEncoder().encode(s)).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
 /** Ukuran gambar yang dibuat, dalam piksel. */
 export const sizes = [240, 400, 640];
@@ -64,8 +66,16 @@ export const readyCar = (x: Shot, wide: number) => ready.get(keyOf(x, wide));
 export function carPicture(x: Shot, wide: number): Promise<string> {
   const key = keyOf(x, wide), had = ready.get(key); if (had) return Promise.resolve(had); let p = busy.get(key); if (p) return p;
   const f = new File(home(), `${hash(key)}.webp`); if (f.exists && f.size > 200) { ready.set(key, f.uri); return Promise.resolve(f.uri); }
-  p = line.then(breath).then(() => compose(x, wide, false)).then(async (i) => { await breath(); const bytes = i.encodeToBytes(ImageFormat.WEBP, 92); i.dispose?.(); if (!f.exists) f.create(); f.writeSync(bytes); ready.set(key, f.uri); return f.uri; });
-  line = p.catch((e) => console.warn("mobil", x.look.model, String(e))); busy.set(key, p); p.finally(() => busy.delete(key)).catch(() => {}); return p;
+  p = new Promise<string>((ok, no) => { jobs.push({ key, no, run: async () => { await breath(); const i = await compose(x, wide, false); await breath(); const bytes = i.encodeToBytes(ImageFormat.WEBP, 92); i.dispose?.(); if (!f.exists) f.create(); f.writeSync(bytes); ready.set(key, f.uri); ok(f.uri); } }); });
+  busy.set(key, p); p.finally(() => busy.delete(key)).catch(() => {}); void work(); return p;
+}
+const jobs: { key: string; no: (e: unknown) => void; run: () => Promise<void> }[] = []; let working = false;
+async function work() { if (working) return; working = true; for (let j = jobs.shift(); j; j = jobs.shift()) await j.run().catch((e) => { console.warn("mobil", j!.key, String(e)); j!.no(e); }); working = false; }
+/** Gambar yang masih antre tetapi sudah tidak ditampilkan di mana pun dibatalkan. */
+const wanted = new Map<string, number>();
+export function want(x: Shot, wide: number) {
+  const key = keyOf(x, wide); wanted.set(key, (wanted.get(key) ?? 0) + 1);
+  return () => { const n = (wanted.get(key) ?? 1) - 1; if (n > 0) { wanted.set(key, n); return; } wanted.delete(key); setTimeout(() => { if (wanted.has(key)) return; const i = jobs.findIndex((j) => j.key === key); if (i >= 0) jobs.splice(i, 1)[0].no(new Error("batal")); }, 500); };
 }
 /** Gambar mobil untuk kanvas Skia, misalnya layar pembuka. */
 export const carSkia = (x: Shot, wide = 640) => compose(x, wide, true);

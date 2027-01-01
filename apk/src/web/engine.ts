@@ -24,7 +24,7 @@ export function media(q: string): boolean {
   const had = medias.get(q); if (had !== undefined) return had;
   const { w, h } = envNow, len = (s: string) => parseFloat(s) * (s.includes("rem") ? 16 : 1);
   const one = (c: string) => {
-    if (/prefers-reduced-motion/.test(c)) return /reduce\)/.test(c) === calm.on; if (/hover|print|pointer: fine/.test(c)) return false; if (/no-preference|pointer: coarse/.test(c)) return true;
+    if (/display-mode/.test(c)) return /standalone|fullscreen/.test(c); if (/prefers-reduced-motion/.test(c)) return /reduce\)/.test(c) === calm.on; if (/hover|print|pointer: fine/.test(c)) return false; if (/no-preference|pointer: coarse/.test(c)) return true;
     if (/landscape/.test(c)) return w > h; if (/portrait/.test(c)) return h >= w; const v = c.includes("height") ? h : w, m = c.match(/(min|max)-(?:width|height)\s*:\s*([\d.]+\w+)/); if (m) return m[1] === "min" ? v >= len(m[2]) : v <= len(m[2]);
     const r = c.match(/(<=|>=|<|>)\s*([\d.]+\w+)/); if (!r) return false; const n = len(r[2]); return r[1] === "<" ? v < n : r[1] === ">" ? v > n : r[1] === "<=" ? v <= n : v >= n;
   };
@@ -95,11 +95,13 @@ export function recolor(s: string): string {
 // ---- Gradien dan bayangan
 /** Gradien yang dikenal Android. Yang berputar (conic) dan berulang dilewati. */
 function images(s: string): string | undefined {
-  const ok = commas(s).filter((x) => /^(linear|radial)-gradient\(/.test(x)).map((x) => { const kind = x.slice(0, x.indexOf("(")), a = commas(x.slice(x.indexOf("(") + 1, -1)).map((p) => p.replace(/\s+in (oklab|srgb|oklch)/, "").replace(/^in (oklab|srgb|oklch)$/, "")).filter(Boolean);
+  const ok = commas(s).filter((x) => /^(repeating-)?(linear|radial)-gradient\(/.test(x)).map((x0) => { const again = x0.startsWith("repeating-"), x = again ? x0.slice(10) : x0, kind = x.slice(0, x.indexOf("(")), a = commas(x.slice(x.indexOf("(") + 1, -1)).map((p) => p.replace(/\s+in (oklab|srgb|oklch)/, "").replace(/^in (oklab|srgb|oklch)$/, "")).filter(Boolean);
     const stops: string[] = []; for (const p of a) { const w = spaces(recolor(p)); if (kind === "linear-gradient" ? /^(to |-?[\d.]+(deg|turn))/.test(p) : /^(circle|ellipse|closest|farthest|at |[\d.]+(px|%|cq))/.test(p)) { stops.push(w[0]?.endsWith("turn") ? `${parseFloat(w[0]) * 360}deg` : p.replace(/calc\([^)]*\)|[\d.]+cq\w+/g, (q) => `${size(q) ?? "50%"}`)); continue; }
       const c = w[0], at = w.slice(1).map((q) => { const l = length(q); return l ? (l[1] ? `${round(l[1])}%` : l[0] ? `${round(l[0])}px` : "0%") : ""; }).filter(Boolean); if (paint(c) === undefined) return ""; if (at.length === 2) stops.push(`${c} ${at[0]}`, `${c} ${at[1]}`); else stops.push([c, ...at].join(" ")); }
     // "transparent" memakai warna tetangganya, supaya tidak ada bayangan abu-abu di tengahnya.
     const clear = "rgba(0,0,0,0)"; stops.forEach((s, i) => { if (!s.startsWith(clear)) return; const near = [stops[i - 1], stops[i + 1], stops[i - 2]].find((q) => q && !q.startsWith(clear) && /^(#|rgb)/.test(q)), c = near && rgba(spaces(near)[0]); if (c) stops[i] = `rgba(${c.slice(0, 3).map(Math.round).join(",")},0)${s.slice(clear.length)}`; });
+    // Android tidak mengenal gradien berulang, jadi polanya ditulis berkali-kali.
+    if (again) { const from = /^(-?[\d.]+deg|to )/.test(stops[0]) || kind !== "linear-gradient" ? 1 : 0, own = stops.slice(from), at = (q: string) => parseFloat(/(-?[\d.]+)px$/.exec(q)?.[1] ?? "0"), step = at(own.at(-1)!) - at(own[0]); if (!(step > 1)) return ""; const n = Math.min(60, Math.ceil(900 / step)); for (let i = 1; i < n; i++) for (const q of own) stops.push(/px$/.test(q) ? q.replace(/-?[\d.]+px$/, `${round(at(q) + i * step)}px`) : `${q} ${round(i * step)}px`); for (let i = from; i < from + own.length; i++) if (!/px$/.test(stops[i])) stops[i] += " 0px"; }
     return stops.length > 1 ? `${kind}(${stops.join(", ")})` : ""; }).filter(Boolean);
   return ok.length ? ok.join(", ") : undefined;
 }
@@ -118,7 +120,7 @@ function put(o: Native, p: string, v: string) {
   const border = (which: number[], s: string) => { for (const w of spaces(s)) { const c = paint(w); for (const n of which) { if (/^[\d.]/.test(w)) view[`border${sides[n]}Width`] = px(w); else if (/^(solid|dashed|dotted|double)$/.test(w)) view.borderStyle = w === "double" ? "solid" : w; else if (w === "none") view[`border${sides[n]}Width`] = 0; else if (c) view[`border${sides[n]}Color`] = c; } } };
   switch (p) {
     case "display": o.css.display = v; if (v === "none") view.display = "none"; else if (v === "contents") view.display = "contents"; else delete view.display; return;
-    case "position": view.position = v === "fixed" ? "absolute" : v === "sticky" ? "relative" : v; o.css.position = v; return;
+    case "position": if (v === "sticky") { o.css.position = v; view.position = "relative"; return; } view.position = v === "fixed" ? "absolute" : v === "sticky" ? "relative" : v; o.css.position = v; return;
     case "width": case "height": case "min-width": case "min-height": case "max-width": case "max-height": { const k = camel(p); if (/^(fit|max|min)-content|^stretch/.test(v)) { o.css[p] = v; delete view[k]; return; } if (v === "none") { delete view[k]; return; } const x = size(v); if (x !== undefined) { view[k] = x; delete o.css[p]; const l = length(v); if (l?.[1] && l[0]) o.css[`${p}-off`] = String(l[0]); } return; }
     case "inset": four(v).forEach((x, n) => inset(n, x)); return; case "inset-inline": { const w = spaces(v); inset(3, w[0]); inset(1, w[1] ?? w[0]); return; } case "inset-block": { const w = spaces(v); inset(0, w[0]); inset(2, w[1] ?? w[0]); return; }
     case "top": inset(0, v); return; case "right": case "inset-inline-end": inset(1, v); return; case "bottom": inset(2, v); return; case "left": case "inset-inline-start": inset(3, v); return;
@@ -126,6 +128,7 @@ function put(o: Native, p: string, v: string) {
     case "padding-inline": case "margin-inline": { const w = spaces(v), k = p.slice(0, -7) as "padding"; edge(k, 3, w[0]); edge(k, 1, w[1] ?? w[0]); return; } case "padding-block": case "margin-block": { const w = spaces(v), k = p.slice(0, -6) as "padding"; edge(k, 0, w[0]); edge(k, 2, w[1] ?? w[0]); return; }
     case "padding-top": case "padding-right": case "padding-bottom": case "padding-left": case "margin-top": case "margin-right": case "margin-bottom": case "margin-left": { const [k, s] = p.split("-"); edge(k as "padding", ["top", "right", "bottom", "left"].indexOf(s), v); return; }
     case "margin-inline-start": edge("margin", 3, v); return; case "margin-inline-end": edge("margin", 1, v); return; case "margin-block-start": edge("margin", 0, v); return; case "margin-block-end": edge("margin", 2, v); return;
+    case "stack-y": case "stack-x": o.css[p] = String(px(v)); return;
     case "gap": { const w = spaces(v); view.rowGap = px(w[0]); view.columnGap = px(w[1] ?? w[0]); return; } case "row-gap": case "column-gap": view[camel(p)] = px(v); return;
     case "flex": { const w = spaces(v); if (v === "none") { view.flexGrow = 0; view.flexShrink = 0; view.flexBasis = "auto"; } else { view.flexGrow = parseFloat(w[0]) || 0; view.flexShrink = w[1] ? parseFloat(w[1]) : 1; view.flexBasis = w[2] ? size(w[2]) ?? 0 : 0; } return; }
     case "flex-grow": view.flexGrow = parseFloat(v); return; case "flex-shrink": view.flexShrink = parseFloat(v); return; case "flex-basis": { const x = size(v); if (x !== undefined) view.flexBasis = x; return; }
@@ -151,11 +154,11 @@ function put(o: Native, p: string, v: string) {
     case "transform-origin": { const w = spaces(v).map((x) => ({ left: "0%", center: "50%", right: "100%", top: "0%", bottom: "100%" })[x] ?? x); if (/^(top|bottom)/.test(v)) { if (w.length < 2) w.push("50%"); w.reverse(); } view.transformOrigin = [size(w[0]) ?? "50%", size(w[1] ?? "50%") ?? "50%", 0]; return; }
     case "translate": { const w = spaces(v); o.css.tx = w[0]; o.css.ty = w[1] ?? "0"; return; } case "scale": { const w = spaces(v).map((x) => (x.endsWith("%") ? parseFloat(x) / 100 : length(x)?.[0] ?? 1)); o.css.sx = String(w[0]); o.css.sy = String(w[1] ?? w[0]); return; } case "rotate": o.css.rot = v; return;
     case "transform": o.css.transform = v; return;
-    case "filter": { const f: any[] = []; for (const x of spaces(v)) { const m = /^([\w-]+)\((.*)\)$/s.exec(x); if (!m) continue; const n = m[2].trim().endsWith("%") ? parseFloat(m[2]) / 100 : length(m[2])?.[0]; if (m[1] === "drop-shadow") { const s = shadows(m[2])[0]; if (s) f.push({ dropShadow: { offsetX: s.offsetX, offsetY: s.offsetY, standardDeviation: s.blurRadius / 2, color: s.color } }); } else if (m[1] === "blur" && n && Platform.OS === "android" && Number(Platform.Version) < 31) view.opacity = 0.5; else if (n !== undefined) f.push({ [camel(m[1])]: n }); } if (f.length) view.filter = f; else delete view.filter; return; }
+    case "filter": { const f: any[] = []; for (const x of spaces(v)) { const m = /^([\w-]+)\((.*)\)$/s.exec(x); if (!m) continue; const n = m[2].trim().endsWith("%") ? parseFloat(m[2]) / 100 : length(m[2])?.[0]; if (m[1] === "drop-shadow" && Platform.OS === "android" && Number(Platform.Version) < 31) continue; if (m[1] === "drop-shadow") { const s = shadows(m[2])[0]; if (s) f.push({ dropShadow: { offsetX: s.offsetX, offsetY: s.offsetY, standardDeviation: s.blurRadius / 2, color: s.color } }); } else if (m[1] === "blur" && n && Platform.OS === "android" && Number(Platform.Version) < 31) view.opacity = 0.5; else if (n !== undefined) f.push({ [camel(m[1])]: n }); } if (f.length) view.filter = f; else delete view.filter; return; }
     case "mix-blend-mode": view.mixBlendMode = v; return;
     case "object-fit": o.css["object-fit"] = v; return;
     // Teks: diwariskan ke bawah
-    case "color": { const c = paint(v); if (c) text.color = c; return; } case "font-size": text.fontSize = round(length(v)?.[1] ? (length(v)![1] / 100) * 16 : px(v)); return;
+    case "color": { const c = paint(v); if (c) text.color = c; return; } case "font-size": { const e = /^([\d.]+)em$/.exec(v); delete text.times; if (e) { text.times = parseFloat(e[1]); return; } } text.fontSize = round(length(v)?.[1] ? (length(v)![1] / 100) * 16 : px(v)); return;
     case "line-height": { const l = length(v); if (l) { if (/^[\d.]+$/.test(v) || (v.startsWith("calc") && !/[a-z%]/.test(v.replace(/calc|px/g, "")) && !v.includes("px"))) text.lineRatio = l[0]; else { text.lineHeight = round(l[1] ? (l[1] / 100) * 16 : l[0]); delete text.lineRatio; } } return; }
     case "font-weight": { const n = v === "bold" || v === "bolder" ? 700 : v === "normal" ? 400 : parseInt(v); if (n) text.weight = n; return; } case "font-family": text.sign = /Lilita/.test(v.split(",")[0]); return; case "font-style": text.fontStyle = v; return;
     case "text-align": text.textAlign = v === "start" ? "left" : v === "end" ? "right" : v; return; case "text-transform": text.textTransform = v; return; case "letter-spacing": text.spacing = /em$/.test(v) && !v.endsWith("rem") ? parseFloat(v) : px(v) / 16; return;
@@ -214,4 +217,15 @@ export function animation(css: Record<string, string>, vars: Vars): Record<strin
   else { if (!out.from && !out["0%"]) out.from = { opacity: 1 }; if (!out.to && !out["100%"]) out.to = { opacity: 1 }; }
   const count = w.includes("infinite") ? "infinite" : w.map((x) => (/^\d+$/.test(x) ? +x : 0)).find(Boolean) ?? 1;
   return { animationName: out, animationDuration: Math.max(1, ms(times[0] ?? "200ms")), animationDelay: css["animation-delay"] ? ms(css["animation-delay"]) || 0 : times[1] ? ms(times[1]) : 0, animationIterationCount: count, animationTimingFunction: /^(ease|linear|ease-in|ease-out|ease-in-out)$/.test(ease) ? ease : "ease-out", animationFillMode: w.includes("both") ? "both" : w.includes("backwards") ? "backwards" : "none", animationDirection: w.includes("alternate") ? "alternate" : "normal" };
+}
+
+/** Perubahan halus (CSS transition) untuk Reanimated. Hanya gerakan, tembus pandang, dan ukuran. */
+export function glide(css: Record<string, string>): Record<string, any> | null {
+  if (calm.on) return null; const ms = (x?: string) => (!x ? 0 : x.endsWith("ms") ? parseFloat(x) : parseFloat(x) * 1000 || 0), list: [string, number, string, number][] = [];
+  if (css.transition && css.transition !== "none") for (const one of commas(css.transition)) { const w = spaces(one), t = w.filter((x) => /^-?[\d.]+m?s$/.test(x)); list.push([w.find((x) => /^[a-z-]+$/.test(x) && !/^(ease|linear)/.test(x)) ?? "all", ms(t[0]), w.find((x) => /^(ease|linear|cubic)/.test(x)) ?? "ease", ms(t[1])]); }
+  if (css["transition-property"] && css["transition-property"] !== "none") for (const p of commas(css["transition-property"])) list.push([p.trim(), 150, "ease", 0]);
+  const d = css["transition-duration"], e = css["transition-timing-function"], l = css["transition-delay"], out = new Map<string, [number, string, number]>();
+  for (const [p, a, b, c] of list) { const names = p === "all" ? ["transform", "opacity"] : /^(transform|translate|scale|rotate)$/.test(p) ? ["transform"] : /^(opacity|width|height|left|top|right|bottom)$/.test(p) ? [p] : []; for (const n of names) out.set(n, [d ? ms(commas(d)[0]) : a, e ?? b, l ? ms(commas(l)[0]) : c]); }
+  if (!out.size) return null; const v = [...out.values()], curve = (x: string) => (/^(ease|linear|ease-in|ease-out|ease-in-out)$/.test(x) ? x : /^cubic-bezier\(0?\.[0-3]/.test(x) ? "ease-out" : "ease-in-out");
+  return { transitionProperty: [...out.keys()], transitionDuration: v.map((x) => x[0]), transitionTimingFunction: v.map((x) => curve(x[1])), transitionDelay: v.map((x) => x[2]) };
 }
