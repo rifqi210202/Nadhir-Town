@@ -72,6 +72,7 @@ EXPO_OFFLINE=1 NODE_ENV=production npx expo export:embed --platform android --de
 | Arena F1 membeku lama | Cat mobil F1 dihitung 4 juta piksel di JS. Gambarnya disiapkan dulu dengan `node scripts/cat-f1.mjs` |
 | Mobil 3D hilang setelah halaman selesai dimuat | Kanvas dipasang ulang karena urutannya di induk berubah. Kunci dan susunan induknya harus tetap |
 | Mobil 3D kecil di pojok kiri bawah | three.js melewati `viewport` yang nilainya sama, padahal expo-gl sudah menggantinya. `src/web/gl.ts` memasangnya lagi setiap sasaran gambar berganti |
+| Balapan atau panggung 3D kosong di HP yang sibuk | Kanvasnya belum punya ukuran saat three.js meminta WebGL, jadi mendapat permukaan tersembunyi. `ready3d` di `src/web/gl.ts` menunggu sampai susunannya selesai |
 | Latar selebar layar tidak tampak, tanpa pesan | Gambar `data:` PNG besar dimuat tetapi tidak tergambar. Gambar langsung dengan Skia |
 | Label pendek terpotong satu huruf | Android membulatkan lebar teks ke bawah. Beri `minWidth` dari `widthOf` |
 | Jendela kehilangan data | Isi jendela dipasang di tempat lain, jadi konteks React harus dibawa (`Carry`) |

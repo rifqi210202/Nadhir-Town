@@ -7,10 +7,10 @@ import { Canvas2D, imageOf } from "./canvas";
 type Host = { canvas: Canvas2D; ask: () => Promise<void>; free: () => boolean; laid: () => boolean };
 /** Kanvas yang sedang ada di layar. */
 export const hosts = new Set<Host>(), raws = new WeakMap<Canvas2D, any>(), spare: any[] = [];
-let broken = false;
+const skipped = new WeakSet<Host>(); let broken = false;
 export async function ready3d() {
-  // Kanvas yang baru dipasang belum punya ukuran: tunggu sampai susunan layarnya selesai.
-  for (let i = 0; i < 40 && [...hosts].some((h) => !h.laid()); i++) await new Promise((ok) => setTimeout(ok, 50));
+  // Kanvas yang baru dipasang belum punya ukuran: tunggu sampai susunan layarnya selesai. Di HP yang sedang sibuk ini bisa beberapa detik. Yang memang tersembunyi hanya ditunggu sekali.
+  const late = () => [...hosts].filter((h) => !h.laid() && !skipped.has(h)), until = Date.now() + 10000; await new Promise((ok) => setTimeout(ok)); while (late().length && Date.now() < until) await new Promise((ok) => setTimeout(ok, 50)); late().forEach((h) => skipped.add(h));
   await Promise.all([...hosts].filter((h) => h.free()).map((h) => h.ask()));
   if (!spare.length && !broken) try { const { exglCtxId } = await requireNativeModule("ExpoGL").createContextAsync(); spare.push((globalThis as any).__EXGLContexts[exglCtxId]); } catch (e) { broken = true; console.warn(e); }
 }

@@ -24,13 +24,13 @@ Sesi berikutnya mulai dari sini. Cara membangun dan jebakannya ada di `.claude/s
 - **Akun, lewat sentuhan dan ketikan, dalam mode pesawat:** daftar, kata sandi salah, masuk, ganti kata sandi, keluar, ekspor ke folder Documents, hapus data app, lalu impor filenya dan lanjut bermain.
 - **Dibandingkan dengan web, tegak, Indonesia:** layar pembuka, masuk, daftar, garasi, panduan, bonus harian, toko, koleksi, petualangan, avatar, pasar mobil, lelang, acara, paspor, peta kunjungan, profil, tas, lantai 2, kotak surat, kota usaha, keuangan, pilih pekerjaan, lahan, peti emas, penghasil koin, musim, jendela mobil, tata garasi, cuci, mesin, cat, livery, misi, galeri, sekolah mengemudi, dealer Ferrari, uji tenaga, Arena NASCAR, dan Arena F1 dengan mobil 3D.
 - **Miring, Inggris:** garasi, toko, balapan, misi, gacha, kota usaha, dan profil.
-- **Balapan:** latihan drag race dijalankan sampai selesai dengan tombol gas dan pindah gigi. Drift race tampil sampai hitungan mundur.
+- **Balapan:** latihan drag race dijalankan sampai selesai dengan tombol gas dan pindah gigi. Drift race dan balapan F1 (12 mobil) tampil sampai hitungan mundur.
 
 ## Belum diuji
 
 - HP sungguhan, termasuk iQOO 15R. Kelancaran dan pemakaian baterai belum diukur.
 - Suara belum pernah didengar, karena mesin cloud tidak punya pengeras suara.
-- Balapan oval, F1, NASCAR, taksi, test drive, dan servis di dealer belum dimainkan sampai selesai.
+- Balapan oval, F1, dan NASCAR sampai garis finis, taksi, test drive, dan servis di dealer belum dimainkan sampai selesai.
 - Efek kabur di bawah mobil hanya ada di Android 12 ke atas, jadi belum terlihat di emulator ini.
 
 ## Belum dibuat
