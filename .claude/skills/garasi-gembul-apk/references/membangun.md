@@ -69,6 +69,11 @@ EXPO_OFFLINE=1 NODE_ENV=production npx expo export:embed --platform android --de
 | Menu yang bisa digulir ke samping tidak punya latar | HorizontalScrollView tidak menggambar gradasi. Latarnya dipasang di tampilan luar |
 | Gambar kota tidak muncul di sebagian HP | 5203 piksel melebihi batas tekstur 4096. Gambarnya dipotong empat di `assets/kota-*.webp`. Buat ulang kalau `town.webp` berubah |
 | Layar tersendat setiap detik | Seluruh layar digambar ulang oleh jam. `sama.ts` melewati bagian yang isinya tidak berubah |
+| Arena F1 membeku lama | Cat mobil F1 dihitung 4 juta piksel di JS. Gambarnya disiapkan dulu dengan `node scripts/cat-f1.mjs` |
+| Mobil 3D hilang setelah halaman selesai dimuat | Kanvas dipasang ulang karena urutannya di induk berubah. Kunci dan susunan induknya harus tetap |
+| Mobil 3D kecil di pojok kiri bawah | three.js melewati `viewport` yang nilainya sama, padahal expo-gl sudah menggantinya. `src/web/gl.ts` memasangnya lagi setiap sasaran gambar berganti |
+| Latar selebar layar tidak tampak, tanpa pesan | Gambar `data:` PNG besar dimuat tetapi tidak tergambar. Gambar langsung dengan Skia |
+| Label pendek terpotong satu huruf | Android membulatkan lebar teks ke bawah. Beri `minWidth` dari `widthOf` |
 | Jendela kehilangan data | Isi jendela dipasang di tempat lain, jadi konteks React harus dibawa (`Carry`) |
 
 ## Kunci tanda tangan

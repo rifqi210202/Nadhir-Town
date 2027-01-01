@@ -16,11 +16,14 @@ Sesi berikutnya mulai dari sini. Cara membangun dan jebakannya ada di `.claude/s
 - `src/platform/akun.ts` mengurus file akun, `src/platform/kotak.ts` mengurus simpanan MMKV per akun, dan `src/screens` berisi layar pembuka, masuk, dan keluar.
 - Kalau `globals.css` atau kelas Tailwind di `app` berubah, jalankan `node scripts/gaya.mjs`.
 
+- Cat mobil F1 dibuat lebih dulu oleh `scripts/cat-f1.mjs` ke `assets/f1`, karena menghitungnya di HP terlalu lama. Jalankan lagi kalau `app/scripts/f1/coat.js` berubah. Pengganti untuk file di `app/scripts` ada di `src/ganti/scripts`.
+- Gambar SVG selebar layar digambar langsung dengan Skia (`Large` di `src/web/svg.tsx`), bukan lewat PNG.
+
 ## Sudah diuji di emulator (Android 11, 1 Januari 2027)
 
 - **Akun, lewat sentuhan dan ketikan, dalam mode pesawat:** daftar, kata sandi salah, masuk, ganti kata sandi, keluar, ekspor ke folder Documents, hapus data app, lalu impor filenya dan lanjut bermain.
-- **Dibandingkan dengan web, tegak, Indonesia:** layar pembuka, masuk, daftar, garasi, panduan, bonus harian, toko, koleksi, petualangan, avatar, pasar mobil, lelang, acara, paspor, peta kunjungan, profil, tas, lantai 2, kotak surat, kota usaha, keuangan, pilih pekerjaan, lahan, peti emas, penghasil koin, musim, jendela mobil, tata garasi, cuci, mesin, cat, livery, misi, galeri, sekolah mengemudi, dealer Ferrari, uji tenaga, dan Arena NASCAR.
-- **Miring, Inggris:** garasi, toko, balapan, dan misi.
+- **Dibandingkan dengan web, tegak, Indonesia:** layar pembuka, masuk, daftar, garasi, panduan, bonus harian, toko, koleksi, petualangan, avatar, pasar mobil, lelang, acara, paspor, peta kunjungan, profil, tas, lantai 2, kotak surat, kota usaha, keuangan, pilih pekerjaan, lahan, peti emas, penghasil koin, musim, jendela mobil, tata garasi, cuci, mesin, cat, livery, misi, galeri, sekolah mengemudi, dealer Ferrari, uji tenaga, Arena NASCAR, dan Arena F1 dengan mobil 3D.
+- **Miring, Inggris:** garasi, toko, balapan, misi, gacha, kota usaha, dan profil.
 - **Balapan:** latihan drag race dijalankan sampai selesai dengan tombol gas dan pindah gigi. Drift race tampil sampai hitungan mundur.
 
 ## Belum diuji
