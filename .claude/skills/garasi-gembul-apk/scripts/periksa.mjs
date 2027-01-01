@@ -11,7 +11,7 @@ if (existsSync(`${root}apk`)) {
   ok(!deps.some((d) => web.test(d)), "tidak ada paket WebView", "ada paket WebView di apk/package.json");
   ok(pack.expo?.autolinking?.exclude?.includes("@expo/dom-webview"), "modul WebView bawaan Expo dikeluarkan", 'package.json harus punya expo.autolinking.exclude: ["@expo/dom-webview"]');
   const hits = walk(`${root}apk/src`).filter((f) => /\.tsx?$/.test(f) && web.test(readFileSync(f, "utf8"))); ok(!hits.length, "kode tidak memakai WebView", `WebView disebut di ${hits.join(", ")}`);
-  const react = walk(`${root}apk/src`).filter((f) => /\.tsx?$/.test(f) && /@game\/(api|i18n|store|pictures|songs|sound|screen)["']/.test(readFileSync(f, "utf8").replace(/import type .*/g, ""))); ok(!react.length, "file web tidak ikut dimuat", `memakai file khusus web: ${react.join(", ")}`);
+  const react = walk(`${root}apk/src`).filter((f) => /\.tsx?$/.test(f) && [...readFileSync(f, "utf8").replace(/import type .*/g, "").matchAll(/@game\/(api|i18n|store|pictures|songs|sound|screen)["']/g)].some((m) => !["ts", "tsx"].some((x) => existsSync(`${root}apk/src/ganti/game/${m[1]}.${x}`))));   // Yang punya pengganti di src/ganti diarahkan ke sana oleh metro.config.js. ok(!react.length, "file web tidak ikut dimuat", `memakai file khusus web: ${react.join(", ")}`);
 }
 const kept = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter((f) => /\.(jks|keystore|p12|apk|aab)$/.test(f) || f.startsWith("apk/android/")); ok(!kept.length, "tidak ada kunci atau APK di git", `jangan di-commit: ${kept.join(", ")}`);
 const file = process.argv[2];
