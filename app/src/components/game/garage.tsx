@@ -71,10 +71,11 @@ import { LandOffer, LandWindow } from "./land-window";
 import { useBuilt } from "./plot-window";
 import type { LandId } from "@/game/land";
 import { MyCars } from "./my-cars";
-import type { ClimateId } from "@/game/climate";
-import { ClimatePeek, ClimatePill, ClimateWindow } from "./climate-window";
+import { climateNow, type ClimateId } from "@/game/climate";
+import { seasonOn } from "@/game/season";
+import { climateIcon, ClimatePeek, ClimatePill, ClimateWindow } from "./climate-window";
 import { TillWindow, useItemDetail } from "./till-window";
-import { SeasonPill } from "./season-tab";
+import { SeasonPill, tokenIcon } from "./season-tab";
 import { RoundTool, Scene } from "./scene";
 import { LoftScene } from "./loft";
 import { LoftWindow, SpotWindow } from "./loft-window";
@@ -210,10 +211,11 @@ export function Garage() {
     f1: state.f1.cars.length > 0 && { label: state.f1.open ? t("Garasi F1 dan lemari piala, ada balapan yang belum selesai", "F1 garage and trophy cabinet, a race is not finished") : t("Garasi F1 dan lemari piala", "F1 garage and trophy cabinet"), dot: !!state.f1.open, onPress: () => setOpen({ w: "f1", tab: state.f1.open ? "career" : "cups" }), children: <FlagIcon className="size-8" /> },
   };
   const tools = learning ? <ScreenTools /> : grouped ? undefined : <>{[kit.box, kit.gacha, kit.trail, kit.story, kit.events, kit.gallery, kit.market, kit.hall, kit.town, kit.passport, kit.sound].map((x, i) => <RoundTool key={i} {...x} />)}</>;
+  const party = seasonOn(now), PartyIcon = party ? tokenIcon[party.season.id] : GiftIcon, { climate } = climateNow(now), ClimateIcon = climateIcon[climate.id];
   const groups: ToolGroup[] = learning || !grouped ? [] : [
-    { name: t("Hadiah", "Gifts"), icon: <GiftIcon className="size-8" />, tools: [{ label: chest ? t(`Peti emas, terbuka dalam ${formatTime(chest / 1000, lang)}`, `Golden chest, opens in ${formatTime(chest / 1000, lang)}`) : t("Peti emas, siap dibuka", "Golden chest, ready to open"), dot: !chest, onPress: () => setOpen({ w: "chest" }), children: <Chest className="w-9" /> }, kit.box, kit.gacha] },
-    { name: t("Main", "Play"), icon: <TrophyIcon className="size-8" />, tools: [kit.trail, kit.story, kit.events, kit.passport, kit.nascar, kit.f1] },
-    { name: t("Mobil", "Cars"), icon: <MarketIcon className="size-8" />, tools: [kit.market, kit.hall, kit.gallery] },
+    { name: t("Hadiah", "Gifts"), icon: <GiftIcon className="size-8" />, tools: [bonus && { label: t("Bonus harian, siap diambil", "Daily bonus, ready to take"), dot: true, onPress: () => setOpen({ w: "daily" }), children: <GiftIcon className="size-8" /> }, { label: chest ? t(`Peti emas, terbuka dalam ${formatTime(chest / 1000, lang)}`, `Golden chest, opens in ${formatTime(chest / 1000, lang)}`) : t("Peti emas, siap dibuka", "Golden chest, ready to open"), dot: !chest, onPress: () => setOpen({ w: "chest" }), children: <Chest className="w-9" /> }, kit.box, kit.gacha] },
+    { name: t("Main", "Play"), icon: <TrophyIcon className="size-8" />, tools: [kit.trail, kit.story, kit.events, kit.passport, { label: t(`Musim, ${climate.name[0].toLowerCase()}`, `Season, ${climate.name[1].toLowerCase()}`), onPress: () => setOpen({ w: "climate" }), children: <ClimateIcon className="size-8" /> }, party && { label: t(...party.season.name), onPress: () => setOpen({ w: "season" }), children: <PartyIcon className="size-8" /> }, kit.nascar, kit.f1] },
+    { name: t("Mobil", "Cars"), icon: <GalleryIcon className="size-8" />, tools: [kit.market, kit.hall, kit.gallery] },
     { name: t("Kota", "Town"), icon: <BizIcon className="size-8" />, tools: [kit.town, kit.biz, kit.money, kit.works] },
     { name: t("Garasi", "Garage"), icon: <BackpackIcon className="size-8" />, tools: [kit.bag, { label: letters ? t(`Kotak surat, ${letters} surat menunggu`, `Mailbox, ${letters} ${letters > 1 ? "letters" : "letter"} waiting`) : t("Kotak surat", "Mailbox"), dot: letters > 0, onPress: () => setOpen({ w: "mail" }), children: <MailIcon className="size-9" /> }, kit.lift, { label: pages ? t("Foto garasi, ada hadiah album", "Garage photo, an album reward is waiting") : t("Foto garasi", "Garage photo"), dot: pages > 0, onPress: () => setOpen({ w: "photo" }), children: <Camera aria-hidden className="size-6" strokeWidth={2.5} /> }, kit.sound, { label: t("Putar layar", "Turn the screen"), onPress: () => void turnScreen(), children: <RotateCwSquare aria-hidden className="size-6" strokeWidth={2.5} /> }] },
   ];
@@ -223,15 +225,16 @@ export function Garage() {
       <h1 className="sr-only">{t(`Garasi ${state.name}`, `${state.name}'s garage`)}</h1>
       {up ? <LoftScene climate={peek ?? undefined} state={state} now={now} tools={tools} onSpot={(spot) => { const on = state.loft.spots[spot]; if (on && tripOf(state, on.id)) trip(on.id); else setOpen({ w: "spot", spot }); }} onRoom={() => setOpen({ w: "loftroom" })} onGrow={() => setOpen({ w: "loft" })} />
         : <Scene climate={peek ?? undefined} state={state} now={now} onBay={press} onCar={(car) => { const stock = state.nascar.cars.find((c) => c.id === car); const formula = state.f1.cars.find((c) => c.id === car); setOpen(formula ? { w: "f1", tab: "cars", model: formula.model } : stock ? { w: "nascar", tab: "cars", model: stock.model } : { w: "car", car }); }} onTrip={trip} onAvatar={() => setOpen({ w: "avatar" })} onPhoto={grouped && !learning ? undefined : () => setOpen({ w: "photo" })} roomy={grouped} onTill={() => act("emptyTill", {}, "till")} onDoor={learning ? undefined : () => setOpen({ w: "stickers", tab: "stick" })} onLand={learning ? undefined : () => setOpen({ w: "land" })} tools={tools} point={step <= 1 ? "bay" : step === 2 ? "car" : null} />}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-1.5 short:pt-2 short:pr-[calc(max(0.5rem,var(--sr))+6.25rem)] short:pl-[max(0.5rem,var(--sl))]">
-        {!learning && (() => { const c = profileCalls(state, now), waits = c.vip || c.titles > 0; return <button type="button" aria-label={waits ? t(`Profil ${state.name}, ada yang baru`, `Profile of ${state.name}, something new`) : t(`Profil ${state.name}`, `Profile of ${state.name}`)} onClick={() => setOpen({ w: "profile" })} className="pointer-events-auto relative -my-1 shrink-0 rounded-md drop-shadow-[0_3px_0_rgb(8_38_74/.5)] hover:brightness-110"><Portrait who={state} className="size-13 short:size-11" />{waits && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-3.5 rounded-pill border-2 border-surface bg-danger" />}</button>; })()}
+      {/* In the app: two even columns beside the portrait, and one row on a phone on its side. */}
+      <div className={grouped && !learning ? "pointer-events-none absolute inset-x-0 top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1.5 gap-y-2 px-2 pt-[calc(0.75rem+var(--st))] md:flex md:gap-3 md:p-4 short:flex short:gap-1.5 short:pt-2 short:pr-[calc(max(0.5rem,var(--sr))+5rem)] short:pl-[max(0.5rem,var(--sl))]" : "pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 px-2 pt-[calc(0.75rem+var(--st))] sm:gap-3 md:p-4 short:gap-1.5 short:pt-2 short:pr-[calc(max(0.5rem,var(--sr))+6.25rem)] short:pl-[max(0.5rem,var(--sl))]"}>
+        {!learning && (() => { const c = profileCalls(state, now), waits = c.vip || c.titles > 0; return <button type="button" aria-label={waits ? t(`Profil ${state.name}, ada yang baru`, `Profile of ${state.name}, something new`) : t(`Profil ${state.name}`, `Profile of ${state.name}`)} onClick={() => setOpen({ w: "profile" })} className={clsx("pointer-events-auto relative -my-1 shrink-0 rounded-md", grouped && "row-span-2", "drop-shadow-[0_3px_0_rgb(8_38_74/.5)] hover:brightness-110")}><Portrait who={state} className={clsx(grouped ? "size-14" : "size-13", "short:size-11")} />{waits && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-3.5 rounded-pill border-2 border-surface bg-danger" />}</button>; })()}
         <LevelBar key={`x${gain?.xp ? gain.key : 0}`} level={state.level} value={state.xp - xp0} max={state.level < cat.MAX_LEVEL ? xp1 - xp0 : undefined} popped={!!gain?.xp} onPress={learning ? undefined : () => setOpen({ w: "levels" })} />
         <HudCounter key={`c${gain?.coins ? gain.key : 0}`} kind="coins" value={state.coins} gain={gain?.coins} quick={gain?.quick} onPress={learning ? undefined : () => setOpen({ w: "till" })} />
         <HudCounter key={`k${gain?.credits ? gain.key : 0}`} kind="credits" value={state.credits} gain={gain?.credits} onPress={learning ? undefined : () => setOpen({ w: "gems" })} />
         <HudCounter kind="fuel" name={t("Mobil siap jalan", "Cars ready to go")} value={fit} max={state.cars.length} note={ill ? t("Cek!", "Check!") : t("Siap", "Ready")} low={ill} onPress={learning ? undefined : () => setOpen({ w: "care" })} />
         {/* On an upright phone the buttons for zooming start beside the second row. */}
-        {!learning && <div className="flex gap-2 empty:hidden max-md:mr-13 sm:gap-3 short:mr-0 short:gap-1.5"><ClimatePill onPress={() => setOpen({ w: "climate" })} /><SeasonPill onPress={() => setOpen({ w: "season" })} /></div>}
-        {bonus && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
+        {!learning && !grouped && <div className="flex gap-2 empty:hidden max-md:mr-13 sm:gap-3 short:mr-0 short:gap-1.5"><ClimatePill onPress={() => setOpen({ w: "climate" })} /><SeasonPill onPress={() => setOpen({ w: "season" })} /></div>}
+        {bonus && !grouped && <Button size="md" className="pointer-events-auto rounded-pill" onClick={() => setOpen({ w: "daily" })}><GiftIcon className="size-7" />Bonus</Button>}
       </div>
       {/* The empty corner, so the garage stays in view. While learning they stand with the tools, where the guide does not cover them. */}
       {!learning && grouped && <ToolMenu groups={groups} />}
@@ -344,10 +347,10 @@ export function Garage() {
 
 function MenuButton({ icon, label, lit, badge, badgeText, onClick }: { icon: ReactNode; label: string; lit?: boolean; badge?: number; badgeText?: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="group relative flex h-19 flex-col items-center justify-end pb-1.5 text-xs font-bold -outline-offset-4 sm:text-sm short:h-11 short:pb-0.5 short:text-xs">
+    <button type="button" onClick={onClick} className={clsx("group relative flex flex-col items-center justify-end pb-1.5 text-xs font-bold -outline-offset-4 sm:text-sm short:h-11 short:pb-0.5 short:text-xs", grouped ? "h-15 sm:h-19" : "h-19")}>
       <span className={clsx("absolute -top-4 grid size-12 sm:size-15 place-items-center short:-top-5 short:size-11 short:[&_svg]:scale-85 rounded-pill border-3 border-surface shadow-[0_4px_0_rgb(8_38_74/.5)] transition group-hover:-translate-y-1 group-active:translate-y-0.5", lit ? "anim-bob bg-linear-to-b from-cta-top to-cta" : "bg-linear-to-b from-sky to-accent")}>{icon}</span>
       <span className="lettering">{label}</span>
-      {!!badge && <span className="absolute -top-5 left-1/2 ml-4 short:-top-6 short:ml-3 grid h-6 min-w-6 place-items-center rounded-pill border-2 border-surface bg-danger px-1 text-sm text-on-danger"><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
+      {!!badge && <span className={clsx("absolute -top-5 left-1/2 short:-top-6 short:ml-3 grid h-6 min-w-6 place-items-center rounded-pill border-2 border-surface bg-danger px-1 text-sm text-on-danger", grouped ? "ml-1 sm:ml-4" : "ml-4")}><span aria-hidden>{badge}</span><span className="sr-only">{badgeText}</span></span>}
     </button>
   );
 }
@@ -361,7 +364,7 @@ function LevelBar({ level, value, max, popped, onPress }: { level: number; value
         <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0"><path d="m24 2 6.6 13.6 15 2.1-10.9 10.5 2.6 14.8L24 36 10.7 43l2.6-14.8L2.400 17.7l15-2.1Z" className="fill-coins stroke-cta-edge" strokeWidth="2.5" strokeLinejoin="round" /></svg>
         <p className={clsx("wide relative pt-1 text-on-cta", level > 99 ? "text-sm" : "text-base")}><span className="sr-only">Level </span>{level}</p>
       </div>
-      <div className="relative h-5 w-18 overflow-hidden rounded-pill border border-hud bg-hud sm:w-28 short:w-18">
+      <div className="relative h-5 w-18 grow overflow-hidden rounded-pill border border-hud bg-hud sm:w-28 short:w-18">
         <div aria-hidden className="absolute inset-y-0 left-0 bg-tile-valid" style={{ width: `${max ? Math.min(100, (value / max) * 100) : 100}%` }} />
         <p className={clsx("relative text-center leading-[18px] font-bold whitespace-nowrap", max && max > 999 ? "text-xs tracking-tight sm:text-sm sm:tracking-normal short:text-xs short:tracking-tight" : "text-sm")}><span className="sr-only">XP: </span>{max ? <>{formatAmount(have, lang)}<span aria-hidden>/</span><span className="sr-only"> {t("dari", "of")} </span>{formatAmount(max, lang)}</> : t("Penuh", "Full")}</p>
       </div>
