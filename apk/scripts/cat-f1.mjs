@@ -1,0 +1,11 @@
+// Membuat gambar cat setiap mobil F1 dengan kode aslinya (app/scripts/f1/coat.js), lalu menyimpannya di assets/f1.
+// Di HP menghitung satu lembar butuh beberapa detik, karena setiap titiknya dihitung sendiri. Jalankan lagi kalau warna atau tim F1 berubah: node scripts/cat-f1.mjs
+import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path";
+const need = createRequire(import.meta.url), here = path.resolve(import.meta.dirname, ".."), app = path.resolve(here, "../app"), { build } = createRequire(path.join(app, "package.json"))("esbuild"), { chromium } = need("playwright");
+const code = (await build({ stdin: { contents: `import { f1Coat } from "./scripts/f1/car.js"; import { f1Models } from "./src/game/f1"; window.list = f1Models; window.paint = (m) => f1Coat(m, 2048).toDataURL("image/webp", 0.92);`, resolveDir: app, loader: "ts" }, bundle: true, write: false, format: "iife", tsconfig: path.join(app, "tsconfig.json") })).outputFiles[0].text;
+const find = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? find(path.join(d, e.name)) : path.join(d, e.name))), font = find(path.join(here, "node_modules/@expo-google-fonts/lilita-one")).find((f) => f.endsWith(".ttf"));
+const b = await chromium.launch(), p = await b.newPage(); await p.setContent(`<style>@font-face{font-family:"Lilita One";src:url(data:font/ttf;base64,${fs.readFileSync(font).toString("base64")})}</style><p style="font-family:'Lilita One'">a</p>`); await p.evaluate(() => document.fonts.load('40px "Lilita One"')); await p.addScriptTag({ content: code });
+const to = path.join(here, "assets/f1"), list = await p.evaluate(() => window.list); fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(to, { recursive: true }); let all = 0;
+for (const m of list) { const d = Buffer.from((await p.evaluate((x) => window.paint(x), m)).split(",")[1], "base64"); all += d.length; fs.writeFileSync(path.join(to, `${m}.webp`), d); }
+await b.close(); fs.writeFileSync(path.join(here, "src/native/f1-files.ts"), `// Dibuat oleh scripts/cat-f1.mjs.\nexport const sheets: Record<string, number> = {\n${list.map((m) => `  "${m}": require("../../assets/f1/${m}.webp"),`).join("\n")}\n};\n`);
+console.log(list.length, "gambar", Math.round(all / 1024), "kB");

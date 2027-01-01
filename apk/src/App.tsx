@@ -12,6 +12,7 @@ import { moreCars, prepareScene, Wallpaper } from "./native/wallpaper";
 import { playSong, prepareSong, stop } from "./native/title-song";
 import { forget, logout } from "./platform/akun";
 import { Appear } from "./screens/kit";
+import { readF1 } from "./native/f1-cat";
 import { Loading } from "./screens/loading";
 import { Login } from "./screens/login";
 import { guard, Penjaga } from "./screens/penjaga";
@@ -45,7 +46,7 @@ function Game() {
     })().catch((e) => { console.error(e); if (!off) setWhat(String(e?.message ?? e)); }); return () => { off = true; };
   }, []);
   useEffect(() => { onLeave(() => { forget(); setStage("login"); setTimeout(() => { logout(); playSong(); }, 50); }); }, []);
-  useEffect(() => (stage === "play" ? guard() : undefined), [stage]);
+  useEffect(() => (stage === "play" ? guard() : undefined), [stage]); useEffect(() => { if (stage !== "play") return; const id = setTimeout(() => void readF1(), 4000); return () => clearTimeout(id); }, [stage]);
   const last = useRef(0); useEffect(() => { if (stage !== "play") return; const s = BackHandler.addEventListener("hardwareBackPress", () => { if (escape()) return true; const now = Date.now(); if (now - last.current < 2000) return false; last.current = now; ToastAndroid.show(t("Tekan sekali lagi untuk keluar", "Press again to leave"), ToastAndroid.SHORT); return true; }); return () => s.remove(); }, [stage, t]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: "#0c3c74", alignItems: "center", justifyContent: "center" }}><Image source={require("../../app/public/icon.png")} style={{ width: 200, height: 200 }} /></View>;
   const flat = size.width > size.height, touch = (n: string) => (e: any) => send(n, { clientX: e.nativeEvent.pageX, clientY: e.nativeEvent.pageY, pointerId: +e.nativeEvent.identifier || 0, pointerType: "touch" });
