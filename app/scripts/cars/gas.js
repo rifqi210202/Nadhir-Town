@@ -25,7 +25,11 @@ bentley-bentayga 5.13 1.74 duoround mesh oval e;bentley-continental-gt 4.85 1.40
 lamborghini-urus 5.12 1.64 ypsilon shark arrow fE;lamborghini-huracan 4.57 1.17 ypsilon shark ytail mb2;lamborghini-revuelto 4.95 1.16 ypsilon shark ytail mWb2
 mclaren-gts 4.68 1.21 socket sockets loop e2;mclaren-artura 4.54 1.19 socket sockets loop m2;mclaren-750s 4.57 1.20 socket sockets loop mW2
 aston-martin-vantage 4.50 1.28 slant aston loop gE2;aston-martin-dbx707 5.04 1.68 slant aston loop fE;aston-martin-db12 4.73 1.30 slant aston loop ge2
-ford-mustang-2-3-ecoboost-fastback 4.81 1.40 split pony triple gE2;jeep-compass 4.40 1.64 slim slots bar kr;jeep-wrangler 4.33 1.84 round slots box qksu;jeep-gladiator 5.54 1.86 round slots box qku`
+ford-mustang-2-3-ecoboost-fastback 4.81 1.40 split pony triple gE2;jeep-compass 4.40 1.64 slim slots bar kr;jeep-wrangler 4.33 1.84 round slots box qksu;jeep-gladiator 5.54 1.86 round slots box qku
+ferrari-12cilindri 4.73 1.29 visor eggcrate bladetail gE2b;ferrari-roma 4.66 1.30 cee bodymesh quadbar gE2f;ferrari-296-gtb 4.57 1.19 tear midnose quadbar m2;ferrari-sf90-stradale 4.71 1.19 cee winglets quadsq mb2
+porsche-911-carrera 4.54 1.30 pearl smooth bar fe2;porsche-911-carrera-gts-t-hybrid 4.55 1.29 pearl flaps bar fmb2;porsche-911-gt3 4.57 1.28 pearl cupnose bar fmW2;porsche-718-cayman 4.38 1.30 pearl sidevents slimtail fm2;porsche-macan 4.68 1.62 quad low wing fkE
+lamborghini-urus-se 5.12 1.64 hexeye shark ytail fEb;toyota-gr-yaris 4.00 1.46 slant gazoo bar e2b;toyota-gr-supra 4.38 1.29 tear trio boomerang gfe2;toyota-gr86 4.27 1.31 slant hexlow arrow ge2;toyota-gr-corolla 4.41 1.48 split gazoowide bar mbk
+bmw-m3-competition 4.79 1.43 mslim kidneym wing Eb;bmw-m4-competition 4.79 1.39 mslim kidneym slimtail gE2b`
   .split(/[;\n]/).map((x) => { const [id, length, tall, lamp, mouth, tail, more = ""] = x.split(" "); return [id, { length: +length, tall: +tall, lamp, mouth, tail, more, gas: true }]; }));
 /** Shapes that no electric car has. */
 export const gasShapes = {

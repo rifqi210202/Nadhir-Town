@@ -1,17 +1,18 @@
 // What every car dealer does besides selling: service, a test drive, a promotion that changes every week, and taking your car in part payment.
-// There are 71 dealers: Ferrari, the 36 electric brands, and the 34 petrol brands of ice.ts. A brand that makes both has two. Each has prices and a trade-in policy of its own, and both follow from its name, so nothing here is saved.
+// There are 84 dealers: Ferrari, the 36 electric brands, the 34 petrol brands of ice.ts, and the 13 sports car dealers of sport.ts. A brand that makes both has two. Each has prices and a trade-in policy of its own, and both follow from its name, so nothing here is saved.
 import * as cat from "./catalog.ts";
 import { careFor, isElectric } from "./charge.ts";
 import { lineup } from "./dealer.ts";
 import { brandOf, brands, evModel, evToday, hash } from "./ev.ts";
 import { gasBrand, gasBrands, gasModel, gasToday, isGasDealer, plainBrand } from "./ice.ts";
+import { isSportDealer, sportDealer, sportDealers, sportToday } from "./sport.ts";
 import { weekEnd, weekOf } from "./league.ts";
 import { demand, tickOf } from "./market.ts";
 import type { OwnedCar, State } from "./engine.ts";
 type Text = readonly [string, string];
 
 export const FERRARI = "ferrari";
-export type Dealer = { id: string; name: string; electric: boolean; luxury: boolean; color: string; /** What service costs here, times the price of the workshop. Always more than that, because here nobody waits. */ rate: number; /** The share of the market price it pays for a car: of its own brand, and of any other. */ own: number; other: number };
+export type Dealer = { id: string; name: string; electric: boolean; /** Sells and services petrol and electric cars. */ both?: true; /** The brand, where the name of the dealer says more than that. */ maker?: string; luxury: boolean; color: string; /** What service costs here, times the price of the workshop. Always more than that, because here nobody waits. */ rate: number; /** The share of the market price it pays for a car: of its own brand, and of any other. */ own: number; other: number };
 // A place in a row, by the hash of the name: so no two dealers have the same rate, and none the same pair of shares.
 const row = [FERRARI, ...brands.map((b) => b.id)].sort((a, b) => hash(`rate:${a}`) - hash(`rate:${b}`)), daily = row.filter((id) => id !== FERRARI && !brandOf(id).luxury), posh = row.filter((id) => id !== FERRARI && brandOf(id).luxury);
 const old: Dealer[] = [FERRARI, ...brands.map((b) => b.id)].map((id) => {
@@ -20,14 +21,17 @@ const old: Dealer[] = [FERRARI, ...brands.map((b) => b.id)].map((id) => {
 });
 // The petrol dealers came later and have a row of their own, so the others keep their rates.
 const pumps = gasBrands.map((b) => b.id).sort((a, b) => hash(`rate:${a}`) - hash(`rate:${b}`)), plainPumps = pumps.filter((id) => !gasBrand(id).luxury), poshPumps = pumps.filter((id) => gasBrand(id).luxury);
-export const dealers: Dealer[] = [...old, ...gasBrands.map(({ id, name, luxury, color }): Dealer => { const at = pumps.indexOf(id); return { id, name, electric: false, luxury, color, rate: Math.round((luxury ? 1.62 + poshPumps.indexOf(id) * 0.05 : 1.08 + plainPumps.indexOf(id) * 0.02) * 100) / 100, other: 64 + (at % 7), own: 75 + (at % 6) }; })];
+// So did the sports car dealers.
+const fast = sportDealers.map((d) => d.id).sort((a, b) => hash(`rate:${a}`) - hash(`rate:${b}`)), plainFast = fast.filter((id) => !sportDealer(id).luxury), poshFast = fast.filter((id) => sportDealer(id).luxury);
+export const dealers: Dealer[] = [...old, ...gasBrands.map(({ id, name, luxury, color }): Dealer => { const at = pumps.indexOf(id); return { id, name, electric: false, luxury, color, rate: Math.round((luxury ? 1.62 + poshPumps.indexOf(id) * 0.05 : 1.08 + plainPumps.indexOf(id) * 0.02) * 100) / 100, other: 64 + (at % 7), own: 75 + (at % 6) }; }),
+  ...sportDealers.map(({ id, name, maker, luxury, color, electric, both }): Dealer => { const at = fast.indexOf(id); return { id, name, maker, electric, ...(both && { both: true as const }), luxury, color, rate: Math.round((luxury ? 1.66 + poshFast.indexOf(id) * 0.06 : 1.14 + plainFast.indexOf(id) * 0.03) * 100) / 100, other: 64 + (at % 7), own: 75 + (at % 6) }; })];
 const byId = new Map(dealers.map((d) => [d.id, d]));
 export const isDealer = (id: string) => byId.has(id);
 export const dealerOf = (id: string) => byId.get(id)!;
 /** A car that was made by this brand. BMW, Nissan and a few others make petrol cars too. */
-export const ownBrand = (d: Dealer, model: string) => (isElectric({ model }) ? evModel(model)?.brand === plainBrand(d.id) : cat.carModel(model).name.toLowerCase().startsWith(`${d.name.toLowerCase()} `));
-/** Ferrari and the petrol dealers look after every petrol car, and the electric dealers after every electric one. A brand always takes its own cars. */
-export const servesHere = (d: Dealer, model: string) => isElectric({ model }) === d.electric || ownBrand(d, model);
+export const ownBrand = (d: Dealer, model: string) => (isElectric({ model }) && evModel(model)?.brand === plainBrand(d.id)) || cat.carModel(model).name.toLowerCase().startsWith(`${(d.maker ?? d.name).toLowerCase()} `);
+/** Ferrari and the petrol dealers look after every petrol car, and the electric dealers after every electric one. A sports car dealer that sells both looks after both. A brand always takes its own cars. */
+export const servesHere = (d: Dealer, model: string) => !!d.both || isElectric({ model }) === d.electric || ownBrand(d, model);
 
 /* ---------- the price of a car ---------- */
 const WEEK = 7 * 86_400_000;
@@ -49,7 +53,7 @@ function stepOf(id: string, period: number): number {
 /** The dealer that sets the price of a car. The petrol cars of the shop keep their price for good, also when a petrol dealer shows them. */
 const sellerOf = (model: string) => evModel(model)?.brand ?? gasModel(model)?.brand ?? (cat.carModel(model).name.startsWith("Ferrari ") ? FERRARI : null);
 /** The dealer that this price comes from, when you ask at a dealer or at the booth of its brand. */
-const asked = (id: string, model: string) => { const by = sellerOf(model); return by && (by === id || plainBrand(by) === id) ? by : null; };
+const asked = (id: string, model: string) => { if (isSportDealer(id)) return sportDealer(id).models.includes(model) ? id : null; const by = sellerOf(model); return by && (by === id || plainBrand(by) === id) ? by : null; };
 /** The price of a car at this dealer today. */
 export const listPrice = (id: string, model: string, now: number) => { const { price } = cat.carModel(model); const by = asked(id, model); return by ? Math.round((price * (100 + stepOf(by, periodOf(by, now)))) / 1000) * 10 : price; };
 /** The mark on a car that cost less than usual, so it also sells for that much less. */
@@ -88,7 +92,7 @@ export function serviceBill(d: Dealer, car: Pick<OwnedCar, "model" | "care">, ch
 /* ---------- trade-in ---------- */
 /** The cars a dealer has today: what can be bought, driven and taken for your own. */
 export type Stock = { model: string; paint: string; rim?: string };
-export const stockOf = (id: string, now: number): Stock[] => (id === FERRARI ? lineup(weekOf(now)).map(({ model, paint, rim }) => ({ model, paint, ...(rim && { rim }) })) : (isGasDealer(id) ? gasToday : evToday)(id, new Date(now).toISOString().slice(0, 10)).map((model) => ({ model, paint: cat.carModel(model).paint })));
+export const stockOf = (id: string, now: number): Stock[] => (id === FERRARI ? lineup(weekOf(now)).map(({ model, paint, rim }) => ({ model, paint, ...(rim && { rim }) })) : (isSportDealer(id) ? sportToday : isGasDealer(id) ? gasToday : evToday)(id, new Date(now).toISOString().slice(0, 10)).map((model) => ({ model, paint: cat.carModel(model).paint })));
 export type Swap = { /** The new car, what the promotion takes off, and what is left. */ price: number; off: number; ask: number; /** Your car on the market today, but never above the price of a new one. */ market: number; /** The share the dealer pays, in percent, and how much of that is the promotion. */ share: number; plus: number; /** Half of what the parts on it cost. */ extras: number; value: number; /** What you still pay. */ pay: number };
 /** The whole sum. `extras` is what the parts on the old car cost once. */
 export function tradeIn(d: Dealer, old: Pick<OwnedCar, "model" | "promo">, extras: number, model: string, market: State["market"], now: number, /** From a price list in the bag, see `askOf` in bag.ts. */ price = listPrice(d.id, model, now)): Swap {

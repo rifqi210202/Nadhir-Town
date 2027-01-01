@@ -5,10 +5,11 @@ import { EV_SHEET, evCars } from "@/game/ev";
 import { f1Models } from "@/game/f1";
 import { gasCars } from "@/game/ice";
 import { stockModels } from "@/game/nascar";
+import { sportNew } from "@/game/sport";
 import { carSheet, evSheet, type CarLook, type CarView } from "@/components/ui/car-layers";
 import { askFoto, fotoBawaan, readyFoto, type Foto } from "../../../native/ev-foto";
 
-const at = new Map<string, readonly ["ev" | "gas" | "nascar" | "f1", number, number]>([...evCars.map((c, i) => [c.id, ["ev", i, evCars.length]] as const), ...gasCars.map((c, i) => [c.id, ["gas", i, gasCars.length]] as const), ...stockModels.map((id, i) => [id, ["nascar", i, stockModels.length]] as const), ...f1Models.map((id, i) => [id, ["f1", i, f1Models.length]] as const)]);
+const at = new Map<string, readonly ["ev" | "gas" | "sport" | "nascar" | "f1", number, number]>([...evCars.map((c, i) => [c.id, ["ev", i, evCars.length]] as const), ...gasCars.map((c, i) => [c.id, ["gas", i, gasCars.length]] as const), ...sportNew.map((c, i) => [c.id, ["sport", i, sportNew.length]] as const), ...stockModels.map((id, i) => [id, ["nascar", i, stockModels.length]] as const), ...f1Models.map((id, i) => [id, ["f1", i, f1Models.length]] as const)]);
 const small = (model: string) => { const [sheet, i, n] = at.get(model) ?? (["ev", 0, evCars.length] as const), rows = Math.ceil(n / EV_SHEET.cols); return { backgroundImage: `url("${carSheet(sheet)}")`, backgroundSize: `${EV_SHEET.cols * 100}% ${rows * 100}%`, backgroundPosition: `${((i % EV_SHEET.cols) / (EV_SHEET.cols - 1)) * 100}% ${(Math.floor(i / EV_SHEET.cols) / (rows - 1)) * 100}%` }; };
 const full = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" } as const;
 /** Foto di dalam APK lebarnya 640 piksel. Yang tampil lebih besar dari itu tetap dipotret dari model 3D-nya, supaya tidak buram. */

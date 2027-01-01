@@ -42,7 +42,7 @@ Volvo*|se|S:EX30,EX40;C:C40
 Maxus|cn|M:Mifa 7,Mifa 9
 DFSK|cn|V:Gelora E (Blind Van,Minibus)`;
 
-const lands: Record<string, Text> = { cn: ["Tiongkok", "China"], kr: ["Korea Selatan", "South Korea"], vn: ["Vietnam", "Vietnam"], eu: ["Jerman dan Tiongkok", "Germany and China"], id: ["Indonesia", "Indonesia"], uk: ["Inggris, sekarang milik Tiongkok", "United Kingdom, now owned in China"], fr: ["Prancis", "France"], jp: ["Jepang", "Japan"], de: ["Jerman", "Germany"], se: ["Swedia", "Sweden"] };
+const lands: Record<string, Text> = { cn: ["Tiongkok", "China"], kr: ["Korea Selatan", "South Korea"], vn: ["Vietnam", "Vietnam"], eu: ["Jerman dan Tiongkok", "Germany and China"], id: ["Indonesia", "Indonesia"], uk: ["Inggris, sekarang milik Tiongkok", "United Kingdom, now owned in China"], fr: ["Prancis", "France"], jp: ["Jepang", "Japan"], de: ["Jerman", "Germany"], se: ["Swedia", "Sweden"], it: ["Italia", "Italy"] };
 export const shapeNames: Record<Shape, Text> = { H: ["Hatchback", "Hatchback"], S: ["SUV", "SUV"], M: ["MPV", "MPV"], D: ["Sedan", "Sedan"], V: ["Van", "Van"], B: ["Bus dan truk", "Bus and truck"], C: ["Coupe sport", "Sports coupe"] };
 /** What the cheapest and the dearest of a shape cost, and their top speed. Luxury costs more, so it opens later too. */
 const tiers: Record<Shape, { price: [number, number]; top: [number, number] }> = { H: { price: [3000, 9500], top: [120, 165] }, S: { price: [10000, 24000], top: [150, 195] }, M: { price: [10000, 24000], top: [145, 185] }, D: { price: [12000, 24000], top: [175, 230] }, V: { price: [10000, 20000], top: [120, 165] }, B: { price: [14000, 24000], top: [90, 110] }, C: { price: [26000, 46000], top: [200, 260] } };
@@ -56,7 +56,9 @@ export const along = (price: number, k: 1 | 2) => { const i = Math.max(1, steps.
 export const stars = (price: number): Rarity => (price < 5000 ? "common" : price < 10500 ? "uncommon" : price < 21000 ? "rare" : price < 38000 ? "epic" : "legendary");
 
 export type Brand = { id: string; name: string; luxury: boolean; from: Text; /** The color of its showroom. */ color: string; models: string[] };
-export type EvModel = CarModel & { isElectric: true; brand: string; shape: Shape };
+/** Who built a car of a sports car dealer, and the real power in horsepower. */
+export type Maker = { name: string; from: Text; real: number };
+export type EvModel = CarModel & { isElectric: true; brand: string; shape: Shape; /** Only on the cars of the sports car dealers. */ maker?: Maker };
 export const evCars: EvModel[] = [];
 export const brands: Brand[] = table.split("\n").map((line, n) => {
   const [title, land, list] = line.split("|"), luxury = title.endsWith("*"), name = title.replace("*", ""), id = slug(name), models: string[] = [];
@@ -76,7 +78,20 @@ export const brands: Brand[] = table.split("\n").map((line, n) => {
 });
 /** The small pictures in public/cars/ev.webp, written by scripts/cars/ev-sheet.mjs in the order of `evCars`. */
 export const EV_SHEET = { cols: 11, w: 256, h: 224 };
-const byId = new Map(evCars.map((c) => [c.id, c]));
+/** The electric cars that only the dealers in the Sport District have, see sport.ts. They stay out of `evCars`, so nothing that was drawn from that list changes. Shape, name, year, price, top speed, paint, land, the real power in horsepower, and the dealer. */
+export const sportEvs: EvModel[] = `C,Porsche Taycan 4S,2024,48500,250,#7fa8c9,de,598,sp-porsche-jakarta
+C,Porsche Taycan GTS,2021,53000,250,#c8202a,de,700,sp-porsche-jakarta
+C,Porsche Taycan Turbo,2024,62000,260,#f1f3f4,de,884,sp-porsche-jakarta
+C,Porsche Taycan Cross Turismo,2021,57500,250,#7a8f78,de,884,sp-porsche-jakarta
+C,BMW i4 M50,2021,55000,235,#e8641a,de,544,sp-bmw-m
+D,BMW i5 M60,2023,36500,230,#22456e,de,601,sp-bmw-m
+C,Maserati GranTurismo Folgore,2023,59000,325,#b8734a,it,761,sp-maserati
+C,Denza Z9 GT,2024,44000,240,#6b4fa0,cn,1156,sp-denza-pluit
+H,Hyundai Ioniq 5 N,2023,27000,260,#8fc7e8,kr,650,sp-hyundai-n
+C,Audi RS e-tron GT,2021,63500,250,#3f7a4a,de,856,sp-audi`.split("\n").map((row) => {
+  const [letter, name, year, cost, top, paint, land, real, brand] = row.split(","), price = +cost, id = `ev-${letter.toLowerCase()}-${slug(name)}`; return { id, name, year: +year, class: "sport", rarity: stars(price), price, level: along(price, 1), power: along(price, 2), top: +top, tank: 24 + (hash(id) % 25), paint, isElectric: true, brand, shape: letter as Shape, maker: { name: name.split(" ")[0], from: lands[land], real: +real } };
+});
+const byId = new Map([...evCars, ...sportEvs].map((c) => [c.id, c]));
 export const isEv = (model: string) => model.startsWith("ev-");
 export const evModel = (id: string) => byId.get(id);
 export const brandOf = (id: string) => brands.find((b) => b.id === id)!;
@@ -88,6 +103,6 @@ export function evToday(brand: string, day: string): string[] {
 }
 /** What the collection tells about it. Only what follows from the table. */
 export function evFacts(m: EvModel): CarFacts {
-  const b = brandOf(m.brand), all = /AWD|iWD|AllGrip/.test(m.name) || m.shape === "C";
-  return { from: b.from, engine: ["Motor listrik", "Electric motor"], sits: "front", drive: all ? "all" : m.shape === "D" || m.shape === "V" || m.shape === "B" ? "rear" : "front", story: [`Mobil listrik dari ${b.name}, bentuknya ${shapeNames[m.shape][0]}. Tidak ada asap dan suaranya halus. Bentuk gembulnya versi game ini.`, `An electric car by ${b.name}, shaped as a ${shapeNames[m.shape][1]}. No smoke, and hardly a sound. The chubby body is our own take on it.`] };
+  const b = m.maker ?? brandOf(m.brand), all = !!m.maker || /AWD|iWD|AllGrip/.test(m.name) || m.shape === "C";
+  return { from: b.from, engine: ["Motor listrik", "Electric motor"], sits: "front", drive: all ? "all" : m.shape === "D" || m.shape === "V" || m.shape === "B" ? "rear" : "front", story: [`Mobil listrik dari ${b.name}, bentuknya ${shapeNames[m.shape][0]}. Tidak ada asap dan suaranya halus.${m.maker ? ` Tenaga aslinya sekitar ${m.maker.real} HP.` : ""} Bentuk gembulnya versi game ini.`, `An electric car by ${b.name}, shaped as a ${shapeNames[m.shape][1]}. No smoke, and hardly a sound.${m.maker ? ` The real one has about ${m.maker.real} HP.` : ""} The chubby body is our own take on it.`] };
 }

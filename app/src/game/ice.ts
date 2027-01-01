@@ -5,6 +5,7 @@ import type { CarFacts } from "./car-facts.ts";
 import type { CarModel } from "./catalog.ts";
 import type { Motor } from "./motors.ts";
 import { along, hash, slug, stars } from "./ev.ts";
+import type { Maker } from "./ev.ts";
 type Text = readonly [string, string];
 /** H hatch, S SUV, M MPV, D sedan, V van, C coupe, X supercar with its engine in the middle, P pickup, K small truck. */
 export type GasShape = "H" | "S" | "M" | "D" | "V" | "C" | "X" | "P" | "K";
@@ -88,7 +89,7 @@ export const gasShapes: Record<GasShape, Text> = { H: ["Hatchback", "Hatchback"]
 const GAS = "ic-";
 export type GasBrand = { id: string; name: string; luxury: boolean; from: Text; color: string; /** Also the cars that the shop had already. */ models: string[] };
 export type GasEngine = { kind: "I" | "V" | "B"; cylinders: number; liters: number; turbo: boolean; hybrid: boolean };
-export type GasModel = CarModel & { brand: string; shape: GasShape; motor: GasEngine; drive: "front" | "rear" | "all" | "both" };
+export type GasModel = CarModel & { brand: string; shape: GasShape; motor: GasEngine; drive: "front" | "rear" | "all" | "both"; /** Only on the cars of the sports car dealers: who made it, and where its engine sits. */ maker?: Maker; sits?: CarFacts["sits"] };
 export const gasCars: GasModel[] = [];
 const drives = { f: "front", r: "rear", a: "all", b: "both" } as const, lines = table.split("\n");
 export const gasBrands: GasBrand[] = lines.filter((_, i) => i % 2 === 0).map((head, n) => {
@@ -100,7 +101,30 @@ export const gasBrands: GasBrand[] = lines.filter((_, i) => i % 2 === 0).map((he
   });
   return { id, name, luxury, from: name === "MG" ? MG : lands[land], color, models };
 });
-const byId = new Map(gasCars.map((c) => [c.id, c])), dealers = new Map(gasBrands.map((b) => [b.id, b])), sellers = new Map(gasBrands.flatMap((b) => b.models.map((m) => [m, b.id] as const)));
+/** The petrol and hybrid cars that only the dealers in the Sport District have, see sport.ts. They stay out of `gasCars`, so nothing that was drawn from that list changes.
+ * Shape, name, year, price, top speed, engine, driven wheels, where the engine sits (f, m, r), paint, the real power in horsepower, and the dealer. */
+const sportTable = `C,Ferrari 12Cilindri,2024,70000,340,V12 6.5,r,f,#d3121d,830,sp-ferrari
+C,Ferrari Roma,2020,51000,320,V8 3.9t,r,f,#8d979f,620,sp-ferrari
+X,Ferrari 296 GTB,2022,62500,330,V6 3.0t+,r,m,#f2c21c,830,sp-ferrari
+X,Ferrari SF90 Stradale,2020,71500,340,V8 4.0t+,a,m,#b70f18,1000,sp-ferrari
+C,Porsche 911 Carrera,2024,42500,294,B6 3.0t,r,r,#2f6fc0,394,sp-porsche-jakarta
+C,Porsche 911 Carrera GTS T-Hybrid,2024,54500,312,B6 3.6t+,r,r,#e8531f,541,sp-porsche-jakarta
+C,Porsche 911 GT3,2021,60500,318,B6 4.0,r,r,#6fc3e8,510,sp-porsche-jakarta
+C,Porsche 718 Cayman,2016,26500,275,B4 2.0t,r,m,#3fae5a,300,sp-porsche-jakarta
+S,Porsche Macan,2014,22500,232,I4 2.0t,a,f,#a3262c,265,sp-porsche-jakarta
+S,Lamborghini Urus SE,2024,65500,312,V8 4.0t+,a,f,#e8641a,800,sp-lamborghini
+H,Toyota GR Yaris,2020,13500,230,I3 1.6t,a,f,#f1f3f4,304,sp-toyota-gr
+C,Toyota GR Supra,2019,24500,250,I6 3.0t,r,f,#f2c21c,387,sp-toyota-gr
+C,Toyota GR86,2021,12500,226,B4 2.4,r,f,#d8232f,235,sp-toyota-gr
+H,Toyota GR Corolla,2022,15000,230,I3 1.6t,a,f,#4a5058,304,sp-toyota-gr
+D,BMW M3 Competition,2021,40500,290,I6 3.0t,r,f,#3d8f4a,510,sp-bmw-m
+C,BMW M4 Competition,2021,41500,290,I6 3.0t,r,f,#f0c818,510,sp-bmw-m`;
+const sportMakers: Record<string, string> = { Ferrari: "it", Porsche: "de", Lamborghini: "it", Toyota: "jp", BMW: "de" };
+export const sportGas: GasModel[] = sportTable.split("\n").map((row) => {
+  const [letter, name, year, cost, top, engine, wheels, sits, paint, real, dealer] = row.split(","), shape = letter as GasShape, price = +cost, id = `${GAS}${letter.toLowerCase()}-${slug(name)}`, m = /^([IVB])(\d+) ([\d.]+)(t?)(\+?)$/.exec(engine)!, brand = name.split(" ")[0];
+  return { id, name, year: +year, class: shape === "S" ? "street" : "sport", rarity: stars(price), price, level: along(price, 1), power: along(price, 2), top: +top, tank: 24 + (hash(id) % 25), paint, brand: dealer, shape, motor: { kind: m[1] as "I", cylinders: +m[2], liters: +m[3], turbo: !!m[4], hybrid: !!m[5] }, drive: drives[wheels as "f"], maker: { name: brand, from: lands[sportMakers[brand]], real: +real }, sits: ({ f: "front", m: "middle", r: "rear" } as const)[sits as "f"] };
+});
+const byId = new Map([...gasCars, ...sportGas].map((c) => [c.id, c])), dealers = new Map(gasBrands.map((b) => [b.id, b])), sellers = new Map([...sportGas.map((c) => [c.id, c.brand] as const), ...gasBrands.flatMap((b) => b.models.map((m) => [m, b.id] as const))]);
 export const isGas = (model: string) => model.startsWith(GAS);
 export const gasModel = (id: string) => byId.get(id);
 export const isGasDealer = (id: string) => dealers.has(id);
@@ -125,7 +149,7 @@ export const gasMotor = (id: string): Motor | undefined => {
 };
 /** What the collection tells about it. Only what follows from the table. */
 export function gasFacts(m: GasModel): CarFacts {
-  const { kind, cylinders: c, liters: l, turbo, hybrid } = m.motor, b = gasBrand(m.brand), size = l.toFixed(1), name = kind === "V" ? [`V${c}`, `V${c}`] : kind === "B" ? [`${c} silinder boxer`, `Flat-${c}`] : [`${c} silinder`, `${{ 3: "Three", 4: "Four", 6: "Six" }[c]} cylinders`], more = [`${turbo ? ", turbo" : ""}${hybrid ? ", dibantu motor listrik" : ""}`, `${turbo ? ", turbo" : ""}${hybrid ? ", helped by an electric motor" : ""}`];
+  const { kind, cylinders: c, liters: l, turbo, hybrid } = m.motor, b = m.maker ?? gasBrand(m.brand), size = l.toFixed(1), name = kind === "V" ? [`V${c}`, `V${c}`] : kind === "B" ? [`${c} silinder boxer`, `Flat-${c}`] : [`${c} silinder`, `${{ 3: "Three", 4: "Four", 6: "Six" }[c]} cylinders`], more = [`${turbo ? ", turbo" : ""}${hybrid ? ", dibantu motor listrik" : ""}`, `${turbo ? ", turbo" : ""}${hybrid ? ", helped by an electric motor" : ""}`];
   const by: Record<GasModel["drive"], Text> = { front: ["roda depannya", "its front wheels"], rear: ["roda belakangnya", "its rear wheels"], all: ["keempat rodanya", "all four wheels"], both: ["roda belakang, atau keempatnya saat jalannya berat", "its rear wheels, or all four when the going is rough"] }, kindOf = gasShapes[m.shape];
-  return { from: b.from, engine: [`${name[0]}, ${size.replace(".", ",")} liter${more[0]}`, `${name[1]}, ${size} liters${more[1]}`], sits: m.shape === "X" ? "middle" : m.name.includes("911") ? "rear" : "front", drive: m.drive, story: [`${kindOf[0]} bensin dari ${b.name}. Mesinnya menggerakkan ${by[m.drive][0]}. Bentuk gembulnya versi game ini.`, `A petrol ${kindOf[1] === "SUV" || kindOf[1] === "MPV" ? kindOf[1] : kindOf[1].toLowerCase()} by ${b.name}. The engine drives ${by[m.drive][1]}. The chubby body is our own take on it.`] };
+  return { from: b.from, engine: [`${name[0]}, ${size.replace(".", ",")} liter${more[0]}`, `${name[1]}, ${size} liters${more[1]}`], sits: m.sits ?? (m.shape === "X" ? "middle" : m.name.includes("911") ? "rear" : "front"), drive: m.drive, story: [`${kindOf[0]} bensin dari ${b.name}. Mesinnya menggerakkan ${by[m.drive][0]}.${m.maker ? ` Tenaga aslinya sekitar ${m.maker.real} HP.` : ""} Bentuk gembulnya versi game ini.`, `A petrol ${kindOf[1] === "SUV" || kindOf[1] === "MPV" ? kindOf[1] : kindOf[1].toLowerCase()} by ${b.name}. The engine drives ${by[m.drive][1]}.${m.maker ? ` The real one has about ${m.maker.real} HP.` : ""} The chubby body is our own take on it.`] };
 }

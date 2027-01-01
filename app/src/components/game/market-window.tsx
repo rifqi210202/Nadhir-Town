@@ -18,6 +18,7 @@ import { useGame, useNow } from "@/game/store";
 import { RentPick, RentTab } from "./rent-window";
 import { listPrice } from "@/game/dealership";
 import { evCars, evModel } from "@/game/ev";
+import { sportNew } from "@/game/sport";
 import { gasBrands, gasCars, gasSeller, isGas } from "@/game/ice";
 import { EvBadge, GasBadge } from "./ev-dealer";
 import { classNames } from "./windows";
@@ -125,6 +126,7 @@ export function MarketWindow({ car, rent, onClose }: { /** Opens on this car of 
     { value: "coins", label: t("Pakai koin", "For coins"), content: stall(cat.cars.filter((m) => !collectors.includes(m.id)), false) },
     { value: "gems", label: t("Pakai gems", "For gems"), content: stall(cat.cars.filter((m) => collectors.includes(m.id)), true) },
     { value: "gas", label: t("Mobil Bensin", "Petrol cars"), content: <><p className="mb-3 text-sm">{t(`${gasCars.length} mobil bensin dari ${gasBrands.length} merek, dengan harga pasar. Di Distrik Bensin pada peta tiap dealer hanya memajang 1 sampai 3 mobil sehari.`, `${gasCars.length} petrol cars of ${gasBrands.length} brands, at market prices. In the Petrol District on the map each dealer shows only 1 to 3 cars a day.`)}</p>{stall(gasCars, false)}</> },
+    { value: "sport", label: t("Mobil Sport", "Sports cars"), content: <><p className="mb-3 text-sm">{t(`${sportNew.length} mobil sport dari dealer sport, dengan harga pasar. Di Dealer Sport pada peta tiap dealer hanya memajang 1 sampai 3 mobil sehari.`, `${sportNew.length} sports cars of the sports car dealers, at market prices. On the map each of those dealers shows only 1 to 3 cars a day.`)}</p>{stall(sportNew, false)}</> },
     { value: "ev", label: t("Mobil Listrik", "Electric cars"), content: <><p className="mb-3 text-sm">{t(`${evCars.length} mobil listrik dari 36 merek, dengan harga pasar. Di Distrik EV pada peta harganya selalu tetap, tapi tiap dealer hanya memajang 1 sampai 3 mobil sehari.`, `${evCars.length} electric cars of 36 brands, at market prices. In the EV District on the map the price never changes, but each dealer shows only 1 to 3 cars a day.`)}</p>{stall(evCars, false)}</> },
     { value: "sell", label: t(`Jual mobilku (${state.cars.length})`, `Sell mine (${state.cars.length})`), content: mine },
     { value: "rent", label: rentBack(state, now) ? t("Sewakan (ambil)", "Rent out (collect)") : t("Sewakan", "Rent out"), content: <RentTab onPick={setAsk} /> },

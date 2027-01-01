@@ -2,6 +2,7 @@
 import { care, GEMS, type Care, type CareId } from "./catalog.ts";
 import type { OwnedCar, State } from "./engine.ts";
 import { brands, isEv } from "./ev.ts";
+import { sportSellers } from "./sport.ts";
 import type { Text } from "./i18n.tsx";
 
 const SEC = 1000;
@@ -40,7 +41,7 @@ const evCare: Partial<Record<CareId, Text>> = { oil: ["Cek baterai", "Battery ch
 /** What wears on this car, each part under its own name. */
 export const careFor = (c: Pick<OwnedCar, "model">) => (isElectric(c) ? careEv : care);
 /** The dealer where this car charges for free. */
-export const homeDealer = (model: string) => brands.find((b) => b.models.includes(model));
+export const homeDealer = (model: string) => brands.find((b) => b.models.includes(model)) ?? sportSellers(model)[0];
 /** How many chargers stand in the garage. One in storage does nothing. */
 export const plugsIn = (s: Pick<State, "items">) => s.items.filter((i) => i.place && isCharger(i.item)).length;
 /** The cars that are charging there right now. */

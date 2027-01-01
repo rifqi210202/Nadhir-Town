@@ -39,6 +39,8 @@ import { telolets, teloletLength } from "./synth.ts";
 import * as ld from "./land.ts";
 import * as wk from "./works.ts";
 import * as ev from "./ev.ts";
+import * as so from "./sport.ts";
+import { sportDealers as sportBuildings } from "../../scripts/city/sport.js";
 import * as ice from "./ice.ts";
 import { mouths } from "../../scripts/cars/gas-face.js";
 import * as city from "../../scripts/city/plan.js";
@@ -282,7 +284,7 @@ test("every car has all its pictures, and the wheel sheets follow the catalog", 
     for (const [name, { size, at }] of Object.entries(sheets)) { const all = Object.entries(at).flatMap(([part, list]) => { assert.ok(list[0].length === 6 && list.length === (part === "standard" ? 1 : 4), `${c.id} ${part}`); return list.filter((p) => p.length); }); all.forEach(([x, y, w, h, l, t], i) => { assert.ok(x + w <= size[0] && y + h <= size[1] && l + w <= 80 && t + h <= 70, `${c.id}-${name} fits`); for (const [a, b, c2, d] of all.slice(i + 1)) assert.ok(x >= a + c2 || a >= x + w || y >= b + d || b >= y + h, `${c.id}-${name}: no two pictures on one place`); }); }
   }
   const flat = JSON.parse(readFileSync(new URL("../components/ui/car-flat.json", import.meta.url), "utf8")) as string[]; assert.deepEqual([...flat].sort(), cat.allCars.map((c) => c.id).sort(), "run render.mjs flat after a change of the cars"); for (let i = 0; i * 23 < flat.length; i++) assert.ok(files.delete(`flat-${i + 1}.webp`), `flat-${i + 1}`);
-  assert.ok(files.delete("ev.webp"), "the electric cars share one sheet, see ev-sheet.mjs"); assert.ok(files.delete("gas.webp"), "and the petrol cars of the dealers"); assert.ok(files.delete("f1.webp"), "the formula cars too"); assert.ok(files.delete("nascar.webp") && files.delete("flat-nascar.webp"), "and so do the stock cars");
+  assert.ok(files.delete("ev.webp"), "the electric cars share one sheet, see ev-sheet.mjs"); assert.ok(files.delete("gas.webp"), "and the petrol cars of the dealers"); assert.ok(files.delete("sport.webp"), "and the cars of the sports car dealers"); assert.ok(files.delete("f1.webp"), "the formula cars too"); assert.ok(files.delete("nascar.webp") && files.delete("flat-nascar.webp"), "and so do the stock cars");
   assert.deepEqual([...files], [], "no pictures that nobody uses");
   // Every car has its marks for the pattern, in order, as many as the pattern for all cars has.
   type Marks = Record<string, number[][]>; const nets = JSON.parse(readFileSync(new URL("../components/ui/car-nets.json", import.meta.url), "utf8")) as { any: Marks; cars: Record<string, Marks> }; assert.deepEqual(Object.keys(nets.cars).sort(), cat.allCars.map((c) => c.id).sort());
@@ -749,7 +751,7 @@ test("daily gifts: every day differs from the one before, a car ends the week an
   const old = JSON.parse(JSON.stringify(six)); old.daily = { day: "2026-01-09", streak: 4 }; assert.deepEqual(upgradeSave(old, T).daily, { day: "2026-01-09", days: 4 });
 });
 test("the collection knows the real car behind every model", () => {
-  assert.deepEqual(Object.keys(carFacts).sort(), [...cat.allCars, ...ev.evCars, ...ice.gasCars].map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
+  assert.deepEqual(Object.keys(carFacts).sort(), [...cat.allCars, ...ev.evCars, ...ice.gasCars, ...so.sportNew].map((c) => c.id).sort()); for (const f of Object.values(carFacts)) for (const x of [f.from, f.engine, f.story]) assert.ok(x[0].length > 3 && x[1].length > 3);
 });
 
 test("the class of a car follows its power", () => {
@@ -2303,7 +2305,7 @@ test("a petrol dealer fills the tank at once, at the price of the pump, and neve
   s.cars[1].fuel = 1; refuses("ev_fuel", () => run(s, "refuel", { car: "e1", from: "desk" }, T)); s.coins = 0; refuses("coins", () => run(s, "refuel", { car: "g1", from: "desk" }, T));
 });
 test("the town is one tidy plan: a block for every place, every lot and every dealer", () => {
-  assert.equal(city.LOTS, ld.SPOTS); assert.equal(city.evBlocks.length, ev.brands.length); assert.equal(city.driverBlocks.length, nc.drivers.length); assert.equal(city.teamBlocks.length, fo.f1Drivers.length); assert.equal(city.F1_BAYS.length, fo.f1Gallery.length); assert.equal(city.gasBlocks.length, ice.gasBrands.length); const all = [...city.blocks, ...city.evBlocks, ...city.gasBlocks, ...city.gasExtras, ...city.driverBlocks, ...city.teamBlocks, city.myF1Block!]; for (const b of [...city.teamBlocks, city.myF1Block!]) assert.ok(Math.max(Math.abs(b.x - city.f1Arena.x), Math.abs(b.y - city.f1Arena.y)) > city.f1Arena.half + city.BLOCK / 2, "a street around the formula arena"); for (const b of city.driverBlocks) assert.ok(Math.max(Math.abs(b.x - city.arena.x), Math.abs(b.y - city.arena.y)) > city.arena.half, "a street around the arena");
+  assert.equal(city.LOTS, ld.SPOTS); assert.equal(city.evBlocks.length, ev.brands.length); assert.equal(city.driverBlocks.length, nc.drivers.length); assert.equal(city.teamBlocks.length, fo.f1Drivers.length); assert.equal(city.F1_BAYS.length, fo.f1Gallery.length); assert.equal(city.gasBlocks.length, ice.gasBrands.length); assert.equal(city.sportBlocks.length, so.sportDealers.length); const all = [...city.blocks, ...city.sportBlocks, ...city.sportExtras, ...city.evBlocks, ...city.gasBlocks, ...city.gasExtras, ...city.driverBlocks, ...city.teamBlocks, city.myF1Block!]; for (const b of [...city.teamBlocks, city.myF1Block!]) assert.ok(Math.max(Math.abs(b.x - city.f1Arena.x), Math.abs(b.y - city.f1Arena.y)) > city.f1Arena.half + city.BLOCK / 2, "a street around the formula arena"); for (const b of city.driverBlocks) assert.ok(Math.max(Math.abs(b.x - city.arena.x), Math.abs(b.y - city.arena.y)) > city.arena.half, "a street around the arena");
   assert.equal(new Set(all.map((b) => `${b.x},${b.y}`)).size, all.length, "no two on one block"); assert.equal(new Set(city.blocks.map((b) => b.id)).size, city.blocks.length);
   for (const a of all) for (const b of all) if (a !== b) assert.ok(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) >= city.PITCH - 1e-9, "a street in between");
   const { VIEW: V, PICTURE: P } = city; for (const b of all) { const x = (b.x - b.y) * 32, y = (b.x + b.y) * 16; assert.ok(x > V.x + 180 && x < V.x + V.w - 180 && y > V.y + 90 && y < V.y + V.h - 90, "whole on the map"); } assert.ok(P.x < V.x && P.y < V.y && P.x + P.w > V.x + V.w && P.y + P.h > V.y + V.h);
@@ -2339,8 +2341,8 @@ const WEEKLY = 7 * 86_400_000, worn = (s: State, id: string, races = 3) => ({ ..
 /** A week in which this dealer has this kind of promotion. */
 const weekWith = (id: string, kind: ds.Promo["kind"]) => { for (let w = 0; w < 5; w++) if (ds.promoOf(id, T + w * WEEKLY).kind === kind) return T + w * WEEKLY; throw new Error(kind); };
 
-test("dealers: 71 of them, each with a rate and a trade-in policy of its own among its kind", () => {
-  assert.equal(ds.dealers.length, 37 + 34); for (const l of [ds.dealers.slice(0, 37), ds.dealers.slice(37)]) { assert.equal(new Set(l.map((d) => d.rate)).size, l.length); assert.equal(new Set(l.map((d) => `${d.own} ${d.other}`)).size, l.length); }
+test("dealers: 84 of them, each with a rate and a trade-in policy of its own among its kind", () => {
+  assert.equal(ds.dealers.length, 37 + 34 + 13); for (const l of [ds.dealers.slice(0, 37), ds.dealers.slice(37, 71), ds.dealers.slice(71)]) { assert.equal(new Set(l.map((d) => d.rate)).size, l.length); assert.equal(new Set(l.map((d) => `${d.own} ${d.other}`)).size, l.length); }
   const daily = ds.dealers.filter((d) => !d.luxury), posh = ds.dealers.filter((d) => d.luxury); assert.ok(Math.max(...daily.map((d) => d.rate)) < Math.min(...posh.map((d) => d.rate)), "luxury is dearer"); assert.ok(ds.dealers.every((d) => d.own > d.other && d.own + 5 < 100)); assert.ok(Math.min(...daily.map((d) => d.rate)) > 1, "the workshop, where you wait, stays cheaper"); assert.equal(ds.dealerOf("ferrari").rate, Math.max(...ds.dealers.map((d) => d.rate)));
   const f = ds.dealerOf("ferrari"), bmw = ds.dealerOf("bmw"), byd = ds.dealerOf("byd"); assert.ok(ds.servesHere(f, "toyota-supra-1994") && !ds.servesHere(f, ev.evCars[0].id) && ds.servesHere(byd, ev.evCars.at(-1)!.id) && !ds.servesHere(byd, "bmw-m3-e30") && ds.servesHere(bmw, "bmw-m3-e30"));
 });
@@ -2486,14 +2488,14 @@ test("a raise makes somebody glad, costs the dealer more, and is asked once a mo
 });
 test("price lists go home in the bag, one of each brand and place", () => {
   let s = atShow(OPEN); refuses("fair_ticket", () => run(game(), "takeBrochure", { brand: "byd", place: "fair" }, OPEN)); refuses("fair_closed", () => run(s, "takeBrochure", { brand: "byd", place: "fair" }, CLOSED)); refuses("dealer", () => run(s, "takeBrochure", { brand: "toyota", place: "room" }, OPEN));
-  for (const b of fr.booths) s = run(s, "takeBrochure", { brand: b.id, place: "fair" }, OPEN).state; for (const d of ds.dealers) s = run(s, "takeBrochure", { brand: d.id, place: "room" }, CLOSED).state; assert.equal(s.bag.items.length, 59 + 71); assert.ok(bg.hasToday(s, "byd", "fair", OPEN) && !bg.hasToday(s, "byd", "fair", OPEN + 86_400_000)); assert.ok(readBackup(makeBackup(s, CLOSED), CLOSED));
-  s.fair.ticket = "2026-12-29"; const again = run(s, "takeBrochure", { brand: "byd", place: "fair" }, OPEN + 86_400_000).state; assert.equal(again.bag.items.length, 130); assert.equal(bg.brochureOf(again, "byd", "fair")!.at, OPEN + 86_400_000); const less = run(again, "dropBrochure", { brand: "byd", place: "fair" }, OPEN).state; assert.equal(less.bag.items.length, 129); assert.ok(bg.brochureOf(less, "byd", "room"));
+  for (const b of fr.booths) s = run(s, "takeBrochure", { brand: b.id, place: "fair" }, OPEN).state; for (const d of ds.dealers) s = run(s, "takeBrochure", { brand: d.id, place: "room" }, CLOSED).state; assert.equal(s.bag.items.length, 59 + 84); assert.ok(bg.hasToday(s, "byd", "fair", OPEN) && !bg.hasToday(s, "byd", "fair", OPEN + 86_400_000)); assert.ok(readBackup(makeBackup(s, CLOSED), CLOSED));
+  s.fair.ticket = "2026-12-29"; const again = run(s, "takeBrochure", { brand: "byd", place: "fair" }, OPEN + 86_400_000).state; assert.equal(again.bag.items.length, 143); assert.equal(bg.brochureOf(again, "byd", "fair")!.at, OPEN + 86_400_000); const less = run(again, "dropBrochure", { brand: "byd", place: "fair" }, OPEN).state; assert.equal(less.bag.items.length, 142); assert.ok(bg.brochureOf(less, "byd", "room"));
   for (const bad of [{}, { items: [{ kind: "brochure", brand: "x", place: "fair", at: OPEN }] }, { items: [{ kind: "brochure", brand: "byd", place: "fair", at: CLOSED }] }, { items: [s.bag.items[0], s.bag.items[0]] }]) assert.equal(bg.isBag(bad), false); const old = structuredClone(s) as Partial<State>; delete old.bag; assert.deepEqual(upgradeSave(old as State, OPEN).bag, bg.EMPTY_BAG);
 });
 const MONTH = 7 * 86_400_000;
 test("dealer prices move every six months, each dealer by itself, and never below the motor show", () => {
   const at = (id: string, p: number) => { let now = ds.nextPrices(id, OPEN) - 1; for (let i = 0; i < p; i++) now = ds.nextPrices(id, now + 1) - 1; return now; }, base = (m: string) => cat.carModel(m).price;
-  const one = (id: string) => (id === "ferrari" ? "ferrari-f40-1987" : ice.isGasDealer(id) ? ice.gasBrand(id).models.find(ice.isGas)! : ev.brandOf(id).models[0]);
+  const one = (id: string) => (id === "ferrari" ? "ferrari-f40-1987" : ice.isGasDealer(id) ? ice.gasBrand(id).models.find(ice.isGas)! : so.isSportDealer(id) ? so.sportDealer(id).models[0] : ev.brandOf(id).models[0]);
   for (const d of ds.dealers) {
     const m = one(d.id); assert.equal(ds.listPrice(d.id, m, OPEN), base(m)); assert.equal(at(d.id, 1) - at(d.id, 0), 6 * MONTH); let last = 0;
     for (let p = 1; p < 12; p++) { const now = at(d.id, p), x = ds.listPrice(d.id, m, now), by = Math.round((x / base(m) - 1) * 100); assert.ok(by !== 0 && by >= -9 && by <= 10 && by !== last, `${d.id} ${by}`); last = by; assert.equal(ds.listPrice(d.id, m, now - 6 * MONTH + 1), x, "the same the whole time"); assert.notEqual(ds.listPrice(d.id, m, now + 1), x); }
@@ -2634,6 +2636,21 @@ test("petrol brands: 34 dealers and 115 new cars, apart from the electric ones, 
   for (const c of ice.gasCars) assert.equal(c.id.slice(5).startsWith("ic-"), false);
   // Every day one to three cars of the brand, and in a few weeks all of them.
   for (const b of ice.gasBrands) { const seen = new Set<string>(); for (let d = 0; d < 90; d++) { const l = ice.gasToday(b.id, new Date(T + d * 86_400_000).toISOString().slice(0, 10)); assert.ok(l.length >= 1 && l.length <= 3 && l.every((m) => b.models.includes(m)) && new Set(l).size === l.length); l.forEach((m) => seen.add(m)); } assert.equal(seen.size, b.models.length, b.id); }
+});
+test("sports car dealers: 13 of them with 40 cars, 26 of them new, petrol and electric side by side", () => {
+  assert.equal(so.sportDealers.length, 13); assert.equal(so.sportModels.length, 40); assert.equal(so.sportNew.length, 26); assert.deepEqual(new Set(so.sportNew.map((c) => c.id)), new Set(so.sportModels.filter(so.isSportNew))); assert.deepEqual(new Set(so.sportShelves.flatMap((x) => x.models)), new Set(so.sportModels));
+  const old = [...cat.allCars, ...ev.evCars, ...ice.gasCars], all = [...old, ...so.sportNew]; assert.equal(new Set(all.map((c) => c.id)).size, all.length); assert.equal(new Set(all.map((c) => c.name)).size, all.length, "no name twice"); for (const id of so.sportModels) assert.ok(all.some((c) => c.id === id), id);
+  const shapes = new Set([...ev.evCars, ...ice.gasCars].map((c) => JSON.stringify([evNumbers(c.id), lookOf(c.id)]))), before = shapes.size;
+  for (const c of so.sportNew) { const body = bodyOf(c.id), l = lookOf(c.id); shapes.add(JSON.stringify([evNumbers(c.id), l])); assert.ok(l && mouths[l.mouth] || ["low", "wide", "kidney", "smooth"].includes(l.mouth), c.id); assert.ok(body.ends[1] - body.ends[0] < 3.3 && body.wheels.length === 2 && [...body.top, ...body.cabin.roof].flat().every(Number.isFinite), c.id);
+    assert.ok(cat.carModel(c.id) === c && !old.includes(c) && !cat.wearsLivery(c.id) && c.price >= 12_000 && c.price <= 72_000 && c.level >= 2 && c.level <= 17 && carFacts[c.id].story[0].length > 20, c.id); const m = dy.motorOf(c.id); if (!ev.isEv(c.id)) assert.ok(m.cylinders === ice.engineOf(c.id)!.cylinders && m.red > 4500 && m.red < 9500, c.id); }
+  assert.equal(shapes.size, before + 26, "every new car has a shape of its own"); assert.equal(readFileSync(new URL("../../public/cars/sport.webp", import.meta.url)).subarray(8, 12).toString(), "WEBP");
+  // The dearer the car, the rarer, like everywhere else: no new car is rarer than one that costs more by half.
+  const rank = (r: string) => cat.rarities.findIndex((x) => x.id === r); for (const a of so.sportNew) for (const b of so.sportNew) if (b.price > a.price * 1.5) assert.ok(rank(b.rarity) >= rank(a.rarity), `${a.name} ${b.name}`);
+  for (const d of so.sportDealers) { const seen = new Set<string>(); for (let i = 0; i < 200; i++) { const l = so.sportToday(d.id, dayOf(T + i * 86_400_000)); assert.ok(l.length >= 1 && l.length <= 3 && new Set(l).size === l.length && l.every((m) => d.models.includes(m))); l.forEach((m) => seen.add(m)); } assert.equal(seen.size, d.models.length, d.id); const room = fr.priceList(d.id, T, "room"); assert.deepEqual(room.lines.map((l) => l.model).sort(), [...d.models].sort()); assert.ok(sportBuildings[d.id as keyof typeof sportBuildings], `${d.id} has a building of its own`); }
+  // Every dealer sells, services, takes a car in trade and lets you drive what it has.
+  for (const d of so.sportDealers) { const model = so.sportToday(d.id, dayOf(T))[0], price = ds.listPrice(d.id, model, T), g = upgradeSave(game({ coins: 200_000, level: 30 }), T), go = { id: "n", dealer: d.id, model, price }, out = run(g, "gasBuy", go, T); assert.equal(out.state.coins, 200_000 - price); assert.ok(out.state.known.includes(model)); assert.equal(run(out.state, "gasBuy", go, T).state.coins, out.state.coins, "a double click buys once"); assert.ok(readBackup(makeBackup(out.state, T), T));
+    refuses("price", () => run(g, "gasBuy", { ...go, price: price - 1 }, T)); refuses("coins", () => run({ ...g, coins: price - 1 }, "gasBuy", go, T)); refuses("level", () => run({ ...g, level: 0 }, "gasBuy", go, T)); refuses("dealer", () => run(g, "gasBuy", { ...go, model: "ferrari-f40-1987" }, T)); assert.ok(d.models.every((m) => ds.servesHere(ds.dealerOf(d.id), m) && ds.ownBrand(ds.dealerOf(d.id), m)), d.id);
+    const x = ds.stockOf(d.id, T)[0], had = out.state.cars[0], q = ds.tradeIn(ds.dealerOf(d.id), had, carWorth(had) - cat.carModel(had.model).price, x.model, g.market, T), traded = run(out.state, "dealerTrade", { id: "t", dealer: d.id, car: had.id, model: x.model, paint: x.paint, pay: q.pay }, T).state; assert.equal(traded.coins, out.state.coins - q.pay); assert.ok(hr.shopAt(g, d.id, T).team.length); }
 });
 test("petrol dealers sell, take your car, and look after every petrol car", () => {
   const id = "ic-toyota", model = ice.gasToday(id, new Date(T).toISOString().slice(0, 10))[0], price = ds.listPrice(id, model, T), g = upgradeSave(game({ coins: 100_000, level: 30 }), T), go = { id: "n", dealer: id, model, price };

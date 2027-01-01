@@ -19,6 +19,7 @@ import { cleanPal, type Pal } from "./share.ts";
 import { dayGift, giftCar, monthGift } from "./login.ts";
 import { dealerNow } from "./dealer.ts";
 import { evModel, evToday } from "./ev.ts";
+import { isSportDealer, sportToday } from "./sport.ts";
 import { gasToday, isGasDealer, plainBrand } from "./ice.ts";
 import { dealerOf, drivesLeft, FERRARI, isDealer, markOf, NO_TRIALS, TRIAL, type Trials, serviceBill, servesHere, stockOf, tradeIn, type Line, type Swap } from "./dealership.ts";
 import { careFor, DEALER_CHARGE, freePlugs, HOME, isElectric, isPlug, NEW_POWER, plugsIn, speedOf, stationGems, type Plug, type Power, type SpeedId, tokens } from "./charge.ts";
@@ -755,10 +756,10 @@ export const actions = {
     const m = evModel(i.model); need(m && evToday(m.brand, dayOf(now)).includes(m.id), "dealer"); need(s.level >= m.level, "level"); const ask = askOf(s, m.brand, m.id, now); need(i.price === undefined || i.price === ask.price, "price"); pay(s, { coins: -ask.price });
     const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: i.id, model: m.id, paint: m.paint, place, ...markOf(m.id, ask.price) }); happened(s, "car_bought", now); return { stored: !place };
   },
-  /** A new petrol car from the dealer of its brand, on a day when it is on show. `price` is what the player saw. */
+  /** A new car from a petrol dealer or a sports car dealer, on a day when it is on show. `price` is what the player saw. */
   gasBuy(s: State, i: { id: string; dealer: string; model: string; price: number }, now: number): Outcome {
     if (s.cars.some((c) => c.id === i.id)) return {};
-    need(isGasDealer(i.dealer) && gasToday(i.dealer, dayOf(now)).includes(i.model), "dealer"); const m = cat.carModel(i.model), ask = askOf(s, i.dealer, m.id, now); need(s.level >= m.level, "level"); need(i.price === ask.price, "price"); pay(s, { coins: -ask.price });
+    need((isSportDealer(i.dealer) ? sportToday(i.dealer, dayOf(now)) : isGasDealer(i.dealer) ? gasToday(i.dealer, dayOf(now)) : []).includes(i.model), "dealer"); const m = cat.carModel(i.model), ask = askOf(s, i.dealer, m.id, now); need(s.level >= m.level, "level"); need(i.price === ask.price, "price"); pay(s, { coins: -ask.price });
     const place = freeSpot(s, cat.CAR_SIZE); s.cars.push({ id: i.id, model: m.id, paint: m.paint, place, ...markOf(m.id, ask.price) }); happened(s, "car_bought", now); return { stored: !place };
   },
   /** A test drive begins. The petrol dealers count them. `left` is what the player saw, so a second press is not a second drive. */

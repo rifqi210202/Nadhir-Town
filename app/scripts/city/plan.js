@@ -29,9 +29,12 @@ export const F1_BAYS = Array.from({ length: 12 }, (_, i) => ({ x: -1.6 + (i % 3)
 /** The petrol district lies in front of all that: 34 dealers, a petrol station and a market for tyres in the middle of the first row you see. */
 const fuel = Array.from({ length: 8 }, (_, i) => sides(22 + i).map((side) => cell(22 + i, side))).flat(), EXTRA = ["29,-1", "29,1"];
 export const gasBlocks = fuel.filter((c) => !EXTRA.includes(`${c.row},${c.side}`)), gasExtras = fuel.filter((c) => EXTRA.includes(`${c.row},${c.side}`));
+/** And the sport district in front of that: a block for each of the 13 dealers, and a square with a stage in the middle of the first row. */
+const sporty = [30, 31, 32].flatMap((row) => sides(row).map((side) => cell(row, side)));
+export const sportBlocks = sporty.filter((c) => c.row !== 32 || c.side), sportExtras = sporty.filter((c) => c.row === 32 && !c.side);
 export const LOTS = 11, lots = Array.from({ length: LOTS }, (_, i) => blockOf[`lot${i}`]);
 /** What always fits in the window, in pixels of the map, and the picture, which goes on past it on every side. */
-export const VIEW = { x: -1152, y: -330, w: 2304, h: 3803 };
-export const PICTURE = { x: -1632, y: -510, w: 3264, h: 4163 };
+export const VIEW = { x: -1152, y: -330, w: 2304, h: 4149 };
+export const PICTURE = { x: -1632, y: -510, w: 3264, h: 4509 };
 /** One business or building site by itself: this much around the middle of its block. */
 export const CUT = { x: -190, y: -240, w: 380, h: 340 };

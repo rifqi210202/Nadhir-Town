@@ -4,10 +4,11 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { evCars } from "../../app/src/game/ev.ts";
 import { gasCars } from "../../app/src/game/ice.ts";
+import { sportNew } from "../../app/src/game/sport.ts";
 import { f1Model, f1Models } from "../../app/src/game/f1.ts";
 import { stockModel, stockModels } from "../../app/src/game/nascar.ts";
 const app = new URL("../../app/", import.meta.url).pathname, need = createRequire(app + "package.json"), { build } = need("esbuild"), { chromium } = createRequire(import.meta.url)("playwright"), here = new URL("../", import.meta.url).pathname, W = 640, H = 560;
-const all = { ev: evCars, gas: gasCars, nascar: stockModels.map((id) => ({ id, paint: stockModel(id).livery.base })), f1: f1Models.map((id) => ({ id, paint: f1Model(id).livery.colors[0] })) }, cars = Object.entries(all).filter(([k]) => !process.argv[2] || k === process.argv[2]).flatMap(([, l]) => l).map((c) => [c.id, c.paint]);
+const all = { ev: evCars, gas: gasCars, sport: sportNew, nascar: stockModels.map((id) => ({ id, paint: stockModel(id).livery.base })), f1: f1Models.map((id) => ({ id, paint: f1Model(id).livery.colors[0] })) }, cars = Object.entries(all).filter(([k]) => !process.argv[2] || k === process.argv[2]).flatMap(([, l]) => l).map((c) => [c.id, c.paint]);
 const js = await build({ stdin: { contents: `export { shootCar } from "./scripts/cars/live.js";`, resolveDir: app }, bundle: true, write: false, format: "iife", globalName: "G", logLevel: "error" }); await mkdir(here + "assets/foto", { recursive: true });
 let next = 0, size = 0; await Promise.all([0, 1, 2].map(async () => {
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage(); await p.addScriptTag({ content: js.outputFiles[0].text });

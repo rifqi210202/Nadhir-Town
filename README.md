@@ -116,13 +116,14 @@ Mobil travel, ambulans, truk, dan mobil derek dari usahamu juga milikmu. Begitu 
 
 - **Garasi usaha**: semua kendaraan usahamu berdiri menurut jenisnya. Yang sedang disewa tetap terlihat, dengan tanda **Disewa** (travel: **Di jalan**) dan sisa waktunya. Ketuk satu untuk memutarnya dalam 3D atau membuka usahanya.
 - **Koleksi**, tab Koleksi mobil: daftar yang sama, di bawah mobil pribadimu.
-- **Galeri mobil**: 412 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha dan mobil listrik yang terkunci berwarna abu-abu.
+- **Galeri mobil**: 438 kendaraan, bisa dipilih menurut jenis. Yang belum pernah jadi milikmu terkunci. Kendaraan usaha dan mobil listrik yang terkunci berwarna abu-abu.
 
 | Jenis | Jumlah | Kendaraan |
 |---|---|---|
 | Mobil pribadi | 43 | daftar lengkapnya di Galeri mobil |
 | Mobil bensin dealer | 115 | 34 merek, lihat Distrik Bensin di bawah |
 | Mobil listrik | 107 | 36 merek, lihat Distrik EV di bawah |
+| Mobil sport | 40 | 13 dealer, lihat Dealer mobil sport di bawah. 26 baru, 14 juga ada di jenis lain dan hanya dihitung sekali |
 | Mobil travel | 2 | Isuzu Elf, Toyota Hiace |
 | Ambulans | 6 | Mitsubishi Colt L300, Suzuki APV, Daihatsu Gran Max, Hyundai Starex Mover, Toyota Hiace, Toyota Alphard 2026 |
 | Truk sewa | 7 | Mitsubishi Colt L300, Toyota Hilux Rangga, Toyota Dyna, Isuzu Elf Giga, Hino Dutro, Mitsubishi Fuso, UD Trucks |
@@ -206,7 +207,7 @@ Pembalap, sponsor, dan sirkuitnya karangan, dan tidak ada logo. "F1", nama tim, 
 
 ## HRD dealer
 
-Setiap dealer, yaitu Ferrari, Distrik EV, dan Distrik Bensin, punya tab **HRD** (v2.16, dealer bensin sejak v2.20). Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.
+Setiap dealer, yaitu Ferrari, Distrik EV, Distrik Bensin, dan Dealer Sport, punya tab **HRD** (v2.16, dealer bensin sejak v2.20). Satu bulan di game sama dengan satu minggu sungguhan, mulai hari Senin.
 
 - Setiap bulan ada karyawan yang resign (dua orang kalau moral timnya rendah) dan ada pelamar baru. Kabarnya muncul di atas peta Distrik EV dan Distrik Bensin.
 - **Nego gaji:** 3 tawaran untuk setiap pelamar, dengan peluang yang terlihat. Peluangnya mengikuti harapan gaji pelamar dan reputasi dealer. Karyawan lama bisa dimintakan kenaikan gaji sekali sebulan.
@@ -217,7 +218,7 @@ Tanggalnya diatur di `FAIR` pada `app/src/game/fair.ts`.
 
 ## Layanan di dealer
 
-Dealer Ferrari, 36 dealer di Distrik EV, dan 34 dealer di Distrik Bensin punya tab **Servis**, **Tukar tambah**, dan **Test drive**, dengan bay servis dan jalur test drive 3D yang menyatu dengan gedung tiap merek.
+Dealer Ferrari, 36 dealer di Distrik EV, 34 dealer di Distrik Bensin, dan 13 dealer mobil sport punya tab **Servis**, **Tukar tambah**, dan **Test drive**, dengan bay servis dan jalur test drive 3D yang menyatu dengan gedung tiap merek.
 
 - **Test drive:** gratis, 90 detik, dengan mobil yang sedang dipajang. Mobilnya model 3D aslinya. Di dealer listrik boleh diulang sesukamu, di dealer bensin 3 kali sehari. Tombol **Selesai, kembali ke dealer** mengakhirinya kapan saja.
 - **Servis:** pilih bagian yang mau dikerjakan, dan kondisinya langsung kembali baru. Ferrari dan dealer bensin menerima semua mobil bensin, dealer listrik semua mobil listrik, dan setiap merek juga menerima mobil mereknya sendiri. Tarifnya 1,1 sampai 2,4 kali harga bengkel, tergantung merek.
@@ -225,6 +226,26 @@ Dealer Ferrari, 36 dealer di Distrik EV, dan 34 dealer di Distrik Bensin punya t
 - **Promo mingguan:** setiap dealer punya satu, berganti setiap Senin pukul 07.00 WIB, dan sisa waktunya tertulis di layar.
 
 Bagian yang diservis sekarang tujuh. Bensin: oli mesin, tune-up, kampas rem, filter udara, spooring, aki, dan oli transmisi. Listrik: baterai, pendingin baterai, kampas rem regeneratif, filter kabin, rotasi ban, software BMS, serta motor dan port cas.
+
+## Dealer mobil sport
+
+Sejak v2.27 ada 13 dealer mobil sport di peta, menurut daftar pemilik. Buka **Peta kunjungan**, lalu ketuk **Dealer Sport**. Aturannya sama dengan dealer lain: 1 sampai 3 mobil dipajang per hari, harga berganti setiap 6 bulan game, ada servis, tukar tambah, test drive, brosur, dan HRD. Satu dealer bisa menjual mobil bensin dan listrik; tandanya ada di setiap mobil.
+
+| Dealer | Mobil |
+|---|---|
+| Ferrari Showroom & Service | 12Cilindri, Purosangue, Roma, 296 GTB, SF90 Stradale |
+| Porsche Centre Jakarta, Porsche Centre Surabaya | 911 Carrera, 911 Carrera GTS T-Hybrid, 911 GT3, 718 Cayman, Panamera, Cayenne, Macan, Taycan, Taycan 4S, Taycan GTS, Taycan Turbo, Taycan Cross Turismo, Macan Electric |
+| Lamborghini Jakarta | Revuelto, Huracan, Urus, Urus SE |
+| McLaren Jakarta | 750S, GTS, Artura |
+| Toyota PIK GR Garage | GR Yaris, GR Supra, GR86, GR Corolla |
+| BMW M Eurokars Kebon Jeruk | M2, M3 Competition, M4 Competition, i4 M50, i5 M60 |
+| MG Pondok Indah | Cyberster |
+| Maserati Indonesia | GranTurismo Folgore |
+| Denza Haka Pluit, Denza Arista BSD City | Z9 GT |
+| Hyundai N BSD City | Ioniq 5 N |
+| Indomobil Audi MT Haryono | e-tron GT, RS e-tron GT |
+
+Harganya 12.500 sampai 72.000 koin, dan kelangkaannya Rare, Epic, atau Legendary mengikuti harganya. Angkanya tebakan pertama.
 
 ## Distrik Bensin
 

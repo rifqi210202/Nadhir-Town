@@ -2,8 +2,8 @@
 type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN;
 
-import { evCars, hash, isEv } from "./ev.ts";
-import { gasCars } from "./ice.ts";
+import { evCars, hash, isEv, sportEvs } from "./ev.ts";
+import { gasCars, sportGas } from "./ice.ts";
 export type CarClass = "street" | "classic" | "muscle" | "sport";
 /** How special a car is. Only for show: it changes no price and no race. */
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
@@ -824,7 +824,7 @@ export function missionsOn(day: string): Mission[] {
 
 const find = <X extends { id: string }>(list: X[], what: string) => (id: string) => { const x = list.find((i) => i.id === id); if (!x) throw new Error(`Unknown ${what}: ${id}`); return x; };
 export const chain = find(chains, "chain"), roomStyle = find<RoomStyle>([...roomStyles], "style");
-export const carModel = find([...allCars, ...evCars, ...gasCars], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rim = find(allRims, "rim"), part = find([...parts, ...evTires], "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental, convoy], "delivery"), tour = find(tours, "tour");
+export const carModel = find([...allCars, ...evCars, ...gasCars, ...sportGas, ...sportEvs], "car"), job = find(jobs, "job"), item = find([...items, ...yardThings], "item"), rim = find(allRims, "rim"), part = find([...parts, ...evTires], "part"), cloth = find<Cloth>([...clothes], "clothes"), /** Any errand, trips with passengers included. */ delivery = find<Delivery>([...deliveries, ...tours, rental, convoy], "delivery"), tour = find(tours, "tour");
 /** Anyone you can race, from the list or from the map. */
 /** Races for electric cars stand apart from the others: their ids begin with this, and everybody in them drives electric. */
 export const EV = "ev-";

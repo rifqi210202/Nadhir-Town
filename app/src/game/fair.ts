@@ -2,6 +2,7 @@
 // It opens once a year by the calendar. The booths, the prices and the visitors all follow from the date, so only what the player did is saved.
 import * as cat from "./catalog.ts";
 import { dealers, isDealer, listPrice, markOf, PRICE, stockOf, swapOf, type Dealer, type Swap } from "./dealership.ts";
+import { isSportDealer, sportDealer } from "./sport.ts";
 import { brands, evModel, hash } from "./ev.ts";
 import { gasBrand, gasBrands, isGas, isGasDealer, plainBrand } from "./ice.ts";
 import type { OwnedCar, State } from "./engine.ts";
@@ -84,13 +85,14 @@ export function fairSwap(id: string, old: Pick<OwnedCar, "model" | "promo">, ext
 /* ---------- the price list ---------- */
 /** Whose price list this is and which cars are on it. At the show it is that of the whole booth. In a showroom a petrol dealer has its petrol cars, and an electric one leaves those out. */
 export function boardOf(id: string, place: "fair" | "room"): { name: string; color: string; models: string[] } {
-  if (place === "fair") return boothOf(id); if (isGasDealer(id)) { const { name, color, models } = gasBrand(id); return { name, color, models: dearest(models) }; }
+  if (place === "fair") return boothOf(id); if (isSportDealer(id)) { const { name, color, models } = sportDealer(id); return { name, color, models: dearest(models) }; } if (isGasDealer(id)) { const { name, color, models } = gasBrand(id); return { name, color, models: dearest(models) }; }
   const b = boothOf(id); return { ...b, models: b.models.filter((m) => !isGas(m)) };
 }
 export type PriceLine = { model: string; /** In the showroom, or in the shop for a brand without one. */ full: number; off: number; price: number; /** On the booth today. */ booth: boolean; /** In the showroom today. */ room: boolean };
 /** Every car of a brand with both prices. The prices of the show are those of today, or null while it is closed. */
 export function priceList(id: string, now: number, place: "fair" | "room" = "fair"): { open: boolean; ends: number; starts: number; lines: PriceLine[] } {
-  const f = fairAt(now), booth = plainBrand(id), on = f.open ? lineupOf(booth, now) : [], room = (place === "room" ? [id] : [id, `ic-${id}`]).filter(isDealer).flatMap((d) => stockOf(d, now).map((o) => o.model)); return { open: f.open, ends: f.end, starts: f.start, lines: boardOf(id, place).models.map((model) => ({ model, ...dealOf(booth, model, now), booth: on.includes(model), room: room.includes(model) })) };
+  const f = fairAt(now); if (isSportDealer(id)) { const room = stockOf(id, now).map((o) => o.model); /* They have no booth at the show. */ return { open: false, ends: f.end, starts: f.start, lines: boardOf(id, place).models.map((model) => { const full = listPrice(id, model, now); return { model, full, off: 0, price: full, booth: false, room: room.includes(model) }; }) }; }
+  const booth = plainBrand(id), on = f.open ? lineupOf(booth, now) : [], room = (place === "room" ? [id] : [id, `ic-${id}`]).filter(isDealer).flatMap((d) => stockOf(d, now).map((o) => o.model)); return { open: f.open, ends: f.end, starts: f.start, lines: boardOf(id, place).models.map((model) => ({ model, ...dealOf(booth, model, now), booth: on.includes(model), room: room.includes(model) })) };
 }
 
 /* ---------- coupons ---------- */

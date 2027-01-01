@@ -5,6 +5,7 @@ import * as cat from "./catalog.ts";
 import type { OwnedCar, State } from "./engine.ts";
 import { evCars } from "./ev.ts";
 import { gasCars } from "./ice.ts";
+import { sportNew } from "./sport.ts";
 import { random } from "./race.ts";
 type Text = readonly [string, string];
 const HOUR = 3_600_000;
@@ -44,7 +45,7 @@ function wave(seed: number, x: number) {
 }
 const clamp = (x: number) => Math.min(MARKET.high, Math.max(MARKET.low, x));
 /** Every car has a wave of its own, and keeps it when a list gets longer. */
-const waves = new Map([cat.cars, cat.eventCars, cat.dealerCars, evCars, /* there are more than a hundred of those */ [], gasCars].flatMap((list, k) => list.map((c, i) => [c.id, k * 100 + i + 1] as const)));
+const waves = new Map([cat.cars, cat.eventCars, cat.dealerCars, evCars, /* there are more than a hundred of those */ [], gasCars, /* and of those */ [], sportNew].flatMap((list, k) => list.map((c, i) => [c.id, k * 100 + i + 1] as const)));
 /** What the city thinks of a car, before you traded any. */
 export function mood(model: string, tick: number) {
   const n = waves.get(model)!, k = cat.carModel(model).class, news = newsOf(tick);

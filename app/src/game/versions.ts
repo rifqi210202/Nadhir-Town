@@ -3,6 +3,13 @@ import type { Text } from "./i18n";
 /** What changed for the player, newest first. Add a line here with every feature. */
 export type Version = { id: string; date: string; name: Text; changes: Text[] };
 export const versions: Version[] = [
+  { id: "2.27", date: "2027-01-01", name: ["Dealer mobil sport", "Sports car dealers"], changes: [
+    ["13 dealer mobil sport di peta: Ferrari, Porsche (Jakarta dan Surabaya), Lamborghini, McLaren, Toyota GR, BMW M, MG, Maserati, Denza (Pluit dan BSD), Hyundai N, dan Audi. Gedungnya berbeda-beda. Ketuk tombol Dealer Sport di Peta kunjungan.", "13 sports car dealers on the map: Ferrari, Porsche (Jakarta and Surabaya), Lamborghini, McLaren, Toyota GR, BMW M, MG, Maserati, Denza (Pluit and BSD), Hyundai N and Audi. Each has a building of its own. Press Sports cars on the visiting map."],
+    ["26 mobil baru dalam 3D, dari Toyota GR86 sampai Lamborghini Revuelto. Mobil listrik dan bensin dijual di dealer yang sama, dengan tanda masing-masing.", "26 new cars in 3D, from the Toyota GR86 to the Lamborghini Revuelto. Electric and petrol cars are sold at the same dealer, each with its own badge."],
+    ["Servis, tukar tambah, test drive, brosur, promo mingguan, dan HRD juga ada di setiap dealer sport. Mobil listrik mereknya mengecas gratis di sana.", "Service, trade-in, test drives, price lists, weekly offers and staff at every sports car dealer too. Electric cars of its brand charge for free there."],
+    ["Galeri mobil punya pilihan Mobil sport berisi 40 mobil menurut merek, dan pasar punya tab Mobil Sport.", "The car gallery can show the 40 sports cars by brand, and the market has a tab for them."],
+    ["Diperbaiki: di HP, seluruh isi Galeri mobil tidak bisa lagi tergeser ke samping sampai kosong.", "Fixed: on phones the whole car gallery can no longer slide sideways until it is empty."],
+  ] },
   { id: "2.26", date: "2026-12-31", name: ["Nama usahamu sendiri, arisan, dan touring", "Your own business names, arisan and road trips"], changes: [
     ["Ganti nama bengkel dan semua usahamu dengan 3 gems. Tekan tombol pensil di jendela usahanya. Nama barunya langsung tampil di papan bangunan, di peta, dan di judul jendela.", "Rename your garage and every business for 3 gems. Press the pencil in the window of the business. The new name shows at once on the sign of the building, on the map and in the title."],
     ["Setiap usaha sekarang punya toko sendiri: 112 barang dan paket dalam 3D yang laku sendiri, juga saat gamenya ditutup.", "Every business now has a shop of its own: 112 goods and packages in 3D that sell by themselves, also while the game is closed."],

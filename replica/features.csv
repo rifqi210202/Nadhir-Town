@@ -162,5 +162,6 @@ Wheelspin at the start of a race,racing,should,yes,yes,"S13; hold the gas and le
 "Arisan: a friend asks you along, dues once a day, everybody is drawn once",social,should,unknown,yes,"S197 and S198, v2.26, owner request; new state: arisan"
 "Road trips to a random town on a long holiday, with friends, a passport stamp and prizes",social,should,unknown,yes,"S199 and S200, v2.26, owner request; new state: touring and trip.convoy"
 "Import harbor: a ship with containers every week, choose one by its clues",places,could,unknown,no,"idea offered 2026-12-28"
+"Sports car dealers: 13 buildings on the map, 40 cars (26 new) with petrol and electric at one dealer, all in the gallery and the market",dealers,must,unknown,yes,"S201 and S202, v2.27, owner request with a spreadsheet of dealers and cars"
 "Homes on the map for the race tracks and the workshop games",places,could,unknown,no,"idea offered 2026-12-28"
 "A reminder to make a backup, and one board with everything you can do today",progression,should,unknown,no,"idea offered 2026-12-28"

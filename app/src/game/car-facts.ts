@@ -1,6 +1,6 @@
 // What the real cars were like, for the collection. Our own words. The power in the game is a number of the game.
-import { evCars, evFacts } from "./ev.ts";
-import { gasCars, gasFacts } from "./ice.ts";
+import { evCars, evFacts, sportEvs } from "./ev.ts";
+import { gasCars, gasFacts, sportGas } from "./ice.ts";
 type Text = readonly [string, string];
 export type CarFacts = { /** Where the brand comes from. */ from: Text; engine: Text; /** Where the engine sits. */ sits: "front" | "middle" | "rear"; drive: "front" | "rear" | "all" | "both"; story: Text };
 const jp: Text = ["Jepang", "Japan"], de: Text = ["Jerman", "Germany"], it: Text = ["Italia", "Italy"], us: Text = ["Amerika Serikat", "United States"];
@@ -52,4 +52,4 @@ const told: Record<string, CarFacts> = {
 export const seats: Record<CarFacts["sits"], Text> = { front: ["di depan", "in the front"], middle: ["di tengah", "in the middle"], rear: ["di belakang", "in the back"] };
 export const drives: Record<CarFacts["drive"], Text> = { front: ["Roda depan", "Front wheels"], rear: ["Roda belakang", "Rear wheels"], all: ["Keempat roda", "All four wheels"], both: ["Roda belakang atau keempat roda", "Rear or all four wheels"] };
 /** The electric cars and the petrol cars of the dealers are described from their tables. */
-export const carFacts: Record<string, CarFacts> = { ...told, ...Object.fromEntries([...evCars.map((c) => [c.id, evFacts(c)]), ...gasCars.map((c) => [c.id, gasFacts(c)])]) };
+export const carFacts: Record<string, CarFacts> = { ...told, ...Object.fromEntries([...[...evCars, ...sportEvs].map((c) => [c.id, evFacts(c)]), ...[...gasCars, ...sportGas].map((c) => [c.id, gasFacts(c)])]) };

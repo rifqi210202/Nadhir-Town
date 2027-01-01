@@ -1351,6 +1351,15 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - Prices, dues and prizes are a first guess.
 - The owner asked to leave out the long browser suite again. The rules, the types and the build were checked, and short browser runs looked at every business window, the shop, the arisan and the road trip.
 
+## v2.27: sports car dealers
+
+- The owner sent a spreadsheet of 13 dealers and their cars. "DANZA" in it is read as Denza. 14 of the 40 cars were in the game already and are used again; the other 26 are new.
+- The new cars stay out of `gasCars`, `evCars` and `allCars`, so old draws (rivals, auctions, prizes) do not change. The price decides the rarity and the level, as at the other dealers.
+- One dealer can sell petrol and electric cars. What a car needs (badge, service, charging) follows the car, never the dealer.
+- The gallery shows all 40 by brand, also the 14 that stand on another shelf; the total counts each car once (438).
+- The row of vehicle types in the gallery was a fieldset, which never gets narrower than its content. So the whole gallery could slide 1,400 pixels sideways on a phone. `min-w-0` fixes it, and the browser test now measures it.
+- Only this part was tested in the browser, as the owner asked (`PART=sport`), plus all rules. Prices and power are a first guess.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.
