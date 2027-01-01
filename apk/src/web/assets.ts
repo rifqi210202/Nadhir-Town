@@ -3,7 +3,7 @@ import { Image } from "react-native";
 import { commas, size, spaces } from "./engine";
 import { files } from "./files";
 
-const more: Record<string, number> = { "lagu-pembuka": require("../../assets/lagu-pembuka.mp3") };
+const more: Record<string, number> = { "lagu-pembuka": require("../../assets/lagu-pembuka.mp3"), "musik-garage": require("../../assets/musik-garage.mp3"), "musik-race": require("../../assets/musik-race.mp3") };
 export const fileOf = (url: string): number | undefined => more[url] ?? files[url.replace(/^url\(|\)$|["']/g, "").replace(/^\.?\//, "").replace(/\?.*$/, "")];
 /** Alamat yang bisa dibaca Skia dan pemutar suara. */
 export const uriOf = (url: string): string => { const f = fileOf(url); return f === undefined ? url : Image.resolveAssetSource(f)!.uri; };

@@ -1,4 +1,5 @@
 // Menerjemahkan kelas gaya game (gaya.json) ke gaya React Native. Tidak ada browser di sini: hasilnya objek gaya biasa untuk View dan Text.
+import { Platform } from "react-native";
 import data from "./gaya.json";
 
 type Decl = [prop: string, value: string, important?: number];
@@ -17,11 +18,13 @@ let envNow: Env = { w: 360, h: 786, st: 0, sr: 0, sb: 0, sl: 0 }, envKey = "";
 const medias = new Map<string, boolean>(), classCache = new Map<string, Native>(), inlineCache = new Map<string, Native>();
 export function setEnv(e: Env) { const k = `${e.w},${e.h},${e.st},${e.sr},${e.sb},${e.sl}`; if (k === envKey) return; envKey = k; envNow = e; medias.clear(); classCache.clear(); inlineCache.clear(); }
 export const getEnv = () => envNow;
+/** Pemain mematikan animasi di pengaturan HP. */
+export const calm = { on: false };
 export function media(q: string): boolean {
   const had = medias.get(q); if (had !== undefined) return had;
   const { w, h } = envNow, len = (s: string) => parseFloat(s) * (s.includes("rem") ? 16 : 1);
   const one = (c: string) => {
-    if (/hover|prefers-reduced-motion: reduce|print|pointer: fine/.test(c)) return false; if (/no-preference|pointer: coarse/.test(c)) return true;
+    if (/prefers-reduced-motion/.test(c)) return /reduce\)/.test(c) === calm.on; if (/hover|print|pointer: fine/.test(c)) return false; if (/no-preference|pointer: coarse/.test(c)) return true;
     if (/landscape/.test(c)) return w > h; if (/portrait/.test(c)) return h >= w; const v = c.includes("height") ? h : w, m = c.match(/(min|max)-(?:width|height)\s*:\s*([\d.]+\w+)/); if (m) return m[1] === "min" ? v >= len(m[2]) : v <= len(m[2]);
     const r = c.match(/(<=|>=|<|>)\s*([\d.]+\w+)/); if (!r) return false; const n = len(r[2]); return r[1] === "<" ? v < n : r[1] === ">" ? v > n : r[1] === "<=" ? v <= n : v >= n;
   };
@@ -145,10 +148,10 @@ function put(o: Native, p: string, v: string) {
     case "opacity": view.opacity = v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v); return; case "visibility": if (v === "hidden") view.opacity = 0; return;
     case "aspect-ratio": { const [a, b] = v.replace("auto", "").split("/").map((x) => parseFloat(x)); if (a) view.aspectRatio = b ? a / b : a; return; }
     case "pointer-events": o.css["pointer-events"] = v; return;
-    case "transform-origin": { const w = spaces(v).map((x) => ({ left: "0%", center: "50%", right: "100%", top: "0%", bottom: "100%" })[x] ?? x); if (/^(top|bottom)/.test(v)) w.reverse(); view.transformOrigin = [size(w[0]) ?? "50%", size(w[1] ?? "50%") ?? "50%", 0]; return; }
+    case "transform-origin": { const w = spaces(v).map((x) => ({ left: "0%", center: "50%", right: "100%", top: "0%", bottom: "100%" })[x] ?? x); if (/^(top|bottom)/.test(v)) { if (w.length < 2) w.push("50%"); w.reverse(); } view.transformOrigin = [size(w[0]) ?? "50%", size(w[1] ?? "50%") ?? "50%", 0]; return; }
     case "translate": { const w = spaces(v); o.css.tx = w[0]; o.css.ty = w[1] ?? "0"; return; } case "scale": { const w = spaces(v).map((x) => (x.endsWith("%") ? parseFloat(x) / 100 : length(x)?.[0] ?? 1)); o.css.sx = String(w[0]); o.css.sy = String(w[1] ?? w[0]); return; } case "rotate": o.css.rot = v; return;
     case "transform": o.css.transform = v; return;
-    case "filter": { const f: any[] = []; for (const x of spaces(v)) { const m = /^([\w-]+)\((.*)\)$/s.exec(x); if (!m) continue; const n = m[2].trim().endsWith("%") ? parseFloat(m[2]) / 100 : length(m[2])?.[0]; if (m[1] === "drop-shadow") { const s = shadows(m[2])[0]; if (s) f.push({ dropShadow: { offsetX: s.offsetX, offsetY: s.offsetY, standardDeviation: s.blurRadius / 2, color: s.color } }); } else if (n !== undefined) f.push({ [camel(m[1])]: n }); } if (f.length) view.filter = f; else delete view.filter; return; }
+    case "filter": { const f: any[] = []; for (const x of spaces(v)) { const m = /^([\w-]+)\((.*)\)$/s.exec(x); if (!m) continue; const n = m[2].trim().endsWith("%") ? parseFloat(m[2]) / 100 : length(m[2])?.[0]; if (m[1] === "drop-shadow") { const s = shadows(m[2])[0]; if (s) f.push({ dropShadow: { offsetX: s.offsetX, offsetY: s.offsetY, standardDeviation: s.blurRadius / 2, color: s.color } }); } else if (m[1] === "blur" && n && Platform.OS === "android" && Number(Platform.Version) < 31) view.opacity = 0.5; else if (n !== undefined) f.push({ [camel(m[1])]: n }); } if (f.length) view.filter = f; else delete view.filter; return; }
     case "mix-blend-mode": view.mixBlendMode = v; return;
     case "object-fit": o.css["object-fit"] = v; return;
     // Teks: diwariskan ke bawah
@@ -196,12 +199,12 @@ export function inlineStyle(style: Record<string, any>, vars: Vars, varKey: stri
 }
 /** Gaya teks yang siap dipakai <Text>, dari gaya yang diwariskan. */
 export function textStyle(t: Record<string, any>): Record<string, any> {
-  const { weight: w = 400, sign, lineRatio, spacing, nowrap, ...rest } = t, fs = rest.fontSize ?? 16; void nowrap;
+  const { weight: w = 400, sign, lineRatio, spacing, nowrap, stroke: _s, ...rest } = t, fs = rest.fontSize ?? 16; void nowrap; void _s;
   return { ...rest, fontSize: fs, lineHeight: rest.lineHeight ?? round(fs * (lineRatio ?? 1.5)), fontFamily: sign ? "LilitaOne_400Regular" : weight(w), ...(spacing && { letterSpacing: round(spacing * fs) }), includeFontPadding: false };
 }
 /** Animasi CSS untuk Reanimated: nama, lama, dan gerakannya. */
 export function animation(css: Record<string, string>, vars: Vars): Record<string, any> | null {
-  const a = css.animation; if (!a || a === "none" || css["animation-play-state"] === "paused") return null; const w = spaces(commas(a)[0]), name = w.find((x) => frames[x]); if (!name) return null;
+  const a = css.animation; if (calm.on || !a || a === "none" || css["animation-play-state"] === "paused") return null; const w = spaces(commas(a)[0]), name = w.find((x) => frames[x]); if (!name) return null;
   const times = w.filter((x) => /^-?[\d.]+m?s$/.test(x)), ease = w.find((x) => /^(ease|linear|cubic-bezier|steps|step-end)/.test(x)) ?? "ease", ms = (x: string) => (x.endsWith("ms") ? parseFloat(x) : parseFloat(x) * 1000), out: Record<string, any> = {};
   for (const [sel, decls] of frames[name]) { const o: Native = { view: {}, text: {}, css: {}, vars: {} }; let has = false; for (const [p, v] of decls) if (/^(transform|opacity|translate|scale|rotate)$/.test(p)) { put(o, p, fill(v, vars)); if (p !== "opacity") has = true; } const f: any = {}; if (o.view.opacity !== undefined) f.opacity = o.view.opacity; if (has) f.transform = moves(o.css); for (const s of sel.split(",")) if (Object.keys(f).length) out[s.trim()] = { ...out[s.trim()], ...f }; }
   // Setiap langkah memakai daftar gerakan yang sama panjang, karena Reanimated mencocokkannya satu per satu.

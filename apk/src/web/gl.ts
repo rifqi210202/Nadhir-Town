@@ -4,16 +4,18 @@ import "expo-gl";
 import { requireNativeModule } from "expo";
 import { Canvas2D, imageOf } from "./canvas";
 
-type Host = { canvas: Canvas2D; ask: () => Promise<void>; free: () => boolean };
+type Host = { canvas: Canvas2D; ask: () => Promise<void>; free: () => boolean; laid: () => boolean };
 /** Kanvas yang sedang ada di layar. */
 export const hosts = new Set<Host>(), raws = new WeakMap<Canvas2D, any>(), spare: any[] = [];
 let broken = false;
 export async function ready3d() {
+  // Kanvas yang baru dipasang belum punya ukuran: tunggu sampai susunan layarnya selesai.
+  for (let i = 0; i < 40 && [...hosts].some((h) => !h.laid()); i++) await new Promise((ok) => setTimeout(ok, 50));
   await Promise.all([...hosts].filter((h) => h.free()).map((h) => h.ask()));
   if (!spare.length && !broken) try { const { exglCtxId } = await requireNativeModule("ExpoGL").createContextAsync(); spare.push((globalThis as any).__EXGLContexts[exglCtxId]); } catch (e) { broken = true; console.warn(e); }
 }
 export function contextFor(canvas: Canvas2D) {
-  const shown = raws.get(canvas), gl = shown ?? spare.pop(); if (!gl) return null; if (!shown) void ready3d();
+  const shown = raws.get(canvas); const gl = shown ?? spare.pop(); if (!gl) return null; if (!shown) void ready3d();
   const SS = shown ? 2 : 1.5, raw: any = {}; for (const k of ["bindFramebuffer", "viewport", "scissor", "pixelStorei", "texImage2D", "texSubImage2D", "enable", "disable", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced", "clear", "getParameter", "renderbufferStorage", "getContextAttributes"]) raw[k] = gl[k].bind(gl);
   let W = 0, H = 0, now: any = null, dirty = false, cut = false, due = false, premul = false; const fbo = gl.createFramebuffer(), tint = gl.createRenderbuffer(), deep = gl.createRenderbuffer(), main = () => now === null;
   const resized = (w: number, h: number) => { const a = Math.max(1, Math.round(w * SS)), b = Math.max(1, Math.round(h * SS)); if (a === W && b === H) return; W = a; H = b; gl.bindRenderbuffer(gl.RENDERBUFFER, tint); raw.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, W, H); gl.bindRenderbuffer(gl.RENDERBUFFER, deep); raw.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, W, H); gl.bindRenderbuffer(gl.RENDERBUFFER, null);
@@ -31,5 +33,6 @@ export function contextFor(canvas: Canvas2D) {
   Object.defineProperty(gl, "canvas", { value: canvas, configurable: true, writable: true }); gl.resized = resized;
   /** Isi kanvas sebagai gambar, dengan atas di atas. */
   gl.read = (w: number, h: number) => { const data = new Uint8Array(W * H * 4); raw.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, data); raw.bindFramebuffer(gl.FRAMEBUFFER, now ?? fbo); const i = Skia.Image.MakeImage({ width: W, height: H, colorType: ColorType.RGBA_8888, alphaType: AlphaType.Premul }, Skia.Data.fromBytes(data), W * 4)!, s = Skia.Surface.Make(w, h)!, c = s.getCanvas(); c.translate(0, h); c.scale(1, -1); c.drawImageRectOptions(i, Skia.XYWHRect(0, 0, W, H), Skia.XYWHRect(0, 0, w, h), FilterMode.Linear, MipmapMode.None); return s.makeImageSnapshot(); };
+  if (process.env.EXPO_PUBLIC_UJI) gl.selidik = () => { const px = new Uint8Array(4), out: any[] = [gl.drawingBufferWidth, gl.drawingBufferHeight, W, H, "err", gl.getError()]; raw.bindFramebuffer(gl.FRAMEBUFFER, fbo); out.push("fbo", gl.checkFramebufferStatus(gl.FRAMEBUFFER)); for (const [x, y] of [[0.5, 0.5], [0.5, 0.35], [0.4, 0.4], [0.1, 0.9]]) { gl.readPixels(Math.round(W * x), Math.round(H * y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); out.push([...px].join()); } raw.bindFramebuffer(gl.FRAMEBUFFER, null); for (const [x, y] of [[0.5, 0.5], [0.5, 0.35]]) { gl.readPixels(Math.round(gl.drawingBufferWidth * x), Math.round(gl.drawingBufferHeight * y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); out.push([...px].join()); } raw.bindFramebuffer(gl.FRAMEBUFFER, now ?? fbo); dirty = true; show(); out.push("err", gl.getError()); return out; };
   resized(canvas.width, canvas.height); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return gl;
 }

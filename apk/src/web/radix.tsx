@@ -1,17 +1,26 @@
 // Pengganti radix-ui: jendela, tab, dan pesan sebagai tampilan Android biasa.
-import { createContext, createElement, Fragment, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, createContext, createElement, Fragment, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type Context, type ReactNode } from "react";
 import { View } from "react-native";
 import { slots } from "./dom";
 import { base, Ctx, host } from "./host";
+import { PlaceCtx } from "./petak";
 
 type Any = Record<string, any>;
 const div = (p: Any) => createElement(host("div"), p), button = (p: Any) => createElement(host("button"), { type: "button", ...p });
 // ---- Lapisan paling depan: jendela dan pesan dipasang di sini, di luar daftar yang bisa digeser.
 const tops = new Map<number, ReactNode>(), ears = new Set<() => void>(); let next = 1, list: [number, ReactNode][] = []; const tell = () => { list = [...tops].sort((a, b) => a[0] - b[0]); ears.forEach((f) => f()); };
 export function TopLayer() { const all = useSyncExternalStore((f) => { ears.add(f); return () => ears.delete(f); }, () => list); return <>{all.map(([id, c]) => <View key={id} pointerEvents="box-none" style={{ position: "absolute", inset: 0, zIndex: 60 + id / 1e4 }}><Ctx value={base}>{c}</Ctx></View>)}</>; }
-function Top({ children }: { children: ReactNode }) { const id = useRef(0); if (!id.current) id.current = next++; useLayoutEffect(() => { tops.set(id.current, children); tell(); }); useLayoutEffect(() => () => { tops.delete(id.current); tell(); }, []); return null; }
+/** Isi yang dipasang di tempat lain tetap harus melihat data dari tempat asalnya: game, bahasa, dan seterusnya. Kelas ini mencari semua sumber data di atasnya, lalu menyediakannya lagi. */
+class Carry extends Component<{ send: (n: ReactNode) => void; children?: ReactNode }> {
+  render() {
+    const found: Context<any>[] = []; let f = (this as Any)._reactInternals?.return; while (f) { if (f.tag === 10) { const c = f.type?._context ?? f.type; if (c && c !== Ctx && c !== PlaceCtx && !found.includes(c)) found.push(c); } f = f.return; }
+    return <Bridge found={found} send={this.props.send}>{this.props.children}</Bridge>;
+  }
+}
+function Bridge({ found, send, children }: { found: Context<any>[]; send: (n: ReactNode) => void; children?: ReactNode }) { let out = children; for (const C of found) out = <C value={use(C)}>{out}</C>; useLayoutEffect(() => { send(out); }); return null; }
+function Top({ children }: { children: ReactNode }) { const id = useRef(0); if (!id.current) id.current = next++; useLayoutEffect(() => () => { tops.delete(id.current); tell(); }, []); return <Carry send={(n) => { tops.set(id.current, n); tell(); }}>{children}</Carry>; }
 /** createPortal ke sebuah elemen: isinya dipasang di dalam elemen itu. */
-export function Portal({ to, children }: { to: any; children?: ReactNode }) { useLayoutEffect(() => { slots.get(to)?.(children); }); useLayoutEffect(() => () => slots.get(to)?.(null), [to]); return null; }
+export function Portal({ to, children }: { to: any; children?: ReactNode }) { useLayoutEffect(() => () => slots.get(to)?.(null), [to]); return <Carry send={(n) => slots.get(to)?.(n)}>{children}</Carry>; }
 
 const D = createContext<{ open: boolean; set: (o: boolean) => void }>({ open: false, set: () => {} });
 export const Dialog = {

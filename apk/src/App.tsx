@@ -6,7 +6,7 @@ import { NavigationBar } from "expo-navigation-bar";
 import * as Splash from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from "react";
-import { BackHandler, Image, PixelRatio, ToastAndroid, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, BackHandler, Image, PixelRatio, ToastAndroid, useWindowDimensions, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { moreCars, prepareScene, Wallpaper } from "./native/wallpaper";
 import { playSong, prepareSong, stop } from "./native/title-song";
@@ -17,8 +17,9 @@ import { Login } from "./screens/login";
 import { onLeave } from "./screens/leave";
 import { escape, send } from "./web/dom";
 import { faces } from "./web/draw";
-import { setEnv } from "./web/engine";
+import { calm, setEnv } from "./web/engine";
 import { base, Ctx, EnvCtx } from "./web/host";
+import { experimental_LayoutConformance as LayoutConformance } from "react-native";
 import { TopLayer } from "./web/radix";
 
 Splash.preventAutoHideAsync().catch(() => {});
@@ -35,7 +36,8 @@ function Game() {
     let off = false; const say = (n: number, a: string, b: string) => { if (!off) { setAt(n); setWhat(t(a, b)); } };
     (async () => {
       await Font.loadAsync(fonts); faces.sign = await face(fonts.LilitaOne_400Regular); faces.bold = await face(fonts.Baloo2_700Bold); setReady(true); await Splash.hideAsync().catch(() => {}); const from = Date.now();
-      if (process.env.EXPO_PUBLIC_UJI === "1") { Play = require("@/components/game/play").Play; void require("./web/gl").ready3d(); const a = require("./platform/akun"); if (!a.resume()) await a.register("GembulUji", "rahasia1", true); setStage("play"); return; }
+      calm.on = await AccessibilityInfo.isReduceMotionEnabled().catch(() => false);
+      if (process.env.EXPO_PUBLIC_UJI === "1") { Play = require("@/components/game/play").Play; void require("./web/gl").ready3d(); const a = require("./platform/akun"), data = await g.__simpanan?.(); if (data || !a.resume()) await a.register(`Uji${Date.now() % 1e6}`, "rahasia1", true, data).catch((e: unknown) => console.log("UJI daftar", String(e), (e as any)?.why)); setStage("play"); return; }
       say(0.08, "Menyalakan lampu kota", "Switching on the city lights"); await step(); await prepareScene((n) => say(0.08 + n * 0.07, n < 3 ? "Menyalakan lampu kota" : "Memanaskan mesin", n < 3 ? "Switching on the city lights" : "Warming up the engine"));
       say(0.42, "Menyetel radio", "Tuning the radio"); await step(); playSong(); void prepareSong(); await step(); say(0.55, "Menata garasi", "Tidying the garage"); await step(); await step();
       Play = require("@/components/game/play").Play; say(0.86, "Mengelap mobil", "Polishing the cars"); await step(); await Promise.race([require("./web/gl").ready3d(), new Promise((ok) => setTimeout(ok, 2500))]); say(0.95, "Membuka pintu", "Opening the door"); await new Promise((ok) => setTimeout(ok, Math.max(200, 3200 - (Date.now() - from)))); say(1, "Siap!", "Ready!"); await new Promise((ok) => setTimeout(ok, 480)); if (!off) setStage("login"); moreCars();
@@ -48,7 +50,7 @@ function Game() {
   return <EnvCtx value={stamp}><View style={{ flex: 1, backgroundColor: "#0c3c74" }} onTouchMove={touch("pointermove")} onTouchEnd={touch("pointerup")} onTouchCancel={touch("pointercancel")}>
     {stage !== "play" && <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}><Wallpaper ground={stage === "loading" ? (flat ? 0.6 : 0.6) : flat ? 0.66 : (pad.top + 178) / size.height} lane={stage === "login" && flat ? 0.27 : 0.5} size={stage === "login" && !flat ? 0.8 : 1} /></View>}
     {stage === "loading" && <Loading progress={at} what={what} />}{stage === "login" && <Login onEnter={() => { stop(); setStage("play"); }} />}
-    {stage === "play" && Play && <Appear ms={450} style={{ flex: 1, backgroundColor: "#d3ecfb" }}><Ctx value={base}><Play /></Ctx><TopLayer /></Appear>}
+    {stage === "play" && Play && <Appear ms={450} style={{ flex: 1, backgroundColor: "#d3ecfb" }}><LayoutConformance mode="strict"><Ctx value={base}><Play /></Ctx><TopLayer /></LayoutConformance></Appear>}
   </View></EnvCtx>;
 }
 export default function App() { return <SafeAreaProvider><StatusBar hidden /><NavigationBar hidden /><LangProvider><Game /></LangProvider></SafeAreaProvider>; }

@@ -6,6 +6,7 @@ import { fromByteArray, toByteArray } from "base64-js";
 import { uriOf } from "./assets";
 import { Canvas2D, ImageData, Path2D } from "./canvas";
 import { media } from "./engine";
+import { grow } from "./pohon";
 import { box } from "../platform/kotak";
 
 type Any = Record<string, any>;
@@ -25,7 +26,7 @@ const extra: Any = { querySelector: () => null, querySelectorAll: () => [], setP
 /** Menambahkan yang belum dimiliki tampilan Android. `style` yang ditulis langsung diteruskan ke tampilannya. */
 export function patch(x: any) {
   if (x.__patched) return; try { Object.defineProperty(x, "__patched", { value: true }); } catch { return; }
-  for (const k in extra) if (!(k in x)) try { x[k] = extra[k]; } catch {}
+  grow(x); for (const k in extra) if (typeof x[k] !== typeof extra[k]) try { Object.defineProperty(x, k, { value: extra[k], writable: true, configurable: true }); } catch {}
   if (!("style" in x) || !x.style) { const now: Any = {}; const style = new Proxy(now, { set: (o, k: string, v) => { o[k] = v; const { inlineStyle } = require("./engine"); try { x.setNativeProps?.({ style: inlineStyle({ [k]: v }, {}, "").view }); } catch {} return true; }, get: (o, k: string) => (k === "setProperty" ? (a: string, v: string) => { o[a] = v; } : k === "removeProperty" ? () => {} : o[k] ?? "") }); try { Object.defineProperty(x, "style", { value: style, configurable: true }); } catch {} }
   const to = x.scrollTo; if (typeof to === "function") x.scrollTo = (a: any, b?: any) => { try { typeof a === "object" ? to.call(x, { x: a.left ?? a.x ?? 0, y: a.top ?? a.y ?? 0, animated: a.behavior === "smooth" || !!a.animated }) : to.call(x, { x: a ?? 0, y: b ?? 0, animated: false }); } catch {} };
 }
