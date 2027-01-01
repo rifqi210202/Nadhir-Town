@@ -6,6 +6,7 @@ import { animation, glide, classStyle, commas, getEnv, inlineStyle, moves, setBo
 import { asset, sheets } from "./assets";
 import { ColorInput, FileInput, Range, Select } from "./inputs";
 import { ears, patch, slotOf, watchers } from "./dom";
+import { widthOf } from "./canvas";
 import { CanvasHost } from "./canvas-host";
 import { svgTags, SvgHost } from "./svg";
 import { Kabut } from "./kabut";
@@ -74,6 +75,8 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
 
   const isFlex = display === "flex" || display === "inline-flex", isGrid = display === "grid" || display === "inline-grid"; let v: Any = { ...n.view }; delete v.display; if (n.view.display === "contents") v.display = "contents";
   if (css["background-url"]) v.overflow = "hidden"; if (!v.position) v.position = "static"; if ((css["overflow-x"] ?? css["overflow-y"]) && v.overflow === "hidden" && v.position === "static") v.position = "relative"; if (v.transform && v.position === "static") v.position = "relative"; if (pos && css.position === "fixed" && v.zIndex === undefined) v.zIndex = 50;
+  // Label melayang dengan tulisan satu baris boleh lebih lebar dari induknya. Yoga tidak mengizinkannya, jadi lebarnya dihitung dari hurufnya.
+  if (pos && v.position === "absolute" && text.nowrap && v.width === undefined && v.minWidth === undefined && (v.left === undefined || v.right === undefined) && !text.stroke) { const s = flat(p.children).filter((c) => typeof c === "string" || typeof c === "number").join(""); if (/\S{2}/.test(s)) v.minWidth = Math.ceil(widthOf(s, text.fontSize ?? 16, !!text.sign) * 1.03 + (+v.paddingLeft || 0) + (+v.paddingRight || 0) + 2 * (+v.borderWidth || +v.borderLeftWidth || 0)) + 1; }
   if (typeof v.maxWidth === "number" && v.maxWidth > (scope.box.w || getEnv().w) - 32) { if (scope.parent === "col" && !pos && v.width === undefined) v.maxWidth = (scope.box.w || getEnv().w) - (+v.marginLeft || 0) - (+v.marginRight || 0); else delete v.maxWidth; }   // Yoga memakai batas ini sebagai lebar, walau layarnya lebih sempit
   if (isFlex && v.flexWrap === "wrap" && v.alignItems === "baseline") v.alignItems = "flex-end";
   // Sifat yang di web hanya berlaku untuk flex dan grid.

@@ -31,6 +31,8 @@ export class ImageData { data: Uint8ClampedArray; width: number; height: number;
 const fresh = () => ({ fillStyle: "#000" as string | Gradient | Pattern, strokeStyle: "#000" as string | Gradient | Pattern, lineWidth: 1, lineCap: "butt", lineJoin: "miter", miterLimit: 10, globalAlpha: 1, globalCompositeOperation: "source-over", font: "10px sans-serif", textAlign: "start", textBaseline: "alphabetic", shadowColor: "rgba(0,0,0,0)", shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0, filter: "none", imageSmoothingEnabled: true, imageSmoothingQuality: "low", lineDashOffset: 0, letterSpacing: "0px", dash: [] as number[], m: [1, 0, 0, 1, 0, 0] as M });
 const fonts = new Map<string, { f: any; size: number }>();
 function fontOf(s: string) { let v = fonts.get(s); if (!v) { const size = parseFloat(/([\d.]+)px/.exec(s)?.[1] ?? "10"), face = /Lilita/.test(s) ? faces.sign : faces.bold ?? faces.sign; const f = face ? Skia.Font(face, size) : Skia.Font(undefined, size); if (/italic/.test(s)) f.setSkewX(-0.2); v = { f, size }; if (fonts.size > 300) fonts.clear(); if (face) fonts.set(s, v); } return v; }
+/** Lebar satu baris tulisan tebal. */
+export const widthOf = (s: string, size: number, sign = false) => { const { f } = fontOf(`${size}px ${sign ? "Lilita" : "Baloo"}`); return f.getGlyphWidths(f.getGlyphIDs(s)).reduce((a: number, b: number) => a + b, 0); };
 export interface Context2D extends ReturnType<typeof fresh> {}
 export class Context2D {
   path = new Path2D(); stack: ReturnType<typeof fresh>[] = [];
