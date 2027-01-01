@@ -98,6 +98,8 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
   // "h-full" di dalam kotak yang tingginya mengikuti isi: Android mengukurnya dari layar, jadi cukup mengisi sisa ruang.
   if (v.height === "100%" && !pos && scope.parent !== "row" && v.aspectRatio === undefined && !css["overflow-y"] && /^(button|label|a|div)$/.test(tag)) { delete v.height; v.flexGrow ??= 1; }
   // align-self tidak berlaku di dalam kotak biasa.
+  // Di dalam petak grid, "self-start" mengatur atas-bawah. Petaknya sudah mengurus itu, jadi lebarnya tetap penuh.
+  const upright = !pos && !inText && !!scope.cell && v.alignSelf !== undefined && n.view.alignSelf === v.alignSelf; if (upright) delete v.alignSelf;
   if (!pos && !inText && scope.parent === "block" && !scope.cell && v.alignSelf !== undefined && n.view.alignSelf === v.alignSelf && !css.width && !css["width-off"]) delete v.alignSelf;
   const wide = v.width !== undefined || (v.left !== undefined && v.right !== undefined);
   if (pos && scope.cell?.justify && scope.cell.justify !== "stretch" && v.left === undefined && v.right === undefined) v.alignSelf ??= scope.cell.justify;
@@ -106,7 +108,7 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
     if (scope.parent === "block") { if (/^inline/.test(display) && !wide && v.alignSelf === undefined && !scope.cell) v.alignSelf = scope.text.textAlign === "center" ? "center" : scope.text.textAlign === "right" ? "flex-end" : "flex-start"; }
     if (v.marginLeft === "auto" && v.marginRight === "auto" && scope.parent !== "row") { delete v.marginLeft; delete v.marginRight; v.alignSelf = "center"; if (!wide && !/^inline/.test(display) && !css.width) v.width = "100%"; }
     if (/fit|max|min/.test(css.width ?? "") && scope.parent !== "row") v.alignSelf ??= "flex-start";
-    if (scope.cell && v.position !== "absolute") { if (scope.cell.grow && v.height === undefined && !v.alignSelf && v.aspectRatio === undefined) v.flexGrow ??= 1; if (scope.cell.justify && scope.cell.justify !== "stretch") v.alignSelf ??= scope.cell.justify; }
+    if (scope.cell && v.position !== "absolute") { if (scope.cell.grow && v.height === undefined && !v.alignSelf && !upright && v.aspectRatio === undefined) v.flexGrow ??= 1; if (scope.cell.justify && scope.cell.justify !== "stretch") v.alignSelf ??= scope.cell.justify; }
   }
   if (pos && css.width === "max-content") v.width = undefined;
   const label0 = tag === "label", auto = (k: string) => /auto|scroll/.test(css[`overflow-${k}`] ?? ""), scrollX = auto("x"), scrollY = auto("y") && !scrollX, anim = animation(css, own) ?? (tag === "button" || label0 ? null : glide(css));

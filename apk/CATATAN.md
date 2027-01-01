@@ -26,11 +26,13 @@ Sesi berikutnya mulai dari sini. Cara membangun dan jebakannya ada di `.claude/s
 - **Miring, Inggris:** garasi, toko, balapan, misi, gacha, kota usaha, dan profil.
 - **Balapan:** latihan drag race dijalankan sampai selesai dengan tombol gas dan pindah gigi. Drift race dan balapan F1 (12 mobil) tampil sampai hitungan mundur.
 
-- **APK final 2.26.0 (versionCode 1, 199 MB, arm64):** kembarannya untuk emulator, dengan kode JS yang sama persis, dipasang dari nol dalam mode pesawat: pembuka, daftar, dan garasi baru tampil. Kunci tanda tangannya dipegang pemilik. APK berikutnya harus memakai kunci yang sama dan versionCode 2.
+- **APK final 2.26.0 (versionCode 1, 199 MB, arm64):** kembarannya untuk emulator, dengan kode JS yang sama persis, dipasang dari nol dalam mode pesawat: pembuka, daftar, dan garasi baru tampil. Kunci tanda tangannya dipegang pemilik. APK berikutnya harus memakai kunci yang sama dan versionCode yang lebih besar.
+
+- **versionCode 2:** drag race posisi miring. Di iQOO 15R milik pemilik area jalannya sempit dan mobilnya diam. Sesudah diperbaiki, hanya layar itu yang diuji ulang.
 
 ## Belum diuji
 
-- HP sungguhan, termasuk iQOO 15R. Kelancaran dan pemakaian baterai belum diukur.
+- APK sudah terpasang dan jalan di iQOO 15R milik pemilik, tetapi kelancaran dan pemakaian baterai belum diukur.
 - Suara belum pernah didengar, karena mesin cloud tidak punya pengeras suara.
 - Balapan oval, F1, dan NASCAR sampai garis finis, taksi, test drive, dan servis di dealer belum dimainkan sampai selesai.
 - Efek kabur di bawah mobil hanya ada di Android 12 ke atas, jadi belum terlihat di emulator ini.
