@@ -8,7 +8,7 @@ const more: Record<string, number> = { "lagu-pembuka": require("../../assets/lag
 export const fileOf = (url: string): number | undefined => more[url] ?? files[url.replace(/^url\(|\)$|["']/g, "").replace(/^\.?\//, "").replace(/\?.*$/, "")];
 /** Alamat yang bisa dibaca Skia dan pemutar suara. */
 export const uriOf = (url: string): string => { const f = fileOf(url); return f === undefined ? url : Image.resolveAssetSource(f)!.uri; };
-export const asset = (url?: string) => { if (!url) return undefined; const f = fileOf(url); return f ?? { uri: url.replace(/^url\(|\)$|["']/g, "") }; };
+export const asset = (url?: string): any => { if (!url) return undefined; if (url.startsWith("blob:")) { const { fileLink } = require("./dom"); return { uri: fileLink(url) }; } const f = fileOf(url); return f ?? { uri: url.replace(/^url\(|\)$|["']/g, "") }; };
 /** Pola kecil yang ditulis sebagai SVG di dalam alamatnya, digambar sekali lalu diulang. */
 const tiles = new Map<string, any>();
 function tile(u: string) {

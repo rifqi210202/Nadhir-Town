@@ -48,6 +48,8 @@ export function fill(value: string, vars: Vars, deep = 0): string {
 /** px dan persen dihitung terpisah: "calc(100% - 20px)" menjadi [-20, 100]. */
 type Len = [px: number, pct: number];
 let box = { w: 0, h: 0 };
+/** Ukuran huruf unsur yang sedang dihitung, untuk satuan "em". */
+let em = 16;
 export const setBox = (b: { w: number; h: number }) => { box = b; };
 function length(s: string): Len | null {
   const src = s; let i = 0; const ws = () => { while (src[i] === " " || src[i] === "\n") i++; };
@@ -58,7 +60,7 @@ function length(s: string): Len | null {
       if (args.length === 1) return args[0]; const pure = args.every((a) => !a[1]); if (fn[1] === "clamp") return pure ? [Math.max(args[0][0], Math.min(args[2][0], args[1][0])), 0] : args[1];
       if (!pure) return args.find((a) => (fn[1] === "min" ? !a[1] : a[1])) ?? args[0]; const n = args.map((a) => a[0]); return [fn[1] === "min" ? Math.min(...n) : Math.max(...n), 0]; }
     const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)([a-z%]*)/i.exec(src.slice(i)); if (!m) return null; i += m[0].length; const v = parseFloat(m[1]), { w, h } = envNow;
-    switch (m[2]) { case "": case "px": return [v, 0]; case "%": return [0, v]; case "rem": case "em": return [v * 16, 0]; case "vw": case "dvw": case "svw": return [(v * w) / 100, 0]; case "vh": case "dvh": case "svh": case "lvh": return [(v * h) / 100, 0];
+    switch (m[2]) { case "": case "px": return [v, 0]; case "%": return [0, v]; case "rem": return [v * 16, 0]; case "em": return [v * em, 0]; case "vw": case "dvw": case "svw": return [(v * w) / 100, 0]; case "vh": case "dvh": case "svh": case "lvh": return [(v * h) / 100, 0];
       case "cqw": case "cqi": return [(v * (box.w || w)) / 100, 0]; case "cqh": return [(v * (box.h || h)) / 100, 0]; case "cqmin": return [(v * Math.min(box.w || w, box.h || h)) / 100, 0]; case "ch": return [v * 8, 0]; case "deg": return [v, 0]; default: return null; }
   }
   function product(): Len | null { let a = atom(); if (!a) return null; for (;;) { ws(); const op = src[i]; if (op !== "*" && op !== "/") return a; i++; const b = atom(); if (!b) return null; a = op === "/" ? [a[0] / b[0], a[1] / b[0]] : b[1] ? [b[0] * a[0], b[1] * a[0]] : [a[0] * b[0], a[1] * b[0]]; } }
@@ -189,7 +191,7 @@ export function classStyle(cls: string, vars: Vars, varKey: string, test: (suffi
   hits.sort((a, b) => a[0] - b[0]);
   const own: Vars = {}; for (const [, r] of hits) for (const [p, v] of r[3]) if (p.startsWith("--")) own[p] = v;
   const scope = { ...vars, ...own }, o: Native = { view: {}, text: {}, css: {}, vars: Object.fromEntries(Object.entries(own).filter(([k]) => !k.startsWith("--tw-")).map(([k, v]) => [k, fill(v, scope)])) };
-  const decls = hits.flatMap(([, r]) => r[3]).filter(([p]) => !p.startsWith("--")); for (const [p, v, imp] of decls) if (!imp) put(o, p, fill(v, scope)); for (const [p, v, imp] of decls) if (imp) put(o, p, fill(v, scope));
+  const decls = hits.flatMap(([, r]) => r[3]).filter(([p]) => !p.startsWith("--")); em = 16; const sizes = decls.filter(([p, v]) => p === "font-size" && !/[\d.]em$/.test(v)), big = sizes.filter((d) => d[2]).at(-1) ?? sizes.at(-1); if (big) em = px(fill(big[1], scope)) || 16; for (const [p, v, imp] of decls) if (!imp) put(o, p, fill(v, scope)); for (const [p, v, imp] of decls) if (imp) put(o, p, fill(v, scope)); em = 16;
   finish(o); classCache.set(key, o); return o;
 }
 const unitless = new Set(["opacity", "zIndex", "flexGrow", "flexShrink", "flex", "order", "lineHeight", "fontWeight", "scale", "aspectRatio", "fillOpacity", "strokeOpacity", "strokeWidth", "WebkitLineClamp", "gridColumn", "gridRow", "gridArea"]);

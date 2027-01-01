@@ -2,8 +2,11 @@
 type Any = Record<string, any>;
 const known = new WeakMap<object, Any>();
 export const register = (x: object, tag: string, p: Any) => { const o = known.get(x); if (o) { o.tag = tag; o.p = p; } else known.set(x, { tag, p }); if (process.env.EXPO_PUBLIC_UJI) (globalThis as Any).__semua?.add(x); };
-const kidsOf = (x: any): any[] => { let l: any[] = []; try { l = Array.from(original(x, "children") ?? []); } catch { return []; } return l.flatMap((k) => (known.has(k) ? [k] : kidsOf(k))); };
-const parentOf = (x: any): any => { let p = null; try { p = original(x, "parentElement"); } catch {} return !p ? null : known.has(p) ? p : parentOf(p); };
+/** Kanvas bukan tampilan Android, jadi dicatat tampilan mana yang mewakilinya. */
+const face = new WeakMap<object, any>(), back = new WeakMap<object, any>();
+export function twin(view: object, canvas: any, p: Any) { face.set(view, canvas); back.set(canvas, view); register(canvas, "canvas", p); if (!("parentElement" in canvas)) { put(canvas, "parentElement", { get: () => parentOf(canvas) }); put(canvas, "closest", { value: (s: string) => { for (let e = canvas; e; e = parentOf(e)) if (matches(e, s)) return e; return null; } }); } }
+const kidsOf = (x: any): any[] => { let l: any[] = []; try { l = Array.from(original(x, "children") ?? []); } catch { return []; } return l.flatMap((k) => (face.has(k) ? [face.get(k)] : known.has(k) ? [k] : kidsOf(k))); };
+const parentOf = (x0: any): any => { const x = back.get(x0) ?? x0; let p = null; try { p = original(x, "parentElement"); } catch {} return !p ? null : known.has(p) ? p : parentOf(p); };
 /** Tampilan terdekat yang dibuat oleh layar game, mulai dari x sendiri. */
 export const near = (x: any): any => (!x || typeof x !== "object" ? null : known.has(x) ? x : parentOf(x));
 function original(x: any, name: string) { let o = Object.getPrototypeOf(x); while (o) { const d = Object.getOwnPropertyDescriptor(o, name); if (d) return d.get ? d.get.call(x) : d.value; o = Object.getPrototypeOf(o); } return undefined; }

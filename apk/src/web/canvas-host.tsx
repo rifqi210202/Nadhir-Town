@@ -1,16 +1,20 @@
 // <canvas> di layar. Gambar 2D ditampilkan oleh Skia, 3D oleh OpenGL ES.
 import { Canvas, Image as SkiaImage, type SkImage } from "@shopify/react-native-skia";
 import { GLView } from "expo-gl";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PixelRatio, View } from "react-native";
 import { Canvas2D } from "./canvas";
 import { watchers } from "./dom";
+import { inlineStyle } from "./engine";
 import { hosts, raws } from "./gl";
+import { twin } from "./pohon";
 
 type Any = Record<string, any>;
 declare module "./canvas" { interface Canvas2D { onceDrawn?: boolean } }
 export function CanvasHost({ p, v, outer }: { p: Any; v: Any; outer: any }) {
   const view = useRef<any>(null), [c] = useState(() => { const x = new Canvas2D(); if (p.width) x.width = +p.width; if (p.height) x.height = +p.height; return x; }), [kind, setKind] = useState<"" | "2d" | "gl">(""), [img, setImg] = useState<SkImage | null>(null), [size, setSize] = useState({ w: 0, h: 0 }), wait = useRef<(() => void)[]>([]), hold = useRef(false);
+  const info = useRef(p); info.current = p;
+  const seat = useCallback((x: any) => { view.current = x; if (!x) return; twin(x, c, info.current); const now: Any = {}; c.style = new Proxy(now, { set: (o, k: string, val) => { if (o[k] !== val) { o[k] = val; try { x.setNativeProps?.({ style: inlineStyle({ [k]: val }, {}, "").view }); } catch {} } return true; }, get: (o, k: string) => (k === "setProperty" ? (a: string, b: string) => { o[a] = b; } : k === "removeProperty" ? () => {} : o[k] ?? "") }); }, [c]);
   useLayoutEffect(() => { if (typeof outer === "function") outer(c); else if (outer) outer.current = c; return () => { if (typeof outer === "function") outer(null); else if (outer && outer.current === c) outer.current = null; }; }, [c]);
   useEffect(() => {
     c.onDraw = () => { c.onceDrawn = true; setKind("2d"); setImg(c.image()); }; c.box = () => { const r = (view.current as any)?.getBoundingClientRect?.(); return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : { x: 0, y: 0, width: c.clientWidth, height: c.clientHeight }; };
@@ -22,7 +26,7 @@ export function CanvasHost({ p, v, outer }: { p: Any; v: Any; outer: any }) {
   if (v.width === undefined && !(v.left !== undefined && v.right !== undefined) && p.width) v.width = +p.width; if (v.height === undefined && !(v.top !== undefined && v.bottom !== undefined)) { if (p.width && p.height) v.aspectRatio ??= +p.width / +p.height; }
   // Android tidak menyiapkan kanvas 3D yang tembus pandang sepenuhnya, jadi yang disembunyikan dibuat hampir tidak terlihat.
   if (v.opacity === 0) v = { ...v, opacity: 0.01 };
-  return <View ref={view} style={v} onLayout={lay} collapsable={false} accessibilityLabel={p["aria-label"]} {...touches}>
+  return <View ref={seat} style={v} onLayout={lay} collapsable={false} accessibilityLabel={p["aria-label"]} {...touches}>
     {kind === "gl" ? <GLView style={{ flex: 1 }} pointerEvents="none" onContextCreate={(gl) => { raws.set(c, gl); wait.current.splice(0).forEach((f) => f()); }} /> : kind === "2d" && img && size.w > 0 ? <Canvas pointerEvents="none" style={{ width: size.w, height: size.h }}><SkiaImage image={img} x={0} y={0} width={size.w} height={size.h} fit={v.objectFit ?? "fill"} /></Canvas> : null}</View>;
 }
 void PixelRatio;
