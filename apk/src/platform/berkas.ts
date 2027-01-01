@@ -11,8 +11,8 @@ const temp = (name: string, data: string | Uint8Array) => { const d = new Direct
 const typeOf = (name: string) => (/\.png$/i.test(name) ? "image/png" : /\.jpe?g$/i.test(name) ? "image/jpeg" : /\.txt$/i.test(name) ? "text/plain" : /\.json$/i.test(name) ? "application/json" : "application/octet-stream");
 /** Membuka pilihan berbagi milik Android: WhatsApp, Drive, dan lainnya. */
 export async function share(name: string, data: string | Uint8Array) { await Sharing.shareAsync(temp(name, data).uri, { mimeType: typeOf(name), dialogTitle: name }); }
-/** Pemain memilih foldernya, misalnya Download. False kalau dibatalkan. */
-export async function saveTo(name: string, data: string | Uint8Array) { let d: Directory; try { d = await Directory.pickDirectoryAsync(); } catch { return false; } d.createFile(name, typeOf(name)).writeSync(data); return true; }
+/** Pemain memilih foldernya. Dimulai dari Documents, karena Android melarang folder akar dan Download dipilih. False kalau dibatalkan. */
+export async function saveTo(name: string, data: string | Uint8Array) { let d: Directory; try { d = await Directory.pickDirectoryAsync("content://com.android.externalstorage.documents/document/primary%3ADocuments"); } catch { return false; } d.createFile(name, typeOf(name)).writeSync(data); return true; }
 export const shareBlob = (name: string, b: GemBlob) => share(name, b.bytes);
 export async function pick(accept: string, multiple = false): Promise<GemFile[]> {
   const kinds = accept.split(",").map((x) => x.trim()).filter((x) => x.includes("/")), r = await getDocumentAsync({ type: /json|text/.test(accept) || !kinds.length ? "*/*" : kinds, multiple, copyToCacheDirectory: true }); if (r.canceled) return [];

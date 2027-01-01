@@ -1,6 +1,6 @@
 // Potongan bersama halaman pembuka: logo, tombol, dan kolom isian.
 import { LinearGradient as Shade, Canvas, Fill, RoundedRect, vec } from "@shopify/react-native-skia";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { icon } from "../web/icons";
@@ -31,11 +31,11 @@ export function Button({ label, icon: i, onPress, look = "gold", busy, small, of
 }
 export function Round({ icon: i, label, onPress, text }: { icon?: string; label: string; onPress: () => void; text?: string }) { return <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={() => { blip("tap"); onPress(); }} style={({ pressed }) => ({ minWidth: 44, height: 44, paddingHorizontal: text ? 12 : 0, borderRadius: 22, borderWidth: 2, borderColor: "rgba(255,255,255,.85)", backgroundColor: pressed ? "#1557a3" : "rgba(12,60,116,.82)", flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" })}>{i && <Icon name={i} size={20} />}{text && <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: font.bold, color: "#fff", fontSize: 14 }}>{text}</Text>}</Pressable>; }
 
-export function Field({ label, icon: i, error, secret, dense, ...p }: { label: string; icon: string; error?: string; secret?: boolean; dense?: boolean } & TextInputProps) {
+export function Field({ label, icon: i, error, secret, dense, box, ...p }: { box?: Ref<any>; label: string; icon: string; error?: string; secret?: boolean; dense?: boolean } & TextInputProps) {
   const [on, setOn] = useState(false), [show, setShow] = useState(false);
   return <View style={{ gap: 3 }}><Text maxFontSizeMultiplier={1.15} style={{ fontFamily: font.bold, fontSize: 14, color: "#dbecff" }}>{label}</Text>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 9, height: dense ? 44 : 50, borderRadius: 14, borderWidth: 2, borderColor: error ? "#ff8f85" : on ? "#ffd23f" : "rgba(127,178,229,.65)", backgroundColor: "rgba(6,24,58,.72)", paddingLeft: 13, paddingRight: secret ? 4 : 13 }}><Icon name={i} size={20} color={on ? "#ffd23f" : "#7fb2e5"} />
-      <TextInput {...p} accessibilityLabel={label} maxFontSizeMultiplier={1.15} secureTextEntry={secret && !show} autoCapitalize="none" autoCorrect={false} spellCheck={false} placeholderTextColor="#7e9cc2" selectionColor="#ffd23f" cursorColor="#ffd23f" onFocus={() => setOn(true)} onBlur={() => setOn(false)} style={{ flex: 1, height: "100%", padding: 0, color: "#fff", fontFamily: font.semi, fontSize: 17, includeFontPadding: false }} />
+      <TextInput ref={box} submitBehavior={p.returnKeyType === "next" ? "submit" : "blurAndSubmit"} {...p} accessibilityLabel={label} maxFontSizeMultiplier={1.15} secureTextEntry={secret && !show} autoCapitalize="none" autoCorrect={false} spellCheck={false} placeholderTextColor="#7e9cc2" selectionColor="#ffd23f" cursorColor="#ffd23f" onFocus={() => setOn(true)} onBlur={() => setOn(false)} style={{ flex: 1, height: "100%", padding: 0, color: "#fff", fontFamily: font.semi, fontSize: 17, includeFontPadding: false }} />
       {secret && <Pressable accessibilityRole="button" accessibilityLabel={show ? "Sembunyikan kata sandi" : "Lihat kata sandi"} onPress={() => setShow(!show)} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Icon name={show ? "EyeOff" : "Eye"} size={20} color="#c9e0f7" /></Pressable>}</View>
     {!!error && <Text accessibilityLiveRegion="polite" maxFontSizeMultiplier={1.15} style={{ fontFamily: font.semi, fontSize: 13, lineHeight: 17, color: "#ffb4ac" }}>{error}</Text>}</View>;
 }

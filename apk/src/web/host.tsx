@@ -94,6 +94,8 @@ export function Box({ tag, own: raw }: { tag: string; own: Any }) {
   if (v.height === "100%" && !pos && scope.parent !== "row" && v.aspectRatio === undefined && !css["overflow-y"] && /^(button|label|a|div)$/.test(tag)) { delete v.height; v.flexGrow ??= 1; }
   // align-self tidak berlaku di dalam kotak biasa.
   if (!pos && !inText && scope.parent === "block" && !scope.cell && v.alignSelf !== undefined && n.view.alignSelf === v.alignSelf && !css.width && !css["width-off"]) delete v.alignSelf;
+  // Batas lebar yang melebihi layar membuat Android melupakan lebar induknya.
+  if (typeof v.maxWidth === "number" && v.maxWidth >= getEnv().w) delete v.maxWidth;
   const wide = v.width !== undefined || (v.left !== undefined && v.right !== undefined);
   if (pos && scope.cell?.justify && scope.cell.justify !== "stretch" && v.left === undefined && v.right === undefined) v.alignSelf ??= scope.cell.justify;
   if (!pos && !inText) {

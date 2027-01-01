@@ -105,6 +105,19 @@ Dicoba 27 Desember 2026 di mesin cloud 4 inti dan memori 16 GB, dengan isi `temp
 
 **Emulator di mesin cloud bisa dipakai** (dicoba 1 Januari 2027). Tanpa `/dev/kvm` ia berjalan dengan `-accel off`, memakai gambar sistem API 30 x86_64, dan sekitar 20 sampai 50 kali lebih lambat daripada HP. Cukup untuk membandingkan gambar layar, tidak bisa untuk menilai kelancaran. Bangun dengan `-PreactNativeArchitectures=x86_64`, atur `wm size 540x1180` dan `wm density 240` supaya ukurannya sama dengan iQOO 15R, dan jangan menjalankannya bersama kompilasi C++.
 
+**Jebakan saat menguji di emulator lambat** (1 Januari 2027):
+- `adb shell input` bisa butuh 35 detik saat musik game menyala. Kalau diputus lebih cepat, ketukannya hilang dan layar tampak macet. Matikan musik dan efek suara dulu.
+- Usapan cepat juga hilang. Pakai `input swipe` dengan lama 2.500 ms atau lebih.
+- Pemilih file Android tidak menerima ketukan tiruan pada nama file. Pakai tombol Tab (61) lalu Enter (66).
+- Emulator memerlukan `ANDROID_I_WANT_MY_TCG=yes` bersama `-accel off`.
+- Android menolak folder akar dan Download di pemilih folder, jadi ekspor dibuka langsung di Documents.
+
+**Jebakan di `apk/src/web`:**
+- `transform` bisa berisi kurung bersarang, misalnya `translate(calc(...))`.
+- Komponen yang mencari `<canvas>` lewat `children` atau `querySelector` membutuhkan kembarannya di `pohon.ts`.
+- Kesalahan di dalam efek ditangkap di `antre.js`. Tanpa itu satu jendela yang salah menutup seluruh app.
+- Alamat `blob:` diubah menjadi file sementara dulu, karena `Image` Android tidak bisa membacanya.
+
 **Belum terbukti, jangan bilang sudah ke pemilik:**
 - Di HP sungguhan APK-nya belum dicoba oleh AI. Suara belum pernah didengar, dan kelancaran belum diukur.
 - Notifikasi dan getaran belum dibuat.

@@ -55,8 +55,13 @@ export async function register(id: string, password: string, remember: boolean, 
 export async function login(id: string, password: string, remember: boolean) { const a = find(id); if (!a) throw new AccountError("missing"); if ((await stamp(password, a.salt, a.rounds)) !== a.hash) throw new AccountError("wrong"); enter(a, remember); }
 /** Membuka lagi akun yang diingat, tanpa mengetik kata sandi. */
 export function resume() { const id = remembered(), a = id ? find(id) : null; if (!a) return false; enter(a, true); return true; }
+/** Dipanggil sebelum halaman masuk muncul, supaya akunnya tidak ditawarkan tanpa kata sandi. */
+export const forget = () => { shared.remove("akun-ingat"); };
 export function logout() { flush(); shared.remove("akun-ingat"); now = null; openBox(null); }
-export async function changePassword(old: string, next: string) { if (!now) return; if ((await stamp(old, now.salt, now.rounds)) !== now.hash) throw new AccountError("wrong"); if (!goodPassword(next)) throw new AccountError("password"); const salt = hex(getRandomBytes(16)); now = { ...now, salt, hash: await stamp(next, salt, ROUNDS), rounds: ROUNDS }; flush(); }
+export async function changePassword(old: string, next: string) {
+  const me = now; if (!me) return; if ((await stamp(old, me.salt, me.rounds)) !== me.hash) throw new AccountError("wrong"); if (!goodPassword(next)) throw new AccountError("password");
+  const salt = hex(getRandomBytes(16)), hash = await stamp(next, salt, ROUNDS); if (now?.id !== me.id) return; now = { ...now, salt, hash, rounds: ROUNDS }; flush();
+}
 
 /** Isi berkas yang dibawa ke HP lain. */
 export function exportText(id: string) { if (now && keyOf(now.id) === keyOf(id)) flush(); const a = find(id); if (!a) throw new AccountError("missing"); return { name: `garasi-gembul-${a.id}.json`, text: JSON.stringify(a) }; }

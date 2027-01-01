@@ -10,7 +10,7 @@ import { AccessibilityInfo, BackHandler, Image, PixelRatio, ToastAndroid, useWin
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { moreCars, prepareScene, Wallpaper } from "./native/wallpaper";
 import { playSong, prepareSong, stop } from "./native/title-song";
-import { logout } from "./platform/akun";
+import { forget, logout } from "./platform/akun";
 import { Appear } from "./screens/kit";
 import { Loading } from "./screens/loading";
 import { Login } from "./screens/login";
@@ -44,7 +44,7 @@ function Game() {
       Play = require("@/components/game/play").Play; say(0.86, "Mengelap mobil", "Polishing the cars"); await step(); await Promise.race([require("./web/gl").ready3d(), new Promise((ok) => setTimeout(ok, 2500))]); say(0.95, "Membuka pintu", "Opening the door"); await new Promise((ok) => setTimeout(ok, Math.max(200, 3200 - (Date.now() - from)))); say(1, "Siap!", "Ready!"); await new Promise((ok) => setTimeout(ok, 480)); if (!off) setStage("login"); moreCars();
     })().catch((e) => { console.error(e); if (!off) setWhat(String(e?.message ?? e)); }); return () => { off = true; };
   }, []);
-  useEffect(() => { onLeave(() => { setStage("login"); setTimeout(() => { logout(); playSong(); }, 50); }); }, []);
+  useEffect(() => { onLeave(() => { forget(); setStage("login"); setTimeout(() => { logout(); playSong(); }, 50); }); }, []);
   useEffect(() => (stage === "play" ? guard() : undefined), [stage]);
   const last = useRef(0); useEffect(() => { if (stage !== "play") return; const s = BackHandler.addEventListener("hardwareBackPress", () => { if (escape()) return true; const now = Date.now(); if (now - last.current < 2000) return false; last.current = now; ToastAndroid.show(t("Tekan sekali lagi untuk keluar", "Press again to leave"), ToastAndroid.SHORT); return true; }); return () => s.remove(); }, [stage, t]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: "#0c3c74", alignItems: "center", justifyContent: "center" }}><Image source={require("../../app/public/icon.png")} style={{ width: 200, height: 200 }} /></View>;
