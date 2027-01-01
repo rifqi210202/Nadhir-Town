@@ -1,4 +1,5 @@
 // Gambar game berdasarkan alamatnya di web, misalnya "/cars/toyota-ae86-show.webp".
+import townPlaces from "./kota.json";
 import { Skia } from "@shopify/react-native-skia";
 import { Image, PixelRatio } from "react-native";
 import { commas, size, spaces } from "./engine";
@@ -15,8 +16,8 @@ function tile(u: string) {
   let t = tiles.get(u); if (t) return t; const text = decodeURIComponent(u.slice(u.indexOf(",") + 1).replace(/["')]+$/, "")), n = (k: string) => parseFloat(new RegExp(`<svg[^>]* ${k}=['"]([\\d.]+)`).exec(text)?.[1] ?? "48"), w = n("width"), h = n("height"), k = PixelRatio.get(), W = Math.round(w * k), H = Math.round(h * k), svg = Skia.SVG.MakeFromString(text), s = Skia.Surface.Make(W, H)!, c = s.getCanvas(); c.scale(W / w, H / h); if (svg) c.drawSvg(svg, w, h);
   t = { source: { uri: `data:image/png;base64,${s.makeImageSnapshot().encodeToBase64()}`, width: w, height: h, scale: k }, resizeMode: "repeat", style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" } }; tiles.set(u, t); return t;
 }
-/** Gambar kota (4080 x 5203) terlalu besar untuk satu tekstur di sebagian HP, jadi dipotong empat dengan sedikit tumpang tindih. */
-const town = [require("../../assets/kota-00.webp"), require("../../assets/kota-01.webp"), require("../../assets/kota-10.webp"), require("../../assets/kota-11.webp")], townAt = [[0.0, 0.0, 50.098, 50.0673], [49.902, 0.0, 50.098, 50.0673], [0.0, 49.9135, 50.098, 50.0865], [49.902, 49.9135, 50.098, 50.0865]];
+/** Gambar kota terlalu besar untuk satu tekstur di sebagian HP, jadi dipotong empat dengan sedikit tumpang tindih. Potongan dan letaknya dibuat scripts/kota.mjs. */
+const town = [require("../../assets/kota-00.webp"), require("../../assets/kota-01.webp"), require("../../assets/kota-10.webp"), require("../../assets/kota-11.webp")], townAt = townPlaces;
 const word: Record<string, string> = { left: "0%", top: "0%", center: "50%", right: "100%", bottom: "100%" };
 /** background-image dengan ukuran dan letaknya, untuk lembar yang berisi banyak gambar. Yang ditulis pertama ada di depan. */
 export function sheets(css: Record<string, string>) {
