@@ -170,7 +170,7 @@ function put(o: Native, p: string, v: string) {
     default: o.css[p] = v;
   }
 }
-const motion = /([\w-]+)\(([^)]*(?:\([^)]*\)[^)]*)*)\)/g;
+const motion = /([\w-]+)\(([^()]*(?:\((?:[^()]|\([^()]*\))*\)[^()]*)*)\)/g;
 /** transform, translate, scale, dan rotate menjadi satu daftar. */
 export function moves(css: Record<string, string>): any[] {
   const out: any[] = [], both = (x?: string, y?: string) => { const a = x ? size(x) : 0, b = y ? size(y) : 0; if (a && a !== "0%" && a !== "auto") out.push({ translateX: a }); if (b && b !== "0%" && b !== "auto") out.push({ translateY: b }); const la = x && length(x), lb = y && length(y); if (la && la[1] && la[0]) out.push({ translateX: la[0] }); if (lb && lb[1] && lb[0]) out.push({ translateY: lb[0] }); }, turn = (v: string) => (v.endsWith("turn") ? `${parseFloat(v) * 360}deg` : v.endsWith("rad") ? v : `${parseFloat(v) || 0}deg`);

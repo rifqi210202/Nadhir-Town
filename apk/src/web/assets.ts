@@ -27,6 +27,8 @@ export function sheets(css: Record<string, string>) {
     const s = sizes[i % sizes.length], full = { position: "absolute" as const, left: 0, top: 0, width: "100%" as const, height: "100%" as const }; if (s === "cover" || s === "contain" || s === "auto") return { source: asset(u)!, resizeMode: s === "contain" ? ("contain" as const) : ("cover" as const), style: full };
     const [w, h = "auto"] = spaces(s), at = spaces(places[i % places.length]), x = pct(at[0] ?? "0%"), y = pct(at[1] ?? "50%"), W = pct(w), H = pct(h), own = Image.resolveAssetSource((asset(u) ?? 0) as never);
     const style: any = { position: "absolute", width: size(w) }; if (H === "auto") style.aspectRatio = own ? (own.width ?? 1) / (own.height ?? 1) : 1; else style.height = size(h);
+    // "auto 118%": lebarnya ikut tinggi, diulang ke samping, dan letaknya dihitung dari lebar gambarnya sendiri.
+    if (w === "auto" && typeof H === "number" && own) { const px = typeof x === "number" ? x : 50, up = h.includes("%") && typeof y === "number" ? `${((100 - H) * y) / 100}%` : 0; return [-1, 0, 1].map((n) => ({ source: asset(u)!, resizeMode: "stretch" as const, resizeMethod: "scale" as const, style: { position: "absolute" as const, height: size(h), aspectRatio: (own.width ?? 1) / (own.height ?? 1), left: `${px}%`, top: up, transform: [{ translateX: `${n * 100 - px}%` }] } })); }
     style.left = typeof x === "number" && typeof W === "number" && w.includes("%") ? `${((100 - W) * x) / 100}%` : 0; style.top = typeof y === "number" && typeof H === "number" && h.includes("%") ? `${((100 - H) * y) / 100}%` : 0; return { source: asset(u)!, resizeMode: "stretch" as const, resizeMethod: "scale" as const, style };
   }).reverse();
 }

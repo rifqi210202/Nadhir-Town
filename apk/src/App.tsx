@@ -14,6 +14,7 @@ import { logout } from "./platform/akun";
 import { Appear } from "./screens/kit";
 import { Loading } from "./screens/loading";
 import { Login } from "./screens/login";
+import { guard, Penjaga } from "./screens/penjaga";
 import { onLeave } from "./screens/leave";
 import { escape, send } from "./web/dom";
 import { faces } from "./web/draw";
@@ -44,13 +45,14 @@ function Game() {
     })().catch((e) => { console.error(e); if (!off) setWhat(String(e?.message ?? e)); }); return () => { off = true; };
   }, []);
   useEffect(() => { onLeave(() => { setStage("login"); setTimeout(() => { logout(); playSong(); }, 50); }); }, []);
+  useEffect(() => (stage === "play" ? guard() : undefined), [stage]);
   const last = useRef(0); useEffect(() => { if (stage !== "play") return; const s = BackHandler.addEventListener("hardwareBackPress", () => { if (escape()) return true; const now = Date.now(); if (now - last.current < 2000) return false; last.current = now; ToastAndroid.show(t("Tekan sekali lagi untuk keluar", "Press again to leave"), ToastAndroid.SHORT); return true; }); return () => s.remove(); }, [stage, t]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: "#0c3c74", alignItems: "center", justifyContent: "center" }}><Image source={require("../../app/public/icon.png")} style={{ width: 200, height: 200 }} /></View>;
   const flat = size.width > size.height, touch = (n: string) => (e: any) => send(n, { clientX: e.nativeEvent.pageX, clientY: e.nativeEvent.pageY, pointerId: +e.nativeEvent.identifier || 0, pointerType: "touch" });
   return <EnvCtx value={stamp}><View style={{ flex: 1, backgroundColor: "#0c3c74" }} onTouchMove={touch("pointermove")} onTouchEnd={touch("pointerup")} onTouchCancel={touch("pointercancel")}>
     {stage !== "play" && <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}><Wallpaper ground={stage === "loading" ? (flat ? 0.6 : 0.6) : flat ? 0.66 : (pad.top + 178) / size.height} lane={stage === "login" && flat ? 0.27 : 0.5} size={stage === "login" && !flat ? 0.8 : 1} /></View>}
     {stage === "loading" && <Loading progress={at} what={what} />}{stage === "login" && <Login onEnter={() => { stop(); setStage("play"); }} />}
-    {stage === "play" && Play && <Appear ms={450} style={{ flex: 1, backgroundColor: "#d3ecfb" }}><LayoutConformance mode="strict"><Ctx value={base}><Play /></Ctx><TopLayer /></LayoutConformance></Appear>}
+    {stage === "play" && Play && <Appear ms={450} style={{ flex: 1, backgroundColor: "#d3ecfb" }}><LayoutConformance mode="strict"><Penjaga><Ctx value={base}><Play /></Ctx><TopLayer /></Penjaga></LayoutConformance></Appear>}
   </View></EnvCtx>;
 }
 export default function App() { return <SafeAreaProvider><StatusBar hidden /><NavigationBar hidden /><LangProvider><Game /></LangProvider></SafeAreaProvider>; }
