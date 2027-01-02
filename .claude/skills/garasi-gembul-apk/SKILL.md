@@ -64,6 +64,7 @@ t("Mulai", "Start")
 - File `.tsx` di `app` **dipakai langsung** oleh APK. Aman karena `metro.config.js` mengarahkan `react` ke satu salinan. Kalau sebuah file tidak cocok untuk Android, buat penggantinya di `apk/src/ganti/<alamat yang sama>`, dan Metro menukarnya. `asli:@/…` memuat versi aslinya.
 - Layar yang tampil salah biasanya diperbaiki di `apk/src/web/host.tsx` (susunan) atau `engine.ts` (gaya), bukan di layarnya. Kelas Tailwind baru masuk lewat `node scripts/gaya.mjs`.
 - Isi yang acak ditentukan `seed`. Layar mengirim `seed` dari `crypto.getRandomValues`, mesin yang mengundi.
+- Kanvas 3D boleh berubah ukuran: `canvas-host.tsx` menyamakan permukaan `expo-gl` dengan kotaknya. Kalau 3D tampak gepeng atau polos, baca dulu tabel jebakan di `references/membangun.md`.
 - Waktu dihitung dari jam (`useNow`), jadi pekerjaan tetap selesai walau app ditutup.
 
 ## Sebelum bilang selesai

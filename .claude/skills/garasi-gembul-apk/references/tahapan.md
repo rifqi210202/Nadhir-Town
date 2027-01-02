@@ -98,6 +98,9 @@ Pameran mobil tahunan (v2.15, S163 sampai S168) memakai `fair.ts` apa adanya. Se
 - Antrean, promo, komplain, dan ulasan dihitung dari `seed` dan jam. Yang disimpan hanya pekerjaan, meteran, komplain yang belum dijawab, dan nilai setiap karyawan.
 - `raiseStaff` dan `bonusStaff` berlaku di semua usaha, masing-masing sekali sebulan per orang.
 - Gambar baru: `repair/station.webp`, `repair/tools.webp`, `goods.webp`, dan lembar kota yang punya `lot12`.
+- Kotak 3D Bengkel berubah tinggi saat foto cadangan diganti adegan langsung. Ukuran permukaan gambar harus dibaca ulang setiap kali kotaknya berubah, kalau tidak gambarnya gepeng dan nomor tempat tidak lagi di atas kendaraannya.
+- Yang harus dicocokkan saat menguji Bengkel: klik ganda memulai satu pekerjaan saja, kas dibayar sekali, tip masuk ke mekanik dan bukan ke pemain, token darurat gratis sekali sehari, dan setiap harga sama dengan `quote`. Tesnya `app/e2e/repair.mjs` (`PART=repair`).
+- **Status APK (2 Januari 2027):** sudah ada di `versionCode` 10 (2.29.0). Adegan 3D dan semua tabnya dilihat di emulator; di HP sungguhan belum diuji. Kodenya dipakai langsung dari `app`, pengaturan kanvasnya di `apk/src/web/canvas-host.tsx`.
 
 **Spesialis Kelistrikan Mobil dan karyawan di semua usaha (v2.28, S203 sampai S207).** Kerjakan sesudah Spesialis AC dan Keuangan. Aturannya di `volt.ts` dan `staff.ts`, tanpa server.
 

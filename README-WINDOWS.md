@@ -286,6 +286,9 @@ Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa ya
 - Antrean, promo, komplain, dan ulasan dihitung dari `seed` dan jam. Yang disimpan hanya pekerjaan, meteran, komplain yang belum dijawab, dan nilai setiap karyawan.
 - `raiseStaff` dan `bonusStaff` berlaku di semua usaha, masing-masing sekali sebulan per orang.
 - Gambar baru: `repair/station.webp`, `repair/tools.webp`, `goods.webp`, dan lembar kota yang punya `lot12`.
+- Kotak 3D Bengkel berubah tinggi saat foto cadangan diganti adegan langsung. Ukuran permukaan gambar harus dibaca ulang setiap kali kotaknya berubah, kalau tidak gambarnya gepeng dan nomor tempat tidak lagi di atas kendaraannya.
+- Yang harus dicocokkan saat menguji Bengkel: klik ganda memulai satu pekerjaan saja, kas dibayar sekali, tip masuk ke mekanik dan bukan ke pemain, token darurat gratis sekali sehari, dan setiap harga sama dengan `quote`. Tesnya `app/e2e/repair.mjs` (`PART=repair`).
+- **Status Windows:** belum dibuat, baru panduannya. Angka pembanding dari versi web untuk mengecek hasil Rust ada di tes `engine.test.ts` bagian bengkel.
 
 **Spesialis Kelistrikan Mobil dan karyawan di semua usaha (v2.28, S203 sampai S207).** Kerjakan sesudah Spesialis AC dan Keuangan. Aturannya di `volt.ts` dan `staff.ts`, tanpa server.
 

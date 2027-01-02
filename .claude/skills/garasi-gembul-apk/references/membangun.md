@@ -76,6 +76,7 @@ EXPO_OFFLINE=1 NODE_ENV=production npx expo export:embed --platform android --de
 | Arena F1 membeku lama | Cat mobil F1 dihitung 4 juta piksel di JS. Gambarnya disiapkan dulu dengan `node scripts/cat-f1.mjs` |
 | Mobil 3D hilang setelah halaman selesai dimuat | Kanvas dipasang ulang karena urutannya di induk berubah. Kunci dan susunan induknya harus tetap |
 | Mobil 3D kecil di pojok kiri bawah | three.js melewati `viewport` yang nilainya sama, padahal expo-gl sudah menggantinya. `src/web/gl.ts` memasangnya lagi setiap sasaran gambar berganti |
+| Gambar 3D gepeng dan melorot setelah kotaknya berubah tinggi atau HP diputar | expo-gl mencatat ukuran permukaan hanya sekali. `fit` di `src/web/canvas-host.tsx` menulis ulang `drawingBufferWidth` dan `drawingBufferHeight` di setiap `onLayout` |
 | Balapan atau panggung 3D kosong di HP yang sibuk | Kanvasnya belum punya ukuran saat three.js meminta WebGL, jadi mendapat permukaan tersembunyi. `ready3d` di `src/web/gl.ts` menunggu sampai susunannya selesai |
 | Gerakan tersendat walau HP-nya cepat | Layar mengirim letak baru lewat `setState` pada setiap gambar. Sambung di sisi Android dengan `web/mulus.tsx` |
 | Roda diam, padahal `style.transform` ditulis setiap gambar | Pakai Reanimated, lihat `ganti/components/ui/wheels.tsx` |
@@ -124,6 +125,8 @@ Dicoba 27 Desember 2026 di mesin cloud 4 inti dan memori 16 GB, dengan isi `temp
 - Usapan cepat juga hilang. Pakai `input swipe` dengan lama 2.500 ms atau lebih.
 - Pemilih file Android tidak menerima ketukan tiruan pada nama file. Pakai tombol Tab (61) lalu Enter (66).
 - Emulator memerlukan `ANDROID_I_WANT_MY_TCG=yes` bersama `-accel off`.
+- Kanvas 3D yang tetap polos belum tentu rusak. Emulator sering melewati batas tunggu kanvas (10 detik di `gl.ts`, 30 detik di `canvas-host.tsx`), lalu memakai permukaan tersembunyi. Untuk bundel uji saja, naikkan keduanya, lalu kembalikan sebelum membangun APK yang dikirim. Isi adegan dengan 1 atau 2 mobil supaya cepat; sepuluh mobil butuh belasan menit.
+- APK uji lama tidak berisi gambar baru. Setelah menambah file di `app/public`, bangun ulang APK x86_64, jangan hanya mengganti bundel JS.
 - Android menolak folder akar dan Download di pemilih folder, jadi ekspor dibuka langsung di Documents.
 
 **Jebakan di `apk/src/web`:**
