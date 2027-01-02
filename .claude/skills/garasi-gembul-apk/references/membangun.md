@@ -140,3 +140,7 @@ Dicoba 27 Desember 2026 di mesin cloud 4 inti dan memori 16 GB, dengan isi `temp
 Untuk pertama kali di HP, periksa tiga hal lebih dulu: app terbuka, gambar mobil muncul (dimuat dari dalam APK lewat `fromURI`), dan simpanan tetap ada setelah app ditutup.
 
 **Bundel lama ikut terpasang.** Gradle hanya memantau folder `apk`. Kalau yang berubah cuma file di `app/src`, `createBundleReleaseJsAndAssets` dianggap `UP-TO-DATE` dan APK berisi kode lama. Hapus dulu `apk/android/app/build/generated/assets/createBundleReleaseJsAndAssets`, lalu pastikan satu teks baru ada di `assets/index.android.bundle`.
+
+**Teks terpecah di dalam `grid`.** `{`−`}{angka}%` menjadi beberapa anak grid, jadi tampil di beberapa baris. Tulis sebagai satu teks: `` {`−${angka}%`} ``.
+
+**Adegan 3D yang lama muncul.** Hermes tidak punya JIT, jadi membangun bentuk jauh lebih lambat dari di browser. Hitung jumlah titiknya dulu; benda kecil yang banyak dibuat lewat `simply` (`app/scripts/towns/toys.js`).

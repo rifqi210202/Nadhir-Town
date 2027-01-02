@@ -10,9 +10,13 @@ export const glow = (color, power = 1.6) => mat(color, { emissive: color, emissi
 export function put(geometry, material, [x, y, z] = [0, 0, 0], { ry = 0, rx = 0, rz = 0, s = 1, shade = true } = {}) {
   const m = new THREE.Mesh(geometry, typeof material === "string" ? mat(material) : material); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); Array.isArray(s) ? m.scale.set(...s) : m.scale.setScalar(s); m.castShadow = shade; m.receiveShadow = true; return m;
 }
-export const box = (w, h, d, c, [x, y, z] = [0, 0, 0], o = {}) => put(new RoundedBoxGeometry(w, h, d, 3, o.r ?? Math.min(w, h, d) * 0.16), c, [x, y + h / 2, z], o);
+/** How finely small things are rounded. A live view with hundreds of them sets `coarse` while it builds: a phone would stand still for seconds over corners nobody can see. Pictures never do. */
+export const grain = { coarse: false };
+/** Builds something with simple corners. @template T @param {() => T} make @returns {T} */
+export const simply = (make) => { const was = grain.coarse; grain.coarse = true; try { return make(); } finally { grain.coarse = was; } };
+export const box = (w, h, d, c, [x, y, z] = [0, 0, 0], o = {}) => put(new RoundedBoxGeometry(w, h, d, grain.coarse ? ((o.r ?? Math.min(w, h, d) * 0.16) > 0.12 ? 2 : 1) : 3, o.r ?? Math.min(w, h, d) * 0.16), c, [x, y + h / 2, z], o);
 export const tube = (top, foot, h, c, [x, y, z] = [0, 0, 0], o = {}) => put(new THREE.CylinderGeometry(top, foot, h, o.sides ?? 28), c, [x, y + h / 2, z], { ...o, ry: o.sides === 4 ? Math.PI / 4 + (o.ry ?? 0) : o.ry ?? 0 });
-export const ball = (r, c, at, o = {}) => put(new THREE.SphereGeometry(r, 28, 20), c, at, o);
+export const ball = (r, c, at, o = {}) => put((grain.coarse && r < 0.6 ? new THREE.SphereGeometry(r, r < 0.2 ? 12 : 18, r < 0.2 ? 8 : 12) : new THREE.SphereGeometry(r, 28, 20)), c, at, o);
 /** Turned on a lathe: pairs of [radius, height]. */
 export const spun = (pts, c, at, o = {}) => put(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(o.steps ?? 40), o.sides ?? 40), typeof c === "string" ? mat(c, { side: THREE.DoubleSide }) : c, at, o);
 /** A beam between two points. */

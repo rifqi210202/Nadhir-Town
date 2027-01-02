@@ -1,11 +1,11 @@
 // What an AC specialist works with, as chubby 3D models: the machine for freon, a manifold gauge, cylinders, a compressor, a blower and more. No names and no logos on them.
 // About one unit wide, the front towards +z, the foot at 0. The picture sheet (scene.js) and the shop itself (live.js) both build them here.
 import * as THREE from "three";
-import { ball, box, group, mat, place, put, tube } from "../towns/toys.js";
+import { ball, box, grain, group, mat, place, put, tube } from "../towns/toys.js";
 
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)), TURN = Math.PI / 2, DARK = "#252b34", SOFT = "#3b4452", RED = "#e8402c", BLUE = "#1f7fe0", STEEL = "#c3ccd6";
 const chrome = mat("#dfe6ee", { metalness: 0.7, roughness: 0.24 }), glass = mat("#8fe3ff", { roughness: 0.12, metalness: 0.05 }), brass = mat("#e8b23c", { metalness: 0.6, roughness: 0.3 }), lamp = (c) => mat(c, { emissive: c, emissiveIntensity: 0.9 });
-export const hose = (pts, c, r = 0.024, steps = 30) => put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), steps, r, 8), c);
+export const hose = (pts, c, r = 0.024, steps = 30) => put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), grain.coarse ? Math.ceil(steps / 2) : steps, r, grain.coarse ? 5 : 8), c);
 /** A round gauge that looks at you: a rim, a white face with colored parts, and a needle. */
 const dial = (r, c, [x, y, z], turn = 0.6) => [put(new THREE.CylinderGeometry(r, r * 1.04, r * 0.4, 30), c, [x, y, z], { rx: TURN }), put(new THREE.TorusGeometry(r * 0.93, r * 0.12, 10, 30), chrome, [x, y, z + r * 0.2]), put(new THREE.CylinderGeometry(r * 0.84, r * 0.84, 0.01, 28), "#ffffff", [x, y, z + r * 0.21], { rx: TURN }),
   ["#39b54a", "#ffc21f", RED].map((k, i) => put(new THREE.RingGeometry(r * 0.52, r * 0.72, 12, 1, Math.PI * (0.95 - i * 0.32), -Math.PI * 0.3), mat(k, { side: THREE.DoubleSide }), [x, y, z + r * 0.26])), put(new THREE.BoxGeometry(r * 0.09, r * 0.62, 0.012), RED, [x + Math.sin(turn) * r * 0.24, y + Math.cos(turn) * r * 0.24, z + r * 0.3], { rz: -turn }), ball(r * 0.12, DARK, [x, y, z + r * 0.28])];

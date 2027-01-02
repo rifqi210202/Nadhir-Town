@@ -1371,6 +1371,8 @@ Owner request: realistic recruiting, vacancies and resignations; land bought in 
 - The twelfth plot (`lot11`) took the place of the tire market decoration on the map.
 - Prices, wages and chances are first guesses.
 
+Android has no JIT, so the 3D lot of this shop first took too long to build there. `simply(make)` in `scripts/towns/toys.js` builds the small parts with fewer segments, and `melt` in `scripts/carwash/parts.js` (shared with the car wash, the audio shop and the AC shop) now works straight on the number arrays, with the same result.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

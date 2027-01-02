@@ -1,7 +1,6 @@
 // The car wash in 3D, without a camera: ten bays in two rows, seen from the corner where the noses point. The noses point to +x, and metres are metres.
 // The picture (render.mjs) and the live view in the game (live.js) both build it from here.
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ball, box, bush, dice, flat, group, mat, outline, place, put, tree, tube } from "../towns/toys.js";
 
 const WIDE = 2.75, DEEP = 2.95, many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -57,8 +56,20 @@ const sign = (n, c, x, z) => { const at = z - WIDE / 2 + 0.34; return [tube(0.03
 
 /** One mesh for each material, so that a phone has a few dozen things to draw and not two thousand. */
 export function melt(root) {
-  root.updateMatrixWorld(true); const heaps = new Map(); root.traverse((m) => { if (!m.isMesh) return; const key = `${m.material.uuid} ${m.castShadow}`, h = heaps.get(key) ?? { material: m.material, cast: m.castShadow, list: [] }; let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(k)) g.deleteAttribute(k); g.clearGroups(); g = g.applyMatrix4(m.matrixWorld); h.list.push(g); heaps.set(key, h); });
-  const out = new THREE.Group(); for (const h of heaps.values()) { const m = new THREE.Mesh(mergeGeometries(h.list), h.material); m.castShadow = h.cast; m.receiveShadow = true; out.add(m); for (const g of h.list) g.dispose(); } return out;
+  root.updateMatrixWorld(true); const heaps = new Map(), turn = new THREE.Matrix3();
+  root.traverse((m) => { if (!m.isMesh) return; const key = `${m.material.uuid} ${m.castShadow}`, h = heaps.get(key) ?? { material: m.material, cast: m.castShadow, n: 0, list: [] }, g = m.geometry; h.n += (g.index ?? g.attributes.position).count; h.list.push(m); heaps.set(key, h); });
+  // Straight over the numbers: a phone stood still for seconds when every shape was copied, turned and joined on its own.
+  const out = new THREE.Group(); for (const h of heaps.values()) {
+    const P = new Float32Array(h.n * 3), N = new Float32Array(h.n * 3), U = new Float32Array(h.n * 2); let o = 0;
+    for (const m of h.list) {
+      const { position, normal, uv } = m.geometry.attributes, p = position.array, q = normal.array, u = uv.array, list = m.geometry.index?.array, n = list ? list.length : position.count, [a, b, c, , d, e, f, , i, j, k, , x0, y0, z0] = m.matrixWorld.elements, r = turn.getNormalMatrix(m.matrixWorld).elements;
+      for (let t = 0; t < n; t++, o++) {
+        const v = list ? list[t] : t, x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2], nx = q[v * 3], ny = q[v * 3 + 1], nz = q[v * 3 + 2], w = o * 3, s = r[0] * nx + r[3] * ny + r[6] * nz, l = r[1] * nx + r[4] * ny + r[7] * nz, g = r[2] * nx + r[5] * ny + r[8] * nz, one = 1 / (Math.sqrt(s * s + l * l + g * g) || 1);
+        P[w] = a * x + d * y + i * z + x0; P[w + 1] = b * x + e * y + j * z + y0; P[w + 2] = c * x + f * y + k * z + z0; N[w] = s * one; N[w + 1] = l * one; N[w + 2] = g * one; U[o * 2] = u[v * 2]; U[o * 2 + 1] = u[v * 2 + 1];
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.BufferAttribute(U, 2)); const m = new THREE.Mesh(g, h.material); m.castShadow = h.cast; m.receiveShadow = true; out.add(m);
+  } return out;
 }
 /** The sun and the sky, the same for the picture and the live view. */
 export function lights(scene, size = 2048) {

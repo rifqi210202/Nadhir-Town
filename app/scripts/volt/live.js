@@ -5,7 +5,7 @@ import { drop, makeStand, skinOf, stockSkin, wearLook } from "../cars/live.js";
 import { detail, eye, ghost, layer, live } from "../cars/build.js";
 import { mirror } from "../audio/gear.js";
 import { melt, rename, worker } from "../carwash/parts.js";
-import { group, place } from "../towns/toys.js";
+import { group, place, simply } from "../towns/toys.js";
 import { lights } from "../ac/parts.js";
 import { hose } from "../ac/tools.js";
 import { lightUp } from "./glow.js";
@@ -24,14 +24,15 @@ const lightsOf = (c) => { const k = [0.55, 0.75, 1, 1.2][c.tier] ?? 0.6, w = { c
 export function createVoltShop(canvas, { calm = false, onView } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.autoClear = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; detail.value = 520; layer.value = 9; ghost.value = 0; live.whirl.value = 0;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 1, 240), trash = [], keep = (x) => (trash.push(x), x); scene.background = new THREE.Color("#8ed65f"); const room = keep(mirror(renderer));
-  const raw = station(), ground = melt(raw); raw.traverse((m) => m.geometry?.dispose()); scene.add(ground); lights(scene, 4096);
+  const raw = simply(station), ground = melt(raw); raw.traverse((m) => m.geometry?.dispose()); scene.add(ground); lights(scene, 4096);
   // What moves is lit by the same sun, and is drawn after the vehicles.
   const front = new THREE.Scene(); lights(front).castShadow = false; front.environment = room; front.environmentIntensity = 0.35;
   const spark = keep(new THREE.MeshBasicMaterial({ color: "#ffe86b" })), ray = keep(new THREE.MeshBasicMaterial({ color: "#54e0ff", transparent: true, opacity: 0.5, depthWrite: false })), star = keep(new THREE.OctahedronGeometry(1, 0)), bar = keep(new THREE.BoxGeometry(1, 1, 1)), at = new THREE.Object3D();
   const bays = BAYS.map(() => null); let now0 = 0, list = [], ratio = Math.min(2, window.devicePixelRatio || 1), slow = 0, last = 0, w = 0, h = 0, yaw = 0, tilt = 32, zoom = 1, side = 0, row = 0, view = "", drawn = 0, drawnAt = -9999, dirty = true, gone = false, built = false;
 
   /** A car with everything that belongs to its work. */
-  function bring(c) {
+  const bring = (c) => simply(() => build(c));
+  function build(c) {
     const [x, z] = BAYS[c.bay - 1], own = new THREE.Scene(), r = dice(c.bay * 7919 + c.v.length * 31 + (c.id % 977) + 1), s = makeStand(c.v); s.all.position.set(x - 0.3 - (s.ends[0] + s.ends[1]) / 2, 0.03, z); own.add(s.all);
     own.updateMatrixWorld(true); const box = new THREE.Box3(); s.up.traverse((m) => { if (m.isMesh && m.visible && !m.material.transparent) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } });
     const nose = Math.min(box.max.x, x + 2.5), tail = Math.max(box.min.x, x - 2.9), top = Math.min(box.max.y, 2.8), half = Math.min(1.05, (box.max.z - box.min.z) / 2), e = z + half;
