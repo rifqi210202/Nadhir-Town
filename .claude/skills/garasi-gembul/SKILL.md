@@ -38,6 +38,8 @@ Semua ini lahir dari koreksi pemilik. Jangan diubah tanpa bertanya.
 
 ## Peta kode (di folder `app`)
 
+Daftar semua fitur menurut kelompok dan isi setiap versi dari v1.0: `.claude/skills/garasi-gembul-apk/references/fitur.md`. Cari di sana dulu kalau sebuah fitur tidak ada di tabel ini.
+
 | Lokasi | Isi |
 |---|---|
 | `src/game/catalog.ts` | Semua data: mobil, part, pekerjaan, barang, misi, harga, level |
@@ -170,7 +172,7 @@ Lalu:
 3. Kalau mengubah jendela 3D, coba juga versi satu halaman (`npm run preview`, lalu buka lewat server statis). Tes browser tidak memakainya, dan di sana setiap adegan 3D datang belakangan, jadi harus selalu ditunggu dengan `await`.
 4. Kalau menambah file gambar, jalankan `npm run preview` dan lihat jumlah filenya (angka yang tercetak termasuk 8 folder). Halaman artifact Claude menampung paling banyak 512 file, dan setiap mobil menambah 9. Dengan 43 mobil ada 503 file (v1.99), dan sejak v2.00 ada 506 file (tercetak 515). Sejak v2.03 ada 513 file (516 sejak v2.07), jadi versi satu halaman tidak muat lagi di artifact. Sejak v2.26 ada satu file lagi, `goods/goods.webp`. GitHub Pages tidak punya batas itu. Mobil baru tidak muat lagi di halaman itu. Sebelum mobil ke-44, gabungkan dulu beberapa lembar gambar. Perintah itu juga menulis ulang `.next`, jadi jangan menjalankannya selagi tes browser berjalan.
 5. Tulis yang baru untuk pemain di `app/src/game/versions.ts` (halaman Riwayat versi). Tulis fitur barunya juga di `README.md`, di "Urutan pengerjaan" pada `README-APK.md` dan `README-WINDOWS.md`, dan di `references/tahapan.md` skill APK, karena pemilik ingin keempatnya selalu ikut diperbarui. Perbarui baris terkait di `replica/features.csv` dan tambahkan catatan singkat di `replica/build-log.md`, sebelum bagian "Known limits".
-6. Segarkan peta kode untuk APK: `node .claude/skills/garasi-gembul-apk/scripts/peta.mjs` dari folder utama.
+6. Tambahkan fitur barunya di `groups` pada `.claude/skills/garasi-gembul-apk/scripts/fitur.mjs`, lalu jalankan skrip itu. Ia mengisi daftar lengkap di `README-APK.md`, `README-WINDOWS.md`, dan `references/fitur.md`, dan gagal kalau ada file aturan yang terlewat. Segarkan juga peta kode untuk APK: `node .claude/skills/garasi-gembul-apk/scripts/peta.mjs` dari folder utama.
 7. Commit dan push ke `main`, karena pemilik bekerja langsung di sana dan sesi cloud bisa terhapus. Kalau sesi ini tidak boleh push ke `main`, push ke branch lain dan sebutkan nama branch-nya.
 
 Setelah GitHub Pages dinyalakan pemilik, setiap push ke `main` juga memperbarui situs publik lewat `.github/workflows/situs.yml`. Jadi jangan push kode yang ujinya gagal.

@@ -19,6 +19,7 @@ Pemiliknya berbahasa Indonesia dan bukan programmer. Balas dalam bahasa Indonesi
 2. **Segarkan peta kode**, karena gamenya terus bertambah:
    ```bash
    node .claude/skills/garasi-gembul-apk/scripts/peta.mjs
+   node .claude/skills/garasi-gembul-apk/scripts/fitur.mjs
    ```
 3. Baca `references/tahapan.md`, lalu kerjakan satu tahap saja. Tunjukkan hasilnya ke pemilik sebelum lanjut.
 
@@ -29,6 +30,7 @@ Jangan membaca `engine.ts` atau `catalog.ts` utuh. Cari dulu di peta, lalu buka 
 | Yang dikerjakan | Baca |
 |---|---|
 | Aturan, aksi, isi simpanan, kode kesalahan | `references/peta-kode.md` |
+| Mencari sebuah fitur, aturannya, layarnya, dan sejak versi berapa | `references/fitur.md` |
 | Membuat sebuah layar | `references/layar.md` untuk mencari filenya, lalu file web itu |
 | Mobil, livery, garasi, warna, kilap, 3D | `references/gambar.md` |
 | Balapan, musik, suara mesin | `references/balapan-dan-suara.md` |

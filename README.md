@@ -31,6 +31,8 @@ Sesudah itu situs ikut diperbarui setiap ada perubahan di `main`. Situsnya terbu
 
 ## Menjadikannya APK Android
 
+Daftar lengkap semua fitur, aturannya, dan layarnya ada di `README-APK.md` bagian "Daftar lengkap semua fitur", juga di `README-WINDOWS.md`.
+
 APK-nya belum dibuat. Panduan lengkap untuk menyuruh AI membuatnya sebagai aplikasi native, bukan pembungkus browser, ada di [README-APK.md](README-APK.md). Untuk Claude Code ada skill `garasi-gembul-apk`, cukup minta "Buatkan APK tahap 1".
 
 Setelah proyek di folder `apk` ada, cara membangunnya (perlu Node.js 22.13 atau lebih baru, JDK 17, dan Android SDK):

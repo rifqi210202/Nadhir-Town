@@ -1,5 +1,7 @@
 # Tahapan
 
+Semua fitur menurut kelompok dan versinya ada di `fitur.md`. Pakai daftar itu untuk memastikan tidak ada yang terlewat.
+
 Setiap tahap menghasilkan APK yang bisa dipasang. Selesaikan satu, tunjukkan, baru lanjut. Seluruh tampilan dibuat ulang (sekitar 110 file), jadi ini tidak selesai dalam satu sesi.
 
 | Tahap | Isi | Layar |

@@ -348,6 +348,154 @@ Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa ya
 
 **Pelek dan ban (v2.12).** Pelek ada di tiga daftar: `rims`, `moreRims`, dan `gemRims` (`allRims` untuk semuanya). Yang punya `gems` hanya boleh dibayar dengan gems lewat `fitRim`. Ban dipisah: `parts` berisi ban bensin, `evTires` ban mobil listrik, dan `suits(model, part)` menentukan cocok atau tidak. Hemat baterainya dihitung di `rolled` (`engine.ts`) dan sisanya disimpan di `car.eased`. Gambar pelek baru satu lembar untuk semua mobil (`rim-<id>.webp`), ditarik ke ukuran roda lewat `car-rims.json`: lebar dan tingginya punya skala sendiri, jadi jangan memakai satu angka skala.
 
+<!-- fitur:awal -->
+<!-- Dibuat oleh .claude/skills/garasi-gembul-apk/scripts/fitur.mjs. Jangan diedit, ubah skripnya lalu jalankan lagi. -->
+
+## Daftar lengkap semua fitur
+
+Semua 104 fitur sampai v2.29. **Aturan** ada di `app/src/game`, **Layar** di `app/src/components/game`. Versi Windows belum dibuat, jadi daftar ini adalah semua yang harus dipindahkan ke Rust. Centang satu per satu dan cocokkan hasilnya dengan versi web. Rincian setiap versi dari v1.0 ada di `.claude/skills/garasi-gembul-apk/references/fitur.md`.
+
+### Inti permainan
+
+| Sejak | Fitur | Aturan | Layar | Yang harus tetap sama |
+|---|---|---|---|---|
+| v1.0 | Garasi: bengkel, toko, tingkat, dan simpanan | `catalog`, `engine`, `save`, `iso` | `garage`, `scene`, `jobs-window`, `windows` | Uang dan hadiah hanya berubah di `engine.ts`. Semua `id` katalog tersimpan di progres pemain |
+| v1.3 | Modifikasi, cat, part, dan gaya garasi | `catalog` | `parts`, `room-window`, `avatar-window` | Setiap part mengubah gambar mobil lewat lapisan yang sama |
+| v1.4 | Cadangkan dan Pulihkan | `save`, `api` | `backup` | File cadangan harus bisa dibuka di web, Android, dan Windows |
+| v1.6 | Perluasan garasi sampai 32 x 32 petak | `catalog` | `land-window` | Jangan tertukar dengan lahan usaha |
+| v1.7 | Gems, mata uang kedua | `catalog` | `gems-window` | Namanya `credits` di simpanan. Tidak ada uang sungguhan |
+| v1.8 | Karyawan garasi | `people` | `windows`, `jobs-window` | Semua orangnya karangan |
+| v1.42 | Keahlian kerja, 5 tingkat per pekerjaan | `mastery` | `jobs-window` | Dihitung dari pekerjaan yang sudah diambil bayarannya |
+| v1.43 | Barang penghasil koin | `till` | `till-window` | Terisi sekali, lalu menunggu dikosongkan |
+| v1.46 | Garasi dua lantai | `loft` | `loft-window`, `loft-room` | Mobil di lantai dua tidak punya tempat di bawah |
+| v1.48 | Level sampai 200 (100 sejak v1.48, 200 sejak v2.25) | `levels` | `level-window` | Isinya dibaca dari daftar lain, tidak ditulis dua kali |
+| v1.79 | Lapak khusus ban, cat, mesin, interior | `bays` | `jobs-window` | Setiap pekerjaan ada di tepat satu lapak |
+| v1.80 | Misi harian, mingguan, dan berantai | `tasks`, `quest` | `missions` | Levelnya dikunci saat hari dimulai |
+| v2.22 | Keuangan, biaya operasional, dan pajak | `tax` | `money-window` | Pajak paling banyak 15% dari pemasukan |
+| v1.0 | Dua bahasa, penghubung layar, dan riwayat versi | `i18n`, `store`, `versions` | `landing` | Semua teks ada versi Indonesia dan Inggris. Ketuk ganda dalam 0,6 detik diabaikan |
+
+### Mobil dan koleksi
+
+| Sejak | Fitur | Aturan | Layar | Yang harus tetap sama |
+|---|---|---|---|---|
+| v1.18 | My Own Cars, mobil 3D yang bisa diputar, dan cerita mobilnya | `car-facts` | `my-cars` | Mobil selalu model 3D asli yang tajam dan gembul |
+| v1.24 | Bensin dan servis setiap mobil | `catalog` | `car-care`, `energy` | Bagian servis diambil lewat `careFor(mobil)` |
+| v1.29 | Livery bawaan dan livery dari galeri | `livery`, `pictures` | `livery` | Gambar pemain disimpan di luar simpanan game |
+| v1.38 | Galeri mobil, kelangkaan, dan hadiah koleksi | `sets` | `gallery-window`, `sets-tab` | Yang belum dimiliki abu-abu. Hadiah koleksi sekali saja |
+| v1.39 | Upgrade bagian mesin | `motors` | `engine-parts` | Suara dan grafik tenaga ikut jenis mesinnya |
+| v1.40 | Dealer Ferrari | `dealer` | `dealer` | Mobil yang dipajang berganti setiap minggu |
+| v1.50 | Pelat nomor dan bonus cepat | `plates` | `plate-window` | Tampilan pelat dibeli sekali untuk semua mobil |
+| v1.51 | Cuci mobil sendiri | `wash` | `wash-window` | Berbeda dari usaha Cuci Mobil Kinclong |
+| v1.60 | Main ganti ban | `tires` | `tires` | Semua tekanan lewat `press` |
+| v1.69 | Sponsor | `sponsor` | `sponsor-window` | Merek karangan. Stikernya bagian dari tampilan mobil |
+| v1.85 | Rakit mesin 3D | `bench` | `bench-window` | Yang dikirim hanya daftar pilihan dan dua waktu tekan |
+| v1.89 | Uji tenaga (dyno) | `dyno` | `dyno-window` | Puncak grafik selalu sama dengan `carPower` |
+| v2.03 | Distrik EV, 107 mobil listrik dari 36 merek | `ev` | `ev-dealer` | Tidak masuk `allCars`, supaya undian lama tidak berubah |
+| v2.04 | Baterai, SPKLU, dan token listrik garasi | `charge` | `charge`, `spklu-window` | Baterai disimpan di `car.fuel` |
+| v2.14 | Layanan dealer: servis, promo, tukar tambah, test drive | `dealership`, `testdrive` | `dealer-hub`, `dealer-stage` | Test drive memakai mobil 3D aslinya, ketajamannya tidak boleh turun |
+| v2.16 | HRD di semua dealer | `hrd` | `hrd-room` | Satu bulan = satu minggu sungguhan |
+| v2.17 | Tas dan harga brosur terkunci | `bag` | `bag-window`, `brochure` | Harga beli di dealer selalu lewat `askOf` |
+| v2.20 | Distrik Bensin, 115 mobil dari 34 merek | `ice` | `ev-dealer` | Setiap merek punya gedungnya sendiri |
+| v2.27 | 13 dealer mobil sport dan 40 mobilnya | `sport` | `ev-dealer` | Dealer kelompok bisa menjual bensin dan listrik sekaligus |
+
+### Balapan
+
+| Sejak | Fitur | Aturan | Layar | Yang harus tetap sama |
+|---|---|---|---|---|
+| v1.1 | Drag race, kota lawan, tantangan, dan speedometer | `race`, `dare` | `race`, `dare`, `race-street`, `race-kind` | Kelas bensin dan listrik terpisah di semua balapan (v2.06) |
+| v1.11 | Liga mingguan | `league` | `league` | Poin lawan dihitung dari minggu dan jam |
+| v1.12 | Taruhan mobil | `bet` | `bet-tab` | Pemenang membawa pulang dua mobil |
+| v1.20 | Mode cerita, 20 bab | `story` | `story-page` | Urutan undian tidak boleh berubah |
+| v1.52 | Kru balap | `pit` | `pit-crew` | Setiap kru punya satu tugas di balapan |
+| v1.56 | Grand Prix tim | `prix` | `prix`, `prix-race` | 2 sampai 6 mobil, tiga balapan satu piala |
+| v1.57 | Kejuaraan balap | `champ` | `champ` | Lima balapan, tujuh lawan yang sama |
+| v1.58 | Balapan taruhan koin | `pot` | `pot` | Empat pembalap, pemenang mengambil semuanya |
+| v1.72 | Balapan drift | `drift` | `drift-window` | Seluruh balapan dihitung ulang dari `moves` |
+| v1.77 | Balapan lawan teman di dalam game | `duel` | `duel` | Temannya tetangga dan kenalan kopdar, bukan pemain lain |
+| v1.78 | Balapan oval dan pit stop | `oval` | `oval-window` | Gas hanya lepas oleh jari yang menekannya |
+| v1.87 | Drag jarak 500 m sampai 2 km | `strip` | `strip-window` | Simulasi 60 langkah per detik |
+| v2.18 | Karier NASCAR | `nascar`, `nascar-sim` | `nascar-window`, `nascar-race`, `nascar-hall` | Tidak boleh memakai jam atau angka acak dari sistem |
+| v2.19 | Karier Formula 1 | `f1` | `f1-window`, `f1-cars` | Champion Special F1 tidak pernah dijual |
+
+### Usaha milik pemain
+
+| Sejak | Fitur | Aturan | Layar | Yang harus tetap sama |
+|---|---|---|---|---|
+| v1.63 | Kota usaha, 10 jenis di 12 petak | `biz` | `biz-window` | Satu dari setiap jenis |
+| v1.83 | Mobil derek | `tow` | `tow-window` | Peta jalannya dihitung dari `seed` |
+| v1.91 | Taxi online | `taxi` | `taxi-window` | Tanpa batas harian. Menyetirnya selalu 3D |
+| v1.97 | Usaha travel Jakarta-Bandung | `travel` | `travel-window` | Mobil tidak pernah berangkat rugi |
+| v1.98 | Beli lahan di Toko, 13 usaha | `land` | `plot-window` | Nomor lahan tersimpan, jadi tambah hanya di belakang |
+| v1.99 | Sewa ambulans | `ambulance` | `ambulance-window` | Urutan enam ambulans tetap |
+| v2.00 | Nadh Truck | `trucks` | `truck-window` | Livery truk ikut penyewanya, bukan nama usahanya |
+| v2.02 | Garasi usaha dan 127 kendaraannya | `works` | `works-window`, `work-exhibit` | Dihitung, tidak disimpan |
+| v2.08 | Garasi Angkot | `angkot` | `angkot-window` | 19 model, 27 rute |
+| v2.09 | Terminal Bus, termasuk bus listrik (v2.10) | `bus` | `bus-window` | Dua armada terpisah. Bus yang jalan keluar dari garasinya |
+| v2.13 | Cuci Mobil Kinclong | `carwash` | `carwash-window` | Tidak ada cucian yang rugi |
+| v2.22 | Spesialis Audio Mobil | `audio` | `audio-window` | Dasar aturan semua toko sesudahnya |
+| v2.23 | Spesialis Desain Interior Mobil | `interior` | `interior-window` | Bahan dan warna disimpan di `car.interior` |
+| v2.24 | Ramai dan sepi di semua usaha | `crowd` | `garage` | Sepi tidak pernah berarti kosong |
+| v2.25 | Spesialis AC, 20 kendaraan sekaligus | `ac` | `ac-window` | Mode otomatis harus memberi hasil sama, sering atau jarang dilihat |
+| v2.26 | Nama usaha sendiri, toko, dan kegiatan | `names`, `kiosk` | `shop-corner` | Nama baru juga tampil di papan 3D |
+| v2.28 | Spesialis Kelistrikan Mobil | `volt` | `volt-window` | Lampu disimpan di `car.lamps` |
+| v2.28 | Karyawan di semua usaha: lowongan, wawancara, nego, resign, gajian | `staff` | `staff-room`, `money-window` | Jawaban nego tetap, memuat ulang tidak mengundi lagi |
+| v2.29 | Bengkel Mobil, 102 layanan dan 10 tempat | `repair` | `repair-window` | Token listrik dibayar di muka. Kalau habis, pekerjaan baru ditolak |
+| v2.29 | Rating semua usaha di Peta Gembul | `rating` | `rating-window` | Dihitung, tidak disimpan, dan tidak bisa dibeli |
+
+### Kota, teman, dan acara
+
+| Sejak | Fitur | Aturan | Layar | Yang harus tetap sama |
+|---|---|---|---|---|
+| v1.5 | Petualangan peta, rintangan, dan toko | `trail` | `trail-window`, `trail-map`, `trail-stops` | Peta berganti tiap 14 hari, dihitung dari jam |
+| v1.9 | Jalan-jalan dan antar barang | `catalog` | `tour-window`, `delivery` | Mobil yang pergi tidak bisa dipakai |
+| v1.10 | Kontes mobil | `show` | `events-window` | Juri memakai satu aturan untuk semua mobil |
+| v1.13 | Peta kunjungan dan tetangga | `hood` | `visit`, `city-map` | Kotanya gambar 3D yang sudah jadi (`public/city`) |
+| v1.14 | Kirim garasi ke teman | `share` | `friends-window` | Setiap isi file diperiksa dulu |
+| v1.15 | Acara musiman dan pesta Tahun Baru (v1.86) | `season`, `party` | `season-tab`, `party` | Berjalan sendiri setiap tahun |
+| v1.26 | Pameran mobil berkala | `expo` | `expo` | Jadwalnya dari kalender |
+| v1.27 | Pasar mobil | `market` | `market-window` | Harga naik turun menurut peminat |
+| v1.49 | Tempat rongsokan | `junkyard` | `junkyard` | Rongsokan dirakit sampai jadi mobil lagi |
+| v1.53 | Balai lelang | `auction` | `auction-hall` | Empat mobil setiap empat jam |
+| v1.55 | Kopdar, Sunmori, dan kotak surat | `kopdar`, `mail` | `kopdar`, `mail-window` | Surat disimpan sebagai jenis dan angka, bukan teks |
+| v1.64 | Tamu istimewa | `celeb` | `celeb-window`, `celeb-ride` | Semua tamunya karangan |
+| v1.65 | Garasi impian tetangga | `dream` | `dream-window` | Pilihan yang tidak terlihat bedanya tidak ikut |
+| v1.70 | Bioskop drive-in | `cinema` | `cinema-window`, `cinema-lot` | Film karangan |
+| v1.71 | Kuis berhadiah | `quiz` | `quiz-window` | Soal dan jawaban teman dihitung dari `seed` |
+| v1.73 | Kado untuk tetangga | `gifts` | `gift-window` | Kado baru hanya di akhir daftar |
+| v1.82 | Sewakan mobil | `rent` | `rent-window` | Mobil tidak pernah hilang atau rusak |
+| v1.90 | Sekolah mengemudi | `school` | `school-window` | 12 pelajaran, selalu 3D |
+| v2.01 | Asuransi mobil | `insure` | `insure-window`, `hit-panel` | Selalu ada jalan gratis |
+| v2.15 | Pameran Mobil Gembul tahunan | `fair` | `fair-window`, `fair-stage` | Semua cara menjual mobil memotong `promo` |
+| v2.16 | Kuis booth | `boothquiz` | `booth-quiz` | 49 daftar hadiah yang berbeda |
+| v2.17 | Teman Secret dan kontak | `secret`, `secret-friends` | `secret` | Orang sungguhan: ucapannya netral, perlu izin sebelum rilis |
+| v2.25 | Side job dan nego gaji | `sidejob` | `side-jobs` | Peluang selalu tertulis di tombolnya |
+| v2.26 | Arisan | `arisan` | `arisan-window` | Setiap orang pasti dapat satu kali |
+| v2.26 | Touring antar kota | `touring` | `touring-window` | Hanya di libur panjang |
+
+### Hadiah, profil, dan kenangan
+
+| Sejak | Fitur | Aturan | Layar | Yang harus tetap sama |
+|---|---|---|---|---|
+| v1.16 | Hadiah masuk tiap hari | `login` | `login-window` | Papan 7 hari dan 30 hari, keduanya berakhir dengan mobil |
+| v1.28 | Mystery Box | `spin` | `mystery-window`, `box-window` | Semua peluang tertulis. Mobilnya diundi saat roda mulai |
+| v1.37 | Gacha | `gacha` | `gacha-window` | Setiap tarikan diundi sendiri |
+| v1.54 | Halaman profil dan VIP | `profile`, `vip` | `profile-page`, `profile-stage` | VIP hanya dari koin dan gems yang dipakai |
+| v1.61 | Album foto | `album`, `album-shelf` | `album`, `photo-window` | Foto disimpan di luar simpanan game |
+| v1.62 | Paspor petualangan | `passport` | `passport-window`, `stamps` | Satu cap per tempat |
+| v1.66 | Toko oleh-oleh dan stiker | `stickers` | `sticker-window` | Id stiker tersimpan dan dipakai file teman |
+| v1.74 | Statistik dan rekor | `stats` | `stats-window` | Dicatat sekali di akhir setiap aksi |
+
+### Suasana, suara, dan layar
+
+| Sejak | Fitur | Aturan | Layar | Yang harus tetap sama |
+|---|---|---|---|---|
+| v1.32 | Musik, efek suara, dan lagu sendiri | `sound`, `synth`, `songs` | `music-window` | Paling banyak 20 lagu pemain |
+| v1.35 | Lima musim dan cuaca | `climate` | `climate-window`, `weather` | Berbeda dari `season.ts` (acara kalender) |
+| v1.81 | Siang dan malam | `daytime` | `climate-window` | Hanya tampilan, tanpa hadiah |
+| v2.21 | Pas di HP, tegak dan miring | `screen` | `screen-tools` | Diperiksa di 360 x 786 dan 786 x 360 |
+
+<!-- fitur:akhir -->
+
 ## Membangun
 
 **Di Windows.** Pasang Rust dari https://rustup.rs dan Visual Studio Build Tools dengan pilihan "Desktop development with C++". Lalu:
