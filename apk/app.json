@@ -2,13 +2,13 @@
   "expo": {
     "name": "Garasi Gembul",
     "slug": "garasi-gembul",
-    "version": "2.28.0",
+    "version": "2.29.0",
     "orientation": "default",
     "experiments": { "tsconfigPaths": false },
     "icon": "../app/public/icon.png",
     "android": {
       "package": "com.nadhirtown.garasigembul",
-      "versionCode": 9,
+      "versionCode": 10,
       "allowBackup": true,
       "adaptiveIcon": { "foregroundImage": "../app/public/icon.png", "backgroundColor": "#0c3c74" },
       "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.CAMERA"]

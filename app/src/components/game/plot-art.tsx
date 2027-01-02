@@ -6,13 +6,13 @@ import { landOf, type LandId, type Plot } from "@/game/land";
 import { CUT, lots, VIEW } from "../../../scripts/city/plan.js";
 
 /** In the order of public/city/lots.webp: the finished businesses, then the three steps of a building site. */
-const sheet: LandId[] = ["travel", "taxi", "tow", "hospital", "truck", "angkot", "bus", "wash", "audio", "interior", "ac", "volt"];
-const picture = (id: LandId, step: number): CSSProperties => { const i = step > 2 ? sheet.indexOf(id) : sheet.length + step; return { backgroundImage: `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}city/lots.webp)`, backgroundSize: "500% 300%", backgroundPosition: `${((i % 5) / 4) * 100}% ${Math.floor(i / 5) * 50}%` }; };
+const sheet: LandId[] = ["travel", "taxi", "tow", "hospital", "truck", "angkot", "bus", "wash", "audio", "interior", "ac", "volt", "repair"];
+const picture = (id: LandId, step: number): CSSProperties => { const i = step > 2 ? sheet.indexOf(id) : sheet.length + step; return { backgroundImage: `url(${process.env.NEXT_PUBLIC_ASSETS ?? "/"}city/lots.webp)`, backgroundSize: "500% 400%", backgroundPosition: `${((i % 5) / 4) * 100}% ${(Math.floor(i / 5) / 3) * 100}%` }; };
 /** Lets the tests see what stands there. */
 const mark = (id: LandId, step: number) => (step > 2 ? { "data-building": id } : { "data-site": id, "data-step": step });
 
-const high: Record<LandId, number> = { taxi: 3.5, travel: 2.9, tow: 2.4, hospital: 3.2, truck: 2.3, angkot: 2.4, bus: 2.5, wash: 2.6, audio: 3.7, interior: 3.6, ac: 3.9, volt: 3.9 };
-/** The last three lots have the name of a rival right behind their roofs, so there the pin hangs in front of the building. */
+const high: Record<LandId, number> = { taxi: 3.5, travel: 2.9, tow: 2.4, hospital: 3.2, truck: 2.3, angkot: 2.4, bus: 2.5, wash: 2.6, audio: 3.7, interior: 3.6, ac: 3.9, volt: 3.9, repair: 3.9 };
+/** The last four lots have the name of a rival right behind their roofs, so there the pin hangs in front of the building. */
 const LOW = 9;
 /** Where the pin of a business floats. */
 export const pinAt = (p: Plot): [number, number, number] => [lots[p.spot].x - 0.5, lots[p.spot].y - 0.5, p.spot >= LOW ? 0.4 : high[p.id]];

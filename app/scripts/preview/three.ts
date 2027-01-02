@@ -8,6 +8,7 @@ export { createTaxi } from "../taxi/live.js";
 export { createCarWash } from "../carwash/live.js";
 export { createAcShop } from "../ac/live.js";
 export { createLampStage, createVoltShop } from "../volt/live.js";
+export { createRepairShop } from "../repair/live.js";
 export { createAudioShop, createGear } from "../audio/live.js";
 export { createCabin, createInteriorShop } from "../interior/live.js";
 export { createDealer } from "../dealer/live.js";

@@ -233,6 +233,8 @@ Sejak v2.27 ada 13 dealer mobil sport di peta, menurut daftar pemilik. Buka **Pe
 
 Sejak v2.28 ada **Spesialis Kelistrikan Mobil** (level 9). Beli lahannya di Toko, percepat dengan gems kalau mau, lalu buka dari peta. Sampai 10 mobil sekaligus, 31 layanan, 9 macam lampu dari 17 merek, lampu eksklusif khusus gems, promo di tanggal acak, dan tagihan bulanan. Semua usaha juga punya karyawan sungguhan: lowongan, surat lamaran, wawancara, nego gaji, minta naik gaji, resign, dan gajian setiap bulan (satu minggu sungguhan).
 
+Sejak v2.29 ada **Bengkel Mobil** milik sendiri (level 10). Beli lahannya di Toko, tunggu 24 jam atau percepat dengan gems, lalu buka dari peta. 102 layanan untuk mobil, truk, dan bus, 1 sampai 10 kendaraan sekaligus mengikuti keramaian, listrik token yang bisa habis, komplain dengan rekaman kamera, tip, dan bonus akhir bulan. Di semua usaha kamu bisa menaikkan gaji dan memberi bonus, dan semua usaha punya rating di Peta Gembul.
+
 | Dealer | Mobil |
 |---|---|
 | Ferrari Showroom & Service | 12Cilindri, Purosangue, Roma, 296 GTB, SF90 Stradale |

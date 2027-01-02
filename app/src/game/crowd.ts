@@ -17,7 +17,7 @@ export const levels: Text[] = [["Sepi", "Quiet"], ["Biasa", "Normal"], ["Ramai",
 export const eager = [1, 1, 1.05, 1.1] as const;
 
 /** Every business changes at another minute, and draws its own luck. */
-const own: Record<LandId, number> = { taxi: 1, travel: 2, tow: 3, hospital: 4, truck: 5, angkot: 6, bus: 7, wash: 8, audio: 9, interior: 10, ac: 11, volt: 12 };
+const own: Record<LandId, number> = { taxi: 1, travel: 2, tow: 3, hospital: 4, truck: 5, angkot: 6, bus: 7, wash: 8, audio: 9, interior: 10, ac: 11, volt: 12, repair: 13 };
 const slotOf = (id: LandId, now: number) => Math.floor((now / MIN + own[id] * CROWD.step) / CROWD.slot);
 /** When the luck of now ends. */
 export const luckEnds = (id: LandId, now: number) => ((slotOf(id, now) + 1) * CROWD.slot - own[id] * CROWD.step) * MIN;
@@ -40,6 +40,7 @@ export function momentOf(id: LandId, now: number): Moment {
     case "wash": return isWet(now) ? less(["Cuaca basah, malas cuci mobil", "Wet weather, nobody washes a car"]) : h < 6 || h >= 22 ? less(night) : off ? more(off) : { n: 0 };
     case "ac": return h < 6 || h >= 22 ? less(night) : h >= 11 && h < 16 ? more(["Siang terik, semua cari AC dingin", "A hot afternoon, everybody wants cold air"]) : off ? more(off) : { n: 0 };
     case "volt": return h < 6 || h >= 22 ? less(night) : isWet(now) ? more(["Cuaca basah, banyak yang korslet", "Wet weather, many short circuits"]) : rush ? more(going) : off ? more(off) : { n: 0 };
+    case "repair": return h < 6 || h >= 22 ? less(night) : off ? more(["Libur, waktunya servis", "A day off, time for a service"]) : rush ? more(going) : { n: 0 };
     case "audio": case "interior": return h < 7 || h >= 22 ? less(night) : off ? more(off) : { n: 0 };
     default: return h < 5 ? less(night) : off ? more(off) : { n: 0 };
   }

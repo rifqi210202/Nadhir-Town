@@ -22,6 +22,7 @@
     "carwash": "node scripts/carwash/render.mjs",
     "ac": "node scripts/ac/render.mjs",
     "volt": "node scripts/volt/render.mjs",
+    "repair": "node scripts/repair/render.mjs",
     "trucks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/trucks/render.mjs",
     "insure": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/insure/render.mjs",
     "works": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/works/render.mjs",

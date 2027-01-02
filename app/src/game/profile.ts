@@ -186,6 +186,7 @@ export const titles: Title[] = [
   { id: "eternal", name: ["Legenda Garasi", "Garage Legend"], rarity: "legendary", how: ["Capai level 100", "Reach level 100"], target: 100, of: (s) => s.level },
   { id: "polar", name: ["Penguasa Kutub", "Ruler of the Poles"], rarity: "epic", how: ["Selesaikan 500 servis AC", "Finish 500 AC services"], target: 500, of: n("ac_done") },
   { id: "voltage", name: ["Raja Setrum", "Voltage King"], rarity: "epic", how: ["Selesaikan 500 mobil di bengkel kelistrikan", "Finish 500 cars at the electrics shop"], target: 500, of: n("volt_done") },
+  { id: "workshop", name: ["Juragan Bengkel", "Workshop Boss"], rarity: "epic", how: ["Selesaikan 500 kendaraan di bengkel mobilmu", "Finish 500 vehicles at your workshop"], target: 500, of: n("repair_done") },
   { id: "dealmaker", name: ["Jago Nego", "Master of Deals"], rarity: "rare", how: ["Menangkan 10 nego gaji di atas tarif normal", "Win 10 pay talks above the usual rate"], target: 10, of: n("side_deal") },
   { id: "beyond", name: ["Dewa Garasi", "Garage Deity"], rarity: "legendary", how: ["Capai level 200", "Reach level 200"], target: cat.MAX_LEVEL, of: (s) => s.level },
 ];

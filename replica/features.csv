@@ -165,5 +165,7 @@ Wheelspin at the start of a race,racing,should,yes,yes,"S13; hold the gas and le
 "Sports car dealers: 13 buildings on the map, 40 cars (26 new) with petrol and electric at one dealer, all in the gallery and the market",dealers,must,unknown,yes,"S201 and S202, v2.27, owner request with a spreadsheet of dealers and cars"
 "Car electrics business: ten cars at once, 31 services, 9 lamp upgrades from 17 brands, exclusive lamps and tools for gems, random promotions and a monthly bill",business,must,unknown,yes,"S203 to S205, v2.28, owner request"
 "Staff in every business: vacancies, letters, interviews, pay talks, moods, raises, notice and a monthly payday",business,must,unknown,yes,"S206 and S207, v2.28, owner request"
+"Car workshop business: 102 services for cars, trucks and coaches, one to ten at once by the crowd, prepaid power that runs out, complaints with a camera, tips and month-end bonuses",business,must,unknown,yes,"S208 to S212, v2.29, owner request"
+"Map ratings with reviews for every business, and raises and bonuses for all staff",business,must,unknown,yes,"S213 and S206, v2.29, owner request"
 "Homes on the map for the race tracks and the workshop games",places,could,unknown,no,"idea offered 2026-12-28"
 "A reminder to make a backup, and one board with everything you can do today",progression,should,unknown,no,"idea offered 2026-12-28"

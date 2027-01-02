@@ -447,6 +447,8 @@ export const files: Record<string, number> = {
   "insure/mascots.webp": require("../../../app/public/insure/mascots.webp"),
   "interior/pieces.webp": require("../../../app/public/interior/pieces.webp"),
   "interior/station.webp": require("../../../app/public/interior/station.webp"),
+  "repair/station.webp": require("../../../app/public/repair/station.webp"),
+  "repair/tools.webp": require("../../../app/public/repair/tools.webp"),
   "sound/cheer.mp3": require("../../../app/public/sound/cheer.mp3"),
   "sound/count.mp3": require("../../../app/public/sound/count.mp3"),
   "sound/crowd.mp3": require("../../../app/public/sound/crowd.mp3"),

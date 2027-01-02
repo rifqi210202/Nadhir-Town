@@ -1,6 +1,6 @@
 // The people who work in the player's businesses, and how that goes in real life: an advertisement, letters that come in over hours, an interview, a talk about the pay, a first month on trial, moods, raises, notice, and payday once a month.
 // The owner of the game asked for recruiting, vacancies and resignations "like in the real world", for a talk about the pay, for somebody new when somebody leaves, and for payday every month in every business.
-// The four specialists (audio, interior, AC, electrics) pay their wages with their monthly bill. The other eight have a small team of their own here, with a payday of its own. Every draw follows from the player's number, the month and the person, so opening the game again changes nothing.
+// The five with books of their own (audio, interior, AC, electrics, the car workshop) pay their wages with their monthly bill. The other eight have a small team of their own here, with a payday of its own. Every draw follows from the player's number, the month and the person, so opening the game again changes nothing.
 import { specs } from "./ac.ts";
 import { dueAt, roles as shopRoles, stopped, wageFor } from "./audio.ts";
 import type { State } from "./engine.ts";
@@ -8,23 +8,24 @@ import { hash } from "./ev.ts";
 import { crew as trades } from "./interior.ts";
 import { landOf, lands, standing, type LandId } from "./land.ts";
 import { weekEnd, weekOf } from "./league.ts";
+import { repairRoles } from "./repair.ts";
 import { voltRoles } from "./volt.ts";
 
 type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** `tries`: offers in a talk. `web`: what an advertisement on the internet costs. `notice`: how long somebody stays after giving notice. `trial`: the first month, without severance. `cap`: wages of the eight businesses with a payday of their own are never more than this share of what the business earned. `perk`: regular customers a good team brings, as a share of that. */
-export const STAFF = { tries: 3, web: 60, notice: 2 * DAY, trial: 7 * DAY, answer: 3 * DAY, ad: 2 * DAY, cap: 0.12, perk: 0.15, grace: 3 * DAY, log: 40, offers: [80, 90, 100, 110, 120] as const, raises: [5, 10, 20] as const, rates: [90, 100, 115] as const } as const;
+export const STAFF = { tries: 3, web: 60, notice: 2 * DAY, trial: 7 * DAY, answer: 3 * DAY, ad: 2 * DAY, cap: 0.12, perk: 0.15, grace: 3 * DAY, log: 40, offers: [80, 90, 100, 110, 120] as const, raises: [5, 10, 20] as const, rates: [90, 100, 115] as const, gifts: [10, 25, 50] as const } as const;
 
 export type Role = { id: string; name: Text; says: Text; pay: number; step: number; most: number };
 /** Everybody who works for you, whatever the business. The AC shop writes `spec` for the work, the others `role`. */
-export type Person = { who: number; role?: string; spec?: string; skill: number; pay: number; since: number; /** 0 to 100. */ mood?: number; /** They asked for this pay, and wait for an answer until then. */ ask?: { pay: number; until: number }; /** They gave notice: the day they go, why, and whether you tried to keep them. */ quit?: { at: number; why: number; tried?: true }; /** The month of the last talk about pay. */ talk?: number };
+export type Person = { who: number; role?: string; spec?: string; skill: number; pay: number; since: number; /** 0 to 100. */ mood?: number; /** They asked for this pay, and wait for an answer until then. */ ask?: { pay: number; until: number }; /** They gave notice: the day they go, why, and whether you tried to keep them. */ quit?: { at: number; why: number; tried?: true }; /** The month of the last talk about pay. */ talk?: number; /** The months of the last raise and the last bonus that came from you. */ up?: number; gift?: number };
 export type Ad = { role: string; at: number; web: boolean; /** In percent of the usual pay. */ rate: number; /** How many people it draws, in percent. */ pull: number };
 /** A talk with somebody who applied. `left` is 0 when they went home. `counter` is what they want after a no. */
 export type Talk = { who: number; left: number; n: number; met?: true; last?: number; counter?: number; at: number };
 export type Bill = { week: number; in: number; wage: number; perk: number; due: number; paid?: number; fine?: number };
 export type Room = { rep: number; ads: Ad[]; talks: Talk[] };
 export type House = { staff: Person[]; /** What the business brought in this month. */ took: number; /** Owed to people who left. */ owe: number; bills: Bill[] };
-export type LogKind = "in" | "walk" | "notice" | "left" | "stay" | "ask" | "raise" | "no" | "up" | "fired";
+export type LogKind = "in" | "walk" | "notice" | "left" | "stay" | "ask" | "raise" | "no" | "up" | "fired" | "bonus" | "warn";
 export type Entry = { at: number; id: LandId; k: LogKind; who: number; role: string; pay?: number; why?: number };
 export type PlainId = "taxi" | "travel" | "tow" | "hospital" | "truck" | "angkot" | "bus" | "wash";
 export type Hr = { seed: number; /** The month everybody was looked at last. */ week: number; rooms: Partial<Record<LandId, Room>>; houses: Record<PlainId, House>; auto: boolean; log: Entry[]; /** How much of the log you have seen. */ seen: number };
@@ -43,7 +44,7 @@ const plain: Record<PlainId, Role[]> = {
 const shop = shopRoles.map((x): Role => ({ ...x }));
 /** The work there is at every business, and how many people it can have. */
 export const roleBook: Record<LandId, Role[]> = {
-  ...plain, audio: shop, interior: shop.map((x) => ({ ...x, name: trades[x.id as "tech"].name, says: trades[x.id as "tech"].says })), ac: specs.map((x) => ({ id: x.id, name: x.name, says: x.says, pay: 110, step: 45, most: 8 })), volt: voltRoles,
+  ...plain, audio: shop, interior: shop.map((x) => ({ ...x, name: trades[x.id as "tech"].name, says: trades[x.id as "tech"].says })), ac: specs.map((x) => ({ id: x.id, name: x.name, says: x.says, pay: 110, step: 45, most: 8 })), volt: voltRoles, repair: repairRoles,
 };
 /** The AC shop has eight places for any mix of people. */
 const most: Partial<Record<LandId, number>> = { ac: 8 };
@@ -80,12 +81,12 @@ export const usual = (id: LandId, role: string, skill: number, now: number) => {
 const house = (seed: number, id: PlainId): House => ({ staff: plain[id].flatMap((x) => Array.from({ length: x.most }, (_, i): Person => { const who = hash(`${seed}:${id}:first:${x.id}:${i}`) || 1, skill = 2 + (Math.floor(who / 13) % 2); return { who, role: x.id, skill, pay: ten(x.pay + x.step * skill), since: 0, mood: 60 + (who % 15) }; })), took: 0, owe: 0, bills: [] });
 export const newHr = (from: number): Hr => { const seed = (from * 29 + 83) % 2_147_483_647; return { seed, week: 0, rooms: {}, houses: Object.fromEntries(plainIds.map((id) => [id, house(seed, id)])) as Record<PlainId, House>, auto: true, log: [], seen: 0 }; };
 
-type S = Pick<State, "hr" | "audio" | "interior" | "ac" | "volt" | "land">;
+type S = Pick<State, "hr" | "audio" | "interior" | "ac" | "volt" | "repair" | "land">;
 const NEW: Room = { rep: 55, ads: [], talks: [] };
 export const roomOf = (s: Pick<State, "hr">, id: LandId): Room => s.hr.rooms[id] ?? NEW;
 const open = (s: Pick<State, "hr">, id: LandId) => (s.hr.rooms[id] ??= { rep: NEW.rep, ads: [], talks: [] });
 /** The people of a business, the same list that its own file reads. */
-export const teamOf = (s: S, id: LandId): Person[] => (isPlain(id) ? s.hr.houses[id].staff : s[id as "audio" | "interior" | "ac" | "volt"].staff);
+export const teamOf = (s: S, id: LandId): Person[] => (isPlain(id) ? s.hr.houses[id].staff : s[id as "audio" | "interior" | "ac" | "volt" | "repair"].staff);
 const setTeam = (s: S, id: LandId, list: Person[]) => { if (isPlain(id)) s.hr.houses[id].staff = list; else (s[id as "audio"] as { staff: Person[] }).staff = list; };
 export const roomFor = (s: S, id: LandId, role: string) => { const team = teamOf(s, id); return Math.max(0, Math.min(roleOf(id, role).most - team.filter((p) => doing(p) === role).length, placesOf(id) - team.length)); };
 const note = (s: Pick<State, "hr">, e: Entry) => { s.hr.log = [e, ...s.hr.log].slice(0, STAFF.log); s.hr.seen = Math.min(s.hr.seen, STAFF.log); };
@@ -156,6 +157,13 @@ export function answer(s: S, id: LandId, p: Person, how: "yes" | "half" | "no", 
   if (how !== "no") p.pay = how === "yes" ? want : Math.max(p.pay + 10, ten(p.pay + more / 2)); p.mood = clamp(moodOf(p) + (how === "yes" ? 14 : ok ? 4 : how === "half" ? -4 : -14), 5, 98); fresh(s); note(s, { at: now, id, k: how === "no" ? "no" : "raise", who: p.who, role: doing(p), pay: p.pay }); return ok;
 }
 
+/** A raise nobody asked for, once a month. Somebody who waits for an answer about less than this has it now. */
+export function giveRaise(s: S, id: LandId, p: Person, by: number, now: number) { p.pay = raised(p, by); p.up = p.talk = weekOf(now); if (p.ask && p.pay >= p.ask.pay) delete p.ask; p.mood = clamp(moodOf(p) + 4 + by, 5, 98); fresh(s); note(s, { at: now, id, k: "raise", who: p.who, role: doing(p), pay: p.pay }); }
+export const giftOf = (p: Pick<Person, "pay">, by: number) => Math.max(5, Math.round((p.pay * by) / 500) * 5);
+/** A bonus from the boss, once a month, paid at once. */
+export function giveBonus(s: S, id: LandId, p: Person, by: number, now: number) { const coins = giftOf(p, by); p.gift = weekOf(now); p.mood = clamp(moodOf(p) + 4 + Math.round(by / 3), 5, 98); fresh(s); note(s, { at: now, id, k: "bonus", who: p.who, role: doing(p), pay: coins }); return coins; }
+export const warned = (s: S, id: LandId, p: Person, now: number) => { fresh(s); note(s, { at: now, id, k: "warn", who: p.who, role: doing(p) }); };
+
 /** One month goes by for one business that worked: moods follow the pay, the bills and luck, some learn, some ask for more, and now and then one gives notice. */
 function turn(s: S, id: LandId, week: number, now: number) {
   const team = teamOf(s, id), room = open(s, id), cheer = team.some((p) => traitOf(p.who).id === "cheer") ? 3 : 0, late = isPlain(id) ? s.hr.houses[id].bills.some((b) => b.paid === undefined && now > b.due) : stopped(s[id as "audio"], now), short = 1 - team.length / placesOf(id); let gone = 0;
@@ -186,7 +194,7 @@ export function settleStaff(s: S, now: number) {
   h.week = week;
 }
 /** The staff as it is now, without changing the save. */
-export const staffNow = <T extends S>(s: T, now: number): T => { if (weekOf(now) <= s.hr.week && !lands.some(({ id }) => teamOf(s, id).some((p) => p.quit && now >= p.quit.at))) return s; const x = structuredClone({ hr: s.hr, audio: s.audio, interior: s.interior, ac: s.ac, volt: s.volt, land: s.land }); settleStaff(x, now); return { ...s, ...x }; };
+export const staffNow = <T extends S>(s: T, now: number): T => { if (weekOf(now) <= s.hr.week && !lands.some(({ id }) => teamOf(s, id).some((p) => p.quit && now >= p.quit.at))) return s; const x = structuredClone({ hr: s.hr, audio: s.audio, interior: s.interior, ac: s.ac, volt: s.volt, repair: s.repair, land: s.land }); settleStaff(x, now); return { ...s, ...x }; };
 /** A late payday costs a tenth more, and the regular customers are gone. */
 export const payFine = (b: Bill, now: number) => (b.paid === undefined && now > b.due ? Math.ceil(b.wage * 0.1) : b.fine ?? 0);
 export const unpaidWages = (s: Pick<State, "hr">) => plainIds.flatMap((id) => s.hr.houses[id].bills.filter((b) => b.paid === undefined).map((b) => ({ id, b })));
@@ -196,7 +204,7 @@ export const staffName = (id: LandId): Text => landOf(id).name;
 
 const whole = (n: unknown, top = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && (n as number) >= 0 && (n as number) <= top, big = 2 ** 32, opt = (n: unknown, top?: number) => n === undefined || whole(n, top);
 /** The part of a person that is the same in every business. */
-export const isPerson = (p: Person) => !!p && whole(p.who, big) && p.who > 0 && whole(p.skill, 5) && p.skill > 0 && whole(p.pay, 1e5) && whole(p.since) && opt(p.mood, 100) && opt(p.talk) && (p.ask === undefined || (!!p.ask && whole(p.ask.pay, 1e5) && whole(p.ask.until))) && (p.quit === undefined || (!!p.quit && whole(p.quit.at) && whole(p.quit.why, reasons.length - 1) && (p.quit.tried === undefined || p.quit.tried === true)));
+export const isPerson = (p: Person) => !!p && whole(p.who, big) && p.who > 0 && whole(p.skill, 5) && p.skill > 0 && whole(p.pay, 1e5) && whole(p.since) && opt(p.mood, 100) && opt(p.talk) && opt(p.up) && opt(p.gift) && (p.ask === undefined || (!!p.ask && whole(p.ask.pay, 1e5) && whole(p.ask.until))) && (p.quit === undefined || (!!p.quit && whole(p.quit.at) && whole(p.quit.why, reasons.length - 1) && (p.quit.tried === undefined || p.quit.tried === true)));
 const list = (x: unknown, top: number) => Array.isArray(x) && x.length <= top;
 export const isHr = (x: unknown): x is Hr => {
   const h = x as Hr; if (!h || typeof h !== "object" || ![h.seed, h.week, h.seen].every((n) => whole(n)) || typeof h.auto !== "boolean" || !h.rooms || typeof h.rooms !== "object" || !h.houses || typeof h.houses !== "object" || !list(h.log, STAFF.log)) return false;

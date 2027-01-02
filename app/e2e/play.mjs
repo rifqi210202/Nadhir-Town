@@ -17,6 +17,7 @@ import { f1 } from "./f1.mjs";
 import { petrol, petrolCity } from "./petrol.mjs";
 import { sport } from "./sport.mjs";
 import { volt } from "./volt.mjs";
+import { repair } from "./repair.mjs";
 import { nascar } from "./nascar.mjs";
 import { hrd } from "./hrd.mjs";
 import { secret } from "./secret.mjs";
@@ -155,9 +156,9 @@ async function keepUp({ ctx, page, errors, check, shot, save, patch, menu, butto
 const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]];
 const lanes = Number(process.env.LANES) || Math.max(2, cpus().length);
 // PART=people plays only that part.
-for (const parts of [[more, android, people, tune, electric, dealers, fair, nascar, f1, petrol, petrolCity, sport, volt, hrd, secret, wheels, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
+for (const parts of [[more, android, people, tune, electric, dealers, fair, nascar, f1, petrol, petrolCity, sport, volt, repair, hrd, secret, wheels, start, keepUp], [music]].map((list) => list.filter((p) => !process.env.PART || p.name === process.env.PART))) {
   const queue = parts.flatMap((part) => sizes.map((size) => [part, size])), runs = [], run = async (part, [kind, options]) => {
-    const helpers = await open(part === people || part === wheels || part === nascar || part === f1 || part === petrol || part === sport || part === volt || part === petrolCity ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
+    const helpers = await open(part === people || part === wheels || part === nascar || part === f1 || part === petrol || part === sport || part === volt || part === repair || part === petrolCity ? browser3d : browser, shots, kind, part === start ? options : { ...options, reducedMotion: "reduce" }, url);   // endless animations cost a lot without a graphics card; the first part keeps them
     if (part !== more && part !== music) await helpers.page.addInitScript(() => localStorage.getItem("garage-sound") ?? localStorage.setItem("garage-sound", '{"music":false,"effects":false}'));   // eight tunes at once are too much for a small machine
     return part(helpers).catch(async (e) => { const on = await helpers.page.evaluate(() => (document.querySelector("[role=dialog]") ?? document.body).innerText.replace(/\s+/g, " ").slice(0, 500)).catch(() => "?"); throw new Error(`${kind}, ${part.name}: ${String(e).slice(0, 380)} ON SCREEN: ${on}`); });
   };

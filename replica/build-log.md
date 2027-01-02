@@ -1373,6 +1373,16 @@ Owner request: realistic recruiting, vacancies and resignations; land bought in 
 
 Android has no JIT, so the 3D lot of this shop first took too long to build there. `simply(make)` in `scripts/towns/toys.js` builds the small parts with fewer segments, and `melt` in `scripts/carwash/parts.js` (shared with the car wash, the audio shop and the AC shop) now works straight on the number arrays, with the same result.
 
+## v2.29: the car workshop, and stars for every business
+
+Owner request: a workshop of his own, land from the shop and gems to hurry it, as many services as possible with electrics and air conditioning, ten at once or one by one by the crowd, hiring, firing, raises and bonuses, promotions on random dates, trucks and coaches at other prices, electricity tokens that run out, complaints that can cost somebody the job, tips, a month-end bonus, and map ratings for all businesses.
+
+- `repair.ts` follows `volt.ts`. Power is not on the monthly bill: tokens are paid in advance, and the meter drains by the minute and by the job. An empty meter stops new work only. An empty purse gets 5 kWh a day, so nobody is locked out.
+- Tips go to the mechanic and lift the mood; they never reach the till. The month-end bonus needs an average of 4.2 stars.
+- A complaint is true in seven of ten cases. The camera must be watched first. Unacceptable behaviour, or a third warning, ends the contract without severance.
+- `rating.ts` stores nothing. The stars of each business come from its own work, team and bills. The app on the map is called Peta Gembul, because the name and logo of a real map service belong to somebody else.
+- Measured: four hours by itself serve 42 vehicles for 14,511 coins profit with 232 kWh. Prices, wages and chances are first guesses.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

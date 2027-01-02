@@ -111,7 +111,7 @@ export type Customer = { id: number; model: string; paint: string; item: ItemId;
 export type Job = { bay: number; /** The minute the customer came, or 0 for a car of your own. */ id: number; car?: string; model: string; paint: string; item: ItemId; brand: BrandId; by: number; start: number; end: number; price: number; parts: number; kwh: number; stars: number; tip: number };
 /** What happened in this month so far. `wage` is what is owed to people who already left. */
 export type Use = { week: number; jobs: number; in: number; parts: number; kwh: number; wage: number };
-export type Bill = { week: number; jobs: number; in: number; parts: number; power: number; care: number; wage: number; /** Only on a bill of the AC shop, see ac.ts. */ freon?: number; rent?: number; /** Only on a bill of the car electrics shop, see volt.ts. */ tax?: number; scan?: number; waste?: number; due: number; paid?: number; fine?: number };
+export type Bill = { week: number; jobs: number; in: number; parts: number; power: number; care: number; wage: number; /** Only on a bill of the AC shop, see ac.ts. */ freon?: number; rent?: number; /** Only on a bill of the car electrics shop, see volt.ts. */ tax?: number; scan?: number; waste?: number; /** Only on a bill of the car workshop, see repair.ts: for people who did good work. */ bonus?: number; due: number; paid?: number; fine?: number };
 /** A shop with bays, a team and books. The interior shop is one as well, with jobs of its own, see interior.ts. */
 export type Shop<J> = { seed: number; jobs: J[]; /** Customers who were served and could still be waiting. */ served: number[]; done: number; stars: number; staff: Staff[]; open: Vacancy[]; use: Use; /** The newest first. */ bills: Bill[]; /** Pays the bills by itself. */ auto: boolean };
 export type AudioShop = Shop<Job>;
@@ -174,7 +174,7 @@ export function costsOf(w: Pick<AudioShop, "use" | "staff">, now: number) {
   const share = spanOf(0, now, u.week), power = Math.ceil((AUDIO.idle * share + AUDIO.each * w.staff.length * share + u.kwh) * kwhPrice), care = Math.round(AUDIO.care * share) + AUDIO.rag * u.jobs, wage = u.wage + w.staff.reduce((n, p) => n + wageFor(p, u.week, now), 0);
   return { power, care, wage, total: power + care + wage };
 }
-export const billSum = (b: Pick<Bill, "power" | "care" | "wage" | "freon" | "rent" | "tax" | "scan" | "waste">) => b.power + b.care + b.wage + (b.freon ?? 0) + (b.rent ?? 0) + (b.tax ?? 0) + (b.scan ?? 0) + (b.waste ?? 0);
+export const billSum = (b: Pick<Bill, "power" | "care" | "wage" | "freon" | "rent" | "tax" | "scan" | "waste" | "bonus">) => b.power + b.care + b.wage + (b.freon ?? 0) + (b.rent ?? 0) + (b.tax ?? 0) + (b.scan ?? 0) + (b.waste ?? 0) + (b.bonus ?? 0);
 export const fineFor = (b: Bill, now: number) => (b.paid === undefined && now > b.due ? Math.ceil(billSum(b) * AUDIO.fine) : b.fine ?? 0);
 export const unpaid = (w: Pick<AudioShop, "bills">) => w.bills.filter((b) => b.paid === undefined);
 /** With a bill that is too late the power is off: cars that are being worked on are finished, but no new one can start. */

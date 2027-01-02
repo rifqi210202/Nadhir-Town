@@ -128,6 +128,8 @@ Pasang paket dengan `npx expo install` supaya versinya cocok dengan Expo yang di
 | `ice.ts` | 115 mobil bensin dan 34 dealernya di Distrik Bensin: merek, mesin, harga, dan mobil yang dipajang hari ini | apa adanya. Tidak masuk `allCars`, sama seperti mobil listrik |
 | `sport.ts` | 13 dealer mobil sport dan 40 mobilnya, 26 di antaranya baru: dealer mana menjual apa, dan yang dipajang hari ini | apa adanya. Mobilnya tetap di `ice.ts` dan `ev.ts`. Rinciannya di Dealer mobil sport (v2.27) |
 | `volt.ts` | Spesialis Kelistrikan Mobil: 31 layanan, 9 lampu, 17 merek, promo, biaya, dan mode otomatis | apa adanya |
+| `repair.ts` | Bengkel Mobil: 102 layanan, kendaraan, token listrik, promo, komplain, tip, bonus, dan mode otomatis | apa adanya |
+| `rating.ts` | Bintang dan ulasan semua usaha di Peta Gembul, dihitung, tidak disimpan | apa adanya |
 | `staff.ts` | Karyawan semua usaha: lowongan, pelamar, wawancara, nego, semangat, resign, dan gajian | apa adanya |
 | `ev.ts`, `charge.ts` | 107 mobil listrik dan 36 dealernya, baterai, servisnya, SPKLU tiga kecepatan, alat cas di garasi, dan token listrik prabayar | apa adanya. Baterai disimpan di `car.fuel`. Mengecas lewat `refuel` dengan `from`: `spklu` (tambah `speed` dan `gems`), `home`, atau `dealer`. Token lewat `buyToken`, isi meterannya di `state.power`, dan nomor tokennya dari `tokenDigits`. Kata dan ikon bensin atau baterai dipilih di `energy.tsx`. Nama bagian yang diservis selalu diambil dari `careFor(mobil)`: mobil listrik memakai cek baterai, cek pendingin, kampas rem, dan saringan kabin, tetapi id-nya tetap `oil`, `plugs`, `brakes`, `filter` |
 | `catalog.ts` (bagian `ev-`) | balapan mobil listrik terpisah dari mobil bensin, di semua balapan | apa adanya. Setiap balapan punya kembaran listrik dengan id berawalan `ev-`. Daftarnya dari `spotsFor`, `rivalsFor`, `bettorsFor`, `leaguesFor`, `cupsFor`, `stripsFor`, `tracksFor`, `ovalsFor`, dan `tablesFor`, semuanya dengan `true` untuk listrik. Id cerita, tantangan, lawan teman, dan bos dibuat lewat `raceId(id, listrik)`. Mesin menolak mobil yang salah kelas dengan kesalahan `kind`. Sakelar dan layar kosongnya di `race-kind.tsx` |
@@ -256,6 +258,14 @@ Setelah setiap tahap, cocokkan dengan `replica/features.csv` dan sebutkan apa ya
 - **Satu dealer, dua jenis mobil:** tanda Bensin atau EV, servis, dan cas gratis mengikuti mobilnya, bukan dealernya (`both` di `dealership.ts`). Membeli lewat aksi dealer bensin, `gasBuy`.
 - **Gambar:** `public/cars/sport.webp` dari `scripts/cars/ev-sheet.mjs sport`, urutannya `sportNew`. Gedungnya di `scripts/city/sport.js`, letaknya `sportBlocks` di `plan.js`.
 - **Galeri dan pasar:** saringan Mobil sport menurut merek (`sportShelves`) menampilkan semua 40 mobil; yang juga ada di rak lain tidak dihitung dua kali, jadi totalnya 438. Tab Mobil Sport di pasar berisi 26 mobil baru.
+
+**Bengkel Mobil dan rating semua usaha (v2.29, S208 sampai S213).** Kerjakan sesudah Spesialis Kelistrikan. Aturannya di `repair.ts` dan `rating.ts`, tanpa server.
+
+- S208 bengkel 10 tempat (`scripts/repair`), S209 meteran token listrik, S210 layanan dan promo, S211 komplain dengan rekaman kamera, S212 karyawan dengan rapor, tip, dan bonus, S213 Rating di Peta Gembul (`RatingWindow`, tombol bintang di setiap usaha dan di peta).
+- Token dibayar di muka (`chargeShop`), jadi tagihan bulanannya tidak memuat listrik lagi. Kalau habis, pekerjaan yang sudah mulai tetap selesai, yang baru ditolak (`power_out`).
+- Antrean, promo, komplain, dan ulasan dihitung dari `seed` dan jam. Yang disimpan hanya pekerjaan, meteran, komplain yang belum dijawab, dan nilai setiap karyawan.
+- `raiseStaff` dan `bonusStaff` berlaku di semua usaha, masing-masing sekali sebulan per orang.
+- Gambar baru: `repair/station.webp`, `repair/tools.webp`, `goods.webp`, dan lembar kota yang punya `lot12`.
 
 **Spesialis Kelistrikan Mobil dan karyawan di semua usaha (v2.28, S203 sampai S207).** Kerjakan sesudah Spesialis AC dan Keuangan. Aturannya di `volt.ts` dan `staff.ts`, tanpa server.
 

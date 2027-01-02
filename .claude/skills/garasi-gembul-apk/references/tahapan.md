@@ -91,6 +91,14 @@ Pameran mobil tahunan (v2.15, S163 sampai S168) memakai `fair.ts` apa adanya. Se
 - **Gambar:** `public/cars/sport.webp` dari `scripts/cars/ev-sheet.mjs sport`, urutannya `sportNew`. Gedungnya di `scripts/city/sport.js`, letaknya `sportBlocks` di `plan.js`.
 - **Galeri dan pasar:** saringan Mobil sport menurut merek (`sportShelves`) menampilkan semua 40 mobil; yang juga ada di rak lain tidak dihitung dua kali, jadi totalnya 438. Tab Mobil Sport di pasar berisi 26 mobil baru.
 
+**Bengkel Mobil dan rating semua usaha (v2.29, S208 sampai S213).** Kerjakan sesudah Spesialis Kelistrikan. Aturannya di `repair.ts` dan `rating.ts`, tanpa server.
+
+- S208 bengkel 10 tempat (`scripts/repair`), S209 meteran token listrik, S210 layanan dan promo, S211 komplain dengan rekaman kamera, S212 karyawan dengan rapor, tip, dan bonus, S213 Rating di Peta Gembul (`RatingWindow`, tombol bintang di setiap usaha dan di peta).
+- Token dibayar di muka (`chargeShop`), jadi tagihan bulanannya tidak memuat listrik lagi. Kalau habis, pekerjaan yang sudah mulai tetap selesai, yang baru ditolak (`power_out`).
+- Antrean, promo, komplain, dan ulasan dihitung dari `seed` dan jam. Yang disimpan hanya pekerjaan, meteran, komplain yang belum dijawab, dan nilai setiap karyawan.
+- `raiseStaff` dan `bonusStaff` berlaku di semua usaha, masing-masing sekali sebulan per orang.
+- Gambar baru: `repair/station.webp`, `repair/tools.webp`, `goods.webp`, dan lembar kota yang punya `lot12`.
+
 **Spesialis Kelistrikan Mobil dan karyawan di semua usaha (v2.28, S203 sampai S207).** Kerjakan sesudah Spesialis AC dan Keuangan. Aturannya di `volt.ts` dan `staff.ts`, tanpa server.
 
 - S203 bengkel 10 tempat (`scripts/volt`), S204 layanan, promo, dan barang eksklusif gems, S205 lampu untuk mobil sendiri (`LampStage`, disimpan di `car.lamps`), S206 ruang karyawan (`StaffRoom`, satu layar untuk 12 usaha), S207 Gajian di Keuangan.
