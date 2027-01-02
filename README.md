@@ -231,6 +231,8 @@ Bagian yang diservis sekarang tujuh. Bensin: oli mesin, tune-up, kampas rem, fil
 
 Sejak v2.27 ada 13 dealer mobil sport di peta, menurut daftar pemilik. Buka **Peta kunjungan**, lalu ketuk **Dealer Sport**. Aturannya sama dengan dealer lain: 1 sampai 3 mobil dipajang per hari, harga berganti setiap 6 bulan game, ada servis, tukar tambah, test drive, brosur, dan HRD. Satu dealer bisa menjual mobil bensin dan listrik; tandanya ada di setiap mobil.
 
+Sejak v2.28 ada **Spesialis Kelistrikan Mobil** (level 9). Beli lahannya di Toko, percepat dengan gems kalau mau, lalu buka dari peta. Sampai 10 mobil sekaligus, 31 layanan, 9 macam lampu dari 17 merek, lampu eksklusif khusus gems, promo di tanggal acak, dan tagihan bulanan. Semua usaha juga punya karyawan sungguhan: lowongan, surat lamaran, wawancara, nego gaji, minta naik gaji, resign, dan gajian setiap bulan (satu minggu sungguhan).
+
 | Dealer | Mobil |
 |---|---|
 | Ferrari Showroom & Service | 12Cilindri, Purosangue, Roma, 296 GTB, SF90 Stradale |

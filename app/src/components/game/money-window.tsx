@@ -1,11 +1,11 @@
 "use client";
 import clsx from "clsx";
-import { Building2, Car, Check, Clock, Droplets, Gem, MapPinned, Package, Snowflake, Signpost, Store, TriangleAlert, Users, Zap } from "lucide-react";
+import { Building2, Car, Check, Clock, Droplets, Gem, MapPinned, Package, Recycle, ScanLine, Landmark, Snowflake, Signpost, Store, TriangleAlert, Users, Zap } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
 import { formatAmount } from "@/components/ui/format";
-import { AcIcon, AudioIcon, InteriorIcon } from "@/components/ui/game-icons";
+import { AcIcon, AudioIcon, InteriorIcon, VoltIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
 import { useToast } from "@/components/ui/toast";
 import { AC, acBooks, costsOf as acCosts, promoOf as acPromo, promosAhead } from "@/game/ac";
@@ -14,6 +14,9 @@ import { carModel } from "@/game/catalog";
 import { dayOf, TUTORIAL_DONE, type State } from "@/game/engine";
 import { useLang } from "@/game/i18n";
 import { INTERIOR, promoOn as interiorPromo } from "@/game/interior";
+import { nameOf } from "@/game/names";
+import { paydayOf, payFine, plainIds, STAFF, staffNow, teamOf, unpaidWages, type PlainId } from "@/game/staff";
+import { costsOf as voltCosts, promoOf as voltPromo, promosAhead as voltAhead, VOLT, voltBooks } from "@/game/volt";
 import { standing } from "@/game/land";
 import { weekEnd, weekOf } from "@/game/league";
 import { play } from "@/game/sound";
@@ -23,22 +26,25 @@ import { carTax, fineOf, income, luxuryOf, nextBill, owed, TAX, taxes, taxNow, t
 type Text = readonly [string, string];
 const icons: Record<TaxId, typeof Car> = { car: Car, land: Building2, biz: Store, sign: Signpost, luxury: Gem };
 /** The shops with running costs of their own, see audio.ts and interior.ts. */
-type Shop = { name: Text; short: Text; parts: Text; icon: typeof AudioIcon; bill: "payAudioBill" | "payInteriorBill" | "payAcBill" };
-const shops: Record<"audio" | "interior" | "ac", Shop> = {
+type Shop = { name: Text; short: Text; parts: Text; icon: typeof AudioIcon; bill: "payAudioBill" | "payInteriorBill" | "payAcBill" | "payVoltBill" };
+const shops: Record<"audio" | "interior" | "ac" | "volt", Shop> = {
   audio: { name: ["Spesialis Audio Mobil", "Car audio shop"], short: ["Audio Mobil", "Car audio"], parts: ["Modal alat audio", "Audio parts"], icon: AudioIcon, bill: "payAudioBill" },
   interior: { name: ["Spesialis Interior Mobil", "Car interior shop"], short: ["Interior Mobil", "Car interior"], parts: ["Modal bahan interior", "Interior materials"], icon: InteriorIcon, bill: "payInteriorBill" },
   ac: { name: ["Spesialis AC Mobil & Bus", "Car & coach AC specialist"], short: ["Spesialis AC", "AC specialist"], parts: ["Modal spare part AC", "AC spare parts"], icon: AcIcon, bill: "payAcBill" },
+  volt: { name: ["Spesialis Kelistrikan Mobil", "Car electrics specialist"], short: ["Kelistrikan", "Electrics"], parts: ["Modal lampu & spare part", "Lamps and spare parts"], icon: VoltIcon, bill: "payVoltBill" },
 };
 export type ShopId = keyof typeof shops;
-const shopIds = Object.keys(shops) as ShopId[], books = (s: State, k: ShopId, now: number) => (k === "ac" ? acBooks(s.ac, now) : booksNow<AnyJob>(s[k], now));
-/** What a shop has cost this month. Only the AC shop has freon and rent. */
-const costsHere = (s: State, k: ShopId, now: number): { power: number; care: number; wage: number; total: number; freon?: number; rent?: number } => (k === "ac" ? acCosts(acBooks(s.ac, now), now) : costsOf(booksNow<AnyJob>(s[k], now), now));
+const shopIds = Object.keys(shops) as ShopId[], books = (s: State, k: ShopId, now: number) => (k === "ac" ? acBooks(s.ac, now) : k === "volt" ? voltBooks(s.volt, now) : booksNow<AnyJob>(s[k], now));
+/** What a shop has cost this month. Only the AC shop has freon, and only the electrics shop a tax of its own, a scanner and old batteries. */
+const costsHere = (s: State, k: ShopId, now: number): { power: number; care: number; wage: number; total: number; freon?: number; rent?: number; tax?: number; scan?: number; waste?: number } => (k === "ac" ? acCosts(acBooks(s.ac, now), now) : k === "volt" ? voltCosts(voltBooks(s.volt, now), now) : costsOf(booksNow<AnyJob>(s[k], now), now));
 /** What still has to be paid, taxes and the shops together. */
 export function billsOf(s: State, now: number) {
-  const tax = owed(taxNow(s, now)), shop = shopIds.flatMap((k) => unpaid(books(s, k, now))), sum = tax.reduce((n, b) => n + taxSum(b) + fineOf(b, now), 0) + shop.reduce((n, b) => n + billSum(b) + fineFor(b, now), 0);
-  return { count: tax.length + shop.length, sum, late: tax.some((b) => now > b.due) || shop.some((b) => now > b.due) };
+  const tax = owed(taxNow(s, now)), shop = shopIds.flatMap((k) => unpaid(books(s, k, now))), pay = unpaidWages(staffNow(s, now)).map((x) => x.b), sum = tax.reduce((n, b) => n + taxSum(b) + fineOf(b, now), 0) + shop.reduce((n, b) => n + billSum(b) + fineFor(b, now), 0) + pay.reduce((n, b) => n + b.wage + payFine(b, now), 0);
+  return { count: tax.length + shop.length + pay.length, sum, late: pay.some((b) => now > b.due) || tax.some((b) => now > b.due) || shop.some((b) => now > b.due) };
 }
-const costsNow = (s: State, now: number) => shopIds.reduce((n, k) => n + costsHere(s, k, now).total, 0);
+/** The wages of this month in the businesses with a payday of their own. */
+const wagesNow = (s: State, now: number) => { const x = staffNow(s, now); return plainIds.reduce((n, id) => n + paydayOf(x.hr.houses[id], id, x.hr.week || weekOf(now), now).wage, 0); };
+const costsNow = (s: State, now: number) => shopIds.reduce((n, k) => n + costsHere(s, k, now).total, 0) + wagesNow(s, now);
 /** Coins that will be needed: the open bills and what this month has cost so far. */
 const ahead = (s: State, now: number) => { const t = taxNow(s, now); return billsOf(s, now).sum + costsNow(s, now) + (s.level >= TAX.level ? taxSum(nextBill({ ...s, tax: t }, now)) : 0); };
 /** Nearly nothing left, or less than what is coming. */
@@ -50,7 +56,7 @@ const Line = ({ icon: Icon, name, says, coins, minus, strong }: { icon?: typeof 
   <div className={clsx("flex items-center gap-2.5 py-1.5", strong && "border-t-2 border-line font-bold")}>{Icon && <Icon aria-hidden className="size-5 shrink-0 text-accent" />}<dt className="min-w-0 grow leading-5">{name}{says && <span className="block text-sm font-normal text-muted">{says}</span>}</dt><dd className="shrink-0">{minus && coins > 0 ? <span className="font-bold tabular-nums">−{formatAmount(coins, lang)}</span> : <Price amount={coins} currency="coins" />}</dd></div>); };
 
 /** Whether bills are paid by themselves. */
-function Auto({ what, on }: { what: ShopId | "tax"; on: boolean }) {
+function Auto({ what, on }: { what: ShopId | "tax" | "hr"; on: boolean }) {
   const { act, pending } = useGame(), { t } = useLang();
   return <button type="button" role="switch" aria-checked={on} data-auto={what} disabled={pending === `auto-${what}`} onClick={() => act("autoPay", { what, on: !on }, `auto-${what}`)} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-lg border-2 border-line bg-surface p-2.5 text-left hover:border-line-input">
     <span aria-hidden className={clsx("flex h-7 w-12 shrink-0 items-center rounded-pill p-1 transition", on ? "justify-end bg-success" : "bg-line-input")}><span className="size-5 rounded-pill bg-surface shadow-card" /></span>
@@ -73,15 +79,18 @@ export function RunningCosts({ shop }: { shop: ShopId }) {
   return (
     <div data-testid="running-costs" data-shop={shop} data-total={c.total}>
       {stopped(w, now) && <p className="flex items-center gap-2 rounded-lg border-2 border-danger bg-danger-soft p-3 font-bold"><Zap aria-hidden className="size-6 shrink-0 text-danger" />{t("Listriknya diputus karena tagihannya telat. Mobil baru belum bisa dikerjakan sampai dibayar.", "The power is off because a bill is late. No new car can start until it is paid.")}</p>}
-      {unpaid(w).map((b) => <Open key={b.week} id={`${shop}-${b.week}`} title={t(`Tagihan operasional ${month(b.week)}`, `Running costs ${month(b.week)}`)} sum={billSum(b)} fine={fineFor(b, now)} due={b.due} now={now} note={[t(`Listrik ${b.power}`, `Power ${b.power}`), b.freon !== undefined && `Freon ${b.freon}`, shop === "ac" ? t(`Alat ${b.care}`, `Tools ${b.care}`) : t(`Air dan alat ${b.care}`, `Water and tools ${b.care}`), b.rent !== undefined && t(`Lahan ${b.rent}`, `Land ${b.rent}`), t(`Gaji ${b.wage}`, `Wages ${b.wage}`)].filter(Boolean).join(" · ")} onPay={() => pay.shop(shop, b.week)} />)}
+      {unpaid(w).map((b) => <Open key={b.week} id={`${shop}-${b.week}`} title={t(`Tagihan operasional ${month(b.week)}`, `Running costs ${month(b.week)}`)} sum={billSum(b)} fine={fineFor(b, now)} due={b.due} now={now} note={[t(`Listrik ${b.power}`, `Power ${b.power}`), b.freon !== undefined && `Freon ${b.freon}`, shop === "ac" || shop === "volt" ? t(`Alat ${b.care}`, `Tools ${b.care}`) : t(`Air dan alat ${b.care}`, `Water and tools ${b.care}`), b.rent !== undefined && t(`Lahan ${b.rent}`, `Land ${b.rent}`), b.tax !== undefined && t(`Pajak ${b.tax}`, `Tax ${b.tax}`), b.scan !== undefined && `Scanner ${b.scan}`, !!b.waste && t(`Limbah ${b.waste}`, `Waste ${b.waste}`), t(`Gaji ${b.wage}`, `Wages ${b.wage}`)].filter(Boolean).join(" · ")} onPay={() => pay.shop(shop, b.week)} />)}
       <h3 className="mt-3 text-lg font-bold">{t("Bulan ini", "This month")} <span className="text-sm font-normal text-muted">{month(week)}</span></h3>
       <div className="mt-1">{bar(t("Pemasukan", "Income"), u.in, "bg-success")}{bar(t("Pengeluaran", "Expenses"), spent, "bg-danger")}</div>
       <dl className="mt-2">
         <Line icon={Package} name={t(...x.parts)} says={t("Sudah dipotong saat bayaran diambil", "Already taken off when you collect")} coins={u.parts} minus />
         <Line icon={Zap} name={shop === "ac" ? t("Listrik tegangan tinggi", "High-voltage power") : t("Listrik & Utilitas", "Power & Utilities")} says={t(`${u.kwh} kWh alat, ditambah toko dan ${w.staff.length} karyawan`, `${u.kwh} kWh of tools, plus the shop and ${w.staff.length} staff`)} coins={c.power} minus />
         {c.freon !== undefined && <Line icon={Snowflake} name={t("Stok freon", "Freon")} says={t("R134a dan R1234yf yang terpakai", "The R134a and R1234yf you used")} coins={c.freon} minus />}
-        <Line icon={Droplets} name={shop === "ac" ? t("Perawatan alat", "Tool care") : t("Air, kebersihan & perawatan alat", "Water, cleaning & tool care")} says={t(`${u.jobs} mobil dikerjakan`, `${u.jobs} ${u.jobs === 1 ? "car" : "cars"} worked on`)} coins={c.care} minus />
+        <Line icon={Droplets} name={shop === "ac" || shop === "volt" ? t("Perawatan alat", "Tool care") : t("Air, kebersihan & perawatan alat", "Water, cleaning & tool care")} says={t(`${u.jobs} mobil dikerjakan`, `${u.jobs} ${u.jobs === 1 ? "car" : "cars"} worked on`)} coins={c.care} minus />
         {c.rent !== undefined && <Line icon={MapPinned} name={t("Sewa & pajak lahan", "Land rent & tax")} says={t("Dihitung per hari", "Counted by the day")} coins={c.rent} minus />}
+        {c.tax !== undefined && <Line icon={Landmark} name={t("Pajak usaha", "Business tax")} says={t(`${VOLT.tax * 100}% dari pemasukan`, `${VOLT.tax * 100}% of what came in`)} coins={c.tax} minus />}
+        {c.scan !== undefined && <Line icon={ScanLine} name={t("Lisensi scanner & internet", "Scanner licence and internet")} says={t("Supaya komputer mobil baru bisa dibaca", "To read the computers of new cars")} coins={c.scan} minus />}
+        {c.waste !== undefined && <Line icon={Recycle} name={t("Limbah aki bekas", "Old batteries")} says={t("Diangkut ke tempat daur ulang", "Taken away to be recycled")} coins={c.waste} minus />}
         <Line icon={Users} name={t("Gaji Karyawan", "Wages")} says={t(`${w.staff.length} orang, dihitung per hari kerja`, `${w.staff.length} ${w.staff.length === 1 ? "person" : "people"}, counted by the day`)} coins={c.wage} minus />
         <Line strong name={u.in >= spent ? t("Laba sejauh ini", "Profit so far") : t("Rugi sejauh ini", "Loss so far")} coins={Math.abs(u.in - spent)} minus={u.in < spent} /></dl>
       <Auto what={shop} on={w.auto} />
@@ -93,8 +102,26 @@ export function RunningCosts({ shop }: { shop: ShopId }) {
 /** The running costs of every shop that stands, one at a time. */
 function AllCosts() {
   const { state } = useGame(), { t } = useLang(), now = useNow(5000), here = shopIds.filter((k) => standing(state, k, now)), [want, setWant] = useState<ShopId>(), late = here.find((k) => unpaid(books(state, k, now)).length), shop = want ?? late ?? here[0];
-  if (!shop) return <p className="flex flex-col items-center gap-2 rounded-lg bg-surface-sunken p-6 text-center"><span className="flex gap-2"><AudioIcon className="size-14" /><InteriorIcon className="size-14" /><AcIcon className="size-14" /></span>{t("Biaya operasional muncul setelah Spesialis Audio Mobil, Spesialis Interior Mobil, atau Spesialis AC berdiri. Lahannya dijual di Toko, tab Lahan usaha.", "Running costs appear once the car audio shop, the car interior shop or the AC specialist stands. Their land is sold in the Shop, tab Business land.")}</p>;
+  if (!shop) return <p className="flex flex-col items-center gap-2 rounded-lg bg-surface-sunken p-6 text-center"><span className="flex gap-2"><AudioIcon className="size-14" /><InteriorIcon className="size-14" /><AcIcon className="size-14" /><VoltIcon className="size-14" /></span>{t("Biaya operasional muncul setelah Spesialis Audio, Interior, AC, atau Kelistrikan berdiri. Lahannya dijual di Toko, tab Lahan usaha.", "Running costs appear once the audio, interior, AC or electrics shop stands. Their land is sold in the Shop, tab Business land.")}</p>;
   return <>{here.length > 1 && <div role="group" aria-label={t("Pilih usaha", "Choose a business")} className={clsx("mb-3 grid gap-2", here.length > 2 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}>{here.map((k) => { const { icon: Icon, short } = shops[k], open = unpaid(books(state, k, now)).length; return <button key={k} type="button" data-shop-pick={k} aria-pressed={k === shop} onClick={() => setWant(k)} className={clsx("flex min-h-12 items-center gap-2 rounded-md border-2 px-2 py-1 text-left leading-5 font-bold", k === shop ? "border-accent bg-accent-soft" : "border-line bg-surface")}><Icon className="size-8 shrink-0" />{t(...short)}{open > 0 && ` (${open})`}</button>; })}</div>}<RunningCosts key={shop} shop={shop} /></>;
+}
+
+/** Payday at one of the businesses without a monthly bill: what it costs now, and what still waits. */
+export function PaydayCard({ id }: { id: PlainId }) {
+  const { state, act } = useGame(), { t, lang } = useLang(), now = useNow(5000), toast = useToast(), month = useMonth(), s = staffNow(state, now), h = s.hr.houses[id], d = paydayOf(h, id, s.hr.week || weekOf(now), now), name = t(...nameOf(state, id));
+  const pay = async (week: number) => { const r = await act("payWages", { id, week }, `pay-hr-${id}-${week}`); if (!r?.payday) return; play("coins"); toast({ tone: "reward", title: t("Gajian beres", "Everybody is paid"), detail: r.payday.perk ? t(`${r.payday.wage} koin gaji, dan pelanggan tetap membawa ${r.payday.perk} koin.`, `${r.payday.wage} coins in wages, and the regulars brought ${r.payday.perk} coins.`) : t(`${r.payday.wage} koin gaji dibayar.`, `${r.payday.wage} coins paid in wages.`) }); };
+  return <div data-payday={id}>{h.bills.filter((b) => b.paid === undefined).map((b) => <Open key={b.week} id={`hr-${id}-${b.week}`} title={t(`Gajian ${name}, ${month(b.week)}`, `Payday at ${name}, ${month(b.week)}`)} sum={b.wage} fine={payFine(b, now)} due={b.due} now={now} note={b.perk ? t(`Kalau tepat waktu, pelanggan tetap membawa ${b.perk} koin`, `Paid in time, the regulars bring ${b.perk} coins`) : undefined} onPay={() => pay(b.week)} />)}
+    <p className="mt-2 rounded-md bg-accent-soft p-2.5 text-sm leading-5">{h.took ? t(`Bulan ini usahanya menghasilkan ${formatAmount(h.took, "id")} koin. Gajian Senin nanti ${formatAmount(d.wage, "id")} koin, dan pelanggan tetap membawa ${formatAmount(d.perk, "id")} koin.`, `The business made ${formatAmount(h.took, "en")} coins this month. Payday on Monday costs ${formatAmount(d.wage, "en")} coins, and the regulars bring ${formatAmount(d.perk, lang)} coins.`) : t("Bulan ini belum ada pemasukan, jadi belum ada gaji yang harus dibayar.", "Nothing came in this month yet, so there are no wages to pay.")}</p></div>;
+}
+/** S207. Payday in every business that stands. */
+function Payday() {
+  const { state } = useGame(), { t } = useLang(), now = useNow(5000), day = useDay(), s = staffNow(state, now), plain = plainIds.filter((id) => standing(state, id, now)), big = shopIds.filter((id) => standing(state, id, now)), week = s.hr.week || weekOf(now), sum = plain.reduce((n, id) => n + paydayOf(s.hr.houses[id], id, week, now).wage, 0) + big.reduce((n, id) => n + costsHere(state, id, now).wage, 0);
+  if (!plain.length && !big.length) return <p className="rounded-lg bg-surface-sunken p-6 text-center">{t("Belum ada usaha yang berdiri, jadi belum ada karyawan.", "No business stands yet, so nobody works for you.")}</p>;
+  return <div data-testid="payday" data-sum={sum}><p className="rounded-lg bg-accent-soft p-3 leading-5">{t("Satu bulan di game adalah satu minggu. Semua usahamu gajian setiap Senin. Yang berikutnya", "A month of the game is one week. Every business pays its people on Monday. The next one is")} <b>{day(weekEnd(weekOf(now)))}</b>.</p>
+    {plain.flatMap((id) => (s.hr.houses[id].bills.some((b) => b.paid === undefined) ? [<PaydayCard key={id} id={id} />] : []))}
+    <dl className="mt-3">{[...big, ...plain].map((id) => { const own = id in shops, n = teamOf(s, id).length, wage = own ? costsHere(state, id as ShopId, now).wage : paydayOf(s.hr.houses[id as PlainId], id as PlainId, week, now).wage; return <Line key={id} icon={Users} name={t(...nameOf(state, id))} says={`${t(`${n} karyawan`, `${n} ${n === 1 ? "person" : "people"}`)}${own ? t(", ikut tagihan operasional", ", part of the running costs") : ""}`} coins={wage} />; })}<Line strong name={t("Gaji bulan ini", "Wages this month")} coins={sum} /></dl>
+    <Auto what="hr" on={state.hr.auto} />
+    <p className="mt-3 text-sm text-muted">{t(`Delapan usaha sewa tidak pernah membayar gaji lebih dari ${STAFF.cap * 100}% pemasukannya. Karyawan yang jago dan betah membawa pelanggan tetap. Gaji telat kena denda 10% dan membuat orang ingin pergi.`, `The eight hire businesses never pay more than ${STAFF.cap * 100}% of what they made. Skilled, happy people bring regular customers. Late wages cost 10% more and make people want to leave.`)}</p></div>;
 }
 
 function Taxes() {
@@ -137,22 +164,22 @@ function History() {
   );
 }
 
-export type MoneyTab = "sum" | "ops" | "tax" | "past";
+export type MoneyTab = "sum" | "ops" | "pay" | "tax" | "past";
 /** S161. Money that goes out: the summary, the running costs of the shops, taxes, and what was paid before. */
 export function MoneyWindow({ tab, onTab, onClose }: { tab: MoneyTab; onTab: (tab: MoneyTab) => void; onClose: () => void }) {
   const { t } = useLang(), go = (v: string) => onTab(v as MoneyTab);
-  return <GameWindow open onOpenChange={(o) => !o && onClose()} size="lg" title={t("Keuangan & Operasional", "Finances")} tab={tab} onTab={go} tabs={[{ value: "sum", label: t("Ringkasan", "Summary"), content: <Summary onTab={go} /> }, { value: "ops", label: t("Operasional", "Running costs"), content: <AllCosts /> }, { value: "tax", label: t("Pajak", "Taxes"), content: <Taxes /> }, { value: "past", label: t("Riwayat", "History"), content: <History /> }]} />;
+  return <GameWindow open onOpenChange={(o) => !o && onClose()} size="lg" title={t("Keuangan & Operasional", "Finances")} tab={tab} onTab={go} tabs={[{ value: "sum", label: t("Ringkasan", "Summary"), content: <Summary onTab={go} /> }, { value: "ops", label: t("Operasional", "Running costs"), content: <AllCosts /> }, { value: "pay", label: t("Gajian", "Payday"), content: <Payday /> }, { value: "tax", label: t("Pajak", "Taxes"), content: <Taxes /> }, { value: "past", label: t("Riwayat", "History"), content: <History /> }]} />;
 }
 
 const KEY = "garage-audio-news";
 /** Tells once a day about the promotions of the shops, and about bills that wait. */
 export function useMoneyNews(now: number, free: boolean) {
-  const { state } = useGame(), { t } = useLang(), toast = useToast(), today = dayOf(now), audio = standing(state, "audio", now) && state.level >= AUDIO.level, cabin = standing(state, "interior", now) && state.level >= INTERIOR.level, ice = standing(state, "ac", now) && state.level >= AC.level, learnt = state.tutorial >= TUTORIAL_DONE;
+  const { state } = useGame(), { t } = useLang(), toast = useToast(), today = dayOf(now), audio = standing(state, "audio", now) && state.level >= AUDIO.level, cabin = standing(state, "interior", now) && state.level >= INTERIOR.level, ice = standing(state, "ac", now) && state.level >= AC.level, spark = standing(state, "volt", now) && state.level >= VOLT.level, learnt = state.tutorial >= TUTORIAL_DONE;
   useEffect(() => {
     if (!free || !learnt) return; let seen = ""; try { seen = localStorage.getItem(KEY) ?? ""; } catch {} if (seen === today || seen === "off") return;
-    const bills = billsOf(state, now), news = [{ on: audio, promo: promoOn(now), name: ["Spesialis Audio", "Audio shop"] }, { on: cabin, promo: interiorPromo(now), name: ["Spesialis Interior", "Interior shop"] }, ...(() => { const p = ice ? promosAhead(state.ac.seed, now)[0] : undefined; return p && dayOf(p.from) === today ? [{ on: true, promo: { name: [`${acPromo(p.id).name[0]} −${p.cut}%`, `${acPromo(p.id).name[1]} −${p.cut}%`], says: acPromo(p.id).says }, name: ["Spesialis AC", "AC specialist"] }] : []; })()].filter((x) => x.on && x.promo); if (!bills.count && !news.length) return;
+    const bills = billsOf(state, now), news = [{ on: audio, promo: promoOn(now), name: ["Spesialis Audio", "Audio shop"] }, { on: cabin, promo: interiorPromo(now), name: ["Spesialis Interior", "Interior shop"] }, ...(() => { const p = ice ? promosAhead(state.ac.seed, now)[0] : undefined; return p && dayOf(p.from) === today ? [{ on: true, promo: { name: [`${acPromo(p.id).name[0]} −${p.cut}%`, `${acPromo(p.id).name[1]} −${p.cut}%`], says: acPromo(p.id).says }, name: ["Spesialis AC", "AC specialist"] }] : []; })(), ...(() => { const p = spark ? voltAhead(state.volt.seed, now)[0] : undefined; return p && dayOf(p.from) === today ? [{ on: true, promo: { name: [`${voltPromo(p.id).name[0]} −${p.cut}%`, `${voltPromo(p.id).name[1]} −${p.cut}%`], says: voltPromo(p.id).says }, name: ["Spesialis Kelistrikan", "Electrics shop"] }] : []; })()].filter((x) => x.on && x.promo); if (!bills.count && !news.length) return;
     try { localStorage.setItem(KEY, today); } catch {}
     for (const { promo, name } of news) toast({ tone: "reward", title: t(`${name[0]}: ${promo!.name[0]}`, `${name[1]}: ${promo!.name[1]}`), detail: t(`${promo!.says[0]}. Pelanggan lebih ramai hari ini!`, `${promo!.says[1]}. More customers today!`) });
     if (bills.count) toast({ tone: bills.late ? "error" : "info", title: bills.late ? t("Tagihanmu telat!", "A bill is late!") : t("Ada tagihan baru", "There is a new bill"), detail: t("Buka Keuangan di garasi untuk membayar.", "Open Finances in the garage to pay.") });
-  }, [free, learnt, today, audio, cabin, ice, state, now, t, toast]);
+  }, [free, learnt, today, audio, cabin, ice, spark, state, now, t, toast]);
 }

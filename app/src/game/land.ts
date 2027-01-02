@@ -1,5 +1,5 @@
 // Land in the town. A business of your own needs a plot first. It is sold in the shop, not on the map: once it is paid, the building goes up on a random free spot of the town, and that takes a while.
-// The owner of the game named eleven: the online taxi, the travel business, the tow truck, the hospital with ambulances for hire, Nadh Truck, the Angkot Garage, the bus terminal, the car wash, the car audio shop, the car interior shop, and the AC specialist. Everything else on the map is always there.
+// The owner of the game named twelve: the online taxi, the travel business, the tow truck, the hospital with ambulances for hire, Nadh Truck, the Angkot Garage, the bus terminal, the car wash, the car audio shop, the car interior shop, the AC specialist, and the car electrics specialist. Everything else on the map is always there.
 import type { State } from "./engine.ts";
 import { AC } from "./ac.ts";
 import { AID } from "./ambulance.ts";
@@ -12,14 +12,15 @@ import { TAXI } from "./taxi.ts";
 import { TOW } from "./tow.ts";
 import { TRAVEL } from "./travel.ts";
 import { HAUL } from "./trucks.ts";
+import { VOLT } from "./volt.ts";
 
 const HOUR = 3_600_000;
 /** How many places in town a business can end up on. Where they lie is in plot-art.tsx. */
-export const SPOTS = 11;
+export const SPOTS = 12;
 /** A plot you bought: which business, on which spot, and when the building is done. */
 export type Plot = { id: LandId; spot: number; ready: number };
 type Text = readonly [string, string];
-export type LandId = "taxi" | "travel" | "tow" | "hospital" | "truck" | "angkot" | "bus" | "wash" | "audio" | "interior" | "ac";
+export type LandId = "taxi" | "travel" | "tow" | "hospital" | "truck" | "angkot" | "bus" | "wash" | "audio" | "interior" | "ac" | "volt";
 export type Land = { id: LandId; name: Text; /** What you can do there. */ says: Text; level: number; price: number; /** For gems instead. */ gems?: number; /** How long the builders need. */ ms: number };
 export const lands: Land[] = [
   { id: "taxi", name: ["Kantor taxi online", "Online taxi office"], says: ["Tarik penumpang kapan saja, tanpa batas dan tanpa bensin.", "Drive passengers whenever you like, without a limit and without fuel."], level: TAXI.level, price: 1000, ms: 3 * HOUR },
@@ -33,6 +34,7 @@ export const lands: Land[] = [
   { id: "audio", name: ["Spesialis Audio Mobil", "Car Audio Specialist"], says: ["Pasang head unit, speaker, subwoofer, sampai DSP di mobil pelanggan dan mobilmu sendiri. Delapan merek, tim sendiri, dan promo di hari tertentu.", "Fit head units, speakers, subwoofers and DSP in customers' cars and your own. Eight brands, a team of your own, and promotions on some days."], level: AUDIO.level, price: 5000, gems: 10, ms: 10 * HOUR },
   { id: "interior", name: ["Spesialis Desain Interior Mobil", "Car Interior Specialist"], says: ["Jok, setir, dasbor, pintu, karpet, plafon, dan lampu ambient untuk mobil pelanggan dan mobilmu sendiri. Tujuh belas bahan, banyak warna, dan hasilnya terlihat 3D di dalam mobil.", "Seats, wheel, dashboard, doors, carpet, headliner and ambient light for customers' cars and your own. Seventeen materials, many colors, and you see the result in 3D inside the car."], level: INTERIOR.level, price: 5500, gems: 11, ms: 11 * HOUR },
   { id: "ac", name: ["Spesialis AC Mobil & Bus", "Car & Coach AC Specialist"], says: ["Servis AC sampai 20 kendaraan sekaligus: mobil, SUV, van, pikap, truk, angkot, dan bus. Empat belas layanan, kru spesialis, promo acak, dan bisa jalan otomatis.", "AC service for up to 20 vehicles at once: cars, SUVs, vans, pickups, trucks, angkots and coaches. Fourteen services, a crew of specialists, promotions by chance, and it can run by itself."], level: AC.level, price: 7500, gems: 15, ms: 18 * HOUR },
+  { id: "volt", name: ["Spesialis Kelistrikan Mobil", "Car Electrics Specialist"], says: ["Kerjakan sampai 10 mobil sekaligus: aki, dinamo, korsleting, ECU, mobil listrik, dan upgrade lampu dari 17 merek. Tim lengkap sudah siap. Listrik, gaji, pajak, dan sewa lahan kamu yang bayar.", "Work on up to 10 cars at once: batteries, motors, short circuits, ECUs, electric cars, and lamps from 17 brands. A full team is ready. You pay for power, wages, tax and land."], level: VOLT.level, price: 9000, gems: 18, ms: 20 * HOUR },
 ];
 export const landOf = (id: LandId) => lands.find((l) => l.id === id)!;
 export const plotOf = (s: Pick<State, "land">, id: LandId) => s.land.find((p) => p.id === id);
@@ -46,7 +48,7 @@ export const landRush = (p: Plot, now: number) => Math.max(1, Math.ceil((p.ready
 export const spotFor = (s: Pick<State, "land">, seed: number) => { const free = Array.from({ length: SPOTS }, (_, i) => i).filter((i) => !s.land.some((p) => p.spot === i)); return free[seed % free.length]; };
 /** The land of a save from before land was sold: whoever already ran a business there keeps it for free, where it always was. */
 export const landInUse = (s: Pick<State, "taxi" | "travel" | "tow" | "aid" | "fleet" | "angkot" | "bus">): Plot[] => {
-  const used: Record<LandId, boolean> = { taxi: s.taxi.rides > 0, travel: s.travel.trips > 0 || s.travel.vans.length > 1, tow: s.tow.truck > 0, hospital: s.aid.cars.length > 0, truck: s.fleet.rentals > 0, angkot: s.angkot.rentals > 0, bus: s.bus.n > 0, wash: false /* newer than the land */, audio: false, interior: false, ac: false };
+  const used: Record<LandId, boolean> = { taxi: s.taxi.rides > 0, travel: s.travel.trips > 0 || s.travel.vans.length > 1, tow: s.tow.truck > 0, hospital: s.aid.cars.length > 0, truck: s.fleet.rentals > 0, angkot: s.angkot.rentals > 0, bus: s.bus.n > 0, wash: false /* newer than the land */, audio: false, interior: false, ac: false, volt: false };
   return lands.flatMap((l, spot) => (used[l.id] ? [{ id: l.id, spot, ready: 0 }] : []));
 };
 export const isLand = (x: unknown): x is Plot[] => Array.isArray(x) && x.every((p) => p && lands.some((l) => l.id === p.id) && Number.isInteger(p.spot) && p.spot >= 0 && p.spot < SPOTS && Number.isFinite(p.ready) && p.ready >= 0) && new Set(x.map((p) => p.id)).size === x.length && new Set(x.map((p) => p.spot)).size === x.length;

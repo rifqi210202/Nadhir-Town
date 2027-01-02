@@ -14,6 +14,7 @@ import { plateSheet } from "@/components/ui/plate-art";
 import * as cat from "@/game/catalog";
 import { dayOf, TUTORIAL_DONE, type Outcome, type OwnedCar } from "@/game/engine";
 import { useLang, type Text } from "@/game/i18n";
+import { lampLook } from "@/game/volt";
 import { BRAKE, closed, costs, GAS, hasLicense, instructor, LEFT, legsOf, lesson, lessons, lessonsLeft, lessonsOf, lessonStars, license, licenses, middle, newRun, nextLesson, pointsOf, press, RIGHT, SCHOOL, step, type FaultId, type Lesson, type License, type LicenseId, type Pose, type Run } from "@/game/school";
 import { announce, enterRace, leaveRace, play, revs, squeal } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
@@ -76,7 +77,7 @@ function Hall({ car, onCar, onGo }: { car: string; onCar: (id: string) => void; 
   );
 }
 
-export const dress = async (c: OwnedCar) => { const f = c.fit ?? {}, coat = coatOf(f), [skin, plate] = await Promise.all([coat ? liverySheet(c.model, coat, 1).catch(() => null) : null, f.plate && f.plate !== "standard" ? plateSheet(f.plate).catch(() => null) : null]); return { look: { model: c.model, paint: c.paint, rim: c.rim, body: f.body, lights: f.lights, tires: f.tires, lift: liftOf(f.suspension), film: filmOf(f.glass), neon: neons[f.lights ?? ""] }, skin, plate, spots: plateSpots(c.model) }; };
+export const dress = async (c: OwnedCar) => { const f = c.fit ?? {}, coat = coatOf(f), [skin, plate] = await Promise.all([coat ? liverySheet(c.model, coat, 1).catch(() => null) : null, f.plate && f.plate !== "standard" ? plateSheet(f.plate).catch(() => null) : null]); return { look: { model: c.model, paint: c.paint, rim: c.rim, body: f.body, lights: f.lights, tires: f.tires, lift: liftOf(f.suspension), film: filmOf(f.glass), neon: neons[f.lights ?? ""], ...lampLook(c.lamps) }, skin, plate, spots: plateSpots(c.model) }; };
 /** What to do now, in a few words. */
 function order(x: Lesson, r: Run): Text {
   const s = x.steps[Math.min(r.step, x.steps.length - 1)];

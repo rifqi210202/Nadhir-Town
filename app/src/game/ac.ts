@@ -3,7 +3,7 @@
 // Who comes follows from the player's own number and the minute, so only the work, the crew and the books are saved.
 import { aidKinds } from "./ambulance.ts";
 import { angkotKinds, kwhPrice } from "./angkot.ts";
-import { dueAt, spanOf, stopped, unpaid, wageFor, type Bill } from "./audio.ts";
+import { dueAt, spanOf, stopped, unpaid, wageFor, type Bill, type Life } from "./audio.ts";
 import { busKinds, busModel } from "./bus.ts";
 import { allCars, carModel } from "./catalog.ts";
 import { luckAt } from "./crowd.ts";
@@ -93,7 +93,7 @@ export const acRanks: { at: number; name: Text; pay: number; coins: number; cred
 ];
 export const acRank = (stars: number) => acRanks.findLastIndex((r) => stars >= r.at);
 
-export type Staff = { who: number; spec: SpecId; skill: number; pay: number; since: number };
+export type Staff = { who: number; spec: SpecId; skill: number; pay: number; since: number } & Life;
 export type Job = { bay: number; /** The minute the customer came. */ id: number; v: string; paint: string; service: ServiceId; crew: Crew; start: number; end: number; price: number; parts: number; stars: number; tip: number; promo?: true };
 /** What the shop earned by itself, until you collect it. */
 export type Till = { n: number; bus: number; promo: number; pay: number; tips: number; parts: number; stars: number; xp: number };
@@ -158,10 +158,7 @@ export const crewOf = (w: Pick<AcShop, "staff">, spec: SpecId) => w.staff.filter
 /** How much faster work of this kind goes, from 0 to 0.4. */
 export const speedOf = (w: Pick<AcShop, "staff">, spec: SpecId) => Math.min(0.4, crewOf(w, spec).reduce((n, p) => n + p.skill * 0.04, 0));
 export const bestOf = (w: Pick<AcShop, "staff">, spec: SpecId) => Math.max(0, ...crewOf(w, spec).map((p) => p.skill));
-export type Applicant = Omit<Staff, "since">;
 export const applyEnds = (now: number) => (Math.floor(now / AC.slot) + 1) * AC.slot;
-/** Six people who look for work now, two for every kind. Others come after four hours. */
-export const applicants = (seed: number, now: number): Applicant[] => Array.from({ length: 6 }, (_, i) => { const who = hash(`${seed}:ac:${Math.floor(now / AC.slot)}:${i}`), skill = 1 + (Math.floor(who / 13) % 5); return { who, spec: specs[i % 3].id, skill, pay: Math.round(((110 + 45 * skill) * (92 + (Math.floor(who / 71) % 17))) / 1000) * 10 }; });
 
 /** What a service costs and brings for this vehicle, with this many people on it. */
 export function quote(w: Pick<AcShop, "stars" | "staff">, v: string, service: ServiceId, crew: Crew, cut = 0) {

@@ -3,6 +3,7 @@
 // A month of the game is one real week, from Monday to Monday. Only the last month you played in is counted, so nobody comes back to a pile of bills, and a month never costs more than a share of what came in.
 import { dueAt, topParts } from "./audio.ts";
 import { topPieces } from "./interior.ts";
+import { topLamps } from "./volt.ts";
 import { isElectric } from "./charge.ts";
 import * as cat from "./catalog.ts";
 import type { State } from "./engine.ts";
@@ -33,7 +34,7 @@ const steps = (i: number) => Math.min(2, 1 + i * 0.05);
 export const carTax = (model: string, i: number) => { const m = cat.carModel(model), n = m.price * 0.003 * steps(i) * (isElectric({ model }) ? 0.2 : 1); return Math.max(5, Math.round(n)); };
 type Seen = Pick<State, "cars" | "land" | "lot" | "loft" | "stats" | "tax">;
 const here = (s: Pick<State, "land">, now: number) => lands.filter((l) => { const p = plotOf(s, l.id); return p && now >= p.ready; });
-export const luxuryOf = (c: State["cars"][number]) => { const m = cat.carModel(c.model), rims = cat.gemRims.filter((r) => c.rims?.includes(r.id)).length; return (m.price >= TAX.rich ? Math.round(m.price * 0.003) : 0) + rims * TAX.rim + (topParts(c.audio) + topPieces(c.interior)) * TAX.part; };
+export const luxuryOf = (c: State["cars"][number]) => { const m = cat.carModel(c.model), rims = cat.gemRims.filter((r) => c.rims?.includes(r.id)).length; return (m.price >= TAX.rich ? Math.round(m.price * 0.003) : 0) + rims * TAX.rim + (topParts(c.audio) + topPieces(c.interior) + topLamps(c.lamps)) * TAX.part; };
 /** What every tax comes to if the month ended now, before the cap. */
 export function sumsNow(s: Seen, now: number): Sums {
   const open = here(s, now), dear = [...s.cars].sort((a, b) => cat.carModel(b.model).price - cat.carModel(a.model).price), floor = s.loft.size ? lofts[s.loft.size - 1].price : 0;

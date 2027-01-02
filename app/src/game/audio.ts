@@ -10,6 +10,7 @@ import { hash } from "./ev.ts";
 import { gasCars } from "./ice.ts";
 import { weekEnd, weekOf } from "./league.ts";
 import { random } from "./race.ts";
+import type { Person } from "./staff.ts";
 
 type Text = readonly [string, string];
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -86,12 +87,12 @@ export const roles: { id: RoleId; name: Text; says: Text; pay: number; step: num
   { id: "admin", name: ["Kasir / Admin", "Cashier / Admin"], says: ["Menyapa pelanggan: antrean lebih panjang dan tip lebih besar.", "Greets everybody: a longer queue and bigger tips."], pay: 170, step: 40, most: 1 },
 ];
 export const roleOf = (id: RoleId) => roles.find((r) => r.id === id)!;
+/** How somebody feels about the work, whether they want more, and when they go, see staff.ts. */
+export type Life = Pick<Person, "mood" | "ask" | "quit" | "talk">;
 /** `who` is a number that says everything about a person, see `personOf` in hrd.ts. */
-export type Staff = { who: number; role: RoleId; skill: number; /** For one month. */ pay: number; since: number };
+export type Staff = { who: number; role: RoleId; skill: number; /** For one month. */ pay: number; since: number } & Life;
+/** An advertisement from before version 2.28. They are in `hr` now, see staff.ts. */
 export type Vacancy = { role: RoleId; at: number };
-export type Applicant = Pick<Staff, "who" | "role" | "skill" | "pay"> & { from: number };
-/** Three people answer an advertisement: one at once, the others a little later. */
-export const applicants = (seed: number, v: Vacancy): Applicant[] => [0, 2, 6].map((m, i) => { const who = hash(`${seed}:${v.role}:${v.at}:${i}`), skill = 1 + (Math.floor(who / 13) % 5), r = roleOf(v.role); return { who, role: v.role, skill, pay: Math.round(((r.pay + r.step * skill) * (92 + (Math.floor(who / 71) % 17))) / 1000) * 10, from: v.at + m * MIN }; });
 export const placesFor = (w: Pick<AudioShop, "staff">, role: RoleId) => roleOf(role).most - w.staff.filter((p) => p.role === role).length;
 /** The hand that does the work: 0 is the player. */
 export const handOf = (w: Pick<AudioShop, "staff">, by: number) => (by ? w.staff.find((p) => p.who === by && p.role !== "admin") : { who: 0, role: "tech" as RoleId, skill: 2, pay: 0, since: 0 });
@@ -110,7 +111,7 @@ export type Customer = { id: number; model: string; paint: string; item: ItemId;
 export type Job = { bay: number; /** The minute the customer came, or 0 for a car of your own. */ id: number; car?: string; model: string; paint: string; item: ItemId; brand: BrandId; by: number; start: number; end: number; price: number; parts: number; kwh: number; stars: number; tip: number };
 /** What happened in this month so far. `wage` is what is owed to people who already left. */
 export type Use = { week: number; jobs: number; in: number; parts: number; kwh: number; wage: number };
-export type Bill = { week: number; jobs: number; in: number; parts: number; power: number; care: number; wage: number; /** Only on a bill of the AC shop, see ac.ts. */ freon?: number; rent?: number; due: number; paid?: number; fine?: number };
+export type Bill = { week: number; jobs: number; in: number; parts: number; power: number; care: number; wage: number; /** Only on a bill of the AC shop, see ac.ts. */ freon?: number; rent?: number; /** Only on a bill of the car electrics shop, see volt.ts. */ tax?: number; scan?: number; waste?: number; due: number; paid?: number; fine?: number };
 /** A shop with bays, a team and books. The interior shop is one as well, with jobs of its own, see interior.ts. */
 export type Shop<J> = { seed: number; jobs: J[]; /** Customers who were served and could still be waiting. */ served: number[]; done: number; stars: number; staff: Staff[]; open: Vacancy[]; use: Use; /** The newest first. */ bills: Bill[]; /** Pays the bills by itself. */ auto: boolean };
 export type AudioShop = Shop<Job>;
@@ -173,7 +174,7 @@ export function costsOf(w: Pick<AudioShop, "use" | "staff">, now: number) {
   const share = spanOf(0, now, u.week), power = Math.ceil((AUDIO.idle * share + AUDIO.each * w.staff.length * share + u.kwh) * kwhPrice), care = Math.round(AUDIO.care * share) + AUDIO.rag * u.jobs, wage = u.wage + w.staff.reduce((n, p) => n + wageFor(p, u.week, now), 0);
   return { power, care, wage, total: power + care + wage };
 }
-export const billSum = (b: Pick<Bill, "power" | "care" | "wage" | "freon" | "rent">) => b.power + b.care + b.wage + (b.freon ?? 0) + (b.rent ?? 0);
+export const billSum = (b: Pick<Bill, "power" | "care" | "wage" | "freon" | "rent" | "tax" | "scan" | "waste">) => b.power + b.care + b.wage + (b.freon ?? 0) + (b.rent ?? 0) + (b.tax ?? 0) + (b.scan ?? 0) + (b.waste ?? 0);
 export const fineFor = (b: Bill, now: number) => (b.paid === undefined && now > b.due ? Math.ceil(billSum(b) * AUDIO.fine) : b.fine ?? 0);
 export const unpaid = (w: Pick<AudioShop, "bills">) => w.bills.filter((b) => b.paid === undefined);
 /** With a bill that is too late the power is off: cars that are being worked on are finished, but no new one can start. */

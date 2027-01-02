@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Check, Clock, Flame, Lock, Megaphone, PackagePlus, Pencil, RotateCcw, Store } from "lucide-react";
+import { Check, Clock, Flame, Lock, Megaphone, PackagePlus, Pencil, RotateCcw, Store, Users } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/currency";
@@ -15,9 +15,11 @@ import { chorePay, cornerCalls, cornerOf, doneToday, gapOf, hotOf, KIOSK, opensA
 import type { LandId } from "@/game/land";
 import { bizOf, firstName, goodName, nameOf, NAMES, ownName, ownsShop, tidy, type NameId, type ShopId } from "@/game/names";
 import { play } from "@/game/sound";
+import { plainIds, staffCalls, staffNow } from "@/game/staff";
 import { useGame, useNow } from "@/game/store";
 import { BizPicture } from "./biz-art";
 import { LandPicture } from "./plot-art";
+import { StaffWindow } from "./staff-room";
 
 /** What a business of yours is called now. */
 export function useShopName(id: NameId) { const { state } = useGame(), { t } = useLang(); return t(...nameOf(state, id)); }
@@ -81,10 +83,13 @@ export function CornerWindow({ id, onClose }: { id: ShopId; onClose: () => void 
 }
 
 /** The two buttons in the title bar of a business. */
+/** The businesses whose people have a window of their own. In the others they are a tab. */
+const plains: Record<string, true> = Object.fromEntries(plainIds.map((id) => [id, true]));
 export function ShopTools({ id, plain }: { id: NameId; /** On a white card instead of the blue bar. */ plain?: boolean }) {
-  const { state } = useGame(), { t } = useLang(), now = useNow(10_000), [open, setOpen] = useState<"" | "name" | "shop">(""), shop = id !== "garage", calls = shop && cornerCalls(state, id as ShopId, now), look = clsx("relative grid place-items-center rounded-pill hover:brightness-95", plain ? "gloss-plain size-11 text-ink shadow-card short:size-10" : "size-11 bg-surface/20 text-on-hud hover:bg-surface/35 short:size-10");
+  const { state } = useGame(), { t } = useLang(), now = useNow(10_000), [open, setOpen] = useState<"" | "name" | "shop" | "staff">(""), crew = id in plains, asks = crew && staffCalls(staffNow(state, now), id as LandId, now) > 0, shop = id !== "garage", calls = shop && cornerCalls(state, id as ShopId, now), look = clsx("relative grid place-items-center rounded-pill hover:brightness-95", plain ? "gloss-plain size-11 text-ink shadow-card short:size-10" : "size-11 bg-surface/20 text-on-hud hover:bg-surface/35 short:size-10");
   if (!ownsShop(state, id, now)) return null;
   return <><span className={clsx("flex shrink-0", plain ? "gap-2" : "gap-1")}><button type="button" data-tool="name" className={look} aria-label={t(`Ganti nama ${nameOf(state, id)[0]}`, `Rename ${nameOf(state, id)[1]}`)} onClick={() => setOpen("name")}><Pencil aria-hidden className="size-5" strokeWidth={2.5} /></button>
+    {crew && <button type="button" data-tool="staff" className={look} aria-label={asks ? t("Karyawan, ada yang menunggu", "Team, somebody is waiting") : t("Karyawan", "Team")} onClick={() => setOpen("staff")}><Users aria-hidden className="size-5.5" strokeWidth={2.5} />{asks && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-4 rounded-pill border-2 border-surface bg-danger" />}</button>}
     {shop && <button type="button" data-tool="shop" className={look} aria-label={calls ? t("Toko & kegiatan, ada yang menunggu", "Shop and jobs, something is waiting") : t("Toko & kegiatan", "Shop and jobs")} onClick={() => setOpen("shop")}><Store aria-hidden className="size-5.5" strokeWidth={2.5} />{calls && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-4 rounded-pill border-2 border-surface bg-danger" />}</button>}</span>
-    {open === "name" && <RenameWindow id={id} onClose={() => setOpen("")} />}{open === "shop" && shop && <CornerWindow id={id as ShopId} onClose={() => setOpen("")} />}</>;
+    {open === "staff" && <StaffWindow id={id as LandId} onClose={() => setOpen("")} />}{open === "name" && <RenameWindow id={id} onClose={() => setOpen("")} />}{open === "shop" && shop && <CornerWindow id={id as ShopId} onClose={() => setOpen("")} />}</>;
 }

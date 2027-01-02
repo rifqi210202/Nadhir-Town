@@ -1360,6 +1360,17 @@ The owner plays on an iQOO 15R (2750 x 1260, 2.18 to 1) and asked that nothing i
 - The row of vehicle types in the gallery was a fieldset, which never gets narrower than its content. So the whole gallery could slide 1,400 pixels sideways on a phone. `min-w-0` fixes it, and the browser test now measures it.
 - Only this part was tested in the browser, as the owner asked (`PART=sport`), plus all rules. Prices and power are a first guess.
 
+## v2.28: the car electrics shop, and staff who behave like people
+
+Owner request: realistic recruiting, vacancies and resignations; land bought in the shop and hurried with gems; a car electrics business for ten cars with 1-1, 1-2, 1-3 by the crowd; promotions on random dates; as many electrical services as possible; lamp upgrades in many brands where better costs more; exclusive things for gems only; payday every month in every business.
+
+- `volt.ts` follows `ac.ts` (queue from the seed and the minute, `runShop` replayed per minute, one `Bill`). Ten hands for ten bays, so 1-1 fills the shop and 1-3 is for quiet hours. No work loses money at 25% off (tested).
+- `staff.ts` serves all twelve businesses. Applicants, traits and answers come from the seed, so reloading changes nothing. Moods move once a month by pay against the market, late wages and empty places. Measured over 12 seeds and 10 months: paying 115% gives 58 people leaving and a name of 64; paying 70% gives 166 and 42.
+- The eight businesses without books pay at most 12% of what came in, and good teams bring some of it back, so nobody is ruined by payday.
+- Real lamp brands are named without logos. The exclusive ones are invented. Permission is needed before a public release.
+- The twelfth plot (`lot11`) took the place of the tire market decoration on the map.
+- Prices, wages and chances are first guesses.
+
 ## Known limits
 
 - The save is in one browser. Clearing browser data deletes it unless the player made a backup, and a player who edits it can cheat.

@@ -3,23 +3,22 @@ import clsx from "clsx";
 import { CalendarDays, Check, Clock, Lock, Percent, Snowflake, Users, Warehouse } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { AcView, ToolPicture, VehiclePicture } from "@/components/ui/ac-art";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CrowdSign } from "@/components/ui/crowd-sign";
 import { Price } from "@/components/ui/currency";
 import { formatAmount, formatDays, formatTime } from "@/components/ui/format";
 import { AcIcon } from "@/components/ui/game-icons";
 import { GameWindow } from "@/components/ui/game-window";
-import { AC, acBooks, acRank, acRanks, activeBays, applicants, applyEnds, classOf, crewFor, crewOf, crews, crowdAt, crowdLevel, freeBays, freeHands, gasOf, promoOf, promoOn, promosAhead, queueOf, quote, roomFor, serviceOf, services, specOf, specs, speedOf, starsFor, takings, tillOf, vehicleOf, type Crew, type Customer, type Promo, vehicles, type ServiceId, type SpecId, type Staff } from "@/game/ac";
+import { Stars } from "@/components/ui/stars";
+import { AC, acBooks, acRank, acRanks, activeBays, classOf, crewFor, crewOf, crews, crowdAt, crowdLevel, freeBays, freeHands, gasOf, promoOf, promoOn, promosAhead, queueOf, quote, roomFor, serviceOf, services, specs, speedOf, starsFor, takings, tillOf, vehicleOf, type Crew, type Customer, type Promo, vehicles, type ServiceId, type SpecId } from "@/game/ac";
 import { stopped, unpaid } from "@/game/audio";
 import { TUTORIAL_DONE, type Outcome } from "@/game/engine";
-import { personOf } from "@/game/hrd";
 import { useLang } from "@/game/i18n";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
-import { Stars } from "./audio-window";
 import { RunningCosts } from "./money-window";
 import { ShopTools, useShopName } from "./shop-corner";
+import { StaffRoom } from "./staff-room";
 
 type W = ReturnType<typeof useGame>["state"]["ac"];
 const chip = "relative grid h-11 min-w-11 cursor-pointer place-items-center rounded-pill border-2 px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-45", radio = "border-line-input bg-surface text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
@@ -100,17 +99,9 @@ function Services({ w }: { w: W }) {
 const SMALLEST: Partial<Record<ServiceId, string>> = { double: "suzuki-jimny-2018", coach: vehicles.find((x) => x.cls === "bus")!.v, overhaul: "w:angkot:oplet" };
 
 function Team({ w }: { w: W }) {
-  const { act, pending } = useGame(), { t, lang } = useLang(), now = useNow(1000), list = applicants(w.seed, now).filter((p) => !w.staff.some((x) => x.who === p.who)), bays = activeBays(w), full = w.staff.length >= AC.team, [sure, setSure] = useState(0);
-  const person = (p: Pick<Staff, "who" | "skill" | "pay" | "spec">, end: ReactNode) => { const who = personOf(p.who); return <><Avatar look={who.look} crop="face" className="size-14 shrink-0 rounded-pill border-2 border-surface bg-sky" /><span className="min-w-0 grow leading-5"><b className="block">{who.name}</b><span className="block text-sm font-semibold text-accent">{t(...specOf(p.spec).name)}</span><Stars n={p.skill} /><span className="flex flex-wrap items-center gap-x-1 text-sm">{t("Gaji", "Wage")} <Price amount={p.pay} currency="coins" /> {t("per bulan", "a month")}</span></span>{end}</>; };
-  return (<>
-    <p data-bays={bays} className="rounded-lg bg-accent-soft p-3 leading-5"><b>{t(`${bays} dari ${AC.bays} tempat servis aktif.`, `${bays} of ${AC.bays} bays are active.`)}</b> {t(`Setiap teknisi yang kamu rekrut membuka ${AC.more} tempat lagi. Keahliannya membuat jenis kendaraannya selesai lebih cepat dan bintangnya lebih banyak.`, `Everybody you hire opens ${AC.more} more bays. What they know best gets done faster and earns more stars.`)}</p>
-    <ul className="mt-2 grid gap-2 sm:grid-cols-3">{specs.map((x) => { const fast = Math.round(speedOf(w, x.id as SpecId) * 100); return <li key={x.id} data-spec={x.id} className="rounded-md border-2 border-line p-2 leading-5"><b>{t(...x.name)}</b> <span className="tabular-nums">×{crewOf(w, x.id).length}</span><span className="block text-sm text-muted">{t(...x.says)}</span><span className={clsx("text-sm font-semibold", fast ? "text-success" : "text-muted")}>{fast ? t(`${fast}% lebih cepat`, `${fast}% faster`) : t("Belum ada ahlinya", "Nobody yet")}</span></li>; })}</ul>
-    <h3 className="mt-4 mb-2 text-lg font-bold">{t("Krumu", "Your crew")} <span className="tabular-nums">{w.staff.length}/{AC.team}</span></h3>
-    {w.staff.length ? <ul className="grid gap-2 md:grid-cols-2">{w.staff.map((p) => <li key={p.who} data-staff={p.who} className="flex items-center gap-3 rounded-lg border-2 border-line p-2">{person(p, <Button size="sm" variant={sure === p.who ? "danger" : "secondary"} loading={pending === `fire-${p.who}`} onClick={async () => { if (sure !== p.who) return setSure(p.who); setSure(0); await act("fireAc", { who: p.who }, `fire-${p.who}`); }}>{sure === p.who ? t("Yakin?", "Sure?") : t("Lepas", "Let go")}</Button>)}</li>)}</ul> : <p className="rounded-md bg-surface-sunken p-3">{t(`Belum ada yang direkrut. ${AC.first} tempat pertama dikerjakan tim bawaan bengkel.`, `Nobody hired yet. The first ${AC.first} bays are worked by the people who came with the shop.`)}</p>}
-    <h3 className="mt-4 mb-2 text-lg font-bold">{t("Pelamar", "People who apply")} <span className="text-sm font-normal text-muted">{t(`ganti dalam ${formatDays((applyEnds(now) - now) / 1000, lang)}`, `others in ${formatDays((applyEnds(now) - now) / 1000, lang)}`)}</span></h3>
-    {full && <p className="mb-2 text-sm font-semibold">{t("Krumu sudah penuh.", "Your crew is full.")}</p>}
-    <ul className="grid gap-2 md:grid-cols-2">{list.map((p) => <li key={p.who} data-applicant={p.spec} className="flex items-center gap-3 rounded-lg border-2 border-line p-2">{person(p, <Button size="sm" disabled={full} loading={pending === `hire-${p.who}`} onClick={async () => { if (await act("hireAc", { who: p.who }, `hire-${p.who}`)) play("prize"); }}>{t("Rekrut", "Hire")}</Button>)}</li>)}</ul>
-  </>);
+  const { t } = useLang(), bays = activeBays(w);
+  return <StaffRoom id="ac"><p data-bays={bays} className="rounded-lg bg-accent-soft p-3 leading-5"><b>{t(`${bays} dari ${AC.bays} tempat servis aktif.`, `${bays} of ${AC.bays} bays are active.`)}</b> {t(`Setiap teknisi yang kamu rekrut membuka ${AC.more} tempat lagi. Keahliannya membuat jenis kendaraannya selesai lebih cepat dan bintangnya lebih banyak.`, `Everybody you hire opens ${AC.more} more bays. What they know best gets done faster and earns more stars.`)}</p>
+    <ul className="mt-2 grid gap-2 sm:grid-cols-3">{specs.map((x) => { const fast = Math.round(speedOf(w, x.id as SpecId) * 100); return <li key={x.id} data-spec={x.id} className="rounded-md border-2 border-line p-2 leading-5"><b>{t(...x.name)}</b> <span className="tabular-nums">×{crewOf(w, x.id).length}</span> <span className={clsx("block text-sm font-semibold", fast ? "text-success" : "text-muted")}>{fast ? t(`${fast}% lebih cepat`, `${fast}% faster`) : t("Belum ada ahlinya", "Nobody yet")}</span></li>; })}</ul></StaffRoom>;
 }
 
 export type AcTab = "shop" | "services" | "team" | "money";

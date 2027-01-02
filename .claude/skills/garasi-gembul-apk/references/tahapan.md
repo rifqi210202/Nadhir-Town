@@ -91,6 +91,13 @@ Pameran mobil tahunan (v2.15, S163 sampai S168) memakai `fair.ts` apa adanya. Se
 - **Gambar:** `public/cars/sport.webp` dari `scripts/cars/ev-sheet.mjs sport`, urutannya `sportNew`. Gedungnya di `scripts/city/sport.js`, letaknya `sportBlocks` di `plan.js`.
 - **Galeri dan pasar:** saringan Mobil sport menurut merek (`sportShelves`) menampilkan semua 40 mobil; yang juga ada di rak lain tidak dihitung dua kali, jadi totalnya 438. Tab Mobil Sport di pasar berisi 26 mobil baru.
 
+**Spesialis Kelistrikan Mobil dan karyawan di semua usaha (v2.28, S203 sampai S207).** Kerjakan sesudah Spesialis AC dan Keuangan. Aturannya di `volt.ts` dan `staff.ts`, tanpa server.
+
+- S203 bengkel 10 tempat (`scripts/volt`), S204 layanan, promo, dan barang eksklusif gems, S205 lampu untuk mobil sendiri (`LampStage`, disimpan di `car.lamps`), S206 ruang karyawan (`StaffRoom`, satu layar untuk 12 usaha), S207 Gajian di Keuangan.
+- Pelamar, sifat, dan jawaban nego dihitung dari `hr.seed`, usaha, dan jam, jadi memuat ulang tidak mengundi lagi. Yang disimpan hanya lowongan, pembicaraan, dan orang yang bekerja.
+- Delapan usaha tanpa pembukuan sendiri (`plainIds`) gajian lewat `hr.houses`, paling banyak 12% dari pemasukannya. Empat usaha lain lewat tagihan bulanannya.
+- Gambar baru: `volt/station.webp`, `tools.webp`, `lamps.webp`, dan lembar kota yang punya `lot11`.
+
 **Nama usaha, toko usaha, arisan, dan touring (v2.26, S195 sampai S200).** Aturannya di `names.ts`, `kiosk.ts`, `arisan.ts`, dan `touring.ts`, tanpa server. Kerjakan sesudah semua usaha jadi, karena keempatnya menempel di jendela yang sudah ada.
 
 - **Disimpan:** `state.names` (nama buatan pemain, `NameId` → teks), `state.kiosk` (rak, laci, dan kegiatan per usaha), `state.arisan` (`seed`, undangan terakhir yang dijawab, dan kelompoknya), `state.touring` (libur terakhir yang dijawab dan kota yang sudah didatangi), dan `trip.convoy` untuk mobil yang sedang touring. Semuanya ikut cadangan. Simpanan lama tanpa kolom ini mendapat nilai awal.

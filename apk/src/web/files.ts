@@ -545,5 +545,8 @@ export const files: Record<string, number> = {
   "trucks/loads.webp": require("../../../app/public/trucks/loads.webp"),
   "trucks/renters.webp": require("../../../app/public/trucks/renters.webp"),
   "trucks/yard.webp": require("../../../app/public/trucks/yard.webp"),
+  "volt/lamps.webp": require("../../../app/public/volt/lamps.webp"),
+  "volt/station.webp": require("../../../app/public/volt/station.webp"),
+  "volt/tools.webp": require("../../../app/public/volt/tools.webp"),
   "works/hall.webp": require("../../../app/public/works/hall.webp"),
 };

@@ -12,7 +12,7 @@ export type Names = Partial<Record<NameId, string>>;
 /** What a business is called before you give it a name of its own. */
 const first: Partial<Record<NameId, Text>> = {
   garage: ["Bengkel Gembul", "Gembul Garage"], taxi: ["Taxi online", "Online taxi"], travel: ["Gembul Travel", "Gembul Travel"], tow: ["Mobil derek", "Tow truck"], hospital: ["Rumah Sakit Gembul", "Gembul Hospital"], truck: ["Nadh Truck", "Nadh Truck"], angkot: ["Garasi Angkot", "Angkot Garage"], bus: ["Terminal Bus", "Bus Terminal"],
-  wash: ["Cuci Mobil Kinclong", "Kinclong Car Wash"], audio: ["Spesialis Audio Mobil", "Car Audio Specialist"], interior: ["Spesialis Interior Mobil", "Car Interior Specialist"], ac: ["Spesialis AC Adem Ayem", "Adem Ayem AC Specialist"], cinema: ["Bioskop Drive-in", "Drive-in Cinema"],
+  wash: ["Cuci Mobil Kinclong", "Kinclong Car Wash"], audio: ["Spesialis Audio Mobil", "Car Audio Specialist"], interior: ["Spesialis Interior Mobil", "Car Interior Specialist"], ac: ["Spesialis AC Adem Ayem", "Adem Ayem AC Specialist"], volt: ["Setrum Jaya Kelistrikan", "Setrum Jaya Electrics"], cinema: ["Bioskop Drive-in", "Drive-in Cinema"],
 };
 export const shopIds: ShopId[] = [...lands.map((l) => l.id), "cinema", ...biz.kinds.map((k) => `biz:${k.id}` as const)];
 export const nameIds: NameId[] = ["garage", ...shopIds];

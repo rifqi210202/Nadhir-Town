@@ -185,6 +185,7 @@ export const titles: Title[] = [
   ...f1Diffs.map((x, i): Title => ({ id: `f1-${x.id}`, name: [["Juara Dunia F1 (Easy)", "F1 World Champion (Easy)"], ["Juara Dunia F1 (Medium)", "F1 World Champion (Medium)"], ["Raja Dunia F1 (Hard)", "F1 World King (Hard)"]][i] as [string, string], rarity: (["rare", "epic", "legendary"] as const)[i], how: [`Jadi juara dunia F1 di ${x.name[0]}`, `Become F1 world champion on ${x.name[1]}`], target: 1, of: (s) => f1Titles(s.f1, x.id) })),
   { id: "eternal", name: ["Legenda Garasi", "Garage Legend"], rarity: "legendary", how: ["Capai level 100", "Reach level 100"], target: 100, of: (s) => s.level },
   { id: "polar", name: ["Penguasa Kutub", "Ruler of the Poles"], rarity: "epic", how: ["Selesaikan 500 servis AC", "Finish 500 AC services"], target: 500, of: n("ac_done") },
+  { id: "voltage", name: ["Raja Setrum", "Voltage King"], rarity: "epic", how: ["Selesaikan 500 mobil di bengkel kelistrikan", "Finish 500 cars at the electrics shop"], target: 500, of: n("volt_done") },
   { id: "dealmaker", name: ["Jago Nego", "Master of Deals"], rarity: "rare", how: ["Menangkan 10 nego gaji di atas tarif normal", "Win 10 pay talks above the usual rate"], target: 10, of: n("side_deal") },
   { id: "beyond", name: ["Dewa Garasi", "Garage Deity"], rarity: "legendary", how: ["Capai level 200", "Reach level 200"], target: cat.MAX_LEVEL, of: (s) => s.level },
 ];

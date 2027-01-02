@@ -19,7 +19,8 @@ import { useLang } from "@/game/i18n";
 import { canFit, colorOf, comfortName, comfortOf, crew, crowdAt, hasPart, INTERIOR, interiorRank, interiorRanks, makersOf, materialOf, materials, partOf, parts, piecesOf, places, promoOn, queueOf, quote, starsFor, tintFor, withPart, type ColorId, type Customer, type MaterialId, type PartId } from "@/game/interior";
 import { play } from "@/game/sound";
 import { useGame, useNow } from "@/game/store";
-import { radio, Stars, Team, TierTag, useName } from "./audio-window";
+import { radio, Stars, TierTag, useName } from "./audio-window";
+import { StaffRoom } from "./staff-room";
 import { RunningCosts } from "./money-window";
 import { dress } from "./school-window";
 import { ShopTools, useShopName } from "./shop-corner";
@@ -80,7 +81,7 @@ function Workshop({ onOut }: { onOut: (o: Outcome) => void }) {
 /** Your own cars: what is in them, how nice they are, and what else can go in. */
 function Mine({ first }: { first?: string }) {
   const { state, act } = useGame(), { t } = useLang(), now = useNow(1000), [id, setId] = useState(first ?? state.cars[0].id), [part, setPart] = useState<PartId>("seat"), car: OwnedCar = state.cars.find((c) => c.id === id) ?? state.cars[0], stop = carStop(state, car, now), nice = comfortOf(car.interior);
-  const block = stop && ["trip", "bet", "pump", "workshop", "hit"].includes(stop) ? { trip: t("Mobil ini sedang di jalan.", "This car is on the road."), bet: t("Mobil ini sedang ditaruhkan.", "This car is in a bet."), pump: t("Mobil ini sedang diisi.", "This car is being filled."), workshop: car.shop?.what === "interior" ? t("Interior mobil ini sedang dikerjakan.", "The interior of this car is being done.") : car.shop?.what === "audio" ? t("Audio mobil ini sedang dipasang.", "The audio of this car is being fitted.") : t("Mobil ini sedang di bengkel.", "This car is in the workshop."), hit: t("Mobil ini penyok. Perbaiki dulu.", "This car is dented. Repair it first.") }[stop as "trip"] : "";
+  const block = stop && ["trip", "bet", "pump", "workshop", "hit"].includes(stop) ? { trip: t("Mobil ini sedang di jalan.", "This car is on the road."), bet: t("Mobil ini sedang ditaruhkan.", "This car is in a bet."), pump: t("Mobil ini sedang diisi.", "This car is being filled."), workshop: car.shop?.what === "interior" ? t("Interior mobil ini sedang dikerjakan.", "The interior of this car is being done.") : car.shop?.what === "audio" ? t("Audio mobil ini sedang dipasang.", "The audio of this car is being fitted.") : car.shop?.what === "volt" ? t("Lampu mobil ini sedang dipasang.", "The lamps of this car are being fitted.") : t("Mobil ini sedang di bengkel.", "This car is in the workshop."), hit: t("Mobil ini penyok. Perbaiki dulu.", "This car is dented. Repair it first.") }[stop as "trip"] : "";
   return (
     <div data-testid="interior-mine">
       <ul aria-label={t("Mobilmu", "Your cars")} className="flex gap-2 overflow-x-auto pb-2">{state.cars.map((c) => <li key={c.id}><button type="button" data-mine={c.id} aria-pressed={c.id === car.id} onClick={() => setId(c.id)} aria-label={carModel(c.model).name} className={clsx("w-24 rounded-md border-2 p-1", c.id === car.id ? "border-accent bg-accent-soft" : "border-line bg-surface")}><CarSprite small model={c.model} paint={c.paint} rim={c.rim} fit={c.fit} view="front" /><span className="block text-center text-xs leading-4 font-bold">{comfortOf(c.interior)}/100</span></button></li>)}</ul>
@@ -110,5 +111,5 @@ export function InteriorWindow({ onClose, car, start }: { onClose: () => void; /
         </div></GameWindow>);
   }
   const bills = unpaid(booksNow(state.interior, now)).length;
-  return <GameWindow key="interior" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="interior" />} tab={tab} onTab={(v) => setTab(v as InteriorTab)} tabs={[{ value: "shop", label: t("Bengkel", "Workshop"), content: <Workshop onOut={setOut} /> }, { value: "mine", label: t("Mobilku", "My cars"), content: <Mine first={car} /> }, { value: "team", label: t("Karyawan", "Team"), content: <Team shop="interior" /> }, { value: "money", label: bills ? t(`Keuangan (${bills})`, `Finances (${bills})`) : t("Keuangan", "Finances"), content: <RunningCosts shop="interior" /> }]} />;
+  return <GameWindow key="interior" open onOpenChange={(o) => !o && onClose()} size="xl" title={title} tools={<ShopTools id="interior" />} tab={tab} onTab={(v) => setTab(v as InteriorTab)} tabs={[{ value: "shop", label: t("Bengkel", "Workshop"), content: <Workshop onOut={setOut} /> }, { value: "mine", label: t("Mobilku", "My cars"), content: <Mine first={car} /> }, { value: "team", label: t("Karyawan", "Team"), content: <StaffRoom id="interior" /> }, { value: "money", label: bills ? t(`Keuangan (${bills})`, `Finances (${bills})`) : t("Keuangan", "Finances"), content: <RunningCosts shop="interior" /> }]} />;
 }

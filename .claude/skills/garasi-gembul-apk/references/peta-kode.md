@@ -2,7 +2,7 @@
 
 <!-- Dibuat oleh scripts/peta.mjs. Jangan diedit, jalankan skripnya lagi. -->
 
-Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>`, 9 modul butuh versi Android. Nomor baris menunjuk ke `engine.ts`.
+Semua di `app/src/game`. 106 modul dipakai langsung oleh APK lewat `@game/<nama>`, 9 modul butuh versi Android. Nomor baris menunjuk ke `engine.ts`.
 
 ## Butuh versi Android
 
@@ -20,8 +20,8 @@ Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>
 
 ## Dipakai apa adanya
 
-- **`ac.ts`** (29 KB). The AC specialist: twenty bays for cars, vans, trucks, angkots and coaches, one, two or three people on each vehicle, and a shop that can run by itself for a while. The owner of the game asked for up to twenty vehicles at once, working by hand or automatic, ten services, crowds and promotions that come by chance, bills for …
-  Ekspor: AC, specs, specOf, classes, classOf, vehicles, vehicleOf, lookOf, services, serviceOf, canGet, gasOf, crews, acRanks, acRank, newAc, promos, promoOf, promoDay, promoOn, promosAhead, cutFor, crowdAt, crowdLevel, comer, queueOf, activeBays, crewOf, speedOf, bestOf, applyEnds, applicants, quote, starsFor, freeBays, freeHands, roomFor, crewFor, startJobs, doneJobs, tillOf, takings, runShop, emptyTill, costsOf, settleAc, acBooks, acCalls, isAc. Tipe: SpecId, ClassId, ServiceId, ToolId, Crew, Staff, Job, Till, Use, AcShop, PromoId, Promo, Customer, Applicant, AcResult
+- **`ac.ts`** (28 KB). The AC specialist: twenty bays for cars, vans, trucks, angkots and coaches, one, two or three people on each vehicle, and a shop that can run by itself for a while. The owner of the game asked for up to twenty vehicles at once, working by hand or automatic, ten services, crowds and promotions that come by chance, bills for …
+  Ekspor: AC, specs, specOf, classes, classOf, vehicles, vehicleOf, lookOf, services, serviceOf, canGet, gasOf, crews, acRanks, acRank, newAc, promos, promoOf, promoDay, promoOn, promosAhead, cutFor, crowdAt, crowdLevel, comer, queueOf, activeBays, crewOf, speedOf, bestOf, applyEnds, quote, starsFor, freeBays, freeHands, roomFor, crewFor, startJobs, doneJobs, tillOf, takings, runShop, emptyTill, costsOf, settleAc, acBooks, acCalls, isAc. Tipe: SpecId, ClassId, ServiceId, ToolId, Crew, Staff, Job, Till, Use, AcShop, PromoId, Promo, Customer, AcResult
 - **`album.ts`** (7 KB). The photo album: which photos fill its pages, and what a full page pays. The pictures themselves lie in the browser, see album-shelf.ts. The save only remembers which photo filled a place, so a page stays full after its photo was thrown away.
   Ekspor: ALBUM, photoShapes, placeName, photoPlaces, pages, page, slotKeys, NO_ALBUM, photoIn, filled, pageState, pagesReady, canShoot, paste. Tipe: Shot, Slot, Page, Album
 - **`ambulance.ts`** (13 KB). The hospital and its ambulances for hire. You need money for the first one, a Colt L300; every rental brings some back, and better cars get better work. What people ask for follows from the seed and a counter, so only the cars and the counters are saved.
@@ -33,7 +33,7 @@ Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>
 - **`auction.ts`** (17 KB). The auction hall: bid on four cars every four hours against people of the city, or let them bid on a car of yours. Everything a bidder does follows from the number of the lot and from your own bids with their times. So it needs no server, it goes on while the window is closed, and loading the page again never gives another …
   Ekspor: HALL, AUCTION, bidders, caller, CALLER, stepFor, valueOf, YOU, bidding, LOTS, levelFor, sessionOf, lotAt, readLot, hallNow, lotCar, liveNow, starts, spans, isStart, comers, openingBid, feeOf, mineNow, forecast, slotsLeft, hallCalls, SPOTS, hallRoom. Tipe: Bidder, Rival, Bid, Stage, Standing, Lot, Live, StartId, Mine
 - **`audio.ts`** (28 KB). The car audio shop: eight kinds of work, eight brands in three tiers, four bays, a small team of your own, a promotion on some days, and bills once a month. The owner of the game asked for real brands with their own price and quality, for customers and for the player's own cars, for hiring and firing, and for power, water and …
-  Ekspor: AUDIO, tiers, items, itemOf, inFull, brands, brandOf, makersOf, audioRanks, audioRank, promoOn, roles, roleOf, applicants, placesFor, handOf, quote, newShop, newAudio, hasAdmin, crowdAt, crowdLevel, comer, queueOf, canFit, starsFor, tipFor, freeBays, busyWith, handsOf, freeHands, doneJobs, takings, spanOf, wageFor, costsOf, billSum, fineFor, unpaid, stopped, dueAt, settleAudio, booksNow, withItem, hasItem, soundOf, soundName, audioWorth, topParts, isCarAudio, audioCalls, isShop, isAudio, voiceOf. Tipe: Tier, ItemId, Item, BrandId, Brand, Promo, RoleId, Staff, Vacancy, Applicant, Quote, Customer, Job, Use, Bill, Shop, AudioShop, AnyJob, CarAudio, AudioResult, Voice
+  Ekspor: AUDIO, tiers, items, itemOf, inFull, brands, brandOf, makersOf, audioRanks, audioRank, promoOn, roles, roleOf, placesFor, handOf, quote, newShop, newAudio, hasAdmin, crowdAt, crowdLevel, comer, queueOf, canFit, starsFor, tipFor, freeBays, busyWith, handsOf, freeHands, doneJobs, takings, spanOf, wageFor, costsOf, billSum, fineFor, unpaid, stopped, dueAt, settleAudio, booksNow, withItem, hasItem, soundOf, soundName, audioWorth, topParts, isCarAudio, audioCalls, isShop, isAudio, voiceOf. Tipe: Tier, ItemId, Item, BrandId, Brand, Promo, RoleId, Life, Staff, Vacancy, Quote, Customer, Job, Use, Bill, Shop, AudioShop, AnyJob, CarAudio, AudioResult, Voice
 - **`bag.ts`** (4 KB). The bag: things you take along and look at again at home. A new kind of thing is one more line in `BagItem`, a check in `fits` and a section in bag-window.tsx.
   Ekspor: EMPTY_BAG, brochures, brochureOf, hasToday, lockEnds, isLocked, askOf, lineNow, given, isBag. Tipe: BrochureItem, BagItem, Bag, Ask
 - **`bays.ts`** (1 KB). Special work bays: each one is made for its own kind of jobs and gets them done sooner. Everything else can be done there too, at the usual pace. A run keeps the bay it is on, and a busy bay can be neither sold nor changed, so nothing about this has to be saved.
@@ -52,7 +52,7 @@ Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>
   Ekspor: seats, drives, carFacts. Tipe: CarFacts
 - **`carwash.ts`** (12 KB). The car wash: ten bays, ten workers, and customers who come by the clock. How many come depends on the hour, the weekend and the weather. The owner of the game asked for prices by the size of the car and by the package, for one, two, three or up to ten cars at once, and for bills: soap, wages and electricity. Who comes follows …
   Ekspor: CARWASH, sizes, sizeOf, carSize, packs, packOf, crews, washRanks, washRank, quote, newCarWash, crowdAt, crowdLevel, comer, queueOf, freeBays, freeWorkers, powerOff, roomFor, startCars, takings, washed, billOf, washCalls, isCarWash. Tipe: SizeId, PackId, Crew, Quote, Wash, CarWash, Customer, CarWashResult
-- **`catalog.ts`** (107 KB). Everything the staff would edit: prices, times, levels. Our own balance, not the original's tables.
+- **`catalog.ts`** (108 KB). Everything the staff would edit: prices, times, levels. Our own balance, not the original's tables.
   Ekspor: rarities, cars, eventCars, dealerCars, allCars, STARTER_CAR, CAR_SIZE, jobs, graceFor, QUICK, quickFor, quickPay, RUSH_CREDITS, rushJob, TUTORIAL_JOB_MS, deliveries, deliveryMs, convoy, rental, tours, SHOW, TIP, seatsIn, items, yardThings, GEMS, range, BOX, CHEST, chestBonuses, chestCoins, prizes, PALS, lots, PAINT, STANDARD_RIM, rims, moreRims, gemRims, allRims, parts, evTires, wearsLivery, suits, shelf, evFit, tunes, isTune, tune, TUNE, engine, tuneTotal, tunePrice, tunePaid, tuneRush, tuned, powerAt, MAX_TOP, …. Tipe: CarClass, Rarity, CarModel, Job, Delivery, Tour, Item, ChestBonus, Prize, Rim, Slot, Fit, Part, EvTire, TuneId, Tune, CareId, Care, Rival, Bettor, StreetRacer, Spot, TrailMap, ClothSlot, ClothId, Look, RoomKind, …
 - **`celeb.ts`** (16 KB). Special guests: famous people who visit your business town and want to be driven in one of your cars. All of them are made up. Who comes and what they ask for follows from a number that belongs to the player, so only the number is saved. Whatever a guest asks for can be done with a car that is on sale at your level, and the …
   Ekspor: CELEB, celebs, celeb, tintOf, wishes, comer, wishOf, celebNow, starsOf, celebPay, bonds, bondOf, nextBond, bondGift, bestFriends, townWaits, nextVisit. Tipe: Celeb, Tint, Wish, Met, Celebs, Visit, Bond
@@ -80,7 +80,7 @@ Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>
   Ekspor: ways, DUEL, NO_DUELS, isDuels, formAfter, styles, styleOf, duelId, buddies, carsOf, isBuddy, friendsNow, skillNow, duelRace, duelPays, duelPaid, duelPrize. Tipe: Way, Duels, Buddy, DuelRace
 - **`dyno.ts`** (7 KB). The dyno: your car stands on rollers, you hold the gas until its engine is past its best, and a sheet shows its power. How a pull goes follows from the car and from how long the gas was held, so that one number is all the engine needs.
   Ekspor: DYNO, marks, motorOf, shapeOf, hpAt, rpmOf, nmAt, newPull, pullStep, pullOf, judgePull, NO_DYNO, dynoLeft, dynoCoins, nmTop, isDyno. Tipe: Pull, Verdict, Sheet, Dyno, DynoResult
-- **`engine.ts`** (251 KB). All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage. The local save uses it today. The server can run the same file later.
+- **`engine.ts`** (258 KB). All rules of the game as plain functions: (state, input, now) in, changes out. No browser, no clock, no storage. The local save uses it today. The server can run the same file later.
   Ekspor: GameError, dayOf, lotSize, sideways, footprint, isBay, runStatus, quickBonus, workersBusy, crewBusy, salePrice, carPower, carWorth, tank, inShop, evTireOf, careOf, careDue, carStop, upgradeSave, ownsStyle, newStyles, chainState, notOwned, tripOf, dailyMissions, things, conflicts, freeSpot, tutorialSteps, TUTORIAL_DONE, auctionValue, marketPays, sellsFor, extrasOn, pitNow, pitSaves, newGame, waitingGuests, boxFree, chestWait, drawBonus, draw, actions, run. Tipe: Place, OwnedCar, OwnedItem, Run, Trip, State, Reward, Way, Outcome, Drawn, ErrorCode, RunStatus, Stop, Standing, Actions, Input
 - **`ev.ts`** (10 KB). The electric cars: 36 brands from one table, each with its own dealer in the EV District. Nothing here is written per car. The letter is the shape: H hatch, S SUV, M MPV, D sedan, V van, B bus or truck, C coupe. A star behind a brand is luxury. The body is made from that letter in scripts/cars/ev.js.
   Ekspor: shapeNames, hash, slug, along, stars, evCars, brands, EV_SHEET, sportEvs, isEv, evModel, brandOf, evToday, evFacts. Tipe: Shape, Brand, Maker, EvModel
@@ -108,11 +108,11 @@ Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>
   Ekspor: TILE, RISE, iso, points, SPRITE, depthSort. Tipe: Solid
 - **`junkyard.ts`** (9 KB). The junkyard: search the scrap heaps for parts, buy a wreck for little, and put the parts on until it is a car again. Which wrecks lie there follows from the calendar, like the cars at the dealer.
   Ekspor: YARD, JUNK, kinds, isKind, finds, dig, SLOTS, partsFor, wreckLevel, wreckAt, yardNow, progress, lacks, spares, spareCount, searches, yardCalls, faded, wreckLook, keeper, KEEPER, SPOTS, HEAPS, yardRoom. Tipe: PartKind, Count, Find, Dug, Wreck, Project
-- **`kiosk.ts`** (20 KB). The shop corner that every business has: goods and packages on a shelf, and three small jobs a day. You buy the goods in boxes, they sell by themselves while you are away, and the money waits in the till. When something is sold follows from the clock alone, so it does not matter how often you look.
+- **`kiosk.ts`** (21 KB). The shop corner that every business has: goods and packages on a shelf, and three small jobs a day. You buy the goods in boxes, they sell by themselves while you are away, and the money waits in the till. When something is sold follows from the clock alone, so it does not matter how often you look.
   Ekspor: KIOSK, corners, cornerOf, allGoods, rateOf, gapOf, opensAt, hotOf, chorePay, newShelf, priceAt, settleShelf, shelfNow, doneToday, refill, cornerCalls, isKiosk, SHEET. Tipe: Good, Chore, Corner, Shelf, Kiosk
 - **`kopdar.ts`** (25 KB). Car meets at the coffee shop. Every Sunday there is a Sunmori (a morning ride that ends at the shop), every Saturday a Kopdar, and one more Kopdar on a weekday that is different every week. The calendar decides all of it, so it needs no server. Whoever joins gets to know people (connections) and becomes better known (fame). …
   Ekspor: CAFE, KOPDAR, topics, topic, polite, members, member, barista, captain, routes, dayNumber, weekday, extraDay, meetOn, meetNow, nextMeets, guestsAt, NO_CLUB, entryAt, meetCall, cafeCalls, arrival, bonds, bondOf, contacts, ranks, rankOf, cafeRoom, MINE, standsAt. Tipe: Topic, Member, Kind, Theme, Meet, Guest, Entry, Club, Rank
-- **`land.ts`** (8 KB). Land in the town. A business of your own needs a plot first. It is sold in the shop, not on the map: once it is paid, the building goes up on a random free spot of the town, and that takes a while. The owner of the game named eleven: the online taxi, the travel business, the tow truck, the hospital with ambulances for hire, …
+- **`land.ts`** (8 KB). Land in the town. A business of your own needs a plot first. It is sold in the shop, not on the map: once it is paid, the building goes up on a random free spot of the town, and that takes a while. The owner of the game named twelve: the online taxi, the travel business, the tow truck, the hospital with ambulances for hire, …
   Ekspor: SPOTS, lands, landOf, plotOf, standing, built, landRush, spotFor, landInUse, isLand. Tipe: Plot, LandId, Land
 - **`league.ts`** (4 KB). The weekly league. The eleven rivals are played by the computer: their points follow from the week and the clock.
   Ekspor: weekOf, weekEnd, POINTS, GOALS, prizeFor, rivalsAt, leaguePlace, leagueNow, leagueReady. Tipe: Entry
@@ -188,6 +188,8 @@ Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>
   Ekspor: goals, goalText, brands, brand, sizes, deals, SPONSOR, slotsAt, NO_SPONSORS, trustOf, offersOn, offersNow, termsOf, takenNow, weekIn, weekEnds, reached, wearer, sponsorCalls, isSponsors. Tipe: Goal, Brand, Size, Deal, Sponsors, Offer
 - **`sport.ts`** (6 KB). The sports car dealers in the Sport District: 13 of them, with 40 cars in all. Two cars that a brand sells in two cities are one model. Some of these cars were in the game already, at the dealers of ev.ts and ice.ts. They are the same car here, and not a second one. The new ones are in `sportGas` (ice.ts) and `sportEvs` …
   Ekspor: sportDealers, sportModels, sportNew, sportSign, isSportNew, sportShelves, isSportDealer, sportDealer, isSport, sportSellers, sportToday. Tipe: SportDealer
+- **`staff.ts`** (27 KB). The people who work in the player's businesses, and how that goes in real life: an advertisement, letters that come in over hours, an interview, a talk about the pay, a first month on trial, moods, raises, notice, and payday once a month. The owner of the game asked for recruiting, vacancies and resignations "like in the real …
+  Ekspor: STAFF, roleBook, placesOf, plainIds, isPlain, roleOf, doing, reasons, traits, traitOf, yearsOf, marketOf, marketName, usual, newHr, roomOf, teamOf, roomFor, moodName, moodNow, pullOf, adEnds, lettersFor, waiting, nextLetter, talkOf, guessOf, dealChance, offersFor, postAd, meet, offer, severance, depart, raised, stayChance, keep, answer, qualityOf, paydayOf, settleStaff, staffNow, payFine, unpaidWages, staffCalls, staffName, isPerson, isHr. Tipe: Role, Person, Ad, Talk, Bill, Room, House, LogKind, Entry, PlainId, Hr, Applicant, Deal
 - **`stats.ts`** (10 KB). The statistics: what the game writes down besides the counts of every event. `tally` looks at the garage before and after an action, so no other rule has to know about it.
   Ekspor: STATS, NO_STATS, firstStats, bestIds, beats, money, dragOf, tally, lastDays, compare, habits, habitsOf, carLogs, isStats. Tipe: Day, Measure, BestId, Best, CarLog, Stats, Drag
 - **`stickers.ts`** (9 KB). Souvenir shops and stickers: every place on the town map sells four stickers of its own, and you put them on your garage door or your toolbox. A sticker is a design you own from then on, so you can use it as often as you like. All drawings and names are our own, without any brand.
@@ -220,284 +222,295 @@ Semua di `app/src/game`. 104 modul dipakai langsung oleh APK lewat `@game/<nama>
   Ekspor: cities, across, kinds, costOf, TRAVEL, spots, wib, startOf, easter, holidayOn, days, cuts, PROMO_DAYS, promoOn, dayInfo, calendar, newTravel, ranks, rankOf, waiting, fareOf, fewest, offerOf, stories, depart, profitOf, arrived, travelCalls, isTravel. Tipe: CityId, VanKind, DayKind, Promo, DayInfo, Trip, Van, Travel, Offer, TravelResult
 - **`trucks.ts`** (18 KB). Nadh Truck: trucks for hire. The business starts with one truck, a Colt L300 pickup. Every rental brings money, and with money you trade up: nothing else is asked, as the owner wants it. The same truck gets another body for every job: an open bed, a box, a cage for animals, or a kitchen. What people ask for follows from the …
   Ekspor: truckKinds, truckStep, HAUL, truckBays, inGems, truckCost, ROW, bodies, isFood, isBig, bodyName, truckJobs, truckJob, truckRanks, truckRank, newFleet, truckCount, truckOrders, nextHauls, truckOffer, truckStories, truckOut, haulProfit, trucksBack, truckCalls, isFleet. Tipe: TruckKind, TruckBody, TruckJobId, Haul, Truck, Fleet, TruckOrder, FleetResult
-- **`versions.ts`** (137 KB). 
+- **`versions.ts`** (139 KB). 
   Ekspor: versions. Tipe: Version
 - **`vip.ts`** (3 KB). VIP: a rank for what you spend in the game. Only coins and gems count, there is no real money anywhere.
   Ekspor: VIP, NO_VIP, vips, MAX_VIP, vipLevel, vipNow, vipPay, vipGifts, spentOn. Tipe: Vip, VipLevel
+- **`volt.ts`** (41 KB). The car electrics specialist: ten bays, one, two or three people on each car, more than thirty kinds of electrical work, and lamps of many brands for customers and for the player's own cars. The owner of the game asked for ten cars at once, crews that follow the crowd, promotions on days that come by chance, bills for taxes, …
+  Ekspor: VOLT, voltRoles, lamps, lampOf, tiers, brands, brandOf, makersOf, services, workOf, works, canGet, gears, gearOf, crews, voltRanks, voltRank, newVolt, promos, promoOf, promoDay, promoOn, promosAhead, cutFor, crowdAt, crowdLevel, comer, queueOf, roleCrew, speedOf, bestOf, quote, starsFor, freeBays, handsOf, freeHands, roomFor, crewFor, startJobs, doneJobs, tillOf, takings, runShop, emptyTill, costsOf, settleVolt, voltBooks, voltCalls, withLamp, glowOf, glowName, lampWorth, topLamps, lampLook, isCarLamps, isVolt. Tipe: RoleId, Staff, LampId, Lamp, Tier, BrandId, Brand, ToolId, ServiceId, Service, WorkId, GearId, Crew, Job, Till, Use, VoltShop, PromoId, Promo, Customer, VoltResult, CarLamps
 - **`wash.ts`** (1 KB). Washing your own cars. Driving makes a car dirty, and washing it by hand pays a little. Nobody has to: a dirty car drives just as well.
   Ekspor: WASH, isWet, mud, dirtLevel, canWash, washPay
 - **`works.ts`** (7 KB). The vehicles of your businesses. They are yours too, also while somebody rents them, so they stand in the business garage, in your collection and in the gallery, each with its own type. A coach on the road is the one exception: its place in the hall stays empty until it is back, as the owner of the game asked. It is still in …
   Ekspor: workTypes, workType, works, workOf, fleetOf, whereIs, knownWorks, inHall. Tipe: WorkType, Work, Owned, Where
 
-## Aksi (245)
+## Aksi (254)
 
 Dipanggil lewat `run(state, aksi, input, now)`. `now` adalah milidetik. Hasilnya `{ state, ...Outcome }`, atau melempar `GameError(kode)`.
 
 | Baris | Aksi | Input | Keterangan |
 |---|---|---|---|
-| 714 | `startJob` | `{ id: string; job: string; bay: string; crew?: string }` |  |
-| 726 | `collect` | `{ run: string }` | Pays for finished work, or clears spoiled work for nothing. |
-| 737 | `hire` | `{ worker: string }` | Employees are paid once and stay. |
-| 741 | `finishNow` | `{ run: string }` |  |
-| 746 | `buyCar` | `{ id: string; model: string }` |  |
-| 754 | `evBuy` | `{ id: string; model: string; price?: number }` | `price` is what the player saw. |
-| 760 | `gasBuy` | `{ id: string; dealer: string; model: string; price: number }` | A new car from a petrol dealer or a sports car dealer, on a day when it is on show. `price` is what the player saw. |
-| 766 | `testDrive` | `{ dealer: string; model: string; left: number }` | A test drive begins. The petrol dealers count them. `left` is what the player saw, so a second press is not a second drive. |
-| 770 | `dealerBuy` | `{ id: string; model: string; paint: string; price?: number }` |  |
-| 777 | `junkDig` | `{ id: string; seed: number; free: boolean }` | One search in the scrap heaps. A few a day are free, some more cost coins. |
-| 784 | `junkBuy` | `{ id: string; wreck: string }` |  |
-| 790 | `junkFit` | `{ car: string; kind?: PartKind }` | Puts every part of one kind that lies on the rack on the car, or of all kinds. |
-| 797 | `junkSwap` | `{ kind: PartKind; have: number }` | Two parts nobody needs for one you do. `have` is how many of that kind you had, so a second click changes nothing. |
-| 805 | `junkSell` | `{}` | Sells what no wreck of yours needs. |
-| 809 | `junkDone` | `{ car: string; paint: string }` | The last step: a coat of paint, and it drives out as your own car. |
-| 815 | `dealerService` | `{ dealer: string; car: string; parts: cat.CareId[]; total: number }` | Service at a dealer: dearer than the workshop, but done at once. `total` is what the player saw. |
-| 821 | `dealerTrade` | `{ id: string; dealer: string; car: string; model: string; paint: string; pay: number }` | Your car and coins for one that the dealer has today. The new one takes the place of the old one. `pay` is what the player saw. |
-| 830 | `fairTicket` | `{ price: number }` | A ticket to the motor show for today. `price` is what the player saw. |
-| 832 | `fairBuy` | `{ id: string; booth: string; model: string; price: number }` | A car from a booth of the motor show, with a souvenir. `price` is what the player saw. |
-| 838 | `fairTrade` | `{ id: string; booth: string; car: string; model: string; pay: number }` | The same, with your car in part payment. It works like at a dealer. |
-| 846 | `fairQuiz` | `{ booth: string; picks: number[] }` | The quiz of a booth. Every booth once in a show, a few a day, and there is always a prize. `picks` are the answers. |
-| 854 | `fairDrive` | `{ booth: string }` | Starts the long test drive of a coupon. |
-| 856 | `takeBrochure` | `{ brand: string; place: BrochureItem["place"] }` | Puts today's price list of a brand in the bag. It takes the place of an older one from the same place. |
-| 860 | `dropBrochure` | `{ brand: string; place: BrochureItem["place"] }` |  |
-| 862 | `meetSecret` | `{ who: string; spot: Visit }` | A first talk with the rare guest who is here now. After it you may keep the number. |
-| 867 | `saveContact` | `{ who: string }` | Keeps the number of somebody you know. |
-| 873 | `seeSecret` | `{ who: string }` | You are in the garage of a rare friend. It counts once a day. |
-| 878 | `stampSecret` | `{ who: string }` | The souvenir stamp of that garage, once each. |
-| 883 | `hrdSeen` | `{}` | The report of this month was read. |
-| 885 | `hrdOffer` | `{ brand: string; who: number; pay: number; left: number }` | An offer to somebody who applies at a dealer. `left` is how many tries the player saw, so a second press is not a second offer. |
-| 890 | `hrdRaise` | `{ brand: string; who: number; by: number }` | Asks the office for a raise. Once a month for each person. |
-| 894 | `fairJoin` | `{}` | Joins the crew of this year's show. |
-| 896 | `fairShift` | `{ id: string; seed: number }` | A shift begins. One that was left halfway goes on where it was, so it cannot be drawn again. |
-| 901 | `fairPay` | `{ id: string; picks: number[] }` | The end of a shift. `picks` are the booths you sent the visitors to; the engine counts who was happy. |
-| 905 | `sellCar` | `{ car: string }` |  |
-| 909 | `marketBuy` | `{ id: string; model: string; price: number }` | `price` is what the player saw. When the market moved in between, nothing happens. |
-| 915 | `marketSell` | `{ car: string; coins: number; credits: number }` |  |
-| 920 | `auctionJoin` | `{ lot: string }` | Takes a seat at the sale of one car. It starts now, and every lot can be tried once. |
-| 928 | `auctionBid` | `{ lot: string; amount: number }` | `amount` is what the button said. If somebody was quicker, nothing happens. The coins are taken now, and those of your last bid come back. |
-| 934 | `auctionEnd` | `{ lot: string }` | After the hammer: the car is yours, or your coins come back. |
-| 941 | `auctionSell` | `{ car: string; start: StartId; span: SpanId; seed: number }` | Brings a car of your own. It leaves the garage and stands in the hall until the sale is over. |
-| 947 | `auctionCollect` | `{ car: string }` | Your sale is over: the coins without the share of the hall, or the car back. |
-| 953 | `paint` | `{ car: string; hex: string; with: "coins" \| "credits" }` |  |
-| 961 | `fitRim` | `{ car: string; rim: string }` | Buys a set of rims for this car if it does not have it yet, and puts it on. Exclusive ones cost gems and nothing else. |
-| 969 | `fitPart` | `{ car: string; slot: cat.Slot; part: string }` | The same for every other slot. |
-| 977 | `fitLivery` | `{ car: string; livery: string }` | Puts a livery on, or takes it off. A ready-made one is paid once and then fits every car in the garage. |
-| 985 | `washCar` | `{ car: string }` | The washing itself is played in the window. A clean car pays nothing, so a second click does not either. |
-| 990 | `fitPlate` | `{ car: string; plate: string }` | Puts on a number plate, or takes it off. The letters are free, a look is paid once and then fits every car. |
-| 998 | `addPrint` | `{ car: string; print: Print; livery: string }` | A picture from the device. It is on the car at once, and costs nothing. |
-| 1004 | `dropPrint` | `{ id: string }` | Throws a picture away. Cars that wear it show their paint again. |
-| 1008 | `tuneUp` | `{ car: string; part: cat.TuneId; to: number }` | One part of the engine goes up a level. It is paid now and works once the time is up; until then the car drives as it was. |
-| 1015 | `tuneRush` | `{ car: string }` | Gems instead of waiting, for the time that is left. |
-| 1022 | `refuel` | `{ car: string; from: "pump" \| "can" \| "desk" \| Plug; speed?: SpeedId; gems?: boolean }` | Fills the tank, or as much of it as the coins allow. The jerrycan and the pump of a petrol dealer (`desk`) pour at once, the pump in town takes a while. An electric car … |
-| 1037 | `service` | `{ car: string; parts: cat.CareId[] }` | Oil, spark plugs and the rest. Any of them can be done early. |
-| 1044 | `insureCar` | `{ car: string; co: ins.CoId; days: ins.Days }` | Insurance for one car, or more time on it. A damaged car has to be fixed first, so nobody insures an accident that already happened. |
-| 1051 | `fixCar` | `{ car: string; by: "claim" \| "shop" \| "home" }` | Puts a damaged car right: on the insurance, at the body shop for its full price, or at home for free. |
-| 1059 | `rushCar` | `{ car: string }` | Gems, and the car is ready now. |
-| 1065 | `buyToken` | `{ id: string; kwh: number }` | Buys an electricity token and puts it in the meter of the garage. |
-| 1067 | `buyItem` | `{ id: string; item: string; gems?: boolean }` | `gems`: some things can be had for either money. |
-| 1073 | `refitBay` | `{ bay: string; to: string }` | Turns a work bay into a special one where it stands. The old one is taken in at what it would sell for. |
-| 1078 | `sellItem` | `{ item: string }` |  |
-| 1083 | `emptyTill` | `{}` | Takes the coins out of everything that is full, all at once. |
-| 1087 | `saveLayout` | `{ places: Record<string, Place \| null> }` |  |
-| 1095 | `expand` | `{ to: number }` |  |
-| 1100 | `openRace` | `{ id: string; car: string; rival: string; practice: boolean; seed: number }` |  |
-| 1117 | `pickPit` | `{ team: string[] }` | Picks who comes along to races. |
-| 1119 | `refuseDare` | `{ n: number }` | No thanks. Somebody else comes by later, and it costs nothing. |
-| 1121 | `beginStory` | `{ seed: number }` | Opens the book. From here on the races of this player are fixed. |
-| 1122 | `seasonGift` | `{}` |  |
-| 1125 | `seasonTask` | `{ task: string }` |  |
-| 1129 | `seasonItem` | `{ id: string; item: string }` |  |
-| 1135 | `partyPrize` | `{ at: number; id: string; car?: string }` | One prize on the road of the New Year party. The last one is a car of your choice. What you reached stays yours after the event. |
-| 1143 | `partyMidnight` | `{}` | The gift that waits when the year begins. |
-| 1145 | `partyShow` | `{ day: string; presses: (number \| null)[] }` | The fireworks show of the day. What the player lit is judged here. |
-| 1150 | `seasonRest` | `{}` | Trades what is left of an event that ended. |
-| 1152 | `shareGarage` | `{ card: string }` | Remembers the id on your file. The file itself is made on the screen and sent by you. |
-| 1154 | `keepPal` | `{ pal: Pal }` | Keeps the garage of a friend. A newer file of the same friend takes the place of the old one. |
-| 1158 | `dropPal` | `{ id: string }` |  |
-| 1160 | `help` | `{ neighbor: string; chore: string }` | One chore in a neighbor's garage. The last one of the day counts as a day of help, and some of those bring a gift. |
-| 1169 | `sendGift` | `{ id: string; who: string; gift: string; paper: PaperId; ribbon: RibbonId }` | A gift for a neighbor: one a day for everybody, and three a day in all. `id` is for the keepsake, if this one brings it. |
-| 1179 | `openBet` | `{ id: string; car: string; rival: string; seed: number }` | Puts a car up against one of the three owners of the week. `finishRace` settles it. |
-| 1187 | `resumeBet` | `{ id: string }` | A race that was cut off may be run once more: the same car, rival and luck. |
-| 1191 | `forfeitBet` | `{ id: string }` |  |
-| 1193 | `changeTires` | `{ id: string; cls: string; ms: number; slips: number }` | The tire change itself is played in the window, see tires.ts. After the last paid one of a day it is for the record only. |
-| 1202 | `startDrift` | `{ id: string; track: string; car: string; seed: number }` | Drives a car to the start of a drift course. The fuel is gone, and so is a run that was not finished. |
-| 1207 | `finishDrift` | `{ id: string; moves: number[] }` | Drives the run again from the moments the pedal moved, and pays for the place among the four. |
-| 1217 | `startOval` | `{ id: string; oval: string; car: string; seed: number }` | Puts a car on the grid of an oval. The fuel is gone, and so is a race that was not finished. |
-| 1222 | `finishOval` | `{ id: string; moves: number[] }` | Drives the race again from everything that was pressed, and pays for the place among the eight. |
-| 1232 | `nascarBuy` | `{ id: string; model: string }` | Buys a stock car. The cheapest one comes first, and the gold ones are never sold. |
-| 1237 | `nascarUp` | `{ car: string; part: nc.UpId; to: number }` | The next level of one upgrade. `to` keeps a double click from buying two. |
-| 1241 | `nascarHire` | `{ role: nc.RoleId; to: number }` | A better person for one place in the pits. |
-| 1243 | `nascarCoach` | `{ id: string }` | Takes on a coach, in the place of the last one, or none when `id` is empty. |
-| 1245 | `nascarStart` | `{ id: string; d: nc.Diff; car: string; seed: number }` | Pays for the next round of a championship. A race that is still open is driven first, and costs nothing again. |
-| 1250 | `nascarFinish` | `{ id: string; moves: number[] }` | Drives the race again from everything that was pressed, writes it into the table, and pays. |
-| 1263 | `f1Buy` | `{ id: string; model: string }` | Buys a formula car. Any of the eleven opens the career, and the one of a world champion is never sold. |
-| 1268 | `f1Up` | `{ car: string; part: fo.F1UpId; to: number }` | The next level of one upgrade of a formula car. `to` keeps a double click from buying two. |
-| 1272 | `f1Start` | `{ id: string; d: fo.F1Diff; car: string; seed: number }` | Pays the crew, the pits, the transport and the care for the next round. A race that is still open is driven first, and costs nothing again. |
-| 1277 | `f1Finish` | `{ id: string; moves: number[] }` | Drives the race again from everything that was pressed, writes it into the table, and pays. |
-| 1288 | `renameShop` | `{ id: NameId; name: string }` | Gives a business a name of its own for gems. An empty one takes it back, for free. |
-| 1293 | `fillShelf` | `{ shop: ShopId; good?: string }` | Fills the shelf: one kind of goods, or without \`good\` everything there is money for. |
-| 1298 | `takeTill` | `{ shop: ShopId }` |  |
-| 1300 | `startChore` | `{ shop: ShopId; id: string }` | One of the three small jobs of the day. |
-| 1304 | `endChore` | `{ shop: ShopId; id: string }` |  |
-| 1308 | `answerArisan` | `{ n: number; yes: boolean }` | Yes or no to a group that saves together. |
-| 1310 | `drawArisan` | `{ n: number; round: number }` | Pays the dues of this round, and a name comes out of the jar. |
-| 1317 | `answerTouring` | `{ key: string; yes?: { id: string; car: string; style: StyleId } }` | Yes or no to a road trip on a long holiday. |
-| 1323 | `buyLand` | `{ id: LandId; seed: number; gems?: boolean }` | Buys the plot of a business in town. From then on its building stands on the map. |
-| 1325 | `rushLand` | `{ id: LandId }` | The builders finish at once, for gems. |
-| 1327 | `departVan` | `{ van: number }` | Sends a travel van to the other city with the people who wait there now. |
-| 1338 | `buyVan` | `{ to: number }` | One more Elf. The profit so far decides whether the business can carry it. |
-| 1340 | `upgradeVan` | `{ van: number }` | Trades an Elf that stands still for a Hiace. |
-| 1342 | `startWash` | `{ ids: number[]; crew: cw.Crew }` | Brings these customers into the free bays, one or up to ten, with so many workers on each car. Asking again for somebody who was served does nothing. |
-| 1354 | `payWashBill` | `{ meter: number }` | Pays the electricity bill, or as much of it as there are coins for. `meter` is what the player saw, so a double click pays once. |
-| 1356 | `startAudio` | `{ id: number; brand: au.BrandId; by: number }` | Fits something in the car of somebody who waits. `by` is who does it, 0 for the player. Asking again for somebody who was served does nothing. |
-| 1369 | `fitAudio` | `{ car: string; item: au.ItemId; brand: au.BrandId; by: number }` | New audio for a car of your own, at the price of the parts. The car stays in the shop until it is done. |
-| 1379 | `fireAudio` | `{ who: number }` | Somebody leaves. What they earned this month is still on the bill. |
-| 1380 | `payAudioBill` | `{ week: number }` |  |
-| 1382 | `startInterior` | `{ id: number; material: ti.MaterialId; by: number }` | Does up the car of somebody who waits, in the color they asked for. Everything here works as in the audio shop. |
-| 1394 | `fitInterior` | `{ car: string; part: ti.PartId; material: ti.MaterialId; color: ti.ColorId; by: number; gems?: boolean }` | A new part for the cabin of a car of your own, in a color you choose, for coins or gems. The car stays in the shop until it is done. |
-| 1402 | `fireInterior` | `{ who: number }` |  |
-| 1403 | `payInteriorBill` | `{ week: number }` |  |
-| 1405 | `startAc` | `{ ids: number[]; crew: ac.Crew }` | Brings these customers into the free bays, one or up to twenty, with so many people on each vehicle. Asking again for somebody who was served does nothing. |
-| 1410 | `setAc` | `{ run: boolean; crew: 0 \| ac.Crew }` | Whether the shop works by itself, and how many people it puts on each vehicle then. |
-| 1418 | `hireAc` | `{ who: number }` |  |
-| 1420 | `fireAc` | `{ who: number }` | Somebody leaves. What they earned this month is still on the bill. Only when nobody has to stop working for it. |
-| 1421 | `payAcBill` | `{ week: number }` |  |
-| 1423 | `askSide` | `{ offer: string; ask: sj.AskId; n: number }` | Asks for a side job at one of four pays. `n` is how often this offer was asked before, so a double click asks once. |
-| 1432 | `takeSide` | `{ offer: string }` | Takes the lower pay they offered after a no. |
-| 1438 | `payTax` | `{ week: number }` |  |
-| 1440 | `autoPay` | `{ what: BillKey \| "tax"; on: boolean }` | Whether bills or taxes are paid by themselves. |
-| 1442 | `passAngkots` | `{ n: number }` | Four other requests for an angkot. Free, and as often as you like. |
-| 1444 | `buyAngkot` | `{ to: number; kind: ak.AngkotKind; gems?: boolean }` | One more angkot of any model for the next free place, for coins or for gems. |
-| 1449 | `upgradeAngkot` | `{ car: number; from: ak.AngkotKind; to: ak.AngkotKind; gems?: boolean }` | Trades an angkot that stands still for a better model, for the difference in coins or in gems. |
-| 1454 | `rentAngkot` | `{ n: number; pick: number; car: number }` | Rents one out for one of the four requests. |
-| 1464 | `buyBus` | `{ to: number; kind: string; gems?: boolean }` | One more coach of any body on any chassis for the next free place of its fleet, for coins or for gems. It is delivered in Jakarta with a full tank or battery. `to` is … |
-| 1469 | `upgradeBus` | `{ bus: number; from: string; to: string; gems?: boolean }` | Trades a coach that stands still for a dearer one of the same fleet, for the difference in coins or in gems. It keeps its number, its livery and its town. |
-| 1474 | `paintBus` | `{ bus: number; skin: bu.SkinId }` | Another livery, free and as often as you like, but not on the road. |
-| 1476 | `departBuses` | `{ line: bu.LineId; buses: number[] }` | Sends one or many coaches out together, from both ends of a line if you like. |
-| 1481 | `fillBuses` | `{ buses: number[] }` | Fills the tanks or the batteries of these coaches, and takes only what is missing. What is full already costs nothing. |
-| 1483 | `collectBuses` | `{ fuel?: ak.Fuel }` | The money of every coach that came in, or only of one fleet. It now stands where it went. |
-| 1489 | `passTrucks` | `{ n: number }` | Four other requests for a truck. Free, and as often as you like. |
-| 1491 | `buyTruck` | `{ to: number; gems?: boolean }` | Another Colt L300 for the next free place in the yard of Nadh Truck, for coins or for gems. The first one is there from the start. |
-| 1493 | `upgradeTruck` | `{ car: number; to: tk.TruckKind; gems?: boolean }` | Trades a truck that stands still for the next one of the ladder, for coins or for gems. |
-| 1498 | `rentTruck` | `{ n: number; pick: number; car: number }` | Rents a truck out for one of the four requests, with the body that the work needs. |
-| 1508 | `passAid` | `{ n: number }` | Three other requests for an ambulance. Free, and as often as you like. |
-| 1510 | `buyAmbulance` | `{ to: number }` | A Colt L300 for the next free place in the yard. The first one takes nothing but money. |
-| 1512 | `upgradeAmbulance` | `{ car: number; to: am.AidKind }` | Trades an ambulance that stands still for the next one of the ladder. |
-| 1517 | `rentAmbulance` | `{ n: number; pick: number; car: number }` | Rents an ambulance out for one of the three requests. |
-| 1527 | `passTaxi` | `{ n: number }` | Three other people who want a ride. Free, and as often as you like. |
-| 1529 | `finishTaxi` | `{ n: number; pick: number; moves: number[] }` | A taxi ride that reached its end. The whole ride is driven again from the keys, and one where the passenger got out is never sent. |
-| 1538 | `finishLesson` | `{ n: number; lesson: string; moves: number[] }` | A driving lesson that was passed. The whole drive is done again from the keys, and a lesson that went wrong is never sent. |
-| 1546 | `finishDyno` | `{ n: number; car: string; held: number }` | A car was on the rollers and the gas was held for so many ticks. It costs nothing, so a bad try is only a try. |
-| 1556 | `startStrip` | `{ id: string; strip: string; car: string; seed: number }` | Puts a car on the line for a race over a distance. The fuel is gone, and so is a race that was not finished. |
-| 1561 | `finishStrip` | `{ id: string; moves: number[] }` | The moments something was pressed. The race is driven again from them. |
-| 1572 | `startQuiz` | `{ id: string; seed: number; sound: boolean }` | Opens a quiz. It uses up one of today at once, and stays open until the last answer. After the paid ones of a day it is practice. |
-| 1579 | `helpQuiz` | `{ id: string; help: Help }` | Each help works once in a quiz, for the question that is asked now. |
-| 1583 | `answerQuiz` | `{ id: string; n: number; pick: number }` | One answer, from 0 to 3, or -1 when the time ran out. The last one ends the quiz and pays. |
-| 1594 | `startShow` | `{ id: string; film: string; seed: number }` | Borrows a film and opens the gate. The show stays open until it is finished, also when the window closes. |
-| 1601 | `endShow` | `{ id: string; spots: number[]; served: number[] }` | The film is over. `spots` is where every guest stood, `served` the orders that arrived in time. |
-| 1610 | `growCinema` | `{ id: UpId; to: number }` | One step more for the lot, the screen or the snack stand. Not while the cars are on the lot. |
-| 1615 | `claimSet` | `{ set: string }` | The reward for having had every car of a set. |
-| 1620 | `openPot` | `{ id: string; table: string; car: string; seed: number }` | Pays the entry and drives the semifinal. The next race of the same knockout is `racePot`. |
-| 1625 | `racePot` | `{ id: string; car: string; seed: number }` |  |
-| 1627 | `resumePot` | `{ id: string }` | A race that was cut off may be run once more: the same car, rival and luck, and no new fuel. |
-| 1632 | `leavePot` | `{}` | Leaves the coins to the others. |
-| 1633 | `finishRace` | `{ id: string; inputs: RaceInputs }` |  |
-| 1638 | `startPrix` | `{ id: string; cup: string; cars: string[]; seed: number }` | Every car of the team burns the fuel of a race. What they are and how strong is written down, so they are free again at once and a race that was cut off can go on. |
-| 1647 | `finishPrix` | `{ id: string; pushes: (number \| null)[] }` | Runs the race again from the three moments the player pressed. `null` is a lap without a push. |
-| 1658 | `claimMission` | `{ mission: string }` |  |
-| 1664 | `claimChain` | `{ chain: string; step: number }` | Pays for one step of a story and opens the next. The last step also pays the bonus. |
-| 1671 | `decorate` | `{ room: cat.RoomLook }` | Puts down a floor and a wall, and first buys whatever is new. |
-| 1675 | `decorateLoft` | `{ room: cat.RoomLook }` | The same for the second floor. A floor or wall that was bought once is good for both. |
-| 1677 | `buildLoft` | `{ to: number }` | Builds the second floor, or makes it bigger. |
-| 1683 | `showUp` | `{ spot: string; id: string \| null }` | Puts a car or a thing on a place upstairs, wherever it was. What stood there goes to storage. Null only clears the place. |
-| 1690 | `turnUp` | `{ spot: string; turn: Place["turn"] }` |  |
-| 1692 | `startDelivery` | `{ id: string; delivery: string; car: string }` | Sends one of your cars out. The engine it has right now sets the time. |
-| 1699 | `startTour` | `{ id: string; tour: string; car: string; guests: string[] }` | Takes passengers on a long trip. The fares are fixed by the car as it leaves. |
-| 1707 | `rentOut` | `{ id: string; ask: string; car: string; coins: number }` | Hands a car to somebody at the counter. `coins` is what the player saw, so a car that got dirty meanwhile does not go for another price. |
-| 1713 | `collectDelivery` | `{ trip: string }` |  |
-| 1728 | `claimToday` | `{ mission: string }` | One of today's missions, or an extra for finishing several of them. |
-| 1733 | `claimAllToday` | `{}` | Everything of today that is finished, in one go. |
-| 1737 | `claimAllWeek` | `{ week: number }` |  |
-| 1742 | `claimWeek` | `{ week: number; mission: string }` | The same for the week. `week` is the one the player saw. |
-| 1747 | `claimWeekLeft` | `{}` | What was finished in an earlier week and never collected. |
-| 1749 | `enterShow` | `{ day: string; car: string }` | `day` is what the player saw, so nobody enters tomorrow's show by surprise around midnight. |
-| 1758 | `refuseMeet` | `{ n: number }` | Not today. The coffee shop stays open for whoever changes their mind. |
-| 1760 | `joinMeet` | `{ n: number; car: string }` | `n` is the day the player saw. The car is back at once, but it used fuel, and the people there remember how it looked. |
-| 1768 | `talk` | `{ who: string; topic: Topic }` | One talk with everybody, about one thing. |
-| 1776 | `readLetter` | `{ id: string }` |  |
-| 1778 | `takeMail` | `{ id?: string }` | Takes what is in one letter, or in all of them. |
-| 1784 | `dropMail` | `{ id?: string }` | Throws away one letter, or everything that was read. What still holds a gift stays. |
-| 1786 | `refuseExpo` | `{ n: number }` | No thanks. The hall stays open for whoever changes their mind. |
-| 1788 | `enterExpo` | `{ n: number; car: string }` | Puts a car in the hall, or a better version of it. The hall keeps it as it looks now, and the car itself stays free to use. |
-| 1794 | `claimExpo` | `{ n: number }` | After the last day. The place follows from the cars as they stood then. |
-| 1798 | `claimGoal` | `{ week: number; at: number }` |  |
-| 1802 | `claimLeague` | `{ week: number }` |  |
-| 1807 | `claimDaily` | `{}` | The gift for coming back today, from the board of the week and now and then from the board of the month. |
-| 1814 | `dress` | `{ look: cat.Look }` | Puts on a whole look, and first buys whatever in it is new. All or nothing. |
-| 1822 | `setProfile` | `{ photo?: string; title?: string; car?: string }` | Photo, title and main car cost nothing. A frame is bought the first time. `with` is the price on the button, so nobody pays by surprise. |
-| 1828 | `wearFrame` | `{ frame: string }` |  |
-| 1834 | `ownPhoto` | `{ picture: string }` | The picture itself is already in the browser, see pictures.ts. |
-| 1836 | `rename` | `{ name: string; cost: number }` | `cost` is what the button said. |
-| 1841 | `seeTitles` | `{}` | The new titles were seen, so their dot goes away. |
-| 1843 | `vipGift` | `{ level?: number }` | The gift of today, or the one-time gift of a level. |
-| 1849 | `snap` | `{ id: string; shot: Shot }` | The picture itself never leaves the browser, see album-shelf.ts. This counts it and finds its places in the album. |
-| 1854 | `openPlots` | `{ to: number }` | Opens the next row of plots in the business town. |
-| 1859 | `buildBiz` | `{ plot: string; id: biz.BizId }` | Builds on an empty plot, one of each kind. |
-| 1865 | `growBiz` | `{ plot: string; to: number }` | The next level. What is full is paid first, and what is half full stays half full until the builders are gone. |
-| 1872 | `moveBiz` | `{ from: string; to: string }` | Carries a business to another plot. If one stands there, they trade places. |
-| 1877 | `collectBiz` | `{}` | Takes the coins out of every business that is full. |
-| 1879 | `claimRank` | `{ at: number }` | The gift for a new rank of the town, once. |
-| 1884 | `driveCeleb` | `{ n: number; car: string }` | Drives the special guest who is waiting. `n` is the one the player saw. |
-| 1893 | `waveCeleb` | `{ n: number }` | Not this time. Somebody else comes a little later, and it costs nothing. |
-| 1895 | `finishBuild` | `{ n: number; picks: string[]; hits: number[] }` | An engine is whole and runs. What the player picked and pressed is judged here. |
-| 1903 | `skipBuild` | `{ n: number }` | Somebody else may build it. The next one comes soon, and it costs nothing. |
-| 1905 | `buyTow` | `{ to: number }` | The first tow truck, or the next better one. |
-| 1907 | `finishTow` | `{ n: number; out: number[]; home: number[]; hits: number[] }` | Brings the car home. The ways and the presses are what the player did; what they are worth is found here. |
-| 1915 | `skipTow` | `{ n: number }` | Somebody else can help them. The next call comes soon, and it costs nothing. |
-| 1917 | `openDream` | `{ id: string; memory: boolean }` | A neighbor leaves a car with you. With `memory` the picture closes after a while. |
-| 1922 | `dressDream` | `{ id: string; key: DreamKey; to: string }` | Another color or part on that car. The parts are the neighbor's, so it is free. |
-| 1924 | `peekDream` | `{ id: string }` | One more look at the picture in the memory game. |
-| 1926 | `hintDream` | `{ id: string }` | Points at a part that is wrong. That costs the third star, also when everything was right already. |
-| 1928 | `showDream` | `{ id: string }` | The neighbor compares the car with the picture. With too many mistakes you simply go on. |
-| 1936 | `buySticker` | `{ id: string; coins?: number; credits?: number }` | A sticker from a souvenir shop. The last one of a shop brings a gift. |
-| 1944 | `stickBoard` | `{ board: Board; list: Stuck[] }` | Everything on the garage door or the toolbox, from the bottom to the top. |
-| 1948 | `leaveDream` | `{}` | The neighbor takes the car home as it is. It costs nothing, and the dream comes back later. |
-| 1950 | `visit` | `{ place: string }` | You went to a place in town. The exhibition counts when a car is entered, not by looking in. |
-| 1954 | `stamp` | `{ places: string[] }` | Presses stamps into the passport, one or all that wait. Every stamp pays once. |
-| 1960 | `claimStamps` | `{ page: string }` | The reward of a page with all its stamps, once. |
-| 1965 | `claimPage` | `{ page: string }` | The reward of a full page, once. |
-| 1970 | `swapGems` | `{ have: number }` | One gem for coins. `have` is what the player saw, so a repeated click does nothing. |
-| 1975 | `openChest` | `{ id: string; seed: number }` | `free` is what the player saw on the button, so nobody pays by surprise around midnight. |
-| 1981 | `openBox` | `{ id: string; seed: number; free: boolean }` |  |
-| 1995 | `spin` | `{ id: string; box: SpinBoxId; seed: number }` | Pays for a spin of the Mystery Box. The car is drawn right here and waits until it is claimed or traded for another spin. |
-| 2001 | `spinAgain` | `{ id: string; turn: number; seed: number }` | Gives the car back for another spin. `turn` is the spin the player looked at, so a repeated click pays once. |
-| 2005 | `claimSpin` | `{ id: string }` |  |
-| 2010 | `gacha` | `{ id: string; pay: Pay; seed: number }` | One pull of the gacha, for coins or for gems. The car is drawn and given right here, so closing the game during the show loses nothing. |
-| 2017 | `signSponsor` | `{ brand: string; week: number; car: string }` | Signs one of the three offers of this week and puts the sticker on a car. |
-| 2025 | `moveSponsor` | `{ deal: string; car: string }` | Puts the sticker on another car. What was reached this week stays. |
-| 2030 | `claimSponsor` | `{ deal: string; week: number }` | The pay of a week. `week` is the one the player saw, so a second click pays nothing. After the last week the contract is done. |
-| 2036 | `quitSponsor` | `{ deal: string }` | Stops early. Nothing has to be paid back, but the brand only comes again in another week. |
-| 2042 | `travel` | `{ season: number; step: number; pick: number; car: string }` | One step on the map adventure. The season and the step say which click this is, so it never counts twice. |
-| 2049 | `clearBlock` | `{ season: number; step: number; pick: number; car: string; how: Way; presses?: number[] }` | Past something that lies on the road: straight over it, with a tow rope, by hand, or the long way around. By hand, `presses` are the ms from the start of each round, … |
-| 2064 | `trailBuy` | `{ season: number; step: number; good: GoodId; price: number; id: string }` | Buys one thing in the shop you stand at. Each of the three is there once. `id` is for the piece for the garage. |
-| 2071 | `skipTutorial` | `{}` |  |
+| 721 | `startJob` | `{ id: string; job: string; bay: string; crew?: string }` |  |
+| 733 | `collect` | `{ run: string }` | Pays for finished work, or clears spoiled work for nothing. |
+| 744 | `hire` | `{ worker: string }` | Employees are paid once and stay. |
+| 748 | `finishNow` | `{ run: string }` |  |
+| 753 | `buyCar` | `{ id: string; model: string }` |  |
+| 761 | `evBuy` | `{ id: string; model: string; price?: number }` | `price` is what the player saw. |
+| 767 | `gasBuy` | `{ id: string; dealer: string; model: string; price: number }` | A new car from a petrol dealer or a sports car dealer, on a day when it is on show. `price` is what the player saw. |
+| 773 | `testDrive` | `{ dealer: string; model: string; left: number }` | A test drive begins. The petrol dealers count them. `left` is what the player saw, so a second press is not a second drive. |
+| 777 | `dealerBuy` | `{ id: string; model: string; paint: string; price?: number }` |  |
+| 784 | `junkDig` | `{ id: string; seed: number; free: boolean }` | One search in the scrap heaps. A few a day are free, some more cost coins. |
+| 791 | `junkBuy` | `{ id: string; wreck: string }` |  |
+| 797 | `junkFit` | `{ car: string; kind?: PartKind }` | Puts every part of one kind that lies on the rack on the car, or of all kinds. |
+| 804 | `junkSwap` | `{ kind: PartKind; have: number }` | Two parts nobody needs for one you do. `have` is how many of that kind you had, so a second click changes nothing. |
+| 812 | `junkSell` | `{}` | Sells what no wreck of yours needs. |
+| 816 | `junkDone` | `{ car: string; paint: string }` | The last step: a coat of paint, and it drives out as your own car. |
+| 822 | `dealerService` | `{ dealer: string; car: string; parts: cat.CareId[]; total: number }` | Service at a dealer: dearer than the workshop, but done at once. `total` is what the player saw. |
+| 828 | `dealerTrade` | `{ id: string; dealer: string; car: string; model: string; paint: string; pay: number }` | Your car and coins for one that the dealer has today. The new one takes the place of the old one. `pay` is what the player saw. |
+| 837 | `fairTicket` | `{ price: number }` | A ticket to the motor show for today. `price` is what the player saw. |
+| 839 | `fairBuy` | `{ id: string; booth: string; model: string; price: number }` | A car from a booth of the motor show, with a souvenir. `price` is what the player saw. |
+| 845 | `fairTrade` | `{ id: string; booth: string; car: string; model: string; pay: number }` | The same, with your car in part payment. It works like at a dealer. |
+| 853 | `fairQuiz` | `{ booth: string; picks: number[] }` | The quiz of a booth. Every booth once in a show, a few a day, and there is always a prize. `picks` are the answers. |
+| 861 | `fairDrive` | `{ booth: string }` | Starts the long test drive of a coupon. |
+| 863 | `takeBrochure` | `{ brand: string; place: BrochureItem["place"] }` | Puts today's price list of a brand in the bag. It takes the place of an older one from the same place. |
+| 867 | `dropBrochure` | `{ brand: string; place: BrochureItem["place"] }` |  |
+| 869 | `meetSecret` | `{ who: string; spot: Visit }` | A first talk with the rare guest who is here now. After it you may keep the number. |
+| 874 | `saveContact` | `{ who: string }` | Keeps the number of somebody you know. |
+| 880 | `seeSecret` | `{ who: string }` | You are in the garage of a rare friend. It counts once a day. |
+| 885 | `stampSecret` | `{ who: string }` | The souvenir stamp of that garage, once each. |
+| 890 | `hrdSeen` | `{}` | The report of this month was read. |
+| 892 | `hrdOffer` | `{ brand: string; who: number; pay: number; left: number }` | An offer to somebody who applies at a dealer. `left` is how many tries the player saw, so a second press is not a second offer. |
+| 897 | `hrdRaise` | `{ brand: string; who: number; by: number }` | Asks the office for a raise. Once a month for each person. |
+| 901 | `fairJoin` | `{}` | Joins the crew of this year's show. |
+| 903 | `fairShift` | `{ id: string; seed: number }` | A shift begins. One that was left halfway goes on where it was, so it cannot be drawn again. |
+| 908 | `fairPay` | `{ id: string; picks: number[] }` | The end of a shift. `picks` are the booths you sent the visitors to; the engine counts who was happy. |
+| 912 | `sellCar` | `{ car: string }` |  |
+| 916 | `marketBuy` | `{ id: string; model: string; price: number }` | `price` is what the player saw. When the market moved in between, nothing happens. |
+| 922 | `marketSell` | `{ car: string; coins: number; credits: number }` |  |
+| 927 | `auctionJoin` | `{ lot: string }` | Takes a seat at the sale of one car. It starts now, and every lot can be tried once. |
+| 935 | `auctionBid` | `{ lot: string; amount: number }` | `amount` is what the button said. If somebody was quicker, nothing happens. The coins are taken now, and those of your last bid come back. |
+| 941 | `auctionEnd` | `{ lot: string }` | After the hammer: the car is yours, or your coins come back. |
+| 948 | `auctionSell` | `{ car: string; start: StartId; span: SpanId; seed: number }` | Brings a car of your own. It leaves the garage and stands in the hall until the sale is over. |
+| 954 | `auctionCollect` | `{ car: string }` | Your sale is over: the coins without the share of the hall, or the car back. |
+| 960 | `paint` | `{ car: string; hex: string; with: "coins" \| "credits" }` |  |
+| 968 | `fitRim` | `{ car: string; rim: string }` | Buys a set of rims for this car if it does not have it yet, and puts it on. Exclusive ones cost gems and nothing else. |
+| 976 | `fitPart` | `{ car: string; slot: cat.Slot; part: string }` | The same for every other slot. |
+| 984 | `fitLivery` | `{ car: string; livery: string }` | Puts a livery on, or takes it off. A ready-made one is paid once and then fits every car in the garage. |
+| 992 | `washCar` | `{ car: string }` | The washing itself is played in the window. A clean car pays nothing, so a second click does not either. |
+| 997 | `fitPlate` | `{ car: string; plate: string }` | Puts on a number plate, or takes it off. The letters are free, a look is paid once and then fits every car. |
+| 1005 | `addPrint` | `{ car: string; print: Print; livery: string }` | A picture from the device. It is on the car at once, and costs nothing. |
+| 1011 | `dropPrint` | `{ id: string }` | Throws a picture away. Cars that wear it show their paint again. |
+| 1015 | `tuneUp` | `{ car: string; part: cat.TuneId; to: number }` | One part of the engine goes up a level. It is paid now and works once the time is up; until then the car drives as it was. |
+| 1022 | `tuneRush` | `{ car: string }` | Gems instead of waiting, for the time that is left. |
+| 1029 | `refuel` | `{ car: string; from: "pump" \| "can" \| "desk" \| Plug; speed?: SpeedId; gems?: boolean }` | Fills the tank, or as much of it as the coins allow. The jerrycan and the pump of a petrol dealer (`desk`) pour at once, the pump in town takes a while. An electric car … |
+| 1044 | `service` | `{ car: string; parts: cat.CareId[] }` | Oil, spark plugs and the rest. Any of them can be done early. |
+| 1051 | `insureCar` | `{ car: string; co: ins.CoId; days: ins.Days }` | Insurance for one car, or more time on it. A damaged car has to be fixed first, so nobody insures an accident that already happened. |
+| 1058 | `fixCar` | `{ car: string; by: "claim" \| "shop" \| "home" }` | Puts a damaged car right: on the insurance, at the body shop for its full price, or at home for free. |
+| 1066 | `rushCar` | `{ car: string }` | Gems, and the car is ready now. |
+| 1072 | `buyToken` | `{ id: string; kwh: number }` | Buys an electricity token and puts it in the meter of the garage. |
+| 1074 | `buyItem` | `{ id: string; item: string; gems?: boolean }` | `gems`: some things can be had for either money. |
+| 1080 | `refitBay` | `{ bay: string; to: string }` | Turns a work bay into a special one where it stands. The old one is taken in at what it would sell for. |
+| 1085 | `sellItem` | `{ item: string }` |  |
+| 1090 | `emptyTill` | `{}` | Takes the coins out of everything that is full, all at once. |
+| 1094 | `saveLayout` | `{ places: Record<string, Place \| null> }` |  |
+| 1102 | `expand` | `{ to: number }` |  |
+| 1107 | `openRace` | `{ id: string; car: string; rival: string; practice: boolean; seed: number }` |  |
+| 1124 | `pickPit` | `{ team: string[] }` | Picks who comes along to races. |
+| 1126 | `refuseDare` | `{ n: number }` | No thanks. Somebody else comes by later, and it costs nothing. |
+| 1128 | `beginStory` | `{ seed: number }` | Opens the book. From here on the races of this player are fixed. |
+| 1129 | `seasonGift` | `{}` |  |
+| 1132 | `seasonTask` | `{ task: string }` |  |
+| 1136 | `seasonItem` | `{ id: string; item: string }` |  |
+| 1142 | `partyPrize` | `{ at: number; id: string; car?: string }` | One prize on the road of the New Year party. The last one is a car of your choice. What you reached stays yours after the event. |
+| 1150 | `partyMidnight` | `{}` | The gift that waits when the year begins. |
+| 1152 | `partyShow` | `{ day: string; presses: (number \| null)[] }` | The fireworks show of the day. What the player lit is judged here. |
+| 1157 | `seasonRest` | `{}` | Trades what is left of an event that ended. |
+| 1159 | `shareGarage` | `{ card: string }` | Remembers the id on your file. The file itself is made on the screen and sent by you. |
+| 1161 | `keepPal` | `{ pal: Pal }` | Keeps the garage of a friend. A newer file of the same friend takes the place of the old one. |
+| 1165 | `dropPal` | `{ id: string }` |  |
+| 1167 | `help` | `{ neighbor: string; chore: string }` | One chore in a neighbor's garage. The last one of the day counts as a day of help, and some of those bring a gift. |
+| 1176 | `sendGift` | `{ id: string; who: string; gift: string; paper: PaperId; ribbon: RibbonId }` | A gift for a neighbor: one a day for everybody, and three a day in all. `id` is for the keepsake, if this one brings it. |
+| 1186 | `openBet` | `{ id: string; car: string; rival: string; seed: number }` | Puts a car up against one of the three owners of the week. `finishRace` settles it. |
+| 1194 | `resumeBet` | `{ id: string }` | A race that was cut off may be run once more: the same car, rival and luck. |
+| 1198 | `forfeitBet` | `{ id: string }` |  |
+| 1200 | `changeTires` | `{ id: string; cls: string; ms: number; slips: number }` | The tire change itself is played in the window, see tires.ts. After the last paid one of a day it is for the record only. |
+| 1209 | `startDrift` | `{ id: string; track: string; car: string; seed: number }` | Drives a car to the start of a drift course. The fuel is gone, and so is a run that was not finished. |
+| 1214 | `finishDrift` | `{ id: string; moves: number[] }` | Drives the run again from the moments the pedal moved, and pays for the place among the four. |
+| 1224 | `startOval` | `{ id: string; oval: string; car: string; seed: number }` | Puts a car on the grid of an oval. The fuel is gone, and so is a race that was not finished. |
+| 1229 | `finishOval` | `{ id: string; moves: number[] }` | Drives the race again from everything that was pressed, and pays for the place among the eight. |
+| 1239 | `nascarBuy` | `{ id: string; model: string }` | Buys a stock car. The cheapest one comes first, and the gold ones are never sold. |
+| 1244 | `nascarUp` | `{ car: string; part: nc.UpId; to: number }` | The next level of one upgrade. `to` keeps a double click from buying two. |
+| 1248 | `nascarHire` | `{ role: nc.RoleId; to: number }` | A better person for one place in the pits. |
+| 1250 | `nascarCoach` | `{ id: string }` | Takes on a coach, in the place of the last one, or none when `id` is empty. |
+| 1252 | `nascarStart` | `{ id: string; d: nc.Diff; car: string; seed: number }` | Pays for the next round of a championship. A race that is still open is driven first, and costs nothing again. |
+| 1257 | `nascarFinish` | `{ id: string; moves: number[] }` | Drives the race again from everything that was pressed, writes it into the table, and pays. |
+| 1270 | `f1Buy` | `{ id: string; model: string }` | Buys a formula car. Any of the eleven opens the career, and the one of a world champion is never sold. |
+| 1275 | `f1Up` | `{ car: string; part: fo.F1UpId; to: number }` | The next level of one upgrade of a formula car. `to` keeps a double click from buying two. |
+| 1279 | `f1Start` | `{ id: string; d: fo.F1Diff; car: string; seed: number }` | Pays the crew, the pits, the transport and the care for the next round. A race that is still open is driven first, and costs nothing again. |
+| 1284 | `f1Finish` | `{ id: string; moves: number[] }` | Drives the race again from everything that was pressed, writes it into the table, and pays. |
+| 1295 | `renameShop` | `{ id: NameId; name: string }` | Gives a business a name of its own for gems. An empty one takes it back, for free. |
+| 1300 | `fillShelf` | `{ shop: ShopId; good?: string }` | Fills the shelf: one kind of goods, or without \`good\` everything there is money for. |
+| 1305 | `takeTill` | `{ shop: ShopId }` |  |
+| 1307 | `startChore` | `{ shop: ShopId; id: string }` | One of the three small jobs of the day. |
+| 1311 | `endChore` | `{ shop: ShopId; id: string }` |  |
+| 1315 | `answerArisan` | `{ n: number; yes: boolean }` | Yes or no to a group that saves together. |
+| 1317 | `drawArisan` | `{ n: number; round: number }` | Pays the dues of this round, and a name comes out of the jar. |
+| 1324 | `answerTouring` | `{ key: string; yes?: { id: string; car: string; style: StyleId } }` | Yes or no to a road trip on a long holiday. |
+| 1330 | `buyLand` | `{ id: LandId; seed: number; gems?: boolean }` | Buys the plot of a business in town. From then on its building stands on the map. |
+| 1332 | `rushLand` | `{ id: LandId }` | The builders finish at once, for gems. |
+| 1334 | `departVan` | `{ van: number }` | Sends a travel van to the other city with the people who wait there now. |
+| 1345 | `buyVan` | `{ to: number }` | One more Elf. The profit so far decides whether the business can carry it. |
+| 1347 | `upgradeVan` | `{ van: number }` | Trades an Elf that stands still for a Hiace. |
+| 1349 | `startWash` | `{ ids: number[]; crew: cw.Crew }` | Brings these customers into the free bays, one or up to ten, with so many workers on each car. Asking again for somebody who was served does nothing. |
+| 1361 | `payWashBill` | `{ meter: number }` | Pays the electricity bill, or as much of it as there are coins for. `meter` is what the player saw, so a double click pays once. |
+| 1363 | `startAudio` | `{ id: number; brand: au.BrandId; by: number }` | Fits something in the car of somebody who waits. `by` is who does it, 0 for the player. Asking again for somebody who was served does nothing. |
+| 1376 | `fitAudio` | `{ car: string; item: au.ItemId; brand: au.BrandId; by: number }` | New audio for a car of your own, at the price of the parts. The car stays in the shop until it is done. |
+| 1382 | `payAudioBill` | `{ week: number }` |  |
+| 1384 | `startInterior` | `{ id: number; material: ti.MaterialId; by: number }` | Does up the car of somebody who waits, in the color they asked for. Everything here works as in the audio shop. |
+| 1396 | `fitInterior` | `{ car: string; part: ti.PartId; material: ti.MaterialId; color: ti.ColorId; by: number; gems?: boolean }` | A new part for the cabin of a car of your own, in a color you choose, for coins or gems. The car stays in the shop until it is done. |
+| 1402 | `payInteriorBill` | `{ week: number }` |  |
+| 1404 | `startAc` | `{ ids: number[]; crew: ac.Crew }` | Brings these customers into the free bays, one or up to twenty, with so many people on each vehicle. Asking again for somebody who was served does nothing. |
+| 1409 | `setAc` | `{ run: boolean; crew: 0 \| ac.Crew }` | Whether the shop works by itself, and how many people it puts on each vehicle then. |
+| 1417 | `payAcBill` | `{ week: number }` |  |
+| 1419 | `startVolt` | `{ ids: number[]; crew: vt.Crew }` | Brings these customers into the free bays of the electrics shop, one or up to ten, with so many people on each car. |
+| 1424 | `setVolt` | `{ run: boolean; crew: 0 \| vt.Crew }` | Whether the shop works by itself, and how many people it puts on each car then. |
+| 1432 | `fitLamp` | `{ car: string; lamp: vt.LampId; brand: vt.BrandId; crew: vt.Crew }` | New lamps for a car of your own. The exclusive ones cost gems, all others coins. The car stays in the shop until it is done. |
+| 1439 | `buyGear` | `{ id: vt.GearId }` | An exclusive tool for the shop, for gems only. |
+| 1440 | `payVoltBill` | `{ week: number }` |  |
+| 1442 | `postJob` | `{ id: LandId; role: string; rate: number; web: boolean }` | Puts an advertisement out for one kind of work, on the board for free or on the internet for coins. |
+| 1445 | `closeJob` | `{ id: LandId; role: string }` |  |
+| 1447 | `meetStaff` | `{ id: LandId; who: number }` | An interview: from then on you know how good they really are. |
+| 1449 | `offerStaff` | `{ id: LandId; who: number; pay: number; n: number }` | One offer. `n` is how often you asked before, so a double click asks once. |
+| 1454 | `keepStaff` | `{ id: LandId; who: number; by: number }` | One try to keep somebody who gave notice, for more pay. |
+| 1455 | `answerStaff` | `{ id: LandId; who: number; how: "yes" \| "half" \| "no" }` |  |
+| 1457 | `fireStaff` | `{ id: LandId; who: number }` | Sends somebody away. After the first month that costs half a month's pay. |
+| 1458 | `payWages` | `{ id: st.PlainId; week: number }` |  |
+| 1461 | `askSide` | `{ offer: string; ask: sj.AskId; n: number }` | Asks for a side job at one of four pays. `n` is how often this offer was asked before, so a double click asks once. |
+| 1470 | `takeSide` | `{ offer: string }` | Takes the lower pay they offered after a no. |
+| 1476 | `payTax` | `{ week: number }` |  |
+| 1478 | `autoPay` | `{ what: BillKey \| "tax" \| "hr"; on: boolean }` | Whether bills, wages or taxes are paid by themselves. |
+| 1480 | `passAngkots` | `{ n: number }` | Four other requests for an angkot. Free, and as often as you like. |
+| 1482 | `buyAngkot` | `{ to: number; kind: ak.AngkotKind; gems?: boolean }` | One more angkot of any model for the next free place, for coins or for gems. |
+| 1487 | `upgradeAngkot` | `{ car: number; from: ak.AngkotKind; to: ak.AngkotKind; gems?: boolean }` | Trades an angkot that stands still for a better model, for the difference in coins or in gems. |
+| 1492 | `rentAngkot` | `{ n: number; pick: number; car: number }` | Rents one out for one of the four requests. |
+| 1502 | `buyBus` | `{ to: number; kind: string; gems?: boolean }` | One more coach of any body on any chassis for the next free place of its fleet, for coins or for gems. It is delivered in Jakarta with a full tank or battery. `to` is … |
+| 1507 | `upgradeBus` | `{ bus: number; from: string; to: string; gems?: boolean }` | Trades a coach that stands still for a dearer one of the same fleet, for the difference in coins or in gems. It keeps its number, its livery and its town. |
+| 1512 | `paintBus` | `{ bus: number; skin: bu.SkinId }` | Another livery, free and as often as you like, but not on the road. |
+| 1514 | `departBuses` | `{ line: bu.LineId; buses: number[] }` | Sends one or many coaches out together, from both ends of a line if you like. |
+| 1519 | `fillBuses` | `{ buses: number[] }` | Fills the tanks or the batteries of these coaches, and takes only what is missing. What is full already costs nothing. |
+| 1521 | `collectBuses` | `{ fuel?: ak.Fuel }` | The money of every coach that came in, or only of one fleet. It now stands where it went. |
+| 1527 | `passTrucks` | `{ n: number }` | Four other requests for a truck. Free, and as often as you like. |
+| 1529 | `buyTruck` | `{ to: number; gems?: boolean }` | Another Colt L300 for the next free place in the yard of Nadh Truck, for coins or for gems. The first one is there from the start. |
+| 1531 | `upgradeTruck` | `{ car: number; to: tk.TruckKind; gems?: boolean }` | Trades a truck that stands still for the next one of the ladder, for coins or for gems. |
+| 1536 | `rentTruck` | `{ n: number; pick: number; car: number }` | Rents a truck out for one of the four requests, with the body that the work needs. |
+| 1546 | `passAid` | `{ n: number }` | Three other requests for an ambulance. Free, and as often as you like. |
+| 1548 | `buyAmbulance` | `{ to: number }` | A Colt L300 for the next free place in the yard. The first one takes nothing but money. |
+| 1550 | `upgradeAmbulance` | `{ car: number; to: am.AidKind }` | Trades an ambulance that stands still for the next one of the ladder. |
+| 1555 | `rentAmbulance` | `{ n: number; pick: number; car: number }` | Rents an ambulance out for one of the three requests. |
+| 1565 | `passTaxi` | `{ n: number }` | Three other people who want a ride. Free, and as often as you like. |
+| 1567 | `finishTaxi` | `{ n: number; pick: number; moves: number[] }` | A taxi ride that reached its end. The whole ride is driven again from the keys, and one where the passenger got out is never sent. |
+| 1576 | `finishLesson` | `{ n: number; lesson: string; moves: number[] }` | A driving lesson that was passed. The whole drive is done again from the keys, and a lesson that went wrong is never sent. |
+| 1584 | `finishDyno` | `{ n: number; car: string; held: number }` | A car was on the rollers and the gas was held for so many ticks. It costs nothing, so a bad try is only a try. |
+| 1594 | `startStrip` | `{ id: string; strip: string; car: string; seed: number }` | Puts a car on the line for a race over a distance. The fuel is gone, and so is a race that was not finished. |
+| 1599 | `finishStrip` | `{ id: string; moves: number[] }` | The moments something was pressed. The race is driven again from them. |
+| 1610 | `startQuiz` | `{ id: string; seed: number; sound: boolean }` | Opens a quiz. It uses up one of today at once, and stays open until the last answer. After the paid ones of a day it is practice. |
+| 1617 | `helpQuiz` | `{ id: string; help: Help }` | Each help works once in a quiz, for the question that is asked now. |
+| 1621 | `answerQuiz` | `{ id: string; n: number; pick: number }` | One answer, from 0 to 3, or -1 when the time ran out. The last one ends the quiz and pays. |
+| 1632 | `startShow` | `{ id: string; film: string; seed: number }` | Borrows a film and opens the gate. The show stays open until it is finished, also when the window closes. |
+| 1639 | `endShow` | `{ id: string; spots: number[]; served: number[] }` | The film is over. `spots` is where every guest stood, `served` the orders that arrived in time. |
+| 1648 | `growCinema` | `{ id: UpId; to: number }` | One step more for the lot, the screen or the snack stand. Not while the cars are on the lot. |
+| 1653 | `claimSet` | `{ set: string }` | The reward for having had every car of a set. |
+| 1658 | `openPot` | `{ id: string; table: string; car: string; seed: number }` | Pays the entry and drives the semifinal. The next race of the same knockout is `racePot`. |
+| 1663 | `racePot` | `{ id: string; car: string; seed: number }` |  |
+| 1665 | `resumePot` | `{ id: string }` | A race that was cut off may be run once more: the same car, rival and luck, and no new fuel. |
+| 1670 | `leavePot` | `{}` | Leaves the coins to the others. |
+| 1671 | `finishRace` | `{ id: string; inputs: RaceInputs }` |  |
+| 1676 | `startPrix` | `{ id: string; cup: string; cars: string[]; seed: number }` | Every car of the team burns the fuel of a race. What they are and how strong is written down, so they are free again at once and a race that was cut off can go on. |
+| 1685 | `finishPrix` | `{ id: string; pushes: (number \| null)[] }` | Runs the race again from the three moments the player pressed. `null` is a lap without a push. |
+| 1696 | `claimMission` | `{ mission: string }` |  |
+| 1702 | `claimChain` | `{ chain: string; step: number }` | Pays for one step of a story and opens the next. The last step also pays the bonus. |
+| 1709 | `decorate` | `{ room: cat.RoomLook }` | Puts down a floor and a wall, and first buys whatever is new. |
+| 1713 | `decorateLoft` | `{ room: cat.RoomLook }` | The same for the second floor. A floor or wall that was bought once is good for both. |
+| 1715 | `buildLoft` | `{ to: number }` | Builds the second floor, or makes it bigger. |
+| 1721 | `showUp` | `{ spot: string; id: string \| null }` | Puts a car or a thing on a place upstairs, wherever it was. What stood there goes to storage. Null only clears the place. |
+| 1728 | `turnUp` | `{ spot: string; turn: Place["turn"] }` |  |
+| 1730 | `startDelivery` | `{ id: string; delivery: string; car: string }` | Sends one of your cars out. The engine it has right now sets the time. |
+| 1737 | `startTour` | `{ id: string; tour: string; car: string; guests: string[] }` | Takes passengers on a long trip. The fares are fixed by the car as it leaves. |
+| 1745 | `rentOut` | `{ id: string; ask: string; car: string; coins: number }` | Hands a car to somebody at the counter. `coins` is what the player saw, so a car that got dirty meanwhile does not go for another price. |
+| 1751 | `collectDelivery` | `{ trip: string }` |  |
+| 1766 | `claimToday` | `{ mission: string }` | One of today's missions, or an extra for finishing several of them. |
+| 1771 | `claimAllToday` | `{}` | Everything of today that is finished, in one go. |
+| 1775 | `claimAllWeek` | `{ week: number }` |  |
+| 1780 | `claimWeek` | `{ week: number; mission: string }` | The same for the week. `week` is the one the player saw. |
+| 1785 | `claimWeekLeft` | `{}` | What was finished in an earlier week and never collected. |
+| 1787 | `enterShow` | `{ day: string; car: string }` | `day` is what the player saw, so nobody enters tomorrow's show by surprise around midnight. |
+| 1796 | `refuseMeet` | `{ n: number }` | Not today. The coffee shop stays open for whoever changes their mind. |
+| 1798 | `joinMeet` | `{ n: number; car: string }` | `n` is the day the player saw. The car is back at once, but it used fuel, and the people there remember how it looked. |
+| 1806 | `talk` | `{ who: string; topic: Topic }` | One talk with everybody, about one thing. |
+| 1814 | `readLetter` | `{ id: string }` |  |
+| 1816 | `takeMail` | `{ id?: string }` | Takes what is in one letter, or in all of them. |
+| 1822 | `dropMail` | `{ id?: string }` | Throws away one letter, or everything that was read. What still holds a gift stays. |
+| 1824 | `refuseExpo` | `{ n: number }` | No thanks. The hall stays open for whoever changes their mind. |
+| 1826 | `enterExpo` | `{ n: number; car: string }` | Puts a car in the hall, or a better version of it. The hall keeps it as it looks now, and the car itself stays free to use. |
+| 1832 | `claimExpo` | `{ n: number }` | After the last day. The place follows from the cars as they stood then. |
+| 1836 | `claimGoal` | `{ week: number; at: number }` |  |
+| 1840 | `claimLeague` | `{ week: number }` |  |
+| 1845 | `claimDaily` | `{}` | The gift for coming back today, from the board of the week and now and then from the board of the month. |
+| 1852 | `dress` | `{ look: cat.Look }` | Puts on a whole look, and first buys whatever in it is new. All or nothing. |
+| 1860 | `setProfile` | `{ photo?: string; title?: string; car?: string }` | Photo, title and main car cost nothing. A frame is bought the first time. `with` is the price on the button, so nobody pays by surprise. |
+| 1866 | `wearFrame` | `{ frame: string }` |  |
+| 1872 | `ownPhoto` | `{ picture: string }` | The picture itself is already in the browser, see pictures.ts. |
+| 1874 | `rename` | `{ name: string; cost: number }` | `cost` is what the button said. |
+| 1879 | `seeTitles` | `{}` | The new titles were seen, so their dot goes away. |
+| 1881 | `vipGift` | `{ level?: number }` | The gift of today, or the one-time gift of a level. |
+| 1887 | `snap` | `{ id: string; shot: Shot }` | The picture itself never leaves the browser, see album-shelf.ts. This counts it and finds its places in the album. |
+| 1892 | `openPlots` | `{ to: number }` | Opens the next row of plots in the business town. |
+| 1897 | `buildBiz` | `{ plot: string; id: biz.BizId }` | Builds on an empty plot, one of each kind. |
+| 1903 | `growBiz` | `{ plot: string; to: number }` | The next level. What is full is paid first, and what is half full stays half full until the builders are gone. |
+| 1910 | `moveBiz` | `{ from: string; to: string }` | Carries a business to another plot. If one stands there, they trade places. |
+| 1915 | `collectBiz` | `{}` | Takes the coins out of every business that is full. |
+| 1917 | `claimRank` | `{ at: number }` | The gift for a new rank of the town, once. |
+| 1922 | `driveCeleb` | `{ n: number; car: string }` | Drives the special guest who is waiting. `n` is the one the player saw. |
+| 1931 | `waveCeleb` | `{ n: number }` | Not this time. Somebody else comes a little later, and it costs nothing. |
+| 1933 | `finishBuild` | `{ n: number; picks: string[]; hits: number[] }` | An engine is whole and runs. What the player picked and pressed is judged here. |
+| 1941 | `skipBuild` | `{ n: number }` | Somebody else may build it. The next one comes soon, and it costs nothing. |
+| 1943 | `buyTow` | `{ to: number }` | The first tow truck, or the next better one. |
+| 1945 | `finishTow` | `{ n: number; out: number[]; home: number[]; hits: number[] }` | Brings the car home. The ways and the presses are what the player did; what they are worth is found here. |
+| 1953 | `skipTow` | `{ n: number }` | Somebody else can help them. The next call comes soon, and it costs nothing. |
+| 1955 | `openDream` | `{ id: string; memory: boolean }` | A neighbor leaves a car with you. With `memory` the picture closes after a while. |
+| 1960 | `dressDream` | `{ id: string; key: DreamKey; to: string }` | Another color or part on that car. The parts are the neighbor's, so it is free. |
+| 1962 | `peekDream` | `{ id: string }` | One more look at the picture in the memory game. |
+| 1964 | `hintDream` | `{ id: string }` | Points at a part that is wrong. That costs the third star, also when everything was right already. |
+| 1966 | `showDream` | `{ id: string }` | The neighbor compares the car with the picture. With too many mistakes you simply go on. |
+| 1974 | `buySticker` | `{ id: string; coins?: number; credits?: number }` | A sticker from a souvenir shop. The last one of a shop brings a gift. |
+| 1982 | `stickBoard` | `{ board: Board; list: Stuck[] }` | Everything on the garage door or the toolbox, from the bottom to the top. |
+| 1986 | `leaveDream` | `{}` | The neighbor takes the car home as it is. It costs nothing, and the dream comes back later. |
+| 1988 | `visit` | `{ place: string }` | You went to a place in town. The exhibition counts when a car is entered, not by looking in. |
+| 1992 | `stamp` | `{ places: string[] }` | Presses stamps into the passport, one or all that wait. Every stamp pays once. |
+| 1998 | `claimStamps` | `{ page: string }` | The reward of a page with all its stamps, once. |
+| 2003 | `claimPage` | `{ page: string }` | The reward of a full page, once. |
+| 2008 | `swapGems` | `{ have: number }` | One gem for coins. `have` is what the player saw, so a repeated click does nothing. |
+| 2013 | `openChest` | `{ id: string; seed: number }` | `free` is what the player saw on the button, so nobody pays by surprise around midnight. |
+| 2019 | `openBox` | `{ id: string; seed: number; free: boolean }` |  |
+| 2033 | `spin` | `{ id: string; box: SpinBoxId; seed: number }` | Pays for a spin of the Mystery Box. The car is drawn right here and waits until it is claimed or traded for another spin. |
+| 2039 | `spinAgain` | `{ id: string; turn: number; seed: number }` | Gives the car back for another spin. `turn` is the spin the player looked at, so a repeated click pays once. |
+| 2043 | `claimSpin` | `{ id: string }` |  |
+| 2048 | `gacha` | `{ id: string; pay: Pay; seed: number }` | One pull of the gacha, for coins or for gems. The car is drawn and given right here, so closing the game during the show loses nothing. |
+| 2055 | `signSponsor` | `{ brand: string; week: number; car: string }` | Signs one of the three offers of this week and puts the sticker on a car. |
+| 2063 | `moveSponsor` | `{ deal: string; car: string }` | Puts the sticker on another car. What was reached this week stays. |
+| 2068 | `claimSponsor` | `{ deal: string; week: number }` | The pay of a week. `week` is the one the player saw, so a second click pays nothing. After the last week the contract is done. |
+| 2074 | `quitSponsor` | `{ deal: string }` | Stops early. Nothing has to be paid back, but the brand only comes again in another week. |
+| 2080 | `travel` | `{ season: number; step: number; pick: number; car: string }` | One step on the map adventure. The season and the step say which click this is, so it never counts twice. |
+| 2087 | `clearBlock` | `{ season: number; step: number; pick: number; car: string; how: Way; presses?: number[] }` | Past something that lies on the road: straight over it, with a tow rope, by hand, or the long way around. By hand, `presses` are the ms from the start of each round, … |
+| 2102 | `trailBuy` | `{ season: number; step: number; good: GoodId; price: number; id: string }` | Buys one thing in the shop you stand at. Each of the three is there once. `id` is for the piece for the garage. |
+| 2109 | `skipTutorial` | `{}` |  |
 
 ## Kode kesalahan
 
-"biz_name" \| "chore_busy" \| "shelf_full" \| "arisan_wait" \| "invite_gone" \| "f1_first" \| "f1_open" \| "nascar_first" \| "nascar_open" \| "trials" \| "quiz_done" \| "hrd_budget" \| "hrd_talked" \| "fair_ticket" \| "fair_closed" \| "fair_booth" \| "not_here" \| "trade_up" \| "ev_tires" \| "gas_tires" \| "kind" \| "ev_livery" \| "ev_fuel" \| "no_charger" \| "plugs" \| "token" \| "damaged" \| "insured" \| "not_covered" \| "truck_need" \| "angkot_need" \| "wash_gone" \| "audio_gone" \| "audio_full" \| "audio_bill" \| "ac_full" \| "side_busy" \| "side_wait" \| "wash_full" \| "wash_power" \| "bus_line" \| "bus_place" \| "bus_empty" \| "aid_need" \| "aid_rentals" \| "land" \| "building" \| "travel_few" \| "travel_profit" \| "block" \| "quiz_open" \| "cinema_day" \| "cinema_open" \| "sponsors" \| "sponsor_car" \| "sticker_others" \| "dream_day" \| "dream_open" \| "pot_day" \| "pot_open" \| "power" \| "team" \| "coins" \| "ended" \| "credits" \| "level" \| "workers" \| "bay_busy" \| "no_bay" \| "not_ready" \| "gone" \| "busy" \| "last_car" \| "layout" \| "no_room" \| "max" \| "color" \| "name" \| "claimed" \| "race" \| "fuel" \| "shop" \| "care" \| "engine_max" \| "tuning" \| "tutorial" \| "crew" \| "seats" \| "bet" \| "worth" \| "pals" \| "tokens" \| "price" \| "spin" \| "prints" \| "dealer" \| "yard" \| "parts" \| "projects" \| "outbid" \| "sale" \| "sales" \| "meet" \| "wish"
+"biz_name" \| "talk_over" \| "wage_pay" \| "chore_busy" \| "shelf_full" \| "arisan_wait" \| "invite_gone" \| "f1_first" \| "f1_open" \| "nascar_first" \| "nascar_open" \| "trials" \| "quiz_done" \| "hrd_budget" \| "hrd_talked" \| "fair_ticket" \| "fair_closed" \| "fair_booth" \| "not_here" \| "trade_up" \| "ev_tires" \| "gas_tires" \| "kind" \| "ev_livery" \| "ev_fuel" \| "no_charger" \| "plugs" \| "token" \| "damaged" \| "insured" \| "not_covered" \| "truck_need" \| "angkot_need" \| "wash_gone" \| "audio_gone" \| "audio_full" \| "audio_bill" \| "ac_full" \| "side_busy" \| "side_wait" \| "wash_full" \| "wash_power" \| "bus_line" \| "bus_place" \| "bus_empty" \| "aid_need" \| "aid_rentals" \| "land" \| "building" \| "travel_few" \| "travel_profit" \| "block" \| "quiz_open" \| "cinema_day" \| "cinema_open" \| "sponsors" \| "sponsor_car" \| "sticker_others" \| "dream_day" \| "dream_open" \| "pot_day" \| "pot_open" \| "power" \| "team" \| "coins" \| "ended" \| "credits" \| "level" \| "workers" \| "bay_busy" \| "no_bay" \| "not_ready" \| "gone" \| "busy" \| "last_car" \| "layout" \| "no_room" \| "max" \| "color" \| "name" \| "claimed" \| "race" \| "fuel" \| "shop" \| "care" \| "engine_max" \| "tuning" \| "tutorial" \| "crew" \| "seats" \| "bet" \| "worth" \| "pals" \| "tokens" \| "price" \| "spin" \| "prints" \| "dealer" \| "yard" \| "parts" \| "projects" \| "outbid" \| "sale" \| "sales" \| "meet" \| "wish"
 
 Teks dua bahasanya ada di `messages` pada `store.tsx`.
 
 ## Kejadian yang dihitung (EventName)
 
-"name_changed" \| "goods_filled" \| "till_taken" \| "shop_task" \| "arisan_draw" \| "arisan_won" \| "touring_done" \| "ac_done" \| "ac_bus" \| "ac_promo" \| "ac_hired" \| "side_done" \| "side_deal" \| "interior_done" \| "interior_fitted" \| "audio_done" \| "audio_fitted" \| "tax_paid" \| "f1_run" \| "f1_podium" \| "f1_won" \| "f1_title" \| "nascar_run" \| "nascar_podium" \| "nascar_won" \| "nascar_title" \| "secret_met" \| "contact_saved" \| "secret_visited" \| "fair_quiz" \| "hrd_hired" \| "fair_bought" \| "fair_shift" \| "dealer_served" \| "car_traded" \| "carwash_done" \| "bus_trip" \| "angkot_rented" \| "ev_charged" \| "car_insured" \| "claim_paid" \| "truck_rented" \| "food_truck" \| "truck_upgraded" \| "ambulance_rented" \| "ambulance_upgraded" \| "travel_trip" \| "travel_full" \| "taxi_ride" \| "taxi_perfect" \| "lesson_done" \| "lesson_perfect" \| "license_earned" \| "dyno_run" \| "dyno_perfect" \| "strip_run" \| "strip_won" \| "engine_built" \| "engine_perfect" \| "tow_done" \| "tow_perfect" \| "car_rented" \| "chore_done" \| "chest_opened" \| "junk_dug" \| "bay_special" \| "special_job" \| "oval_run" \| "oval_won" \| "oval_podium" \| "pit_perfect" \| "duel_run" \| "duel_won" \| "block_cleared" \| "trail_shop" \| "gift_sent" \| "gift_loved" \| "gift_bow" \| "drift_run" \| "drift_won" \| "drift_perfect" \| "quiz_done" \| "quiz_right" \| "quiz_perfect" \| "show_done" \| "show_full" \| "snack_sold" \| "sponsor_signed" \| "sponsor_paid" \| "sponsor_done" \| "sticker_bought" \| "sticker_shop" \| "sticker_stuck" \| "dream_done" \| "dream_perfect" \| "dream_memory" \| "celeb_ride" \| "celeb_perfect" \| "biz_built" \| "biz_grown" \| "biz_collected" \| "stamp_made" \| "passport_page" \| "car_photo" \| "album_page" \| "tires_changed" \| "tires_gold" \| "set_done" \| "pot_entered" \| "pot_won" \| "champ_race" \| "champ_podium" \| "champ_won" \| "prix_won" \| "prix_cup" \| "meet_joined" \| "friend_made" \| "auction_won" \| "auction_sold" \| "pit_raced" \| "car_washed" \| "quick_collected" \| "plate_on" \| "job_started" \| "job_collected" \| "car_bought" \| "car_painted" \| "item_bought" \| "garage_expanded" \| "race_run" \| "race_won" \| "rim_bought" \| "part_bought" \| "livery_on" \| "engine_upgraded" \| "delivery_done" \| "street_won" \| "spot_cleared" \| "perfect_shift" \| "clothes_bought" \| "style_bought" \| "photo_taken" \| "box_opened" \| "trail_step" \| "trail_done" \| "crew_hired" \| "tour_done" \| "show_joined" \| "show_won" \| "bet_won" \| "neighbor_helped" \| "garage_shared" \| "season_item" \| "daily_done" \| "story_won" \| "story_chapter" \| "car_restored"
+"name_changed" \| "goods_filled" \| "till_taken" \| "shop_task" \| "arisan_draw" \| "arisan_won" \| "touring_done" \| "ac_done" \| "ac_bus" \| "ac_promo" \| "ac_hired" \| "volt_done" \| "volt_lamp" \| "volt_ev" \| "volt_fitted" \| "volt_gear" \| "staff_hired" \| "staff_kept" \| "payday" \| "side_done" \| "side_deal" \| "interior_done" \| "interior_fitted" \| "audio_done" \| "audio_fitted" \| "tax_paid" \| "f1_run" \| "f1_podium" \| "f1_won" \| "f1_title" \| "nascar_run" \| "nascar_podium" \| "nascar_won" \| "nascar_title" \| "secret_met" \| "contact_saved" \| "secret_visited" \| "fair_quiz" \| "hrd_hired" \| "fair_bought" \| "fair_shift" \| "dealer_served" \| "car_traded" \| "carwash_done" \| "bus_trip" \| "angkot_rented" \| "ev_charged" \| "car_insured" \| "claim_paid" \| "truck_rented" \| "food_truck" \| "truck_upgraded" \| "ambulance_rented" \| "ambulance_upgraded" \| "travel_trip" \| "travel_full" \| "taxi_ride" \| "taxi_perfect" \| "lesson_done" \| "lesson_perfect" \| "license_earned" \| "dyno_run" \| "dyno_perfect" \| "strip_run" \| "strip_won" \| "engine_built" \| "engine_perfect" \| "tow_done" \| "tow_perfect" \| "car_rented" \| "chore_done" \| "chest_opened" \| "junk_dug" \| "bay_special" \| "special_job" \| "oval_run" \| "oval_won" \| "oval_podium" \| "pit_perfect" \| "duel_run" \| "duel_won" \| "block_cleared" \| "trail_shop" \| "gift_sent" \| "gift_loved" \| "gift_bow" \| "drift_run" \| "drift_won" \| "drift_perfect" \| "quiz_done" \| "quiz_right" \| "quiz_perfect" \| "show_done" \| "show_full" \| "snack_sold" \| "sponsor_signed" \| "sponsor_paid" \| "sponsor_done" \| "sticker_bought" \| "sticker_shop" \| "sticker_stuck" \| "dream_done" \| "dream_perfect" \| "dream_memory" \| "celeb_ride" \| "celeb_perfect" \| "biz_built" \| "biz_grown" \| "biz_collected" \| "stamp_made" \| "passport_page" \| "car_photo" \| "album_page" \| "tires_changed" \| "tires_gold" \| "set_done" \| "pot_entered" \| "pot_won" \| "champ_race" \| "champ_podium" \| "champ_won" \| "prix_won" \| "prix_cup" \| "meet_joined" \| "friend_made" \| "auction_won" \| "auction_sold" \| "pit_raced" \| "car_washed" \| "quick_collected" \| "plate_on" \| "job_started" \| "job_collected" \| "car_bought" \| "car_painted" \| "item_bought" \| "garage_expanded" \| "race_run" \| "race_won" \| "rim_bought" \| "part_bought" \| "livery_on" \| "engine_upgraded" \| "delivery_done" \| "street_won" \| "spot_cleared" \| "perfect_shift" \| "clothes_bought" \| "style_bought" \| "photo_taken" \| "box_opened" \| "trail_step" \| "trail_done" \| "crew_hired" \| "tour_done" \| "show_joined" \| "show_won" \| "bet_won" \| "neighbor_helped" \| "garage_shared" \| "season_item" \| "daily_done" \| "story_won" \| "story_chapter" \| "car_restored"
 
 ## Outcome
 
 ```ts
-export type Outcome = { /** Whose name came out of the jar. `group` is how it stands after the draw. */ arisan?: { winner: string; round: number; pot: number; gift: { credits?: number; fuel?: number; coins?: number } | null; end: boolean; group: Group };
+export type Outcome = { /** What the electrics shop brought in. */ volt?: vt.VoltResult; /** How somebody answered your offer. */ talked?: st.Deal; /** Whether somebody who wanted to leave stays. */ kept?: boolean; /** Whether somebody is happy with your answer. */ happy?: boolean; /** Wages that were paid, and what regular customers brought. */ payday?: { wage: number; perk: number; fine: number };
 ```
 
-## State (engine.ts baris 114)
+## State (engine.ts baris 117)
 
 ```ts
 export type State = {
@@ -593,6 +606,10 @@ export type State = {
   interior: ti.InteriorShop;
   /** The AC shop, see ac.ts. */
   ac: ac.AcShop;
+  /** The car electrics shop, see volt.ts. */
+  volt: vt.VoltShop;
+  /** Everybody who works for you: vacancies, moods and payday, see staff.ts. */
+  hr: st.Hr;
   /** Side jobs and the talks about their pay, see sidejob.ts. */
   side: sj.Side;
   /** Taxes, see tax.ts. */

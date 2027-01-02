@@ -48,6 +48,7 @@ const kinds: Kind[] = [
   { event: "carwash_done", say: (n) => [`Cuci ${n} mobil di cucianmu`, `Wash ${many(n, "car")} at your car wash`], day: [[4, 180, 5], [10, 360, 8]], week: [[30, 1700, 5], [60, 2900, 10]] },
   { event: "interior_done", say: (n) => [`Selesaikan ${n} pengerjaan interior`, `Finish ${many(n, "job")} at your interior shop`], day: [[2, 200, 8], [5, 420, 11]], week: [[14, 1900, 8], [30, 3200, 13]] },
   { event: "ac_done", say: (n) => [`Selesaikan ${n} servis AC di bengkelmu`, `Finish ${many(n, "service")} at your AC shop`], day: [[5, 220, 9], [15, 480, 12], [30, 760, 25]], week: [[40, 2000, 9], [120, 4000, 14, 1], [250, 6500, 30, 2]] },
+  { event: "volt_done", say: (n) => [`Selesaikan ${n} mobil di bengkel kelistrikanmu`, `Finish ${many(n, "car")} at your electrics shop`], day: [[5, 230, 10], [14, 480, 13], [26, 760, 26]], week: [[35, 2000, 10], [100, 4000, 15, 1], [200, 6500, 30, 2]] },
   { event: "ac_bus", say: (n) => [`Servis AC ${n} bus`, `Service the AC of ${many(n, "coach", "coaches")}`], day: [[1, 200, 9], [3, 420, 14]], week: [[8, 2100, 9], [20, 3800, 18, 1]] },
   { event: "ac_promo", say: (n) => [`Layani ${n} pelanggan promo di bengkel AC`, `Serve ${many(n, "customer")} who came for an AC promotion`], week: [[6, 1800, 10], [25, 3600, 16, 1]] },
   { event: "side_done", say: (n) => [`Selesaikan ${n} side job`, `Finish ${many(n, "side job")}`], day: [[1, 160, 3], [2, 320, 6], [4, 620, 15]], week: [[6, 1700, 3], [14, 3300, 10, 1]] },
